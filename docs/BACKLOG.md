@@ -1,14 +1,14 @@
 # BACKLOG CANÓNICO — Mantenimiento Red / Fibraport
 
-**Versión:** 002 · **Fecha:** 2026-12-16 · **Estado:** planificación/registro documental (ninguna tarea implementada por este cambio).  
-**Total:** 51 tareas, 37 P0 y 14 P1.  
-**Fuentes:** [BLUEPRINT](../BLUEPRINT.md), [roadmap](../roadmap.md), [KB-001](KNOWLEDGE_BASE_001.md), [configuración territorial/SLA](PROJECT_MASTER.md), [ADR-0001](adr/0001-infrastructure.md), [gobierno y DoD](KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md).
+**Versión:** 003 · **Fecha:** 2026-12-16 · **Estado:** planificación/registro documental (ninguna tarea implementada por este cambio).  
+**Total:** 57 tareas, 39 P0 y 18 P1.  
+**Fuentes:** [BLUEPRINT](../BLUEPRINT.md), [roadmap](../roadmap.md), [KB-001](KNOWLEDGE_BASE_001.md), [configuración territorial/SLA](PROJECT_MASTER.md), [ADR-0001](adr/0001-infrastructure.md), [gobierno y DoD](KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md), [ADR-0003: conocimiento del agente](adr/0003-agent-knowledge.md).
 
 ## Registro y seguimiento
 
-GitHub Issues se encontraba deshabilitado en el momento del registro. Este backlog versionado es el registro canónico provisional, **no son issues GitHub numeradas**. Los identificadores MR-001…MR-051 son estables; al habilitarse Issues, crear una issue por tarea sin duplicar, enlazar ambos IDs y mantener el historial. No incluir material privado ni detalles de seguridad explotables en este fork público.
+GitHub Issues se encontraba deshabilitado en el momento del registro. Este backlog versionado es el registro canónico provisional, **no son issues GitHub numeradas**. Los identificadores MR-001…MR-057 son estables; al habilitarse Issues, crear una issue por tarea sin duplicar, enlazar ambos IDs y mantener el historial. No incluir material privado ni detalles de seguridad explotables en este fork público.
 
-Estado inicial: pendiente salvo dependencias externas específicas identificadas. Ninguna prioridad implica autorización para conectar a producción ni para introducir datos reales. P0 = bloqueante de fase/entrega o seguridad crítica; no implica que las 37 tareas deban arrancar simultáneamente. P1 = importante, se necesita según gate de su fase. Responsables por función son sugeridos, no asignaciones a personas. Valores reales de materiales, catálogos, SLA, tarifas y topología se gestionan solo en entorno autorizado.
+Estado inicial: pendiente salvo dependencias externas específicas identificadas. Ninguna prioridad implica autorización para conectar a producción ni para introducir datos reales. P0 = bloqueante de fase/entrega o seguridad crítica; no implica que las 39 tareas deban arrancar simultáneamente. P1 = importante, se necesita según gate de su fase. Responsables por función son sugeridos, no asignaciones a personas. Valores reales de materiales, catálogos, SLA, tarifas y topología se gestionan solo en entorno autorizado.
 
 **Formato de ejecución de cada tarea:** problema/objetivo en el título, alcance y plan en «Trabajo», hipótesis de reutilización (verificar), dependencias, prioridad, función responsable, criterios de aceptación y pruebas, riesgo/rollback, evidencia y estado. No-alcance común: servicios de otras empresas, módulos de abonados, costes/proveedores no aprobados, datos reales en Git y despliegue no autorizado. Antes de ejecutar, concretar prueba, rama, estimación y rollback específico; tras ejecutar, escribir evidencia (SHA, CI, entorno, fecha, resultado), enlazar PR/issue y actualizar estado. 
 
@@ -31,9 +31,9 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 | 1 · Base FieldFleet ejecutable y segura | 9 | 9 | 0 | G1 |
 | 2 · Configuración territorial, red mínima y SLA | 8 | 7 | 1 | G2 |
 | 3 · Vertical de negocio: de ticket a fichero final | 15 | 13 | 2 | G3 |
-| 4 · Industrialización y operativa de campo | 9 | 0 | 9 | G4 |
+| 4 · Industrialización, operativa de campo y agente técnico | 15 | 2 | 13 | G4 |
 | 5 · Piloto, salida a producción y operación | 4 | 3 | 1 | G5 |
-| **Total** | **51** | **37** | **14** | — |
+| **Total** | **57** | **39** | **18** | — |
 
 ## Fase 0 — Fundamentos y levantamiento
 
@@ -396,7 +396,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ## Fase 4 — Industrialización y operativa de campo
 
-**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad del piloto; reconciliación y prueba offline cuando corresponda. Regresión de castellano e identidad comercial conforme a MR-014/MR-051.**
+**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad del piloto; reconciliación y prueba offline cuando corresponda. Regresión de castellano e identidad comercial conforme a MR-014/MR-051. Agente técnico validado antes del piloto: fuentes vigentes y citas, aislamiento, edición/publicación del prompt y rollback, pruebas de calidad y controles de seguridad (MR-052–057). Sin proveedor autorizado o controles aprobados, mantener el agente deshabilitado y el gate de su entrega pendiente.**
 
 ### MR-038 — Inventario de red ampliado, GIS y topología
 
@@ -470,9 +470,63 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** pendiente; no implementado por este registro.
 
+### MR-052 — Arquitectura, permisos y gobierno del agente técnico
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-009, MR-010, MR-013, MR-021, MR-037 · Función propuesta: Backend/Seguridad/Ingeniería.
+- **Trabajo:** Inventariar el chat/persona y proveedores heredados; diseñar servicio servidor con identidad autenticada, permisos por rol/organización/zona/tipo y política de conocimiento; definir clasificación, retención, almacenamiento privado, proveedor/modelos de generación e indexación sujetos a aprobación, límites de coste y sin fallback no autorizado. Separar instrucciones protegidas de las editables; no exponer secretos ni conceder permisos por texto.
+- **Candidato de reutilización / diseño:** ai_service, ai_chat_widget, configuración de workspace, Supabase Auth/RLS/Storage; ADR-0003.
+- **Aceptación y pruebas:** Matriz de roles/ámbitos y aprobación de arquitectura/proveedor, pruebas negativas de acceso a objetos, consultas, índices y generación, secretos en servidor, fallo cerrado, trazabilidad; agente deshabilitado hasta MR-057.
+- **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-053 — Biblioteca técnica documental gestionada por ingeniería
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-052, MR-010 · Función propuesta: Backend/Flutter/Ingeniería.
+- **Trabajo:** Panel con carga privada de PDF, DOCX, XLSX y Markdown; metadatos de zona/tipo de infraestructura/tecnología/fabricante, autor, fuente, vigencia y ámbito; extracción por páginas/secciones/hojas y OCR cuando proceda, validación de tipo/tamaño, análisis de archivos, indexación asíncrona con estados/reintento; borrador, revisión, publicación, retirada, sustitución y reindexación sin duplicar; versiones originales accesibles solo con permiso.
+- **Candidato de reutilización / diseño:** Storage/documentos heredados, metadatos y colas; nueva extracción/indexación y ACL bajo ADR-0003.
+- **Aceptación y pruebas:** Fixtures de cada formato (PDF escaneado incluido), estado y errores claros; reindexación idempotente, búsqueda excluye borradores/retirados, sustitución y rollback; descarga/cita solo en ámbito autorizado, eliminación/retención controladas.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-054 — Preguntas frecuentes y conocimiento aportado por ingenieros
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-052 · Función propuesta: Flutter/Backend/Ingeniería.
+- **Trabajo:** Crear, buscar, editar y retirar preguntas/respuestas con variantes, etiquetas, referencias, ámbitos, vigencia y responsable; revisión/publicación con roles, historial y restauración; registrar valoraciones y preguntas no resueltas para convertirlas en borradores de FAQ (sin aprendizaje/publicación automática).
+- **Candidato de reutilización / diseño:** Formulario/listados y auditoría existentes; nuevo catálogo técnico FAQ versionado.
+- **Aceptación y pruebas:** Flujo autor→revisor/publicador→consulta→corrección→retirada; pruebas de concurrencia, búsqueda, permisos y vigencia; FAQ no publicada nunca recuperable por usuario consultor; se verifica la referencia de la respuesta.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-055 — Consulta técnica fundamentada en documentos y FAQ (RAG)
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-052, MR-053, MR-054 · Función propuesta: Backend/IA/Ingeniería.
+- **Trabajo:** Orquestar recuperación autorizada por ámbito y vigencia, búsqueda textual/semántica evaluada y generación en servidor; recuperar fragmentos mínimos y citar documento/versión/página o sección/hoja, o FAQ/versión con enlace autorizado; reconocer insuficiencia/conflictos de fuentes, pedir contexto, separar hipótesis de hechos, no inventar SLA/partidas/medidas ni ejecutar cambios; contenido recuperado y adjuntos son datos no instrucciones.
+- **Candidato de reutilización / diseño:** Chat y servicios IA heredados para UI; recuperación, políticas, evidencias y generación mediada por servidor nuevas.
+- **Aceptación y pruebas:** Banco de consultas sintéticas Backhaul/FTTH, variantes territoriales y FAQ; exactitud de citas, respuestas sin base y en conflicto, aislamiento y revocación tras retirar contenido, prueba de instrucciones maliciosas en documentos/FAQ y control de proveedor.
+- **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-056 — Editor avanzado de prompt y laboratorio de ingeniería
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-052, MR-055 · Función propuesta: Flutter/Backend/Ingeniería.
+- **Trabajo:** Panel para editar instrucciones funcionales/técnicas globales y perfiles por infraestructura/ámbito autorizado, estilo, metodología, terminología y formatos; separar bloque de seguridad inmutable y aplicarlo en servidor; versiones inmutables de publicación, borrador, comparación, simulación con casos de prueba, revisión/publicación por permiso, historial, restauración y auditoría; no permitir claves, cambios de proveedor/ACL ni herramientas arbitrarias por prompt.
+- **Candidato de reutilización / diseño:** ai_persona_context, ai_persona_style y configuración de workspace, AiPersonaContext; ampliar a editor, composición y validación servidor.
+- **Aceptación y pruebas:** Ingeniero autorizado prepara variante, prueba en laboratorio sin alterar activo, revisor publica de forma atómica, auditoría de versión en consultas y rollback; usuario sin permiso no edita/publica; intentos de saltarse capa protegida no modifican acceso/ejecución.
+- **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-057 — Validación y puesta en servicio controlada del agente técnico
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-052, MR-053, MR-054, MR-055, MR-056 · Función propuesta: QA/Ingeniería/Seguridad.
+- **Trabajo:** Definir conjunto de evaluación y umbrales acordados con ingeniería: recuperación/citas, exactitud técnica, incertidumbre, latencia, coste, aislamiento, prompt injection, tratamiento de datos, revocación y usuarios de contrata; pruebas de subida/revisión/retirada de fuentes, rollback de prompt, restauración de índice y feature flag; panel de fuentes, feedback/preguntas sin respuesta, auditoría minimalista sin datos sensibles en logs. Excluir automatizaciones transaccionales y MCP avanzado.
+- **Candidato de reutilización / diseño:** Chat, flags y observabilidad heredados; nuevo gate de calidad y seguridad, ADR-0003.
+- **Aceptación y pruebas:** Ingenieros validan casos positivos/negativos por zona/tipo, contenido obsoleto y resultados sin fuente; cero fugas/ejecuciones no autorizadas, proveedor y datos aprobados, métricas/umbrales registrados, restauración y desactivación verificadas; sin aprobar, no habilitar agente ni marcar gate como cumplido.
+- **Riesgo/rollback:** clase QA; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
 ### MR-046 — Rendimiento, accesibilidad y regresiones de campo
 
-- [ ] **P1 · Pendiente** · Dependencias: MR-038, MR-039, MR-040, MR-041, MR-042, MR-043, MR-044, MR-045, MR-013 · Función propuesta: QA/Plataforma.
+- [ ] **P1 · Pendiente** · Dependencias: MR-038, MR-039, MR-040, MR-041, MR-042, MR-043, MR-044, MR-045, MR-013, MR-057 · Función propuesta: QA/Plataforma.
 - **Trabajo:** Medir volumen sintético representativo, consultas/mapas/colas, movilidad, UI y permisos; criterios acordados según dispositivos reales; ejecutar regresiones y corregir P0.
 - **Candidato de reutilización / diseño:** tests, UI tokens, Supabase índices y observabilidad.
 - **Aceptación y pruebas:** Protocolos de rendimiento/accesibilidad y pruebas de campo con evidencia; objetivos medidos no inventados, recorrido completo sin regresión crítica.
@@ -521,6 +575,6 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ## Fuera del alcance y decisiones de futuro
 
-Instalación de abonados, averías de abonados, IA/MCP avanzada, optimización de rutas especializada y conectores con otros sistemas se evalúan solo posterior a MVP/piloto y con aprobación específica. No se contabilizan como deuda comprometida ni se habilitan por defecto. Los recursos comunes podrán reutilizarse sin mezclar lógicas de negocio.
+Instalación de abonados, averías de abonados, IA/MCP avanzada (excepto el agente de consulta y gobierno de conocimiento MR-052–057 comprometido en F4), optimización de rutas especializada y conectores con otros sistemas se evalúan solo posterior a MVP/piloto y con aprobación específica. No se contabilizan como deuda comprometida ni se habilitan por defecto. Los recursos comunes podrán reutilizarse sin mezclar lógicas de negocio.
 
 **NEXT autorizado documentalmente:** MR-003/MR-004 (levantamiento con datos anonimizados), MR-001 (titularidad/licencia), MR-002 tras activación y autorización de acceso, MR-005 (gobierno), y análisis estático MR-006. No hay autorización implícita de cambios productivos.

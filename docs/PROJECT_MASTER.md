@@ -18,6 +18,8 @@ El [BLUEPRINT](../BLUEPRINT.md) es el documento maestro canónico y punto de ent
 - Ocultar por configuración módulos heredados ajenos al uso operativo; evitar eliminar componentes innecesariamente o replicar otros sistemas.
 - Nombre comercial y visible definitivo: **MantenimientoRed** (sin espacio). Castellanización integral es-ES y sustitución de marca comercial heredada en superficies habilitadas, sin alterar ni ocultar licencia, copyright, atribución ni avisos obligatorios (DEC-012, MR-014/MR-051).
 
+- Base de conocimiento del agente técnico alimentada por ingeniería con documentación y FAQ; se recomienda editor de prompt funcional, permisos, versiones, entorno de pruebas y publicación controlada. Ámbitos territoriales e infraestructuras como filtros de autorización/búsqueda, no sustituyen SLA configurados. Ver [ADR-0003](adr/0003-agent-knowledge.md); MR-052–057.
+
 ## 2. Modelo territorial, infraestructura y SLA (decisión 2026-12-16)
 
 ### Requisito confirmado
@@ -101,7 +103,7 @@ La operativa comunicada por el propietario se conserva en [KB-001, secciones 2�
 
 ## 5. Hitos y criterios de aceptación
 
-Consultar el [roadmap integral (F0–F5)](../roadmap.md) y [registro de 51 tareas](BACKLOG.md), que sustituyen la secuencia resumida inicial: fundamentos → FieldFleet seguro → configuración territorial/SLA (MR-015–022) → vertical ticket/parte/material/mapeo/fichero final (MR-023–037) → operativa avanzada y preventivo → piloto/despliegue autorizado. Esta especificación no constituye un segundo roadmap.
+Consultar el [roadmap integral (F0–F5)](../roadmap.md) y [registro de 57 tareas](BACKLOG.md), que sustituyen la secuencia resumida inicial: fundamentos → FieldFleet seguro → configuración territorial/SLA (MR-015–022) → vertical ticket/parte/material/mapeo/fichero final (MR-023–037) → operativa avanzada, preventivo y agente técnico → piloto/despliegue autorizado. Esta especificación no constituye un segundo roadmap.
 
 Pruebas mínimas del requisito territorial/SLA:
 - Configurar dos zonas con Backhaul y FTTH, asignar políticas distintas y comprobar que cada incidencia recibe la correcta.

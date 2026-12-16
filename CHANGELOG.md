@@ -31,3 +31,9 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - DEC-012: nombre comercial y visible definitivo **MantenimientoRed** (sin espacio); usuario confirma castellano integral y desvinculación de la identidad comercial heredada en superficies habilitadas.
 - MR-014 reforzada y elevada a P0 para localización íntegra es-ES y navegación. MR-051 incorporada como P0 de rebranding integral. Se mantiene la excepción de licencia, copyright, atribución, avisos exigidos y aviso de modificación; no cambiar identificadores técnicos sin análisis de compatibilidad.
 - Backlog v002: 51 tareas (37 P0, 14 P1), F1 con 9 tareas; identidad/castellano como gate de calidad transversal. No se ha implementado traducción ni cambio de marca por este registro.
+
+## 2026-12-16 — Agente de ingeniería y conocimiento gestionado por el equipo (documental)
+
+- DEC-013: documentos y preguntas frecuentes alimentados por ingenieros; evaluación positiva condicionada del editor de instrucciones técnicas del prompt (no de seguridad), con roles, pruebas, versionado, publicación y rollback.
+- Inventario estático del chat, persona y contexto heredados; reutilización propuesta, sin acreditar RAG/FAQ/editor íntegros o funcionamiento en infraestructura propia.
+- [ADR-0003](docs/adr/0003-agent-knowledge.md) y MR-052–057 incorporados a F4/G4, antes de piloto; backlog v003: 57 tareas (39 P0 y 18 P1). Agente de consulta, no automatización transaccional/MCP avanzado. Ninguna implementación, proveedor, coste o transferencia de datos autorizados por este registro.

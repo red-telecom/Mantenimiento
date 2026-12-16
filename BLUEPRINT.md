@@ -1,6 +1,6 @@
 # MantenimientoRed / Fibraport — DOCUMENTO MAESTRO (BLUEPRINT)
 
-**Versión:** 0.3.0 documental · **Actualizado:** 2026-12-16  
+**Versión:** 0.4.0 documental · **Actualizado:** 2026-12-16  
 **Estado:** INICIO / NO APTO PARA PRODUCCIÓN  
 **Repositorio:** [red-telecom/Mantenimiento](https://github.com/red-telecom/Mantenimiento) · Rama de referencia: `main`
 
@@ -59,6 +59,7 @@ El modelo de entidades, reglas propuestas, excepciones y preguntas pendientes se
 | Configuración | Zonas, tipos de infraestructura/activo, asignaciones, contratos si se confirman, severidades, SLA versionados, calendarios y permisos. |
 | Partidas y liquidación | Catálogos independientes, reglas de mapeo versionadas, validación y exportación. No confundir coste de subcontrata e ingreso reconocido por destinatario. |
 | Técnico y contrata | Acceso limitado a trabajos asignados, evidencias, formularios, mediciones, borradores y sincronización. |
+| Agente de ingeniería | Base técnica gestionada por ingenieros mediante documentos y FAQ; propuesta de editor avanzado de prompt, RAG con fuentes y control de acceso/versionado, sin acciones transaccionales. Gate F4 (MR-052–057); [ADR-0003](docs/adr/0003-agent-knowledge.md). |
 | Oficina y reporting | Aprobación, correcciones auditables, exportación, conciliación y cuadros de mando. |
 
 Reutilizar los modelos y servicios heredados cuando encajen; los flujos que no encajan deben adaptarse con dominio y UX propios. Instalaciones/averías de abonados serán módulos diferenciados si se aprueban.
@@ -82,9 +83,10 @@ Reutilizar los modelos y servicios heredados cuando encajen; los flujos que no e
 | [docs/KNOWLEDGE_BASE_001.md](docs/KNOWLEDGE_BASE_001.md) | Base persistente de procesos, decisiones y conocimiento técnico-funcional. |
 | [docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md](docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md) | Protocolo para mantener la base, documentación, backlog y evidencia. |
 | [roadmap.md](roadmap.md) | Seis fases del plan integral, dependencias y gates de aceptación. |
-| [docs/BACKLOG.md](docs/BACKLOG.md) | 51 pendientes canónicos MR-001 a MR-051, prioridad, dependencias, aceptación/pruebas y estado; registro provisional en Git mientras Issues está deshabilitado. |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | 57 pendientes canónicos MR-001 a MR-057, prioridad, dependencias, aceptación/pruebas y estado; registro provisional en Git mientras Issues está deshabilitado. |
 | [docs/PROJECT_MASTER.md](docs/PROJECT_MASTER.md) | Especificación complementaria del modelo territorial, infraestructura y SLA; BLUEPRINT es punto de entrada maestro. |
 | [docs/adr/0002-territorial-sla.md](docs/adr/0002-territorial-sla.md) | Decisión de parametrización territorial/SLA y diseño propuesto. |
+| [docs/adr/0003-agent-knowledge.md](docs/adr/0003-agent-knowledge.md) | Requisito de conocimiento editable por ingeniería y propuesta de gobierno, recuperación y configuración de prompt. |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de cambios relevantes y estado de validación. |
 | [docs/adr/0001-infrastructure.md](docs/adr/0001-infrastructure.md) | Infraestructura y dominio. |
 | [AGENTS.md](AGENTS.md) | Contrato de trabajo de agentes; incluye normas heredadas. |
@@ -94,7 +96,7 @@ El detalle de auditoría de seguridad y documentos comerciales/operativos reales
 
 ## 7. Plan de ejecución y NEXT — próximo hito
 
-Plan integral versionado en [roadmap](roadmap.md), con 51 tareas en [BACKLOG](docs/BACKLOG.md). **0 implementadas por este registro**; 37 P0 de entregas/gates y 14 P1. GitHub Issues sigue deshabilitado: no confundir MR con números de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada y preventivo → F5 piloto/producción autorizada.
+Plan integral versionado en [roadmap](roadmap.md), con 57 tareas en [BACKLOG](docs/BACKLOG.md). **0 implementadas por este registro**; 39 P0 de entregas/gates y 18 P1. GitHub Issues sigue deshabilitado: no confundir MR con números de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada, preventivo y agente técnico → F5 piloto/producción autorizada.
 
 1. MR-001 titularidad/licencia; MR-002 confirmar activación, características e identidad del VPS y autorización de acceso.
 2. MR-003/MR-004: muestras anonimizadas del email/ticket, parte de contrata, fichero de salida, catálogos/mapeos, inventario de material/red, zonas y SLA. Ningún ejemplo real en Git público.

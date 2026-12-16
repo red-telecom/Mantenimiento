@@ -48,6 +48,10 @@ Ciclo: **PLANIFICAR → IMPLEMENTAR → PROBAR → INTEGRAR → DESPLEGAR (solo 
 - Evitar automatización de decisiones de liquidación o cobertura si las reglas no están autorizadas. IA solo como ayuda revisable, tras verificar la privacidad y autorización.
 - Las integraciones con terceros solo se construyen si se confirma su necesidad, API/datos, permiso, límites e idempotencia.
 
+### Agente técnico y conocimiento operativo (DEC-013)
+
+No confundir esta base documental pública de desarrollo con los documentos, FAQ, prompts privados e índices mantenidos por los ingenieros dentro de MantenimientoRed. Solo documentación de diseño y fixtures sintéticos en Git. La autorización se aplica en servidor a la consulta, indexación, cita, descarga, publicación, edición y restauración; la edición del prompt no concede permisos ni cambia el proveedor. Antes de activar el agente, probar recuperación con citas, rechazo de instrucciones no confiables, revocación, calidad, rollback y fallo cerrado conforme a [ADR-0003](adr/0003-agent-knowledge.md) y MR-052–057. No cerrar incidencias, cambiar SLA, aprobar partidas ni modificar stock por inferencia.
+
 ## 6. Trabajo diario
 
 Al arrancar: identificar rama/SHA, estado documentado y real, tareas pendientes, condiciones de seguridad y autorización. Durante el trabajo: resolver dependencias y registrar evidencia. Al finalizar: actualizar docs, comprobar enlaces, no dejar un documento maestro desfasado; comunicar logros comprobables, limitaciones, siguientes pasos y decisiones requeridas.

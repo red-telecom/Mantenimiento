@@ -1,7 +1,7 @@
 # ROADMAP — Mantenimiento Red / Fibraport
 
-**Versión:** 003 documental · **Actualizado:** 2026-12-16 · **Estado:** FASE 0, inicio (plan y backlog registrados; no ejecución por este cambio).  
-[BLUEPRINT](BLUEPRINT.md) · [Backlog MR-001…MR-051](docs/BACKLOG.md) · [Base de conocimiento](docs/KNOWLEDGE_BASE_001.md) · [Diseño territorial y SLA](docs/PROJECT_MASTER.md) · [ADR-0001](docs/adr/0001-infrastructure.md)
+**Versión:** 004 documental · **Actualizado:** 2026-12-16 · **Estado:** FASE 0, inicio (plan y backlog registrados; no ejecución por este cambio).  
+[BLUEPRINT](BLUEPRINT.md) · [Backlog MR-001…MR-057](docs/BACKLOG.md) · [Base de conocimiento](docs/KNOWLEDGE_BASE_001.md) · [Diseño territorial y SLA](docs/PROJECT_MASTER.md) · [ADR-0001](docs/adr/0001-infrastructure.md)
 
 ## 1. Objetivo de producto y estrategia
 
@@ -15,7 +15,9 @@ Desarrollar la aplicación interna de Fibraport de mantenimiento preventivo y co
 - Git es la fuente de verdad: cada pendiente tiene un ID estable MR, objetivo, dependencias, prioridad, tarea de desarrollo, aceptación/pruebas, riesgo/rollback y estado en el [backlog](docs/BACKLOG.md).
 - Ejecución: PLANIFICAR → IMPLEMENTAR → PROBAR → INTEGRAR → DESPLEGAR solo con autorización y prechecks → VERIFICAR → DOCUMENTAR.
 - Fases y dependencias son propuestas de planificación aprobables; no se comprometen fechas ni esfuerzo sin conocer VPS, equipo ejecutor, fixtures, requisitos reales y resultados de G1. Las fases pueden solaparse en trabajo seguro independiente, pero no se salta un gate. La autorización de un documento no autoriza cambios productivos.
-- Las prioridades P0 son condiciones críticas de seguridad/entrega y del gate correspondiente; no son 37 emergencias simultáneas. Ordenar por ruta crítica, no por ID sin considerar dependencias.
+- Las prioridades P0 son condiciones críticas de seguridad/entrega y del gate correspondiente; no son 39 emergencias simultáneas. Ordenar por ruta crítica, no por ID sin considerar dependencias.
+
+**Agente técnico (requisito 2026-12-16):** ingenieros podrán alimentar la base mediante documentos y preguntas frecuentes; se propone editor avanzado de instrucciones funcionales del agente con permisos, versionado, pruebas y revisión. Compromiso F4 antes del piloto (G4), no bloquea la vertical G3. La ejecución queda condicionada a seguridad y aprobación de proveedores/costes. [ADR-0003](docs/adr/0003-agent-knowledge.md).
 
 ## 2. Mapa de reutilización de FieldFleet
 
@@ -32,7 +34,7 @@ Candidatos identificados en el árbol y auditoría estática; MR-006 les dará e
 | Catálogo, presupuesto y reporting | Reutilizar catálogos, unidades, elementos, componentes y vistas | Dos catálogos versionados, motor de mapeo 1:1/1:N/N:1/condicional, revisión/conciliación y resultado reconocido |
 | Notificaciones, push y automatización | Reutilizar canal y componentes tras validar seguridad, configuración y funcionamiento | Motor SLA servidor, snapshots de políticas, calendario/pausas, escalados, retry/idempotencia y métricas |
 | CRM, portales y construcción | Ocultar por configuración si no aportan al uso inicial; acceso externo limitado por decisión específica | No CRM de abonados, no facturación genérica; no integrar otros sistemas por defecto |
-| IA/MCP | Evaluar más adelante, después de permisos y flujo base acreditados | Solo apoyo revisable/autorizado. No inferir partidas, tarifas, SLA ni aprobaciones |
+| Agente técnico de IA | Reutilizar chat y persona heredados; consulta fundada en documentos/FAQ y prompt configurable en F4 tras permisos y G3 | Servicio servidor, gobierno, fuentes, versiones y pruebas; no ejecutar cambios ni inferir SLA/partidas; IA/MCP avanzada fuera de alcance |
 
 Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/models/asset.dart`, `lib/models/maintenance_log.dart`, `lib/models/vendor.dart`, `lib/services/supabase/work_order_service.dart`, `lib/services/supabase/inventory/inventory_stock_movement_service.dart`, `lib/services/supabase/field_form_service.dart`, `lib/services/supabase/catalog_service.dart`, `lib/screens/home/field_technician_catalog.dart`. Revalidar en la rama del trabajo antes de modificar.
 
@@ -44,9 +46,9 @@ Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/
 | 1 — Base ejecutable y segura | FieldFleet reproducible e instalado en LAB, permisos/archivos/CI/backup, castellano integral y nueva identidad | MR-007–014 + MR-051 (9) | Pendiente |
 | 2 — Configuración territorial, red mínima y SLA | Panel editable para zonas, infraestructura, activos/tramos, asignaciones y políticas, cálculo SLA en servidor | MR-015–022 (8) | Pendiente de G1 y datos funcionales |
 | 3 — Vertical de negocio | Ticket→incidencia→OT→contrata/ejecución→parte→materiales→mapeo→revisión→fichero final; SLA asociado | MR-023–037 (15) | Pendiente de esquemas y gates |
-| 4 — Industrialización | GIS/topología, preventivos, cuadrillas, offline, automatización, stock, informes y QA | MR-038–046 (9) | Pendiente |
+| 4 — Industrialización | GIS/topología, preventivos, cuadrillas, offline, automatización, stock, informes, agente técnico gobernado y QA | MR-038–046 + MR-052–057 (15) | Pendiente |
 | 5 — Piloto y producción | UAT, formación, runbooks y salida autorizada, verificación/soporte | MR-047–050 (4) | Bloqueada hasta gates y aprobación |
-| Futuro | Instalación y averías de abonados separadas, IA/conectores solo si se aprueban | No comprometido | Fuera del MVP |
+| Futuro | Instalación y averías de abonados separadas, IA/MCP avanzada y conectores solo si se aprueban | No comprometido | Fuera del MVP |
 
 ### Fase 0 — Fundamentos y levantamiento
 
@@ -116,9 +118,15 @@ Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/
 - [ ] **MR-043 (P1)** Almacén ampliado y control de equipos.
 - [ ] **MR-044 (P1)** Panel de operaciones e informes SLA y preventivos.
 - [ ] **MR-045 (P1)** Informe de materiales, partidas, calidad y auditoría.
+- [ ] **MR-052 (P0)** Arquitectura, permisos y gobierno del agente técnico.
+- [ ] **MR-053 (P1)** Biblioteca técnica documental gestionada por ingeniería.
+- [ ] **MR-054 (P1)** Preguntas frecuentes y conocimiento aportado por ingenieros.
+- [ ] **MR-055 (P1)** Consulta técnica fundamentada en documentos y FAQ (RAG).
+- [ ] **MR-056 (P1)** Editor avanzado de prompt y laboratorio de ingeniería.
+- [ ] **MR-057 (P0)** Validación y puesta en servicio controlada del agente técnico.
 - [ ] **MR-046 (P1)** Rendimiento, accesibilidad y regresiones de campo.
 
-**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad del piloto; reconciliación y prueba offline cuando corresponda. Regresión de castellano e identidad comercial conforme a MR-014/MR-051.**
+**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad del piloto; reconciliación y prueba offline cuando corresponda. Regresión de castellano e identidad comercial conforme a MR-014/MR-051. Agente técnico validado antes del piloto: fuentes vigentes y citas, aislamiento, edición/publicación del prompt y rollback, pruebas de calidad y controles de seguridad (MR-052–057). Sin proveedor autorizado o controles aprobados, mantener el agente deshabilitado y el gate de su entrega pendiente.**
 
 ### Fase 5 — Piloto, salida a producción y operación
 
@@ -136,6 +144,7 @@ Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/
 - **Carril de producto:** MR-003/004 + base segura → MR-015/016 → MR-017/018 → MR-019/020/021/022 → G2; los modelos de parte y catálogos se pueden diseñar con fixtures en paralelo sin fijar datos no confirmados.
 - **Carril de transacción operativa:** MR-023/024 + MR-025/026/027 + MR-028–035 → MR-036/037 → G3. Diseñar entrega previa independiente de existencia de ticket, y mapeo independiente de UI y exportación. Fuentes/formatos/partidas no aprobados bloquean aceptación aunque el código esté escrito.
 - **Carril de campo/operaciones:** MR-038/039/040/041/042/043/044/045 → MR-046 → G4. Las capacidades necesarias para el piloto (incluida offline si el trabajo lo exige) no se posponen después de G4.
+- **Carril de conocimiento del agente:** MR-052 → MR-053/054 → MR-055 → MR-056 → MR-057 → MR-046/G4. Diseño estático previo posible; implementación tras controles de acceso, SLA y G3. [ADR-0003](docs/adr/0003-agent-knowledge.md). Sin agentes transaccionales ni proveedores/costes autorizados por inferencia.
 - **Salida:** MR-047/048/049/050. MR-049 exige autorización explícita de ventana concreta, prechecks y rollback probado. G5 no se marca por merge ni por el mero despliegue; requiere verificar.
 - No ejecutar cambios de esquema contrapuestos ni duplicar servicios entre carriles. Las dependencias por tarea priman; compartir migraciones, fixtures sintéticos y definiciones de dominio.
 
