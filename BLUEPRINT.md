@@ -1,6 +1,6 @@
 # MANTENIMIENTO RED / FIBRAPORT — DOCUMENTO MAESTRO (BLUEPRINT)
 
-**Versión:** 0.1.0 documental · **Actualizado:** 2026-12-16  
+**Versión:** 0.2.0 documental · **Actualizado:** 2026-12-16  
 **Estado:** INICIO / NO APTO PARA PRODUCCIÓN  
 **Repositorio:** [red-telecom/Mantenimiento](https://github.com/red-telecom/Mantenimiento) · Rama de referencia: `main`
 
@@ -12,7 +12,8 @@ Construir una plataforma interna y autónoma para gestionar el mantenimiento de 
 
 **Decisiones confirmadas por el propietario el 16/12/2026:**
 - Uso interno de Fibraport. No se plantea comercializar un SaaS multiempresa.
-- Núcleo inicial: mantenimiento preventivo y correctivo de infraestructura de red.
+- Núcleo inicial: mantenimiento preventivo y correctivo de infraestructura de red, Backhaul y FTTH.
+- Zonas administrativas y operativas parametrizables; asignación N:M de infraestructura a zona y varias políticas SLA por combinación, gestionadas desde configuración. Sin plazos ni catálogos hardcoded.
 - Fibraport es una empresa independiente. No integrar por defecto Dealer, Vicestream, Helpdesk, Tarmio ni otras aplicaciones de Red Telecom. Identidad, datos, comunicaciones e infraestructura propias.
 - No se descarta ampliar en el futuro a instalaciones y averías de abonados, pero cada módulo deberá tener ciclo de vida, dominio y reglas propios. Fuera del MVP.
 - Se ha adquirido `mantenimientored.es`; VPS contratado y pendiente de activación.
@@ -50,10 +51,11 @@ El modelo de entidades, reglas propuestas, excepciones y preguntas pendientes se
 
 | Dominio | Alcance objetivo |
 |---|---|
-| Operaciones | Bandeja de entrada, tickets, incidencias, SLAs cuando se definan, cola de revisión y trazabilidad. |
-| Red y activos | Infraestructura y emplazamientos, catálogo de elementos, mantenimiento preventivo/correctivo, historial. |
+| Operaciones | Bandeja de entrada, tickets, incidencias, SLA parametrizables y reloj servidor, cola de revisión y trazabilidad. |
+| Red y activos | Zonas, infraestructura Backhaul/FTTH y otras tipologías editables, activos/tramos, asignaciones N:M, mantenimiento preventivo/correctivo y cartografía. |
 | Órdenes de trabajo | Una incidencia puede tener varias OT; planificación, asignación, cuadrillas/contratas, ejecución y revisión. |
 | Materiales | Entrega previa, existencias, procedencia propia/contrata, consumo, devolución, conciliación por trabajo. |
+| Configuración | Zonas, tipos de infraestructura/activo, asignaciones, contratos si se confirman, severidades, SLA versionados, calendarios y permisos. |
 | Partidas y liquidación | Catálogos independientes, reglas de mapeo versionadas, validación y exportación. No confundir coste de subcontrata e ingreso reconocido por destinatario. |
 | Técnico y contrata | Acceso limitado a trabajos asignados, evidencias, formularios, mediciones, borradores y sincronización. |
 | Oficina y reporting | Aprobación, correcciones auditables, exportación, conciliación y cuadros de mando. |
@@ -78,7 +80,10 @@ Reutilizar los modelos y servicios heredados cuando encajen; los flujos que no e
 | [BLUEPRINT.md](BLUEPRINT.md) | Documento maestro, contexto de arranque, estado y decisiones de dirección. |
 | [docs/KNOWLEDGE_BASE_001.md](docs/KNOWLEDGE_BASE_001.md) | Base persistente de procesos, decisiones y conocimiento técnico-funcional. |
 | [docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md](docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md) | Protocolo para mantener la base, documentación, backlog y evidencia. |
-| [roadmap.md](roadmap.md) | Fases, bloqueantes y criterios de paso. |
+| [roadmap.md](roadmap.md) | Seis fases del plan integral, dependencias y gates de aceptación. |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | 50 pendientes canónicos MR-001 a MR-050, prioridad, dependencias, aceptación/pruebas y estado; registro provisional en Git mientras Issues está deshabilitado. |
+| [docs/PROJECT_MASTER.md](docs/PROJECT_MASTER.md) | Especificación complementaria del modelo territorial, infraestructura y SLA; BLUEPRINT es punto de entrada maestro. |
+| [docs/adr/0002-territorial-sla.md](docs/adr/0002-territorial-sla.md) | Decisión de parametrización territorial/SLA y diseño propuesto. |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de cambios relevantes y estado de validación. |
 | [docs/adr/0001-infrastructure.md](docs/adr/0001-infrastructure.md) | Infraestructura y dominio. |
 | [AGENTS.md](AGENTS.md) | Contrato de trabajo de agentes; incluye normas heredadas. |
@@ -86,13 +91,14 @@ Reutilizar los modelos y servicios heredados cuando encajen; los flujos que no e
 
 El detalle de auditoría de seguridad y documentos comerciales/operativos reales no pertenece al fork público. La base canónica en Git contiene solo información apta para publicación.
 
-## 7. NEXT — próximo hito
+## 7. Plan de ejecución y NEXT — próximo hito
 
-1. Confirmar activación y características del VPS, titularidad del alojamiento y autorización de acceso.
-2. Preparar laboratorio/staging aislado. Evaluar y fijar versiones, validar dependencias, migraciones/funciones y ejecutar build/QA.
-3. Establecer controles técnicos y de cambio; habilitar backlog y protección de ramas cuando sean aprobados.
-4. Recibir y analizar ejemplos anonimizados del email/ticket, fichero de subcontrata, fichero de salida, catálogos y reglas de correspondencia e inventario.
-5. Con el proceso validado, diseñar una única vertical end-to-end con material + ticket + asignación + parte + validación + salida.
-6. No pasar a producción ni utilizar datos reales sin criterio de salida, autorización y evidencia.
+Plan integral versionado en [roadmap](roadmap.md), con 50 tareas en [BACKLOG](docs/BACKLOG.md). **0 implementadas por este registro**; 35 P0 de entregas/gates y 15 P1. GitHub Issues sigue deshabilitado: no confundir MR con números de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada y preventivo → F5 piloto/producción autorizada.
 
-**Estado de cierre:** NO CERRADO. El siguiente paso operativo es la activación del VPS y el levantamiento documental en paralelo; no hay autorización implícita de despliegue productivo.
+1. MR-001 titularidad/licencia; MR-002 confirmar activación, características e identidad del VPS y autorización de acceso.
+2. MR-003/MR-004: muestras anonimizadas del email/ticket, parte de contrata, fichero de salida, catálogos/mapeos, inventario de material/red, zonas y SLA. Ningún ejemplo real en Git público.
+3. MR-005: gobierno de cambios, seguimiento del backlog y protección de ramas/checks cuando se apruebe.
+4. MR-006: matriz de reutilización de FieldFleet, inicialmente estática; probar dinámicamente con F1. Preparar tecnología y fixtures para ejecutar G1 en laboratorio aislado.
+5. Diseñar y validar primero configuración territorial/SLA y vertical integral reproducible, antes de industrializar o desplegar.
+
+**Estado de cierre:** NO CERRADO, planificación documental completada. Próximo paso: requisitos y VPS en paralelo, sin producción ni datos reales sin permisos y criterios de salida.

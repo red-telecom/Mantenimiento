@@ -1,11 +1,11 @@
-# Mantenimiento Red · Documento maestro y conocimiento persistente
+# Mantenimiento Red · Especificación territorial, infraestructura y SLA
 
 **Proyecto:** Mantenimiento Fibraport / Mantenimiento Red  
 **Repositorio:** red-telecom/Mantenimiento  
 **Fecha de revisión:** 2026-12-16  
 **Estado:** definición funcional y preparación de infraestructura; no se acredita un entorno operativo ni funcionalidades adaptadas en producción.
 
-Este documento es la fuente de verdad de las decisiones de producto y arquitectura propias de Fibraport. Los ADR en [docs/adr/](adr/) conservan las decisiones técnicas detalladas. Mantenerlo actualizado cuando cambien requisitos, prioridades, hitos y decisiones; distinguir lo confirmado de lo propuesto, lo implementado de lo probado y lo desplegado.
+El [BLUEPRINT](../BLUEPRINT.md) es el documento maestro canónico y punto de entrada; [KB-001](KNOWLEDGE_BASE_001.md) conserva el proceso y las decisiones. Este documento desarrolla la especificación territorial y SLA; los [ADR](adr/) conservan las decisiones técnicas, el [roadmap](../roadmap.md) las fases y [BACKLOG](BACKLOG.md) los pendientes. Mantenerlos coherentes; distinguir lo confirmado de lo propuesto, lo implementado de lo probado y lo desplegado.
 
 ## 1. Alcance y decisiones del propietario
 
@@ -81,6 +81,10 @@ Los valores de tiempo, calendarios y escalados concretos no están definidos; se
 6. **Informes:** SLA, reincidencia, tiempo de respuesta/restablecimiento, preventivos pendientes, carga y trazabilidad por zona e infraestructura.
 7. **Configuración:** estructura territorial, catálogo de infraestructura/activos, SLA, severidades, calendarios, permisos, formularios, tipos de actuación y parametrización.
 
+### Circuito de ticket, subcontrata y oficina (proceso confirmado)
+
+La operativa comunicada por el propietario se conserva en [KB-001, secciones 2–4](KNOWLEDGE_BASE_001.md): entrega anticipada de material, recepción de correo/ticket con ID externo obligatorio, asignación a contrata, parte/fichero ejecutado, material propio o entregado, revisión, mapeo entre dos catálogos de partidas que pueden no coincidir y generación del fichero final por oficina. Preservar el aviso original y la realidad documentada por separado; incidencias/OT/partes pueden tener relaciones múltiples. No inventar columnas, tarifas o reglas contractuales. Véanse MR-023…037 del backlog y G3. El circuito conserva el SLA de la incidencia sin confundirlo con las horas de una OT o de la revisión.
+
 ### Flujos de negocio (propuestos)
 - Correctivo: aviso/detección → identificación de zona, infraestructura, elemento y afectación → clasificación/severidad → SLA aplicable → asignación de una o varias OT → diagnóstico, mediciones, material y reparación → restitución → validación de evidencias → cierre de incidencia y métricas.
 - Preventivo: activo/tramo y plan → vencimiento → OT programada → checklist/inspección y mediciones → corrección o incidencia vinculada → registro de próxima inspección.
@@ -96,11 +100,7 @@ Los valores de tiempo, calendarios y escalados concretos no están definidos; se
 
 ## 5. Hitos y criterios de aceptación
 
-1. Laboratorio técnico aislado; validar upstream, licencia, migraciones, build, identidad, permisos, funciones y backup/restore.
-2. Configuración de zonas, infraestructura y SLA (incluye CRUD, asignaciones N:M, vigencia, resolución determinista, permisos y ejemplos sintéticos).
-3. Flujo completo correctivo y preventivo de infraestructura; integración con activos/tramos, cuadrillas, órdenes, evidencias y reloj SLA.
-4. Inventario/GIS, planificación avanzada, trabajo offline, almacén y reporting operativo; prueba piloto.
-5. Producción solo previa aprobación y criterios técnicos cumplidos.
+Consultar el [roadmap integral (F0–F5)](../roadmap.md) y [registro de 50 tareas](BACKLOG.md), que sustituyen la secuencia resumida inicial: fundamentos → FieldFleet seguro → configuración territorial/SLA (MR-015–022) → vertical ticket/parte/material/mapeo/fichero final (MR-023–037) → operativa avanzada y preventivo → piloto/despliegue autorizado. Esta especificación no constituye un segundo roadmap.
 
 Pruebas mínimas del requisito territorial/SLA:
 - Configurar dos zonas con Backhaul y FTTH, asignar políticas distintas y comprobar que cada incidencia recibe la correcta.

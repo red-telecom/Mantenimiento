@@ -1,0 +1,516 @@
+# BACKLOG CANÓNICO — Mantenimiento Red / Fibraport
+
+**Versión:** 001 · **Fecha:** 2026-12-16 · **Estado:** planificación/registro documental (ninguna tarea implementada por este cambio).  
+**Total:** 50 tareas, 35 P0 y 15 P1.  
+**Fuentes:** [BLUEPRINT](../BLUEPRINT.md), [roadmap](../roadmap.md), [KB-001](KNOWLEDGE_BASE_001.md), [configuración territorial/SLA](PROJECT_MASTER.md), [ADR-0001](adr/0001-infrastructure.md), [gobierno y DoD](KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md).
+
+## Registro y seguimiento
+
+GitHub Issues se encontraba deshabilitado en el momento del registro. Este backlog versionado es el registro canónico provisional, **no son issues GitHub numeradas**. Los identificadores MR-001…MR-050 son estables; al habilitarse Issues, crear una issue por tarea sin duplicar, enlazar ambos IDs y mantener el historial. No incluir material privado ni detalles de seguridad explotables en este fork público.
+
+Estado inicial: pendiente salvo dependencias externas específicas identificadas. Ninguna prioridad implica autorización para conectar a producción ni para introducir datos reales. P0 = bloqueante de fase/entrega o seguridad crítica; no implica que las 35 tareas deban arrancar simultáneamente. P1 = importante, se necesita según gate de su fase. Responsables por función son sugeridos, no asignaciones a personas. Valores reales de materiales, catálogos, SLA, tarifas y topología se gestionan solo en entorno autorizado.
+
+**Formato de ejecución de cada tarea:** problema/objetivo en el título, alcance y plan en «Trabajo», hipótesis de reutilización (verificar), dependencias, prioridad, función responsable, criterios de aceptación y pruebas, riesgo/rollback, evidencia y estado. No-alcance común: servicios de otras empresas, módulos de abonados, costes/proveedores no aprobados, datos reales en Git y despliegue no autorizado. Antes de ejecutar, concretar prueba, rama, estimación y rollback específico; tras ejecutar, escribir evidencia (SHA, CI, entorno, fecha, resultado), enlazar PR/issue y actualizar estado. 
+
+### Política de rollback y pruebas comunes
+
+| Clase | Riesgo / rollback obligatorio |
+|---|---|
+| DOC | Riesgo de decisiones incorrectas o sin evidencia; reversible por commit de documentación, registrar nueva decisión sin borrar histórico. Pruebas mediante revisión, trazabilidad y conciliación con fuentes. |
+| INF | Riesgo de disponibilidad/configuración. Prechecks de identidad; config versionada sin secretos, staging, backup o snapshot cuando aplique, verificación postcambio; revertir versión/config segura probada. Ningún cambio productivo por defecto. |
+| DB | Riesgo de integridad, acceso e idempotencia. Migración aditiva o reversible probada en aislamiento, copia y restauración según impacto; revertir aplicación/flags o movimientos compensatorios autorizados sin perder originales. Pruebas SQL/RLS/RPC, concurrencia, idempotencia, upgrade y base vacía según caso. |
+| SEC | Riesgo de confidencialidad/privilegios. Pruebas negativas por roles/ámbitos y evidencias privadas. Fallar cerrado/inhabilitar acceso si hay fallo; no revertir a un estado inseguro; rollback validado y autorizado. |
+| UI | Riesgo de regresión operativa. Feature flag o rollback de build probado, sin romper datos y permisos; walkthrough web/móvil, accesibilidad y regresiones. |
+| QA | Riesgo de falso positivo o fuga de datos. No avanzar gate si falla, corregir/repetir prueba con fixtures sintéticos. Se revierte la activación del piloto o cambio de entorno según el runbook y autorización. |
+
+## Resumen
+
+| Fase | Tareas | P0 | P1 | Gate |
+|---|---:|---:|---:|---|
+| 0 · Fundamentos y levantamiento | 6 | 5 | 1 | G0 |
+| 1 · Base FieldFleet ejecutable y segura | 8 | 7 | 1 | G1 |
+| 2 · Configuración territorial, red mínima y SLA | 8 | 7 | 1 | G2 |
+| 3 · Vertical de negocio: de ticket a fichero final | 15 | 13 | 2 | G3 |
+| 4 · Industrialización y operativa de campo | 9 | 0 | 9 | G4 |
+| 5 · Piloto, salida a producción y operación | 4 | 3 | 1 | G5 |
+| **Total** | **50** | **35** | **15** | — |
+
+## Fase 0 — Fundamentos y levantamiento
+
+**G0 — alcance, responsables, criterios de validación y entorno identificados; muestras autorizadas disponibles o las tareas dependientes bloqueadas. Sin datos reales ni producción.**
+
+### MR-001 — Validar licencia, titularidad y perímetro de uso
+
+- [ ] **P0 · Pendiente** · Dependencias: — · Función propuesta: Dirección.
+- **Trabajo:** Confirmar titular y operador del alojamiento, alcance interno y condiciones para colaboradores; conservar avisos y modificaciones.
+- **Candidato de reutilización / diseño:** ADR-0001, LICENSE y AGENTS.
+- **Aceptación y pruebas:** Decisión documentada; si el régimen de acceso/alojamiento no encaja, bloquea puesta en servicio.
+- **Riesgo/rollback:** clase DOC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-002 — Confirmar VPS, accesos, DNS y entorno autorizado
+
+- [ ] **P0 · Bloqueada: activación/acceso** · Dependencias: MR-001 · Función propuesta: Infraestructura.
+- **Trabajo:** Verificar recursos reales, acceso autorizado, proveedor/ubicación, identidad del entorno y estrategia LAB/staging/producción; no tocar producción.
+- **Candidato de reutilización / diseño:** ADR-0001; deployment/ como ejemplo.
+- **Aceptación y pruebas:** Inventario privado verificado, entorno aislado y criterios de acceso; dominio comprado no equivale a DNS/SSL.
+- **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-003 — Levantamiento de tickets, partes, salida y catálogos
+
+- [ ] **P0 · Bloqueada: muestras** · Dependencias: — · Función propuesta: Producto/Oficina.
+- **Trabajo:** Obtener muestras anonimizadas Q-001–Q-005 (email con ID, ficheros de contrata y oficina, catálogos/reglas e inventario), registrar campos y casos límite, responsable de aceptación.
+- **Candidato de reutilización / diseño:** docs/KNOWLEDGE_BASE_001.md; módulos de documentos y catálogo.
+- **Aceptación y pruebas:** Matriz origen/destino y fixtures sintéticos aprobados; no inventar columnas ni tarifas ni publicar muestras reales.
+- **Riesgo/rollback:** clase DOC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-004 — Levantamiento de red, zonas y SLA
+
+- [ ] **P0 · Bloqueada: datos de negocio** · Dependencias: — · Función propuesta: Operaciones/Producto.
+- **Trabajo:** Recopilar Q-006–Q-010: zonas reales, topología, tipos de actuación, prioridades, SLA/calendarios/pausas, contratas, dispositivos, permisos y comunicación; definir quién confirma cada dato.
+- **Candidato de reutilización / diseño:** docs/PROJECT_MASTER.md; activos, calendario y roles heredados.
+- **Aceptación y pruebas:** Diccionario de negocio y casos de prueba acordados; los valores aún no recibidos quedan explícitamente pendientes.
+- **Riesgo/rollback:** clase DOC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-005 — Gobierno Git, backlog y estrategia de cambios
+
+- [ ] **P0 · Pendiente** · Dependencias: — · Función propuesta: Lead técnico.
+- **Trabajo:** Registrar backlog y estados; comprobar posibilidad de habilitar Issues, rama protegida, PR, checks requeridos, secretos fuera de fork y circuito privado de seguridad; no alterar settings sin aprobación.
+- **Candidato de reutilización / diseño:** AGENTS.md, instrucciones KB y GitHub Actions.
+- **Aceptación y pruebas:** Backlog estable; autorización y evidencia de controles efectivos; si Issues no disponible, conservar ID canónico y enlace de futura issue.
+- **Riesgo/rollback:** clase DOC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-006 — Inventario de reutilización y prueba de encaje funcional
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-003, MR-004 · Función propuesta: Arquitectura/QA.
+- **Trabajo:** Clasificar provisionalmente por módulo REUTILIZAR/ADAPTAR/NUEVO/OCULTAR; contrastar código y muestras disponibles, inventariar modelos/servicios SQL/UI; prueba dinámica de la matriz tras MR-007 y MR-008 en G1.
+- **Candidato de reutilización / diseño:** WorkOrder, Task, Asset, MaintenanceLog, catálogos, inventario, formularios, reporting.
+- **Aceptación y pruebas:** Matriz estática fechada en F0, pruebas dinámicas de los casos prioritarios completadas en G1; archivos y motivos, divergencias registradas sin atribuir funcionalidad probada al mero código.
+- **Riesgo/rollback:** clase DOC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+## Fase 1 — Base FieldFleet ejecutable y segura
+
+**G1 — instalación reproducible, migraciones y build comprobados; CI, autorización, archivos y restauración probados en laboratorio con datos sintéticos. Gate antes de piloto con datos reales.**
+
+### MR-007 — Fijar stack reproducible y construir FieldFleet
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-002 · Función propuesta: Plataforma/Flutter.
+- **Trabajo:** Fijar Flutter/Dart, CLI/runtime Supabase, dependencias e imágenes revisadas; reproducir build web y seleccionar plataformas móviles a validar.
+- **Candidato de reutilización / diseño:** pubspec.yaml, pubspec.lock, .github/workflows/ci.yml, deployment/.
+- **Aceptación y pruebas:** Build en LAB desde checkout limpio, versiones registradas, errores reproducibles; sin actualización masiva sin análisis.
+- **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-008 — Migraciones versionadas y baseline de base de datos
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-007 · Función propuesta: Backend/DevOps.
+- **Trabajo:** Ejecutar migraciones heredadas en base vacía, revisar compatibilidad y ruta de actualización, ledger, fallos y rollback; probar seeds sintéticos y Edge Functions.
+- **Candidato de reutilización / diseño:** supabase/migrations/, supabase/config.toml, supabase/functions/.
+- **Aceptación y pruebas:** Instalación limpia y upgrade probado, estado del ledger comprobado, smoke de funciones; sin repair/reset sobre datos útiles.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-009 — Identidad, usuarios, roles y permisos backend
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-008 · Función propuesta: Backend/QA.
+- **Trabajo:** Conservar Auth/workspaces/roles; roles Admin, coordinación, oficina, almacén, contrata, técnico y auditor propuestos; revisar invitaciones y límites; matriz por ámbito y trabajo asignado.
+- **Candidato de reutilización / diseño:** workspace_member_service, auth_service, RLS/RPC existentes.
+- **Aceptación y pruebas:** Pruebas negativas por rol y ámbito, usuarios sin acceso, revocación e invitaciones; antes de habilitar contratas confirmar licencia/perímetro.
+- **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-010 — Privacidad de evidencias y autorización de archivos
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-009 · Función propuesta: Backend/QA.
+- **Trabajo:** Revisar manejo de adjuntos, imágenes, URLs y permisos; asegurar acceso privado y temporal según rol/ámbito, retención y auditoría; detalle de riesgos fuera de Git.
+- **Candidato de reutilización / diseño:** storage_service, field_form_service, Storage.
+- **Aceptación y pruebas:** Pruebas de acceso anónimo, otra organización o trabajo no asignado, caducidad/revocación y upload seguro.
+- **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-011 — Red, secretos, configuración y observabilidad de LAB
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-002, MR-007 · Función propuesta: Infraestructura.
+- **Trabajo:** Revisar ejemplos Compose/Caddy, separar administración/servicios privados y externos, TLS, firewall/VPN, variables, logs sin datos sensibles y checks de salud.
+- **Candidato de reutilización / diseño:** deployment/, ADR-0001, configuración Supabase.
+- **Aceptación y pruebas:** Escaneo/configuración autorizados, acceso administrativo privado, healthchecks y logs verificados; evidencias sensibles fuera del fork.
+- **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-012 — Backup, restauración y procedimiento de actualización
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-008, MR-011 · Función propuesta: DevOps/QA.
+- **Trabajo:** Definir RPO/RTO con propietario, copia cifrada externa y custodia de claves; ensayar restauración aislada, rollback de migraciones y despliegue reproducible.
+- **Candidato de reutilización / diseño:** deployment/scripts como candidatos, ADR-0001.
+- **Aceptación y pruebas:** Restauración íntegra de datos y archivos sintéticos, checksums y tiempos medidos; no declarar por mera existencia de backup.
+- **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-013 — CI, checks y QA automatizados
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-005, MR-007, MR-008 · Función propuesta: DevOps/QA.
+- **Trabajo:** Ampliar CI a analyze/test/build, SQL/RLS, funciones, dependencias, secretos y E2E crítico; checks exigibles cuando se apruebe gobernanza; reports sin datos reales.
+- **Candidato de reutilización / diseño:** .github/workflows/ci.yml, test/, supabase/tests/.
+- **Aceptación y pruebas:** CI reproducible verde en rama de trabajo y pruebas críticas con resultados; fijar política de warnings, revisión y protección según autorización.
+- **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-014 — Shell de producto, español y navegación por rol
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-007, MR-009 · Función propuesta: Flutter/UX.
+- **Trabajo:** Adaptar navegación/terminología y UI adaptativa; mostrar operaciones, red, planificación, contrata/técnico, oficina, almacén, informes y configuración según rol; ocultar construcción y CRM abonado.
+- **Candidato de reutilización / diseño:** router, home_screen, field_technician_catalog, componentes y tema.
+- **Aceptación y pruebas:** Recorridos de roles en web/móvil con textos y estados coherentes en español; sin pantallas irrelevantes ni accesos vía URL que el backend deba negar.
+- **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+## Fase 2 — Configuración territorial, red mínima y SLA
+
+**G2 — alta de zonas e infraestructuras, inventario mínimo y selección/versionado de SLA probados con Backhaul/FTTH, excepciones, ausencia de regla, calendario y permisos.**
+
+### MR-015 — Catálogo de zonas administrativas y zonas operativas
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-004, MR-008, MR-009 · Función propuesta: Backend/Flutter.
+- **Trabajo:** CRUD jerarquía CCAA/provincia/localidad y agrupación operativa independiente; vigencia, responsable, restricciones de consistencia y permisos; importación geográfica solo tras fuente aprobada.
+- **Candidato de reutilización / diseño:** workspaces/settings, project/customer location y UI de catálogos como soporte.
+- **Aceptación y pruebas:** Crear, editar, desactivar y validar jerarquía/ámbitos; conservar histórico y no duplicar ubicaciones por agrupaciones.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-016 — Catálogo de infraestructura y tipos de activos
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-004, MR-008, MR-009 · Función propuesta: Backend/Flutter.
+- **Trabajo:** Backhaul y FTTH como semillas editables, subtipos/atributos de activo configurables, tipologías, formularios y reglas de vigencia; no fijar topología real sin levantamiento.
+- **Candidato de reutilización / diseño:** asset_category_config, Asset, Property/Project.
+- **Aceptación y pruebas:** Añadir tercer tipo sin cambio de código; configurar subtipos y vigencia; impedir borrado de referencias, probar permisos.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-017 — Asignaciones N:M zona–infraestructura
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-015, MR-016 · Función propuesta: Backend/Flutter.
+- **Trabajo:** Relacionar zona(s), tipo(s), responsable y vigencia; controlar solapamientos, tramos multiámbito y ámbito operativo/administrativo; conservar historial.
+- **Candidato de reutilización / diseño:** modelos y pantallas de configuración/roles.
+- **Aceptación y pruebas:** Una zona con Backhaul y FTTH; un tipo en varias zonas; desactivar sin perder histórico; probar conflictos y autorización.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-018 — Inventario mínimo de activos y tramos FTTH/Backhaul
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-015, MR-016, MR-017 · Función propuesta: Backend/Flutter.
+- **Trabajo:** Adaptar Asset, ubicación y relaciones para nodos/tramos/elementos y pertenencia territorial; ID estable, estado, ubicación, relaciones y referencias; separar almacén de infraestructura.
+- **Candidato de reutilización / diseño:** Asset, asset_category, project/property, map/location.
+- **Aceptación y pruebas:** Crear activos/tramos sintéticos de ambos tipos y vincularlos a zonas/OT sin duplicar; permisos, histórico y búsqueda.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-019 — Catálogo versionado de SLA, calendarios y objetivos
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-004, MR-017 · Función propuesta: Backend/Flutter.
+- **Trabajo:** Panel de políticas/versión, calendario, zona horaria, prioridad/severidad, tipo de intervención, reglas de pausa, objetivos configurables (respuesta, in situ, restablecimiento, definitivo); contrato/operador solo si confirmado.
+- **Candidato de reutilización / diseño:** settings, calendar y notificaciones como componentes; motor propio.
+- **Aceptación y pruebas:** CRUD/clonado/vigencia y auditoría; sin plazos hardcoded; versiones inmutables una vez aplicadas, varios objetivos y prueba de horario.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-020 — Asignación de SLA por zona, infraestructura y criterio
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-019, MR-017 · Función propuesta: Backend/Flutter.
+- **Trabajo:** Resolver coincidencia explícita más específica, fallback deliberado por ámbito, criterios adicionales autorizados; detectar solapamientos y ausencia de regla; validaciones en servidor y preview del panel.
+- **Candidato de reutilización / diseño:** Postgres/RPC, UI de configuración y roles.
+- **Aceptación y pruebas:** Dos zonas×dos tipos con SLA distintos; excepción municipal, fallback, conflicto y sin regla explícitos; tests de permisos/fechas.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-021 — Motor SLA servidor y trazabilidad de objetivos
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-019, MR-020 · Función propuesta: Backend/QA.
+- **Trabajo:** Calcular inicio, vencimiento, pausas, hitos y escalado por versión/calendario; snapshot para incidencia y reloj servidor, sin reinicio por edición ni cierre parcial; pruebas deterministas.
+- **Candidato de reutilización / diseño:** Posible soporte scheduled Edge/pg_cron tras validar; motor propio.
+- **Aceptación y pruebas:** Tests horario/24x7, cambios de versión, pausas, varias fechas objetivo, límites calendario y zona horaria; sin navegador; SLA desconocido no inventado.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-022 — Panel de configuración y aceptación territorial
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-015, MR-016, MR-017, MR-018, MR-019, MR-020, MR-021, MR-014 · Función propuesta: Flutter/QA.
+- **Trabajo:** Consolidar UX de zonas, infraestructura, activos, SLA y asignaciones, vista previa y alertas de conflictos; auditar cambios y validar por roles.
+- **Candidato de reutilización / diseño:** componentes de settings, catálogos y auditoría heredados.
+- **Aceptación y pruebas:** Walkthrough web de crear zona y políticas distintas; cambio de versión preserva histórico; vistas de configuración ordenadas y permisos efectivos.
+- **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+## Fase 3 — Vertical de negocio: de ticket a fichero final
+
+**G3 — flujo representativo de punta a punta con ticket original, incidencia multi-OT, subcontrata, parte, materiales, mapeo de partidas, SLA, aprobación y fichero final validado; comparado con muestras aprobadas.**
+
+### MR-023 — Dominio externo: ticket, original y deduplicación
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-003, MR-008, MR-009, MR-010 · Función propuesta: Backend/Oficina.
+- **Trabajo:** Modelar origen+ID externo obligatorio, ID interno, original/adjuntos protegidos, versiones de reenvío, normalización, errores y discrepancias; validar unicidad con muestras.
+- **Candidato de reutilización / diseño:** Storage, documentos, proyectos y servicios reutilizables.
+- **Aceptación y pruebas:** Ticket duplicado/reenvío no crea otra incidencia ni borra original; falta de ID a cola de revisión; auditabilidad y permisos.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-024 — Bandeja de entrada email y registro manual asistido
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-023, MR-011 · Función propuesta: Backend/Operaciones.
+- **Trabajo:** Definir canal autorizado y parser a partir de Q-001, con idempotencia, registro de origen, adjuntos, cuarentena/reintentos, fallback manual y supervisión; no acoplar correo ajeno.
+- **Candidato de reutilización / diseño:** email/Edge e infraestructura de notificaciones como soporte, parser propio.
+- **Aceptación y pruebas:** Fixtures normal, sin ID, duplicado, adjunto inválido y error transitorio; sin pérdida, registro de fallo y reintento; correo real solo tras autorización.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-025 — Incidencia de infraestructura, afectación y SLA
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-018, MR-020, MR-021, MR-023 · Función propuesta: Backend/Flutter.
+- **Trabajo:** Crear incidencia desde ticket/manual, clasificar severidad, activos/tramos afectados, zona/tipo, realidad observada; snapshot SLA según política y estados propuestos, preservar origen.
+- **Candidato de reutilización / diseño:** Project, property_issue, Task, WorkOrder como candidatos; entidad específica si necesario.
+- **Aceptación y pruebas:** Ticket→incidencia con múltiples activos, discrepancias y snapshot SLA; ausencia de asignación visible; permisos; audit trail.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-026 — Órdenes de trabajo y transición operativa
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-025, MR-009 · Función propuesta: Backend/Flutter.
+- **Trabajo:** Adaptar WorkOrder, historial y tareas; múltiples OT por incidencia y OT autónoma preventiva; asignación, aceptación, ejecución, revisión, cancelación/reapertura según reglas aprobadas.
+- **Candidato de reutilización / diseño:** WorkOrder, WorkOrderService, all_work_orders_screen, Task.
+- **Aceptación y pruebas:** Incidencia multi-OT; finalización parcial no cierra incidencia ni reinicia SLA; transiciones no autorizadas denegadas, eventos auditados.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-027 — Contratas, cuadrillas, asignación y circuito de entrega
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-026, MR-009, MR-014 · Función propuesta: Backend/Flutter.
+- **Trabajo:** Reutilizar Vendor, contactos, planificación y roles; limitar acceso a trabajos asignados; asignar, notificar, reasignar, aceptar/rechazar y seguir; canal de contrata definido.
+- **Candidato de reutilización / diseño:** Vendor, vendor_service, work_orders, calendar/schedule.
+- **Aceptación y pruebas:** Contrata A no ve trabajos B, reasignación auditable, confirmación cuando proceda; circuito/licencia para acceso externo validado antes de activarlo.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-028 — Material: entrega previa y saldo por origen
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-003, MR-009, MR-027 · Función propuesta: Backend/Almacén.
+- **Trabajo:** Adaptar movimientos/existencias; entregas de material Fibraport a contrata/cuadrilla incluso antes de la existencia del ticket/OT, origen explícito, unidades, historial, devolución y saldo; vinculación posterior auditada y propiedad según contrato.
+- **Candidato de reutilización / diseño:** inventory_stock_movement_service, inventory_item_service, Asset.
+- **Aceptación y pruebas:** Entrega previa y devolución con saldo correcto; posterior asociación a OT sin nueva salida; operaciones idempotentes, atómicas y permisos; no confundir propiedad y consumo.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-029 — Recepción del parte de ejecución de contrata
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-003, MR-026, MR-027, MR-010 · Función propuesta: Backend/Oficina.
+- **Trabajo:** Importar fichero según esquema validado; conservar original, datos ejecutados y relación ticket/OT; partes/actuaciones múltiples, validación de filas, versiones de rectificación.
+- **Candidato de reutilización / diseño:** FieldFormService, DocumentService, WorkOrder items; importador nuevo según formato.
+- **Aceptación y pruebas:** Fixtures Q-002: normal, rectificado, campos inválidos, ID incorrecto; error por fila, no duplicación ni pérdida, registro de revisión.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-030 — Captura técnica, evidencias y mediciones
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-026, MR-029, MR-010, MR-014 · Función propuesta: Flutter/Operaciones.
+- **Trabajo:** Adaptar formularios/checklists y evidencias privadas por tipo de activo/actuación; fotos, mediciones, ubicación, firma cuando proceda, validación y borrador; no inventar exigencias.
+- **Candidato de reutilización / diseño:** FieldFormService, field_form_fill_screen, Storage, GPS y widgets de campo.
+- **Aceptación y pruebas:** Parte con medición/evidencia requerida, rechazo si falta, historial y privacidad; casos Backhaul/FTTH con muestras sintéticas.
+- **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-031 — Consumos, devoluciones y conciliación por trabajo
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-028, MR-029 · Función propuesta: Backend/Almacén/QA.
+- **Trabajo:** Vincular líneas de parte a movimientos transaccionales y origen Fibraport/contrata, unidades/series cuando proceda; reservas/ajustes autorizados, conciliación y reversión de rectificación.
+- **Candidato de reutilización / diseño:** RPC de inventario y movimientos heredados.
+- **Aceptación y pruebas:** Entrega menos consumo/devolución = saldo; importación/reintento no duplica; rectificación compensatoria conserva historial; pruebas concurrentes.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-032 — Catálogos de partidas origen y destino independientes
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-003, MR-008, MR-009 · Función propuesta: Backend/Oficina.
+- **Trabajo:** Reutilizar catálogo/partidas y unidades; separar catálogo de contrata y de reconocimiento, código/unidad/vigencia/versiones, precios solo si se confirman, permisos y carga validada.
+- **Candidato de reutilización / diseño:** catalog_service, catalog_screen, presupuestos y WorkOrder items.
+- **Aceptación y pruebas:** Importar dos catálogos sintéticos con códigos y unidades distintas; versiones vigentes, duplicados detectados, importación no destructiva, precios privados.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-033 — Motor de mapeo de partidas y desgloses versionado
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-032, MR-029, MR-003 · Función propuesta: Backend/Oficina.
+- **Trabajo:** Reglas 1:1, 1:N, N:1 y condicionales; unidad/cantidad/factor o regla aprobada; conservar origen, regla/versión, destino, excepciones no mapeadas. No inferir partidas/tarifas con IA.
+- **Candidato de reutilización / diseño:** catalog_service y documentos/budget como soporte; motor específico.
+- **Aceptación y pruebas:** Golden fixtures de equivalencia, desgloses, agrupaciones, ausencia, unidad inválida y rectificación; reproducibilidad y preservación de aprobado.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-034 — Revisión de oficina, correcciones y aprobación
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-029, MR-031, MR-033, MR-025 · Función propuesta: Flutter/Oficina/QA.
+- **Trabajo:** Cola y vista de diferencias entre aviso, parte, consumos y propuesta de mapeo; aprobar/rechazar/requerir revisión, trazabilidad; no cerrar si faltan validaciones acordadas.
+- **Candidato de reutilización / diseño:** document/service, formularios, auditoría y roles.
+- **Aceptación y pruebas:** Casos discrepancia, partida sin mapeo, corrección, aprobación por rol; guardar historial y conservar versión anterior; SLA y estados consistentes.
+- **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-035 — Exportación conforme a esquema final y control de envíos
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-003, MR-033, MR-034 · Función propuesta: Backend/Oficina.
+- **Trabajo:** Generar fichero de salida según Q-003, validar columnas/ tipos/formatos/orden, versiones y vínculo al origen; vista previa, descarga/envío autorizado y registro; no asumir formato ni destinatario.
+- **Candidato de reutilización / diseño:** Document service, PDF/CSV export heredados si encajan.
+- **Aceptación y pruebas:** Comparación exacta con fixture aprobado, reproceso idempotente, rechazo de errores; historial de versiones y constancia de envío; no envío real sin autorización.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-036 — Conciliación de partidas y resultado reconocido
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-031, MR-032, MR-035 · Función propuesta: Oficina/Backend.
+- **Trabajo:** Distinguir partidas/costes de contrata, consumo, importe esperado, enviado y reconocido; registro de discrepancias solo si existen datos/criterios aprobados; sin automatizar liquidación real.
+- **Candidato de reutilización / diseño:** reporting, catálogo, presupuestos heredados como candidatos.
+- **Aceptación y pruebas:** Fixture con diferencias y estados; trazabilidad a línea origen/destino; no mezclar cantidades/valores ni calcular tasas no aportadas.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-037 — E2E y aceptación de la vertical MVP
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-022, MR-024, MR-025, MR-026, MR-027, MR-028, MR-029, MR-030, MR-031, MR-032, MR-033, MR-034, MR-035, MR-013, MR-036 · Función propuesta: QA/Producto/Oficina.
+- **Trabajo:** Probar end-to-end con casos sintéticos representativos: Backhaul/FTTH, zonas/SLA, ticket duplicado, trabajo multi-OT, material propio/entregado, parte rectificado, equivalencia y salida final.
+- **Candidato de reutilización / diseño:** Pruebas Flutter/SQL/Edge, fixtures y walkthrough de roles.
+- **Aceptación y pruebas:** Gate G3: resultados esperados comparados, datos y permisos consistentes, evidencia CI y E2E, tratamiento de excepciones; sin integrar/desplegar por mera prueba parcial.
+- **Riesgo/rollback:** clase QA; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+## Fase 4 — Industrialización y operativa de campo
+
+**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad del piloto; reconciliación y prueba offline cuando corresponda.**
+
+### MR-038 — Inventario de red ampliado, GIS y topología
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-018, MR-004, MR-037 · Función propuesta: Backend/GIS/Flutter.
+- **Trabajo:** Importar/exportar fuentes autorizadas, capas de activos/tramos, relaciones y afectación, dedup/validación/preview; filtrar territorio/tipo y navegación, permisos de red.
+- **Candidato de reutilización / diseño:** Asset, Property, project location y mapas existentes.
+- **Aceptación y pruebas:** Fixture GIS sintético, tramos multiámbito y revisión de duplicados; prueba de mapa, precisión y no publicación de red real.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-039 — Preventivo: planes, listas e inspecciones
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-018, MR-026, MR-030, MR-037 · Función propuesta: Backend/Flutter.
+- **Trabajo:** Crear planes por tipo activo/tramo/ubicación, periodicidad/vigencia y checklist; OT automatizada; hallazgo abre incidencia correctiva sin depender de ticket de email; histórico/próxima visita.
+- **Candidato de reutilización / diseño:** MaintenanceLog, Task recurrencia, FieldForm, agenda.
+- **Aceptación y pruebas:** Crear plan y vencimiento, OT única por periodo, anomalía vinculada, aplazamiento auditado; prueba de idempotencia y siguiente vencimiento.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-040 — Planificación avanzada y capacidad de cuadrillas
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-027, MR-039, MR-037 · Función propuesta: Flutter/Operaciones.
+- **Trabajo:** Adaptar calendario/Gantt y capacidades; técnicos, guardias, zonas, habilidades, vehículos y asignación masiva controlada; vista de urgencias y preventivos.
+- **Candidato de reutilización / diseño:** Schedule dashboard, Task, calendar/capacity, vehicle.
+- **Aceptación y pruebas:** Conflictos y reasignación visible, agenda por zona y cuadrilla, guardias y disponibilidad; pruebas de concurrencia y permisos.
+- **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-041 — Movilidad offline fiable y recuperación
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-030, MR-031, MR-037 · Función propuesta: Flutter/Backend/QA.
+- **Trabajo:** Diseñar persistencia local protegida, cola de parte/fotos/medidas y movimientos autorizados, idempotencia, reintentos, conflictos, caducidad de acceso y borrado seguro; delimitar operaciones offline de alto riesgo.
+- **Candidato de reutilización / diseño:** field dashboard, photo upload, field forms y connectivity de origen.
+- **Aceptación y pruebas:** Modo avión, reinicio, cobertura intermitente y conflicto; conservar sin duplicación ni pérdida; revocación; aceptación en dispositivo real antes del piloto si necesario.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-042 — Alertas SLA, escalado y automatización robusta
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-021, MR-025, MR-027, MR-037 · Función propuesta: Backend/DevOps.
+- **Trabajo:** Worker/scheduler servidor con eventos, outbox, deduplicación, reintentos, escalado por objetivo y destinatarios configurados; entregar email/push tras autorización y pruebas.
+- **Candidato de reutilización / diseño:** automation_service, notification service/Edge/push; validación servidor nueva.
+- **Aceptación y pruebas:** Relojes, alertas y escalado sin navegador, fallos transitorios sin envío duplicado; registros y recuperación, simulaciones temporales.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-043 — Almacén ampliado y control de equipos
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-028, MR-031, MR-037 · Función propuesta: Almacén/Backend.
+- **Trabajo:** Ampliar stock multiubicación, transferencia, series/lotes, furgonetas si procede, ajustes autorizados, inventario físico y consulta de contrata; conciliación sin afectar propiedad real sin regla.
+- **Candidato de reutilización / diseño:** Inventory, Asset, vehicle, inventory RPC.
+- **Aceptación y pruebas:** Transferencia atómica, no duplicación y permisos; saldo, serie, devolución y ajuste auditados; pruebas concurrentes.
+- **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-044 — Panel de operaciones e informes SLA y preventivos
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-037, MR-038, MR-039, MR-042 · Función propuesta: Flutter/Backend/QA.
+- **Trabajo:** Dashboard por zona/tipo, severidad, estado, tiempo restante, SLA en riesgo/incumplido, preventivos vencidos, productividad y calidad del parte; exportación y filtros por rol.
+- **Candidato de reutilización / diseño:** reporting_dashboard, dashboard widgets y métricas heredadas.
+- **Aceptación y pruebas:** Métricas conciliadas con fixtures y snapshots SLA; tiempo restante correcto, filtros N:M, sin incluir datos no autorizados; no ocultar SLA no configurado.
+- **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-045 — Informe de materiales, partidas, calidad y auditoría
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-036, MR-043, MR-037 · Función propuesta: Oficina/Flutter/QA.
+- **Trabajo:** Informes conciliados por ticket, OT, contrata, zona/tipo, material entregado/consumido/devuelto, mapeo y fichero generado, diferencias; trazabilidad de cambios administrativos.
+- **Candidato de reutilización / diseño:** reporting, budget/document services y settings audit.
+- **Aceptación y pruebas:** Totales reconciliados con fixtures; drill-down hasta origen sin exponer fuera de ámbito, reportar faltantes y discrepancias explícitamente.
+- **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-046 — Rendimiento, accesibilidad y regresiones de campo
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-038, MR-039, MR-040, MR-041, MR-042, MR-043, MR-044, MR-045, MR-013 · Función propuesta: QA/Plataforma.
+- **Trabajo:** Medir volumen sintético representativo, consultas/mapas/colas, movilidad, UI y permisos; criterios acordados según dispositivos reales; ejecutar regresiones y corregir P0.
+- **Candidato de reutilización / diseño:** tests, UI tokens, Supabase índices y observabilidad.
+- **Aceptación y pruebas:** Protocolos de rendimiento/accesibilidad y pruebas de campo con evidencia; objetivos medidos no inventados, recorrido completo sin regresión crítica.
+- **Riesgo/rollback:** clase QA; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+## Fase 5 — Piloto, salida a producción y operación
+
+**G5 — aceptación operativa, cero P0 abiertos, respaldo/restauración y rollback comprobados, ventana aprobada y verificación operativa; no confundir esta planificación con autorización de despliegue.**
+
+### MR-047 — Piloto controlado y formación por perfiles
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-012, MR-037, MR-046 · Función propuesta: Producto/Operaciones.
+- **Trabajo:** Definir alcance/usuarios/periodo, entorno, datos autorizados y soporte; ensayar operativa real representativa con técnicos, contrata y oficina; formación y checklist.
+- **Candidato de reutilización / diseño:** Shell, flujos y procedimientos acreditados.
+- **Aceptación y pruebas:** Piloto autorizado, UAT con evidencia, incidencias priorizadas, permisos y modelo SLA validados con responsables; cero P0 sin resolver antes de salida.
+- **Riesgo/rollback:** clase QA; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-048 — Preproducción, runbooks y plan de recuperación
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-047, MR-012, MR-013 · Función propuesta: DevOps/QA.
+- **Trabajo:** Preparar entorno final separado, identidad/secretos, monitorización, alertas, backups y simulacro de restauración/rollback, estrategia de alta y migraciones; ventana y responsabilidades.
+- **Candidato de reutilización / diseño:** ADR-0001, CI/CD y scripts revisados.
+- **Aceptación y pruebas:** Checklist firmado/confirmado: restauración, migraciones, rollback, soporte, smoke tests, evidencias privadas; sin tocar producción sin aprobación.
+- **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-049 — Salida a producción autorizada
+
+- [ ] **P0 · Bloqueada: autorización** · Dependencias: MR-048 · Función propuesta: DevOps/Propietario.
+- **Trabajo:** Solicitar autorización de ventana concreta, verificar prechecks/SHA/checks/migraciones/backup; desplegar solo alcance aprobado, smoke y rollback ante fallo. No hay autorización implícita.
+- **Candidato de reutilización / diseño:** Pipeline validado y runbook.
+- **Aceptación y pruebas:** Permiso explícito, entorno y versión acreditados, checks y smoke efectivos; incidentes/rollback documentados; sin acceso a datos fuera de alcance.
+- **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-050 — Seguimiento, soporte y roadmap post-piloto
+
+- [ ] **P1 · Pendiente** · Dependencias: MR-049 · Función propuesta: Producto/Operaciones.
+- **Trabajo:** Registrar métricas, errores, soporte, releases y backlog; revisar SLA/operativa y deudas; evaluar futuras instalaciones/averías de abonados, IA o conectores propios solo con aprobación.
+- **Candidato de reutilización / diseño:** reporting/logs y documentación de gobierno.
+- **Aceptación y pruebas:** Informe de seguimiento con versión/estado/evidencia, próximos cambios autorizados; preservar independencia y no activar módulos futuros por defecto.
+- **Riesgo/rollback:** clase DOC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+## Fuera del alcance y decisiones de futuro
+
+Instalación de abonados, averías de abonados, IA/MCP avanzada, optimización de rutas especializada y conectores con otros sistemas se evalúan solo posterior a MVP/piloto y con aprobación específica. No se contabilizan como deuda comprometida ni se habilitan por defecto. Los recursos comunes podrán reutilizarse sin mezclar lógicas de negocio.
+
+**NEXT autorizado documentalmente:** MR-003/MR-004 (levantamiento con datos anonimizados), MR-001 (titularidad/licencia), MR-002 tras activación y autorización de acceso, MR-005 (gobierno), y análisis estático MR-006. No hay autorización implícita de cambios productivos.

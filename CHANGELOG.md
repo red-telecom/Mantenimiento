@@ -13,3 +13,15 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 **Verificación:** documental. No se ha ejecutado un build, CI, despliegue ni prueba funcional nueva por estas actualizaciones. No hay entorno de producción acreditado.
 
 **NEXT:** activación del VPS, control de seguridad y recepción de muestras anonimizadas del proceso operativo.
+
+## 2026-12-16 — Plan integral y registro de pendientes (documental)
+
+- Se reconcilian BLUEPRINT, KB-001 y la especificación territorial/SLA con los requisitos de Backhaul/FTTH, zonas e infraestructura N:M, SLA parametrizables y el circuito ticket–contrata–parte–material–mapeo–exportación.
+- [ADR-0002](docs/adr/0002-territorial-sla.md): requisito confirmado de configuración; diseño de versionado, asignación y precedencia propuesto a validar.
+- [Roadmap v002](roadmap.md) define seis fases y seis gates con estrategia de reutilización, ruta crítica y aceptación E2E.
+- [BACKLOG](docs/BACKLOG.md) registra MR-001 a MR-050 (35 P0 y 15 P1), dependencias, criterios de aceptación/pruebas y seguimiento. GitHub Issues está deshabilitado; registro versionado provisional, no 50 issues GitHub.
+- PROJECT_MASTER se identifica como especificación complementaria a BLUEPRINT, evitando dos documentos maestros contradictorios.
+
+**Verificación:** documental, sin implementación ni despliegue. No se afirma CI ni pruebas funcionales verdes. Hallazgos sensibles y muestras reales quedan fuera del fork público.
+
+**NEXT:** MR-001 a MR-005 según disponibilidad y condiciones de acceso, MR-006 análisis inicial y posterior validación; laboratorio y G1 tras activación del VPS y autorización.
