@@ -1,0 +1,138 @@
+# KNOWLEDGE BASE 001 — Mantenimiento Fibraport
+
+**Registro canónico de conocimiento técnico-funcional persistente.**  
+**Fecha de inicio / revisión:** 2026-12-16 · **Proyecto:** Mantenimiento Red (Fibraport)
+
+Este documento complementa [BLUEPRINT](../BLUEPRINT.md). Recoge lo decidido, lo comunicado y lo pendiente, con separación explícita entre requisito, propuesta e implementación verificada. Las decisiones operativas sensibles y ficheros reales se guardan fuera del fork público.
+
+## 1. Registro de decisiones
+
+| ID | Fecha | Estado | Decisión |
+|---|---|---|---|
+| DEC-001 | 2026-12-16 | Confirmada | Herramienta interna de Fibraport, empresa independiente; no SaaS multiempresa. |
+| DEC-002 | 2026-12-16 | Confirmada | MVP de mantenimiento de infraestructura de fibra, preventivo y correctivo. Instalaciones y averías de abonados podrán evaluarse después como flujos propios, no dentro del alcance inicial. |
+| DEC-003 | 2026-12-16 | Confirmada | Autonomía empresarial, datos, identidad e infraestructura propios; sin integración automática con otras plataformas. Cualquier conector requiere alcance autorizado. |
+| DEC-004 | 2026-12-16 | Confirmada | Fork de FieldFleet como base candidata, sujeto a viabilidad técnica y licencia. Mantener atribución, licencia y modificaciones. |
+| DEC-005 | 2026-12-16 | Confirmada | Dominio adquirido: mantenimientored.es. |
+| DEC-006 | 2026-12-16 | Inicial | VPS propio, Ubuntu 24.04 LTS, Docker, Supabase autohospedado, Flutter, Caddy. Sizing, DNS, entornos, acceso privado y backup: [ADR-0001](adr/0001-infrastructure.md). Recursos reales y configuración pendientes de verificación. |
+| DEC-007 | 2026-12-16 | Confirmada por descripción del proceso | Ticket externo con ID obligatorio; preservar aviso original y registrar realidad de campo diferenciada; subcontrata y oficina usan esquemas distintos. |
+| DEC-008 | 2026-12-16 | Confirmada por descripción del proceso | Material previamente entregado; trabajo puede usar material propio o de la contrata. Registrar origen. |
+| DEC-009 | 2026-12-16 | Confirmada por descripción del proceso | Catálogo de partidas de subcontrata y catálogo de reconocimiento/retribución a Fibraport pueden diferir en nomenclatura, nivel de desglose y correspondencia. Requieren mapeo. |
+
+**Regla de interpretación:** la descripción de negocio del 16/12/2026 fija el flujo general, no todavía las columnas, protocolos, tasas, estructura contractual o todas las excepciones. Todo lo que sigue marcado como propuesta debe contrastarse con el material real.
+
+## 2. Flujo real comunicado y especificación inicial
+
+| Paso | Operativa comunicada | Resultado que la herramienta debe cubrir |
+|---|---|---|
+| 0. Entrega de materiales | Inventario previo y entrega de material. | Trazabilidad de entrega, saldos y responsable; procedencia del material por registro. |
+| 1. Entrada | Llega correo con ticket que contiene un ID obligatorio. El aviso inicial puede no ajustarse a la realidad. | Capturar y conservar mensaje/adjunto original, registrar ID externo y discrepancia. |
+| 2. Asignación | Se envía el ticket a la subcontrata y se asigna. | Trabajo ordenado, responsable, fecha, instrucciones y seguimiento. |
+| 3. Ejecución | La subcontrata genera un fichero conforme al esquema facilitado; trabaja con materiales propios o entregados. | Recepción estructurada del parte, relación con ticket/OT y originales, materiales, líneas ejecutadas y evidencias si proceden. |
+| 4. Oficina | Con el fichero recibido, la oficina genera el fichero que se envía al destinatario. | Revisión, mapeo y validaciones, vista previa, exportación, trazabilidad entre origen y destino y control de envíos/revisiones. |
+
+**La entrada externa no será la única representación del trabajo.** Una propuesta de modelo distingue ticket/aviso recibido, incidencia o necesidad operativa, orden de trabajo, parte ejecutado, revisión y fichero final. Permite conservar el dato de origen sin sobrescribir discrepancias y auditar la transformación.
+
+### 2.1 Ticket, ejecución y excepciones (propuesta)
+
+- Clave de deduplicación del ticket: origen + identificador externo (la unicidad global, reenvíos y actualizaciones deben verificarse); el ID interno es independiente. El ID externo no se elimina por cambio de datos.
+- Mantener originales, campos declarados inicialmente y realidad observada; correcciones con historial, autor, motivo y fecha.
+- Una incidencia puede originar una o varias OT. Una OT puede requerir varias actuaciones, materiales y evidencias. No equiparar de forma rígida ticket, OT y parte.
+- Estados a validar: recibido, pendiente de clasificación, asignado, aceptado, en ejecución, parte recibido, en revisión, requiere corrección, validado, exportado, enviado y cerrado. La lista no se considera aprobada ni implementada.
+- Correos duplicados, tickets sin ID reconocible, fichero incompatible, parte incompleto, revisión, cancelación, múltiples actuaciones o reasignación deben contar con tratamiento explícito. No perder ni inferir silenciosamente información.
+- Los SLAs y calendarios se definirán por contrato/urgencia; la herramienta debe permitir trazabilidad y cómputo en servidor cuando se aprueben reglas.
+
+### 2.2 Preventivo (propuesta)
+
+Activo/tramo → plan y periodicidad → OT programada → inspección y mediciones → registro de anomalía → corrección o incidencia vinculada → próxima intervención. No imponer la dependencia de un correo de ticket a todo trabajo preventivo.
+
+## 3. Partidas y transformación (núcleo diferencial)
+
+**Requisito de negocio:** las partidas ejecutadas por la contrata suelen ser menos desglosadas o tener otra denominación que las partidas abonadas al responsable de infraestructura. Se conservarán ambos catálogos y su correspondencia.
+
+### Propuesta de diseño
+
+- Catálogo A: partidas de la contrata (código, descripción, unidad, vigencia y coste cuando se confirme).
+- Catálogo B: partidas de salida/reconocimiento (código, descripción, unidad, vigencia e importe cuando se confirme).
+- Regla de equivalencia: catálogo origen/versión, código o condición aplicable, destino/versión, cantidad/factor, condiciones, vigencia, prioridad, autor y estado de revisión. No asumir que todas las reglas serán matemáticas.
+- Contemplar correspondencia 1:1, 1:N, N:1 y excepciones sin correspondencia o condicionadas al material, actuación o evidencia. Las reglas se validarán contra ejemplos reales.
+- Guardar entrada original, regla y versión aplicada, resultado propuesto, modificaciones autorizadas y registro de aprobación. Permitir recalcular una propuesta sin alterar el histórico aprobado.
+- Identificar las partidas no mapeadas, unidades incompatibles, duplicidades, cantidades fuera de criterio y totales no conciliados. Requerir revisión antes de generar la versión final correspondiente.
+- No confundir coste de contrata, consumo de stock, importe esperado de Fibraport, importe enviado e importe reconocido. Las tarifas y liquidaciones reales están pendientes de entrega.
+
+Ejemplo puramente sintético: una actuación de contrata puede desglosarse en varias líneas de salida; el número, unidad y condiciones de dichas líneas proceden del catálogo y reglas aprobadas, no de texto generado por IA.
+
+## 4. Materiales, stock y evidencias
+
+### Requisitos y propuestas
+- Registrar entrega anticipada a subcontrata/cuadrilla (material, cantidad, unidad, origen, destino, fecha y referencia); saldo y posibles devoluciones.
+- Diferenciar material de Fibraport, material propio de contrata y material que deba regularizarse. No dar por hecho qué propiedad o responsabilidad corresponde sin confirmar contrato.
+- Movimientos vinculados a trabajo e intervención, historial y conciliación. Series, lotes, almacenes, furgonetas, roturas y ajustes según el inventario real.
+- Evidencias (fotografías, mediciones, fechas, localización, firmas cuando proceda) ajustadas al checklist de cada tipología. Acceso privado y retención adecuada.
+- Si se requiere trabajo offline: persistir borradores y cola de adjuntos, reintentos idempotentes, validación de conflicto y recuperación tras pérdida de cobertura/reinicio.
+
+**Aceptación inicial propuesta:** conciliar material entregado menos consumos/devoluciones con saldo y justificar cada diferencia; no duplicar movimientos por reenvío del parte.
+
+## 5. Dominios, perfiles y experiencia de uso
+
+### Modelo de dominio propuesto
+- Usuario/rol/ámbito; empresas colaboradoras, cuadrillas/técnicos, planificación.
+- Ticket de origen; incidencia; activo/emplazamiento; OT; actuación/parte; evidencias y mediciones; entrega y movimiento de material.
+- Catálogos y versiones; regla de mapeo; partida origen y destino; revisión/exportación/envío; auditoría.
+- Contrato/criterio de SLA y calendario, cuando se concreten.
+
+Los tipos de activo (p. ej. nodo, OLT/PON, CTO, caja, cable, tramo, puerto) son candidatos a contrastar con el inventario real; no asumir topología ni datos de red.
+
+### UX por rol (propuesta)
+| Rol | Necesidad principal |
+|---|---|
+| Operaciones/Coordinación | Cola de tickets y prioridades, incidencias, mapa, asignación, estados y vencimientos. |
+| Subcontrata/encargado | Trabajos asignados, materiales, parte estructurado y seguimiento, sin acceso ajeno. |
+| Técnico | Trabajo de hoy, diagnóstico, mediciones, evidencias y consumos; facilidad en móvil y red intermitente. |
+| Oficina | Recepción, comparación original/ejecutado, diferencias, mapeo, aprobación, exportación y trazabilidad. |
+| Almacén | Entregas, movimientos, devoluciones, conciliación. |
+| Administración/auditoría | Permisos, catálogos, reglas, historial, métricas y controles según autorización. |
+
+Primero, sencillez y tarea; evitar una interfaz que acumule todo lo heredado. Localización al español, misma navegación y componentes por módulo, trazabilidad visible. Validar con usuarios de campo.
+
+## 6. Base tecnológica heredada e hipótesis de reutilización
+
+En la auditoría estática del 16/12/2026 se observaron 1.001 archivos Dart en `lib/`, 40 áreas de pantallas, 295 migraciones SQL, 22 directorios de Edge Functions con punto de entrada y 39 archivos de pruebas Dart (no un porcentaje de cobertura). El código y la documentación pueden cambiar; estos son datos fechados, no un inventario actual permanente.
+
+| Candidato | Reutilizar / adaptar |
+|---|---|
+| Órdenes, tareas, planificación, Gantt, cuadrillas/contratas | Reutilizar núcleo validado; adaptar entrada externa, incidencias FTTH, estados y asignaciones. |
+| Inventario, activos, movimientos y mantenimiento | Reutilizar lo compatible; desarrollar entrega/conciliación y activos específicos. |
+| Formularios, fotos, PDF, firmas | Adaptar a partes/mediciones y esquemas de salida reales. |
+| Roles, Auth, Storage, notificaciones | Validar permisos de cliente/servidor y privacidad; configurar de manera autónoma. |
+| Portal, CRM, módulos comerciales y construcción | Ocultar lo ajeno al MVP, sin borrado masivo; no introducir dependencias de terceros por defecto. |
+| IA/MCP | Posponer hasta roles, seguridad y flujo base acreditados; sugerencias revisables, no cerrar/liquidar por inferencia. |
+
+El repositorio de referencia incluye Flutter/Supabase y ejemplos de despliegue; no se ha acreditado instalación ni estabilidad en producción. La auditoría identificó bloqueantes de seguridad, gobierno, despliegue y restauración que deben resolverse privadamente. El plan de fases y aceptación vive en [roadmap.md](../roadmap.md); la arquitectura de infraestructura, en [ADR-0001](adr/0001-infrastructure.md).
+
+## 7. Registro de conocimiento pendiente de levantamiento
+
+| ID | Prioridad | Información/artefacto pendiente | Para qué sirve |
+|---|---|---|---|
+| Q-001 | P0 | Ejemplos anonimizados de correo/ticket entrante, adjuntos, ID y reenvíos. | Parseo, deduplicación, original y campos obligatorios. |
+| Q-002 | P0 | Esquema y varios ficheros de contrata (normal, rectificación, con/sin material propio). | Importación, validación y parte ejecutado. |
+| Q-003 | P0 | Fichero final remitido por oficina, columnas, formato, nomenclatura y validaciones del destinatario. | Exportador y aceptación exacta. |
+| Q-004 | P0 | Catálogos de partidas origen/destino, unidades, ejemplos de desglose/mapeos y excepciones. | Motor de transformación, revisión y trazabilidad. |
+| Q-005 | P0 | Inventario y documentos de entrega/devolución, gestión de bienes propios/contrata. | Stock, movimientos, conciliación. |
+| Q-006 | P1 | Circuito de revisión, aprobación, rechazo, reenvío y corrección; responsables. | Estados, permisos, historial. |
+| Q-007 | P1 | Tipologías de incidencia/intervención, activos/emplazamientos, GIS/KML/KMZ si existen, medidas y preventivos. | Modelo de red y checklist. |
+| Q-008 | P1 | Contratos, SLAs, zonas, coordinación, horarios, cuadrillas, dispositivos y conectividad. | Planificación, alertas y pruebas de campo. |
+| Q-009 | P0 | Titularidad y operador de alojamiento; autorización y recursos efectivos de VPS; destino de backup y responsable. | Viabilidad y despliegue seguro. |
+| Q-010 | P1 | Necesidades de comunicación, canal de email/integración de Fibraport y criterios de retención. | Ingesta y avisos sin acoplar otras empresas. |
+
+No cargar material real ni contratos en Git público. Analizarlos en un entorno autorizado y registrar únicamente esquemas sintéticos, reglas abstractas no sensibles y conclusiones aptas para publicación.
+
+## 8. Historial vivo
+
+| Fecha | Fuente | Conocimiento incorporado |
+|---|---|---|
+| 2026-12-16 | Conversación de alcance y proceso con propietario | Uso interno e independiente; mantenimiento de infraestructura; entregas de materiales, email con ID, subcontratas, parte con esquema y fichero final; mapeo. |
+| 2026-12-16 | Auditoría estática de fork | Inventario tecnológico, candidatos a reutilización, límites y necesidad de hardening y pruebas. |
+| 2026-12-16 | Decisión de infraestructura | Dominio comprado, VPS pendiente de activación, ADR-0001 registrado. |
+
+Las siguientes entradas deben incorporar fuente y fecha, estado (confirmada/propuesta/validada/descartada), impacto, responsable o pendiente, y referencia al cambio o evidencia. No registrar como confirmado lo que solo sea una inferencia.

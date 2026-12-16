@@ -80,3 +80,21 @@ the work done.
 - After major actions, check browser console errors and capture screenshots for
   visual confirmation.
 - Test login only with credentials provided in-session; never store them.
+
+
+## Mantenimiento Red / Fibraport — Project Context and Persistent Knowledge
+
+This fork has its own internal infrastructure-maintenance project. The upstream rules above remain in force, including source-available license, attribution, public-repository safeguards and secret handling. No unrelated company integration is implied.
+
+**Required session bootstrap:**
+1. Read [BLUEPRINT.md](BLUEPRINT.md) for scope, decisions, current state and NEXT.
+2. Read [docs/KNOWLEDGE_BASE_001.md](docs/KNOWLEDGE_BASE_001.md) for business processes, requirements, pending information and decision records.
+3. Follow [docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md](docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md) for documentation, evidence, change governance and Definition of Done.
+4. Check [roadmap.md](roadmap.md), [CHANGELOG.md](CHANGELOG.md) and relevant [ADRs](docs/adr/).
+5. Inspect current code, branch, environment and tests. Verify actual local Supabase config/ports before running commands (example ports in documentation may differ).
+
+For every material decision or change, maintain the canonical documents in Git with the relevant evidence and state; do not rely solely on conversation history. Do not copy confidential audit findings, operational credentials, actual tickets, customer or supplier data, private network details or real pricing into this public fork. Work in a protected environment for sensitive material.
+
+The application is intended for independent internal use by Fibraport; infrastructure maintenance first. Subscriber installation and subscriber faults are separate possible later modules, not MVP. Do not integrate other companies' systems without an explicit decision.
+
+Plan → implement → test → integrate → deploy only with authorization and verified prechecks → verify → document. Preserve originals, avoid speculative implementation of unconfirmed business schemas, and distinguish implemented from tested, integrated and deployed. Never report success without evidence.

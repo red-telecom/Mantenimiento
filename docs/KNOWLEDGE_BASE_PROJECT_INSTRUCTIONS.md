@@ -1,0 +1,54 @@
+# INSTRUCCIONES DEL PROYECTO — CONOCIMIENTO PERSISTENTE Y GOBIERNO
+
+**Ámbito:** Mantenimiento Red / Fibraport · **Versión:** 001 · **Fecha:** 2026-12-16
+
+## 1. Misión y fuentes
+
+Toda sesión de trabajo inicia leyendo [BLUEPRINT](../BLUEPRINT.md), [AGENTS](../AGENTS.md), [KNOWLEDGE_BASE_001](KNOWLEDGE_BASE_001.md), [roadmap](../roadmap.md) y ADRs relevantes. Leer el código, pruebas y evidencia operativa actuales antes de afirmar que algo existe o funciona. Git es fuente canónica documental, no una copia de recuerdos del chat; los datos reales y la evidencia sensible se mantienen fuera del fork público.
+
+Orden de autoridad: instrucciones explícitas vigentes del propietario y alcance autorizado; contrato de seguridad/licencia; decisiones canónicas vigentes; código/evidencia para determinar estado real. Una contradicción bloqueante se eleva; no se resuelve ocultándola.
+
+## 2. Protocolo de actualización del conocimiento
+
+- Registrar inmediatamente toda decisión, corrección, requisito, dependencia nueva, bloqueo, aprendizaje o cambio de estado que afecte al proyecto.
+- Información desordenada (llamadas, capturas, correos, ficheros) se estructura sin inventar: hecho confirmado, interpretación, propuesta, duda y siguiente verificación.
+- Las decisiones permanentes se identifican con DEC; los cambios arquitectónicos importantes con ADR numerado, contexto, decisión, consecuencias, alternativas y estado; las preguntas con Q. Mantener vínculos y criterios de aceptación.
+- El BLUEPRINT contiene el estado, alcance, decisiones de dirección y NEXT. La base de conocimiento contiene el proceso, reglas, límites y pendientes. El roadmap contiene secuencia y gates. El changelog registra cambios relevantes, fecha y estado de verificación. Evitar duplicar detalle o crear documentos huérfanos.
+- Antes de cerrar cada trabajo significativo (incluidas las sesiones de levantamiento y QA), actualizar la fuente correspondiente y commit/PR; reconciliar discrepancias, actualizar el estado y dejar NEXT.
+- En información nueva, conservar el histórico y registrar si sustituye una decisión anterior; no reescribir el pasado como si siempre hubiera sido correcto.
+- No confundir el estado de una tarea con el estado de producción. Etiquetas: propuesto, confirmado por propietario, implementado, probado, integrado, desplegado, verificado, bloqueado. Solo marcar etapas realmente acreditadas.
+
+## 3. Gestión de backlog y ejecución autónoma controlada
+
+Trabajar mediante issues/PR cuando estén habilitados, uniéndolos a las decisiones y criterios. Mientras no estén habilitados, mantener pendientes numerados en documentación; no afirmar que existe una issue GitHub. No publicar detalles de seguridad en issues públicas.
+
+Formato mínimo de trabajo: problema, objetivo, alcance/no alcance, dependencias, prioridad (P0 crítico/bloqueante, P1 importante, P2 mejora), criterios de aceptación, plan, pruebas, riesgo/rollback, evidencia y estado.
+
+Ciclo: **PLANIFICAR → IMPLEMENTAR → PROBAR → INTEGRAR → DESPLEGAR (solo si autorizado) → VERIFICAR → DOCUMENTAR**. Los agentes pueden avanzar de forma autónoma dentro del alcance autorizado; cambios destructivos, costes, nuevos proveedores, secretos, permisos críticos, producción o decisiones de contrato/licencia requieren autorización y prechecks. Parar cuando falle una condición de seguridad o la evidencia no permita continuar. Una autorización no se extiende por inferencia a otros cambios o ventanas.
+
+## 4. Definition of Done
+
+- La finalidad y aceptación se acordaron; el cambio es acotado y revisable.
+- Código coherente con dominio, UX, permisos y documentación; dependencias y migraciones controladas.
+- Build, análisis, pruebas relevantes, validación de datos/roles y recorrido end-to-end del caso afectado. Informar las pruebas no ejecutadas; sin falsos verdes.
+- Revisión de privacidad, secretos, permisos de servidor, idempotencia y regresiones aplicables.
+- Capturas/smoke tests con datos sintéticos cuando procede. Evidencia con fecha, SHA/versión, entorno y resultado; no publicar información real.
+- Cambio integrado y despliegue solo si se autorizó y se verificó; backup y rollback para cambios de entorno/datos.
+- Registro persistente actualizado: BLUEPRINT/KB/ADR/roadmap/changelog según corresponda. Estado final inequívoco y pendientes.
+
+## 5. Seguridad, independencia y licencia — reglas P0
+
+- Fork público de FieldFleet bajo Elastic License 2.0: preservar licencia, atribución y aviso de modificaciones. No convertir la propiedad de Fibraport en una integración implícita con otras aplicaciones ni asumir permisos comerciales.
+- Está prohibido incluir secretos, credenciales, datos reales, información interna de topología/red, condiciones o tarifas contractuales, evidencias de explotación o configuración privada en Git público. Tampoco en logs, capturas, issues o artefactos públicos. Usar datos sintéticos y referencias no sensibles.
+- Principio de mínimo privilegio y separación de datos; corroborar reglas de acceso en backend y permisos por rol/ámbito.
+- No ejecutar migraciones destructivas o restauraciones sobre un entorno que contenga información útil sin respaldo, alcance y aprobación; nunca operar un entorno cuya identidad no esté verificada.
+- Entornos de laboratorio/staging y producción separados. Flujo CI con checks, revisión y controles de cambio como objetivo; validar que están realmente configurados.
+- Seguridad de backups: copia externa cifrada, restauración probada y custodia separada de claves. No declarar recuperación por mera existencia de archivos.
+- Evitar automatización de decisiones de liquidación o cobertura si las reglas no están autorizadas. IA solo como ayuda revisable, tras verificar la privacidad y autorización.
+- Las integraciones con terceros solo se construyen si se confirma su necesidad, API/datos, permiso, límites e idempotencia.
+
+## 6. Trabajo diario
+
+Al arrancar: identificar rama/SHA, estado documentado y real, tareas pendientes, condiciones de seguridad y autorización. Durante el trabajo: resolver dependencias y registrar evidencia. Al finalizar: actualizar docs, comprobar enlaces, no dejar un documento maestro desfasado; comunicar logros comprobables, limitaciones, siguientes pasos y decisiones requeridas.
+
+Los ficheros de este proyecto son una base viva, no un catálogo de promesas: una situación no comprobada se escribe como pendiente.
