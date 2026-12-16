@@ -18,6 +18,8 @@ Este documento complementa [BLUEPRINT](../BLUEPRINT.md). Recoge lo decidido, lo 
 | DEC-007 | 2026-12-16 | Confirmada por descripción del proceso | Ticket externo con ID obligatorio; preservar aviso original y registrar realidad de campo diferenciada; subcontrata y oficina usan esquemas distintos. |
 | DEC-008 | 2026-12-16 | Confirmada por descripción del proceso | Material previamente entregado; trabajo puede usar material propio o de la contrata. Registrar origen. |
 | DEC-009 | 2026-12-16 | Confirmada por descripción del proceso | Catálogo de partidas de subcontrata y catálogo de reconocimiento/retribución a Fibraport pueden diferir en nomenclatura, nivel de desglose y correspondencia. Requieren mapeo. |
+| DEC-010 | 2026-12-16 | Confirmada | Backhaul y FTTH como infraestructura inicialmente soportada; zonas administrables (CCAA/provincia/localidad y ámbitos operativos), varios tipos por zona, múltiples SLA parametrizables por combinación. |
+| DEC-011 | 2026-12-16 | Plan registrado | Desarrollo integral por fases, reutilización preferente de FieldFleet y backlog de 50 trabajos MR-001…MR-050; secuencia y diseño propuestos, no funcionalidad implementada. |
 
 **Regla de interpretación:** la descripción de negocio del 16/12/2026 fija el flujo general, no todavía las columnas, protocolos, tasas, estructura contractual o todas las excepciones. Todo lo que sigue marcado como propuesta debe contrastarse con el material real.
 
@@ -40,7 +42,7 @@ Este documento complementa [BLUEPRINT](../BLUEPRINT.md). Recoge lo decidido, lo 
 - Una incidencia puede originar una o varias OT. Una OT puede requerir varias actuaciones, materiales y evidencias. No equiparar de forma rígida ticket, OT y parte.
 - Estados a validar: recibido, pendiente de clasificación, asignado, aceptado, en ejecución, parte recibido, en revisión, requiere corrección, validado, exportado, enviado y cerrado. La lista no se considera aprobada ni implementada.
 - Correos duplicados, tickets sin ID reconocible, fichero incompatible, parte incompleto, revisión, cancelación, múltiples actuaciones o reasignación deben contar con tratamiento explícito. No perder ni inferir silenciosamente información.
-- Los SLAs y calendarios se definirán por contrato/urgencia; la herramienta debe permitir trazabilidad y cómputo en servidor cuando se aprueben reglas.
+- Los SLA se parametrizan por zona e infraestructura, con severidad/tipo de intervención y contrato/operador cuando corresponda; calendarios/objetivos reales pendientes. Mantener versión aplicada, cómputo en servidor, trazabilidad y aviso explícito ante ausencia/conflicto; ver [diseño territorial & SLA](PROJECT_MASTER.md) y [ADR-0002](adr/0002-territorial-sla.md).
 
 ### 2.2 Preventivo (propuesta)
 
@@ -79,7 +81,7 @@ Ejemplo puramente sintético: una actuación de contrata puede desglosarse en va
 - Usuario/rol/ámbito; empresas colaboradoras, cuadrillas/técnicos, planificación.
 - Ticket de origen; incidencia; activo/emplazamiento; OT; actuación/parte; evidencias y mediciones; entrega y movimiento de material.
 - Catálogos y versiones; regla de mapeo; partida origen y destino; revisión/exportación/envío; auditoría.
-- Contrato/criterio de SLA y calendario, cuando se concreten.
+- Zona administrativa/operativa, tipo de infraestructura, asignación N:M, activo/tramo, políticas SLA versionadas, asignaciones y objetivos de SLA aplicado, calendario y severidad; contrato/operador solo si se confirma.
 
 Los tipos de activo (p. ej. nodo, OLT/PON, CTO, caja, cable, tramo, puerto) son candidatos a contrastar con el inventario real; no asumir topología ni datos de red.
 
@@ -108,7 +110,7 @@ En la auditoría estática del 16/12/2026 se observaron 1.001 archivos Dart en `
 | Portal, CRM, módulos comerciales y construcción | Ocultar lo ajeno al MVP, sin borrado masivo; no introducir dependencias de terceros por defecto. |
 | IA/MCP | Posponer hasta roles, seguridad y flujo base acreditados; sugerencias revisables, no cerrar/liquidar por inferencia. |
 
-El repositorio de referencia incluye Flutter/Supabase y ejemplos de despliegue; no se ha acreditado instalación ni estabilidad en producción. La auditoría identificó bloqueantes de seguridad, gobierno, despliegue y restauración que deben resolverse privadamente. El plan de fases y aceptación vive en [roadmap.md](../roadmap.md); la arquitectura de infraestructura, en [ADR-0001](adr/0001-infrastructure.md).
+El repositorio de referencia incluye Flutter/Supabase y ejemplos de despliegue; no se ha acreditado instalación ni estabilidad en producción. La auditoría identificó bloqueantes de seguridad, gobierno, despliegue y restauración que deben resolverse privadamente. El plan integral de seis fases y aceptación vive en [roadmap.md](../roadmap.md), y los 50 pendientes detallados (MR-001–MR-050) en [BACKLOG.md](BACKLOG.md); la arquitectura de infraestructura, en [ADR-0001](adr/0001-infrastructure.md).
 
 ## 7. Registro de conocimiento pendiente de levantamiento
 
@@ -134,5 +136,7 @@ No cargar material real ni contratos en Git público. Analizarlos en un entorno 
 | 2026-12-16 | Conversación de alcance y proceso con propietario | Uso interno e independiente; mantenimiento de infraestructura; entregas de materiales, email con ID, subcontratas, parte con esquema y fichero final; mapeo. |
 | 2026-12-16 | Auditoría estática de fork | Inventario tecnológico, candidatos a reutilización, límites y necesidad de hardening y pruebas. |
 | 2026-12-16 | Decisión de infraestructura | Dominio comprado, VPS pendiente de activación, ADR-0001 registrado. |
+| 2026-12-16 | Requisito de propietario, configuración | Backhaul/FTTH, zonas con múltiples infraestructuras y SLA parametrizables; DEC-010, PROJECT_MASTER y ADR-0002. |
+| 2026-12-16 | Petición de plan integral | Roadmap ampliado, backlog numerado de 50 tareas registrado en Git; sin implementación/despliegue; Issues deshabilitado. |
 
 Las siguientes entradas deben incorporar fuente y fecha, estado (confirmada/propuesta/validada/descartada), impacto, responsable o pendiente, y referencia al cambio o evidencia. No registrar como confirmado lo que solo sea una inferencia.

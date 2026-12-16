@@ -1,74 +1,160 @@
 # ROADMAP — Mantenimiento Red / Fibraport
 
-**Actualizado:** 2026-12-16 · **Estado:** FASE 0, inicio · [Documento maestro](BLUEPRINT.md)
+**Versión:** 002 documental · **Actualizado:** 2026-12-16 · **Estado:** FASE 0, inicio (plan y backlog registrados; no ejecución por este cambio).  
+[BLUEPRINT](BLUEPRINT.md) · [Backlog MR-001…MR-050](docs/BACKLOG.md) · [Base de conocimiento](docs/KNOWLEDGE_BASE_001.md) · [Diseño territorial y SLA](docs/PROJECT_MASTER.md) · [ADR-0001](docs/adr/0001-infrastructure.md)
 
-El orden es una propuesta inicial de planificación basada en el alcance confirmado. No contiene fechas de entrega comprometidas. Prioridades y gates se revisan con evidencia; el VPS y los documentos reales son dependencias inmediatas.
+## 1. Objetivo de producto y estrategia
 
-| Fase | Objetivo | Estado |
+Desarrollar la aplicación interna de Fibraport de mantenimiento preventivo y correctivo de **Backhaul y FTTH**. El MVP debe operar la entrada de tickets externos y la ejecución por contrata/cuadrilla, materiales, revisión de oficina, transformación de partidas y fichero final; asimismo debe soportar zonas, infraestructuras configurables y múltiples SLA desde el panel, no como valores fijos. El núcleo de ejecución y flujo de datos debe funcionar antes de añadir módulos accesorios. Instalaciones/averías de abonados quedan expresamente fuera del MVP; no integrar Dealer/Vicestream ni otras empresas.
+
+**Reutilizar primero, adaptar donde encaje, desarrollar solo el diferencial.** Esta planificación complementa y amplía el roadmap inicial de 16/12/2026, adelantando la configuración territorial/SLA y el flujo completo de transformación del parte. No implica crear una plataforma desde cero ni certificar el software existente.
+
+- Validar los modelos, pantallas, APIs y migraciones de FieldFleet mediante casos reales anonimizados/sintéticos. Conservar código y funcionalidades útiles bajo el alcance/rol; ocultar módulos genéricos innecesarios, sin borrado masivo.
+- Git es la fuente de verdad: cada pendiente tiene un ID estable MR, objetivo, dependencias, prioridad, tarea de desarrollo, aceptación/pruebas, riesgo/rollback y estado en el [backlog](docs/BACKLOG.md).
+- Ejecución: PLANIFICAR → IMPLEMENTAR → PROBAR → INTEGRAR → DESPLEGAR solo con autorización y prechecks → VERIFICAR → DOCUMENTAR.
+- Fases y dependencias son propuestas de planificación aprobables; no se comprometen fechas ni esfuerzo sin conocer VPS, equipo ejecutor, fixtures, requisitos reales y resultados de G1. Las fases pueden solaparse en trabajo seguro independiente, pero no se salta un gate. La autorización de un documento no autoriza cambios productivos.
+- Las prioridades P0 son condiciones críticas de seguridad/entrega y del gate correspondiente; no son 35 emergencias simultáneas. Ordenar por ruta crítica, no por ID sin considerar dependencias.
+
+## 2. Mapa de reutilización de FieldFleet
+
+Candidatos identificados en el árbol y auditoría estática; MR-006 les dará evidencia de ejecución y decisión final. No se presupone que una pantalla o fichero sea suficiente para el requisito.
+
+| Área heredada | Reutilizar / adaptar | Desarrollo diferencial |
 |---|---|---|
-| 0. Fundamentos y alcance | VPS/accesos, dominio, licencia, gobierno, laboratorio, recopilación de artefactos reales. | En curso; dominio adquirido, VPS en espera; documentación inicial registrada. |
-| 1. Base técnica y hardening | Flujos de build, instalación, migraciones, funciones, seguridad, backups, CI, QA. | Pendiente de entorno y controles. |
-| 2. Vertical MVP | Ticket → asignación → parte real → materiales → revisión/mapeo → fichero de salida. | Pendiente de esquemas y catálogos. |
-| 3. Operativa de infraestructura | Red/activos, preventivos, planificación, offline, avisos/SLA y reporting. | Pendiente de validación de alcance detallado. |
-| 4. Piloto y producción | Pruebas sintéticas, piloto controlado, aceptación, despliegue autorizado y soporte. | Bloqueada hasta completar gates. |
-| Futuro | Instalación y averías de abonados con lógica separada. | No autorizado como MVP; por definir. |
+| Auth, workspaces, roles y auditoría | Conservar modelo y servicios compatibles; validar RLS/RPC/funciones, acceso por trabajo y ámbito, archivos y revocación | Matriz de permisos Fibraport/contrata/oficina, alcance territorial y controles de backend |
+| WorkOrder, Task, Project y vendor | Reutilizar órdenes, tareas, histórico, asignación, contratas y contactos | Ticket externo con ID, incidencia separada de OT, multi-OT, estado/validación propios, discrepancia aviso/ejecución |
+| Assets y MaintenanceLog | Reutilizar catálogo/activos/historial, ubicaciones, fechas próximas y tareas recurrentes | N:M zona-infraestructura, tipos editables Backhaul/FTTH, activos/tramos/topología, preventivo con anomalía derivada |
+| Calendario/Gantt, GPS y field dashboard | Reutilizar agenda, capacidad y ubicación, vistas de técnico, equipos y utilidades | Guardia, zona operativa, cuadrillas, despacho y planning; movilidad/offline persistente e idempotente |
+| Inventario y stock movement | Reutilizar materiales, RPC transaccionales y proveedores | Entrega previa a contrata, origen/material propio, conciliación por trabajo y ajustes/rectificaciones trazables |
+| FieldForm, Storage, firmas y documentos | Reutilizar formularios/checklists, capture y render donde encaje | Importación de parte conforme a esquema, originales privados, evidencias/medidas y exportación exacta del fichero final |
+| Catálogo, presupuesto y reporting | Reutilizar catálogos, unidades, elementos, componentes y vistas | Dos catálogos versionados, motor de mapeo 1:1/1:N/N:1/condicional, revisión/conciliación y resultado reconocido |
+| Notificaciones, push y automatización | Reutilizar canal y componentes tras validar seguridad, configuración y funcionamiento | Motor SLA servidor, snapshots de políticas, calendario/pausas, escalados, retry/idempotencia y métricas |
+| CRM, portales y construcción | Ocultar por configuración si no aportan al uso inicial; acceso externo limitado por decisión específica | No CRM de abonados, no facturación genérica; no integrar otros sistemas por defecto |
+| IA/MCP | Evaluar más adelante, después de permisos y flujo base acreditados | Solo apoyo revisable/autorizado. No inferir partidas, tarifas, SLA ni aprobaciones |
 
-## Fase 0 — Fundamentos (P0)
+Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/models/asset.dart`, `lib/models/maintenance_log.dart`, `lib/models/vendor.dart`, `lib/services/supabase/work_order_service.dart`, `lib/services/supabase/inventory/inventory_stock_movement_service.dart`, `lib/services/supabase/field_form_service.dart`, `lib/services/supabase/catalog_service.dart`, `lib/screens/home/field_technician_catalog.dart`. Revalidar en la rama del trabajo antes de modificar.
 
-- [x] Fork registrado y auditoría estática inicial.
-- [x] Uso interno, empresa independiente y alcance de infraestructura aclarados.
-- [x] Dominio adquirido, arquitectura preliminar documentada.
-- [x] BLUEPRINT, base de conocimiento, reglas de agentes y roadmap inicial.
-- [ ] VPS activo, recursos y titularidad del alojamiento confirmados; acceso autorizado.
-- [ ] Entorno/laboratorio preparado, configuración operativa privada y estrategia de licencia confirmada.
-- [ ] Gobernanza de Git: backlog/Issues habilitado y PR, protección/checks obligatorios, entornos separados; medidas sensibles fuera del repositorio público.
-- [ ] Obtener muestras anonimizadas de tickets, ficheros de contrata y oficina, catálogos/mapeos e inventario: Q-001 a Q-005 en la KB.
+## 3. Fases de desarrollo y gates
 
-**Gate 0:** acceso e identidad del entorno confirmados, riesgos y licencia tratados, límites de trabajo claros y fuentes para diseñar el flujo.
+| Fase | Entregable | Tareas y prioridad | Estado al registro |
+|---|---|---|---|
+| 0 — Fundamentos y levantamiento | Viabilidad de uso/infraestructura, fuentes de proceso, gobernanza y matriz de reutilización | MR-001–006 (6) | En curso documental; VPS y muestras pendientes |
+| 1 — Base ejecutable y segura | FieldFleet reproducible e instalado en LAB, permisos/archivos/CI/backup y navegación | MR-007–014 (8) | Pendiente |
+| 2 — Configuración territorial, red mínima y SLA | Panel editable para zonas, infraestructura, activos/tramos, asignaciones y políticas, cálculo SLA en servidor | MR-015–022 (8) | Pendiente de G1 y datos funcionales |
+| 3 — Vertical de negocio | Ticket→incidencia→OT→contrata/ejecución→parte→materiales→mapeo→revisión→fichero final; SLA asociado | MR-023–037 (15) | Pendiente de esquemas y gates |
+| 4 — Industrialización | GIS/topología, preventivos, cuadrillas, offline, automatización, stock, informes y QA | MR-038–046 (9) | Pendiente |
+| 5 — Piloto y producción | UAT, formación, runbooks y salida autorizada, verificación/soporte | MR-047–050 (4) | Bloqueada hasta gates y aprobación |
+| Futuro | Instalación y averías de abonados separadas, IA/conectores solo si se aprueban | No comprometido | Fuera del MVP |
 
-## Fase 1 — Base ejecutable y segura (P0)
+### Fase 0 — Fundamentos y levantamiento
 
-- [ ] Validar stack y versiones; build Flutter Web y plataformas objetivo en laboratorio.
-- [ ] Instalar Supabase/PostgreSQL, migrar desde base vacía y validar actualización versionada y funciones Edge.
-- [ ] Controles de autentificación, permisos/RLS, Storage, invitaciones, límites y multiámbito; pruebas negativas con usuarios autorizados/no autorizados.
-- [ ] Separación de red/entornos, TLS, acceso privado, secretos, monitorización y registro sin PII.
-- [ ] CI reproducible: analyze/test/build, SQL/migraciones, funciones, dependencias, secretos, E2E de flujos críticos; evidencia y checks exigibles.
-- [ ] Backup cifrado fuera del servidor, restauración en laboratorio, procedimientos de despliegue y rollback.
-- [ ] Validar interfaz heredada y qué módulos se activarán/ocultarán.
+- [ ] **MR-001 (P0)** Validar licencia, titularidad y perímetro de uso.
+- [ ] **MR-002 (P0)** Confirmar VPS, accesos, DNS y entorno autorizado.
+- [ ] **MR-003 (P0)** Levantamiento de tickets, partes, salida y catálogos.
+- [ ] **MR-004 (P0)** Levantamiento de red, zonas y SLA.
+- [ ] **MR-005 (P0)** Gobierno Git, backlog y estrategia de cambios.
+- [ ] **MR-006 (P1)** Inventario de reutilización y prueba de encaje funcional.
 
-**Gate 1:** entorno comprobado con datos sintéticos; build y pruebas críticas verdes; controles de seguridad y restauración acreditados. No confundir documentación con instalación.
+**G0 — alcance, responsables, criterios de validación y entorno identificados; muestras autorizadas disponibles o las tareas dependientes bloqueadas. Sin datos reales ni producción.**
 
-## Fase 2 — Vertical del MVP (P0/P1)
+### Fase 1 — Base FieldFleet ejecutable y segura
 
-- [ ] Importación/registro del ticket externo con ID obligatorio, trazabilidad original y deduplicación.
-- [ ] Asignación y flujo de subcontrata/OT, discrepancias y actuación real.
-- [ ] Entregas de material previas, movimientos por origen, consumo/devolución y conciliación.
-- [ ] Recepción del fichero de parte según esquema aprobado, validaciones y correcciones.
-- [ ] Catálogos separados de partidas, mapeo versionado, casos sin correspondencia e historial.
-- [ ] Revisión de oficina, transformación reproducible, exportación conforme al esquema final, versiones y constancia de envío.
-- [ ] Prueba integral con varios casos sintéticos representativos, incluidos reenvíos, diferencias, validaciones fallidas y permisos por rol.
+- [ ] **MR-007 (P0)** Fijar stack reproducible y construir FieldFleet.
+- [ ] **MR-008 (P0)** Migraciones versionadas y baseline de base de datos.
+- [ ] **MR-009 (P0)** Identidad, usuarios, roles y permisos backend.
+- [ ] **MR-010 (P0)** Privacidad de evidencias y autorización de archivos.
+- [ ] **MR-011 (P0)** Red, secretos, configuración y observabilidad de LAB.
+- [ ] **MR-012 (P0)** Backup, restauración y procedimiento de actualización.
+- [ ] **MR-013 (P0)** CI, checks y QA automatizados.
+- [ ] **MR-014 (P1)** Shell de producto, español y navegación por rol.
 
-**Gate 2:** a partir de un caso representativo se obtiene el fichero final correctamente validado sin perder originales ni alterar inventario indebidamente; resultados comparados contra ejemplos esperados. Cualquier SLA, campo o tarifa no confirmado sigue pendiente.
+**G1 — instalación reproducible, migraciones y build comprobados; CI, autorización, archivos y restauración probados en laboratorio con datos sintéticos. Gate antes de piloto con datos reales.**
 
-## Fase 3 — Operativa de campo (P1)
+### Fase 2 — Configuración territorial, red mínima y SLA
 
-- [ ] Inventario de red/activos y cartografía según fuentes reales.
-- [ ] Mantenimiento preventivo, OT vinculadas y anomalías.
-- [ ] Cuadrillas, agenda y planificación, roles y portal técnico sencillo.
-- [ ] Offline con recuperación, reintentos y resolución de conflictos si necesario para piloto.
-- [ ] Avisos y SLA con reglas aprobadas, scheduler/worker servidor, auditoría.
-- [ ] Informes por intervención/zona/contrato, calidad del parte, materiales y eficiencia.
-- [ ] Evaluar integraciones autónomas de Fibraport e IA solo si aportan valor y tras controles de seguridad.
+- [ ] **MR-015 (P0)** Catálogo de zonas administrativas y zonas operativas.
+- [ ] **MR-016 (P0)** Catálogo de infraestructura y tipos de activos.
+- [ ] **MR-017 (P0)** Asignaciones N:M zona–infraestructura.
+- [ ] **MR-018 (P0)** Inventario mínimo de activos y tramos FTTH/Backhaul.
+- [ ] **MR-019 (P0)** Catálogo versionado de SLA, calendarios y objetivos.
+- [ ] **MR-020 (P0)** Asignación de SLA por zona, infraestructura y criterio.
+- [ ] **MR-021 (P0)** Motor SLA servidor y trazabilidad de objetivos.
+- [ ] **MR-022 (P1)** Panel de configuración y aceptación territorial.
 
-**Gate 3:** pruebas de campo y operativas con usuarios/escenarios de prueba; rendimiento, usabilidad y trazabilidad aceptados según alcance aprobado.
+**G2 — alta de zonas e infraestructuras, inventario mínimo y selección/versionado de SLA probados con Backhaul/FTTH, excepciones, ausencia de regla, calendario y permisos.**
 
-## Fase 4 — Piloto y producción (P0 para salida)
+### Fase 3 — Vertical de negocio: de ticket a fichero final
 
-- [ ] Piloto acotado y autorizado; prechecks, entorno probado y datos bajo permisos.
-- [ ] Pruebas de aceptación firmadas/confirmadas, corrección de P0, formación y runbook de soporte.
-- [ ] Ventana de producción aprobada, backup comprobado, rollback, smoke tests y seguimiento postdespliegue.
-- [ ] Registrar versión, SHA, migraciones, fecha y estado operativo en BLUEPRINT/changelog.
+- [ ] **MR-023 (P0)** Dominio externo: ticket, original y deduplicación.
+- [ ] **MR-024 (P0)** Bandeja de entrada email y registro manual asistido.
+- [ ] **MR-025 (P0)** Incidencia de infraestructura, afectación y SLA.
+- [ ] **MR-026 (P0)** Órdenes de trabajo y transición operativa.
+- [ ] **MR-027 (P0)** Contratas, cuadrillas, asignación y circuito de entrega.
+- [ ] **MR-028 (P0)** Material: entrega previa y saldo por origen.
+- [ ] **MR-029 (P0)** Recepción del parte de ejecución de contrata.
+- [ ] **MR-030 (P1)** Captura técnica, evidencias y mediciones.
+- [ ] **MR-031 (P0)** Consumos, devoluciones y conciliación por trabajo.
+- [ ] **MR-032 (P0)** Catálogos de partidas origen y destino independientes.
+- [ ] **MR-033 (P0)** Motor de mapeo de partidas y desgloses versionado.
+- [ ] **MR-034 (P0)** Revisión de oficina, correcciones y aprobación.
+- [ ] **MR-035 (P0)** Exportación conforme a esquema final y control de envíos.
+- [ ] **MR-036 (P1)** Conciliación de partidas y resultado reconocido.
+- [ ] **MR-037 (P0)** E2E y aceptación de la vertical MVP.
 
-## Dependencias y revisión
+**G3 — flujo representativo de punta a punta con ticket original, incidencia multi-OT, subcontrata, parte, materiales, mapeo de partidas, SLA, aprobación y fichero final validado; comparado con muestras aprobadas.**
 
-Toda desviación del alcance, especialmente módulos de abonados, conectores con otras empresas o comercialización, requiere una nueva decisión explícita. Los plazos dependen de la disposición de ejemplos reales y riesgos de instalación; no comprometer fecha sin estimación validada.
+### Fase 4 — Industrialización y operativa de campo
+
+- [ ] **MR-038 (P1)** Inventario de red ampliado, GIS y topología.
+- [ ] **MR-039 (P1)** Preventivo: planes, listas e inspecciones.
+- [ ] **MR-040 (P1)** Planificación avanzada y capacidad de cuadrillas.
+- [ ] **MR-041 (P1)** Movilidad offline fiable y recuperación.
+- [ ] **MR-042 (P1)** Alertas SLA, escalado y automatización robusta.
+- [ ] **MR-043 (P1)** Almacén ampliado y control de equipos.
+- [ ] **MR-044 (P1)** Panel de operaciones e informes SLA y preventivos.
+- [ ] **MR-045 (P1)** Informe de materiales, partidas, calidad y auditoría.
+- [ ] **MR-046 (P1)** Rendimiento, accesibilidad y regresiones de campo.
+
+**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad del piloto; reconciliación y prueba offline cuando corresponda.**
+
+### Fase 5 — Piloto, salida a producción y operación
+
+- [ ] **MR-047 (P0)** Piloto controlado y formación por perfiles.
+- [ ] **MR-048 (P0)** Preproducción, runbooks y plan de recuperación.
+- [ ] **MR-049 (P0)** Salida a producción autorizada.
+- [ ] **MR-050 (P1)** Seguimiento, soporte y roadmap post-piloto.
+
+**G5 — aceptación operativa, cero P0 abiertos, respaldo/restauración y rollback comprobados, ventana aprobada y verificación operativa; no confundir esta planificación con autorización de despliegue.**
+
+### Ruta crítica y trabajo paralelo
+
+- **Trabajo inmediato sin VPS:** MR-003/MR-004 (recopilación y fixtures, datos reales siempre privados), MR-001 (titularidad/licencia), MR-005 (gobierno y backlog). MR-006 comienza como análisis estático al disponer de información y se valida dinámicamente en G1.
+- **Carril técnico:** MR-002 → MR-007 → MR-008 → MR-009/010/011/012/013 → G1. Una vez disponible el VPS, laboratorio aislado y CI; no usar producción para experimentar.
+- **Carril de producto:** MR-003/004 + base segura → MR-015/016 → MR-017/018 → MR-019/020/021/022 → G2; los modelos de parte y catálogos se pueden diseñar con fixtures en paralelo sin fijar datos no confirmados.
+- **Carril de transacción operativa:** MR-023/024 + MR-025/026/027 + MR-028–035 → MR-036/037 → G3. Diseñar entrega previa independiente de existencia de ticket, y mapeo independiente de UI y exportación. Fuentes/formatos/partidas no aprobados bloquean aceptación aunque el código esté escrito.
+- **Carril de campo/operaciones:** MR-038/039/040/041/042/043/044/045 → MR-046 → G4. Las capacidades necesarias para el piloto (incluida offline si el trabajo lo exige) no se posponen después de G4.
+- **Salida:** MR-047/048/049/050. MR-049 exige autorización explícita de ventana concreta, prechecks y rollback probado. G5 no se marca por merge ni por el mero despliegue; requiere verificar.
+- No ejecutar cambios de esquema contrapuestos ni duplicar servicios entre carriles. Las dependencias por tarea priman; compartir migraciones, fixtures sintéticos y definiciones de dominio.
+
+## 4. Aceptación integral del MVP (G3)
+
+Con fixtures sintéticos contrastados con proceso real, dos zonas con Backhaul/FTTH y políticas SLA distintas:
+
+1. Recibir email/ticket con ID externo, conservar original protegido y detectar reenvío duplicado; clasificar incidencia, zona, infraestructura, activo/tramo y severidad.
+2. Resolver política SLA versionada con objetivos/fechas y exponer ausencia o conflicto de regla de forma explícita; comprobar excepciones geográficas, fallback configurado, calendario, pausas, cambio de versión y multi-OT.
+3. Asignar a contrata/cuadrilla autorizada, ejecutar una o varias OT y conservar realidad de campo diferenciada del aviso; permitir parte/mediciones/evidencias conforme a plantilla.
+4. Registrar entrega de material previa (también sin ticket), origen propio/contrata, consumo, devoluciones y conciliación con historial; repetir parte sin duplicar movimientos.
+5. Importar fichero de ejecución, validar filas/esquema/ID, conservar versiones y rectificaciones; gestionar casos incompletos sin pérdida.
+6. Aplicar catálogos y reglas aprobadas 1:1, 1:N, N:1/condicional; evidenciar versión, unidades, origen/destino y excepciones.
+7. Oficina compara, corrige con motivo, aprueba y genera fichero final que coincide con el fixture esperado; registrar entrega/versiones sin envío real no autorizado. Incidencia/OT, inventario, SLA y datos de origen permanecen coherentes.
+8. Probar roles/ámbito/contrata, evidencias privadas y acceso servidor, tests SQL/Flutter/Edge/E2E, smoke y documentación. Un caso parcial no cierra el gate.
+
+## 5. Gobierno, evidencia y riesgos
+
+- P0 técnicos de auditoría se tratan en G1 y con seguimiento privado; no describir vulnerabilidades no resueltas en backlog público.
+- Las muestras y reglas detalladas de negocio (real ticket, red, tarifas, catálogos, esquema real, material, SLA contractuales) son bloqueantes de aceptación y se tratan privadamente; Git solo contiene ejemplos sintéticos.
+- Control de estado por ID MR: pendiente → confirmado/planificado → implementado → probado → integrado → desplegado/verificado (si procede y autorizado); bloqueado con motivo. Cada tarea guarda evidencia y referencia a issue/PR futura. Estimación y responsable nominal se acordarán cuando se conozca capacidad y dependencias.
+- Cambios sensibles, licencia, acceso a contratas externas, costes/proveedores, secretos y producción necesitan aprobación autónoma específica. Gates no equivalen a permiso de despliegue.
+- No hay build, tests funcionales, instalación o release nuevos acreditados por este documento. Conservar el estado en [BLUEPRINT](BLUEPRINT.md), [changelog](CHANGELOG.md) y [base](docs/KNOWLEDGE_BASE_001.md).
+
+**NEXT:** MR-001–005 y MR-006 como análisis inicial condicionado a muestras; MR-002 al activarse VPS; preparar material de G1 en paralelo sin compartir datos reales.
