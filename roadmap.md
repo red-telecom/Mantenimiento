@@ -1,11 +1,13 @@
 # ROADMAP — Mantenimiento Red / Fibraport
 
-**Versión:** 002 documental · **Actualizado:** 2026-12-16 · **Estado:** FASE 0, inicio (plan y backlog registrados; no ejecución por este cambio).  
-[BLUEPRINT](BLUEPRINT.md) · [Backlog MR-001…MR-050](docs/BACKLOG.md) · [Base de conocimiento](docs/KNOWLEDGE_BASE_001.md) · [Diseño territorial y SLA](docs/PROJECT_MASTER.md) · [ADR-0001](docs/adr/0001-infrastructure.md)
+**Versión:** 003 documental · **Actualizado:** 2026-12-16 · **Estado:** FASE 0, inicio (plan y backlog registrados; no ejecución por este cambio).  
+[BLUEPRINT](BLUEPRINT.md) · [Backlog MR-001…MR-051](docs/BACKLOG.md) · [Base de conocimiento](docs/KNOWLEDGE_BASE_001.md) · [Diseño territorial y SLA](docs/PROJECT_MASTER.md) · [ADR-0001](docs/adr/0001-infrastructure.md)
 
 ## 1. Objetivo de producto y estrategia
 
 Desarrollar la aplicación interna de Fibraport de mantenimiento preventivo y correctivo de **Backhaul y FTTH**. El MVP debe operar la entrada de tickets externos y la ejecución por contrata/cuadrilla, materiales, revisión de oficina, transformación de partidas y fichero final; asimismo debe soportar zonas, infraestructuras configurables y múltiples SLA desde el panel, no como valores fijos. El núcleo de ejecución y flujo de datos debe funcionar antes de añadir módulos accesorios. Instalaciones/averías de abonados quedan expresamente fuera del MVP; no integrar Dealer/Vicestream ni otras empresas.
+
+**Identidad confirmada:** nombre comercial y visible **MantenimientoRed**, sin espacio. Toda superficie de usuario habilitada debe estar en castellano de España y utilizar la identidad propia, sin marca comercial heredada, preservando licencia, copyright, atribuciones y avisos legales exigidos. MR-014 y MR-051 son P0 de la Fase 1 y criterios transversales para cada entrega posterior.
 
 **Reutilizar primero, adaptar donde encaje, desarrollar solo el diferencial.** Esta planificación complementa y amplía el roadmap inicial de 16/12/2026, adelantando la configuración territorial/SLA y el flujo completo de transformación del parte. No implica crear una plataforma desde cero ni certificar el software existente.
 
@@ -13,7 +15,7 @@ Desarrollar la aplicación interna de Fibraport de mantenimiento preventivo y co
 - Git es la fuente de verdad: cada pendiente tiene un ID estable MR, objetivo, dependencias, prioridad, tarea de desarrollo, aceptación/pruebas, riesgo/rollback y estado en el [backlog](docs/BACKLOG.md).
 - Ejecución: PLANIFICAR → IMPLEMENTAR → PROBAR → INTEGRAR → DESPLEGAR solo con autorización y prechecks → VERIFICAR → DOCUMENTAR.
 - Fases y dependencias son propuestas de planificación aprobables; no se comprometen fechas ni esfuerzo sin conocer VPS, equipo ejecutor, fixtures, requisitos reales y resultados de G1. Las fases pueden solaparse en trabajo seguro independiente, pero no se salta un gate. La autorización de un documento no autoriza cambios productivos.
-- Las prioridades P0 son condiciones críticas de seguridad/entrega y del gate correspondiente; no son 35 emergencias simultáneas. Ordenar por ruta crítica, no por ID sin considerar dependencias.
+- Las prioridades P0 son condiciones críticas de seguridad/entrega y del gate correspondiente; no son 37 emergencias simultáneas. Ordenar por ruta crítica, no por ID sin considerar dependencias.
 
 ## 2. Mapa de reutilización de FieldFleet
 
@@ -39,7 +41,7 @@ Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/
 | Fase | Entregable | Tareas y prioridad | Estado al registro |
 |---|---|---|---|
 | 0 — Fundamentos y levantamiento | Viabilidad de uso/infraestructura, fuentes de proceso, gobernanza y matriz de reutilización | MR-001–006 (6) | En curso documental; VPS y muestras pendientes |
-| 1 — Base ejecutable y segura | FieldFleet reproducible e instalado en LAB, permisos/archivos/CI/backup y navegación | MR-007–014 (8) | Pendiente |
+| 1 — Base ejecutable y segura | FieldFleet reproducible e instalado en LAB, permisos/archivos/CI/backup, castellano integral y nueva identidad | MR-007–014 + MR-051 (9) | Pendiente |
 | 2 — Configuración territorial, red mínima y SLA | Panel editable para zonas, infraestructura, activos/tramos, asignaciones y políticas, cálculo SLA en servidor | MR-015–022 (8) | Pendiente de G1 y datos funcionales |
 | 3 — Vertical de negocio | Ticket→incidencia→OT→contrata/ejecución→parte→materiales→mapeo→revisión→fichero final; SLA asociado | MR-023–037 (15) | Pendiente de esquemas y gates |
 | 4 — Industrialización | GIS/topología, preventivos, cuadrillas, offline, automatización, stock, informes y QA | MR-038–046 (9) | Pendiente |
@@ -66,9 +68,10 @@ Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/
 - [ ] **MR-011 (P0)** Red, secretos, configuración y observabilidad de LAB.
 - [ ] **MR-012 (P0)** Backup, restauración y procedimiento de actualización.
 - [ ] **MR-013 (P0)** CI, checks y QA automatizados.
-- [ ] **MR-014 (P1)** Shell de producto, español y navegación por rol.
+- [ ] **MR-014 (P0)** Castellanización integral (es-ES) y navegación por rol.
+- [ ] **MR-051 (P0)** Identidad visual y de producto MantenimientoRed; preservar avisos legales exigidos.
 
-**G1 — instalación reproducible, migraciones y build comprobados; CI, autorización, archivos y restauración probados en laboratorio con datos sintéticos. Gate antes de piloto con datos reales.**
+**G1 — instalación reproducible, migraciones y build comprobados; CI, autorización, archivos y restauración probados en laboratorio con datos sintéticos. Gate antes de piloto con datos reales. Castellanización de superficies habilitadas e identidad MantenimientoRed verificadas, con avisos legales preservados (MR-014/MR-051).**
 
 ### Fase 2 — Configuración territorial, red mínima y SLA
 
@@ -115,7 +118,7 @@ Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/
 - [ ] **MR-045 (P1)** Informe de materiales, partidas, calidad y auditoría.
 - [ ] **MR-046 (P1)** Rendimiento, accesibilidad y regresiones de campo.
 
-**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad del piloto; reconciliación y prueba offline cuando corresponda.**
+**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad del piloto; reconciliación y prueba offline cuando corresponda. Regresión de castellano e identidad comercial conforme a MR-014/MR-051.**
 
 ### Fase 5 — Piloto, salida a producción y operación
 

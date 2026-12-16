@@ -20,6 +20,7 @@ Este documento complementa [BLUEPRINT](../BLUEPRINT.md). Recoge lo decidido, lo 
 | DEC-009 | 2026-12-16 | Confirmada por descripción del proceso | Catálogo de partidas de subcontrata y catálogo de reconocimiento/retribución a Fibraport pueden diferir en nomenclatura, nivel de desglose y correspondencia. Requieren mapeo. |
 | DEC-010 | 2026-12-16 | Confirmada | Backhaul y FTTH como infraestructura inicialmente soportada; zonas administrables (CCAA/provincia/localidad y ámbitos operativos), varios tipos por zona, múltiples SLA parametrizables por combinación. |
 | DEC-011 | 2026-12-16 | Plan registrado | Desarrollo integral por fases, reutilización preferente de FieldFleet y backlog de 50 trabajos MR-001…MR-050; secuencia y diseño propuestos, no funcionalidad implementada. |
+| DEC-012 | 2026-12-16 | Confirmada | Identidad comercial y nombre visible definitivo **MantenimientoRed**, sin espacio. Producto íntegramente en castellano de España y sustitución de identidad comercial heredada; preservar licencia, copyright, atribuciones exigidas y aviso de modificación. MR-014/MR-051 P0. |
 
 **Regla de interpretación:** la descripción de negocio del 16/12/2026 fija el flujo general, no todavía las columnas, protocolos, tasas, estructura contractual o todas las excepciones. Todo lo que sigue marcado como propuesta debe contrastarse con el material real.
 
@@ -95,7 +96,7 @@ Los tipos de activo (p. ej. nodo, OLT/PON, CTO, caja, cable, tramo, puerto) son 
 | Almacén | Entregas, movimientos, devoluciones, conciliación. |
 | Administración/auditoría | Permisos, catálogos, reglas, historial, métricas y controles según autorización. |
 
-Primero, sencillez y tarea; evitar una interfaz que acumule todo lo heredado. Localización al español, misma navegación y componentes por módulo, trazabilidad visible. Validar con usuarios de campo.
+Primero, sencillez y tarea; evitar una interfaz que acumule todo lo heredado. Localización íntegra al castellano de España (incluidos avisos, emails y documentos propios); identidad comercial MantenimientoRed, conservando avisos legales exigidos; misma navegación y componentes por módulo, trazabilidad visible. Validar con usuarios de campo.
 
 ## 6. Base tecnológica heredada e hipótesis de reutilización
 
@@ -110,7 +111,7 @@ En la auditoría estática del 16/12/2026 se observaron 1.001 archivos Dart en `
 | Portal, CRM, módulos comerciales y construcción | Ocultar lo ajeno al MVP, sin borrado masivo; no introducir dependencias de terceros por defecto. |
 | IA/MCP | Posponer hasta roles, seguridad y flujo base acreditados; sugerencias revisables, no cerrar/liquidar por inferencia. |
 
-El repositorio de referencia incluye Flutter/Supabase y ejemplos de despliegue; no se ha acreditado instalación ni estabilidad en producción. La auditoría identificó bloqueantes de seguridad, gobierno, despliegue y restauración que deben resolverse privadamente. El plan integral de seis fases y aceptación vive en [roadmap.md](../roadmap.md), y los 50 pendientes detallados (MR-001–MR-050) en [BACKLOG.md](BACKLOG.md); la arquitectura de infraestructura, en [ADR-0001](adr/0001-infrastructure.md).
+El repositorio de referencia incluye Flutter/Supabase y ejemplos de despliegue; no se ha acreditado instalación ni estabilidad en producción. La auditoría identificó bloqueantes de seguridad, gobierno, despliegue y restauración que deben resolverse privadamente. El plan integral de seis fases y aceptación vive en [roadmap.md](../roadmap.md), y los 51 pendientes detallados (MR-001–MR-051) en [BACKLOG.md](BACKLOG.md); la arquitectura de infraestructura, en [ADR-0001](adr/0001-infrastructure.md).
 
 ## 7. Registro de conocimiento pendiente de levantamiento
 
@@ -138,5 +139,6 @@ No cargar material real ni contratos en Git público. Analizarlos en un entorno 
 | 2026-12-16 | Decisión de infraestructura | Dominio comprado, VPS pendiente de activación, ADR-0001 registrado. |
 | 2026-12-16 | Requisito de propietario, configuración | Backhaul/FTTH, zonas con múltiples infraestructuras y SLA parametrizables; DEC-010, PROJECT_MASTER y ADR-0002. |
 | 2026-12-16 | Petición de plan integral | Roadmap ampliado, backlog numerado de 50 tareas registrado en Git; sin implementación/despliegue; Issues deshabilitado. |
+| 2026-12-16 | Confirmación del propietario | Marca definitiva MantenimientoRed (sin espacio) y castellano integral. DEC-012; MR-014 elevado a P0 y MR-051 añadido como P0. |
 
 Las siguientes entradas deben incorporar fuente y fecha, estado (confirmada/propuesta/validada/descartada), impacto, responsable o pendiente, y referencia al cambio o evidencia. No registrar como confirmado lo que solo sea una inferencia.
