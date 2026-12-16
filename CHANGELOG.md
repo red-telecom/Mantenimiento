@@ -25,3 +25,9 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 **Verificación:** documental, sin implementación ni despliegue. No se afirma CI ni pruebas funcionales verdes. Hallazgos sensibles y muestras reales quedan fuera del fork público.
 
 **NEXT:** MR-001 a MR-005 según disponibilidad y condiciones de acceso, MR-006 análisis inicial y posterior validación; laboratorio y G1 tras activación del VPS y autorización.
+
+## 2026-12-16 — Identidad MantenimientoRed y castellano integral (documental)
+
+- DEC-012: nombre comercial y visible definitivo **MantenimientoRed** (sin espacio); usuario confirma castellano integral y desvinculación de la identidad comercial heredada en superficies habilitadas.
+- MR-014 reforzada y elevada a P0 para localización íntegra es-ES y navegación. MR-051 incorporada como P0 de rebranding integral. Se mantiene la excepción de licencia, copyright, atribución, avisos exigidos y aviso de modificación; no cambiar identificadores técnicos sin análisis de compatibilidad.
+- Backlog v002: 51 tareas (37 P0, 14 P1), F1 con 9 tareas; identidad/castellano como gate de calidad transversal. No se ha implementado traducción ni cambio de marca por este registro.

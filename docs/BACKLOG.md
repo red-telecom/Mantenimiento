@@ -1,14 +1,14 @@
 # BACKLOG CANÓNICO — Mantenimiento Red / Fibraport
 
-**Versión:** 001 · **Fecha:** 2026-12-16 · **Estado:** planificación/registro documental (ninguna tarea implementada por este cambio).  
-**Total:** 50 tareas, 35 P0 y 15 P1.  
+**Versión:** 002 · **Fecha:** 2026-12-16 · **Estado:** planificación/registro documental (ninguna tarea implementada por este cambio).  
+**Total:** 51 tareas, 37 P0 y 14 P1.  
 **Fuentes:** [BLUEPRINT](../BLUEPRINT.md), [roadmap](../roadmap.md), [KB-001](KNOWLEDGE_BASE_001.md), [configuración territorial/SLA](PROJECT_MASTER.md), [ADR-0001](adr/0001-infrastructure.md), [gobierno y DoD](KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md).
 
 ## Registro y seguimiento
 
-GitHub Issues se encontraba deshabilitado en el momento del registro. Este backlog versionado es el registro canónico provisional, **no son issues GitHub numeradas**. Los identificadores MR-001…MR-050 son estables; al habilitarse Issues, crear una issue por tarea sin duplicar, enlazar ambos IDs y mantener el historial. No incluir material privado ni detalles de seguridad explotables en este fork público.
+GitHub Issues se encontraba deshabilitado en el momento del registro. Este backlog versionado es el registro canónico provisional, **no son issues GitHub numeradas**. Los identificadores MR-001…MR-051 son estables; al habilitarse Issues, crear una issue por tarea sin duplicar, enlazar ambos IDs y mantener el historial. No incluir material privado ni detalles de seguridad explotables en este fork público.
 
-Estado inicial: pendiente salvo dependencias externas específicas identificadas. Ninguna prioridad implica autorización para conectar a producción ni para introducir datos reales. P0 = bloqueante de fase/entrega o seguridad crítica; no implica que las 35 tareas deban arrancar simultáneamente. P1 = importante, se necesita según gate de su fase. Responsables por función son sugeridos, no asignaciones a personas. Valores reales de materiales, catálogos, SLA, tarifas y topología se gestionan solo en entorno autorizado.
+Estado inicial: pendiente salvo dependencias externas específicas identificadas. Ninguna prioridad implica autorización para conectar a producción ni para introducir datos reales. P0 = bloqueante de fase/entrega o seguridad crítica; no implica que las 37 tareas deban arrancar simultáneamente. P1 = importante, se necesita según gate de su fase. Responsables por función son sugeridos, no asignaciones a personas. Valores reales de materiales, catálogos, SLA, tarifas y topología se gestionan solo en entorno autorizado.
 
 **Formato de ejecución de cada tarea:** problema/objetivo en el título, alcance y plan en «Trabajo», hipótesis de reutilización (verificar), dependencias, prioridad, función responsable, criterios de aceptación y pruebas, riesgo/rollback, evidencia y estado. No-alcance común: servicios de otras empresas, módulos de abonados, costes/proveedores no aprobados, datos reales en Git y despliegue no autorizado. Antes de ejecutar, concretar prueba, rama, estimación y rollback específico; tras ejecutar, escribir evidencia (SHA, CI, entorno, fecha, resultado), enlazar PR/issue y actualizar estado. 
 
@@ -28,12 +28,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 | Fase | Tareas | P0 | P1 | Gate |
 |---|---:|---:|---:|---|
 | 0 · Fundamentos y levantamiento | 6 | 5 | 1 | G0 |
-| 1 · Base FieldFleet ejecutable y segura | 8 | 7 | 1 | G1 |
+| 1 · Base FieldFleet ejecutable y segura | 9 | 9 | 0 | G1 |
 | 2 · Configuración territorial, red mínima y SLA | 8 | 7 | 1 | G2 |
 | 3 · Vertical de negocio: de ticket a fichero final | 15 | 13 | 2 | G3 |
 | 4 · Industrialización y operativa de campo | 9 | 0 | 9 | G4 |
 | 5 · Piloto, salida a producción y operación | 4 | 3 | 1 | G5 |
-| **Total** | **50** | **35** | **15** | — |
+| **Total** | **51** | **37** | **14** | — |
 
 ## Fase 0 — Fundamentos y levantamiento
 
@@ -95,7 +95,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ## Fase 1 — Base FieldFleet ejecutable y segura
 
-**G1 — instalación reproducible, migraciones y build comprobados; CI, autorización, archivos y restauración probados en laboratorio con datos sintéticos. Gate antes de piloto con datos reales.**
+**G1 — instalación reproducible, migraciones y build comprobados; CI, autorización, archivos y restauración probados en laboratorio con datos sintéticos. Gate antes de piloto con datos reales. Castellanización de superficies habilitadas e identidad MantenimientoRed verificadas, con avisos legales preservados (MR-014/MR-051).**
 
 ### MR-007 — Fijar stack reproducible y construir FieldFleet
 
@@ -160,13 +160,23 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** pendiente; no implementado por este registro.
 
-### MR-014 — Shell de producto, español y navegación por rol
+### MR-014 — Castellanización integral (es-ES) y navegación por rol
 
-- [ ] **P1 · Pendiente** · Dependencias: MR-007, MR-009 · Función propuesta: Flutter/UX.
-- **Trabajo:** Adaptar navegación/terminología y UI adaptativa; mostrar operaciones, red, planificación, contrata/técnico, oficina, almacén, informes y configuración según rol; ocultar construcción y CRM abonado.
-- **Candidato de reutilización / diseño:** router, home_screen, field_technician_catalog, componentes y tema.
-- **Aceptación y pruebas:** Recorridos de roles en web/móvil con textos y estados coherentes en español; sin pantallas irrelevantes ni accesos vía URL que el backend deba negar.
-- **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
+- [ ] **P0 · Pendiente** · Dependencias: MR-007, MR-009 · Función propuesta: Flutter/UX/QA.
+- **Trabajo:** Localizar el producto completo al castellano de España mediante localización mantenible: menús, login, ajustes, formularios, botones, estados, validaciones/errores, notificaciones, correos, informes/PDF/exportaciones propias, app web/móvil, ayudas y accesibilidad. Configurar formatos de fechas/hora, números/unidades/moneda. Traducir las superficies heredadas que se habiliten; ocultar módulos ajenos. Preservar datos originales, códigos externos, formato del fichero contractual y licencia/avisos legales exigidos; no traducir claves internas ni romper contratos API por cambiar etiquetas.
+- **Candidato de reutilización / diseño:** router, home_screen, field_technician_catalog, componentes y tema; mecanismo l10n y cadenas heredadas.
+- **Aceptación y pruebas:** inventario de cadenas y control de cadenas fijas sin traducir; todos los recorridos habilitados web y móvil, avisos y documentos propios en castellano de España, accesibles y consistentes; pruebas de formatos/validaciones, mensajes traducibles de backend, pantallas ocultas y permisos; cada nuevo módulo debe cumplirlo antes de activación. Excepciones justificadas únicamente por protocolo externo/dato original/licencia o términos técnicos aprobados.
+- **Riesgo/rollback:** clase UI; revertir build/cadenas, mantener persistencia y contratos de datos sin cambios incompatibles.
+- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-051 — Identidad visual y de producto MantenimientoRed
+
+- [ ] **P0 · Pendiente** · Dependencias: MR-001, MR-007, MR-014 · Función propuesta: Producto/Flutter/QA.
+- **Trabajo:** Nombre comercial y visible definitivo **MantenimientoRed** (exactamente, sin espacio). Sustituir identidad comercial heredada en superficies visibles no legales: nombre, logos/iconos autorizados, favicon, manifest/PWA, título/metadata web, pantalla de acceso, cabeceras, menús, ajustes, app labels/recursos de plataformas objetivo, plantillas de correo/avisos, informes/PDF propios, textos de ayuda, enlaces y datos demo que muestren marca antigua. Eliminar referencias comerciales ajenas en esas superficies; no introducir activos de marca de terceros ni cambiar identificadores internos de paquete/API/almacenamiento sin analizar impacto y ruta de migración. Dominio según ADR-0001. Validar logotipo/estilo propio con el propietario; mientras tanto, marca textual propia segura si procede.
+- **Límite obligatorio:** conservar íntegros, visibles donde corresponda y sin ocultar ni alterar LICENSE Elastic License 2.0, avisos de copyright/licenciante/atribución exigidos, avisos de modificación y demás condiciones aplicables. La solicitud de cambiar la marca de producto no autoriza eliminación de avisos de licencia, sustitución de autoría original ni elusión de mecanismos de licencia. Los avisos legales y la procedencia técnica requerida son excepciones controladas al cambio de identidad comercial.
+- **Candidato de reutilización / diseño:** assets/images, theme, configuración Flutter, web/manifest, runners móviles/escritorio según plataforma, plantillas de email/notificación y documentos; identificar referencias por inventario.
+- **Aceptación y pruebas:** inventario y búsqueda de nombres antiguos/variantes en superficies habilitadas; comprobar web/PWA/móvil, login, cabeceras, correos y documentos propios, instalación limpia y upgrade donde proceda; branding visible MantenimientoRed sin marca comercial heredada salvo avisos legales exigidos. Verificar licencia/notices preservados y no romper deep links, auth, recursos, package IDs o notificaciones; registros sensibles fuera de Git público.
+- **Riesgo/rollback:** clase UI; no alterar licencia ni avisos; rollback de recursos/build si falla el cambio y pruebas de actualización; ninguna migración destructiva de IDs.
 - **Evidencia / issue / PR:** pendiente; no implementado por este registro.
 
 ## Fase 2 — Configuración territorial, red mínima y SLA
@@ -238,7 +248,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-022 — Panel de configuración y aceptación territorial
 
-- [ ] **P1 · Pendiente** · Dependencias: MR-015, MR-016, MR-017, MR-018, MR-019, MR-020, MR-021, MR-014 · Función propuesta: Flutter/QA.
+- [ ] **P1 · Pendiente** · Dependencias: MR-015, MR-016, MR-017, MR-018, MR-019, MR-020, MR-021, MR-014, MR-051 · Función propuesta: Flutter/QA.
 - **Trabajo:** Consolidar UX de zonas, infraestructura, activos, SLA y asignaciones, vista previa y alertas de conflictos; auditar cambios y validar por roles.
 - **Candidato de reutilización / diseño:** componentes de settings, catálogos y auditoría heredados.
 - **Aceptación y pruebas:** Walkthrough web de crear zona y políticas distintas; cambio de versión preserva histórico; vistas de configuración ordenadas y permisos efectivos.
@@ -386,7 +396,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ## Fase 4 — Industrialización y operativa de campo
 
-**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad del piloto; reconciliación y prueba offline cuando corresponda.**
+**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad del piloto; reconciliación y prueba offline cuando corresponda. Regresión de castellano e identidad comercial conforme a MR-014/MR-051.**
 
 ### MR-038 — Inventario de red ampliado, GIS y topología
 
@@ -475,7 +485,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-047 — Piloto controlado y formación por perfiles
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-012, MR-037, MR-046 · Función propuesta: Producto/Operaciones.
+- [ ] **P0 · Pendiente** · Dependencias: MR-012, MR-037, MR-046, MR-014, MR-051 · Función propuesta: Producto/Operaciones.
 - **Trabajo:** Definir alcance/usuarios/periodo, entorno, datos autorizados y soporte; ensayar operativa real representativa con técnicos, contrata y oficina; formación y checklist.
 - **Candidato de reutilización / diseño:** Shell, flujos y procedimientos acreditados.
 - **Aceptación y pruebas:** Piloto autorizado, UAT con evidencia, incidencias priorizadas, permisos y modelo SLA validados con responsables; cero P0 sin resolver antes de salida.

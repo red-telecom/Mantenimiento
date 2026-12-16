@@ -30,6 +30,7 @@ Ciclo: **PLANIFICAR → IMPLEMENTAR → PROBAR → INTEGRAR → DESPLEGAR (solo 
 
 - La finalidad y aceptación se acordaron; el cambio es acotado y revisable.
 - Código coherente con dominio, UX, permisos y documentación; dependencias y migraciones controladas.
+- Todo módulo/superficie habilitado debe utilizar castellano de España y nombre comercial MantenimientoRed sin espacio, con identidad propia. Comprobar textos, estados, errores, avisos, emails, informes y metadatos de app; preservar formatos/datos originales externos y licencia, atribución y avisos legales exigidos. MR-014/MR-051.
 - Build, análisis, pruebas relevantes, validación de datos/roles y recorrido end-to-end del caso afectado. Informar las pruebas no ejecutadas; sin falsos verdes.
 - Revisión de privacidad, secretos, permisos de servidor, idempotencia y regresiones aplicables.
 - Capturas/smoke tests con datos sintéticos cuando procede. Evidencia con fecha, SHA/versión, entorno y resultado; no publicar información real.

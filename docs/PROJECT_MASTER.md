@@ -16,6 +16,7 @@ El [BLUEPRINT](../BLUEPRINT.md) es el documento maestro canónico y punto de ent
 - No incorporar casos de abonado, CRM de abonados ni facturación comercial al MVP por defecto.
 - Se permite reutilizar FieldFleet como base candidata, sujeto a validar el código y las condiciones de su licencia Elastic License 2.0. Mantener atribución y avisos, e identificar las modificaciones. Si el servicio se aloja o gestiona por otra entidad para terceros, resolver la compatibilidad con la licencia.
 - Ocultar por configuración módulos heredados ajenos al uso operativo; evitar eliminar componentes innecesariamente o replicar otros sistemas.
+- Nombre comercial y visible definitivo: **MantenimientoRed** (sin espacio). Castellanización integral es-ES y sustitución de marca comercial heredada en superficies habilitadas, sin alterar ni ocultar licencia, copyright, atribución ni avisos obligatorios (DEC-012, MR-014/MR-051).
 
 ## 2. Modelo territorial, infraestructura y SLA (decisión 2026-12-16)
 
@@ -100,7 +101,7 @@ La operativa comunicada por el propietario se conserva en [KB-001, secciones 2�
 
 ## 5. Hitos y criterios de aceptación
 
-Consultar el [roadmap integral (F0–F5)](../roadmap.md) y [registro de 50 tareas](BACKLOG.md), que sustituyen la secuencia resumida inicial: fundamentos → FieldFleet seguro → configuración territorial/SLA (MR-015–022) → vertical ticket/parte/material/mapeo/fichero final (MR-023–037) → operativa avanzada y preventivo → piloto/despliegue autorizado. Esta especificación no constituye un segundo roadmap.
+Consultar el [roadmap integral (F0–F5)](../roadmap.md) y [registro de 51 tareas](BACKLOG.md), que sustituyen la secuencia resumida inicial: fundamentos → FieldFleet seguro → configuración territorial/SLA (MR-015–022) → vertical ticket/parte/material/mapeo/fichero final (MR-023–037) → operativa avanzada y preventivo → piloto/despliegue autorizado. Esta especificación no constituye un segundo roadmap.
 
 Pruebas mínimas del requisito territorial/SLA:
 - Configurar dos zonas con Backhaul y FTTH, asignar políticas distintas y comprobar que cada incidencia recibe la correcta.

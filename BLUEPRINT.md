@@ -1,6 +1,6 @@
-# MANTENIMIENTO RED / FIBRAPORT — DOCUMENTO MAESTRO (BLUEPRINT)
+# MantenimientoRed / Fibraport — DOCUMENTO MAESTRO (BLUEPRINT)
 
-**Versión:** 0.2.0 documental · **Actualizado:** 2026-12-16  
+**Versión:** 0.3.0 documental · **Actualizado:** 2026-12-16  
 **Estado:** INICIO / NO APTO PARA PRODUCCIÓN  
 **Repositorio:** [red-telecom/Mantenimiento](https://github.com/red-telecom/Mantenimiento) · Rama de referencia: `main`
 
@@ -13,6 +13,7 @@ Construir una plataforma interna y autónoma para gestionar el mantenimiento de 
 **Decisiones confirmadas por el propietario el 16/12/2026:**
 - Uso interno de Fibraport. No se plantea comercializar un SaaS multiempresa.
 - Núcleo inicial: mantenimiento preventivo y correctivo de infraestructura de red, Backhaul y FTTH.
+- Identidad comercial y nombre visible definitivo: **MantenimientoRed**, sin espacio. Castellano integral (es-ES) y sustitución de la marca comercial heredada en toda superficie habilitada, sin suprimir ni ocultar la licencia, copyright, atribución, avisos legales exigidos o aviso de modificación. MR-014/MR-051 son P0.
 - Zonas administrativas y operativas parametrizables; asignación N:M de infraestructura a zona y varias políticas SLA por combinación, gestionadas desde configuración. Sin plazos ni catálogos hardcoded.
 - Fibraport es una empresa independiente. No integrar por defecto Dealer, Vicestream, Helpdesk, Tarmio ni otras aplicaciones de Red Telecom. Identidad, datos, comunicaciones e infraestructura propias.
 - No se descarta ampliar en el futuro a instalaciones y averías de abonados, pero cada módulo deberá tener ciclo de vida, dominio y reglas propios. Fuera del MVP.
@@ -81,7 +82,7 @@ Reutilizar los modelos y servicios heredados cuando encajen; los flujos que no e
 | [docs/KNOWLEDGE_BASE_001.md](docs/KNOWLEDGE_BASE_001.md) | Base persistente de procesos, decisiones y conocimiento técnico-funcional. |
 | [docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md](docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md) | Protocolo para mantener la base, documentación, backlog y evidencia. |
 | [roadmap.md](roadmap.md) | Seis fases del plan integral, dependencias y gates de aceptación. |
-| [docs/BACKLOG.md](docs/BACKLOG.md) | 50 pendientes canónicos MR-001 a MR-050, prioridad, dependencias, aceptación/pruebas y estado; registro provisional en Git mientras Issues está deshabilitado. |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | 51 pendientes canónicos MR-001 a MR-051, prioridad, dependencias, aceptación/pruebas y estado; registro provisional en Git mientras Issues está deshabilitado. |
 | [docs/PROJECT_MASTER.md](docs/PROJECT_MASTER.md) | Especificación complementaria del modelo territorial, infraestructura y SLA; BLUEPRINT es punto de entrada maestro. |
 | [docs/adr/0002-territorial-sla.md](docs/adr/0002-territorial-sla.md) | Decisión de parametrización territorial/SLA y diseño propuesto. |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de cambios relevantes y estado de validación. |
@@ -93,7 +94,7 @@ El detalle de auditoría de seguridad y documentos comerciales/operativos reales
 
 ## 7. Plan de ejecución y NEXT — próximo hito
 
-Plan integral versionado en [roadmap](roadmap.md), con 50 tareas en [BACKLOG](docs/BACKLOG.md). **0 implementadas por este registro**; 35 P0 de entregas/gates y 15 P1. GitHub Issues sigue deshabilitado: no confundir MR con números de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada y preventivo → F5 piloto/producción autorizada.
+Plan integral versionado en [roadmap](roadmap.md), con 51 tareas en [BACKLOG](docs/BACKLOG.md). **0 implementadas por este registro**; 37 P0 de entregas/gates y 14 P1. GitHub Issues sigue deshabilitado: no confundir MR con números de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada y preventivo → F5 piloto/producción autorizada.
 
 1. MR-001 titularidad/licencia; MR-002 confirmar activación, características e identidad del VPS y autorización de acceso.
 2. MR-003/MR-004: muestras anonimizadas del email/ticket, parte de contrata, fichero de salida, catálogos/mapeos, inventario de material/red, zonas y SLA. Ningún ejemplo real en Git público.
