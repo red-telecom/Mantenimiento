@@ -21,6 +21,7 @@ Este documento complementa [BLUEPRINT](../BLUEPRINT.md). Recoge lo decidido, lo 
 | DEC-010 | 2026-12-16 | Confirmada | Backhaul y FTTH como infraestructura inicialmente soportada; zonas administrables (CCAA/provincia/localidad y ámbitos operativos), varios tipos por zona, múltiples SLA parametrizables por combinación. |
 | DEC-011 | 2026-12-16 | Plan registrado | Desarrollo integral por fases, reutilización preferente de FieldFleet y backlog de 50 trabajos MR-001…MR-050; secuencia y diseño propuestos, no funcionalidad implementada. |
 | DEC-012 | 2026-12-16 | Confirmada | Identidad comercial y nombre visible definitivo **MantenimientoRed**, sin espacio. Producto íntegramente en castellano de España y sustitución de identidad comercial heredada; preservar licencia, copyright, atribuciones exigidas y aviso de modificación. MR-014/MR-051 P0. |
+| DEC-013 | 2026-12-16 | Requisito confirmado; diseño propuesto | El equipo de ingeniería debe alimentar el conocimiento técnico del agente mediante documentación y preguntas frecuentes. Se solicita valorar edición del prompt: se propone editor avanzado de instrucciones funcionales/técnicas con permisos, versiones, pruebas y publicación auditada; seguridad y permisos inmutables. [ADR-0003](adr/0003-agent-knowledge.md), MR-052–057, F4/G4. |
 
 **Regla de interpretación:** la descripción de negocio del 16/12/2026 fija el flujo general, no todavía las columnas, protocolos, tasas, estructura contractual o todas las excepciones. Todo lo que sigue marcado como propuesta debe contrastarse con el material real.
 
@@ -109,9 +110,13 @@ En la auditoría estática del 16/12/2026 se observaron 1.001 archivos Dart en `
 | Formularios, fotos, PDF, firmas | Adaptar a partes/mediciones y esquemas de salida reales. |
 | Roles, Auth, Storage, notificaciones | Validar permisos de cliente/servidor y privacidad; configurar de manera autónoma. |
 | Portal, CRM, módulos comerciales y construcción | Ocultar lo ajeno al MVP, sin borrado masivo; no introducir dependencias de terceros por defecto. |
-| IA/MCP | Posponer hasta roles, seguridad y flujo base acreditados; sugerencias revisables, no cerrar/liquidar por inferencia. |
+| Agente técnico IA | Chat/persona/contexto heredados; documentos y FAQ gobernados, RAG y editor avanzado nuevos tras roles, seguridad y flujo base acreditados (F4). MCP/automatización avanzada posterior; sugerencias revisables, no cerrar/liquidar por inferencia. [ADR-0003](adr/0003-agent-knowledge.md). |
 
-El repositorio de referencia incluye Flutter/Supabase y ejemplos de despliegue; no se ha acreditado instalación ni estabilidad en producción. La auditoría identificó bloqueantes de seguridad, gobierno, despliegue y restauración que deben resolverse privadamente. El plan integral de seis fases y aceptación vive en [roadmap.md](../roadmap.md), y los 51 pendientes detallados (MR-001–MR-051) en [BACKLOG.md](BACKLOG.md); la arquitectura de infraestructura, en [ADR-0001](adr/0001-infrastructure.md).
+El repositorio de referencia incluye Flutter/Supabase y ejemplos de despliegue; no se ha acreditado instalación ni estabilidad en producción. La auditoría identificó bloqueantes de seguridad, gobierno, despliegue y restauración que deben resolverse privadamente. El plan integral de seis fases y aceptación vive en [roadmap.md](../roadmap.md), y los 57 pendientes detallados (MR-001–MR-057) en [BACKLOG.md](BACKLOG.md); la arquitectura de infraestructura, en [ADR-0001](adr/0001-infrastructure.md).
+
+### 6.1 Conocimiento técnico del agente (DEC-013)
+
+Diferenciar esta base persistente de desarrollo en Git de la biblioteca operativa privada de la aplicación. Ingeniería mantiene procedimientos, manuales y FAQ versionados, con ámbitos por zona/infraestructura y otras etiquetas técnicas. Roles de consulta, autor, revisor/publicador y administración avanzada separados por permisos. El asistente recupera exclusivamente fuentes vigentes y autorizadas, cita versión/localización y reconoce falta o conflicto de evidencia. No aprender ni publicar de conversaciones sin revisión humana. Editor de prompt funcional, pruebas y rollback propuestos; políticas de seguridad, permisos, proveedor y herramientas se mantienen fuera del prompt editable. La información real, el corpus, los índices y la configuración interna nunca se publican en Git. Véase [ADR-0003](adr/0003-agent-knowledge.md).
 
 ## 7. Registro de conocimiento pendiente de levantamiento
 
@@ -140,5 +145,6 @@ No cargar material real ni contratos en Git público. Analizarlos en un entorno 
 | 2026-12-16 | Requisito de propietario, configuración | Backhaul/FTTH, zonas con múltiples infraestructuras y SLA parametrizables; DEC-010, PROJECT_MASTER y ADR-0002. |
 | 2026-12-16 | Petición de plan integral | Roadmap ampliado, backlog numerado de 50 tareas registrado en Git; sin implementación/despliegue; Issues deshabilitado. |
 | 2026-12-16 | Confirmación del propietario | Marca definitiva MantenimientoRed (sin espacio) y castellano integral. DEC-012; MR-014 elevado a P0 y MR-051 añadido como P0. |
+| 2026-12-16 | Requisito del propietario | Base documental/FAQ administrada por ingeniería; evaluar prompt editable. DEC-013, ADR-0003, MR-052–057. Diseño pendiente de implementar. |
 
 Las siguientes entradas deben incorporar fuente y fecha, estado (confirmada/propuesta/validada/descartada), impacto, responsable o pendiente, y referencia al cambio o evidencia. No registrar como confirmado lo que solo sea una inferencia.
