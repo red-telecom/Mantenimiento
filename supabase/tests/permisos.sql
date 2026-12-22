@@ -42,6 +42,15 @@ insert into file_attachments(id, workspace_id, project_id, file_name, file_url, 
 insert into file_tags(id, workspace_id, name, visible_to_roles) values ('aaaaaaaa-0000-4000-8000-00000000000c', :a, 'Solo administración', '{*}');
 insert into file_attachment_tags(file_attachment_id, file_tag_id) values ('aaaaaaaa-0000-4000-8000-00000000000b', 'aaaaaaaa-0000-4000-8000-00000000000c');
 
+insert into zonas(id, workspace_id, nivel, superior_id, nombre) values
+  ('aaaaaaaa-0000-4000-8000-000000000101', :a, 'comunidad', null, 'Comunidad sintética'),
+  ('aaaaaaaa-0000-4000-8000-000000000102', :a, 'provincia', 'aaaaaaaa-0000-4000-8000-000000000101', 'Provincia sintética'),
+  ('aaaaaaaa-0000-4000-8000-000000000103', :a, 'localidad', 'aaaaaaaa-0000-4000-8000-000000000102', 'Localidad sintética'),
+  ('aaaaaaaa-0000-4000-8000-000000000104', :a, 'operativa', null, 'Anillo norte');
+insert into zona_agrupaciones(workspace_id, operativa_id, zona_id) values (:a, 'aaaaaaaa-0000-4000-8000-000000000104', 'aaaaaaaa-0000-4000-8000-000000000103');
+insert into zona_infraestructuras(workspace_id, zona_id, tipo_id, vigente_desde, vigente_hasta)
+  select :a, 'aaaaaaaa-0000-4000-8000-000000000103', id, '2026-01-01', '2026-06-30' from tipos_infraestructura where workspace_id = :a;
+
 create temp table resultado (caso text, rol text, esperado text, obtenido text);
 grant select on persona to authenticated;
 -- Ejecuta como el rol indicado y revierte. Devuelve filas afectadas, o «denegado».
@@ -102,6 +111,14 @@ select pg_temp.caso('subir avatar ajeno', 'insert into storage.objects(bucket_id
 select pg_temp.caso('subir avatar propio', 'insert into storage.objects(bucket_id, name) values (''avatars'', ''users/'' || $yo || ''/a.jpg'')', '{"tecnico":"1","auditor":"1"}');
 select pg_temp.caso('leer horas', 'select 1 from time_entries', '{"admin":"2","coordinacion":"2","tecnico":"1","almacen":"2","contrata":"0","auditor":"2","otro_admin":"0"}');
 select pg_temp.caso('cambiar horas', 'update time_entries set date = ''2026-01-03''', '{"admin":"2","coordinacion":"2","tecnico":"1","almacen":"1","oficina":"0","auditor":"0","contrata":"0"}');
+
+-- Zonas e infraestructura
+select pg_temp.caso('leer zonas', 'select 1 from zonas', '{"admin":"4","coordinacion":"4","tecnico":"4","auditor":"4","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"denegado"}');
+select pg_temp.caso('crear zona', 'insert into zonas(workspace_id, nivel, nombre) values (''aaaaaaaa-0000-4000-8000-000000000001'', ''operativa'', ''Nueva'')', '{"admin":"1","coordinacion":"denegado","oficina":"denegado","tecnico":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","otro_admin":"denegado","anon":"denegado"}');
+select pg_temp.caso('desactivar zona', 'update zonas set activa = false', '{"admin":"4","coordinacion":"0","tecnico":"0","auditor":"0","contrata":"0","otro_admin":"0"}');
+select pg_temp.caso('leer tipos de infraestructura', 'select 1 from tipos_infraestructura', '{"admin":"2","tecnico":"2","contrata":"0","cliente":"0","otro_admin":"2","ajeno":"0"}');
+select pg_temp.caso('añadir un tercer tipo', 'insert into tipos_infraestructura(workspace_id, nombre) values (''aaaaaaaa-0000-4000-8000-000000000001'', ''Radioenlace'')', '{"admin":"1","tecnico":"denegado","contrata":"denegado","otro_admin":"denegado"}');
+select pg_temp.caso('asignar infraestructura a una zona', 'insert into zona_infraestructuras(workspace_id, zona_id, tipo_id) select ''aaaaaaaa-0000-4000-8000-000000000001'', ''aaaaaaaa-0000-4000-8000-000000000103'', id from tipos_infraestructura where nombre = ''FTTH''', '{"admin":"1","tecnico":"denegado","contrata":"0","otro_admin":"denegado"}');
 
 -- Escaladas de privilegios
 select pg_temp.caso('nombrarse administrador de un espacio ajeno', 'insert into workspace_members(workspace_id, user_id, role) values (''aaaaaaaa-0000-4000-8000-000000000001'', $yo, ''admin'')', '{"ajeno":"denegado","otro_admin":"denegado"}');
