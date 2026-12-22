@@ -49,3 +49,10 @@ insert into visitas_preventivas(id, workspace_id, plan_id, periodo, fecha, work_
 insert into visita_aplazamientos(workspace_id, visita_id, antes, despues, motivo) values (:e, 'dddddddd-0000-4000-8000-000000000017', current_date - 1, current_date, 'Acceso cerrado');
 insert into visita_puntos(workspace_id, visita_id, orden, texto, obligatorio, resultado, observacion) values (:e, 'dddddddd-0000-4000-8000-000000000017', 1, 'Medir la potencia óptica', true, 'bien', '-18,2 dBm'), (:e, 'dddddddd-0000-4000-8000-000000000017', 2, 'Fotografiar el armario', false, null, null);
 insert into sla_avisos(workspace_id, objetivo, minutos) values (:e, 'respuesta', 30);
+-- Red con posición y planificación: coordenadas inventadas.
+update activos_red set latitud = 40.42, longitud = -3.70, cabecera = true where id = 'dddddddd-0000-4000-8000-000000000010';
+insert into activos_red(id, workspace_id, codigo, nombre, clase, tipo_id, zona_id, latitud, longitud, estado) select 'dddddddd-0000-4000-8000-000000000018', :e, 'ND-02', 'Nodo sur de prueba', 'nodo', id, 'dddddddd-0000-4000-8000-000000000102', 40.40, -3.68, 'en_servicio' from tipos_infraestructura where workspace_id = :e and nombre = 'FTTH';
+insert into activos_red(workspace_id, codigo, nombre, clase, tipo_id, origen_id, destino_id, trazado) select :e, 'TR-01', 'Tramo de prueba', 'tramo', id, 'dddddddd-0000-4000-8000-000000000010', 'dddddddd-0000-4000-8000-000000000018', '[[40.42,-3.70],[40.412,-3.70],[40.405,-3.685],[40.40,-3.68]]' from tipos_infraestructura where workspace_id = :e and nombre = 'FTTH';
+insert into cuadrilla_disponibilidad(workspace_id, cuadrilla_id, tipo, desde, hasta, notas) values (:e, 'dddddddd-0000-4000-8000-000000000014', 'guardia', current_date + time '18:00', current_date + time '23:00', 'Guardia de prueba');
+insert into skills(id, workspace_id, name) values ('dddddddd-0000-4000-8000-000000000019', :e, 'Fusión de fibra');
+insert into cuadrilla_habilidades(workspace_id, cuadrilla_id, skill_id) values (:e, 'dddddddd-0000-4000-8000-000000000014', 'dddddddd-0000-4000-8000-000000000019');

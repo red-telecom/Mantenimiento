@@ -12,7 +12,7 @@ import '../settings/configuracion_comun.dart';
 import 'adjuntos_ticket.dart';
 import 'piezas.dart';
 
-/// Incidencias, avisos recibidos del operador e infraestructura de red.
+/// Incidencias y avisos recibidos del operador.
 class IncidenciasScreen extends StatefulWidget {
   const IncidenciasScreen({super.key});
 
@@ -211,135 +211,6 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
     );
   }
 
-  // Infraestructura -------------------------------------------------------------
-
-  Future<void> _editarActivo([Fila? a]) async {
-    final codigo = TextEditingController(text: a?['codigo'] as String?);
-    final nombre = TextEditingController(text: a?['nombre'] as String?);
-    final ubicacion = TextEditingController(text: a?['ubicacion'] as String?);
-    final coordenadas = TextEditingController(
-        text: a?['latitud'] == null ? '' : '${a!['latitud']}, ${a['longitud']}');
-    final notas = TextEditingController(text: a?['notas'] as String?);
-    var clase = a?['clase'] as String? ?? 'nodo';
-    var tipo = a?['tipo_id'] as String?;
-    var zona = a?['zona_id'] as String?;
-    var estado = a?['estado'] as String? ?? 'en_servicio';
-    var superior = a?['superior_id'] as String?;
-    var origen = a?['origen_id'] as String?;
-    var destino = a?['destino_id'] as String?;
-    Map<String?, String> elige(String vacio, Set<String> clases) => {
-          null: vacio,
-          for (final x in _catalogos.activos)
-            if (clases.contains(x['clase']) && x['id'] != a?['id'])
-              x['id'] as String: '${x['codigo']} · ${x['nombre']}',
-        };
-    await mostrarFormulario(
-      context,
-      icono: Icons.hub_outlined,
-      titulo: a == null ? 'Nueva infraestructura' : 'Editar infraestructura',
-      boton: a == null ? 'Crear' : 'Guardar',
-      campos: (_, refrescar) => [
-        if (a == null)
-          desplegable('Clase', clase, clasesActivo,
-              (v) => refrescar(() => clase = v ?? clase)),
-        StackedField(
-            label: 'Código',
-            child: TextField(controller: codigo, autofocus: true)),
-        StackedField(label: 'Nombre', child: TextField(controller: nombre)),
-        desplegable('Tipo', tipo,
-            opcionesArbol(_catalogos.tipos, 'Elige un tipo'), (v) => tipo = v),
-        desplegable('Zona', zona, opcionesArbol(_catalogos.zonas, 'Sin indicar'),
-            (v) => zona = v),
-        desplegable(
-            'Estado', estado, estadosActivo, (v) => estado = v ?? estado),
-        if (clase == 'tramo') ...[
-          desplegable('Nodo de origen', origen,
-              elige('Sin indicar', {'nodo'}), (v) => origen = v),
-          desplegable('Nodo de destino', destino,
-              elige('Sin indicar', {'nodo'}), (v) => destino = v),
-        ],
-        if (clase == 'elemento')
-          desplegable('Situado en', superior,
-              elige('Sin indicar', {'nodo', 'tramo'}), (v) => superior = v),
-        StackedField(
-            label: 'Ubicación', child: TextField(controller: ubicacion)),
-        StackedField(
-            label: 'Coordenadas (latitud, longitud)',
-            child: TextField(controller: coordenadas)),
-        StackedField(
-            label: 'Notas', child: TextField(controller: notas, maxLines: 3)),
-      ],
-      enviar: () async {
-        if (codigo.text.trim().isEmpty || nombre.text.trim().isEmpty) {
-          return 'Escribe el código y el nombre.';
-        }
-        if (tipo == null) return 'Elige un tipo.';
-        final puntos = [
-          for (final x in coordenadas.text.split(',')) double.tryParse(x.trim())
-        ];
-        final conPunto = coordenadas.text.trim().isNotEmpty;
-        if (conPunto && (puntos.length != 2 || puntos.contains(null))) {
-          return 'Escribe las coordenadas así: 40.416775, -3.703790';
-        }
-        await _tablas.guardar(
-            'activos_red',
-            {
-              'codigo': codigo.text.trim(),
-              'nombre': nombre.text.trim(),
-              'clase': clase,
-              'tipo_id': tipo,
-              'zona_id': zona,
-              'estado': estado,
-              'superior_id': clase == 'elemento' ? superior : null,
-              'origen_id': clase == 'tramo' ? origen : null,
-              'destino_id': clase == 'tramo' ? destino : null,
-              'ubicacion': oNulo(ubicacion),
-              'latitud': conPunto ? puntos[0] : null,
-              'longitud': conPunto ? puntos[1] : null,
-              'notas': oNulo(notas),
-            },
-            id: a?['id'] as String?);
-        return null;
-      },
-      luego: _cargar,
-    );
-  }
-
-  Widget _filaActivo(Fila a) => ListTile(
-        leading: Icon(switch (a['clase']) {
-          'nodo' => Icons.hub_outlined,
-          'tramo' => Icons.timeline,
-          _ => Icons.settings_input_component_outlined,
-        }),
-        title: Text('${a['codigo']} · ${a['nombre']}'),
-        subtitle: Text([
-          clasesActivo[a['clase']],
-          nombreDe(_catalogos.tipos, a['tipo_id']),
-          if (a['zona_id'] != null) nombreDe(_catalogos.zonas, a['zona_id']),
-          estadosActivo[a['estado']],
-        ].join(' · ')),
-        trailing: !_gestiona
-            ? null
-            : PopupMenuButton<bool>(
-                tooltip: 'Opciones',
-                onSelected: (editar) async {
-                  if (editar) return _editarActivo(a);
-                  if (await confirmarBorrado(context, a['nombre'] as String) &&
-                      mounted) {
-                    await aplicarCambio(
-                        context,
-                        () => _tablas.borrar('activos_red', a['id'] as String),
-                        'eliminar la infraestructura',
-                        luego: _cargar);
-                  }
-                },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: true, child: Text('Editar')),
-                  PopupMenuItem(value: false, child: Text('Eliminar')),
-                ],
-              ),
-      );
-
   /// Filtra por los [campos] que se ven en la fila.
   List<Fila> _filtra(List<Fila> filas, List<String> campos) => [
         for (final f in filas)
@@ -403,21 +274,10 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
             ]),
         listaConAcciones(_tickets, _filaTicket, 'No hay tickets registrados.',
             [if (_gestiona) _boton('Ticket', _registrarTicket)]),
-        listaConAcciones(
-            _filtra(_catalogos.activos,
-                const ['codigo', 'nombre', 'ubicacion', 'notas']),
-            _filaActivo,
-            _busqueda.isEmpty
-                ? 'Todavía no hay infraestructura dada de alta.'
-                : 'Ninguna infraestructura coincide con la búsqueda.',
-            [
-              if (_gestiona) _boton('Infraestructura', _editarActivo),
-              _buscador(),
-            ]),
       ]);
     }
     return DefaultTabController(
-      length: 3,
+      length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Incidencias'),
@@ -430,7 +290,6 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
           bottom: TabBar(tabs: [
             const Tab(text: 'Incidencias'),
             Tab(text: porRevisar == 0 ? 'Tickets' : 'Tickets ($porRevisar)'),
-            const Tab(text: 'Infraestructura'),
           ]),
         ),
         body: cuerpo,

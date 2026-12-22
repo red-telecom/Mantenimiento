@@ -6,6 +6,7 @@ import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../utils/user_facing_error.dart';
 import '../../widgets/forms/stacked_field.dart';
+import '../incidencias/piezas.dart';
 import '../settings/configuracion_comun.dart';
 
 /// Cuadrillas propias y de contratas. Quien va en una ve las órdenes que se le asignan.
@@ -51,8 +52,14 @@ class _CuadrillasScreenState extends State<CuadrillasScreen> {
     final nombre = TextEditingController(text: c?['nombre'] as String?);
     var contrata = c?['vendor_id'] as String?;
     var activa = c?['activa'] as bool? ?? true;
-    final antes = c == null ? <String>{} : miembrosDe(c);
-    final personas = {...antes};
+    final horas = TextEditingController(
+        text: '${c?['horas_dia'] ?? 8}'.replaceFirst('.', ','));
+    final vehiculo = TextEditingController(text: c?['vehiculo'] as String?);
+    final personas = {...miembrosDe(c ?? {})};
+    final zonas = {...relacion(c ?? {}, 'cuadrilla_zonas', 'zona_id')};
+    final habilidades = {
+      ...relacion(c ?? {}, 'cuadrilla_habilidades', 'skill_id')
+    };
     return mostrarFormulario(
       context,
       icono: Icons.groups_outlined,
@@ -79,6 +86,27 @@ class _CuadrillasScreenState extends State<CuadrillasScreen> {
               ),
           ]),
         ),
+        StackedField(
+            label: 'Horas de trabajo al día',
+            child: TextField(
+                controller: horas,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true))),
+        StackedField(
+            label: 'Vehículo', child: TextField(controller: vehiculo)),
+        StackedField(
+          label: 'Zonas (ninguna marcada: trabaja en todas)',
+          child: elegirVarias(
+              opcionesArbol(_catalogos!.zonas, '')..remove(null),
+              zonas,
+              refrescar),
+        ),
+        if (_catalogos!.habilidades.isNotEmpty)
+          StackedField(
+            label: 'Habilidades',
+            child: elegirVarias(
+                _catalogos!.habilidades, habilidades, refrescar),
+          ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Disponible para asignar'),
@@ -88,16 +116,26 @@ class _CuadrillasScreenState extends State<CuadrillasScreen> {
       ],
       enviar: () async {
         if (nombre.text.trim().isEmpty) return 'Escribe un nombre.';
-        await _servicio!.guardarCuadrilla(
-          c?['id'] as String?,
-          {
-            'nombre': nombre.text.trim(),
-            'vendor_id': contrata,
-            'activa': activa,
-          },
-          quitar: antes.difference(personas),
-          poner: personas.difference(antes),
-        );
+        final jornada = double.tryParse(horas.text.trim().replaceFirst(',', '.'));
+        if (jornada == null || jornada <= 0 || jornada > 24) {
+          return 'Indica las horas de trabajo al día.';
+        }
+        final s = _servicio!;
+        final id = await s.guardarCuadrilla(c?['id'] as String?, {
+          'nombre': nombre.text.trim(),
+          'vendor_id': contrata,
+          'activa': activa,
+          'horas_dia': jornada,
+          'vehiculo': oNulo(vehiculo),
+        });
+        for (final (tabla, campo, ahora) in [
+          ('cuadrilla_miembros', 'user_id', personas),
+          ('cuadrilla_zonas', 'zona_id', zonas),
+          ('cuadrilla_habilidades', 'skill_id', habilidades),
+        ]) {
+          await s.relacionar(tabla, 'cuadrilla_id', id, campo,
+              relacion(c ?? {}, tabla, campo), ahora);
+        }
         return null;
       },
       luego: _cargar,
@@ -116,6 +154,11 @@ class _CuadrillasScreenState extends State<CuadrillasScreen> {
             ? 'Personal propio'
             : _catalogos!.contratas[c['vendor_id']] ?? 'Contrata no disponible',
         personas.isEmpty ? 'Sin personas' : personas.join(', '),
+        if (c['vehiculo'] != null) c['vehiculo'],
+        for (final z in relacion(c, 'cuadrilla_zonas', 'zona_id'))
+          nombreDe(_catalogos!.zonas, z),
+        for (final h in relacion(c, 'cuadrilla_habilidades', 'skill_id'))
+          _catalogos!.habilidades[h] ?? 'Habilidad no disponible',
         if (c['activa'] != true) 'No disponible',
       ].join(' · ')),
       trailing: _gestiona ? const Icon(Icons.edit_outlined) : null,
