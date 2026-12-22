@@ -247,23 +247,6 @@ class IncidenciaService {
           f['id'] as String: f[campo] as String? ?? 'Sin nombre',
       };
 
-  Future<Map<String?, String>> _personas() async {
-    final miembros = await _bd
-        .from('workspace_members')
-        .select('user_id')
-        .eq('workspace_id', empresa);
-    final personas = await _bd
-        .from('users')
-        .select('id, display_name, email')
-        .inFilter('id', [for (final m in miembros) m['user_id'] as String])
-        .order('display_name');
-    return {
-      for (final p in personas)
-        p['id'] as String:
-            (p['display_name'] ?? p['email'] ?? 'Sin nombre') as String,
-    };
-  }
-
   Future<Catalogos> catalogos() async {
     final zonas = ZonaService(empresa);
     final (z, t, a, p, m, c, q) = await (
@@ -271,7 +254,7 @@ class IncidenciaService {
       zonas.tipos(),
       activos(),
       _nombres('projects', 'name'),
-      _personas(),
+      zonas.personas(),
       _nombres('vendors', 'company_name'),
       _bd
           .from('cuadrillas')

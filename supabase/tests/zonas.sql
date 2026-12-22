@@ -34,6 +34,9 @@ update zona_infraestructuras set vigente_hasta = '2026-03-31';
 insert into zona_infraestructuras(workspace_id, zona_id, tipo_id, vigente_desde) select workspace_id, zona_id, tipo_id, '2026-04-01' from zona_infraestructuras;
 insert into tipos_infraestructura(id, workspace_id, nombre, superior_id) select 'eeeeeeee-0000-4000-8000-000000000201', :a, 'Troncal', id from tipos_infraestructura where workspace_id = :a and nombre = 'Backhaul';
 select pg_temp.rechaza('un subtipo de un subtipo', $$insert into tipos_infraestructura(workspace_id, nombre, superior_id) values ('eeeeeeee-0000-4000-8000-0000000000a1', 'X', 'eeeeeeee-0000-4000-8000-000000000201')$$);
+insert into auth.users(id, email, aud, role) values ('eeeeeeee-0000-4000-8000-000000000301', 'deotra@example.com', 'authenticated', 'authenticated');
+insert into public.users(id, email) values ('eeeeeeee-0000-4000-8000-000000000301', 'deotra@example.com') on conflict do nothing;
+select pg_temp.rechaza('un responsable de otra empresa', $$update zona_infraestructuras set responsable_id = 'eeeeeeee-0000-4000-8000-000000000301'$$);
 -- Auditoría con antes y después.
 select set_config('request.jwt.claims', '{"sub":"eeeeeeee-0000-4000-8000-000000000001","role":"authenticated"}', true) \g /dev/null
 update zonas set activa = false where nombre = 'O' and workspace_id = :a;

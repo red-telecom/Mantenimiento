@@ -38,6 +38,24 @@ class ZonaService {
   final String _empresa;
   final _bd = Supabase.instance.client;
 
+  /// Personas de la empresa, con el nombre que se muestra.
+  Future<Map<String?, String>> personas() async {
+    final miembros = await _bd
+        .from('workspace_members')
+        .select('user_id')
+        .eq('workspace_id', empresa);
+    final personas = await _bd
+        .from('users')
+        .select('id, display_name, email')
+        .inFilter('id', [for (final m in miembros) m['user_id'] as String])
+        .order('display_name');
+    return {
+      for (final p in personas)
+        p['id'] as String:
+            (p['display_name'] ?? p['email'] ?? 'Sin nombre') as String,
+    };
+  }
+
   Future<List<Fila>> zonas() =>
       _bd.from('zonas').select().eq('workspace_id', _empresa).order('nombre');
 

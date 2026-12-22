@@ -205,12 +205,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-017 — Asignaciones N:M zona–infraestructura
 
-- [ ] **P0 · En curso** · Dependencias: MR-015, MR-016 · Función propuesta: Backend/Flutter.
+- [x] **P0 · Cerrada (22/12/2026)** · Dependencias: MR-015, MR-016 · Función propuesta: Backend/Flutter.
 - **Trabajo:** Relacionar zona(s), tipo(s), responsable y vigencia; controlar solapamientos, tramos multiámbito y ámbito operativo/administrativo; conservar historial.
 - **Candidato de reutilización / diseño:** modelos y pantallas de configuración/roles.
 - **Aceptación y pruebas:** Una zona con Backhaul y FTTH; un tipo en varias zonas; desactivar sin perder histórico; probar conflictos y autorización.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Asignación de tipos a zonas con fechas; la base rechaza solapes y conserva el histórico. Desplegado en d296c86. Pendiente: elegir responsable desde la pantalla. [PR 13](https://github.com/red-telecom/Mantenimiento/pull/13).
+- **Evidencia / issue / PR:** Asignación de tipos a zonas con fechas; la base rechaza solapes y conserva el histórico. Desplegado en d296c86. El responsable se elige y se cambia desde la pantalla, y la base comprueba que es de la empresa. [PR 13](https://github.com/red-telecom/Mantenimiento/pull/13).
 
 ### MR-018 — Inventario mínimo de activos y tramos FTTH/Backhaul
 
