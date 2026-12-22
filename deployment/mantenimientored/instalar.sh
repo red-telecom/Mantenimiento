@@ -55,6 +55,7 @@ if ! grep -qs '^MR_CONFIGURADO=1$' .env; then
   poner MR_CONFIGURADO 1
 fi
 [ -z "${ACCESO_PERMITIDO:-}" ] || poner ACCESO_PERMITIDO "\"$ACCESO_PERMITIDO\""
+[ -z "${WEB_BIND:-}" ] || poner WEB_BIND "$WEB_BIND"   # p. ej. "127.0.0.1:" en CI
 grep -q '^ACCESO_PERMITIDO=' .env || poner ACCESO_PERMITIDO '"127.0.0.1/32"'
 poner COMPOSE_FILE docker-compose.yml:docker-compose.mr.yml
 chmod 600 .env

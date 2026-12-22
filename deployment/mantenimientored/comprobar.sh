@@ -20,6 +20,7 @@ ok "rest sin clave denegado" 401 "$(http "$API/rest/v1/workspaces?select=id")"
 ok "storage" 200 "$(http -H "apikey: $ANON" $API/storage/v1/status)"
 ok "función sin JWT denegada" 401 "$(http -X POST $API/functions/v1/send-invitation-email)"
 ok "registro público cerrado" 422 "$(http -X POST -H "apikey: $ANON" -H 'content-type: application/json' -d '{"email":"prueba@example.com","password":"Sintetica-0000"}' $API/auth/v1/signup)"
-ok "puertos publicados fuera de local" "443 80" "$(docker compose ps --format '{{.Ports}}' | grep -oE '0\.0\.0\.0:[0-9]+' | cut -d: -f2 | sort -u | xargs)"
+esperados="443 80"; [ -z "$(val WEB_BIND)" ] || esperados=""
+ok "puertos publicados fuera de local" "$esperados" "$(docker compose ps --format '{{.Ports}}' | grep -oE '0\.0\.0\.0:[0-9]+' | cut -d: -f2 | sort -u | xargs)"
 echo "Fallos: $fallos"
 [ "$fallos" = 0 ]

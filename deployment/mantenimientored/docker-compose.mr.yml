@@ -39,7 +39,7 @@ services:
     image: caddy:2.10-alpine
     restart: unless-stopped
     logging: *logs
-    ports: ["80:80", "443:443", "443:443/udp"]
+    ports: ["${WEB_BIND:-}80:80", "${WEB_BIND:-}443:443", "${WEB_BIND:-}443:443/udp"]
     depends_on:
       api-gw: { condition: service_healthy }
     environment:
