@@ -47,6 +47,7 @@ void main() {
       home: Scaffold(
         body: SafeArea(
           child: ListView(padding: const EdgeInsets.all(16), children: [
+            const Text('👍 ❤ 🎉 📎 👷', style: TextStyle(fontSize: 24)),
             for (final (peso, cursiva) in [
               (FontWeight.w400, false),
               (FontWeight.w400, true),
@@ -60,10 +61,8 @@ void main() {
                     style: TextStyle(
                         fontSize: 18,
                         fontWeight: peso,
-                        color: Colors.black,
                         fontStyle: cursiva ? FontStyle.italic : null)),
               ),
-            const Text('👍 ❤ 🎉 📎 👷', style: TextStyle(fontSize: 24)),
           ]),
         ),
       ),

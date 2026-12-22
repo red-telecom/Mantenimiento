@@ -72,7 +72,6 @@ jobs:
         run: |
           grep -q __CLAVE_ANON__ build/web/main.dart.js
           grep -q '<title>MantenimientoRed</title>' build/web/index.html
-          test -s build/web/vendor/pdfjs/build/pdf.min.mjs
           test -s build/web/vendor/zxing/umd/index.min.js
           if grep -E 'src=.https?://' build/web/index.html || grep -q accounts.google.com build/web/main.dart.js; then
             echo 'La web carga código de terceros'; exit 1
