@@ -187,3 +187,16 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 **Verificación:** `supabase/tests/volumen.sql`, que falla sin la mejora y pasa con ella, y 630 casos de permisos sin fallos, sobre la base real con reversión. Desplegado `5d80d64` con copia previa: reglas correctas, restauración con 267 huellas iguales en 24 s y comprobación del servidor sin fallos.
 
 **NEXT:** ficheros de muestra Q-002 a Q-005 para el parte de contrata, las partidas, el fichero final y la propiedad del material.
+
+## 2026-12-22 — Inteligencia artificial, datos de activos y fuente propia (MR-016, MR-052 a MR-061)
+
+- Administración de IA: OpenRouter, OpenCode Go, OpenAI, Anthropic, Gemini, DeepSeek y servicios compatibles; claves cifradas, modelos y límites por función, consumo, presupuesto, avisos, CSV e informe mensual. Coste y tarifa solo los ve quien presta el servicio.
+- El agente de ingeniería redacta respuestas con citas comprobadas, diagnostica, analiza imágenes y responde sobre un documento. La IA propone también la clasificación de una incidencia y el borrador de su informe. Todo apagado y sin proveedor.
+- OpenCode Go queda preparado y bloqueado: sus condiciones no permiten este uso.
+- Cada tipo de infraestructura define los datos de sus activos. Historial de consultas, avisos de caducidad y lectura de PDF escaneados en la biblioteca.
+- Fuente Inter incluida con su licencia; la aplicación no pide tipografías a Google. En los PDF ya se dibujan «—», «€», «•» y «−».
+- El backlog separa desarrollo terminado y validación operativa por Fibraport.
+
+**Verificación:** pendiente de anotar tras el despliegue.
+
+**NEXT:** clave y autorización de un proveedor de IA; ficheros de muestra Q-002 a Q-005.

@@ -28,7 +28,7 @@ Construir una plataforma interna y autónoma para gestionar el mantenimiento de 
 | Área | Estado y evidencia |
 |---|---|
 | Base de código | Fork de FieldFleet (TaskFleet); auditoría estática inicial sobre commit `c2573d2756227a8a1c9f7e518a2ca8e6bd8037b0`. La revisión identificó Flutter/Dart, Supabase/PostgreSQL, módulos de órdenes, planificación, inventario, formularios, evidencias y roles. |
-| Adaptación Fibraport | En curso. Implementados zonas, infraestructura, SLA configurable, tickets con adjuntos, incidencias, órdenes de trabajo, cuadrillas, asignación con respuesta, material y almacenes, avisos de SLA, preventivo, mapa de red, planificación, centro de operaciones, trabajo sin cobertura, biblioteca de ingeniería y catálogos de partidas. Retirados los módulos heredados ajenos. Faltan partes de contrata, consumos, reglas reales de partidas y fichero final, que dependen de las muestras de MR-003. |
+| Adaptación Fibraport | En curso. Implementados zonas, infraestructura, SLA configurable, tickets con adjuntos, incidencias, órdenes de trabajo, cuadrillas, asignación con respuesta, material y almacenes, avisos de SLA, preventivo, mapa de red, planificación, centro de operaciones, trabajo sin cobertura, biblioteca de ingeniería, catálogos de partidas y administración de inteligencia artificial. Retirados los módulos heredados ajenos. Faltan partes de contrata, consumos, reglas reales de partidas y fichero final, que dependen de las muestras de MR-003. |
 | Infraestructura | VPS definitivo verificado e instalado en modo restringido el 22/12/2026: Ubuntu 26.04, Supabase autohospedado 0.8.7, Caddy con TLS. Procedimiento en `deployment/mantenimientored/`. |
 | Despliegue | Backend y aplicación web en marcha con acceso restringido, sin usuarios ni datos reales. |
 | Seguridad y QA | CI con instalación limpia, permisos por rol, archivos privados, restauración y recorrido con sesión iniciada. Pendientes: VPN propia, copia externa y credenciales SMTP. |
@@ -61,7 +61,8 @@ El modelo de entidades, reglas propuestas, excepciones y preguntas pendientes se
 | Configuración | Zonas, tipos de infraestructura/activo, asignaciones, contratos si se confirman, severidades, SLA versionados, calendarios y permisos. |
 | Partidas y liquidación | Catálogos independientes, reglas de mapeo versionadas, validación y exportación. No confundir coste de subcontrata e ingreso reconocido por destinatario. |
 | Técnico y contrata | Acceso limitado a trabajos asignados, evidencias, formularios, mediciones, borradores y sincronización. |
-| Agente de ingeniería | Base técnica gestionada por ingenieros mediante documentos y FAQ; propuesta de editor avanzado de prompt, RAG con fuentes y control de acceso/versionado, sin acciones transaccionales. Gate F4 (MR-052–057); [ADR-0003](docs/adr/0003-agent-knowledge.md). |
+| Agente de ingeniería | Base técnica gestionada por ingenieros mediante documentos y FAQ; instrucciones con versiones, respuestas con fuentes citadas y control de acceso, sin acciones transaccionales. Gate F4 (MR-052–057); [ADR-0003](docs/adr/0003-agent-knowledge.md). |
+| Inteligencia artificial | Varios proveedores con OpenRouter como principal, modelos y límites por función, consumo e importe facturable, y vista económica reservada a quien presta el servicio. Ningún proveedor conectado hasta que se autorice (MR-058–061); [ADR-0004](docs/adr/0004-ai-administration.md). |
 | Oficina y reporting | Aprobación, correcciones auditables, exportación, conciliación y cuadros de mando. |
 
 Reutilizar los modelos y servicios heredados cuando encajen; los flujos que no encajan deben adaptarse con dominio y UX propios. Instalaciones/averías de abonados serán módulos diferenciados si se aprueban.
@@ -85,10 +86,13 @@ Reutilizar los modelos y servicios heredados cuando encajen; los flujos que no e
 | [docs/KNOWLEDGE_BASE_001.md](docs/KNOWLEDGE_BASE_001.md) | Base persistente de procesos, decisiones y conocimiento técnico-funcional. |
 | [docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md](docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md) | Protocolo para mantener la base, documentación, backlog y evidencia. |
 | [roadmap.md](roadmap.md) | Seis fases del plan integral, dependencias y gates de aceptación. |
-| [docs/BACKLOG.md](docs/BACKLOG.md) | 57 tareas canónicas MR-001 a MR-057, prioridad, dependencias, aceptación/pruebas y estado; registro provisional en Git mientras Issues está deshabilitado. |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | 61 tareas canónicas MR-001 a MR-061, prioridad, dependencias, aceptación/pruebas y estado; registro provisional en Git mientras Issues está deshabilitado. |
 | [docs/PROJECT_MASTER.md](docs/PROJECT_MASTER.md) | Especificación complementaria del modelo territorial, infraestructura y SLA; BLUEPRINT es punto de entrada maestro. |
 | [docs/adr/0002-territorial-sla.md](docs/adr/0002-territorial-sla.md) | Decisión de parametrización territorial/SLA y diseño propuesto. |
 | [docs/adr/0003-agent-knowledge.md](docs/adr/0003-agent-knowledge.md) | Requisito de conocimiento editable por ingeniería y propuesta de gobierno, recuperación y configuración de prompt. |
+| [docs/adr/0004-ai-administration.md](docs/adr/0004-ai-administration.md) | Proveedores, límites, costes, tarifa y privacidad de la inteligencia artificial. |
+| [docs/REUTILIZACION.md](docs/REUTILIZACION.md) | Qué se reutiliza, adapta, añade o retira de FieldFleet. |
+| [docs/OPERACION.md](docs/OPERACION.md) | Operación del servidor: cuentas, copias, correo, IA y salud. |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de cambios relevantes y estado de validación. |
 | [docs/adr/0001-infrastructure.md](docs/adr/0001-infrastructure.md) | Infraestructura y dominio. |
 | [AGENTS.md](AGENTS.md) | Contrato de trabajo de agentes; incluye normas heredadas. |
@@ -98,12 +102,12 @@ El detalle de auditoría de seguridad y documentos comerciales/operativos reales
 
 ## 7. Plan de ejecución y NEXT — próximo hito
 
-Plan integral versionado en [roadmap](roadmap.md), con 57 tareas en [BACKLOG](docs/BACKLOG.md). **estado de cada una en el backlog**; 39 P0 de entregas/gates y 18 P1. GitHub Issues sigue deshabilitado: no confundir MR con números de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada, preventivo y agente técnico → F5 aceptación preoperativa y apertura real autorizada.
+Plan integral versionado en [roadmap](roadmap.md), con 61 tareas en [BACKLOG](docs/BACKLOG.md). **estado de cada una en el backlog**; 39 P0 de entregas/gates y 22 P1. GitHub Issues sigue deshabilitado: no confundir MR con números de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada, preventivo y agente técnico → F5 aceptación preoperativa y apertura real autorizada.
 
-1. MR-001 perímetro de uso confirmado; MR-002 acceso dedicado vía Claude Code/MCP, verificar identidad, características y estado vacío del VPS antes de instalar.
-2. MR-003/MR-004: muestras anonimizadas del email/ticket, parte de contrata, fichero de salida, catálogos/mapeos, inventario de material/red, zonas y SLA. Ningún ejemplo real en Git público.
-3. MR-005: gobierno de cambios, seguimiento del backlog y protección de ramas/checks cuando se apruebe.
-4. MR-006: matriz de reutilización de FieldFleet, inicialmente estática; probar dinámicamente con F1. Preparar tecnología y fixtures para ejecutar G1 en el VPS definitivo todavía sin usuarios reales.
-5. Diseñar y validar primero configuración territorial/SLA y vertical integral reproducible, antes de industrializar o desplegar.
+1. MR-003 y MR-004: muestras anonimizadas del aviso, el parte de contrata, el fichero final, los catálogos, el inventario, las zonas y los SLA. Ningún ejemplo real en Git público.
+2. Con ellas: parte de ejecución, consumos, revisión, exportación y conciliación (MR-029, MR-031, MR-034 a MR-037).
+3. Conectar y autorizar un proveedor de IA (MR-058) y validar el agente con ingeniería (MR-057).
+4. Copia externa, buzón de correo, VPN y protección de rama, cuando el propietario los autorice (MR-005, MR-011, MR-012).
+5. Aceptación por perfiles y apertura autorizada (MR-047 a MR-049).
 
-**Estado de cierre:** NO CERRADO. Plataforma restringida con configuración territorial, SLA, incidencias, órdenes, cuadrillas, material, preventivo, red, planificación, trabajo sin cobertura y biblioteca de ingeniería; próximo paso: parte de ejecución (MR-029), pendiente de los ficheros de muestra Q-002 a Q-004. No apto para datos reales.
+**Estado de cierre:** NO CERRADO. Plataforma restringida con configuración territorial, SLA, incidencias, órdenes, cuadrillas, material, preventivo, red, planificación, trabajo sin cobertura, biblioteca de ingeniería e inteligencia artificial sin proveedor conectado; próximo paso: parte de ejecución (MR-029), pendiente de los ficheros de muestra Q-002 a Q-004. No apto para datos reales.
