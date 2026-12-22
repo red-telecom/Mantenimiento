@@ -1,0 +1,62 @@
+# Capa de MantenimientoRed sobre la plantilla oficial de Supabase (versión fijada en instalar.sh).
+# Ningún servicio salvo Caddy publica puertos fuera de 127.0.0.1.
+x-logs: &logs
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  studio:
+    logging: *logs
+    ports: !override ["127.0.0.1:3000:3000"]   # solo por túnel SSH o VPN
+  api-gw:
+    logging: *logs
+    ports: !override ["127.0.0.1:8000:8000"]
+  auth:
+    logging: *logs
+  rest:
+    logging: *logs
+  realtime:
+    logging: *logs
+  storage:
+    logging: *logs
+    environment:
+      FILE_SIZE_LIMIT: 209715200
+  imgproxy:
+    logging: *logs
+  meta:
+    logging: *logs
+  functions:
+    logging: *logs
+    environment:
+      SITE_URL: ${SITE_URL}
+  db:
+    logging: *logs
+  supavisor:
+    profiles: ["pooler"]   # sin uso: nadie se conecta a PostgreSQL desde fuera
+
+  caddy:
+    container_name: mr-caddy
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    logging: *logs
+    ports: ["80:80", "443:443", "443:443/udp"]
+    depends_on:
+      api-gw: { condition: service_healthy }
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+      ACCESO_PERMITIDO: ${ACCESO_PERMITIDO}
+    volumes:
+      - ./mr/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./mr/web:/srv/web:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/salud"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  caddy-data:
+  caddy-config:

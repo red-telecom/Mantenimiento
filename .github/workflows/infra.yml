@@ -1,0 +1,31 @@
+name: Infraestructura
+
+on:
+  pull_request:
+    paths: ["deployment/mantenimientored/**", "supabase/**", ".github/workflows/infra.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  instalacion-limpia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      APP_DOMAIN: app.localhost
+      API_DOMAIN: api.localhost
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar desde cero
+        run: sudo -E deployment/mantenimientored/instalar.sh
+      - name: Comprobar
+        run: sudo deployment/mantenimientored/comprobar.sh
+      - name: Repetir la instalación (idempotencia)
+        run: sudo -E deployment/mantenimientored/instalar.sh | tee /dev/stderr | grep -qx 'Migraciones aplicadas: 0'
+      - name: Diagnóstico
+        if: failure()
+        run: |
+          cd /opt/mantenimientored/supabase 2>/dev/null || exit 0
+          sudo docker compose ps -a
+          sudo docker compose logs --tail 40
