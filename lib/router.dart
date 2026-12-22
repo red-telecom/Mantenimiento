@@ -274,19 +274,6 @@ class AppRouter {
               return '/tasks';
             }
 
-            final isAdminTimeTrackingRoute =
-                state.matchedLocation == '/time-tracking/dashboard' ||
-                state.matchedLocation == '/time-tracking/approvals' ||
-                state.matchedLocation == '/time-tracking/employees';
-            if (permissionsHydrated &&
-                isAdminTimeTrackingRoute &&
-                !authProvider.canManageUsers) {
-              debugPrint(
-                '🔒 ROUTER: Blocking non-admin from ${state.matchedLocation}',
-              );
-              return '/time-tracking';
-            }
-
             debugPrint(
               '🔒 ROUTER: Checking email verification for route: ${state.matchedLocation}',
             );

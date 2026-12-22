@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 import '../../theme/theme.dart';
 import '../../models/customer.dart';
 import '../../models/job_type.dart';
-import '../../models/price_type.dart';
 import '../../models/project.dart';
 import '../../models/project_status_theme.dart';
 import '../../models/project_task_metrics.dart';
@@ -66,7 +65,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
   String? _selectedSupervisorId;
   String? _selectedSalespersonId;
   JobType? _selectedJobType;
-  PriceType? _selectedPriceType;
   ProjectSortOption _selectedSort = ProjectSortOption.recent;
   String? _tableSortColumn;
   bool _tableSortAscending = true;
@@ -214,7 +212,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
     if (_selectedSupervisorId != null) count++;
     if (_selectedSalespersonId != null) count++;
     if (_selectedJobType != null) count++;
-    if (_selectedPriceType != null) count++;
     return count;
   }
 
@@ -242,7 +239,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
         _selectedSalespersonId = prefs.salespersonId;
         _selectedSupervisorId = prefs.supervisorId;
         _selectedJobType = prefs.jobType;
-        _selectedPriceType = prefs.priceType;
         _selectedSort = prefs.sort;
         _tableSortColumn = prefs.tableSortColumn;
         _tableSortAscending = prefs.tableSortAscending;
@@ -278,7 +274,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       salespersonId: _selectedSalespersonId,
       supervisorId: _selectedSupervisorId,
       jobType: _selectedJobType,
-      priceType: _selectedPriceType,
       sort: _selectedSort,
       tableSortColumn: _tableSortColumn,
       tableSortAscending: _tableSortAscending,
@@ -565,14 +560,12 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
           selectedSupervisorId: _selectedSupervisorId,
           selectedSalespersonId: _selectedSalespersonId,
           selectedJobType: _selectedJobType,
-          selectedPriceType: _selectedPriceType,
           projectManagerIds: _assignedProjectManagerIds,
           supervisorIds: _assignedSupervisorIds,
           savedViews: _savedViews,
           activeSavedViewId: _activeSavedViewId,
           onApply:
-              (status, customerId, pmId, supervisorId, salespersonId, jobType,
-                  priceType) {
+              (status, customerId, pmId, supervisorId, salespersonId, jobType) {
             setState(() {
               _selectedStatus = status;
               _selectedCustomerId = customerId;
@@ -581,7 +574,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
               _selectedSupervisorId = supervisorId;
               _selectedSalespersonId = salespersonId;
               _selectedJobType = jobType;
-              _selectedPriceType = priceType;
               _activeSavedViewId = null;
             });
             _persistView();
@@ -592,8 +584,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
             _applySavedViewById(viewId);
           },
           onSaveView:
-              (status, customerId, pmId, supervisorId, salespersonId, jobType,
-                  priceType) {
+              (status, customerId, pmId, supervisorId, salespersonId, jobType) {
             Navigator.of(ctx).pop();
             _showSaveViewDialog(
               status: status,
@@ -602,7 +593,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
               supervisorId: supervisorId,
               salespersonId: salespersonId,
               jobType: jobType,
-              priceType: priceType,
             );
           },
           onDeleteSavedView: (viewId) {
@@ -636,7 +626,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       _selectedSupervisorId = null;
       _selectedSalespersonId = null;
       _selectedJobType = null;
-      _selectedPriceType = null;
       _selectedSort = ProjectSortOption.recent;
       _tableSortColumn = null;
       _tableSortAscending = true;
@@ -665,7 +654,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       _selectedSupervisorId = selectedView.supervisorId;
       _selectedSalespersonId = selectedView.salespersonId;
       _selectedJobType = selectedView.jobType;
-      _selectedPriceType = selectedView.priceType;
       _selectedSort = selectedView.sortOption;
       _tableSortColumn = selectedView.tableSortColumn;
       _tableSortAscending = selectedView.tableSortAscending;
@@ -681,7 +669,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
     required String? supervisorId,
     required String? salespersonId,
     required JobType? jobType,
-    required PriceType? priceType,
   }) async {
     final controller = TextEditingController();
     final name = await showDialog<String>(
@@ -734,7 +721,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       supervisorId: supervisorId,
       salespersonId: salespersonId,
       jobType: jobType,
-      priceType: priceType,
       sortOption: _selectedSort,
       tableSortColumn: _tableSortColumn,
       tableSortAscending: _tableSortAscending,
@@ -880,12 +866,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
 
       // Job type filter
       if (_selectedJobType != null && project.jobType != _selectedJobType) {
-        return false;
-      }
-
-      // Price type filter
-      if (_selectedPriceType != null &&
-          project.priceType != _selectedPriceType) {
         return false;
       }
 
@@ -1335,8 +1315,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
         _effectivePMId != null ||
         _selectedSupervisorId != null ||
         _selectedSalespersonId != null ||
-        _selectedJobType != null ||
-        _selectedPriceType != null;
+        _selectedJobType != null;
 
     return Center(
       child: Column(
@@ -1421,7 +1400,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
                   _selectedSupervisorId = null;
                   _selectedSalespersonId = null;
                   _selectedJobType = null;
-                  _selectedPriceType = null;
                   _selectedSort = ProjectSortOption.recent;
                   _tableSortColumn = null;
                   _tableSortAscending = true;
@@ -1672,7 +1650,6 @@ class _SavedProjectView {
   final String? supervisorId;
   final String? salespersonId;
   final JobType? jobType;
-  final PriceType? priceType;
   final ProjectSortOption sortOption;
   final String? tableSortColumn;
   final bool tableSortAscending;
@@ -1688,7 +1665,6 @@ class _SavedProjectView {
     required this.supervisorId,
     required this.salespersonId,
     required this.jobType,
-    required this.priceType,
     required this.sortOption,
     required this.tableSortColumn,
     required this.tableSortAscending,
@@ -1699,7 +1675,6 @@ class _SavedProjectView {
     final statusName = map['status'] as String?;
     final sortName = map['sort'] as String?;
     final jobTypeName = map['job_type'] as String?;
-    final priceTypeName = map['price_type'] as String?;
 
     ProjectStatus? parsedStatus;
     if (statusName != null && statusName.isNotEmpty) {
@@ -1716,16 +1691,6 @@ class _SavedProjectView {
       for (final value in JobType.values) {
         if (value.name == jobTypeName) {
           parsedJobType = value;
-          break;
-        }
-      }
-    }
-
-    PriceType? parsedPriceType;
-    if (priceTypeName != null && priceTypeName.isNotEmpty) {
-      for (final value in PriceType.values) {
-        if (value.name == priceTypeName) {
-          parsedPriceType = value;
           break;
         }
       }
@@ -1751,7 +1716,6 @@ class _SavedProjectView {
       supervisorId: map['supervisor_id'] as String?,
       salespersonId: map['salesperson_id'] as String?,
       jobType: parsedJobType,
-      priceType: parsedPriceType,
       sortOption: parsedSort,
       tableSortColumn: map['table_sort_column'] as String?,
       tableSortAscending: map['table_sort_ascending'] as bool? ?? true,
@@ -1772,7 +1736,6 @@ class _SavedProjectView {
       'supervisor_id': supervisorId,
       'salesperson_id': salespersonId,
       'job_type': jobType?.name,
-      'price_type': priceType?.name,
       'sort': sortOption.name,
       'table_sort_column': tableSortColumn,
       'table_sort_ascending': tableSortAscending,
@@ -1888,7 +1851,6 @@ class _ProjectFilterDialog extends StatefulWidget {
   final String? selectedSupervisorId;
   final String? selectedSalespersonId;
   final JobType? selectedJobType;
-  final PriceType? selectedPriceType;
   final Set<String> projectManagerIds;
   final Set<String> supervisorIds;
   final List<_SavedProjectView> savedViews;
@@ -1900,7 +1862,6 @@ class _ProjectFilterDialog extends StatefulWidget {
     String? supervisorId,
     String? salespersonId,
     JobType? jobType,
-    PriceType? priceType,
   )
   onApply;
   final ValueChanged<String> onApplySavedView;
@@ -1911,7 +1872,6 @@ class _ProjectFilterDialog extends StatefulWidget {
     String? supervisorId,
     String? salespersonId,
     JobType? jobType,
-    PriceType? priceType,
   )
   onSaveView;
   final ValueChanged<String> onDeleteSavedView;
@@ -1924,7 +1884,6 @@ class _ProjectFilterDialog extends StatefulWidget {
     required this.selectedSupervisorId,
     required this.selectedSalespersonId,
     required this.selectedJobType,
-    required this.selectedPriceType,
     required this.projectManagerIds,
     required this.supervisorIds,
     required this.savedViews,
@@ -1947,7 +1906,6 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
   late String? _supervisorId;
   late String? _salespersonId;
   late JobType? _jobType;
-  late PriceType? _priceType;
 
   bool _isLoadingUsers = false;
   List<AppUser> _workspaceUsers = [];
@@ -1958,8 +1916,7 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
       _pmId != null ||
       _supervisorId != null ||
       _salespersonId != null ||
-      _jobType != null ||
-      _priceType != null;
+      _jobType != null;
 
   @override
   void initState() {
@@ -1970,7 +1927,6 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
     _supervisorId = widget.selectedSupervisorId;
     _salespersonId = widget.selectedSalespersonId;
     _jobType = widget.selectedJobType;
-    _priceType = widget.selectedPriceType;
     _loadWorkspaceUsers();
   }
 
@@ -2059,7 +2015,6 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                           _supervisorId = null;
                           _salespersonId = null;
                           _jobType = null;
-                          _priceType = null;
                         });
                       },
                       child: const Text('Borrar todo'),
@@ -2242,7 +2197,6 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                       _supervisorId,
                       _salespersonId,
                       _jobType,
-                      _priceType,
                     ),
                     icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                     label: const Text('Guardar vista'),
@@ -2268,7 +2222,6 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                         _supervisorId,
                         _salespersonId,
                         _jobType,
-                        _priceType,
                       );
                     },
                     child: const Text('Aplicar'),
@@ -2489,7 +2442,6 @@ class _ProjectsListViewPrefs {
   final String? supervisorId;
   final String? salespersonId;
   final JobType? jobType;
-  final PriceType? priceType;
   final ProjectSortOption sort;
   final String? tableSortColumn;
   final bool tableSortAscending;
@@ -2506,7 +2458,6 @@ class _ProjectsListViewPrefs {
     required this.supervisorId,
     required this.salespersonId,
     required this.jobType,
-    required this.priceType,
     required this.sort,
     required this.tableSortColumn,
     required this.tableSortAscending,
@@ -2533,17 +2484,6 @@ class _ProjectsListViewPrefs {
       for (final v in JobType.values) {
         if (v.name == jobTypeName) {
           parsedJobType = v;
-          break;
-        }
-      }
-    }
-
-    PriceType? parsedPriceType;
-    final priceTypeName = map['price_type'] as String?;
-    if (priceTypeName != null && priceTypeName.isNotEmpty) {
-      for (final v in PriceType.values) {
-        if (v.name == priceTypeName) {
-          parsedPriceType = v;
           break;
         }
       }
@@ -2588,7 +2528,6 @@ class _ProjectsListViewPrefs {
       supervisorId: map['supervisor_id'] as String?,
       salespersonId: map['salesperson_id'] as String?,
       jobType: parsedJobType,
-      priceType: parsedPriceType,
       sort: parsedSort,
       tableSortColumn: map['table_sort_column'] as String?,
       tableSortAscending: map['table_sort_ascending'] as bool? ?? true,
@@ -2608,7 +2547,6 @@ class _ProjectsListViewPrefs {
       'supervisor_id': supervisorId,
       'salesperson_id': salespersonId,
       'job_type': jobType?.name,
-      'price_type': priceType?.name,
       'sort': sort.name,
       'table_sort_column': tableSortColumn,
       'table_sort_ascending': tableSortAscending,

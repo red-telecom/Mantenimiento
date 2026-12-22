@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../models/customer.dart';
 import '../../models/job_type.dart';
-import '../../models/price_type.dart';
 import '../../models/project.dart';
 import '../../models/project_status_theme.dart';
 import '../../providers/auth_provider.dart';
@@ -54,7 +53,6 @@ class _ProjectHeaderState extends State<ProjectHeader> {
   String? _liveBusinessEmail;
   ProjectStatus? _pendingStatusFilter;
   JobType? _pendingJobTypeFilter;
-  PriceType? _pendingPriceTypeFilter;
 
   @override
   void initState() {
@@ -451,12 +449,10 @@ class _ProjectHeaderState extends State<ProjectHeader> {
   void _openFilteredDropdown({
     ProjectStatus? status,
     JobType? jobType,
-    PriceType? priceType,
   }) {
     setState(() {
       _pendingStatusFilter = status;
       _pendingJobTypeFilter = jobType;
-      _pendingPriceTypeFilter = priceType;
     });
     _showProjectMenu();
   }
@@ -471,10 +467,8 @@ class _ProjectHeaderState extends State<ProjectHeader> {
 
     final initialStatus = _pendingStatusFilter;
     final initialJobType = _pendingJobTypeFilter;
-    final initialPriceType = _pendingPriceTypeFilter;
     _pendingStatusFilter = null;
     _pendingJobTypeFilter = null;
-    _pendingPriceTypeFilter = null;
 
     final selected = await showGeneralDialog<Project>(
       context: context,
@@ -493,7 +487,6 @@ class _ProjectHeaderState extends State<ProjectHeader> {
                 currentProjectId: widget.project.id,
                 initialStatusFilter: initialStatus,
                 initialJobTypeFilter: initialJobType,
-                initialPriceTypeFilter: initialPriceType,
               ),
             ),
           ],
@@ -912,14 +905,12 @@ class _ProjectDropdown extends StatefulWidget {
   final String currentProjectId;
   final ProjectStatus? initialStatusFilter;
   final JobType? initialJobTypeFilter;
-  final PriceType? initialPriceTypeFilter;
 
   const _ProjectDropdown({
     required this.projects,
     required this.currentProjectId,
     this.initialStatusFilter,
     this.initialJobTypeFilter,
-    this.initialPriceTypeFilter,
   });
 
   @override
@@ -929,25 +920,21 @@ class _ProjectDropdown extends StatefulWidget {
 class _ProjectDropdownState extends State<_ProjectDropdown> {
   ProjectStatus? _statusFilter;
   JobType? _jobTypeFilter;
-  PriceType? _priceTypeFilter;
 
   @override
   void initState() {
     super.initState();
     _statusFilter = widget.initialStatusFilter;
     _jobTypeFilter = widget.initialJobTypeFilter;
-    _priceTypeFilter = widget.initialPriceTypeFilter;
   }
 
   bool get _hasFilter =>
       _statusFilter != null ||
-      _jobTypeFilter != null ||
-      _priceTypeFilter != null;
+      _jobTypeFilter != null;
 
   String? get _filterLabel {
     if (_statusFilter != null) return _statusFilter!.displayName;
     if (_jobTypeFilter != null) return _jobTypeFilter!.displayName;
-    if (_priceTypeFilter != null) return _priceTypeFilter!.displayName;
     return null;
   }
 
@@ -962,9 +949,6 @@ class _ProjectDropdownState extends State<_ProjectDropdown> {
     return widget.projects.where((p) {
       if (_statusFilter != null && p.status != _statusFilter) return false;
       if (_jobTypeFilter != null && p.jobType != _jobTypeFilter) return false;
-      if (_priceTypeFilter != null && p.priceType != _priceTypeFilter) {
-        return false;
-      }
       return true;
     }).toList();
   }
@@ -973,7 +957,6 @@ class _ProjectDropdownState extends State<_ProjectDropdown> {
     setState(() {
       _statusFilter = null;
       _jobTypeFilter = null;
-      _priceTypeFilter = null;
     });
   }
 

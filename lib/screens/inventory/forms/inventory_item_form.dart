@@ -194,7 +194,12 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
                   labelText: 'Categoría',
                   border: OutlineInputBorder(),
                 ),
-                items: inventoryCategoryOptions
+                items: {
+                  // Conserva la categoría de los materiales antiguos.
+                  if (!inventoryCategoryOptions.containsKey(_category))
+                    _category: 'Categoría anterior',
+                  ...inventoryCategoryOptions,
+                }.entries
                     .map(
                       (e) => DropdownMenuItem(
                         value: e.key,
