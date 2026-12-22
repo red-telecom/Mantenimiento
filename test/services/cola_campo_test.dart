@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:taskfleet_ops/services/campo/cola_campo.dart';
+import 'package:taskfleet_ops/services/supabase/ficha_service.dart';
 
 class _Servidor implements ServidorCampo {
   bool red = true;
@@ -27,6 +28,9 @@ class _Servidor implements ServidorCampo {
         'orden_notas': [],
         'orden_asignaciones': [
           {'estado': 'pendiente'}
+        ],
+        'orden_fichas': [
+          {'id': 'f1', 'obligatoria': true, 'estado': 'borrador', 'respuestas': {}}
         ],
         'visitas_preventivas': {
           'visita_puntos': [
@@ -158,6 +162,32 @@ void main() {
     expect(motivoDeRechazo(const PostgrestException(message: 'Bad gateway', code: '502')), isNull);
     expect(motivoDeRechazo(const PostgrestException(message: 'x', code: '42501')), contains('a tu cargo'));
     expect(motivoDeRechazo(const PostgrestException(message: 'violates check', code: '23514')), 'El servidor no admite este cambio.');
+  });
+
+  test('una ficha entregada sin red deja de faltar y se envía después de lo anterior', () async {
+    final c = await abre();
+    await c.sincronizar(empresa: 'e');
+    expect(fichasPorEntregar(c.ordenes.single), 1);
+    servidor.red = false;
+    final clave = await c.anotar('o1', 'nota', {'texto': 'x'});
+    expect(clave, c.operaciones.single['clave']);
+    await c.anotar('o1', 'ficha', {'ficha': 'f1', 'respuestas': {'pot': -18.5}, 'entregar': true});
+    await c.sincronizar();
+    expect(fichasPorEntregar(c.ordenes.single), 0);
+    servidor.red = true;
+    await c.sincronizar();
+    expect([for (final o in servidor.aplicadas.values) o['tipo']], ['nota', 'ficha']);
+  });
+
+  test('las medidas fuera de límites se señalan y lo obligatorio se exige', () {
+    const pot = {'clave': 'pot', 'texto': 'Potencia', 'obligatorio': true, 'unidad': 'dBm', 'minimo': -27, 'maximo': -8};
+    expect(fueraDeLimites(pot, -31.5), isTrue);
+    expect(fueraDeLimites(pot, -27), isFalse);
+    expect(fueraDeLimites(const {}, 9), isFalse);
+    expect(textoRespuesta(pot, -18.5), '-18,5 dBm');
+    expect(textoRespuesta(const {}, false), 'No');
+    expect(datoQueFalta([pot], {'pot': ''}), 'Potencia');
+    expect(datoQueFalta([pot], {'pot': 0}), isNull);
   });
 
   test('un punto respondido se ve al momento', () {

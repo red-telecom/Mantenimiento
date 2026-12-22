@@ -57,6 +57,7 @@ import 'screens/partidas/partidas_screen.dart';
 import 'screens/planificacion/planificacion_screen.dart';
 import 'screens/preventivo/preventivo_screen.dart';
 import 'screens/red/red_screen.dart';
+import 'screens/settings/fichas_screen.dart';
 import 'screens/settings/sla_screen.dart';
 import 'screens/work_orders/cuadrillas_screen.dart';
 import 'screens/work_orders/orden_screen.dart';
@@ -900,6 +901,11 @@ class AppRouter {
               path: '/settings/sla',
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: SlaScreen()),
+            ),
+            GoRoute(
+              path: '/settings/sheets',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: FichasScreen()),
             ),
             GoRoute(
               path: '/settings/vendor-types',

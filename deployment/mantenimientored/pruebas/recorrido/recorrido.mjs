@@ -14,7 +14,7 @@ const visibles = {
   plantillas: '/templates', formularios: '/field-forms', 'formulario-nuevo': '/field-forms/new', archivos: '/files',
   informes: '/reports', mensajes: '/messages', avisos: '/notifications', perfil: '/profile', ayuda: '/help', ajustes: '/workspaces/settings',
   invitar: '/settings/invite', auditoria: '/settings/audit', roles: '/settings/role-templates', permisos: '/settings/permission-matrix',
-  automatizaciones: '/settings/automations', 'campos-propios': '/settings/custom-fields', zonas: '/settings/zones', sla: '/settings/sla',
+  automatizaciones: '/settings/automations', 'campos-propios': '/settings/custom-fields', zonas: '/settings/zones', sla: '/settings/sla', fichas: '/settings/sheets',
 };
 const ocultas = ['/financials', '/vehicles', '/time-tracking', '/opportunities', '/ai-assistant', `/projects/${P}03/budget`, `/projects/${P}03/plans`, '/settings/api-keys', '/documents/create', '/settings/document-numbering'];
 const ingles = /\b(the|and|with|your|you|this|for|from|not|are|has|add|new|update|insert|create|edit|delete|save|cancel|search|loading|settings|team|tasks?|projects?|customers?|vendors?|files?|status|due|details|overview|unknown|failed|select|view|all|none|no \w+ yet)\b/i;
@@ -67,13 +67,21 @@ async function sinCobertura(s) {
   await s.pagina.keyboard.type(nota, { delay: 20 });
   await s.pagina.getByRole('button', { name: 'Guardar' }).click(); await s.pagina.waitForTimeout(1500);
   await comprueba(await hay(nota) && await hay('Por enviar'), 'la nota queda pendiente');
+  await s.pagina.getByRole('button', { name: /Comprobación sintética/ }).click(); await s.pagina.waitForTimeout(800);
+  await s.pagina.getByRole('textbox').first().click(); await s.pagina.waitForTimeout(300);
+  await s.pagina.keyboard.type('-18,5', { delay: 20 });
+  await s.pagina.screenshot({ path: 'salida/tecnico-ficha.png' });
+  await s.pagina.getByRole('button', { name: 'Guardar' }).click(); await s.pagina.waitForTimeout(1500);
+  await comprueba(await hay('Sin entregar · Por enviar'), 'la ficha queda pendiente');
   await s.abre('/field');
-  await comprueba(await hay('Guardados en el teléfono: 1'), 'la lista avisa');
+  await comprueba(await hay('Guardados en el teléfono: 2'), 'la lista avisa');
   await s.red(true);
   for (let i = 0; i < 15 && !await hay('Todo enviado'); i++) await s.pagina.waitForTimeout(1000); // se envía sin tocar nada
   await comprueba(await hay('Todo enviado'), 'se envía al volver la red');
   await s.abre(visibles['campo-orden'].replace('/field', '/work-orders'));
   await comprueba(await hay(nota), 'la nota llega a coordinación');
+  await s.pagina.getByRole('button', { name: /Comprobación sintética/ }).click(); await s.pagina.waitForTimeout(800);
+  await comprueba(await hay('-18,5 dBm'), 'la ficha llega a coordinación');
 }
 
 async function recorre(tipo, viewport, correo) {

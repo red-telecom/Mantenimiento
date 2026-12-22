@@ -8,18 +8,21 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../models/work_order.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/campo/cola_campo.dart';
+import '../../services/supabase/ficha_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/preventivo_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
 import '../../widgets/forms/stacked_field.dart';
 import '../settings/configuracion_comun.dart';
+import '../work_orders/ficha_formulario.dart';
 
 const _tiposOperacion = {
   'estado': 'Cambio de estado',
   'responder': 'Respuesta a la asignación',
   'punto': 'Punto de la lista',
   'nota': 'Nota',
+  'ficha': 'Ficha técnica',
   'foto': 'Foto',
 };
 
@@ -303,6 +306,9 @@ class _CampoScreenState extends State<CampoScreen> {
     final faltan = puntos
         .where((p) => p['obligatorio'] == true && p['resultado'] == null)
         .length;
+    final fichas = [...hijas(o, 'orden_fichas')]..sort((a, b) =>
+        (a['nombre'] as String).compareTo(b['nombre'] as String));
+    final sinEntregar = fichasPorEntregar(o);
     final lugar = _lugar(o);
     final titulos = Theme.of(context).textTheme.titleMedium;
 
@@ -345,7 +351,7 @@ class _CampoScreenState extends State<CampoScreen> {
               () => pasar('in_progress'),
               principal: true),
         if (estado == 'in_progress') ...[
-          boton('Terminar', Icons.check, faltan > 0
+          boton('Terminar', Icons.check, faltan + sinEntregar > 0
               ? null
               : () async {
                   if (await _confirma('Terminar la orden',
@@ -355,6 +361,7 @@ class _CampoScreenState extends State<CampoScreen> {
                 }, principal: true),
           if (faltan > 0)
             Text('Faltan puntos obligatorios de la lista: $faltan'),
+          if (sinEntregar > 0) Text('Fichas por entregar: $sinEntregar'),
           const SizedBox(height: 8),
           boton('Pausar', Icons.pause, () => pasar('on_hold')),
         ],
@@ -410,6 +417,41 @@ class _CampoScreenState extends State<CampoScreen> {
             ].join(' · ')),
             trailing: const Icon(Icons.chevron_right),
             onTap: estado == 'completed' ? null : () => _punto(id, p),
+          ),
+      ],
+      if (fichas.isNotEmpty) ...[
+        const Divider(height: 32),
+        Semantics(header: true, child: Text('Fichas técnicas', style: titulos)),
+        for (final f in fichas)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            minTileHeight: 56,
+            leading: Icon(f['estado'] == 'entregada'
+                ? Icons.check_circle_outline
+                : f['motivo_devolucion'] != null
+                    ? Icons.error_outline
+                    : Icons.radio_button_unchecked),
+            title: Text(f['nombre'] as String),
+            subtitle: Text([
+              f['estado'] == 'entregada'
+                  ? 'Entregada'
+                  : f['motivo_devolucion'] != null
+                      ? 'Devuelta: ${f['motivo_devolucion']}'
+                      : (f['respuestas'] as Map).isEmpty
+                          ? 'Sin empezar'
+                          : 'Sin entregar',
+              if (f['obligatoria'] != true) 'Opcional',
+              if (f['pendiente'] == true) 'Por enviar',
+            ].join(' · ')),
+            trailing: f['estado'] == 'entregada'
+                ? null
+                : const Icon(Icons.chevron_right),
+            onTap: f['estado'] == 'entregada' || estado == 'completed'
+                ? null
+                : () => rellenarFicha(context, f,
+                    guardar: (datos) => _cola.anotar(id, 'ficha', datos),
+                    foto: (b) => _cola.anotar(id, 'foto', const {}, foto: b),
+                    luego: () async {}),
           ),
       ],
       const Divider(height: 32),

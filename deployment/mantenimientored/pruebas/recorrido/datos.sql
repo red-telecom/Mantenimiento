@@ -12,6 +12,7 @@ insert into tasks(id, workspace_id, project_id, title, assigned_to, due_date) va
   ('dddddddd-0000-4000-8000-000000000004', :e, 'dddddddd-0000-4000-8000-000000000003', 'Revisar arqueta 12', :'tecnico', now() + interval '2 days'),
   ('dddddddd-0000-4000-8000-000000000005', :e, 'dddddddd-0000-4000-8000-000000000003', 'Medir atenuación del tramo A', :'admin', now() - interval '1 day');
 insert into vendors(id, workspace_id, company_name) values ('dddddddd-0000-4000-8000-000000000006', :e, 'Contrata de prueba');
+insert into fichas_tecnicas(id, workspace_id, nombre, campos) values ('dddddddd-0000-4000-8000-000000000301', :e, 'Comprobación sintética', '[{"clave":"pot","texto":"Potencia recibida","clase":"numero","unidad":"dBm","minimo":-27,"maximo":-8,"obligatorio":true},{"clave":"con","texto":"Conector","clase":"opcion","opciones":["SC/APC","LC/PC"],"obligatorio":false},{"clave":"limpio","texto":"Zona limpia","clase":"si_no","obligatorio":true},{"clave":"foto","texto":"Etiqueta","clase":"foto","obligatorio":false}]');
 insert into work_orders(id, workspace_id, project_id, number, title, assigned_to) values ('dddddddd-0000-4000-8000-000000000007', :e, 'dddddddd-0000-4000-8000-000000000003', 'OT-1', 'Reparar corte de fibra', :'tecnico');
 insert into cuadrillas(id, workspace_id, nombre) values ('dddddddd-0000-4000-8000-000000000014', :e, 'Cuadrilla norte');
 insert into cuadrilla_miembros(workspace_id, cuadrilla_id, user_id) values (:e, 'dddddddd-0000-4000-8000-000000000014', :'tecnico');
@@ -76,3 +77,6 @@ insert into partidas(workspace_id, version_id, codigo, descripcion, unidad, prec
 update partida_versiones set publicada_en = now() where workspace_id = :e;
 insert into equivalencias(id, workspace_id, origen_id, destino_id, numero, vigente_desde) values ('dddddddd-0000-4000-8000-000000000034', :e, 'dddddddd-0000-4000-8000-000000000030', 'dddddddd-0000-4000-8000-000000000031', 1, current_date);
 insert into equivalencia_reglas(workspace_id, equivalencia_id, orden, origen, destino, nota) values (:e, 'dddddddd-0000-4000-8000-000000000034', 1, '[{"codigo":"PR-1","cantidad":1000}]', '[{"codigo":"EN-1","cantidad":1}]', 'Metros a kilómetros');
+-- Una ficha entregada con una medida fuera de límites; la de la orden preventiva se rellena en el recorrido.
+update orden_fichas set respuestas = '{"pot":-31.5,"con":"SC/APC","limpio":true}', estado = 'entregada', guardada_en = now() where work_order_id = 'dddddddd-0000-4000-8000-000000000007';
+insert into orden_ficha_historial(workspace_id, orden_ficha_id, accion, respuestas, momento) select workspace_id, id, estado, respuestas, now() from orden_fichas where estado = 'entregada';
