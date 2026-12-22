@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:csv/csv.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'incidencia_service.dart';
 import 'zona_service.dart';
 
 /// Columnas de la plantilla propia, en el orden en que se exportan.

@@ -3,7 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/task.dart';
 import '../../models/customer.dart';
 import '../../utils/address_formatter.dart';
-import '../../utils/project_terminology.dart';
 import '../../utils/etiquetas.dart';
 
 /// Represents a search result from any entity type

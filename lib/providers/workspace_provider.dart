@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/workspace.dart';
 import '../models/workspace_membership.dart';
-import '../models/user_role.dart';
 import '../services/ai_service.dart';
 import '../services/service_locator.dart';
 import '../utils/app_logger.dart';

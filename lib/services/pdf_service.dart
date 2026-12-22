@@ -4,7 +4,6 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 import '../models/workspace.dart';
-import '../models/document_type.dart';
 import '../models/field_form_submission.dart';
 import '../models/field_form_template.dart';
 import '../models/form_field_definition.dart';

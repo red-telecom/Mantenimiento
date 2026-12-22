@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import '../../models/project.dart';
@@ -10,7 +8,6 @@ import '../../models/price_type.dart';
 import '../../models/cost_plus_type.dart';
 import '../../models/job_type.dart';
 import '../../models/asset.dart';
-import '../../models/document_type.dart';
 import '../../utils/app_logger.dart';
 import 'automation_service.dart';
 import '../../utils/user_facing_error.dart';
