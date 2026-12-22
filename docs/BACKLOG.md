@@ -268,7 +268,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** Storage, documentos, proyectos y servicios reutilizables.
 - **Aceptación y pruebas:** Ticket duplicado/reenvío no crea otra incidencia ni borra original; falta de ID a cola de revisión; auditabilidad y permisos.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Registro de tickets con origen e identificador externo; el original no se modifica, un duplicado no crea otro y un reenvío distinto queda como otra versión por revisar. Sin identificador, pasa a revisión. Pendiente: adjuntos del ticket y validar con las muestras reales (MR-003). [PR 16](https://github.com/red-telecom/Mantenimiento/pull/16).
+- **Evidencia / issue / PR:** Registro de tickets con origen e identificador externo; el original no se modifica, un duplicado no crea otro y un reenvío distinto queda como otra versión por revisar. Sin identificador, pasa a revisión. Adjuntos originales en un almacén privado que no permite cambiarlos ni borrarlos. Pendiente: validar con las muestras reales (MR-003). [PR 16](https://github.com/red-telecom/Mantenimiento/pull/16).
 
 ### MR-024 — Bandeja de entrada email y registro manual asistido
 
