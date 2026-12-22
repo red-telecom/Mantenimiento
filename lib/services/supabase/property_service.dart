@@ -171,7 +171,7 @@ class SupabasePropertyService {
     try {
       final original = await getProperty(propertyId);
       if (original == null) {
-        throw Exception('Property not found');
+        throw Exception('No se ha encontrado el emplazamiento');
       }
 
       final now = DateTime.now();

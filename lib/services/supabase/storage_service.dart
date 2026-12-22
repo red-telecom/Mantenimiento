@@ -811,12 +811,12 @@ class SupabaseStorageService {
         .eq('id', fileId)
         .maybeSingle();
     if (row == null) {
-      throw Exception('File not found');
+      throw Exception('No se ha encontrado el archivo');
     }
     final bucket = row['bucket'] as String?;
     final path = row['storage_path'] as String?;
     if (bucket == null || bucket.isEmpty || path == null || path.isEmpty) {
-      throw Exception('File has no storage path — cannot share');
+      throw Exception('El archivo no está guardado y no se puede compartir');
     }
     final signed = await _supabase.storage
         .from(bucket)

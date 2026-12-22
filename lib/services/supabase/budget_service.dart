@@ -216,7 +216,7 @@ class SupabaseBudgetService {
       }
 
       if (item.hierarchyLevel > 2) {
-        throw Exception('Maximum hierarchy depth is 3 levels (0-2)');
+        throw Exception('La jerarquía admite tres niveles como máximo');
       }
 
       if (item.parentId != null) {
@@ -649,20 +649,20 @@ class SupabaseBudgetService {
       if (newParentId != null) {
         final newParent = await getBudgetItem(newParentId);
         if (newParent == null) {
-          throw Exception('New parent not found');
+          throw Exception('No se ha encontrado el elemento de destino');
         }
         if (newParent.itemType != BudgetItemType.group) {
-          throw Exception('Items can only be nested under groups');
+          throw Exception('Los elementos solo pueden colgar de un grupo');
         }
         newHierarchyLevel = newParent.hierarchyLevel + 1;
         if (newHierarchyLevel > 2) {
-          throw Exception('Maximum hierarchy depth is 3 levels (0-2)');
+          throw Exception('La jerarquía admite tres niveles como máximo');
         }
       }
 
       final maxSubtreeDepth = await _getMaxSubtreeDepth(item);
       if (newHierarchyLevel + maxSubtreeDepth > 2) {
-        throw Exception('Move would exceed maximum hierarchy depth');
+        throw Exception('El movimiento superaría los tres niveles de jerarquía');
       }
 
       await _supabase

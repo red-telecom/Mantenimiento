@@ -87,7 +87,7 @@ class SupabaseAiCopilotService {
   }) async {
     final token = await _getAccessToken();
     if (token == null) {
-      throw Exception('Authentication required');
+      throw Exception('Hay que iniciar sesión');
     }
 
     final requestBody = <String, dynamic>{
@@ -263,7 +263,7 @@ class SupabaseAiCopilotService {
   Future<String> _invokeTextOp(Map<String, dynamic> body) async {
     final token = await _getAccessToken();
     if (token == null) {
-      throw Exception('Authentication required');
+      throw Exception('Hay que iniciar sesión');
     }
 
     final url = '${SupabaseConfig.url}$_textOpsFunctionPath';

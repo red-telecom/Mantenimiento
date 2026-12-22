@@ -83,7 +83,7 @@ class SupabaseTaskGroupTemplateService {
         }
       }
       if (selected.isEmpty) {
-        throw Exception('Source task not found');
+        throw Exception('No se ha encontrado la tarea de origen');
       }
 
       final selectedIds = selected.map((t) => t['id'] as String).toSet();
@@ -218,7 +218,7 @@ class SupabaseTaskGroupTemplateService {
   }) async {
     try {
       final template = await getTemplate(templateId);
-      if (template == null) throw Exception('Template not found');
+      if (template == null) throw Exception('No se ha encontrado la plantilla');
       if (template.tasks.isEmpty) return 0;
 
       final now = DateTime.now();

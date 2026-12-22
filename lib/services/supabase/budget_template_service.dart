@@ -212,7 +212,7 @@ class SupabaseBudgetTemplateService {
     try {
       final template = await getTemplate(templateId);
       if (template == null) {
-        throw Exception('Template not found');
+        throw Exception('No se ha encontrado la plantilla');
       }
 
       // Create mapping from template temp IDs to new IDs

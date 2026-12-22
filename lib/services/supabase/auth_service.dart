@@ -76,7 +76,7 @@ class SupabaseAuthService {
       );
 
       if (response.user == null) {
-        throw AuthException('Failed to create user account');
+        throw AuthException('No se ha podido crear la cuenta');
       }
 
       AppLogger.info(
@@ -209,14 +209,14 @@ class SupabaseAuthService {
   }) async {
     final email = _supabase.auth.currentUser?.email;
     if (email == null || email.isEmpty) {
-      throw AuthException('No signed-in user');
+      throw AuthException('Hay que iniciar sesión');
     }
     if (newPassword.length < 6) {
       throw AuthException('La contraseña debe tener al menos 6 caracteres');
     }
     if (currentPassword == newPassword) {
       throw AuthException(
-        'New password must be different from your current password',
+        'La contraseña nueva debe ser distinta de la actual',
       );
     }
 

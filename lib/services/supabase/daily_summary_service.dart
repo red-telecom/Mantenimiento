@@ -68,7 +68,7 @@ class SupabaseDailySummaryService {
       }
       final accessToken = _supabase.auth.currentSession?.accessToken;
       if (accessToken == null) {
-        throw Exception('User must be authenticated to generate summary');
+        throw Exception('Hay que iniciar sesión para generar el resumen');
       }
 
       final edgeFunctionUrl =

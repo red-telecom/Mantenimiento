@@ -78,7 +78,7 @@ class SupabaseRoleTemplateService extends RoleTemplateService {
     final trimmedName = name.trim();
 
     if (trimmedName.isEmpty) {
-      throw Exception('Template name is required');
+      throw Exception('La plantilla necesita un nombre');
     }
 
     try {
@@ -145,7 +145,7 @@ class SupabaseRoleTemplateService extends RoleTemplateService {
           .maybeSingle();
 
       if (previous == null) {
-        throw Exception('Template not found');
+        throw Exception('No se ha encontrado la plantilla');
       }
 
       // Guard: removing admin from this template must leave at least one
@@ -157,8 +157,8 @@ class SupabaseRoleTemplateService extends RoleTemplateService {
         );
         if (otherAdmins == 0) {
           throw UserFacingException(
-            'Cannot remove admin access from this role — the workspace '
-            'would have no admins left. Promote another member first.',
+            'No se puede quitar la administración a este rol: la empresa se '
+            'quedaría sin administradores. Nombra antes a otra persona.',
           );
         }
       }
@@ -168,7 +168,7 @@ class SupabaseRoleTemplateService extends RoleTemplateService {
       if (name != null) {
         final trimmedName = name.trim();
         if (trimmedName.isEmpty) {
-          throw Exception('Template name is required');
+          throw Exception('La plantilla necesita un nombre');
         }
         updates['name'] = trimmedName;
       }
@@ -274,9 +274,9 @@ class SupabaseRoleTemplateService extends RoleTemplateService {
         );
         if (otherAdmins == 0) {
           throw UserFacingException(
-            'Cannot delete this role — it is the only source of admin '
-            'access in the workspace. Promote another member to admin '
-            'first, or reassign these members to another admin role.',
+            'No se puede eliminar este rol: es el único con administración '
+            'en la empresa. Nombra antes a otra persona administradora o '
+            'pasa a sus miembros a otro rol administrador.',
           );
         }
       }

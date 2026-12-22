@@ -971,7 +971,7 @@ class SupabaseDocumentService {
           _supabase.auth.currentSession?.accessToken ??
           (await _supabase.auth.refreshSession()).session?.accessToken;
       if (accessToken == null) {
-        throw Exception('User must be authenticated to send documents');
+        throw Exception('Hay que iniciar sesión para enviar documentos');
       }
 
       final effectiveSubject = (subject != null && subject.trim().isNotEmpty)

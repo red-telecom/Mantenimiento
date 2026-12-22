@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../config/modulos.dart';
 import '../../theme/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/workspace_provider.dart';
@@ -2307,23 +2308,24 @@ class _TaskFormContentState extends State<TaskFormContent>
           },
         ),
         const SizedBox(height: 16),
-        Builder(
-          builder: (context) {
-            final authProvider = context.watch<AuthProvider>();
-            final workspaceId = authProvider.appUser?.currentWorkspaceId;
-            if (workspaceId == null) return const SizedBox.shrink();
-            return BudgetItemMultiSelector(
-              projectId: widget.projectId,
-              workspaceId: workspaceId,
-              selectedBudgetItemIds: _selectedBudgetItemIds,
-              onChanged: (budgetItemIds) {
-                setState(() {
-                  _selectedBudgetItemIds = budgetItemIds;
-                });
-              },
-            );
-          },
-        ),
+        if (finanzasVisibles)
+          Builder(
+            builder: (context) {
+              final authProvider = context.watch<AuthProvider>();
+              final workspaceId = authProvider.appUser?.currentWorkspaceId;
+              if (workspaceId == null) return const SizedBox.shrink();
+              return BudgetItemMultiSelector(
+                projectId: widget.projectId,
+                workspaceId: workspaceId,
+                selectedBudgetItemIds: _selectedBudgetItemIds,
+                onChanged: (budgetItemIds) {
+                  setState(() {
+                    _selectedBudgetItemIds = budgetItemIds;
+                  });
+                },
+              );
+            },
+          ),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(AppSpacing.base),
@@ -2340,7 +2342,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                 icon: Icons.location_on_rounded,
               ),
               Text(
-                'Vincula esta tarea a un inmueble o zona (para flujos de restauración).',
+                'Vincula esta tarea a un emplazamiento o zona.',
                 style: TextStyle(
                     fontSize: 13,
                     color: Theme.of(context)
