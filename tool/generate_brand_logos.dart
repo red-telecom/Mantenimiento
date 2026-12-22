@@ -119,6 +119,6 @@ void main() {
     _writePng(entry.key, _render(entry.value, base));
   }
   File('windows/runner/resources/app_icon.ico').writeAsBytesSync(
-    img.encodeIcoImages([for (final s in [16, 32, 48, 256]) _render(s, base)]),
+    img.IcoEncoder().encodeImages([for (final s in [16, 32, 48, 256]) _render(s, base)]),
   );
 }

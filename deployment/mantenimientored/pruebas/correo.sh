@@ -9,7 +9,7 @@ red=$(docker inspect supabase-auth -f '{{range $k, $v := .NetworkSettings.Networ
 docker run -d --name buzon --network "$red" --network-alias supabase-mail -p 127.0.0.1:8025:8025 \
   -e MP_SMTP_BIND_ADDR=0.0.0.0:2500 -e MP_SMTP_AUTH_ACCEPT_ANY=1 -e MP_SMTP_AUTH_ALLOW_INSECURE=1 axllent/mailpit:v1.21 > /dev/null
 trap 'docker rm -f buzon > /dev/null; docker compose logs --tail 20 auth functions' EXIT
-curl -sS --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8025/
+curl -sS --retry 30 --retry-all-errors --retry-delay 1 -o /dev/null http://127.0.0.1:8025/
 
 cuenta() { curl -fsS "$API/auth/v1/admin/users" -H "apikey: $SERVICIO" -H "authorization: Bearer $SERVICIO" -H 'content-type: application/json' \
   -d "{\"email\":\"$1\",\"password\":\"$CLAVE\",\"email_confirm\":true}" | jq -r .id; }

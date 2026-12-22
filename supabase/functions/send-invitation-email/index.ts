@@ -142,10 +142,9 @@ serve(async (req: Request) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
     console.error("Error sending invitation email:", error);
     return new Response(
-      JSON.stringify({ error: message }),
+      JSON.stringify({ error: "Error interno" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

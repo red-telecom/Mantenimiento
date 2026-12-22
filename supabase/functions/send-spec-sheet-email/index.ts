@@ -201,8 +201,8 @@ serve(async (req: Request) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (error) {
-    const m = error instanceof Error ? error.message : String(error);
-    return new Response(JSON.stringify({ error: m }), {
+    console.error("send-spec-sheet-email:", error);
+    return new Response(JSON.stringify({ error: "Error interno" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

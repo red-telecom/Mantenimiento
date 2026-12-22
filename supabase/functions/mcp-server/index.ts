@@ -222,7 +222,7 @@ async function executeTool(
     case "search_catalog": {
       const term = String(args.query ?? "").trim();
       if (!term) throw new Error("query is required");
-      const escaped = term.replace(/[%_]/g, "\\$&");
+      const escaped = term.replace(/[,()"]/g, " ").replace(/[\\%_]/g, "\\$&");
       const { data, error } = await admin
         .from("catalog_items")
         .select("id, name, description, unit, unit_cost, unit_price, sku")
@@ -412,8 +412,7 @@ serve(async (req: Request) => {
 
     return json(rpcError(id, -32601, `Method not found: ${method}`));
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error("mcp-server error:", message);
-    return json(rpcError(null, -32603, message), 500);
+    console.error("mcp-server error:", error);
+    return json(rpcError(null, -32603, "Error interno"), 500);
   }
 });
