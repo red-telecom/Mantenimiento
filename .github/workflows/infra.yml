@@ -47,6 +47,8 @@ jobs:
             -d "{\"email\":\"cuenta@example.com\",\"password\":\"$clave\"}" | jq -e .access_token > /dev/null
       - name: Correos de acceso e invitación
         run: sudo CI=true deployment/mantenimientored/pruebas/correo.sh
+      - name: Movimientos de almacén a la vez
+        run: sudo CI=true deployment/mantenimientored/pruebas/simultaneo.sh
       - name: Repetir la instalación (idempotencia)
         run: |
           sudo WEB_BIND=127.0.0.1: APP_DOMAIN="$APP_DOMAIN" API_DOMAIN="$API_DOMAIN" deployment/mantenimientored/instalar.sh > segunda.log

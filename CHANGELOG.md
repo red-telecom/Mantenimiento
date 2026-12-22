@@ -140,3 +140,25 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 **Verificación en la instalación:** 431 casos de permisos sin fallos; zonas, SLA, incidencias, asignaciones y material correctos; restauración con 237 huellas iguales en 24 s; comprobación del servidor sin fallos. El recorrido abre el detalle del aviso en escritorio y móvil.
 
 **NEXT:** ficheros de muestra Q-002 a Q-004 (MR-003) y datos de red y SLA (MR-004).
+
+## 2026-12-22 — Operación avanzada, ingeniería y limpieza (MR-032, MR-033, MR-038 a MR-042, MR-044, MR-052 a MR-056)
+
+- Avisos y escalado de SLA, mantenimiento preventivo, mapa e inventario de red, planificación de cuadrillas y centro de operaciones.
+- «Mi trabajo» para técnicos, también sin cobertura, y paquete Android de comprobación en cada CI.
+- Biblioteca de ingeniería, preguntas frecuentes, consulta con citas e instrucciones con versiones. Sin proveedor de IA y con el agente desactivado.
+- Catálogos de partidas y equivalencias con versiones, sin códigos ni precios reales.
+- Eliminado el código de los módulos ajenos. La comprobación de salud vigila las tareas programadas de la base.
+- Desplegado `b9f4f61` con copia previa y ocho migraciones.
+
+**Verificación en la instalación:** 587 casos de permisos sin fallos; las trece pruebas de reglas, correctas; restauración con 237 huellas iguales en 23 s; comprobación del servidor sin fallos.
+
+## 2026-12-22 — Almacenes y registro de auditoría (MR-043, MR-014)
+
+- Existencias por almacén y furgoneta, entradas, traslados, recuentos y números de serie. Hasta ahora no había forma de dar entrada a material desde la aplicación.
+- La entrega heredada a proyecto creaba un cargo a cliente; la sustituye el material entregado en las órdenes del proyecto.
+- El coste de un artículo escrito con coma decimal se guardaba como cero. Corregido.
+- El registro de auditoría se lee en castellano.
+
+**Verificación:** `supabase/tests/almacenes.sql`, material y permisos, ensayados sobre la base real con reversión. Despliegue pendiente.
+
+**NEXT:** ficheros de muestra Q-002 a Q-005 para el parte de contrata, las partidas, el fichero final y la propiedad del material.

@@ -25,3 +25,15 @@ Los scripts están en [`deployment/mantenimientored/`](../deployment/mantenimien
 ## Correo
 
 `sudo ./correo.sh` pide servidor, puerto, usuario, contraseña, remitente y el correo que recibe los avisos de fallo; `sudo ./correo.sh --probar correo@dominio` envía una prueba. El servicio de correo incluido con el dominio solo admite redirecciones: hace falta un buzón autorizado que ya exista.
+
+## Salud
+
+`comprobar.sh` se ejecuta cada 15 minutos. «tareas de la base» falla si una tarea programada ha fallado, está parada o, siendo de cada minuto, lleva diez sin ejecutarse. Justo después de instalar hay que esperar un minuto antes de lanzarlo a mano.
+
+## Android
+
+Cada CI compila un paquete de comprobación con firma de pruebas (artefacto `android-comprobacion`). No sirve para repartir: antes hay que crear la clave de firma definitiva, que custodia el propietario fuera de Git, y probarlo en un teléfono real.
+
+## Rol de ingeniería
+
+El rol «Ingeniería» escribe y publica conocimiento e instrucciones. Se asigna en Equipo. El agente sigue desactivado hasta autorizar un proveedor y cerrar MR-057.

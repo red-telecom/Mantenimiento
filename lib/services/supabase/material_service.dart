@@ -17,6 +17,12 @@ double? leerCantidad(String texto) {
   return v > 0 ? v : null;
 }
 
+/// Números de serie escritos o leídos con el lector: uno por línea, o separados por comas.
+List<String> leerSeries(String texto) => {
+      for (final s in texto.split(RegExp(r'[\n,;]')))
+        if (s.trim().isNotEmpty) s.trim().toUpperCase(),
+    }.toList();
+
 /// Material del almacén entregado a contratas y cuadrillas (MR-028). Las reglas las aplica la base de datos.
 class MaterialService {
   MaterialService(this.empresa);
@@ -26,9 +32,78 @@ class MaterialService {
 
   Future<List<Fila>> articulos() => _bd
       .from('inventory_items')
-      .select('id, name, unit_of_measure, on_hand_qty, is_active')
+      .select('id, name, unit_of_measure, on_hand_qty, is_active, con_serie')
       .eq('workspace_id', empresa)
       .order('name');
+
+  Future<List<Fila>> almacenes() => _bd
+      .from('almacenes')
+      .select()
+      .eq('workspace_id', empresa)
+      .order('nombre');
+
+  /// Lo que hay de cada artículo en cada almacén. Sin almacén: todavía sin ubicar.
+  Future<List<Fila>> existencias() => _bd
+      .from('almacen_existencias')
+      .select()
+      .eq('workspace_id', empresa)
+      .gt('cantidad', 0);
+
+  /// shortcut: las 1000 primeras unidades en almacén; paginar cuando se queden cortas.
+  Future<List<Fila>> seriesEnAlmacen() => _bd
+      .from('material_series')
+      .select('inventory_item_id, almacen_id, numero')
+      .eq('workspace_id', empresa)
+      .not('almacen_id', 'is', null)
+      .order('numero')
+      .limit(1000);
+
+  /// shortcut: los 100 últimos; paginar cuando se queden cortos.
+  Future<List<Fila>> movimientosDeAlmacen() => _bd
+      .from('inventory_stock_movements')
+      .select()
+      .eq('workspace_id', empresa)
+      .inFilter('movement_type', const ['receive', 'traslado', 'adjust'])
+      .order('occurred_at', ascending: false)
+      .limit(100);
+
+  Future<List<Fila>> movimientosDeProyecto(String proyecto) => _bd
+      .from('inventory_stock_movements')
+      .select(
+          '*, inventory_items(name, unit_of_measure), work_orders!inner(id, number, project_id)')
+      .eq('workspace_id', empresa)
+      .eq('work_orders.project_id', proyecto)
+      .order('occurred_at', ascending: false)
+      .limit(200);
+
+  Future<void> guardarAlmacen(Fila datos, [String? id]) => id == null
+      ? _bd.from('almacenes').insert({...datos, 'workspace_id': empresa})
+      : _bd.from('almacenes').update(datos).eq('id', id);
+
+  /// [tipo]: receive (entrada), traslado o adjust (recuento: [cantidad] o [series] dicen lo que hay de verdad).
+  Future<void> moverAlmacen(
+    String clave,
+    String tipo, {
+    required String articulo,
+    String? almacen,
+    String? destino,
+    double? cantidad,
+    List<String>? series,
+    String? referencia,
+    String? notas,
+  }) =>
+      _bd.rpc('almacen_mover', params: {
+        'p_workspace': empresa,
+        'p_clave': clave,
+        'p_tipo': tipo,
+        'p_articulo': articulo,
+        'p_almacen': almacen,
+        'p_cantidad': cantidad,
+        'p_destino': destino,
+        'p_series': series,
+        'p_referencia': referencia,
+        'p_notas': notas,
+      });
 
   Future<List<Fila>> saldos() => _bd
       .from('material_saldos')
@@ -58,7 +133,9 @@ class MaterialService {
     String clave,
     String tipo, {
     required String articulo,
-    required double cantidad,
+    required double? cantidad,
+    String? almacen,
+    List<String>? series,
     String? contrata,
     String? cuadrilla,
     String? orden,
@@ -76,6 +153,8 @@ class MaterialService {
         'p_orden': orden,
         'p_referencia': referencia,
         'p_notas': notas,
+        'p_almacen': almacen,
+        'p_series': series,
       });
 
   Future<void> vincular(String movimiento, String? orden) =>
