@@ -40,6 +40,7 @@ async function sesion(tipo, viewport, correo) {
     await pagina.waitForTimeout(900);
   };
 
+  try {
   await pagina.goto(APP); await semantica();
   await pagina.getByLabel('Correo electrónico').fill(correo);
   await pagina.getByLabel('Contraseña', { exact: true }).fill(CLAVE);
@@ -47,6 +48,7 @@ async function sesion(tipo, viewport, correo) {
   await pagina.getByRole('button', { name: 'Iniciar sesión' }).click();
   await pagina.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000 });
   await pagina.waitForTimeout(3000);
+  } catch (e) { await pagina.screenshot({ path: `salida/${tipo}-fallo.png` }); throw e; }
   return { ctx, pagina, abre, texto, en: (d) => { donde = d; } };
 }
 
