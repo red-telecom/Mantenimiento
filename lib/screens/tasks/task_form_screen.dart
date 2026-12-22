@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../config/modulos.dart';
 import '../../theme/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/workspace_provider.dart';
@@ -27,7 +26,6 @@ import '../../widgets/skill_multi_selector.dart';
 import '../../widgets/checklist_widget.dart';
 import '../../widgets/field_forms/task_required_forms_widget.dart';
 import '../../widgets/property_area_selector.dart';
-import '../../widgets/budget_item_multi_selector.dart';
 import '../../models/budget_task_link.dart';
 import '../../services/task_scheduler_service.dart';
 
@@ -2307,25 +2305,6 @@ class _TaskFormContentState extends State<TaskFormContent>
             );
           },
         ),
-        const SizedBox(height: 16),
-        if (finanzasVisibles)
-          Builder(
-            builder: (context) {
-              final authProvider = context.watch<AuthProvider>();
-              final workspaceId = authProvider.appUser?.currentWorkspaceId;
-              if (workspaceId == null) return const SizedBox.shrink();
-              return BudgetItemMultiSelector(
-                projectId: widget.projectId,
-                workspaceId: workspaceId,
-                selectedBudgetItemIds: _selectedBudgetItemIds,
-                onChanged: (budgetItemIds) {
-                  setState(() {
-                    _selectedBudgetItemIds = budgetItemIds;
-                  });
-                },
-              );
-            },
-          ),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(AppSpacing.base),

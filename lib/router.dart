@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'config/beta_signup_config.dart';
 import 'config/modulos.dart';
 import 'models/file_folder.dart';
-import 'models/generated_document.dart';
 
 import 'services/service_locator.dart';
 import 'providers/auth_provider.dart' as app_auth;
@@ -27,36 +26,16 @@ import 'screens/projects/project_dashboard_screen.dart';
 import 'screens/tasks/task_form_screen.dart';
 import 'screens/tasks/all_tasks_screen.dart';
 import 'screens/work_orders/all_work_orders_screen.dart';
-import 'screens/change_orders/all_change_orders_screen.dart';
 import 'models/document_type.dart';
-import 'screens/subcontracts/all_subcontracts_screen.dart';
 import 'screens/settings/user_management_screen.dart';
-import 'screens/projects/project_costing_screen.dart';
-import 'screens/projects/budget_list_screen.dart';
 import 'screens/customers/customer_list_screen.dart';
-import 'screens/opportunities/opportunities_screen.dart';
-import 'screens/opportunities/opportunity_form_screen.dart';
-import 'screens/opportunities/opportunity_detail_screen.dart';
 import 'screens/customers/customer_form_screen.dart';
 import 'screens/customers/customer_detail_screen.dart';
 import 'screens/vendors/vendor_list_screen.dart';
 import 'screens/vendors/vendor_form_screen.dart';
 import 'screens/vendors/vendor_detail_screen.dart';
 import 'screens/profile/profile_view_screen.dart';
-import 'screens/plans/plans_list_screen.dart';
-import 'screens/plans/plan_upload_screen.dart';
-import 'screens/plans/plan_detail_screen.dart';
-import 'screens/plans/floorplan_editor_screen.dart';
-import 'screens/plans/scan/room_scan_screen.dart';
-import 'screens/projects/budget_view_screen.dart';
-import 'screens/time_tracking/admin_timesheet_dashboard.dart';
-import 'screens/time_tracking/clock_in_out_screen.dart';
-import 'screens/time_tracking/daily_timesheet_screen.dart';
-import 'screens/time_tracking/time_approval_screen.dart';
-import 'screens/time_tracking/weekly_timesheet_screen.dart';
-import 'screens/time_tracking/employee_time_table_screen.dart';
 import 'screens/reporting/reporting_dashboard_screen.dart';
-import 'screens/financials/financials_screen.dart';
 import 'screens/invitations/invitation_acceptance_screen.dart';
 import 'screens/invitations/member_welcome_screen.dart';
 import 'screens/invitations/user_invitation_screen.dart';
@@ -65,7 +44,6 @@ import 'screens/settings/workspace_audit_log_screen.dart';
 import 'screens/settings/roles_and_permissions_screen.dart';
 import 'screens/settings/workspace_settings_profiles_screen.dart';
 import 'screens/settings/automation_rules_screen.dart';
-import 'screens/settings/api_keys_screen.dart';
 import 'screens/settings/asset_category_management_screen.dart';
 import 'screens/settings/customer_type_management_screen.dart';
 import 'screens/settings/file_tag_manager_screen.dart';
@@ -84,7 +62,6 @@ import 'screens/settings/sla_screen.dart';
 import 'screens/work_orders/cuadrillas_screen.dart';
 import 'screens/work_orders/orden_screen.dart';
 import 'screens/settings/zonas_screen.dart';
-import 'screens/settings/document_numbering_settings_screen.dart';
 import 'screens/messages/messages_list_screen.dart';
 import 'screens/messages/new_conversation_screen.dart';
 import 'screens/messages/saved_messages_screen.dart';
@@ -92,21 +69,13 @@ import 'screens/assets/asset_list_screen.dart';
 import 'screens/assets/asset_detail_screen.dart';
 import 'screens/assets/asset_form_screen.dart';
 import 'screens/inventory/inventory_screen.dart';
-import 'screens/vehicles/vehicle_list_screen.dart';
-import 'screens/vehicles/vehicle_detail_screen.dart';
-import 'screens/vehicles/vehicle_form_screen.dart';
 import 'screens/common/qr_scanner_screen.dart';
 import 'screens/team/team_screen.dart';
 import 'widgets/adaptive_navigation.dart';
-import 'screens/ai_assistant/ai_assistant_screen.dart';
-import 'screens/ai/ai_plan_review_screen.dart';
 import 'screens/client_portal/portal_login_screen.dart';
 import 'screens/client_portal/portal_dashboard_screen.dart';
 import 'screens/client_portal/portal_project_screen.dart';
-import 'screens/client_portal/portal_property_screen.dart';
-import 'screens/client_portal/portal_invoice_list_screen.dart';
 import 'screens/client_portal/portal_document_detail_screen.dart';
-import 'screens/client_portal/portal_invoice_detail_screen.dart';
 import 'screens/client_portal/portal_preview_scope.dart';
 import 'screens/catalog/catalog_screen.dart';
 import 'screens/catalog/catalog_item_form_screen.dart';
@@ -119,13 +88,7 @@ import 'screens/field_forms/field_form_template_editor_screen.dart';
 import 'screens/field_forms/field_form_fill_screen.dart';
 import 'screens/field_forms/field_form_submission_detail_screen.dart';
 import 'screens/field_forms/public_field_form_sign_screen.dart';
-import 'screens/documents/document_list_screen.dart';
-import 'screens/bid_packages/bid_package_screen.dart';
-import 'screens/bid_packages/create_bid_package_screen.dart';
-import 'screens/documents/document_detail_screen.dart';
 import 'screens/documents/public_document_sign_screen.dart';
-import 'screens/documents/template_editor_screen.dart';
-import 'screens/documents/create_document_screen.dart';
 import 'screens/files/workspace_files_screen.dart';
 import 'screens/templates/templates_screen.dart';
 import 'screens/notifications/notifications_screen.dart';
@@ -133,14 +96,7 @@ import 'screens/help/help_about_screen.dart';
 import 'screens/calendar/calendar_screen.dart';
 import 'screens/vendor_portal/vendor_portal_login_screen.dart';
 import 'screens/vendor_portal/vendor_portal_dashboard_screen.dart';
-import 'screens/vendor_portal/vendor_portal_bids_screen.dart';
 import 'screens/vendor_portal/vendor_portal_work_orders_screen.dart';
-import 'screens/vendor_portal/vendor_portal_selections_screen.dart';
-import 'screens/vendor_portal/vendor_portal_bills_screen.dart';
-import 'screens/projects/pay_applications/pay_application_editor_screen.dart';
-import 'screens/projects/pay_applications/pay_applications_list_screen.dart';
-import 'screens/projects/holdback/holdback_release_editor_screen.dart';
-import 'screens/projects/holdback/holdback_releases_list_screen.dart';
 
 
 /// Wraps a routed screen in a [SelectionArea] so its text is highlightable /
@@ -488,27 +444,8 @@ class AppRouter {
             ),
           ),
         ),
-        GoRoute(
-          path: '/portal/invoices',
-          builder: (context, state) => _selectable(
-            PortalPreviewScope.wrapRoute(
-              context,
-              state,
-              const PortalInvoiceListScreen(),
-            ),
-          ),
-        ),
-        GoRoute(
-          path: '/portal/invoices/:invoiceId',
-          builder: (context, state) {
-            final invoiceId = state.pathParameters['invoiceId']!;
-            return _selectable(PortalPreviewScope.wrapRoute(
-              context,
-              state,
-              PortalInvoiceDetailScreen(invoiceId: invoiceId),
-            ));
-          },
-        ),
+
+
         GoRoute(
           path: '/portal/documents/:documentId',
           builder: (context, state) {
@@ -531,17 +468,7 @@ class AppRouter {
             ));
           },
         ),
-        GoRoute(
-          path: '/portal/property/:propertyId',
-          builder: (context, state) {
-            final propertyId = state.pathParameters['propertyId']!;
-            return _selectable(PortalPreviewScope.wrapRoute(
-              context,
-              state,
-              PortalPropertyScreen(propertyId: propertyId),
-            ));
-          },
-        ),
+
         // Vendor Portal routes (public - magic-link auth)
         GoRoute(
           path: '/vendor-portal',
@@ -553,26 +480,14 @@ class AppRouter {
           builder: (context, state) =>
               _selectable(const VendorPortalDashboardScreen()),
         ),
-        GoRoute(
-          path: '/vendor-portal/bids',
-          builder: (context, state) =>
-              _selectable(const VendorPortalBidsScreen()),
-        ),
+
         GoRoute(
           path: '/vendor-portal/work-orders',
           builder: (context, state) =>
               _selectable(const VendorPortalWorkOrdersScreen()),
         ),
-        GoRoute(
-          path: '/vendor-portal/selections',
-          builder: (context, state) =>
-              _selectable(const VendorPortalSelectionsScreen()),
-        ),
-        GoRoute(
-          path: '/vendor-portal/bills',
-          builder: (context, state) =>
-              _selectable(const VendorPortalBillsScreen()),
-        ),
+
+
         GoRoute(
           path: '/sign/:token',
           builder: (context, state) {
@@ -602,42 +517,10 @@ class AppRouter {
             return _selectable(ProjectFormScreen(projectId: id));
           },
         ),
-        GoRoute(
-          path: '/projects/:projectId/pay-applications',
-          builder: (context, state) {
-            final projectId = state.pathParameters['projectId']!;
-            return _selectable(PayApplicationsListScreen(projectId: projectId));
-          },
-        ),
-        GoRoute(
-          path: '/projects/:projectId/pay-applications/:payAppId',
-          builder: (context, state) {
-            final projectId = state.pathParameters['projectId']!;
-            final payAppId = state.pathParameters['payAppId']!;
-            return _selectable(PayApplicationEditorScreen(
-              projectId: projectId,
-              payAppId: payAppId,
-            ));
-          },
-        ),
-        GoRoute(
-          path: '/projects/:projectId/holdback-releases',
-          builder: (context, state) {
-            final projectId = state.pathParameters['projectId']!;
-            return _selectable(HoldbackReleasesListScreen(projectId: projectId));
-          },
-        ),
-        GoRoute(
-          path: '/projects/:projectId/holdback-releases/:releaseId',
-          builder: (context, state) {
-            final projectId = state.pathParameters['projectId']!;
-            final releaseId = state.pathParameters['releaseId']!;
-            return _selectable(HoldbackReleaseEditorScreen(
-              projectId: projectId,
-              releaseId: releaseId,
-            ));
-          },
-        ),
+
+
+
+
         GoRoute(
           path: '/projects/:projectId/tasks/new',
           builder: (context, state) {
@@ -654,59 +537,18 @@ class AppRouter {
                 TaskFormScreen(projectId: projectId, taskId: taskId));
           },
         ),
-        GoRoute(
-          path: '/projects/:projectId/plans/upload',
-          builder: (context, state) {
-            final projectId = state.pathParameters['projectId']!;
-            final propertyId = state.uri.queryParameters['property'];
-            return _selectable(PlanUploadScreen(
-              projectId: projectId,
-              initialPropertyId: propertyId,
-            ));
-          },
-        ),
+
         // Room scan flow lives outside the project ShellRoute so the
         // native AR view can use the full screen. Two variants:
         //   * /projects/:projectId/plans/scan  — create a new plan.
         //   * /projects/:projectId/plans/:planId/scan  — append the
         //     scanned room into an existing plan's scene.
-        GoRoute(
-          path: '/projects/:projectId/plans/scan',
-          builder: (context, state) {
-            final projectId = state.pathParameters['projectId']!;
-            final propertyId = state.uri.queryParameters['property'];
-            return RoomScanScreen(
-              projectId: projectId,
-              propertyId: propertyId,
-            );
-          },
-        ),
-        GoRoute(
-          path: '/projects/:projectId/plans/:planId/scan',
-          builder: (context, state) {
-            final projectId = state.pathParameters['projectId']!;
-            final planId = state.pathParameters['planId']!;
-            return RoomScanScreen(
-              projectId: projectId,
-              appendToPlanId: planId,
-            );
-          },
-        ),
+
+
         // Distraction-free fullscreen editor route lives outside the
         // project ShellRoute. The compact, in-shell variant is mounted
         // inside the shell next to /plans (see below).
-        GoRoute(
-          path: '/projects/:projectId/plans/:planId/edit/fullscreen',
-          builder: (context, state) {
-            final projectId = state.pathParameters['projectId']!;
-            final planId = state.pathParameters['planId']!;
-            return FloorplanEditorScreen(
-              projectId: projectId,
-              planId: planId,
-              fullscreen: true,
-            );
-          },
-        ),
+
         ShellRoute(
           builder: (context, state, child) {
             // Determine selectedIndex based on current location
@@ -877,11 +719,7 @@ class AppRouter {
                 );
               },
             ),
-            GoRoute(
-              path: '/budget',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: BudgetListScreen()),
-            ),
+
             GoRoute(
               path: '/work-orders',
               pageBuilder: (context, state) =>
@@ -951,21 +789,9 @@ class AppRouter {
                 child: IncidenciaScreen(id: state.pathParameters['id']!),
               ),
             ),
-            GoRoute(
-              path: '/subcontracts',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: AllSubcontractsScreen()),
-            ),
-            GoRoute(
-              path: '/change-orders',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: AllChangeOrdersScreen()),
-            ),
-            GoRoute(
-              path: '/financials',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: FinancialsScreen()),
-            ),
+
+
+
             GoRoute(
               path: '/projects/:id/schedule',
               pageBuilder: (context, state) {
@@ -975,60 +801,13 @@ class AppRouter {
                 );
               },
             ),
-            GoRoute(
-              path: '/projects/:id/costs',
-              pageBuilder: (context, state) {
-                final id = state.pathParameters['id']!;
-                return NoTransitionPage(
-                  child: ProjectCostingScreen(projectId: id),
-                );
-              },
-            ),
-            GoRoute(
-              path: '/projects/:id/plans',
-              pageBuilder: (context, state) {
-                final id = state.pathParameters['id']!;
-                final propertyId = state.uri.queryParameters['property'];
-                return NoTransitionPage(
-                  child: PlansListScreen(
-                    projectId: id,
-                    initialPropertyId: propertyId,
-                  ),
-                );
-              },
-            ),
-            GoRoute(
-              path: '/projects/:projectId/plans/:planId',
-              pageBuilder: (context, state) {
-                final projectId = state.pathParameters['projectId']!;
-                final planId = state.pathParameters['planId']!;
-                return NoTransitionPage(
-                  child: PlanDetailScreen(projectId: projectId, planId: planId),
-                );
-              },
-            ),
+
+
+
             // Compact editor — inside the project ShellRoute so the
             // project nav stays visible while drawing.
-            GoRoute(
-              path: '/projects/:projectId/plans/:planId/edit',
-              pageBuilder: (context, state) {
-                final projectId = state.pathParameters['projectId']!;
-                final planId = state.pathParameters['planId']!;
-                return NoTransitionPage(
-                  child: FloorplanEditorScreen(
-                    projectId: projectId,
-                    planId: planId,
-                  ),
-                );
-              },
-            ),
-            GoRoute(
-              path: '/projects/:id/budget',
-              pageBuilder: (context, state) {
-                final id = state.pathParameters['id']!;
-                return NoTransitionPage(child: BudgetViewScreen(projectId: id));
-              },
-            ),
+
+
             GoRoute(
               path: '/settings/users',
               pageBuilder: (context, state) =>
@@ -1091,11 +870,7 @@ class AppRouter {
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: AutomationRulesScreen()),
             ),
-            GoRoute(
-              path: '/settings/api-keys',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: ApiKeysScreen()),
-            ),
+
             GoRoute(
               path: '/settings/customer-types',
               pageBuilder: (context, state) =>
@@ -1132,45 +907,16 @@ class AppRouter {
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: VendorTypeManagementScreen()),
             ),
-            GoRoute(
-              path: '/settings/document-numbering',
-              pageBuilder: (context, state) => const NoTransitionPage(
-                child: DocumentNumberingSettingsScreen(),
-              ),
-            ),
+
             GoRoute(
               path: '/customers',
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: CustomerListScreen()),
             ),
-            GoRoute(
-              path: '/opportunities',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: OpportunitiesScreen()),
-            ),
-            GoRoute(
-              path: '/opportunities/new',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: OpportunityFormScreen()),
-            ),
-            GoRoute(
-              path: '/opportunities/:id',
-              pageBuilder: (context, state) {
-                final id = state.pathParameters['id']!;
-                return NoTransitionPage(
-                  child: OpportunityDetailScreen(opportunityId: id),
-                );
-              },
-            ),
-            GoRoute(
-              path: '/opportunities/:id/edit',
-              pageBuilder: (context, state) {
-                final id = state.pathParameters['id']!;
-                return NoTransitionPage(
-                  child: OpportunityFormScreen(opportunityId: id),
-                );
-              },
-            ),
+
+
+
+
             GoRoute(
               path: '/customers/:id',
               pageBuilder: (context, state) {
@@ -1203,37 +949,14 @@ class AppRouter {
               },
             ),
             // Time Tracking routes
-            GoRoute(
-              path: '/time-tracking/dashboard',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: AdminTimesheetDashboard()),
-            ),
-            GoRoute(
-              path: '/time-tracking',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: ClockInOutScreen()),
-            ),
+
+
             // Friendly alias — older links and direct URL typing for "/time"
             // used to fall through to the global ErrorWidget.
-            GoRoute(
-              path: '/time',
-              redirect: (_, __) => '/time-tracking',
-            ),
-            GoRoute(
-              path: '/time-tracking/timesheet',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: DailyTimesheetScreen()),
-            ),
-            GoRoute(
-              path: '/time-tracking/history',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: DailyTimesheetScreen()),
-            ),
-            GoRoute(
-              path: '/time-tracking/approvals',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: TimeApprovalScreen()),
-            ),
+
+
+
+
             GoRoute(
               path: '/team',
               pageBuilder: (context, state) {
@@ -1249,16 +972,8 @@ class AppRouter {
                 );
               },
             ),
-            GoRoute(
-              path: '/time-tracking/weekly',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: WeeklyTimesheetScreen()),
-            ),
-            GoRoute(
-              path: '/time-tracking/employees',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: EmployeeTimeTableScreen()),
-            ),
+
+
             GoRoute(
               path: '/reports',
               pageBuilder: (context, state) =>
@@ -1301,18 +1016,8 @@ class AppRouter {
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: NotificationsScreen()),
             ),
-            GoRoute(
-              path: '/ai-assistant',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: AiAssistantScreen()),
-            ),
-            GoRoute(
-              path: '/projects/:projectId/ai-plan/:planId',
-              builder: (context, state) => AiPlanReviewScreen(
-                projectId: state.pathParameters['projectId']!,
-                planId: state.pathParameters['planId']!,
-              ),
-            ),
+
+
             // Profile routes (inside shell to have navigation)
             GoRoute(
               path: '/profile',
@@ -1418,33 +1123,7 @@ class AppRouter {
                 );
               },
             ),
-            GoRoute(
-              path: '/vehicles',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: VehicleListScreen()),
-              routes: [
-                GoRoute(
-                  path: 'new',
-                  builder: (context, state) => const VehicleFormScreen(),
-                ),
-                GoRoute(
-                  path: ':id',
-                  builder: (context, state) {
-                    final id = state.pathParameters['id']!;
-                    return VehicleDetailScreen(vehicleId: id);
-                  },
-                  routes: [
-                    GoRoute(
-                      path: 'edit',
-                      builder: (context, state) {
-                        final id = state.pathParameters['id']!;
-                        return VehicleFormScreen(vehicleId: id);
-                      },
-                    ),
-                  ],
-                ),
-              ],
-            ),
+
             GoRoute(
               path: '/catalog',
               pageBuilder: (context, state) =>
@@ -1593,12 +1272,10 @@ class AppRouter {
                   VirtualFolderType.tasks,
                   VirtualFolderType.messages,
                   VirtualFolderType.forms,
-                  VirtualFolderType.documents,
                   VirtualFolderType.dailyLogs,
                   VirtualFolderType.inspections,
                   VirtualFolderType.punchList,
                   VirtualFolderType.warranties,
-                  VirtualFolderType.plans,
                   VirtualFolderType.specifications,
                 };
                 final initialVirtualFolder =
@@ -1609,8 +1286,6 @@ class AppRouter {
                   child: WorkspaceFilesScreen(
                     initialProjectId: state.uri.queryParameters['projectId'],
                     initialVirtualFolder: initialVirtualFolder,
-                    initialSelectedDocumentId:
-                        state.uri.queryParameters['documentId'],
                     initialFileId: state.uri.queryParameters['fileId'],
                     initialCommentId:
                         state.uri.queryParameters['commentId'],
@@ -1619,98 +1294,9 @@ class AppRouter {
               },
             ),
             // Documents routes (kept for backward compat — deep links, back nav)
-            GoRoute(
-              path: '/documents',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: DocumentListScreen()),
-              routes: [
-                // Alias: /documents/new -> /documents/create
-                GoRoute(
-                  path: 'new',
-                  redirect: (context, state) {
-                    final query = state.uri.query;
-                    return '/documents/create${query.isNotEmpty ? '?$query' : ''}';
-                  },
-                ),
-                GoRoute(
-                  path: 'create',
-                  builder: (context, state) {
-                    final templateId = state.uri.queryParameters['templateId'];
-                    final projectId = state.uri.queryParameters['projectId'];
-                    final customerId = state.uri.queryParameters['customerId'];
-                    final preferType =
-                        state.uri.queryParameters['prefer_type'];
-                    final preferredType = preferType == null
-                        ? null
-                        : DocumentTypeExtension.fromStoredValue(preferType);
-                    final extra = state.extra as Map<String, dynamic>?;
-                    return CreateDocumentScreen(
-                      templateId: templateId,
-                      projectId: projectId,
-                      customerId: customerId,
-                      preferredType: preferredType,
-                      existingDocument:
-                          extra?['existingDocument'] as GeneratedDocument?,
-                      prePopulatedLineItems:
-                          extra?['lineItems'] as List<Map<String, dynamic>>?,
-                      preSelectedBudgetItemIds:
-                          (extra?['selectedBudgetItemIds'] as List<dynamic>?)
-                              ?.cast<String>(),
-                      preSelectedBudgetItemAmounts:
-                          (extra?['budgetItemAmounts'] as Map<String, dynamic>?)
-                              ?.map(
-                                (key, value) =>
-                                    MapEntry(key, (value as num).toDouble()),
-                              ),
-                      vendorId: extra?['vendorId'] as String?,
-                      sourceDocumentId: extra?['sourceDocumentId'] as String?,
-                    );
-                  },
-                ),
-                GoRoute(
-                  path: 'templates',
-                  builder: (context, state) =>
-                      const TemplatesScreen(initialTabIndex: 0),
-                  routes: [
-                    GoRoute(
-                      path: 'new',
-                      builder: (context, state) => const TemplateEditorScreen(),
-                    ),
-                    GoRoute(
-                      path: ':id/edit',
-                      builder: (context, state) {
-                        final id = state.pathParameters['id']!;
-                        return TemplateEditorScreen(templateId: id);
-                      },
-                    ),
-                  ],
-                ),
-                GoRoute(
-                  path: ':id',
-                  builder: (context, state) {
-                    final id = state.pathParameters['id']!;
-                    return DocumentDetailScreen(documentId: id);
-                  },
-                ),
-              ],
-            ),
-            GoRoute(
-              path: '/bid-packages/new',
-              builder: (context, state) {
-                final projectId =
-                    state.uri.queryParameters['projectId'];
-                return CreateBidPackageScreen(
-                  initialProjectId: projectId,
-                );
-              },
-            ),
-            GoRoute(
-              path: '/bid-packages/:id',
-              builder: (context, state) {
-                final id = state.pathParameters['id']!;
-                return BidPackageScreen(packageId: id);
-              },
-            ),
+
+
+
           ],
         ),
 

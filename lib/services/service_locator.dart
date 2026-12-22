@@ -16,11 +16,6 @@ import 'supabase/file_markup_service.dart' as supabase_file_markup;
 import 'supabase/file_event_service.dart' as supabase_file_event;
 import 'supabase/custom_field_definition_service.dart'
     as supabase_custom_field_definition;
-import 'supabase/plan_service.dart' as supabase_plan;
-import 'supabase/floorplan_scene_service.dart' as supabase_floorplan_scene;
-import 'supabase/floorplan_generation_service.dart'
-    as supabase_floorplan_generation;
-import 'ai_floorplan_service.dart' as ai_floorplan;
 import 'supabase/asset_service.dart' as supabase_asset;
 import 'supabase/skill_service.dart' as supabase_skill;
 import 'supabase/customer_service.dart' as supabase_customer;
@@ -32,36 +27,22 @@ import 'supabase/vendor_service.dart' as supabase_vendor;
 import 'supabase/vendor_subdivision_service.dart'
     as supabase_vendor_subdivision;
 import 'supabase/client_portal_service.dart' as supabase_client_portal;
-import 'supabase/opportunity_service.dart' as supabase_opportunity;
 import 'supabase/specification_service.dart' as supabase_specification;
 import 'supabase/vendor_portal_service.dart' as supabase_vendor_portal;
 import 'supabase/budget_service.dart' as supabase_budget;
-import 'supabase/selection_service.dart' as supabase_selection;
-import 'supabase/selection_document_service.dart' as supabase_selection_doc;
 import 'supabase/work_order_service.dart' as supabase_work_order;
-import 'supabase/subcontract_service.dart' as supabase_subcontract;
-import 'supabase/budget_template_service.dart' as supabase_budget_template;
 import 'supabase/cost_service.dart' as supabase_cost;
-import 'supabase/cost_category_service.dart' as supabase_cost_category;
 import 'supabase/property_service.dart' as supabase_property;
-import 'supabase/property_issue_service.dart' as supabase_property_issue;
 import 'supabase/area_service.dart' as supabase_area;
 import 'supabase/property_contents_service.dart' as supabase_contents;
-import 'supabase/property_note_service.dart' as supabase_property_note;
 import 'supabase/project_note_service.dart' as supabase_project_note;
-import 'supabase/bid_package_service.dart' as supabase_bid_package;
 import 'supabase/document_service.dart' as supabase_document;
-import 'supabase/document_po_receiving_service.dart'
-    as supabase_document_po_receiving;
 import 'supabase/document_template_service.dart' as supabase_doc_template;
 import 'supabase/form_service.dart' as supabase_form;
 import 'supabase/message_service.dart' as supabase_message;
 import 'supabase/time_entry_service.dart' as supabase_time_entry;
-import 'supabase/time_entry_template_service.dart'
-    as supabase_time_entry_template;
 import 'supabase/reporting_service.dart' as supabase_reporting;
 import 'supabase/dashboard_service.dart' as supabase_dashboard;
-import 'supabase/daily_summary_service.dart' as supabase_daily_summary;
 import 'supabase/catalog_service.dart' as supabase_catalog;
 import 'supabase/vehicle_service.dart' as supabase_vehicle;
 import 'supabase/search_service.dart' as supabase_search;
@@ -126,18 +107,8 @@ class ServiceLocator {
   static dynamic get projectService =>
       supabase_project.SupabaseProjectService();
 
-  static supabase_selection.SupabaseSelectionService get selectionService =>
-      supabase_selection.SupabaseSelectionService();
-
-  static supabase_selection_doc.SelectionDocumentService
-      get selectionDocumentService =>
-          supabase_selection_doc.SelectionDocumentService();
-
   static supabase_work_order.SupabaseWorkOrderService get workOrderService =>
       supabase_work_order.SupabaseWorkOrderService();
-
-  static supabase_subcontract.SupabaseSubcontractService get subcontractService =>
-      supabase_subcontract.SupabaseSubcontractService();
 
   static dynamic get taskService => supabase_task.SupabaseTaskService();
 
@@ -147,19 +118,6 @@ class ServiceLocator {
 
   static dynamic get taskCommentService =>
       supabase_task_comment.SupabaseTaskCommentService();
-
-  static dynamic get planService => supabase_plan.SupabasePlanService();
-
-  static supabase_floorplan_scene.SupabaseFloorplanSceneService
-  get floorplanSceneService =>
-      supabase_floorplan_scene.SupabaseFloorplanSceneService();
-
-  static supabase_floorplan_generation.SupabaseFloorplanGenerationService
-  get floorplanGenerationService =>
-      supabase_floorplan_generation.SupabaseFloorplanGenerationService();
-
-  static ai_floorplan.AiFloorplanService get aiFloorplanService =>
-      ai_floorplan.AiFloorplanService();
 
   /// Asset service requires workspaceId - use assetServiceFor() instead
   static supabase_asset.SupabaseAssetService assetServiceFor(
@@ -240,9 +198,6 @@ class ServiceLocator {
   get vendorPortalService =>
       supabase_vendor_portal.SupabaseVendorPortalService();
 
-  static supabase_opportunity.SupabaseOpportunityService get opportunityService =>
-      supabase_opportunity.SupabaseOpportunityService();
-
   static supabase_specification.SupabaseSpecificationService
       get specificationService =>
           supabase_specification.SupabaseSpecificationService();
@@ -253,13 +208,7 @@ class ServiceLocator {
 
   static dynamic get budgetService => supabase_budget.SupabaseBudgetService();
 
-  static dynamic get budgetTemplateService =>
-      supabase_budget_template.SupabaseBudgetTemplateService();
-
   static dynamic get costService => supabase_cost.SupabaseCostService();
-
-  static dynamic get costCategoryService =>
-      supabase_cost_category.SupabaseCostCategoryService();
 
 
   static supabase_budget_task_link.SupabaseBudgetTaskLinkService
@@ -273,16 +222,10 @@ class ServiceLocator {
   static dynamic get propertyService =>
       supabase_property.SupabasePropertyService();
 
-  static dynamic get propertyIssueService =>
-      supabase_property_issue.SupabasePropertyIssueService();
-
   static dynamic get areaService => supabase_area.SupabaseAreaService();
 
   static dynamic get propertyContentsService =>
       supabase_contents.SupabasePropertyContentsService();
-
-  static dynamic get propertyNoteService =>
-      supabase_property_note.SupabasePropertyNoteService();
 
   static supabase_project_note.SupabaseProjectNoteService
   get projectNoteService => supabase_project_note.SupabaseProjectNoteService();
@@ -293,13 +236,6 @@ class ServiceLocator {
 
   static dynamic get documentService =>
       supabase_document.SupabaseDocumentService();
-
-  static supabase_document_po_receiving.DocumentPoReceivingService
-      get documentPoReceivingService =>
-          supabase_document_po_receiving.DocumentPoReceivingService();
-
-  static supabase_bid_package.BidPackageService get bidPackageService =>
-      supabase_bid_package.BidPackageService();
 
   static dynamic get documentTemplateService =>
       supabase_doc_template.SupabaseDocumentTemplateService();
@@ -323,9 +259,6 @@ class ServiceLocator {
   static dynamic get timeEntryService =>
       supabase_time_entry.SupabaseTimeEntryService();
 
-  static dynamic get timeEntryTemplateService =>
-      supabase_time_entry_template.SupabaseTimeEntryTemplateService();
-
   static dynamic get reportingService =>
       supabase_reporting.SupabaseReportingService();
 
@@ -335,9 +268,6 @@ class ServiceLocator {
   static supabase_capacity.SupabaseCapacityPlanningService
   get capacityPlanningService =>
       supabase_capacity.SupabaseCapacityPlanningService();
-
-  static dynamic get dailySummaryService =>
-      supabase_daily_summary.SupabaseDailySummaryService();
 
   // ============================================================================
   // Supporting

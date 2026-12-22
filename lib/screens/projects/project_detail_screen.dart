@@ -27,20 +27,10 @@ import 'tabs/project_overview_tab.dart';
 import 'tabs/project_info_tab.dart';
 import '../../widgets/projects/project_header.dart';
 import 'project_schedule_screen.dart';
-import '../time_tracking/admin_timesheet_dashboard.dart';
-import '../time_tracking/clock_in_out_screen.dart';
-import '../time_tracking/daily_timesheet_screen.dart';
-import '../time_tracking/employee_time_table_screen.dart';
-import '../time_tracking/time_approval_screen.dart';
-import '../time_tracking/weekly_timesheet_screen.dart';
-import '../time_tracking/widgets/time_tracking_view_bar.dart';
-import '../plans/plans_list_screen.dart';
-import 'budget_view_screen.dart';
 
 import '../../models/property.dart';
 import '../../providers/workspace_provider.dart';
 import '../../utils/project_terminology.dart';
-import '../../widgets/budget_document_wizard.dart';
 import '../../widgets/common/searchable_filter_chips.dart';
 import '../../theme/theme.dart';
 import '../../utils/user_facing_error.dart';
@@ -100,22 +90,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
   // not contain the requested tab yet (workspace-gated tabs arrive async),
   // and the rebuild used to fall back to "previously selected" = Overview.
   bool _initialTabConsumed = false;
-
-  // Tracks which time tracking view is shown inside the Time Tracking tab,
-  // so toolbar icon taps swap the inner view instead of leaving the project.
-  TimeTrackingView _timeTrackingView = TimeTrackingView.clock;
-
-  // GlobalKey for the Files tab widget — used to call openDocumentCreate()
-  // from the budget tab without rebuilding the widget.
-  final _filesScreenKey = GlobalKey<ProjectFilesScreenState>();
-
-  // Pending budget → create doc handoff when the Files tab hasn't been
-  // lazily loaded yet at the time the budget callback fires.
-  BudgetDocumentWizardResult? _pendingDocumentCreate;
-  // Tab index the user was on when they triggered document creation, so the
-  // Create Document screen's Back arrow returns them there (e.g. Financials)
-  // instead of stranding them on the Files tab.
-  int? _documentCreateOriginTabIndex;
 
   // All available tabs with their display names and icons
   // Note: 'documents' and 'forms' have been merged into 'files'.
@@ -266,14 +240,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
     if (normalized == null || normalized.isEmpty) {
       return null;
     }
-    if (normalized == 'financials') {
-      return 'budget';
-    }
-    // The tab is labeled "Time" in the UI; accept the obvious shorthand
-    // (and underscore variant) for hand-typed or generated deep links.
-    if (normalized == 'time' || normalized == 'time_tracking') {
-      return 'time-tracking';
-    }
     // Daily Logs / Inspections / Punch List / Warranties moved into
     // the Files tab as virtual-folder sections. Redirect any stored
     // route or workspace setting referencing the old tab IDs.
@@ -291,39 +257,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
     if (normalized == 'materials' || normalized == 'assets') {
       return 'inventory';
     }
-    // backward-compat: 'work-orders' and 'subcontracts' merged into
-    // 'purchase-orders', which itself has now been folded into the
-    // Financials/Budget tab as a sub-view selectable from its dropdown.
-    if (normalized == 'work-orders' ||
-        normalized == 'work_orders' ||
-        normalized == 'subcontracts' ||
-        normalized == 'purchase-orders' ||
-        normalized == 'purchase_orders') {
-      return 'budget';
-    }
-    // Selections moved into the Financials dropdown.
-    if (normalized == 'selections') {
-      return 'budget';
-    }
     return normalized;
-  }
-
-  /// True when the current URL was asking for the Purchase Orders sub-view
-  /// of the Financials tab (either directly or via legacy aliases).
-  bool _requestedPurchaseOrdersSubView() {
-    final raw = widget.initialTab?.trim().toLowerCase();
-    return raw == 'purchase-orders' ||
-        raw == 'purchase_orders' ||
-        raw == 'work-orders' ||
-        raw == 'work_orders' ||
-        raw == 'subcontracts';
-  }
-
-  /// True when the current URL was asking for the Selections sub-view
-  /// of the Financials tab.
-  bool _requestedSelectionsSubView() {
-    final raw = widget.initialTab?.trim().toLowerCase();
-    return raw == 'selections';
   }
 
   void _setupTabController(List<String> enabledTabs) {
@@ -422,31 +356,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
     // the same controller.
     _tryOpenInitialTask();
 
-    // Handle pending budget → create doc handoff: the Files tab widget was not
-    // yet built when the budget callback fired, so we deferred the call here.
-    if (_pendingDocumentCreate != null &&
-        _enabledTabs[controller.index] == 'files') {
-      final result = _pendingDocumentCreate!;
-      _pendingDocumentCreate = null;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        _filesScreenKey.currentState?.openDocumentCreate(
-          result,
-          onClose: _handleDocumentCreateClosed,
-        );
-      });
-    }
-  }
-
-  /// Returns the user to whichever tab they were on when they triggered
-  /// document creation (e.g. Financials), so the embedded Create Document
-  /// Back arrow doesn't strand them on the Files tab.
-  void _handleDocumentCreateClosed() {
-    final originIndex = _documentCreateOriginTabIndex;
-    _documentCreateOriginTabIndex = null;
-    if (originIndex == null) return;
-    if (originIndex < 0 || originIndex >= _enabledTabs.length) return;
-    _activateTab(originIndex);
   }
 
   void _loadTabAtIndex(int index) {
@@ -714,56 +623,13 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
         );
       case 'tasks':
         return _buildTasksTab(project);
-      case 'budget':
-        return BudgetViewScreen(
-          projectId: project.id,
-          embedded: true,
-          initialMode: _requestedPurchaseOrdersSubView()
-              ? BudgetViewMode.purchaseOrders
-              : _requestedSelectionsSubView()
-                  ? BudgetViewMode.selections
-                  : null,
-          onCreateDocument: (result) {
-            // Switch to the Files tab and open the embedded document create
-            // screen inside its Documents virtual folder. Remember the tab
-            // the user came from so the Back arrow restores it.
-            final filesIndex = _enabledTabs.indexOf('files');
-            if (filesIndex < 0) return;
-            final originIndex = _tabController?.index;
-            _documentCreateOriginTabIndex =
-                (originIndex != null && originIndex != filesIndex)
-                    ? originIndex
-                    : null;
-            final filesState = _filesScreenKey.currentState;
-            if (filesState != null) {
-              _activateTab(filesIndex);
-              filesState.openDocumentCreate(
-                result,
-                onClose: _handleDocumentCreateClosed,
-              );
-            } else {
-              // Files tab not yet lazily built — store and handle in
-              // _handleTabChanged once the tab activates.
-              _pendingDocumentCreate = result;
-              _activateTab(filesIndex);
-            }
-          },
-        );
       case 'messages':
         return _buildMessagesTab(project);
-      case 'time-tracking':
-        return _buildTimeTrackingTab(project);
-      // 'purchase-orders' and 'selections' are no longer top-level tabs —
-      // both render as sub-views of the Financials/Budget tab via its
-      // in-tab dropdown. Legacy URLs are redirected by _normalizeTabId →
-      // 'budget' with initialMode set via the matching helpers.
       case 'inventory':
         return ColoredBox(
           color: AppColors.background,
           child: ProjectInventoryTab(project: project),
         );
-      case 'plans':
-        return _buildPlansTab(project);
       case 'files':
         return _buildFilesTab(project);
       case 'notes':
@@ -1244,62 +1110,10 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
     );
   }
 
-  // Time Tracking Tab
-  Widget _buildTimeTrackingTab(Project project) {
-    void onViewChanged(TimeTrackingView view) {
-      setState(() => _timeTrackingView = view);
-    }
-
-    switch (_timeTrackingView) {
-      case TimeTrackingView.clock:
-        return ClockInOutScreen(
-          key: const ValueKey('project-tt-clock'),
-          projectId: project.id,
-          onViewChanged: onViewChanged,
-        );
-      case TimeTrackingView.timesheet:
-        return DailyTimesheetScreen(
-          key: const ValueKey('project-tt-timesheet'),
-          projectId: project.id,
-          onViewChanged: onViewChanged,
-        );
-      case TimeTrackingView.weekly:
-        return WeeklyTimesheetScreen(
-          key: const ValueKey('project-tt-weekly'),
-          projectId: project.id,
-          onViewChanged: onViewChanged,
-        );
-      case TimeTrackingView.dashboard:
-        return AdminTimesheetDashboard(
-          key: const ValueKey('project-tt-dashboard'),
-          projectId: project.id,
-          onViewChanged: onViewChanged,
-        );
-      case TimeTrackingView.approvals:
-        return TimeApprovalScreen(
-          key: const ValueKey('project-tt-approvals'),
-          projectId: project.id,
-          onViewChanged: onViewChanged,
-        );
-      case TimeTrackingView.employees:
-        return EmployeeTimeTableScreen(
-          key: const ValueKey('project-tt-employees'),
-          projectId: project.id,
-          onViewChanged: onViewChanged,
-        );
-    }
-  }
-
-  // Plans Tab
-  Widget _buildPlansTab(Project project) {
-    return PlansListScreen(projectId: project.id);
-  }
-
   // Files Tab — also owns Documents, Field Forms, Daily Logs,
   // Inspections, Punch List and Warranties sections via the sidebar.
   Widget _buildFilesTab(Project project) {
     return ProjectFilesScreen(
-      key: _filesScreenKey,
       projectId: widget.projectId,
       workspaceId: project.workspaceId,
       project: project,
