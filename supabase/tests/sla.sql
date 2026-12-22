@@ -98,7 +98,17 @@ select pg_temp.igual('provincia con prioridad gana a provincia', 'ok PP4 v1', pg
 select pg_temp.igual('una regla gana en zona y otra en prioridad: conflicto', 'conflicto', pg_temp.r(52, 'FTTH', 'high'));
 select pg_temp.regla(5, 54, 'Backhaul') \g /dev/null
 select pg_temp.igual('zona operativa y provincia: conflicto', 'conflicto', pg_temp.r(52, 'Backhaul'));
+-- Cobertura: la infraestructura se asigna a la provincia y se detectan los problemas de sus localidades
+create function pg_temp.cob() returns text language sql as $$
+  select coalesce(string_agg(z.nombre || ' ' || t.nombre || ' ' || c.estado || ' ' || array_to_string(c.prioridades, '+'), ', ' order by z.nombre, t.nombre, c.estado), 'todo claro')
+  from sla_cobertura(pg_temp.u(2)) c join zonas z on z.id = c.zona_id join tipos_infraestructura t on t.id = c.tipo_id $$;
+select pg_temp.igual('sin infraestructura no hay avisos', 'todo claro', pg_temp.cob());
+insert into zona_infraestructuras(workspace_id, zona_id, tipo_id, vigente_desde) select pg_temp.u(2), pg_temp.u(51), id, '2026-01-01' from t where nombre in ('FTTH', 'Backhaul');
+select pg_temp.igual('conflictos de una localidad', 'L1 Backhaul conflicto urgent+high+normal+low, L1 FTTH conflicto high', pg_temp.cob());
+insert into zona_infraestructuras(workspace_id, zona_id, tipo_id, vigente_desde) select pg_temp.u(2), pg_temp.u(50), id, '2026-01-01' from t where nombre = 'FTTH';
+select pg_temp.igual('zona sin regla', 'C FTTH sin_regla urgent+high+normal+low, L1 Backhaul conflicto urgent+high+normal+low, L1 FTTH conflicto high', pg_temp.cob());
 select pg_temp.regla(6, null, null) \g /dev/null
+select pg_temp.igual('la regla general cubre lo que faltaba', 'L1 Backhaul conflicto urgent+high+normal+low, L1 FTTH conflicto high', pg_temp.cob());
 select pg_temp.igual('regla general donde no hay otra', 'ok PP6 v1', pg_temp.r(50, 'FTTH'));
 select pg_temp.igual('la general cede ante la concreta', 'ok PP1 v1', pg_temp.r(53, 'FTTH'));
 select pg_temp.igual('sin versión publicada en esa fecha', 'sin_version', (select estado from sla_resolver(pg_temp.u(2), pg_temp.u(50), null, null, '2026-01-01 00:00+01'::timestamptz - interval '0 seconds')));

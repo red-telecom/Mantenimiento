@@ -33,7 +33,7 @@ class _SlaScreenState extends State<SlaScreen> {
   bool _puedeEditar = false;
   Object? _error;
   List<Fila>? _politicas;
-  List<Fila> _calendarios = [], _reglas = [], _zonas = [], _tipos = [];
+  List<Fila> _calendarios = [], _reglas = [], _zonas = [], _tipos = [], _avisos = [];
 
   @override
   void initState() {
@@ -58,6 +58,7 @@ class _SlaScreenState extends State<SlaScreen> {
         s.reglas(),
         _zonaServicio.zonas(),
         _zonaServicio.tipos(),
+        s.cobertura(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -67,6 +68,7 @@ class _SlaScreenState extends State<SlaScreen> {
         _reglas = r[2];
         _zonas = r[3];
         _tipos = r[4];
+        _avisos = r[5];
       });
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -562,6 +564,49 @@ class _SlaScreenState extends State<SlaScreen> {
     );
   }
 
+  String _textoAviso(Fila a) {
+    final prioridades = (a['prioridades'] as List).cast<String>();
+    return [
+      switch (a['estado']) {
+        'conflicto' => 'Reglas en conflicto',
+        'sin_version' => 'La política no tiene versión publicada y vigente',
+        _ => 'Ninguna regla lo cubre',
+      },
+      prioridades.length == _opcionesPrioridad.keys.nonNulls.length
+          ? 'cualquier prioridad'
+          : 'prioridad ${prioridades.map((p) => _opcionesPrioridad[p]?.toLowerCase()).join(', ')}',
+    ].join(' · ');
+  }
+
+  Future<void> _verAvisos() => showDialog<void>(
+        context: context,
+        builder: (contexto) => AlertDialog(
+          title: const Text('Zonas sin un plazo claro'),
+          content: SizedBox(
+            width: 480,
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                const Text(
+                    'Una incidencia abierta aquí quedaría sin plazo hasta que se corrijan las reglas.'),
+                for (final a in _avisos)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                        '${_nombre(_zonas, a['zona_id'])} · ${_nombre(_tipos, a['tipo_id'])}'),
+                    subtitle: Text(_textoAviso(a)),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(contexto),
+                child: const Text('Cerrar')),
+          ],
+        ),
+      );
+
   /// Qué política y qué vencimientos tendría un aviso abierto ahora mismo.
   Future<String> _simular(String? zona, String? tipo, String? prioridad) async {
     final ahora = DateTime.now();
@@ -718,7 +763,18 @@ class _SlaScreenState extends State<SlaScreen> {
             Tab(text: 'Calendarios'),
           ]),
         ),
-        body: cuerpo,
+        body: Column(children: [
+          if (_error == null && _avisos.isNotEmpty)
+            ListTile(
+              leading: Icon(Icons.warning_amber_outlined,
+                  color: Theme.of(context).colorScheme.error),
+              title: const Text('Hay zonas sin un plazo claro'),
+              subtitle: Text('Casos por resolver: ${_avisos.length}'),
+              trailing: TextButton(
+                  onPressed: _verAvisos, child: const Text('Ver')),
+            ),
+          Expanded(child: cuerpo),
+        ]),
       ),
     );
   }

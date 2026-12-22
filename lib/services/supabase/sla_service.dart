@@ -119,6 +119,12 @@ class SlaService {
     return Fila.from(filas.single as Map);
   }
 
+  /// Zonas con infraestructura cuyo plazo no está claro, con las prioridades afectadas.
+  Future<List<Fila>> cobertura() async =>
+      (await _bd.rpc('sla_cobertura', params: {'p_workspace': _empresa})
+              as List)
+          .cast<Fila>();
+
   Future<DateTime?> vencimiento(
       String calendario, DateTime inicio, int minutos) async {
     final fecha = await _bd.rpc('sla_vencimiento', params: {

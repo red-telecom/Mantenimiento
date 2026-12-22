@@ -50,6 +50,7 @@ insert into zonas(id, workspace_id, nivel, superior_id, nombre) values
 insert into zona_agrupaciones(workspace_id, operativa_id, zona_id) values (:a, 'aaaaaaaa-0000-4000-8000-000000000104', 'aaaaaaaa-0000-4000-8000-000000000103');
 insert into zona_infraestructuras(workspace_id, zona_id, tipo_id, vigente_desde, vigente_hasta)
   select :a, 'aaaaaaaa-0000-4000-8000-000000000103', id, '2026-01-01', '2026-06-30' from tipos_infraestructura where workspace_id = :a;
+insert into zona_infraestructuras(workspace_id, zona_id, tipo_id) select :a, 'aaaaaaaa-0000-4000-8000-000000000101', id from tipos_infraestructura where workspace_id = :a and nombre = 'FTTH';
 
 insert into sla_politicas(workspace_id, nombre) values (:a, 'Política sintética');
 
@@ -135,6 +136,7 @@ select pg_temp.caso('asignar infraestructura a una zona', 'insert into zona_infr
 
 -- SLA
 select pg_temp.caso('leer políticas de SLA', 'select 1 from sla_politicas', '{"admin":"1","coordinacion":"1","tecnico":"1","auditor":"1","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"denegado"}');
+select pg_temp.caso('ver la cobertura de SLA', 'select 1 from sla_cobertura(''aaaaaaaa-0000-4000-8000-000000000001'') limit 1', '{"admin":"1","coordinacion":"1","auditor":"1","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"denegado"}');
 select pg_temp.caso('crear política de SLA', 'insert into sla_politicas(workspace_id, nombre) values (''aaaaaaaa-0000-4000-8000-000000000001'', ''x'')', '{"admin":"1","coordinacion":"denegado","oficina":"denegado","tecnico":"denegado","contrata":"denegado","otro_admin":"denegado","anon":"denegado"}');
 select pg_temp.caso('cambiar política de SLA', 'update sla_politicas set activa = false', '{"admin":"1","coordinacion":"0","tecnico":"0","auditor":"0","contrata":"0","otro_admin":"0"}');
 select pg_temp.caso('calcular un vencimiento', 'select 1 where sla_vencimiento(null, now(), 1) is null', '{"tecnico":"1","anon":"denegado"}');
