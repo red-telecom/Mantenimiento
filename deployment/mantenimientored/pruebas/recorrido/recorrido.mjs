@@ -119,9 +119,36 @@ async function recorre(tipo, viewport, correo) {
   await s.ctx.close();
 }
 
+// Abre las ventanas, menús y formularios de cada pantalla sin guardar nada, y revisa fallos e idioma.
+async function ventanas() {
+  const s = await sesion('ventanas', { width: 1440, height: 900 }, CORREO);
+  const abren = /^(Nuev|Añadir|Crear|Entrada$|Traslado$|Recuento$|Entregar material|Editar|Filtr|Devolver|Aplazar|Importar|Exportar|Invitar|Más|Opciones|Personalizar|Rellenar)/;
+  const nombres = () => s.pagina.locator('flt-semantics[role="button"]').evaluateAll((l) => l.map((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim()));
+  const vistas = new Set(); let n = 0;
+  for (const [pantalla, ruta] of Object.entries(visibles)) {
+    s.en(pantalla); await s.abre(ruta);
+    for (const nombre of new Set((await nombres()).filter((x) => abren.test(x)))) {
+      const boton = `${pantalla} · ${nombre.split('\n')[0].slice(0, 40)}`;
+      if (nombre === 'Nueva' ? vistas.has(nombre) : vistas.has(boton)) continue; // el botón de la cabecera, una sola vez
+      vistas.add(nombre === 'Nueva' ? nombre : boton); s.en(boton);
+      const antes = new Set(await s.texto());
+      try { await s.pagina.getByRole('button', { name: nombre, exact: true }).first().click({ timeout: 4000 }); } catch { continue; }
+      await s.pagina.waitForTimeout(700);
+      const nuevos = (await s.texto()).filter((t) => !antes.has(t));
+      for (const t of nuevos) if (ingles.test(t)) (enIngles[t.slice(0, 160)] ??= new Set()).add(boton);
+      if (nuevos.length) await s.pagina.screenshot({ path: `salida/ventana-${String(++n).padStart(3, '0')}-${boton.normalize('NFD').replace(/[^\w]+/g, '-')}.png` });
+      await s.pagina.keyboard.press('Escape'); await s.pagina.waitForTimeout(300);
+      const ahora = await s.texto(); // recarga solo si la ventana sigue abierta o se ha cambiado de pantalla
+      if (ahora.length !== antes.size && ahora.some((t) => !antes.has(t)) || [...antes].some((t) => !ahora.includes(t))) { await s.abre('/help'); await s.abre(ruta); }
+    }
+  }
+  console.log(`Ventanas revisadas: ${n}`);
+  await s.ctx.close();
+}
+
 const pases = [['escritorio', { width: 1440, height: 900 }, CORREO], ['movil', { width: 390, height: 844 }, CORREO], ['tecnico', { width: 390, height: 844 }, CORREO_TECNICO]];
-const res = await Promise.allSettled(pases.map((p) => recorre(...p)));
-res.forEach((r, i) => { if (r.status === 'rejected') fallos.push(`${pases[i][0]} · recorrido interrumpido: ${r.reason}`); });
+const res = await Promise.allSettled([...pases.map((p) => recorre(...p)), ventanas()]);
+res.forEach((r, i) => { if (r.status === 'rejected') fallos.push(`${pases[i]?.[0] ?? 'ventanas'} · recorrido interrumpido: ${r.reason}`); });
 await navegador.close();
 const cuenta = {}; for (const f of fallos) cuenta[f] = (cuenta[f] ?? 0) + 1;
 const informe = ['# Fallos', ...Object.entries(cuenta).map(([f, n]) => `- ${f}${n > 1 ? ` (×${n})` : ''}`), '', '# Textos en inglés',

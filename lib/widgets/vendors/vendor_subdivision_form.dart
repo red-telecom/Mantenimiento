@@ -396,7 +396,7 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
         if (result != null) {
           lat = result.latitude;
           lng = result.longitude;
-        } else if (mounted) {
+        } else if (GeocodingService.permitido && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
