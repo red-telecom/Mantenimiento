@@ -1,6 +1,6 @@
 # BACKLOG CANÓNICO — Mantenimiento Red / Fibraport
 
-**Versión:** 004 · **Fecha:** 2026-12-22 · **Estado:** arranque autorizado; MR-001 perímetro confirmado, MR-002 acceso pendiente, MR-005 estado Git verificado parcialmente. Ningún código de producto ni instalación acreditados.  
+**Versión:** 005 · **Fecha:** 2026-12-22 · **Estado:** plataforma instalada en el VPS definitivo en modo restringido. MR-001 y MR-002 cerradas; MR-007, 008, 009, 011 y 013 en curso; MR-012 pendiente de destino externo.  
 **Total:** 57 tareas, 39 P0 y 18 P1.  
 **Fuentes:** [BLUEPRINT](../BLUEPRINT.md), [roadmap](../roadmap.md), [KB-001](KNOWLEDGE_BASE_001.md), [configuración territorial/SLA](PROJECT_MASTER.md), [ADR-0001](adr/0001-infrastructure.md), [gobierno y DoD](KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md), [ADR-0003: conocimiento del agente](adr/0003-agent-knowledge.md).
 
@@ -52,12 +52,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-002 — Confirmar VPS, accesos, DNS y entorno autorizado
 
-- [ ] **P0 · Bloqueada: acceso SSH/MCP dedicado** · Dependencias: MR-001 · Función propuesta: Infraestructura.
+- [x] **P0 · Cerrada (22/12/2026)** · Dependencias: MR-001 · Función propuesta: Infraestructura.
 - **Trabajo:** Verificar recursos reales, acceso autorizado, proveedor/ubicación, identidad del entorno, estado vacío y preparación del VPS definitivo preoperativo; sin otro entorno. Claude Code configura acceso dedicado; no habilitar clientes o datos reales.
 - **Candidato de reutilización / diseño:** ADR-0001; deployment/ como ejemplo.
 - **Aceptación y pruebas:** Inventario privado verificado, VPS definitivo preoperativo con acceso restringido y criterios de acceso; dominio comprado no equivale a DNS/SSL.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** activación/vacío comunicados por Carlos el 22/12/2026; acceso Claude/MCP, proveedor, identidad, recursos, DNS/TLS y backup aún sin evidencia técnica. DEC-014.
+- **Evidencia / issue / PR:** VPS verificado por la API del proveedor y por SSH: titularidad, recursos (4 vCPU, 8 GB, 75 GB), Ubuntu 26.04 y ausencia de cargas o datos. Acceso solo con clave dedicada. Dominio y subdominio de API en DNS con TLS válido. Acceso operado por SSH desde Claude Code; no se ha instalado un servidor MCP de terceros. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
 
 ### MR-003 — Levantamiento de tickets, partes, salida y catálogos
 
@@ -101,30 +101,30 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-007 — Fijar stack reproducible y construir FieldFleet
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-002 · Función propuesta: Plataforma/Flutter.
+- [ ] **P0 · En curso** · Dependencias: MR-002 · Función propuesta: Plataforma/Flutter.
 - **Trabajo:** Fijar Flutter/Dart, CLI/runtime Supabase, dependencias e imágenes revisadas; reproducir build web y seleccionar plataformas móviles a validar.
 - **Candidato de reutilización / diseño:** pubspec.yaml, pubspec.lock, .github/workflows/ci.yml, deployment/.
 - **Aceptación y pruebas:** Build reproducible desde checkout limpio (CI o entorno de desarrollo), instalación en VPS definitivo, versiones registradas, errores reproducibles; sin actualización masiva sin análisis.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Backend fijado a la versión publicada de Supabase autohospedado 0.8.7 e instalado en CI limpia y en el VPS definitivo. Pendiente: compilación web reproducible y publicada. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
 
 ### MR-008 — Migraciones versionadas y baseline de base de datos
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-007 · Función propuesta: Backend/DevOps.
+- [ ] **P0 · En curso** · Dependencias: MR-007 · Función propuesta: Backend/DevOps.
 - **Trabajo:** Ejecutar migraciones heredadas en base vacía, revisar compatibilidad y ruta de actualización, ledger, fallos y rollback; probar seeds sintéticos y Edge Functions.
 - **Candidato de reutilización / diseño:** supabase/migrations/, supabase/config.toml, supabase/functions/.
 - **Aceptación y pruebas:** Instalación limpia y upgrade probado, estado del ledger comprobado, smoke de funciones; sin repair/reset sobre datos útiles.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** 297 migraciones aplicadas desde cero en CI y en el VPS; segunda ejecución sin cambios. Pendiente: prueba de funciones Edge con usuario autenticado y actualización sobre una base con datos. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
 
 ### MR-009 — Identidad, usuarios, roles y permisos backend
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-008 · Función propuesta: Backend/QA.
+- [ ] **P0 · En curso** · Dependencias: MR-008 · Función propuesta: Backend/QA.
 - **Trabajo:** Conservar Auth/workspaces/roles; roles Admin, coordinación, oficina, almacén, contrata, técnico y auditor propuestos; revisar invitaciones y límites; matriz por ámbito y trabajo asignado.
 - **Candidato de reutilización / diseño:** workspace_member_service, auth_service, RLS/RPC existentes.
 - **Aceptación y pruebas:** Pruebas negativas por rol y ámbito, usuarios sin acceso, revocación e invitaciones; antes de habilitar contratas confirmar licencia/perímetro.
 - **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Todas las tablas públicas con RLS y sin lectura anónima, comprobado en CI; se protegieron dos tablas heredadas. Pendiente: matriz de roles y pruebas negativas por rol. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
 
 ### MR-010 — Privacidad de evidencias y autorización de archivos
 
@@ -137,30 +137,30 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-011 — Red, secretos, configuración y observabilidad del VPS definitivo
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-002, MR-007 · Función propuesta: Infraestructura.
+- [ ] **P0 · En curso** · Dependencias: MR-002, MR-007 · Función propuesta: Infraestructura.
 - **Trabajo:** Revisar ejemplos Compose/Caddy, separar administración/servicios privados y externos, TLS, firewall/VPN, variables, logs sin datos sensibles y checks de salud.
 - **Candidato de reutilización / diseño:** deployment/, ADR-0001, configuración Supabase.
 - **Aceptación y pruebas:** Escaneo/configuración autorizados, acceso administrativo privado, healthchecks y logs verificados; evidencias sensibles fuera del fork.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Cortafuegos, SSH sin contraseña, administración no publicada, acceso web limitado por red, salud cada 15 minutos. Pendiente: VPN propia y avisos al fallar una comprobación. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
 
 ### MR-012 — Backup, restauración y procedimiento de actualización
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-008, MR-011 · Función propuesta: DevOps/QA.
+- [ ] **P0 · Bloqueada: destino externo** · Dependencias: MR-008, MR-011 · Función propuesta: DevOps/QA.
 - **Trabajo:** Definir RPO/RTO con propietario, copia cifrada externa y custodia de claves; ensayar restauración aislada, rollback de migraciones y despliegue reproducible.
 - **Candidato de reutilización / diseño:** deployment/scripts como candidatos, ADR-0001.
 - **Aceptación y pruebas:** Restauración íntegra de datos y archivos sintéticos, checksums y tiempos medidos; no declarar por mera existencia de backup.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Copia cifrada diaria y restauración semanal comparada con el original; ejecutadas en el VPS (195 comprobaciones iguales, 20 s, base sin datos reales). La copia sigue en el mismo servidor. Pendiente: destino externo, custodia de la clave y RPO/RTO. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
 
 ### MR-013 — CI, checks y QA automatizados
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-005, MR-007, MR-008 · Función propuesta: DevOps/QA.
+- [ ] **P0 · En curso** · Dependencias: MR-005, MR-007, MR-008 · Función propuesta: DevOps/QA.
 - **Trabajo:** Ampliar CI a analyze/test/build, SQL/RLS, funciones, dependencias, secretos y E2E crítico; checks exigibles cuando se apruebe gobernanza; reports sin datos reales.
 - **Candidato de reutilización / diseño:** .github/workflows/ci.yml, test/, supabase/tests/.
 - **Aceptación y pruebas:** CI reproducible verde en rama de trabajo y pruebas críticas con resultados; fijar política de warnings, revisión y protección según autorización.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** CI con análisis, pruebas, instalación limpia, controles de acceso y restauración. Pendiente: compilación, pruebas por rol, secretos y protección de rama. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
 
 ### MR-014 — Castellanización integral (es-ES) y navegación por rol
 

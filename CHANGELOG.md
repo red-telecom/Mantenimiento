@@ -43,3 +43,12 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - DEC-014: propietario confirma VPS activado/vacío y Fibraport como operador y usuario interno; instalación directa en el servidor definitivo en estado preoperativo. Sin staging, laboratorio, preproducción o piloto como entorno separado. Mantener CI, seguridad, pruebas sintéticas, backup/restauración y control de apertura a usuarios reales.
 - MR-001 perímetro de uso confirmado; MR-002 bloqueada por acceso SSH/MCP que preparará Claude Code. MR-005 verificación parcial de estado de Git; Issues deshabilitado, main no protegida y sin rulesets en la consulta del 22/12. No se alteraron ajustes del repo.
 - Actualizadas tareas y gates afectados sin cambiar IDs ni prioridades. 57 tareas (39 P0/18 P1); una aceptación documental confirmada, ninguna funcionalidad nueva implementada, ningún VPS conectado, ni instalación, ni despliegue.
+
+## 2026-12-22 — Plataforma instalada en el VPS definitivo (preoperativa)
+
+- Supabase autohospedado 0.8.7 y Caddy instalados con `deployment/mantenimientored/`, que sustituye a los scripts heredados de `deployment/scripts/`: aquellos publicaban la base de datos y Studio, usaban imágenes antiguas y guardaban las copias sin cifrar.
+- Acceso web limitado por red; el resto recibe 403. Registro público cerrado. Funciones de IA, MCP, pagos e importación web no instaladas.
+- RLS añadida a `notification_types` y `workspace_member_capacity_exceptions`.
+- Copia cifrada diaria y restauración semanal, probadas en CI y en el VPS.
+
+**Verificación:** 11 comprobaciones correctas en el VPS, 297 migraciones, restauración igual al original. Sin usuarios ni datos reales. **Falta:** destino externo de copias, VPN propia, aplicación web y pruebas por rol.
