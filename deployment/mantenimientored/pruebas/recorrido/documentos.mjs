@@ -2,7 +2,7 @@
 import { strToU8, zipSync } from 'fflate';
 
 const ensambla = (objetos) => {
-  let r = '%PDF-1.4\n'; const pos = objetos.map((o, i) => { const p = r.length; r += `${i + 1} 0 obj${o}endobj\n`; return p; });
+  let r = '%PDF-1.4\n'; const pos = objetos.map((o, i) => { const p = r.length; r += `${i + 1} 0 obj${o}\nendobj\n`; return p; });
   const x = r.length; r += `xref\n0 ${objetos.length + 1}\n0000000000 65535 f \n${pos.map((p) => `${String(p).padStart(10, '0')} 00000 n \n`).join('')}trailer<</Size ${objetos.length + 1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
   return Uint8Array.from(r, (c) => c.charCodeAt(0));
 };
@@ -13,8 +13,8 @@ export const pdf = (paginas) => {
   return ensambla(objetos);
 };
 // Una página que solo es una foto, como la que deja un escáner.
-export const escaneada = (jpg, ancho, alto) => ensambla(['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>',
-  `<</Type/XObject/Subtype/Image/Width ${ancho}/Height ${alto}/ColorSpace/DeviceGray/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n${jpg.toString('latin1')}\nendstream`,
+export const escaneada = (jpg, ancho, alto, canales) => ensambla(['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>',
+  `<</Type/XObject/Subtype/Image/Width ${ancho}/Height ${alto}/ColorSpace/${canales === 1 ? "DeviceGray" : "DeviceRGB"}/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n${jpg.toString('latin1')}\nendstream`,
   '<</Length 27>>stream\n595 0 0 842 0 0 cm /I Do   \nendstream']);
 const zip = (f) => zipSync(Object.fromEntries(Object.entries(f).map(([n, t]) => [n, strToU8(t)])));
 const parrafo = (t, estilo) => `<w:p>${estilo ? `<w:pPr><w:pStyle w:val="${estilo}"/></w:pPr>` : ''}<w:r><w:t>${t}</w:t></w:r></w:p>`;

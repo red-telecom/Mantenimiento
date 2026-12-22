@@ -48,7 +48,7 @@ for (const [pregunta, sitio] of [['reflectometría de enlaces troncales', 'pági
 writeFileSync('/tmp/hoja.pdf', pdf(['Medida de la bandeja de corte']));
 execFileSync('pdftoppm', ['-jpeg', '-gray', '-r', '200', '-singlefile', '/tmp/hoja.pdf', '/tmp/hoja']);
 const jpg = readFileSync('/tmp/hoja.jpg'); let s = 2; while (jpg[s + 1] < 0xc0 || jpg[s + 1] > 0xc2) s += 2 + jpg.readUInt16BE(s + 2);
-ids.imagen = await sube('Medidas escaneadas', 'pdf', escaneada(jpg, jpg.readUInt16BE(s + 7), jpg.readUInt16BE(s + 5)));
+ids.imagen = await sube('Medidas escaneadas', 'pdf', escaneada(jpg, jpg.readUInt16BE(s + 7), jpg.readUInt16BE(s + 5), jpg[s + 9]));
 assert.equal((await lee(admin, ids.imagen)).datos.resultado, 'sin_texto');
 for (let i = 0; i < 2; i++) console.log(execFileSync('sudo', ['../../reconocer.sh']).toString().trim());
 const ve = async (id, tabla, campos, clave) => (await fetch(`${API}/rest/v1/${tabla}?select=${campos}&${clave}=eq.${id}`, { headers: { apikey: CLAVE_PUBLICA, authorization: `Bearer ${admin}` } })).json();
