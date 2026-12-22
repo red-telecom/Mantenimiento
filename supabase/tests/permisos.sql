@@ -53,6 +53,12 @@ insert into zona_infraestructuras(workspace_id, zona_id, tipo_id, vigente_desde,
 
 insert into sla_politicas(workspace_id, nombre) values (:a, 'Política sintética');
 
+insert into incidencias(id, workspace_id, titulo) values ('aaaaaaaa-0000-4000-8000-000000000201', :a, 'Con orden del técnico'), ('aaaaaaaa-0000-4000-8000-000000000202', :a, 'De otra persona');
+update work_orders set incidencia_id = 'aaaaaaaa-0000-4000-8000-000000000201' where number = 'OT-1' and workspace_id = :a;
+insert into tickets(id, workspace_id, origen, id_externo, asunto) values ('aaaaaaaa-0000-4000-8000-000000000211', :a, 'Operador', 'T-1', 'Corte');
+insert into ticket_versiones(workspace_id, ticket_id, numero, asunto, contenido) values (:a, 'aaaaaaaa-0000-4000-8000-000000000211', 1, 'Corte', 'Original');
+insert into activos_red(workspace_id, codigo, nombre, clase, tipo_id) select :a, 'N-1', 'Nodo', 'nodo', id from tipos_infraestructura where workspace_id = :a and nombre = 'FTTH';
+
 create temp table resultado (caso text, rol text, esperado text, obtenido text);
 grant select on persona to authenticated;
 -- Ejecuta como el rol indicado y revierte. Devuelve filas afectadas, o «denegado».
@@ -128,6 +134,23 @@ select pg_temp.caso('crear política de SLA', 'insert into sla_politicas(workspa
 select pg_temp.caso('cambiar política de SLA', 'update sla_politicas set activa = false', '{"admin":"1","coordinacion":"0","tecnico":"0","auditor":"0","contrata":"0","otro_admin":"0"}');
 select pg_temp.caso('calcular un vencimiento', 'select 1 where sla_vencimiento(null, now(), 1) is null', '{"tecnico":"1","anon":"denegado"}');
 select pg_temp.caso('guardar un calendario', 'select calendario_guardar(''aaaaaaaa-0000-4000-8000-000000000001'', null, ''{"nombre":"x","zona_horaria":"Europe/Madrid","continuo":true,"activo":true}'')', '{"admin":"1","coordinacion":"denegado","tecnico":"denegado","contrata":"denegado","otro_admin":"denegado","anon":"denegado"}');
+
+-- Incidencias, tickets y activos de red
+select pg_temp.caso('leer incidencias', 'select 1 from incidencias', '{"admin":"2","coordinacion":"2","oficina":"2","tecnico":"1","auditor":"2","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"denegado"}');
+select pg_temp.caso('leer el historial de incidencias', 'select distinct incidencia_id from incidencia_eventos', '{"admin":"2","tecnico":"1","auditor":"2","contrata":"0","otro_admin":"0"}');
+select pg_temp.caso('crear incidencia', 'insert into incidencias(workspace_id, titulo) values (''aaaaaaaa-0000-4000-8000-000000000001'', ''x'')', '{"admin":"1","coordinacion":"1","oficina":"1","tecnico":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","ajeno":"denegado","otro_admin":"denegado","anon":"denegado"}');
+select pg_temp.caso('corregir incidencia', 'update incidencias set titulo = ''x''', '{"admin":"2","oficina":"2","tecnico":"0","auditor":"0","contrata":"0","cliente":"0","otro_admin":"0"}');
+select pg_temp.caso('cambiar el estado a mano', 'update incidencias set estado = ''cerrada''', '{"admin":"denegado","tecnico":"denegado"}');
+select pg_temp.caso('cambiar un plazo a mano', 'update incidencia_plazos set vence_en = now()', '{"admin":"denegado","tecnico":"denegado"}');
+select pg_temp.caso('cambiar el estado', 'select incidencia_cambiar_estado(''aaaaaaaa-0000-4000-8000-000000000201'', ''en_curso'')', '{"admin":"1","coordinacion":"1","tecnico":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","ajeno":"denegado","otro_admin":"denegado","anon":"denegado"}');
+select pg_temp.caso('vincular su orden a otra incidencia', 'update work_orders set incidencia_id = ''aaaaaaaa-0000-4000-8000-000000000202'' where number = ''OT-1''', '{"admin":"1","tecnico":"denegado"}');
+select pg_temp.caso('leer tickets', 'select 1 from ticket_versiones', '{"admin":"1","oficina":"1","tecnico":"0","auditor":"1","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"denegado"}');
+select pg_temp.caso('registrar un ticket', 'select * from ticket_registrar(''aaaaaaaa-0000-4000-8000-000000000001'', ''Operador'', ''T-2'', ''x'', ''y'')', '{"admin":"1","oficina":"1","tecnico":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","ajeno":"denegado","otro_admin":"denegado","anon":"denegado"}');
+select pg_temp.caso('cambiar el original de un ticket', 'update ticket_versiones set contenido = ''x''', '{"admin":"denegado","oficina":"denegado"}');
+select pg_temp.caso('borrar un ticket', 'delete from tickets', '{"admin":"denegado","oficina":"denegado"}');
+select pg_temp.caso('leer activos de red', 'select 1 from activos_red', '{"admin":"1","tecnico":"1","auditor":"1","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"denegado"}');
+select pg_temp.caso('cambiar activos de red', 'update activos_red set nombre = ''x''', '{"admin":"1","coordinacion":"1","tecnico":"0","auditor":"0","contrata":"0","cliente":"0","otro_admin":"0"}');
+select pg_temp.caso('fijar el SLA por dentro', 'select incidencia_fijar_sla(''aaaaaaaa-0000-4000-8000-000000000201'')', '{"admin":"denegado","tecnico":"denegado"}');
 
 -- Escaladas de privilegios
 select pg_temp.caso('nombrarse administrador de un espacio ajeno', 'insert into workspace_members(workspace_id, user_id, role) values (''aaaaaaaa-0000-4000-8000-000000000001'', $yo, ''admin'')', '{"ajeno":"denegado","otro_admin":"denegado"}');
