@@ -15,30 +15,6 @@ class SupabaseCatalogService {
 
   static const int _catalogWriteBatchSize = 200;
 
-  /// Extract a catalog item draft from a supplier product-page URL via the
-  /// `catalog-web-import` edge function (JSON-LD/meta first, AI fallback).
-  /// Returns the raw extracted map: name, description, price, unit, sku,
-  /// image_url, source_url, plus the `extraction_source` tier.
-  Future<Map<String, dynamic>> importFromWeb({
-    required String workspaceId,
-    required String url,
-  }) async {
-    final response = await _supabase.functions.invoke(
-      'catalog-web-import',
-      body: {'workspace_id': workspaceId, 'url': url},
-    );
-    final data = response.data;
-    if (data is! Map || data['success'] != true) {
-      throw Exception(
-        (data is Map ? data['error'] as String? : null) ??
-            'No se ha podido importar desde esa URL',
-      );
-    }
-    final item = Map<String, dynamic>.from(data['item'] as Map);
-    item['extraction_source'] = data['source'];
-    return item;
-  }
-
   /// Get all catalog items for a workspace
   Stream<List<CatalogItem>> getCatalogItems(String workspaceId) {
     return _supabase

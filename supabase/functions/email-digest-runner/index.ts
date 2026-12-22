@@ -1,208 +1,70 @@
-// email-digest-runner — drains email_notification_queue and sends one
-// rolled-up digest email per user.
-//
-// Invocation:
-//   POST /functions/v1/email-digest-runner
-//   { "mode": "hourly" | "daily" }
-//
-// Auth: service-role only. The cron job posts using the service role key
-// (see migration 20260503160300). End users can't trigger this.
-//
-// Per user: select their pending rows for this mode, build a single
-// digest email (each row contributes one section), send via SMTP, then
-// mark the rows delivered. On send failure: bump attempts and keep them
-// on the queue for the next run.
-
+// Envía los avisos pendientes de email_notification_queue, un correo por persona.
+// La llama correos.sh desde el servidor con la clave de servicio; nadie más puede.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4";
-import { buildEmail } from "../_shared/email_template.ts";
+import { buildEmail, escapeHtml } from "../_shared/email_template.ts";
 import { configCorreo, enviarCorreo } from "../_shared/correo.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
-
-type QueueRow = {
+type Pendiente = {
   id: string;
-  workspace_id: string;
-  notification_id: string | null;
-  type: string;
+  user_id: string;
   subject: string;
-  body_html: string;
+  preview_text: string | null;
   cta_label: string | null;
   cta_url: string | null;
-  preview_text: string | null;
-  enqueued_at: string;
 };
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const SITE_URL = Deno.env.get("SITE_URL") || "https://mantenimientored.es";
-const MAX_USERS_PER_RUN = Number(Deno.env.get("DIGEST_MAX_USERS_PER_RUN") || "200");
-const MAX_ROWS_PER_USER = Number(Deno.env.get("DIGEST_MAX_ROWS_PER_USER") || "100");
+const CLAVE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const SITIO = Deno.env.get("SITE_URL") || "https://mantenimientored.es";
+const responder = (estado: number, cuerpo: unknown) =>
+  new Response(JSON.stringify(cuerpo), { status: estado, headers: { "Content-Type": "application/json" } });
 
-function buildDigestHtml(rows: QueueRow[]): string {
-  const sections = rows
-    .map((row) => {
-      const cta = row.cta_url && row.cta_label
-        ? `<a href="${row.cta_url}" style="color: #0d4f8b; font-weight: 600; text-decoration: none;">${row.cta_label} →</a>`
-        : "";
-      return `
-        <div style="border-left: 4px solid #0d4f8b; padding: 12px 16px; margin: 0 0 14px 0; background: #f5f8fc; border-radius: 0 8px 8px 0;">
-          <p style="margin: 0 0 4px 0; font-weight: 600; color: #1f2937;">${row.subject}</p>
-          ${row.preview_text ? `<p style="margin: 0 0 6px 0; color: #4b5563; font-size: 14px;">${row.preview_text}</p>` : ""}
-          ${cta}
-        </div>
-      `;
-    })
-    .join("\n");
-
-  return `
-    <p style="margin: 0 0 16px 0;">Resumen de la actividad reciente.</p>
-    ${sections}
-  `;
-}
+const seccion = (p: Pendiente) => `
+  <div style="border-left: 4px solid #0d4f8b; padding: 12px 16px; margin: 0 0 14px 0; background: #f5f8fc; border-radius: 0 8px 8px 0;">
+    <p style="margin: 0 0 4px 0; font-weight: 600; color: #1f2937;">${escapeHtml(p.subject)}</p>
+    ${p.preview_text ? `<p style="margin: 0 0 6px 0; color: #4b5563; font-size: 14px;">${escapeHtml(p.preview_text)}</p>` : ""}
+    ${p.cta_url?.startsWith("/") ? `<a href="${SITIO}/#${escapeHtml(p.cta_url)}" style="color: #0d4f8b; font-weight: 600;">${escapeHtml(p.cta_label ?? "Abrir")}</a>` : ""}
+  </div>`;
 
 serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+  if (req.headers.get("authorization") !== `Bearer ${CLAVE}`) return responder(401, { error: "Solo para el servidor" });
+  const correo = configCorreo();
+  if (!correo) return responder(500, { error: "SMTP sin configurar" });
 
-  try {
-    const authHeader = req.headers.get("authorization") || "";
-    const token = authHeader.replace("Bearer ", "").trim();
-    if (token !== SERVICE_ROLE_KEY) {
-      return new Response(
-        JSON.stringify({ error: "Service role required" }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
+  const base = createClient(Deno.env.get("SUPABASE_URL")!, CLAVE);
+  const { data, error } = await base.rpc("correos_pendientes");
+  if (error) return responder(500, { error: error.message });
 
-    const body = (await req.json().catch(() => ({}))) as { mode?: string };
-    const mode = body.mode === "daily" ? "daily" : "hourly";
+  const porPersona = new Map<string, Pendiente[]>();
+  for (const p of (data ?? []) as Pendiente[]) porPersona.set(p.user_id, [...(porPersona.get(p.user_id) ?? []), p]);
 
-    const correo = configCorreo();
-    if (!correo) {
-      return new Response(
-        JSON.stringify({ error: "SMTP sin configurar" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-
-    const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-
-    const { data: pendingUsers, error: pendingError } = await admin.rpc(
-      "email_digest_users_pending",
-      { p_mode: mode },
-    );
-
-    if (pendingError) {
-      console.error("email_digest_users_pending failed", pendingError);
-      return new Response(
-        JSON.stringify({ error: "Failed to load pending users", details: pendingError.message }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-
-    const userRows = (pendingUsers ?? []) as Array<{ user_id: string; pending_count: number }>;
-    const userBatch = userRows.slice(0, MAX_USERS_PER_RUN);
-
-    let usersProcessed = 0;
-    let totalSent = 0;
-    let totalFailed = 0;
-    const errors: Array<{ user_id: string; error: string }> = [];
-
-    for (const { user_id } of userBatch) {
-      const { data: rowsData, error: rowsError } = await admin
-        .from("email_notification_queue")
-        .select(
-          "id, workspace_id, notification_id, type, subject, body_html, cta_label, cta_url, preview_text, enqueued_at",
-        )
-        .eq("user_id", user_id)
-        .eq("digest_mode", mode)
-        .is("delivered_at", null)
-        .order("enqueued_at", { ascending: true })
-        .limit(MAX_ROWS_PER_USER);
-
-      if (rowsError) {
-        console.error("Failed to load queue rows for user", user_id, rowsError);
-        errors.push({ user_id, error: rowsError.message });
-        continue;
-      }
-
-      const rows = (rowsData ?? []) as QueueRow[];
-      if (rows.length === 0) continue;
-
-      const { data: userData, error: userError } = await admin
-        .from("users")
-        .select("email, display_name")
-        .eq("id", user_id)
-        .maybeSingle();
-
-      if (userError || !userData?.email) {
-        const message = userError?.message ?? "Recipient email missing";
-        await admin.rpc("mark_digest_emails_failed", {
-          p_ids: rows.map((r) => r.id),
-          p_error: message,
-        });
-        totalFailed += rows.length;
-        errors.push({ user_id, error: message });
-        continue;
-      }
-
-      const subject = mode === "daily"
-        ? `MantenimientoRed: resumen diario (${rows.length} ${rows.length === 1 ? "novedad" : "novedades"})`
-        : `MantenimientoRed: resumen de actividad (${rows.length} ${rows.length === 1 ? "novedad" : "novedades"})`;
-
-      const html = buildEmail({
-        preheader: `${rows.length} ${rows.length === 1 ? "novedad" : "novedades"}`,
-        title: mode === "daily" ? "Resumen diario" : "Últimas novedades",
-        bodyHtml: buildDigestHtml(rows),
-        ctaLabel: "Abrir MantenimientoRed",
-        ctaUrl: `${SITE_URL}/#/notifications`,
+  let enviados = 0;
+  const fallos: string[] = [];
+  for (const [persona, avisos] of porPersona) {
+    const ids = avisos.map((p) => p.id);
+    try {
+      const { data: u, error: e } = await base.from("users").select("email").eq("id", persona).maybeSingle();
+      if (e || !u?.email) throw new Error(e?.message ?? "La persona no tiene correo");
+      const asunto = avisos.length === 1 ? avisos[0].subject : `${avisos.length} avisos de plazo`;
+      await enviarCorreo(correo, {
+        to: u.email,
+        subject: `MantenimientoRed: ${asunto}`,
+        html: buildEmail({
+          preheader: asunto,
+          title: "Avisos de plazo",
+          bodyHtml: avisos.map(seccion).join(""),
+          ctaLabel: "Abrir MantenimientoRed",
+          ctaUrl: `${SITIO}/#/notifications`,
+        }),
       });
-
-      try {
-        await enviarCorreo(correo, {
-          to: userData.email,
-          subject,
-          html,
-        });
-        await admin.rpc("mark_digest_emails_delivered", {
-          p_ids: rows.map((r) => r.id),
-        });
-        usersProcessed += 1;
-        totalSent += rows.length;
-      } catch (sendError) {
-        const message = sendError instanceof Error ? sendError.message : String(sendError);
-        await admin.rpc("mark_digest_emails_failed", {
-          p_ids: rows.map((r) => r.id),
-          p_error: message,
-        });
-        totalFailed += rows.length;
-        errors.push({ user_id, error: message });
-      }
+      const { error: marca } = await base.rpc("mark_digest_emails_delivered", { p_ids: ids });
+      if (marca) throw new Error(marca.message);
+      enviados += ids.length;
+    } catch (e) {
+      const motivo = e instanceof Error ? e.message : String(e);
+      fallos.push(motivo);
+      await base.rpc("mark_digest_emails_failed", { p_ids: ids, p_error: motivo });
     }
-
-    return new Response(
-      JSON.stringify({
-        success: true,
-        mode,
-        users_pending: userRows.length,
-        users_processed: usersProcessed,
-        rows_sent: totalSent,
-        rows_failed: totalFailed,
-        errors,
-      }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
-  } catch (error) {
-    console.error("Error in email-digest-runner:", error);
-    return new Response(
-      JSON.stringify({ error: "Error interno" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
   }
+  return responder(fallos.length ? 502 : 200, { enviados, fallos });
 });

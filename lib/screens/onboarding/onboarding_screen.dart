@@ -10,7 +10,6 @@ import '../../config/supabase_config.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/chrome_provider.dart';
 import '../../providers/workspace_provider.dart';
-import '../../models/workspace.dart';
 import '../../models/user_role.dart';
 import '../../models/workspace_role_template.dart';
 import '../../services/service_locator.dart';
@@ -19,7 +18,6 @@ import '../../services/supabase/invitation_service.dart';
 import '../../theme/theme.dart';
 import '../../utils/currency_utils.dart';
 import '../../utils/app_logger.dart';
-import '../../utils/tax_rate_lookup.dart';
 import '../../utils/timezone_options.dart';
 import '../../widgets/project_form_popup.dart';
 
@@ -30,63 +28,10 @@ import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
 /// marketing-style chrome.
 const _onboardingBlue = Color(0xFF0D4F8B);
 
-/// Available goals for onboarding selection
-class OnboardingGoal {
-  final String id;
-  final String title;
-  final String description;
-  final IconData icon;
-
-  const OnboardingGoal({
-    required this.id,
-    required this.title,
-    required this.description,
-    required this.icon,
-  });
-}
-
-List<OnboardingGoal> availableGoals() {
-  return const [
-    OnboardingGoal(
-      id: 'scheduling',
-      title: 'Planificación',
-      description: 'Planificar los trabajos y seguir sus plazos',
-      icon: Icons.calendar_month_outlined,
-    ),
-    OnboardingGoal(
-      id: 'team',
-      title: 'Gestión de equipos',
-      description: 'Coordinar tu cuadrilla y las tareas',
-      icon: Icons.groups_outlined,
-    ),
-    OnboardingGoal(
-      id: 'customers',
-      title: 'Comunicación con clientes',
-      description: 'Mantener a los clientes al tanto del avance',
-      icon: Icons.chat_outlined,
-    ),
-    OnboardingGoal(
-      id: 'documents',
-      title: 'Gestión documental',
-      description: 'Guardar planos, fotos y archivos',
-      icon: Icons.folder_outlined,
-    ),
-  ];
-}
-
 /// Team invite entry for onboarding
 class _TeamInviteEntry {
   String email = '';
   UserRole role = UserRole.fieldTechnician;
-}
-
-class _ParsedAddress {
-  final String? city;
-  final String? state;
-  final String? zipCode;
-  final String? country;
-
-  const _ParsedAddress({this.city, this.state, this.zipCode, this.country});
 }
 
 class OnboardingScreen extends StatefulWidget {
@@ -104,14 +49,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentStep = 0;
   bool _isLoading = false;
 
-  static const int _totalSteps = 7;
+  static const int _totalSteps = 5;
 
   // Step 1: Company name (welcome)
   final _companyNameController = TextEditingController();
   final _startingSerialNumberController = TextEditingController();
-
-  // Step 2: Goals (moved early for AI processing)
-  final Set<String> _selectedGoals = {};
 
   // Step 3: Business location + timezone + currency
   final _businessAddressController = TextEditingController();
@@ -120,14 +62,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   List<AddressSuggestion> _addressSuggestions = const [];
   bool _isLoadingAddressSuggestions = false;
   bool _isSettingAddressFromSuggestion = false;
-  String _selectedTimezone = TimezoneOptions.detectFromDevice();
+  String _selectedTimezone = TimezoneOptions.defaultTimezone;
   String _selectedCurrencyCode = 'EUR';
-
-  // Tax suggestion (shown for confirmation, not silently applied)
-  ({String name, double rate})? _taxSuggestion;
-
-  // Step 4: Team size
-  TeamSize? _selectedTeamSize;
 
   // Company logo upload (optional, shown in welcome step)
   Uint8List? _logoBytes;
@@ -214,14 +150,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           _isLoadingAddressSuggestions = false;
         });
       }
-      _applyTimezoneFromAddressText(query);
       return;
     }
 
     _addressSuggestionDebounce = Timer(const Duration(milliseconds: 350), () {
       _fetchAddressSuggestions(query);
     });
-    _applyTimezoneFromAddressText(query);
   }
 
   Future<void> _fetchAddressSuggestions(String query) async {
@@ -251,46 +185,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _businessAddressController.selection = TextSelection.fromPosition(
       TextPosition(offset: _businessAddressController.text.length),
     );
-    // Use country/state from the API suggestion directly — the condensed
-    // address text strips the country, so re-parsing it loses that info.
-    final country = suggestion.country;
-    final state = suggestion.state;
     setState(() {
       _addressSuggestions = const [];
       _isLoadingAddressSuggestions = false;
-      // Auto-suggest currency from country
-      if (country != null) {
-        _selectedCurrencyCode = CurrencyUtils.getDefaultCurrencyForCountry(
-          country,
-        );
-      }
-      // Compute tax suggestion for confirmation. Prefer the ISO country
-      // code — geocoders return full names ("Canada") that the lookup's
-      // name normalization may not cover.
-      _taxSuggestion = TaxRateLookup.suggest(
-        state: state,
-        country: suggestion.countryCode ?? country,
-      );
     });
     _isSettingAddressFromSuggestion = false;
-    // Region (state/province) inference first: coordinates can't separate
-    // Canada from the US (e.g. Toronto vs New York share a longitude band).
-    final inferredFromText = _inferUsTimezoneFromAddressText(
-      [
-        _businessAddressController.text,
-        if (state != null) state,
-      ].join(', '),
-    );
-    if (inferredFromText != null) {
-      if (inferredFromText != _selectedTimezone && mounted) {
-        setState(() => _selectedTimezone = inferredFromText);
-      }
-    } else {
-      _applyTimezoneFromAddressCoordinates(
-        latitude: suggestion.latitude,
-        longitude: suggestion.longitude,
-      );
-    }
     FocusScope.of(context).unfocus();
   }
 
@@ -328,18 +227,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     switch (_currentStep) {
       case 0: // Welcome & company name
         return _companyNameController.text.trim().isNotEmpty;
-      case 1: // Goals
-        return _selectedGoals.isNotEmpty;
-      case 2: // Business location
+      case 1: // Business location
         return _businessAddressController.text.trim().isNotEmpty &&
             TimezoneOptions.isValid(_selectedTimezone);
-      case 3: // Team size
-        return _selectedTeamSize != null;
-      case 4: // Appearance (optional)
-        return true;
-      case 5: // Invite team (optional)
-        return true;
-      case 6: // Create project (optional)
+      case 2: // Appearance
+      case 3: // Invite team
+      case 4: // Create project
         return true;
       default:
         return false;
@@ -351,14 +244,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       case 0:
         return 'Escribe el nombre de tu empresa para continuar';
       case 1:
-        return 'Elige al menos un objetivo para continuar';
-      case 2:
         if (_businessAddressController.text.trim().isEmpty) {
           return 'Escribe la dirección de tu empresa para continuar';
         }
         return 'Elige una zona horaria válida para continuar';
-      case 3:
-        return 'Elige el tamaño de tu equipo para continuar';
       default:
         return 'Completa este paso para continuar';
     }
@@ -369,15 +258,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       // For new workspace creation, all steps after company name are optional
       return _currentStep >= 1;
     }
-    return _currentStep >= 4; // Steps 4-6 are optional
+    return _currentStep >= 2;
   }
 
   String _stepLabel(int step) {
     const labels = [
       'Datos de la empresa',
-      'Tus objetivos',
       'Ubicación',
-      'Tamaño del equipo',
       'Apariencia',
       'Invitar al equipo',
       'Empezar',
@@ -557,337 +444,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return emailRegex.hasMatch(email);
   }
 
-  void _applyTimezoneFromAddressText(String address) {
-    final inferred = _inferUsTimezoneFromAddressText(address);
-    if (inferred != null && inferred != _selectedTimezone && mounted) {
-      setState(() {
-        _selectedTimezone = inferred;
-      });
-    }
-  }
-
-  void _applyTimezoneFromAddressCoordinates({
-    required double latitude,
-    required double longitude,
-  }) {
-    final inferred = _inferTimezoneFromCoordinates(
-      latitude: latitude,
-      longitude: longitude,
-    );
-    if (inferred != _selectedTimezone && mounted) {
-      setState(() {
-        _selectedTimezone = inferred;
-      });
-    }
-  }
-
-  String _inferTimezoneFromCoordinates({
-    required double latitude,
-    required double longitude,
-  }) {
-    // Supported global presets (match TimezoneOptions.common)
-    if (latitude <= -10 && longitude >= 110 && longitude <= 180) {
-      return 'Australia/Sydney';
-    }
-    if (latitude >= 20 &&
-        latitude <= 46 &&
-        longitude >= 122 &&
-        longitude <= 154) {
-      return 'Asia/Tokyo';
-    }
-    if (latitude >= 35 &&
-        latitude <= 72 &&
-        longitude >= -10 &&
-        longitude <= 3) {
-      return 'Europe/London';
-    }
-    if (latitude >= 35 && latitude <= 55 && longitude > 3 && longitude <= 16) {
-      return 'Europe/Paris';
-    }
-
-    // US/NA defaults
-    if (latitude >= 18 &&
-        latitude <= 23 &&
-        longitude >= -161 &&
-        longitude <= -154) {
-      return 'Pacific/Honolulu';
-    }
-    if (latitude >= 50 && longitude <= -130) {
-      return 'America/Anchorage';
-    }
-    if (longitude <= -115) return 'America/Los_Angeles';
-    if (longitude <= -100) return 'America/Denver';
-    if (longitude <= -85) return 'America/Chicago';
-    if (longitude <= -65) return 'America/New_York';
-    return TimezoneOptions.detectFromDevice();
-  }
-
-  String? _inferUsTimezoneFromAddressText(String address) {
-    final normalized = address.toUpperCase();
-    if (normalized.isEmpty) return null;
-
-    const eastern = {
-      'CT',
-      'DE',
-      'FL',
-      'GA',
-      'IN',
-      'KY',
-      'ME',
-      'MD',
-      'MA',
-      'MI',
-      'NH',
-      'NJ',
-      'NY',
-      'NC',
-      'OH',
-      'PA',
-      'RI',
-      'SC',
-      'TN',
-      'VT',
-      'VA',
-      'WV',
-      'DC',
-    };
-    const central = {
-      'AL',
-      'AR',
-      'IL',
-      'IA',
-      'KS',
-      'LA',
-      'MN',
-      'MS',
-      'MO',
-      'NE',
-      'ND',
-      'OK',
-      'SD',
-      'TX',
-      'WI',
-    };
-    const mountain = {'AZ', 'CO', 'ID', 'MT', 'NM', 'UT', 'WY'};
-    const pacific = {'CA', 'NV', 'OR', 'WA'};
-    const alaska = {'AK'};
-    const hawaii = {'HI'};
-
-    final match = RegExp(
-      r'(?:,\s*|\b)([A-Z]{2})(?:\s+\d{5}(?:-\d{4})?)?(?:,|$)',
-    ).firstMatch(normalized);
-    final state = match?.group(1);
-    if (state != null) {
-      if (eastern.contains(state)) return 'America/New_York';
-      if (central.contains(state)) return 'America/Chicago';
-      if (mountain.contains(state)) return 'America/Denver';
-      if (pacific.contains(state)) return 'America/Los_Angeles';
-      if (alaska.contains(state)) return 'America/Anchorage';
-      if (hawaii.contains(state)) return 'Pacific/Honolulu';
-      // Canadian provinces / territories (codes are disjoint from US states),
-      // so eastern Canada gets America/Toronto rather than America/New_York.
-      const caProvinceTz = {
-        'ON': 'America/Toronto',
-        'QC': 'America/Toronto',
-        'NU': 'America/Toronto',
-        'NS': 'America/Halifax',
-        'NB': 'America/Halifax',
-        'PE': 'America/Halifax',
-        'NL': 'America/St_Johns',
-        'MB': 'America/Winnipeg',
-        'SK': 'America/Regina',
-        'AB': 'America/Edmonton',
-        'NT': 'America/Edmonton',
-        'BC': 'America/Vancouver',
-        'YT': 'America/Vancouver',
-      };
-      final caTz = caProvinceTz[state];
-      if (caTz != null) return caTz;
-    }
-
-    // Full province names first: geocoders (e.g. Nominatim) return
-    // "Ontario", not "ON", and Canadian postal codes never match the
-    // two-letter-code regex above.
-    const byProvinceName = {
-      'ONTARIO': 'America/Toronto',
-      'QUEBEC': 'America/Toronto',
-      'QUÉBEC': 'America/Toronto',
-      'NUNAVUT': 'America/Toronto',
-      'NOVA SCOTIA': 'America/Halifax',
-      'NEW BRUNSWICK': 'America/Halifax',
-      'PRINCE EDWARD ISLAND': 'America/Halifax',
-      'NEWFOUNDLAND AND LABRADOR': 'America/St_Johns',
-      'MANITOBA': 'America/Winnipeg',
-      'SASKATCHEWAN': 'America/Regina',
-      'ALBERTA': 'America/Edmonton',
-      'NORTHWEST TERRITORIES': 'America/Edmonton',
-      'BRITISH COLUMBIA': 'America/Vancouver',
-      'YUKON': 'America/Vancouver',
-    };
-
-    for (final entry in byProvinceName.entries) {
-      if (normalized.contains(entry.key)) return entry.value;
-    }
-
-    const byStateName = {
-      'ALABAMA': 'America/Chicago',
-      'ALASKA': 'America/Anchorage',
-      'ARIZONA': 'America/Denver',
-      'ARKANSAS': 'America/Chicago',
-      'CALIFORNIA': 'America/Los_Angeles',
-      'COLORADO': 'America/Denver',
-      'CONNECTICUT': 'America/New_York',
-      'DELAWARE': 'America/New_York',
-      'FLORIDA': 'America/New_York',
-      'GEORGIA': 'America/New_York',
-      'HAWAII': 'Pacific/Honolulu',
-      'IDAHO': 'America/Denver',
-      'ILLINOIS': 'America/Chicago',
-      'INDIANA': 'America/New_York',
-      'IOWA': 'America/Chicago',
-      'KANSAS': 'America/Chicago',
-      'KENTUCKY': 'America/New_York',
-      'LOUISIANA': 'America/Chicago',
-      'MAINE': 'America/New_York',
-      'MARYLAND': 'America/New_York',
-      'MASSACHUSETTS': 'America/New_York',
-      'MICHIGAN': 'America/New_York',
-      'MINNESOTA': 'America/Chicago',
-      'MISSISSIPPI': 'America/Chicago',
-      'MISSOURI': 'America/Chicago',
-      'MONTANA': 'America/Denver',
-      'NEBRASKA': 'America/Chicago',
-      'NEVADA': 'America/Los_Angeles',
-      'NEW HAMPSHIRE': 'America/New_York',
-      'NEW JERSEY': 'America/New_York',
-      'NEW MEXICO': 'America/Denver',
-      'NEW YORK': 'America/New_York',
-      'NORTH CAROLINA': 'America/New_York',
-      'NORTH DAKOTA': 'America/Chicago',
-      'OHIO': 'America/New_York',
-      'OKLAHOMA': 'America/Chicago',
-      'OREGON': 'America/Los_Angeles',
-      'PENNSYLVANIA': 'America/New_York',
-      'RHODE ISLAND': 'America/New_York',
-      'SOUTH CAROLINA': 'America/New_York',
-      'SOUTH DAKOTA': 'America/Chicago',
-      'TENNESSEE': 'America/New_York',
-      'TEXAS': 'America/Chicago',
-      'UTAH': 'America/Denver',
-      'VERMONT': 'America/New_York',
-      'VIRGINIA': 'America/New_York',
-      'WASHINGTON': 'America/Los_Angeles',
-      'WEST VIRGINIA': 'America/New_York',
-      'WISCONSIN': 'America/Chicago',
-      'WYOMING': 'America/Denver',
-      'DISTRICT OF COLUMBIA': 'America/New_York',
-    };
-
-    for (final entry in byStateName.entries) {
-      if (normalized.contains(entry.key)) return entry.value;
-    }
-    return null;
-  }
-
-  _ParsedAddress _parseAddressParts(String address) {
-    if (address.isEmpty) {
-      return const _ParsedAddress();
-    }
-
-    final parts = address
-        .split(',')
-        .map((part) => part.trim())
-        .where((part) => part.isNotEmpty)
-        .toList(growable: false);
-    final zipMatch = RegExp(r'\b\d{5}(?:-\d{4})?\b').firstMatch(address);
-    final zipCode = zipMatch?.group(0);
-
-    String? city;
-    String? state;
-    String? country;
-
-    // US-format detection: the last comma segment contains a 5-digit zip
-    // (e.g., "DC 20500" or "California 94043"). In that case the layout is
-    // [Street, City, State Zip] with no country suffix — earlier logic
-    // mis-shifted Street into `city`. When a country suffix IS present
-    // (4+ segments, last segment has no zip), fall back to the old indexing.
-    final lastSegmentHasZip =
-        parts.isNotEmpty && RegExp(r'\d{5}(?:-\d{4})?').hasMatch(parts.last);
-
-    if (lastSegmentHasZip) {
-      // [Street..., City, State Zip] (no country)
-      if (parts.length >= 2) {
-        city = parts[parts.length - 2];
-      }
-      state = parts.last;
-    } else {
-      // [Street..., City, State, Country]
-      if (parts.length >= 3) {
-        city = parts[parts.length - 3];
-      }
-      if (parts.length >= 2) {
-        state = parts[parts.length - 2];
-      }
-      country = parts.last;
-    }
-
-    if (state != null && state.contains(' ')) {
-      final stateToken = state.split(' ').firstWhere(
-            (token) =>
-                token.length == 2 && RegExp(r'^[A-Za-z]{2}$').hasMatch(token),
-            orElse: () => state!,
-          );
-      state = stateToken;
-    }
-
-    return _ParsedAddress(
-      city: city?.isEmpty == true ? null : city,
-      state: state?.isEmpty == true ? null : state,
-      zipCode: zipCode,
-      country: country?.isEmpty == true ? null : country,
-    );
-  }
-
-  /// Maps selected goals to a list of enabled navigation tab IDs.
-  /// If all goals are selected, returns empty list (all tabs enabled).
-  List<String> _goalsToEnabledNavigationTabs(Set<String> goals) {
-    if (goals.length >= availableGoals().length)
-      return []; // All goals = all tabs
-
-    // Always-on tabs. We include the surfaces that the top-bar "+ New"
-    // menu can create from any workspace (Customers, Vendors, Messages,
-    // plus the universally-needed Files/Documents area), so created
-    // records aren't orphaned in a workspace whose goals didn't pick
-    // those modules.
-    final tabs = <String>{
-      'projects',
-      'customers',
-      'vendors',
-      'messages',
-      'files',
-    };
-
-    // Map each goal to the tabs it implies
-    for (final goal in goals) {
-      switch (goal) {
-        case 'scheduling':
-          tabs.add('tasks');
-          break;
-        case 'team':
-          tabs.add('team');
-          break;
-        case 'customers':
-          tabs.add('customers');
-          break;
-        case 'documents':
-          // Documents are accessible within projects; no separate nav tab
-          break;
-      }
-    }
-
-    return tabs.toList();
-  }
-
   Future<void> _completeOnboarding({bool createProject = false}) async {
     if (_isLoading) return;
 
@@ -931,78 +487,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         logoUrl = await _uploadLogo(workspaceId);
       }
 
-      // Calculate trial dates (14 days from now)
-      final now = DateTime.now();
-      final trialEnd = now.add(const Duration(days: 14));
       final businessAddress = _businessAddressController.text.trim();
-      final parsedAddress = _parseAddressParts(businessAddress);
       final startingProjectSerialNumber =
           _startingSerialNumberController.text.trim().isEmpty
               ? null
               : int.tryParse(_startingSerialNumberController.text.trim());
 
-      // Use pre-computed tax suggestion (shown to user in step 3), or
-      // fall back to computing from parsed address if user skipped.
-      final taxSuggestion = _taxSuggestion ??
-          TaxRateLookup.suggest(
-            state: parsedAddress.state,
-            country: parsedAddress.country,
-          );
-
-      // Map goals to initial navigation tab configuration
-      final enabledNavigationTabs = _goalsToEnabledNavigationTabs(
-        _selectedGoals,
-      );
-
       final updateData = <String, dynamic>{
         'name': _companyNameController.text.trim(),
         'company_type': 'other',
         if (businessAddress.isNotEmpty) 'company_address': businessAddress,
-        if (parsedAddress.city != null) 'company_city': parsedAddress.city,
-        if (parsedAddress.state != null) 'company_state': parsedAddress.state,
-        if (parsedAddress.zipCode != null)
-          'company_zip_code': parsedAddress.zipCode,
-        if (parsedAddress.country != null)
-          'company_country': parsedAddress.country,
-        'team_size': _selectedTeamSize?.value,
         'timezone': _selectedTimezone,
         'currency_code': _selectedCurrencyCode,
-        'goals': _selectedGoals.toList(),
         'onboarding_completed': true,
-        'updated_at': now.toIso8601String(),
-        'enabled_navigation_tabs': enabledNavigationTabs,
+        'updated_at': DateTime.now().toIso8601String(),
         'project_terminology': 'Trabajos',
         if (startingProjectSerialNumber != null)
           'starting_project_serial_number': startingProjectSerialNumber,
-        if (taxSuggestion != null) ...{
-          'default_tax_enabled': true,
-          'default_tax_name': taxSuggestion.name,
-          'default_tax_rate': taxSuggestion.rate,
-        },
       };
-
-      if (!widget.isNewWorkspace) {
-        // Only seed the trial if the workspace has never started one. Without
-        // this guard, a workspace whose trial already expired (and was demoted
-        // to free by sweep_expired_trials) would get silently re-trialed on
-        // any rerun of onboarding.
-        final existing = await Supabase.instance.client
-            .from('workspaces')
-            .select('trial_start_date, subscription_tier')
-            .eq('id', workspaceId)
-            .maybeSingle();
-        final neverTrialed = existing != null &&
-            existing['trial_start_date'] == null &&
-            (existing['subscription_tier'] as String? ?? 'free') == 'free';
-        if (neverTrialed) {
-          updateData.addAll({
-            'subscription_tier': 'pro',
-            'subscription_status': 'trialing',
-            'trial_start_date': now.toIso8601String(),
-            'trial_end_date': trialEnd.toIso8601String(),
-          });
-        }
-      }
 
       if (logoUrl != null) {
         updateData['avatar_url'] = logoUrl;
@@ -1030,7 +532,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           );
         } else if (userId != null) {
           // Standard onboarding (first-time user): we just rewrote
-          // workspace fields (project_terminology, goals, team_size, etc.)
+          // workspace fields (project_terminology, etc.)
           // but the WorkspaceProvider still has stale membership data from
           // before the update, so the dashboard would show pre-onboarding
           // terminology ("project" instead of the chosen "Jobs"). Reload
@@ -1160,9 +662,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       physics: const NeverScrollableScrollPhysics(),
                       children: [
                         _buildWelcomeStep(),
-                        _buildGoalsStep(),
                         _buildTimezoneStep(),
-                        _buildTeamSizeStep(),
                         _buildAppearanceStep(),
                         _buildInviteTeamStep(),
                         _buildGetStartedStep(),
@@ -1401,133 +901,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  // Step 2: Goals (moved early for AI processing)
-  Widget _buildGoalsStep() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '¿Qué quieres conseguir?',
-            style: TextStyle(
-              color: AppColors.textOnDark,
-              fontSize: 28,
-              fontWeight: AppTextWeights.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Selecciona todo lo que corresponda: personalizaremos tu experiencia',
-            style: TextStyle(
-              color: AppColors.textOnDark.withValues(alpha: 0.7),
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 32),
-          ...availableGoals().map((goal) {
-            final isSelected = _selectedGoals.contains(goal.id);
-            return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: InkWell(
-                onTap: () {
-                  setState(() {
-                    if (isSelected) {
-                      _selectedGoals.remove(goal.id);
-                    } else {
-                      _selectedGoals.add(goal.id);
-                    }
-                  });
-                },
-                borderRadius: BorderRadius.circular(AppRadius.r12),
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.base),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppColors.surface
-                        : AppColors.glassHighlight,
-                    borderRadius: BorderRadius.circular(AppRadius.r12),
-                    border: Border.all(
-                      color: isSelected
-                          ? AppColors.surface
-                          : AppColors.textOnDark.withValues(alpha: 0.2),
-                      width: 2,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? _onboardingBlue.withValues(alpha: 0.1)
-                              : AppColors.glassHighlight,
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                        ),
-                        child: Icon(
-                          goal.icon,
-                          color: isSelected
-                              ? _onboardingBlue
-                              : AppColors.textOnDark,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              goal.title,
-                              style: TextStyle(
-                                color: isSelected
-                                    ? _onboardingBlue
-                                    : AppColors.textOnDark,
-                                fontSize: 16,
-                                fontWeight: AppTextWeights.semibold,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              goal.description,
-                              style: TextStyle(
-                                color: isSelected
-                                    ? AppColors.textSecondary
-                                    : AppColors.textOnDark.withValues(
-                                        alpha: 0.7,
-                                      ),
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Checkbox(
-                        value: isSelected,
-                        onChanged: (_) {
-                          setState(() {
-                            if (isSelected) {
-                              _selectedGoals.remove(goal.id);
-                            } else {
-                              _selectedGoals.add(goal.id);
-                            }
-                          });
-                        },
-                        activeColor: _onboardingBlue,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  // Step 3: Company Type
-
   // Step 3: Business location + timezone
   Widget _buildTimezoneStep() {
     return SingleChildScrollView(
@@ -1545,7 +918,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Usamos tu ubicación para rellenar la zona horaria de planificaciones y partes de horas',
+            'La zona horaria se aplica a los avisos, los plazos y los partes de trabajo',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 16,
@@ -1642,14 +1015,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               },
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            'La zona horaria se selecciona automáticamente según la dirección cuando es posible, y siempre puedes cambiarla.',
-            style: TextStyle(
-              color: AppColors.textOnDark.withValues(alpha: 0.7),
-              fontSize: 13,
-            ),
-          ),
           const SizedBox(height: 20),
           StackedField(
             label: 'Moneda',
@@ -1684,43 +1049,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Seleccionada automáticamente según tu dirección. Se usa en los importes de partidas y costes.',
+            'Se usa en los importes de partidas y costes.',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 13,
             ),
           ),
-          if (_taxSuggestion != null) ...[
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.glassHighlight,
-                borderRadius: BorderRadius.circular(AppRadius.r12),
-                border: Border.all(
-                    color: AppColors.textOnDark.withValues(alpha: 0.25)),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.receipt_long_outlined,
-                    color: AppColors.textOnDark.withValues(alpha: 0.9),
-                    size: 20,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Fijaremos como impuesto predeterminado ${_taxSuggestion!.name} al ${_taxSuggestion!.rate}% según tu ubicación. Puedes cambiarlo en los ajustes.',
-                      style: TextStyle(
-                        color: AppColors.textOnDark.withValues(alpha: 0.9),
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
           const SizedBox(height: 20),
           StackedField(
             label: 'Número de serie inicial de los trabajos (opcional)',
@@ -1754,107 +1088,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ],
       ),
     );
-  }
-
-  // Step 4: Team Size
-  Widget _buildTeamSizeStep() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '¿Qué tamaño tiene tu equipo?',
-            style: TextStyle(
-              color: AppColors.textOnDark,
-              fontSize: 28,
-              fontWeight: AppTextWeights.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Nos ayuda a preparar las funciones adecuadas',
-            style: TextStyle(
-              color: AppColors.textOnDark.withValues(alpha: 0.7),
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 32),
-          ...TeamSize.values.map((size) {
-            final isSelected = _selectedTeamSize == size;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: InkWell(
-                onTap: () {
-                  setState(() {
-                    _selectedTeamSize = size;
-                  });
-                },
-                borderRadius: BorderRadius.circular(AppRadius.r12),
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppColors.surface
-                        : AppColors.glassHighlight,
-                    borderRadius: BorderRadius.circular(AppRadius.r12),
-                    border: Border.all(
-                      color: isSelected
-                          ? AppColors.surface
-                          : AppColors.textOnDark.withValues(alpha: 0.2),
-                      width: 2,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        _getTeamSizeIcon(size),
-                        color:
-                            isSelected ? _onboardingBlue : AppColors.textOnDark,
-                        size: 28,
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Text(
-                          size.label,
-                          style: TextStyle(
-                            color: isSelected
-                                ? _onboardingBlue
-                                : AppColors.textOnDark,
-                            fontSize: 18,
-                            fontWeight: AppTextWeights.semibold,
-                          ),
-                        ),
-                      ),
-                      if (isSelected)
-                        const Icon(
-                          Icons.check_circle,
-                          color: _onboardingBlue,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  IconData _getTeamSizeIcon(TeamSize size) {
-    switch (size) {
-      case TeamSize.solo:
-        return Icons.person_outline;
-      case TeamSize.small:
-        return Icons.people_outline;
-      case TeamSize.medium:
-        return Icons.groups_outlined;
-      case TeamSize.large:
-        return Icons.groups_3_outlined;
-      case TeamSize.enterprise:
-        return Icons.corporate_fare_outlined;
-    }
   }
 
   // Step 5 (index): Appearance (Optional)

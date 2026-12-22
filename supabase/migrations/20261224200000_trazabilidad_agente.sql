@@ -107,6 +107,43 @@ alter table public.customers alter column status set default 'active';
 alter table public.project_warranties alter column currency set default 'EUR';
 alter table public.catalog_items alter column currency set default 'EUR';
 
+-- 6. Restos comerciales: periodo de prueba al crear el espacio y caducidad de licitaciones --------------------------------------------------
+create or replace function public.bootstrap_owner_workspace(p_name text, p_company_type text, p_project_terminology text, p_enabled_project_tabs text[], p_timezone text, p_trial_days integer default 0)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_id uuid; v_rol uuid;
+begin
+  if auth.uid() is null then raise exception 'Hay que iniciar sesión para crear un espacio de trabajo' using errcode = '42501'; end if;
+  if coalesce(btrim(p_name), '') = '' then raise exception 'Falta el nombre del espacio de trabajo' using errcode = '23514'; end if;
+  insert into workspaces(name, owner_id, company_type, project_terminology, enabled_project_tabs, timezone)
+  values (p_name, auth.uid(), coalesce(p_company_type, 'other')::company_type, p_project_terminology, coalesce(p_enabled_project_tabs, '{}'), coalesce(p_timezone, 'Europe/Madrid')) returning id into v_id;
+  select id into v_rol from workspace_role_templates where workspace_id = v_id and role = 'admin' and is_system limit 1;
+  insert into workspace_members(workspace_id, user_id, role, role_template_id, interface_mode) values (v_id, auth.uid(), 'admin', v_rol, 'manager');
+  update users set active_workspace_id = v_id, default_workspace_id = v_id, updated_at = now() where id = auth.uid();
+  return jsonb_build_object('workspaceId', v_id, 'roleTemplateId', v_rol);
+end $$;
+
+-- 7. Los avisos de plazo salen también por correo -------------------------------------------------------------------------------------------
+-- Los envía correos.sh cada minuto desde el servidor: así la clave de servicio no se guarda en la base.
+select cron.unschedule(jobname) from cron.job where jobname in ('expire_stale_bid_packages_daily', 'email_digest_hourly', 'email_digest_daily');
+alter table public.email_notification_queue drop constraint email_notification_queue_digest_mode_check,
+  add constraint email_notification_queue_digest_mode_check check (digest_mode in ('immediate', 'hourly', 'daily'));
+create function public.aviso_por_correo() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  insert into email_notification_queue(user_id, workspace_id, notification_id, type, subject, body_html, cta_label, cta_url, preview_text, digest_mode)
+  select new.user_id, new.workspace_id, new.id, new.type, new.title, '', 'Ver la incidencia', new.metadata->>'route', new.body, 'immediate'
+  from users u join notification_types t on t.code = new.type
+  where u.id = new.user_id and coalesce(u.notification_preferences->>t.email_pref_key, 'true') <> 'false';
+  return null;
+end $$;
+revoke all on function public.aviso_por_correo() from public, anon, authenticated;
+create trigger aviso_por_correo after insert on public.notifications for each row when (new.type = 'sla_aviso') execute function public.aviso_por_correo();
+-- Un aviso de ayer ya no sirve, y diez intentos bastan para dar por averiado el buzón.
+create function public.correos_pendientes() returns setof public.email_notification_queue language sql stable set search_path = public, pg_temp as $$
+  select * from email_notification_queue where delivered_at is null and digest_mode = 'immediate' and delivery_attempts < 10 and enqueued_at > now() - interval '1 day'
+  order by user_id, enqueued_at limit 500 $$;
+revoke all on function public.correos_pendientes() from public, anon, authenticated;
+grant execute on function public.correos_pendientes() to service_role;
+
 do $$ declare f regprocedure; begin
   for f in select oid::regprocedure from pg_proc where pronamespace = 'public'::regnamespace and proname in ('agente_citas', 'agente_probar', 'agente_consultar', 'conocimiento_reconocido') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);

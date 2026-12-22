@@ -1761,7 +1761,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                         decoration: const InputDecoration(
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.receipt_long),
-                          hintText: 'e.g., PO-230930',
+                          hintText: 'p. ej., PED-2026-001',
                         ),
                       ),
                     ),

@@ -166,10 +166,6 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
             });
           },
         );
-      } on StorageQuotaExceededException catch (e) {
-        // Stop all uploads immediately on quota exceeded
-        failedUploads.add(e.toString());
-        break;
       } catch (e) {
         failedUploads.add('${platformFile.name}: $e');
       }

@@ -80,6 +80,13 @@ select pg_temp.igual('uno falla y el otro sale', '1', pg_temp.pasa(215));
 drop trigger averia on notifications;
 select pg_temp.igual('el que falló se reintenta', '1', pg_temp.pasa(216));
 select pg_temp.igual('un técnico ajeno no ve los avisos de otra incidencia', '0', pg_temp.como(3, 'select 1 from sla_avisos_enviados'));
+select pg_temp.igual('cada aviso queda pendiente de correo', (select count(*)::text from notifications where type = 'sla_aviso'), (select count(*)::text from correos_pendientes()));
+update public.users set notification_preferences = notification_preferences || '{"taskAssignmentsEmail": false}' where id = pg_temp.u(3);
+insert into notifications(user_id, workspace_id, type, title, body, metadata) values (pg_temp.u(3), pg_temp.u(10), 'sla_aviso', 'Sin correo', '', '{}');
+select pg_temp.igual('quien lo desactiva no recibe correo', '0', (select count(*)::text from email_notification_queue where subject = 'Sin correo'));
+select mark_digest_emails_delivered(array(select id from correos_pendientes())) \g /dev/null
+select pg_temp.igual('lo enviado no se repite', '0', (select count(*)::text from correos_pendientes()));
+select pg_temp.igual('nadie lee los correos pendientes', 'denegado', pg_temp.como(1, 'select * from correos_pendientes()'));
 select pg_temp.igual('la tarea está programada', '1', (select count(*)::text from cron.job where jobname = 'sla_avisos' and active));
 rollback;
 \echo avisos: correcto

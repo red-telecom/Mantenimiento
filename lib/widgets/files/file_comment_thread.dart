@@ -16,8 +16,7 @@ import '../user_avatar.dart';
 ///
 /// Renders top-level comments with optional one-level-deep replies. Uses
 /// the existing [MentionInputField] + [MentionText] pair for @mention
-/// detection, autocomplete, and highlight rendering. The AI assist row
-/// on the composer calls `ai-text-ops` via [SupabaseAiCopilotService].
+/// detection, autocomplete, and highlight rendering.
 class FileCommentThread extends StatefulWidget {
   final FileAttachment file;
 

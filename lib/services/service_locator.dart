@@ -48,7 +48,6 @@ import 'view_prefs_service.dart';
 import 'supabase/role_template_service.dart' as supabase_role_template;
 import 'supabase/workspace_settings_profile_service.dart'
     as supabase_workspace_settings_profile;
-import 'supabase/ai_copilot_service.dart' as supabase_ai_copilot;
 import 'supabase/automation_service.dart' as supabase_automation;
 import 'supabase/project_template_service.dart' as supabase_project_template;
 import 'supabase/task_group_template_service.dart' as supabase_task_group_template;
@@ -257,9 +256,6 @@ class ServiceLocator {
   static dynamic get analyticsService =>
       supabase_analytics.SupabaseAnalyticsService();
 
-
-  static dynamic get aiCopilotService =>
-      supabase_ai_copilot.SupabaseAiCopilotService();
 
   static dynamic get automationService =>
       supabase_automation.SupabaseAutomationService();

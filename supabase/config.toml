@@ -399,14 +399,6 @@ authorization_url_path = "/oauth/consent"
 # Allow dynamic client registration
 allow_dynamic_registration = false
 
-[functions.send-document-email]
-# Handles bearer auth inside function via supabase.auth.getUser().
-verify_jwt = false
-
-[functions.document-signing]
-# Public signing links are token-based and must be resolvable without a user session.
-verify_jwt = false
-
 [functions.send-invitation-email]
 # Edge runtime JWT verification currently rejects our project tokens locally.
 # This function performs its own auth check via supabase.auth.getUser().
@@ -422,40 +414,6 @@ verify_jwt = false
 
 [functions.push-dispatch]
 # Handles bearer auth inside function (supports service-role internal dispatch).
-verify_jwt = false
-
-[functions.priority-alert-scan]
-# Handles bearer auth inside function (supports service-role scheduled dispatch).
-verify_jwt = false
-
-[functions.portal-message-notify]
-# Called from portal_send_message via pg_net with the service-role bearer;
-# enforces service-role auth inside the function.
-verify_jwt = false
-
-[functions.ai-copilot]
-# Handles bearer auth inside function via supabase.auth.getUser().
-verify_jwt = false
-
-[functions.daily-ai-summary]
-# Handles bearer auth inside function; supports both user-invoked and service-role scheduled runs.
-verify_jwt = false
-
-[functions.stripe-invoice-webhook]
-# Stripe calls this endpoint directly with webhook signatures.
-verify_jwt = false
-
-[functions.generate-invoice-payment-link]
-# Handles bearer auth inside the function (workspace member OR portal customer contact).
-verify_jwt = false
-
-[functions.catalog-web-import]
-# Handles bearer auth inside function via supabase.auth.getUser().
-verify_jwt = false
-
-[functions.mcp-server]
-# MCP clients authenticate with a workspace API key (tfk_*), not a JWT;
-# the function hashes and verifies the key itself.
 verify_jwt = false
 
 [edge_runtime]

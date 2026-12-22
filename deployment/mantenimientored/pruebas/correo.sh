@@ -58,6 +58,14 @@ echo CORREO_AVISOS=avisos@example.com >> .env
 mkdir -p /run/systemd/system/mr-salud.service.d
 printf '[Service]\nExecStart=\nExecStart=/bin/sh -c "echo FALLO: ensayo; exit 1"\n' > /run/systemd/system/mr-salud.service.d/ensayo.conf
 systemctl daemon-reload
+# Un aviso de plazo llega por correo, con el texto escapado y una sola vez.
+docker compose exec -T db psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres -c "insert into notifications(user_id, workspace_id, type, title, body, metadata) values ('$admin', 'cccccccc-0000-4000-8000-000000000001', 'sla_aviso', 'Incidencia 7: <b>respuesta</b> a punto de vencer', 'Corte sintético', '{\"route\": \"/incidents/7\"}')"
+avisos_plazo() { curl -fsS 'http://127.0.0.1:8025/api/v1/messages' | jq '[.messages[] | select(.Subject | test("Incidencia 7"))] | length'; }
+systemctl start mr-correos.service; systemctl start mr-correos.service
+[ "$(avisos_plazo)" = 1 ] || { echo "FALLO: el aviso de plazo ha salido $(avisos_plazo) veces"; journalctl -u mr-correos --no-pager | tail; exit 1; }
+mensaje correo-admin@example.com '&lt;b&gt;respuesta'
+grep -q '/#/incidents/7' /tmp/correo || { echo 'FALLO: el aviso no enlaza con la incidencia'; exit 1; }
+
 ! systemctl start mr-salud.service || { echo 'FALLO: la unidad debía fallar'; exit 1; }
 mensaje avisos@example.com 'FALLO: ensayo'
 ! systemctl start mr-salud.service; sleep 5
