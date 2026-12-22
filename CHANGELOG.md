@@ -37,3 +37,9 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - DEC-013: documentos y preguntas frecuentes alimentados por ingenieros; evaluación positiva condicionada del editor de instrucciones técnicas del prompt (no de seguridad), con roles, pruebas, versionado, publicación y rollback.
 - Inventario estático del chat, persona y contexto heredados; reutilización propuesta, sin acreditar RAG/FAQ/editor íntegros o funcionamiento en infraestructura propia.
 - [ADR-0003](docs/adr/0003-agent-knowledge.md) y MR-052–057 incorporados a F4/G4, antes de piloto; backlog v003: 57 tareas (39 P0 y 18 P1). Agente de consulta, no automatización transaccional/MCP avanzado. Ninguna implementación, proveedor, coste o transferencia de datos autorizados por este registro.
+
+## 2026-12-22 — Arranque autorizado en VPS definitivo (documental)
+
+- DEC-014: propietario confirma VPS activado/vacío y Fibraport como operador y usuario interno; instalación directa en el servidor definitivo en estado preoperativo. Sin staging, laboratorio, preproducción o piloto como entorno separado. Mantener CI, seguridad, pruebas sintéticas, backup/restauración y control de apertura a usuarios reales.
+- MR-001 perímetro de uso confirmado; MR-002 bloqueada por acceso SSH/MCP que preparará Claude Code. MR-005 verificación parcial de estado de Git; Issues deshabilitado, main no protegida y sin rulesets en la consulta del 22/12. No se alteraron ajustes del repo.
+- Actualizadas tareas y gates afectados sin cambiar IDs ni prioridades. 57 tareas (39 P0/18 P1); una aceptación documental confirmada, ninguna funcionalidad nueva implementada, ningún VPS conectado, ni instalación, ni despliegue.

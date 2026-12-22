@@ -1,10 +1,12 @@
 # BACKLOG CANÓNICO — Mantenimiento Red / Fibraport
 
-**Versión:** 003 · **Fecha:** 2026-12-16 · **Estado:** planificación/registro documental (ninguna tarea implementada por este cambio).  
+**Versión:** 004 · **Fecha:** 2026-12-22 · **Estado:** arranque autorizado; MR-001 perímetro confirmado, MR-002 acceso pendiente, MR-005 estado Git verificado parcialmente. Ningún código de producto ni instalación acreditados.  
 **Total:** 57 tareas, 39 P0 y 18 P1.  
 **Fuentes:** [BLUEPRINT](../BLUEPRINT.md), [roadmap](../roadmap.md), [KB-001](KNOWLEDGE_BASE_001.md), [configuración territorial/SLA](PROJECT_MASTER.md), [ADR-0001](adr/0001-infrastructure.md), [gobierno y DoD](KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md), [ADR-0003: conocimiento del agente](adr/0003-agent-knowledge.md).
 
 ## Registro y seguimiento
+
+**Decisión vigente DEC-014 (22/12/2026):** Carlos confirma VPS activado, vacío, uso y operación internos de Fibraport. Se autoriza la instalación inicial directamente en el VPS definitivo en estado preoperativo, sin otro entorno de laboratorio/staging/preproducción ni piloto separado. CI y pruebas sintéticas en la instalación definitiva, acceso restringido y verificación de restauración siguen siendo obligatorios. No habilitar usuarios ni datos reales hasta la aceptación final «listo para producir». Claude Code preparará el acceso SSH/MCP dedicado; todavía no está verificado. No se autoriza por inferencia acceder a otros servidores, adquirir servicios, transferir datos ni modificar infraestructura ajena.
 
 GitHub Issues se encontraba deshabilitado en el momento del registro. Este backlog versionado es el registro canónico provisional, **no son issues GitHub numeradas**. Los identificadores MR-001…MR-057 son estables; al habilitarse Issues, crear una issue por tarea sin duplicar, enlazar ambos IDs y mantener el historial. No incluir material privado ni detalles de seguridad explotables en este fork público.
 
@@ -17,11 +19,11 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 | Clase | Riesgo / rollback obligatorio |
 |---|---|
 | DOC | Riesgo de decisiones incorrectas o sin evidencia; reversible por commit de documentación, registrar nueva decisión sin borrar histórico. Pruebas mediante revisión, trazabilidad y conciliación con fuentes. |
-| INF | Riesgo de disponibilidad/configuración. Prechecks de identidad; config versionada sin secretos, staging, backup o snapshot cuando aplique, verificación postcambio; revertir versión/config segura probada. Ningún cambio productivo por defecto. |
+| INF | Riesgo de disponibilidad/configuración. Prechecks de identidad; config versionada sin secretos, acceso restringido preoperativo, backup o snapshot cuando aplique, verificación postcambio; revertir versión/config segura probada. Instalación inicial del VPS vacío autorizada por DEC-014; apertura real y cambios con impacto posterior requieren autorización. |
 | DB | Riesgo de integridad, acceso e idempotencia. Migración aditiva o reversible probada en aislamiento, copia y restauración según impacto; revertir aplicación/flags o movimientos compensatorios autorizados sin perder originales. Pruebas SQL/RLS/RPC, concurrencia, idempotencia, upgrade y base vacía según caso. |
 | SEC | Riesgo de confidencialidad/privilegios. Pruebas negativas por roles/ámbitos y evidencias privadas. Fallar cerrado/inhabilitar acceso si hay fallo; no revertir a un estado inseguro; rollback validado y autorizado. |
 | UI | Riesgo de regresión operativa. Feature flag o rollback de build probado, sin romper datos y permisos; walkthrough web/móvil, accesibilidad y regresiones. |
-| QA | Riesgo de falso positivo o fuga de datos. No avanzar gate si falla, corregir/repetir prueba con fixtures sintéticos. Se revierte la activación del piloto o cambio de entorno según el runbook y autorización. |
+| QA | Riesgo de falso positivo o fuga de datos. No avanzar gate si falla, corregir/repetir prueba con fixtures sintéticos. Se revierte la apertura real o cambio de entorno según el runbook y autorización. |
 
 ## Resumen
 
@@ -32,30 +34,30 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 | 2 · Configuración territorial, red mínima y SLA | 8 | 7 | 1 | G2 |
 | 3 · Vertical de negocio: de ticket a fichero final | 15 | 13 | 2 | G3 |
 | 4 · Industrialización, operativa de campo y agente técnico | 15 | 2 | 13 | G4 |
-| 5 · Piloto, salida a producción y operación | 4 | 3 | 1 | G5 |
+| 5 · Aceptación, apertura real y operación | 4 | 3 | 1 | G5 |
 | **Total** | **57** | **39** | **18** | — |
 
 ## Fase 0 — Fundamentos y levantamiento
 
-**G0 — alcance, responsables, criterios de validación y entorno identificados; muestras autorizadas disponibles o las tareas dependientes bloqueadas. Sin datos reales ni producción.**
+**G0 — alcance, responsables, criterios de validación y entorno identificados; muestras autorizadas disponibles o las tareas dependientes bloqueadas. Sin datos reales ni apertura al público.**
 
 ### MR-001 — Validar licencia, titularidad y perímetro de uso
 
-- [ ] **P0 · Pendiente** · Dependencias: — · Función propuesta: Dirección.
+- [x] **P0 · Confirmada (perímetro de uso)** · Dependencias: — · Función propuesta: Dirección.
 - **Trabajo:** Confirmar titular y operador del alojamiento, alcance interno y condiciones para colaboradores; conservar avisos y modificaciones.
 - **Candidato de reutilización / diseño:** ADR-0001, LICENSE y AGENTS.
 - **Aceptación y pruebas:** Decisión documentada; si el régimen de acceso/alojamiento no encaja, bloquea puesta en servicio.
 - **Riesgo/rollback:** clase DOC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Carlos confirmó el 22/12/2026 VPS vacío y Fibraport como operador/usuario interno, sin servicio gestionado a terceros. LICENSE ELv2 revisada en referencia b8799110; conservar avisos y revisar acceso de colaboradores antes de habilitarlos. DEC-014. Aceptación documental, no certificación jurídica ni instalación.
 
 ### MR-002 — Confirmar VPS, accesos, DNS y entorno autorizado
 
-- [ ] **P0 · Bloqueada: activación/acceso** · Dependencias: MR-001 · Función propuesta: Infraestructura.
-- **Trabajo:** Verificar recursos reales, acceso autorizado, proveedor/ubicación, identidad del entorno y estrategia LAB/staging/producción; no tocar producción.
+- [ ] **P0 · Bloqueada: acceso SSH/MCP dedicado** · Dependencias: MR-001 · Función propuesta: Infraestructura.
+- **Trabajo:** Verificar recursos reales, acceso autorizado, proveedor/ubicación, identidad del entorno, estado vacío y preparación del VPS definitivo preoperativo; sin otro entorno. Claude Code configura acceso dedicado; no habilitar clientes o datos reales.
 - **Candidato de reutilización / diseño:** ADR-0001; deployment/ como ejemplo.
-- **Aceptación y pruebas:** Inventario privado verificado, entorno aislado y criterios de acceso; dominio comprado no equivale a DNS/SSL.
+- **Aceptación y pruebas:** Inventario privado verificado, VPS definitivo preoperativo con acceso restringido y criterios de acceso; dominio comprado no equivale a DNS/SSL.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** activación/vacío comunicados por Carlos el 22/12/2026; acceso Claude/MCP, proveedor, identidad, recursos, DNS/TLS y backup aún sin evidencia técnica. DEC-014.
 
 ### MR-003 — Levantamiento de tickets, partes, salida y catálogos
 
@@ -77,12 +79,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-005 — Gobierno Git, backlog y estrategia de cambios
 
-- [ ] **P0 · Pendiente** · Dependencias: — · Función propuesta: Lead técnico.
+- [ ] **P0 · En curso (verificación parcial)** · Dependencias: — · Función propuesta: Lead técnico.
 - **Trabajo:** Registrar backlog y estados; comprobar posibilidad de habilitar Issues, rama protegida, PR, checks requeridos, secretos fuera de fork y circuito privado de seguridad; no alterar settings sin aprobación.
 - **Candidato de reutilización / diseño:** AGENTS.md, instrucciones KB y GitHub Actions.
 - **Aceptación y pruebas:** Backlog estable; autorización y evidencia de controles efectivos; si Issues no disponible, conservar ID canónico y enlace de futura issue.
 - **Riesgo/rollback:** clase DOC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** consulta GitHub del 22/12/2026 en main b8799110: Issues deshabilitado, rama no protegida, rulesets vacíos, ninguna PR abierta; CI heredada con analyze/test. Pendiente automatizar reconciliación y aplicar controles autorizados; no se modificaron settings.
 
 ### MR-006 — Inventario de reutilización y prueba de encaje funcional
 
@@ -95,14 +97,14 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ## Fase 1 — Base FieldFleet ejecutable y segura
 
-**G1 — instalación reproducible, migraciones y build comprobados; CI, autorización, archivos y restauración probados en laboratorio con datos sintéticos. Gate antes de piloto con datos reales. Castellanización de superficies habilitadas e identidad MantenimientoRed verificadas, con avisos legales preservados (MR-014/MR-051).**
+**G1 — instalación reproducible en el VPS definitivo aún preoperativo; migraciones y build comprobados; CI, autorización, archivos y restauración probados con datos sintéticos sin habilitar usuarios reales. Gate antes de datos reales. Castellanización de superficies habilitadas e identidad MantenimientoRed verificadas, con avisos legales preservados (MR-014/MR-051).**
 
 ### MR-007 — Fijar stack reproducible y construir FieldFleet
 
 - [ ] **P0 · Pendiente** · Dependencias: MR-002 · Función propuesta: Plataforma/Flutter.
 - **Trabajo:** Fijar Flutter/Dart, CLI/runtime Supabase, dependencias e imágenes revisadas; reproducir build web y seleccionar plataformas móviles a validar.
 - **Candidato de reutilización / diseño:** pubspec.yaml, pubspec.lock, .github/workflows/ci.yml, deployment/.
-- **Aceptación y pruebas:** Build en LAB desde checkout limpio, versiones registradas, errores reproducibles; sin actualización masiva sin análisis.
+- **Aceptación y pruebas:** Build reproducible desde checkout limpio (CI o entorno de desarrollo), instalación en VPS definitivo, versiones registradas, errores reproducibles; sin actualización masiva sin análisis.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** pendiente; no implementado por este registro.
 
@@ -133,7 +135,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** pendiente; no implementado por este registro.
 
-### MR-011 — Red, secretos, configuración y observabilidad de LAB
+### MR-011 — Red, secretos, configuración y observabilidad del VPS definitivo
 
 - [ ] **P0 · Pendiente** · Dependencias: MR-002, MR-007 · Función propuesta: Infraestructura.
 - **Trabajo:** Revisar ejemplos Compose/Caddy, separar administración/servicios privados y externos, TLS, firewall/VPN, variables, logs sin datos sensibles y checks de salud.
@@ -396,7 +398,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ## Fase 4 — Industrialización y operativa de campo
 
-**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad del piloto; reconciliación y prueba offline cuando corresponda. Regresión de castellano e identidad comercial conforme a MR-014/MR-051. Agente técnico validado antes del piloto: fuentes vigentes y citas, aislamiento, edición/publicación del prompt y rollback, pruebas de calidad y controles de seguridad (MR-052–057). Sin proveedor autorizado o controles aprobados, mantener el agente deshabilitado y el gate de su entrega pendiente.**
+**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad de la apertura real; reconciliación y prueba offline cuando corresponda. Regresión de castellano e identidad comercial conforme a MR-014/MR-051. Agente técnico validado antes de la apertura real: fuentes vigentes y citas, aislamiento, edición/publicación del prompt y rollback, pruebas de calidad y controles de seguridad (MR-052–057). Sin proveedor autorizado o controles aprobados, mantener el agente deshabilitado y el gate de su entrega pendiente.**
 
 ### MR-038 — Inventario de red ampliado, GIS y topología
 
@@ -430,7 +432,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - [ ] **P1 · Pendiente** · Dependencias: MR-030, MR-031, MR-037 · Función propuesta: Flutter/Backend/QA.
 - **Trabajo:** Diseñar persistencia local protegida, cola de parte/fotos/medidas y movimientos autorizados, idempotencia, reintentos, conflictos, caducidad de acceso y borrado seguro; delimitar operaciones offline de alto riesgo.
 - **Candidato de reutilización / diseño:** field dashboard, photo upload, field forms y connectivity de origen.
-- **Aceptación y pruebas:** Modo avión, reinicio, cobertura intermitente y conflicto; conservar sin duplicación ni pérdida; revocación; aceptación en dispositivo real antes del piloto si necesario.
+- **Aceptación y pruebas:** Modo avión, reinicio, cobertura intermitente y conflicto; conservar sin duplicación ni pérdida; revocación; aceptación en dispositivo real antes de la apertura real si necesario.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** pendiente; no implementado por este registro.
 
@@ -533,25 +535,25 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Riesgo/rollback:** clase QA; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** pendiente; no implementado por este registro.
 
-## Fase 5 — Piloto, salida a producción y operación
+## Fase 5 — Aceptación preoperativa, apertura real y operación
 
-**G5 — aceptación operativa, cero P0 abiertos, respaldo/restauración y rollback comprobados, ventana aprobada y verificación operativa; no confundir esta planificación con autorización de despliegue.**
+**G5 — aceptación preoperativa, cero P0 abiertos, respaldo/restauración y rollback comprobados, ventana aprobada y verificación operativa; no confundir esta planificación con autorización de despliegue.**
 
-### MR-047 — Piloto controlado y formación por perfiles
+### MR-047 — Aceptación preoperativa y formación por perfiles
 
 - [ ] **P0 · Pendiente** · Dependencias: MR-012, MR-037, MR-046, MR-014, MR-051 · Función propuesta: Producto/Operaciones.
-- **Trabajo:** Definir alcance/usuarios/periodo, entorno, datos autorizados y soporte; ensayar operativa real representativa con técnicos, contrata y oficina; formación y checklist.
+- **Trabajo:** Ejecutar pruebas de aceptación representativas con fixtures sintéticos en el VPS definitivo restringido; formación y checklist, sin piloto/otro entorno ni alta de usuarios reales.
 - **Candidato de reutilización / diseño:** Shell, flujos y procedimientos acreditados.
-- **Aceptación y pruebas:** Piloto autorizado, UAT con evidencia, incidencias priorizadas, permisos y modelo SLA validados con responsables; cero P0 sin resolver antes de salida.
+- **Aceptación y pruebas:** UAT preoperativa con evidencia, incidencias priorizadas, permisos y modelo SLA validados con responsables; cero P0 sin resolver antes de apertura real.
 - **Riesgo/rollback:** clase QA; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** pendiente; no implementado por este registro.
 
-### MR-048 — Preproducción, runbooks y plan de recuperación
+### MR-048 — Preparación final, runbooks y plan de recuperación
 
 - [ ] **P0 · Pendiente** · Dependencias: MR-047, MR-012, MR-013 · Función propuesta: DevOps/QA.
-- **Trabajo:** Preparar entorno final separado, identidad/secretos, monitorización, alertas, backups y simulacro de restauración/rollback, estrategia de alta y migraciones; ventana y responsabilidades.
+- **Trabajo:** Verificar entorno definitivo instalado, identidad/secretos, monitorización, alertas, backups y restauración/rollback, retirada controlada de datos de prueba, estrategia de alta y migraciones; responsables.
 - **Candidato de reutilización / diseño:** ADR-0001, CI/CD y scripts revisados.
-- **Aceptación y pruebas:** Checklist firmado/confirmado: restauración, migraciones, rollback, soporte, smoke tests, evidencias privadas; sin tocar producción sin aprobación.
+- **Aceptación y pruebas:** Checklist firmado/confirmado: restauración, migraciones, rollback, soporte, smoke tests, evidencias privadas; sin abrir acceso real antes de aprobación.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** pendiente; no implementado por este registro.
 
@@ -564,7 +566,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** pendiente; no implementado por este registro.
 
-### MR-050 — Seguimiento, soporte y roadmap post-piloto
+### MR-050 — Seguimiento, soporte y roadmap posterior a apertura
 
 - [ ] **P1 · Pendiente** · Dependencias: MR-049 · Función propuesta: Producto/Operaciones.
 - **Trabajo:** Registrar métricas, errores, soporte, releases y backlog; revisar SLA/operativa y deudas; evaluar futuras instalaciones/averías de abonados, IA o conectores propios solo con aprobación.
@@ -575,6 +577,6 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ## Fuera del alcance y decisiones de futuro
 
-Instalación de abonados, averías de abonados, IA/MCP avanzada (excepto el agente de consulta y gobierno de conocimiento MR-052–057 comprometido en F4), optimización de rutas especializada y conectores con otros sistemas se evalúan solo posterior a MVP/piloto y con aprobación específica. No se contabilizan como deuda comprometida ni se habilitan por defecto. Los recursos comunes podrán reutilizarse sin mezclar lógicas de negocio.
+Instalación de abonados, averías de abonados, IA/MCP avanzada (excepto el agente de consulta y gobierno de conocimiento MR-052–057 comprometido en F4), optimización de rutas especializada y conectores con otros sistemas se evalúan solo posterior a MVP/apertura real y con aprobación específica. No se contabilizan como deuda comprometida ni se habilitan por defecto. Los recursos comunes podrán reutilizarse sin mezclar lógicas de negocio.
 
-**NEXT autorizado documentalmente:** MR-003/MR-004 (levantamiento con datos anonimizados), MR-001 (titularidad/licencia), MR-002 tras activación y autorización de acceso, MR-005 (gobierno), y análisis estático MR-006. No hay autorización implícita de cambios productivos.
+**NEXT autorizado documentalmente:** MR-003/MR-004 (levantamiento con datos anonimizados), MR-001 (titularidad/licencia), MR-002 acceso dedicado Claude/MCP (VPS activado/vacío según propietario), MR-005 (gobierno), y análisis estático MR-006. Instalación inicial autorizada en el VPS definitivo vacío según DEC-014; no apertura a usuarios/datos reales hasta aceptación.

@@ -1,6 +1,6 @@
 # INSTRUCCIONES DEL PROYECTO — CONOCIMIENTO PERSISTENTE Y GOBIERNO
 
-**Ámbito:** Mantenimiento Red / Fibraport · **Versión:** 001 · **Fecha:** 2026-12-16
+**Ámbito:** Mantenimiento Red / Fibraport · **Versión:** 002 · **Fecha:** 2026-12-22
 
 ## 1. Misión y fuentes
 
@@ -43,7 +43,7 @@ Ciclo: **PLANIFICAR → IMPLEMENTAR → PROBAR → INTEGRAR → DESPLEGAR (solo 
 - Está prohibido incluir secretos, credenciales, datos reales, información interna de topología/red, condiciones o tarifas contractuales, evidencias de explotación o configuración privada en Git público. Tampoco en logs, capturas, issues o artefactos públicos. Usar datos sintéticos y referencias no sensibles.
 - Principio de mínimo privilegio y separación de datos; corroborar reglas de acceso en backend y permisos por rol/ámbito.
 - No ejecutar migraciones destructivas o restauraciones sobre un entorno que contenga información útil sin respaldo, alcance y aprobación; nunca operar un entorno cuya identidad no esté verificada.
-- Entornos de laboratorio/staging y producción separados. Flujo CI con checks, revisión y controles de cambio como objetivo; validar que están realmente configurados.
+- DEC-014: un solo VPS definitivo, confirmado activo/vacío por propietario; instalación inicial autorizada tras verificar identidad y acceso. Mientras sea preoperativo, restringir acceso, usar fixtures sintéticos, CI, pruebas y restauración. No crear LAB/staging/preproducción separados. No alta de usuarios/datos reales hasta aceptación «listo para producir». Flujo CI con checks/revisión y protección; verificar que estén configurados.
 - Seguridad de backups: copia externa cifrada, restauración probada y custodia separada de claves. No declarar recuperación por mera existencia de archivos.
 - Evitar automatización de decisiones de liquidación o cobertura si las reglas no están autorizadas. IA solo como ayuda revisable, tras verificar la privacidad y autorización.
 - Las integraciones con terceros solo se construyen si se confirma su necesidad, API/datos, permiso, límites e idempotencia.

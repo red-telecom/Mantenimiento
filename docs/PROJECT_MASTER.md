@@ -79,7 +79,7 @@ Los valores de tiempo, calendarios y escalados concretos no están definidos; se
 1. **Operaciones / centro de control:** incidencias, prioridades, reloj SLA, afectación, OT, mapa, asignación, estado y alarmas.
 2. **Inventario de red / GIS:** activos, nodos, tramos, topología, relaciones y ubicaciones; altas/ediciones/importación/exportación e histórico según permisos.
 3. **Mantenimiento preventivo:** planes, calendarios, inspecciones, OT automáticas, anomalías y estado de mantenimiento.
-4. **Planificación y técnicos:** cuadrillas, zonas, disponibilidad, agenda, tareas, movilidad, formularios, mediciones, fotos, partes y cierre, con capacidad offline fiable para los flujos que el piloto requiera.
+4. **Planificación y técnicos:** cuadrillas, zonas, disponibilidad, agenda, tareas, movilidad, formularios, mediciones, fotos, partes y cierre, con capacidad offline fiable para los flujos que la apertura real requiera.
 5. **Almacén:** materiales, consumos por OT, equipos, seriales, devolución y transferencias, incluyendo stock de furgonetas si procede.
 6. **Informes:** SLA, reincidencia, tiempo de respuesta/restablecimiento, preventivos pendientes, carga y trazabilidad por zona e infraestructura.
 7. **Configuración:** estructura territorial, catálogo de infraestructura/activos, SLA, severidades, calendarios, permisos, formularios, tipos de actuación y parametrización.
@@ -96,14 +96,14 @@ La operativa comunicada por el propietario se conserva en [KB-001, secciones 2�
 ## 4. Infraestructura y base tecnológica
 
 - Base heredada: FieldFleet, Flutter/Dart, Supabase/PostgreSQL, Storage, Realtime y Edge Functions. Aún requiere adaptación empresarial y validación funcional.
-- Infraestructura acordada: consultar [ADR-0001](adr/0001-infrastructure.md), que documenta VPS, dominio, stack propuesto y pasos de seguridad. Todavía no se afirma ninguna instalación ni puesta en producción.
+- Instalación directa en el VPS definitivo activo/vacío según propietario, sin otro entorno intermedio (DEC-014). El acceso por Claude Code/MCP aún no está verificado. Infraestructura acordada: consultar [ADR-0001](adr/0001-infrastructure.md), que documenta VPS, dominio, stack propuesto y pasos de seguridad. Todavía no se afirma ninguna instalación ni puesta en producción.
 - Pruebas y producción deben estar separados. No guardar datos, credenciales ni secretos en Git. Administración del entorno privada. Mantener permisos por ámbito y rol también en el backend/RLS.
 - Antes de habilitar datos reales: instalación reproducible, migraciones versionadas, CI y pruebas de aislamiento, validación de autorizaciones, gestión segura de evidencias, backups cifrados fuera del servidor, restauración probada y rollback. Hallazgos de seguridad detallados deben mantenerse privados.
 - No confundir código de origen con funcionalidad aceptada: la auditoría inicial fue estática, sin ejecución de Flutter/Supabase ni E2E.
 
 ## 5. Hitos y criterios de aceptación
 
-Consultar el [roadmap integral (F0–F5)](../roadmap.md) y [registro de 57 tareas](BACKLOG.md), que sustituyen la secuencia resumida inicial: fundamentos → FieldFleet seguro → configuración territorial/SLA (MR-015–022) → vertical ticket/parte/material/mapeo/fichero final (MR-023–037) → operativa avanzada, preventivo y agente técnico → piloto/despliegue autorizado. Esta especificación no constituye un segundo roadmap.
+Consultar el [roadmap integral (F0–F5)](../roadmap.md) y [registro de 57 tareas](BACKLOG.md), que sustituyen la secuencia resumida inicial: fundamentos → FieldFleet seguro → configuración territorial/SLA (MR-015–022) → vertical ticket/parte/material/mapeo/fichero final (MR-023–037) → operativa avanzada, preventivo y agente técnico → aceptación en VPS definitivo preoperativo y apertura real autorizada (DEC-014). Esta especificación no constituye un segundo roadmap.
 
 Pruebas mínimas del requisito territorial/SLA:
 - Configurar dos zonas con Backhaul y FTTH, asignar políticas distintas y comprobar que cada incidencia recibe la correcta.
