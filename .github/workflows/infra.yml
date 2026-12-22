@@ -32,9 +32,20 @@ jobs:
           sudo apt-get install -y -q restic > /dev/null
           printf 'RESTIC_REPOSITORY=/opt/mantenimientored/copias-ci\nRESTIC_PASSWORD_FILE=/opt/mantenimientored/copias.clave\n' | sudo tee /opt/mantenimientored/copias.env > /dev/null
           openssl rand -hex 32 | sudo tee /opt/mantenimientored/copias.clave > /dev/null
-          echo 'fichero sintético' | sudo tee /opt/mantenimientored/supabase/volumes/storage/prueba.txt > /dev/null
-          sudo deployment/mantenimientored/copia.sh
-          sudo deployment/mantenimientored/probar-restauracion.sh
+          sudo CI=true deployment/mantenimientored/pruebas/restauracion.sh
+      - name: Las comprobaciones fallan si no se pueden ejecutar
+        run: |
+          falla() { # descripción, número mínimo de fallos
+            if sudo "${@:3}" deployment/mantenimientored/comprobar.sh > averia.log; then cat averia.log; echo "No detecta: $1"; exit 1; fi
+            cat averia.log
+            [ "$(grep -c 'no se pudo ejecutar' averia.log)" -ge "$2" ]
+          }
+          mkdir averia; printf '#!/bin/sh\nexit 1\n' > averia/docker; chmod +x averia/docker
+          falla 'Docker averiado' 5 env PATH="$PWD/averia:$PATH"
+          (cd /opt/mantenimientored/supabase && sudo docker compose stop db)
+          falla 'base de datos parada' 3 env
+          (cd /opt/mantenimientored/supabase && sudo docker compose up -d --wait)
+          sudo deployment/mantenimientored/comprobar.sh
       - name: Diagnóstico
         if: failure()
         run: |
