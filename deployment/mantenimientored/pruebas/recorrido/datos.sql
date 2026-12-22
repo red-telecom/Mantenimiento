@@ -56,3 +56,9 @@ insert into activos_red(workspace_id, codigo, nombre, clase, tipo_id, origen_id,
 insert into cuadrilla_disponibilidad(workspace_id, cuadrilla_id, tipo, desde, hasta, notas) values (:e, 'dddddddd-0000-4000-8000-000000000014', 'guardia', current_date + time '18:00', current_date + time '23:00', 'Guardia de prueba');
 insert into skills(id, workspace_id, name) values ('dddddddd-0000-4000-8000-000000000019', :e, 'Fusión de fibra');
 insert into cuadrilla_habilidades(workspace_id, cuadrilla_id, skill_id) values (:e, 'dddddddd-0000-4000-8000-000000000014', 'dddddddd-0000-4000-8000-000000000019');
+-- Conocimiento técnico inventado.
+insert into conocimientos(id, workspace_id, serie, clase, titulo, variantes, respuesta, global, estado, autor_id, publicado_por, publicado_en) values ('dddddddd-0000-4000-8000-000000000020', :e, 'dddddddd-0000-4000-8000-000000000021', 'pregunta',
+  '¿Qué se comprueba al cerrar una arqueta de prueba?', '{cierre de arqueta}', 'Que la tapa queda nivelada y sin holgura. Respuesta sintética.', true, 'publicada', :'admin', :'admin', now());
+insert into conocimiento_fragmentos(workspace_id, conocimiento_id, orden, texto, busca) select :e, id, 1, respuesta, vector_texto(titulo || ' ' || respuesta) from conocimientos where id = 'dddddddd-0000-4000-8000-000000000020';
+insert into agente_instrucciones(workspace_id, numero, estado, texto, autor_id, publicado_por, publicado_en) values (:e, 1, 'publicada', 'Responde con pasos numerados.', :'admin', :'admin', now());
+insert into agente_casos(workspace_id, pregunta, serie) values (:e, 'cierre de una arqueta', 'dddddddd-0000-4000-8000-000000000021');

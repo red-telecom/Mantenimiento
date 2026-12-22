@@ -22,8 +22,9 @@ grep -q '^tabla public\.' "$copia/huella.txt" || { echo "FALLO: huella vacía"; 
 # La clave de Vault viaja en postgresql-custom: sin ella los secretos no se descifran.
 mkdir "$tmp/custom"; tar --numeric-owner -xf "$copia/postgresql-custom.tar" -C "$tmp/custom"
 docker rm -f mr-restauracion > /dev/null 2>&1 || true
+# Las tareas programadas de la base restaurada no deben ejecutarse: cambiarían la copia.
 docker run -d --name mr-restauracion --network none -v "$tmp/custom:/etc/postgresql-custom" \
-  -e POSTGRES_PASSWORD=temporal "$imagen" > /dev/null
+  -e POSTGRES_PASSWORD=temporal "$imagen" postgres -D /etc/postgresql -c cron.launch_active_jobs=off > /dev/null
 listo=
 for _ in $(seq 90); do
   if docker logs mr-restauracion 2>&1 | grep -q 'init process complete' && docker exec mr-restauracion pg_isready -q -U postgres -h localhost; then listo=1; break; fi

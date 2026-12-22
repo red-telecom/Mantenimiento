@@ -74,6 +74,7 @@ import 'screens/settings/vendor_type_management_screen.dart';
 import 'screens/incidencias/incidencia_screen.dart';
 import 'screens/incidencias/incidencias_screen.dart';
 import 'screens/campo/campo_screen.dart';
+import 'screens/conocimiento/conocimiento_screen.dart';
 import 'screens/operaciones/operaciones_screen.dart';
 import 'screens/planificacion/planificacion_screen.dart';
 import 'screens/preventivo/preventivo_screen.dart';
@@ -741,6 +742,8 @@ class AppRouter {
             } else if (location.startsWith('/field') &&
                 !location.startsWith('/field-forms')) {
               selectedIndex = 30;
+            } else if (location.startsWith('/knowledge')) {
+              selectedIndex = 31;
             } else if (location.startsWith('/customers')) {
               selectedIndex = 4; // Customers
             } else if (location == '/financials' ||
@@ -892,6 +895,11 @@ class AppRouter {
                 key: state.pageKey,
                 child: OrdenScreen(id: state.pathParameters['id']!),
               ),
+            ),
+            GoRoute(
+              path: '/knowledge',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: ConocimientoScreen()),
             ),
             GoRoute(
               path: '/field',

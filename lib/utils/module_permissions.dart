@@ -32,6 +32,10 @@ const List<String> orderedModuleKeys = [
   'bid_requests',
   'team',
   'reports',
+  'knowledge',
+  'knowledge_review',
+  'agent_prompt',
+  'agent_prompt_review',
   'settings',
 ];
 
@@ -55,6 +59,10 @@ const Map<String, ModuleGroup> moduleGroups = {
   'bid_requests': ModuleGroup.contactsDocs,
   'team': ModuleGroup.system,
   'reports': ModuleGroup.system,
+  'knowledge': ModuleGroup.core,
+  'knowledge_review': ModuleGroup.core,
+  'agent_prompt': ModuleGroup.core,
+  'agent_prompt_review': ModuleGroup.core,
   'settings': ModuleGroup.system,
 };
 
@@ -78,6 +86,10 @@ const Map<String, String> modulePermissionLabels = {
   'bid_requests': 'Peticiones de oferta',
   'team': 'Equipo',
   'reports': 'Informes',
+  'knowledge': 'Conocimiento técnico',
+  'knowledge_review': 'Publicar conocimiento',
+  'agent_prompt': 'Instrucciones del agente',
+  'agent_prompt_review': 'Publicar instrucciones',
   'settings': 'Ajustes',
 };
 
@@ -120,6 +132,14 @@ const Map<String, String> modulePermissionDescriptions = {
       'Ver a las personas del equipo y sus asignaciones.',
   'reports':
       'Consultar y exportar informes.',
+  'knowledge':
+      'Consultar los documentos y preguntas publicados. Con edición, preparar versiones nuevas.',
+  'knowledge_review':
+      'Con edición, publicar, devolver y retirar versiones.',
+  'agent_prompt':
+      'Ver las instrucciones y sus pruebas. Con edición, preparar cambios.',
+  'agent_prompt_review':
+      'Con edición, publicar instrucciones y volver a una versión anterior.',
   'settings':
       'Configurar el espacio de trabajo.',
 };
