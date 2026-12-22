@@ -4,34 +4,22 @@ import 'cost_plus_type.dart';
 import 'job_type.dart';
 
 enum ProjectStatus {
-  lead,
-  bidding,
-  proposalSent,
-  awarded,
+  planned,
   active,
   onHold,
   complete,
-  lost,
   canceled;
 
   String get displayName {
     switch (this) {
-      case ProjectStatus.lead:
-        return 'Cliente potencial';
-      case ProjectStatus.bidding:
-        return 'En licitación';
-      case ProjectStatus.proposalSent:
-        return 'Propuesta enviada';
-      case ProjectStatus.awarded:
-        return 'Adjudicado';
+      case ProjectStatus.planned:
+        return 'Previsto';
       case ProjectStatus.active:
         return 'Activo';
       case ProjectStatus.onHold:
         return 'En pausa';
       case ProjectStatus.complete:
         return 'Terminado';
-      case ProjectStatus.lost:
-        return 'Perdido';
       case ProjectStatus.canceled:
         return 'Cancelado';
     }
@@ -39,32 +27,24 @@ enum ProjectStatus {
 
   String get shortDescription {
     switch (this) {
-      case ProjectStatus.lead:
-        return 'Nueva oportunidad';
-      case ProjectStatus.bidding:
-        return 'Preparando precios';
-      case ProjectStatus.proposalSent:
-        return 'Oferta enviada';
-      case ProjectStatus.awarded:
-        return 'Ganado, sin empezar';
+      case ProjectStatus.planned:
+        return 'Preparado, sin empezar';
       case ProjectStatus.active:
         return 'Trabajo en curso';
       case ProjectStatus.onHold:
         return 'Pausado temporalmente';
       case ProjectStatus.complete:
         return 'Trabajo terminado';
-      case ProjectStatus.lost:
-        return 'Oportunidad no ganada';
       case ProjectStatus.canceled:
         return 'Detenido o retirado';
     }
   }
 
-  /// The database column uses snake_case values.
+  /// La base conserva los valores del esquema de origen: «previsto» es awarded.
   String get dbValue {
     switch (this) {
-      case ProjectStatus.proposalSent:
-        return 'proposal_sent';
+      case ProjectStatus.planned:
+        return 'awarded';
       case ProjectStatus.onHold:
         return 'on_hold';
       default:
@@ -75,14 +55,11 @@ enum ProjectStatus {
   static ProjectStatus fromString(String status) {
     switch (status.toLowerCase()) {
       case 'lead':
-        return ProjectStatus.lead;
       case 'bidding':
-        return ProjectStatus.bidding;
       case 'proposal_sent':
-      case 'proposalsent':
-        return ProjectStatus.proposalSent;
       case 'awarded':
-        return ProjectStatus.awarded;
+      case 'planned':
+        return ProjectStatus.planned;
       case 'active':
         return ProjectStatus.active;
       case 'on_hold':
@@ -91,7 +68,6 @@ enum ProjectStatus {
       case 'complete':
         return ProjectStatus.complete;
       case 'lost':
-        return ProjectStatus.lost;
       case 'canceled':
         return ProjectStatus.canceled;
       default:
@@ -100,23 +76,10 @@ enum ProjectStatus {
   }
 
   /// Whether this status represents an "open" project (work may happen).
-  bool get isOpen => this == active || this == onHold || this == awarded;
-
-  /// Whether this status represents a pre-sale pipeline stage.
-  bool get isPipeline =>
-      this == lead || this == bidding || this == proposalSent;
+  bool get isOpen => this == planned || this == active || this == onHold;
 
   /// Whether this status is a terminal state.
-  bool get isClosed => this == complete || this == lost || this == canceled;
-
-  /// Whether the estimate has been approved (quote approved, sent, or signed).
-  bool get isEstimateApproved =>
-      this == proposalSent ||
-      this == awarded ||
-      this == active ||
-      this == onHold ||
-      this == complete ||
-      this == canceled;
+  bool get isClosed => this == complete || this == canceled;
 }
 
 enum ProjectUpdateField {

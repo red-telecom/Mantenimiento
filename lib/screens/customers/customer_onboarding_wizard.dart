@@ -18,7 +18,6 @@ import '../../models/customer_type_config.dart';
 import '../../models/user.dart';
 import '../../widgets/customers/customer_type_badge.dart';
 import '../../models/customer_status.dart';
-import '../../models/customer_source.dart';
 import '../../utils/country_list.dart';
 import '../../widgets/common/primary_contact_prompt.dart';
 import '../../widgets/customers/customer_location_form.dart';
@@ -95,8 +94,6 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
 
   // Step 4: Classification
   CustomerStatus _selectedStatus = CustomerStatus.active;
-  CustomerSource? _selectedSource;
-  final _referrerNameController = TextEditingController();
   String? _selectedParentId;
   List<Customer> _availableParents = [];
   bool _taxExempt = false;
@@ -284,8 +281,6 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
           _zipController.text = customer.zipCode ?? '';
           _selectedCountry = customer.country;
           _selectedStatus = customer.status;
-          _selectedSource = customer.source;
-          _referrerNameController.text = customer.referrerName ?? '';
           _selectedParentId = customer.parentCustomerId;
           _taxExempt = customer.taxExempt;
           _notesController.text = customer.notes ?? '';
@@ -347,7 +342,6 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
     _cityController.dispose();
     _stateController.dispose();
     _zipController.dispose();
-    _referrerNameController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -572,12 +566,6 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
         contacts: _contacts,
         parentCustomerId: _selectedParentId,
         status: _selectedStatus,
-        source: _selectedSource,
-        referrerName: _selectedSource == CustomerSource.referral
-            ? _referrerNameController.text.trim().isNotEmpty
-                  ? _referrerNameController.text.trim()
-                  : null
-            : null,
         tagIds: _selectedTagIds,
         accountOwnerId: _selectedOwnerId,
         companyName: _companyNameController.text.trim().isEmpty
@@ -743,12 +731,6 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
             : _zipController.text.trim(),
         'country': _selectedCountry,
         'status': _selectedStatus.name,
-        'source': _selectedSource?.name,
-        'referrerName': _selectedSource == CustomerSource.referral
-            ? _referrerNameController.text.trim().isNotEmpty
-                  ? _referrerNameController.text.trim()
-                  : null
-            : null,
         'parentCustomerId': _selectedParentId,
         'taxExempt': _taxExempt,
         'notes': _notesController.text.trim().isEmpty
@@ -1986,52 +1968,6 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
           ),
           const SizedBox(height: 20),
 
-          // Source
-          _buildFieldLabel(
-            '¿Cómo conseguiste este cliente?',
-            required: false,
-          ),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<CustomerSource?>(
-            borderRadius: AppRadius.cardRadius,
-            value: _selectedSource,
-            decoration: const InputDecoration(
-              hintText: 'Seleccionar origen',
-              border: OutlineInputBorder(),
-              prefixIcon: Icon(Icons.source),
-            ),
-            items: [
-              const DropdownMenuItem<CustomerSource?>(
-                value: null,
-                child: Text('Sin especificar'),
-              ),
-              ...CustomerSource.values.map((source) {
-                return DropdownMenuItem(
-                  value: source,
-                  child: Text(source.displayName),
-                );
-              }),
-            ],
-            onChanged: (value) {
-              setState(() => _selectedSource = value);
-            },
-          ),
-          if (_selectedSource == CustomerSource.referral) ...[
-            const SizedBox(height: 16),
-            StackedField(
-              label: 'Nombre del recomendador',
-              child: TextFormField(
-                controller: _referrerNameController,
-                decoration: const InputDecoration(
-                  hintText: '¿Quién recomendó a este cliente?',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.person_outline),
-                ),
-              ),
-            ),
-          ],
-          const SizedBox(height: 20),
-
           // Parent Company
           _buildFieldLabel('Empresa matriz', required: false),
           const SizedBox(height: 8),
@@ -2556,19 +2492,12 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                     ),
 
                   // Classification Section
-                  if (_selectedSource != null ||
-                      _selectedParentId != null ||
-                      _taxExempt) ...[
+                  if (_selectedParentId != null || _taxExempt) ...[
                     const SizedBox(height: 16),
                     _buildReviewSection(
                       icon: Icons.category,
                       title: 'Clasificación',
                       content: [
-                        if (_selectedSource != null)
-                          'Origen: ${_selectedSource!.displayName}',
-                        if (_selectedSource == CustomerSource.referral &&
-                            _referrerNameController.text.isNotEmpty)
-                          'Recomendador: ${_referrerNameController.text}',
                         if (_selectedParentId != null)
                           'Matriz: ${_availableParents.firstWhere((p) => p.id == _selectedParentId).displayName}',
                         if (_taxExempt) 'Exento de impuestos: Sí',

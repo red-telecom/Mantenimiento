@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'customer_contact.dart';
 import 'customer_status.dart';
-import 'customer_source.dart';
 
 /// Parse DateTime from either Firestore Timestamp or ISO 8601 string (Supabase)
 DateTime _parseDateTime(dynamic value) {
@@ -34,8 +33,6 @@ class Customer {
 
   // New Phase 1 fields
   final CustomerStatus status;
-  final CustomerSource? source;
-  final String? referrerName; // Used when source is referral
   final List<String> tagIds;
   final String? accountOwnerId;
   final String? logoUrl;
@@ -65,8 +62,6 @@ class Customer {
     String? legacyPhone,
     this.parentCustomerId,
     this.status = CustomerStatus.active,
-    this.source,
-    this.referrerName,
     List<String>? tagIds,
     this.accountOwnerId,
     this.logoUrl,
@@ -173,10 +168,6 @@ class Customer {
       status: json['status'] != null
           ? CustomerStatus.fromString(json['status'] as String)
           : CustomerStatus.active, // Default to active for existing customers
-      source: json['source'] != null
-          ? CustomerSource.fromString(json['source'] as String)
-          : null,
-      referrerName: json['referrerName'] as String?,
       tagIds: json['tagIds'] != null
           ? List<String>.from(json['tagIds'] as List)
           : [],
@@ -213,8 +204,6 @@ class Customer {
       'parentCustomerId': parentCustomerId,
       // Phase 1 fields
       'status': status.name,
-      'source': source?.toDbValue(),
-      'referrerName': referrerName,
       'tagIds': tagIds,
       'accountOwnerId': accountOwnerId,
       'logoUrl': logoUrl,
@@ -243,8 +232,6 @@ class Customer {
     List<CustomerContact>? contacts,
     String? parentCustomerId,
     CustomerStatus? status,
-    CustomerSource? source,
-    String? referrerName,
     List<String>? tagIds,
     String? accountOwnerId,
     String? logoUrl,
@@ -273,8 +260,6 @@ class Customer {
       legacyPhone: _legacyPhone,
       parentCustomerId: parentCustomerId ?? this.parentCustomerId,
       status: status ?? this.status,
-      source: source ?? this.source,
-      referrerName: referrerName ?? this.referrerName,
       tagIds: tagIds ?? this.tagIds,
       accountOwnerId: accountOwnerId ?? this.accountOwnerId,
       logoUrl: logoUrl ?? this.logoUrl,

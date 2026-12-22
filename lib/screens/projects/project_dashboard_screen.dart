@@ -365,8 +365,6 @@ class _ActivityCard extends StatelessWidget {
         return Icons.schedule;
       case 'complete':
         return Icons.check_circle;
-      case 'bidding':
-        return Icons.gavel;
       default:
         return Icons.circle;
     }
@@ -451,8 +449,6 @@ class _ActivityCard extends StatelessWidget {
         return AppColors.info;
       case 'complete':
         return AppColors.success;
-      case 'bidding':
-        return AppColors.secondary;
       default:
         return AppColors.textTertiary;
     }

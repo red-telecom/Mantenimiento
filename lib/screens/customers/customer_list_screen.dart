@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../theme/theme.dart';
 import '../../models/customer.dart';
 import '../../models/customer_status.dart';
-import '../../models/customer_source.dart';
 import '../../models/user.dart';
 import '../../services/service_locator.dart';
 import '../../services/supabase/customer_service.dart' show CustomerStats;
@@ -53,7 +52,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
 
   // Phase 1 filters
   CustomerStatus? _statusFilter;
-  CustomerSource? _sourceFilter;
   String? _ownerFilter;
   String? _sortColumn;
   bool _sortAscending = true;
@@ -236,7 +234,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
                       final bool hasFilters =
                           _searchQuery.isNotEmpty ||
                           _statusFilter != null ||
-                          _sourceFilter != null ||
                           _ownerFilter != null ||
                           _recordFilter == CustomerRecordFilter.archived;
                       return EntityRecordEmptyState(
@@ -251,7 +248,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
                           setState(() {
                             _searchQuery = '';
                             _statusFilter = null;
-                            _sourceFilter = null;
                             _ownerFilter = null;
                             _recordFilter = CustomerRecordFilter.active;
                             _sortColumn = null;
@@ -334,7 +330,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
 
   int get _activeFilterCount =>
       (_statusFilter != null ? 1 : 0) +
-      (_sourceFilter != null ? 1 : 0) +
       (_ownerFilter != null ? 1 : 0);
 
   Widget _buildHeader() {
@@ -433,14 +428,12 @@ class _CustomerListScreenState extends State<CustomerListScreen>
       builder: (ctx) {
         return _CustomerFilterDialog(
           selectedStatus: _statusFilter,
-          selectedSource: _sourceFilter,
           recordFilter: _recordFilter,
           savedViews: _savedViews,
           activeSavedViewId: _activeSavedViewId,
-          onApply: (status, source, recordFilter) {
+          onApply: (status, recordFilter) {
             setState(() {
               _statusFilter = status;
-              _sourceFilter = source;
               _recordFilter = recordFilter;
               _activeSavedViewId = null;
             });
@@ -450,11 +443,10 @@ class _CustomerListScreenState extends State<CustomerListScreen>
             Navigator.of(ctx).pop();
             _applySavedViewById(viewId);
           },
-          onSaveView: (status, source, recordFilter) {
+          onSaveView: (status, recordFilter) {
             Navigator.of(ctx).pop();
             _showSaveViewDialog(
               status: status,
-              source: source,
               recordFilter: recordFilter,
             );
           },
@@ -481,7 +473,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
       _viewType = selectedView.viewType;
       _recordFilter = selectedView.recordFilter;
       _statusFilter = selectedView.status;
-      _sourceFilter = selectedView.source;
       _sortColumn = selectedView.sortColumn;
       _sortAscending = selectedView.sortAscending;
       _activeSavedViewId = selectedView.id;
@@ -491,7 +482,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
 
   Future<void> _showSaveViewDialog({
     required CustomerStatus? status,
-    required CustomerSource? source,
     required CustomerRecordFilter recordFilter,
   }) async {
     final controller = TextEditingController();
@@ -502,7 +492,7 @@ class _CustomerListScreenState extends State<CustomerListScreen>
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'p. ej., Contactos potenciales archivados'),
+          decoration: const InputDecoration(hintText: 'p. ej., Operadores archivados'),
           onSubmitted: (value) {
             final trimmed = value.trim();
             if (trimmed.isNotEmpty) {
@@ -535,7 +525,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
       viewType: _viewType,
       recordFilter: recordFilter,
       status: status,
-      source: source,
       sortColumn: _sortColumn,
       sortAscending: _sortAscending,
       createdAt: DateTime.now(),
@@ -581,9 +570,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
       filtered = filtered.where((c) => c.status == _statusFilter).toList();
     }
 
-    if (_sourceFilter != null) {
-      filtered = filtered.where((c) => c.source == _sourceFilter).toList();
-    }
 
     if (_ownerFilter != null) {
       filtered = filtered
@@ -612,7 +598,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
   static const double _colContact = 180;
   static const double _colPhone = 140;
   static const double _colStatus = 120;
-  static const double _colSource = 130;
   static const double _colCity = 140;
   static const double _colUpdated = 120;
   static const double _colJobsCount = 90;
@@ -644,13 +629,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
       id: 'status',
       label: 'Estado',
       defaultWidth: _colStatus,
-      minWidth: 80,
-      maxWidth: 200,
-    ),
-    TableColumnSchema(
-      id: 'source',
-      label: 'Origen',
-      defaultWidth: _colSource,
       minWidth: 80,
       maxWidth: 200,
     ),
@@ -725,10 +703,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
           result = aEmail.toLowerCase().compareTo(bEmail.toLowerCase());
         case 'status':
           result = a.status.displayName.compareTo(b.status.displayName);
-        case 'source':
-          final aSource = a.source?.displayName ?? '';
-          final bSource = b.source?.displayName ?? '';
-          result = aSource.compareTo(bSource);
         case 'city':
           result = (a.city ?? '').toLowerCase().compareTo(
             (b.city ?? '').toLowerCase(),
@@ -872,19 +846,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
                 ),
                 const SizedBox(width: _colGap),
                 SizedBox(
-                  width: _colW('source', _colSource),
-                  child: Text(
-                    customer.source?.displayName ?? '\u2014',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: _colGap),
-                SizedBox(
                   width: _colW('city', _colCity),
                   child: Text(
                     customer.city ?? '\u2014',
@@ -986,7 +947,6 @@ class _CustomerSavedView {
   final CustomerViewType viewType;
   final CustomerRecordFilter recordFilter;
   final CustomerStatus? status;
-  final CustomerSource? source;
   final String? sortColumn;
   final bool sortAscending;
   final DateTime createdAt;
@@ -998,7 +958,6 @@ class _CustomerSavedView {
     required this.viewType,
     required this.recordFilter,
     required this.status,
-    required this.source,
     required this.sortColumn,
     required this.sortAscending,
     required this.createdAt,
@@ -1011,17 +970,6 @@ class _CustomerSavedView {
       for (final value in CustomerStatus.values) {
         if (value.name == statusName) {
           parsedStatus = value;
-          break;
-        }
-      }
-    }
-
-    CustomerSource? parsedSource;
-    final sourceName = map['source'] as String?;
-    if (sourceName != null) {
-      for (final value in CustomerSource.values) {
-        if (value.name == sourceName) {
-          parsedSource = value;
           break;
         }
       }
@@ -1044,7 +992,6 @@ class _CustomerSavedView {
       viewType: viewType,
       recordFilter: recordFilter,
       status: parsedStatus,
-      source: parsedSource,
       sortColumn: map['sort_column'] as String?,
       sortAscending: map['sort_ascending'] as bool? ?? true,
       createdAt:
@@ -1061,7 +1008,6 @@ class _CustomerSavedView {
       'view_type': viewType.name,
       'record_filter': recordFilter.name,
       'status': status?.name,
-      'source': source?.name,
       'sort_column': sortColumn,
       'sort_ascending': sortAscending,
       'created_at': createdAt.toIso8601String(),
@@ -1115,19 +1061,16 @@ class _ToggleIconButton extends StatelessWidget {
 /// Centered filter dialog for customers.
 class _CustomerFilterDialog extends StatefulWidget {
   final CustomerStatus? selectedStatus;
-  final CustomerSource? selectedSource;
   final CustomerRecordFilter recordFilter;
   final List<_CustomerSavedView> savedViews;
   final String? activeSavedViewId;
   final void Function(
     CustomerStatus? status,
-    CustomerSource? source,
     CustomerRecordFilter recordFilter,
   )
   onApply;
   final void Function(
     CustomerStatus? status,
-    CustomerSource? source,
     CustomerRecordFilter recordFilter,
   )
   onSaveView;
@@ -1136,7 +1079,6 @@ class _CustomerFilterDialog extends StatefulWidget {
 
   const _CustomerFilterDialog({
     required this.selectedStatus,
-    required this.selectedSource,
     required this.recordFilter,
     required this.savedViews,
     required this.activeSavedViewId,
@@ -1152,16 +1094,14 @@ class _CustomerFilterDialog extends StatefulWidget {
 
 class _CustomerFilterDialogState extends State<_CustomerFilterDialog> {
   late CustomerStatus? _status;
-  late CustomerSource? _source;
   late CustomerRecordFilter _recordFilter;
 
-  bool get _hasAnyFilter => _status != null || _source != null;
+  bool get _hasAnyFilter => _status != null;
 
   @override
   void initState() {
     super.initState();
     _status = widget.selectedStatus;
-    _source = widget.selectedSource;
     _recordFilter = widget.recordFilter;
   }
 
@@ -1190,7 +1130,6 @@ class _CustomerFilterDialogState extends State<_CustomerFilterDialog> {
                       onPressed: () {
                         setState(() {
                           _status = null;
-                          _source = null;
                         });
                       },
                       child: const Text('Borrar todo'),
@@ -1230,29 +1169,6 @@ class _CustomerFilterDialogState extends State<_CustomerFilterDialog> {
                         ),
                       ),
                       searchHint: 'Buscar estados...',
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  // ── Source ──
-                  _buildSection(
-                    icon: Icons.source_outlined,
-                    title: 'Origen',
-                    subtitle: _source?.displayName ?? 'Cualquiera',
-                    isActive: _source != null,
-                    child: SearchableFilterChips(
-                      items: CustomerSource.values
-                          .map((s) => (id: s.name, label: s.displayName))
-                          .toList(),
-                      selectedId: _source?.name,
-                      allLabel: 'Cualquiera',
-                      onAllSelected: () => setState(() => _source = null),
-                      onItemSelected: (id) => setState(
-                        () => _source = CustomerSource.values.firstWhere(
-                          (s) => s.name == id,
-                        ),
-                      ),
-                      searchHint: 'Buscar orígenes...',
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1350,7 +1266,7 @@ class _CustomerFilterDialogState extends State<_CustomerFilterDialog> {
                 children: [
                   TextButton.icon(
                     onPressed: () =>
-                        widget.onSaveView(_status, _source, _recordFilter),
+                        widget.onSaveView(_status, _recordFilter),
                     icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                     label: const Text('Guardar vista'),
                   ),
@@ -1362,7 +1278,7 @@ class _CustomerFilterDialogState extends State<_CustomerFilterDialog> {
                   const SizedBox(width: 8),
                   FilledButton(
                     onPressed: () =>
-                        widget.onApply(_status, _source, _recordFilter),
+                        widget.onApply(_status, _recordFilter),
                     child: const Text('Aplicar'),
                   ),
                 ],

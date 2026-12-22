@@ -100,7 +100,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
   final _descriptionController = TextEditingController();
   final dynamic _userService = ServiceLocator.userService;
   final dynamic _workspaceMemberService = ServiceLocator.workspaceMemberService;
-  ProjectStatus _selectedStatus = ProjectStatus.bidding;
+  ProjectStatus _selectedStatus = ProjectStatus.planned;
   DateTime? _selectedStartDate;
   DateTime? _selectedCompletionDate;
   String? _selectedCustomerId;

@@ -59,7 +59,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
   Future<
     ({
       int openProjects,
-      int pipelineProjects,
       bool complianceAtRisk,
     })
   >?
@@ -360,7 +359,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
           FutureBuilder<
             ({
               int openProjects,
-              int pipelineProjects,
               bool complianceAtRisk,
             })
           >(
@@ -381,11 +379,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                     icon: Icons.work_outline,
                     label: '$pluralTerminology abiertos',
                     value: '${summary.openProjects}',
-                  ),
-                  EntityDetailInfoRow(
-                    icon: Icons.track_changes_outlined,
-                    label: '$pluralTerminology en cartera',
-                    value: '${summary.pipelineProjects}',
                   ),
                   EntityDetailInfoRow(
                     icon: summary.complianceAtRisk
@@ -418,7 +411,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
   Future<
     ({
       int openProjects,
-      int pipelineProjects,
       bool complianceAtRisk,
     })
   >
@@ -427,9 +419,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
 
     return (
       openProjects: projects.where((project) => project.status.isOpen).length,
-      pipelineProjects: projects
-          .where((project) => project.status.isPipeline)
-          .length,
       complianceAtRisk:
           vendor.hasExpiredLicenses ||
           vendor.hasExpiringSoonInsuranceOrLicenses,

@@ -667,9 +667,7 @@ class SupabaseCustomerService {
   }
 
   /// Aggregated stats for a single customer card / table row.
-  /// Open jobs = ProjectStatus.isOpen (active, on hold, awarded).
-  /// Closed jobs = ProjectStatus.isClosed (complete, lost, canceled).
-  /// Pipeline stages (lead, bidding, proposal sent) are excluded from both.
+  /// Abiertos: previstos, activos y en pausa. Cerrados: terminados y cancelados.
   Future<CustomerStats> getCustomerStats(String customerId) async {
     try {
       final Future<List<Map<String, dynamic>>> projectsFuture = _supabase
@@ -854,8 +852,6 @@ class SupabaseCustomerService {
       'tagIds': tags,
       'accountOwnerId': row['account_owner_id'],
       'status': row['status'],
-      'source': row['source'],
-      'referrerName': row['referrer_name'],
       'businessPhone': row['business_phone'],
       'businessEmail': row['business_email'],
       'website': row['website'],
@@ -882,8 +878,6 @@ class SupabaseCustomerService {
       'is_active': customer.isActive,
       'parent_customer_id': customer.parentCustomerId,
       'status': customer.status.name,
-      'source': customer.source?.toDbValue(),
-      'referrer_name': customer.referrerName,
       'account_owner_id': customer.accountOwnerId,
       'business_phone': customer.businessPhone,
       'business_email': customer.businessEmail,
@@ -934,8 +928,6 @@ class SupabaseCustomerService {
     'business_email',
     'website',
     'status',
-    'source',
-    'referrer_name',
     'account_owner_id',
     'logo_url',
     'address',

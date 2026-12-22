@@ -372,19 +372,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
               actionIcon: Icons.open_in_new,
               actionTooltip: 'Abrir sitio web',
             ),
-          if (_customer!.source != null)
-            EntityDetailInfoRow(
-              icon: _customer!.source!.icon,
-              label: 'Origen',
-              value: _customer!.source!.displayName,
-            ),
-          if (_customer!.referrerName != null &&
-              _customer!.referrerName!.isNotEmpty)
-            EntityDetailInfoRow(
-              icon: Icons.person_outline,
-              label: 'Recomendado por',
-              value: _customer!.referrerName!,
-            ),
           if (_customer!.accountOwnerId != null &&
               _customer!.accountOwnerId!.isNotEmpty)
             EntityDetailInfoRow(

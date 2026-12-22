@@ -119,7 +119,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
   final _purchaseOrderController = TextEditingController();
 
   // Step 4: Timeline
-  ProjectStatus _selectedStatus = ProjectStatus.bidding;
+  ProjectStatus _selectedStatus = ProjectStatus.planned;
   DateTime? _selectedStartDate;
   DateTime? _selectedCompletionDate;
   DateTime? _dateRequestReceived;
