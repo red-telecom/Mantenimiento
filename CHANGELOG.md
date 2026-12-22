@@ -126,6 +126,8 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Un técnico ya no puede cancelar una orden: la rechaza con motivo.
 - Desplegado `dbb1bc5` (incidencias y órdenes) con copia previa: matriz de 404 casos sin fallos, pruebas de zonas, SLA e incidencias correctas, restauración verificada con 225 huellas y comprobación del servidor sin fallos.
 
-**Verificación:** matriz de permisos ampliada a 423 casos y recorrido con sesión como administración y como técnico.
+- Desplegado después `e44f4f2` (asignaciones, material, responsables y adjuntos), también con copia previa y cinco migraciones.
+
+**Verificación en la instalación con `e44f4f2`:** 423 casos de permisos sin fallos; zonas, SLA, incidencias, asignaciones y material correctos; restauración con 234 huellas iguales en 23 s; comprobación del servidor sin fallos; acceso ajeno a la red autorizada, 403. El recorrido con sesión no encontró textos en inglés. Los diálogos de adjuntar y de elegir responsable no salen en sus capturas.
 
 **NEXT:** ficheros de muestra Q-002 a Q-004 para el parte de contrata, las partidas y el fichero final.
