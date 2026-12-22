@@ -7,6 +7,7 @@ import '../../providers/workspace_provider.dart';
 import '../../services/supabase/settings_audit_service.dart';
 import '../../theme/theme.dart';
 import '../../utils/app_time_formatter.dart';
+import '../../utils/etiquetas.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
 
@@ -33,18 +34,73 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
   DateTime? _dateFrom;
   DateTime? _dateTo;
 
-  static const List<String> _eventTypes = [
-    'workspace.updated',
-    'workspace_settings_profile.created',
-    'workspace_settings_profile.renamed',
-    'workspace_settings_profile.deleted',
-    'workspace_settings_profile.applied',
-    'workspace_member.added',
-    'workspace_member.removed',
-    'workspace_member.role_updated',
-    'workspace_member.skills_updated',
-    'workspace_member.settings_updated',
-  ];
+  static const _acciones = <String, String>{
+    'insert': 'Alta',
+    'update': 'Cambio',
+    'delete': 'Baja',
+    'workspace.updated': 'Espacio de trabajo cambiado',
+    'workspace_settings_profile.created': 'Perfil de ajustes creado',
+    'workspace_settings_profile.renamed': 'Perfil de ajustes renombrado',
+    'workspace_settings_profile.deleted': 'Perfil de ajustes eliminado',
+    'workspace_settings_profile.applied': 'Perfil de ajustes aplicado',
+    'workspace_member.added': 'Persona añadida',
+    'workspace_member.removed': 'Persona retirada',
+    'workspace_member.role_updated': 'Rol cambiado',
+    'workspace_member.role_template_updated': 'Plantilla de rol cambiada',
+    'workspace_member.skills_updated': 'Competencias cambiadas',
+    'workspace_member.settings_updated': 'Ajustes de persona cambiados',
+    'role_template.created': 'Rol creado',
+    'role_template.updated': 'Permisos de rol cambiados',
+    'role_template.deleted': 'Rol eliminado',
+  };
+  static const _destinos = <String, String>{
+    'activos_red': 'Elemento de red',
+    'agente_casos': 'Caso de prueba del agente',
+    'agente_instrucciones': 'Instrucciones del agente',
+    'almacenes': 'Almacén',
+    'calendario_festivos': 'Festivo',
+    'calendario_tramos': 'Horario',
+    'calendarios': 'Calendario',
+    'conocimientos': 'Conocimiento de ingeniería',
+    'cuadrilla_disponibilidad': 'Disponibilidad de cuadrilla',
+    'cuadrilla_miembros': 'Miembro de cuadrilla',
+    'cuadrilla_zonas': 'Zona de cuadrilla',
+    'cuadrillas': 'Cuadrilla',
+    'equivalencia_reglas': 'Regla de equivalencia',
+    'equivalencias': 'Equivalencia de partidas',
+    'inventory_stock_movements': 'Movimiento de material',
+    'partida_catalogos': 'Catálogo de partidas',
+    'partida_versiones': 'Versión de catálogo',
+    'planes_preventivos': 'Plan preventivo',
+    'role_template': 'Rol',
+    'sla_asignaciones': 'Regla de SLA',
+    'sla_avisos': 'Aviso de SLA',
+    'sla_objetivos': 'Objetivo de SLA',
+    'sla_politicas': 'Política de SLA',
+    'sla_versiones': 'Versión de SLA',
+    'tickets': 'Ticket',
+    'tipos_infraestructura': 'Tipo de infraestructura',
+    'workspace': 'Espacio de trabajo',
+    'workspace_member': 'Persona',
+    'workspace_settings_profile': 'Perfil de ajustes',
+    'zona_agrupaciones': 'Agrupación de zonas',
+    'zona_infraestructuras': 'Infraestructura de zona',
+    'zonas': 'Zona',
+  };
+
+  static String _titulo(SettingsAuditEvent e) {
+    final accion = _acciones[e.eventType] ?? etiqueta(e.eventType);
+    return e.eventType.contains('.')
+        ? accion
+        : '$accion · ${_destinos[e.targetType] ?? etiqueta(e.targetType)}';
+  }
+
+  /// El nombre de lo cambiado, si el registro lo guarda.
+  static String? _nombre(SettingsAuditEvent e) {
+    final d = e.afterData ?? e.beforeData;
+    final n = d?['nombre'] ?? d?['titulo'] ?? d?['name'] ?? d?['numero'];
+    return n?.toString();
+  }
 
   String? _loadedWorkspaceId;
 
@@ -183,16 +239,16 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
   void _showEventDetails(SettingsAuditEvent event) {
     final timezone = context.read<WorkspaceProvider>().timezone;
     final beforeJson = event.beforeData == null
-        ? 'null'
+        ? '—'
         : const JsonEncoder.withIndent('  ').convert(event.beforeData);
     final afterJson = event.afterData == null
-        ? 'null'
+        ? '—'
         : const JsonEncoder.withIndent('  ').convert(event.afterData);
 
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(event.eventType),
+        title: Text(_titulo(event)),
         content: SizedBox(
           width: 720,
           child: SingleChildScrollView(
@@ -200,7 +256,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SelectableText('Autor: ${event.actorDisplayName}'),
-                SelectableText('Destino: ${event.targetType}:${event.targetId}'),
+                SelectableText('Identificador: ${event.targetId}'),
                 SelectableText(
                   'Fecha: ${AppTimeFormatter.formatDateTime(event.createdAt, timezone: timezone)}',
                 ),
@@ -284,12 +340,9 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
                           value: '',
                           child: Text('Todos los eventos'),
                         ),
-                        ..._eventTypes.map(
-                          (eventType) => DropdownMenuItem<String>(
-                            value: eventType,
-                            child: Text(eventType),
-                          ),
-                        ),
+                        for (final a in _acciones.entries)
+                          DropdownMenuItem<String>(
+                              value: a.key, child: Text(a.value)),
                       ],
                       onChanged: (value) async {
                         setState(() {
@@ -391,9 +444,9 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
 
                       final event = _events[index];
                       return ListTile(
-                        title: Text(event.eventType),
+                        title: Text(_titulo(event)),
                         subtitle: Text(
-                          '${event.actorDisplayName} • ${event.targetType}:${event.targetId} • ${AppTimeFormatter.formatDateTime(event.createdAt, timezone: workspaceTimezone)}',
+                          '${_nombre(event) == null ? '' : '${_nombre(event)} • '}${event.actorDisplayName} • ${AppTimeFormatter.formatDateTime(event.createdAt, timezone: workspaceTimezone)}',
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => _showEventDetails(event),

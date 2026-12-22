@@ -17,7 +17,7 @@ const visibles = {
   automatizaciones: '/settings/automations', 'campos-propios': '/settings/custom-fields', zonas: '/settings/zones', sla: '/settings/sla',
 };
 const ocultas = ['/financials', '/vehicles', '/time-tracking', '/opportunities', '/ai-assistant', `/projects/${P}03/budget`, `/projects/${P}03/plans`, '/settings/api-keys', '/documents/create', '/settings/document-numbering'];
-const ingles = /\b(the|and|with|your|you|this|for|from|not|are|has|add|new|create|edit|delete|save|cancel|search|loading|settings|team|tasks?|projects?|customers?|vendors?|files?|status|due|details|overview|unknown|failed|select|view|all|none|no \w+ yet)\b/i;
+const ingles = /\b(the|and|with|your|you|this|for|from|not|are|has|add|new|update|insert|create|edit|delete|save|cancel|search|loading|settings|team|tasks?|projects?|customers?|vendors?|files?|status|due|details|overview|unknown|failed|select|view|all|none|no \w+ yet)\b/i;
 
 const navegador = await chromium.launch({ channel: 'chrome', args: ['--ignore-certificate-errors'] });
 const fallos = [], enIngles = {};
