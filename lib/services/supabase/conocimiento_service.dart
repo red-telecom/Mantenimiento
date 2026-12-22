@@ -55,6 +55,25 @@ List<List<Fila>> porSeries(List<Fila> versiones) {
         .compareTo((b.first['titulo'] as String).toLowerCase()));
 }
 
+/// Aviso sobre la vigencia de una versión publicada, o null si no hay nada que decir.
+String? avisoVigencia(Fila v, DateTime ahora) {
+  if (v['estado'] != 'publicada') return null;
+  final hoy = DateTime.utc(ahora.year, ahora.month, ahora.day);
+  int? dias(String clave) => v[clave] == null
+      ? null
+      : DateTime.parse('${v[clave]}T00:00:00Z').difference(hoy).inDays;
+  final hasta = dias('vigente_hasta'), desde = dias('vigente_desde');
+  if (hasta != null && hasta < 0) return 'Caducado: ya no se encuentra';
+  if (hasta != null && hasta <= 30) {
+    return switch (hasta) {
+      0 => 'Caduca hoy',
+      1 => 'Caduca mañana',
+      _ => 'Caduca en $hasta días',
+    };
+  }
+  return desde != null && desde > 0 ? 'Todavía no vigente' : null;
+}
+
 /// Líneas que cambian entre dos textos: (−1 quitada, 0 igual, 1 añadida).
 List<(int, String)> diferencias(String antes, String ahora) {
   final a = antes.split('\n'), b = ahora.split('\n');
@@ -121,6 +140,42 @@ class ConocimientoService {
       .or('fuentes.eq.[],util.is.false')
       .order('created_at', ascending: false)
       .limit(200);
+
+  static const pagina = 100;
+
+  Future<List<Fila>> consultas(
+      {String? persona, String? resultado, int desde = 0}) {
+    var q = _bd.from('agente_consultas').select().eq('workspace_id', empresa);
+    if (persona != null) q = q.eq('autor_id', persona);
+    q = switch (resultado) {
+      'sin_fuentes' => q.eq('fuentes', '[]'),
+      'util' => q.eq('util', true),
+      'no_util' => q.eq('util', false),
+      'sin_valorar' => q.isFilter('util', null),
+      _ => q,
+    };
+    return q
+        .order('created_at', ascending: false)
+        .order('id')
+        .range(desde, desde + pagina - 1);
+  }
+
+  /// Texto de los fragmentos citados que todavía se pueden leer.
+  Future<Map<Object?, String>> textos(Iterable<String> fragmentos) async {
+    if (fragmentos.isEmpty) return const {};
+    final r = await _bd
+        .from('conocimiento_fragmentos')
+        .select('id, texto')
+        .inFilter('id', fragmentos.toList());
+    return {for (final f in r) f['id']: f['texto'] as String};
+  }
+
+  /// Lo que se ha leído de un documento, para revisarlo antes de publicarlo.
+  Future<List<Fila>> leido(String conocimiento) => _bd
+      .from('conocimiento_fragmentos')
+      .select('ubicacion, texto')
+      .eq('conocimiento_id', conocimiento)
+      .order('orden');
 
   Future<void> aPregunta(String consulta) =>
       _bd.rpc('agente_a_pregunta', params: {'p_id': consulta});
@@ -229,6 +284,17 @@ class ConocimientoService {
         'p_tipo': tipo,
         'p_prueba': prueba,
       }) as Fila;
+
+  /// Ejecuta los casos con el borrador, o con lo que está en uso, y guarda el resultado.
+  Future<void> probar(String? instruccion) => _bd.rpc('agente_probar',
+      params: {'p_workspace': empresa, 'p_prueba': instruccion});
+
+  Future<List<Fila>> pruebas() => _bd
+      .from('agente_pruebas')
+      .select()
+      .eq('workspace_id', empresa)
+      .order('created_at', ascending: false)
+      .limit(50);
 
   Future<List<Fila>> casos() => _bd
       .from('agente_casos')

@@ -10,6 +10,22 @@ import '../../widgets/forms/stacked_field.dart';
 import '../incidencias/piezas.dart';
 import '../settings/configuracion_comun.dart';
 
+/// Qué se sabe de las pruebas de unas instrucciones antes de publicarlas.
+String avisoPrueba(Fila? borrador, Fila? prueba, Map<String?, String> personas) {
+  if (prueba == null) {
+    return borrador == null
+        ? 'Los casos no se han ejecutado con lo que está en uso.'
+        : 'Este borrador no se ha probado.';
+  }
+  return [
+    'Última prueba: ${prueba['aciertos']} de ${prueba['total']} correctos',
+    fechaHora(fechaDe(prueba['created_at'])!),
+    personas[prueba['autor_id']],
+    if (borrador != null && borrador['texto'] != prueba['texto'])
+      'El texto ha cambiado después: vuelve a probarlo',
+  ].nonNulls.join(' · ');
+}
+
 /// Instrucciones del agente: generales y por infraestructura, con revisión, historial y pruebas.
 class Instrucciones extends StatefulWidget {
   const Instrucciones({
@@ -32,11 +48,10 @@ class _InstruccionesState extends State<Instrucciones>
   late final bool _edita, _publica;
   Object? _error;
   List<Fila>? _todas;
-  List<Fila> _casos = const [];
+  List<Fila> _casos = const [], _pruebas = const [];
   String _reglas = '';
   String? _perfil;
   bool _probando = false;
-  final _resultados = <Object?, Fila>{};
 
   @override
   bool get wantKeepAlive => true;
@@ -53,9 +68,10 @@ class _InstruccionesState extends State<Instrucciones>
   Future<void> _cargar() async {
     try {
       final s = widget.servicio;
-      final (i, c, p) = await (
+      final (i, c, h, p) = await (
         s.instrucciones(),
         s.casos(),
+        s.pruebas(),
         s.preparar('reglas', null, null, null),
       ).wait;
       if (!mounted) return;
@@ -63,6 +79,7 @@ class _InstruccionesState extends State<Instrucciones>
         _error = null;
         _todas = i;
         _casos = c;
+        _pruebas = h;
         _reglas = p['reglas'] as String;
       });
     } catch (e) {
@@ -179,25 +196,18 @@ class _InstruccionesState extends State<Instrucciones>
 
   Future<void> _probar(String? prueba) async {
     setState(() => _probando = true);
-    await aplicarCambio(context, () async {
-      _resultados.clear();
-      for (final c in _casos) {
-        _resultados[c['id']] = await widget.servicio.preparar(
-            c['pregunta'] as String,
-            c['zona_id'] as String?,
-            c['tipo_id'] as String?,
-            prueba);
-      }
-    }, 'ejecutar los casos', luego: () async {});
+    await _hacer(() => widget.servicio.probar(prueba), 'ejecutar los casos');
     if (mounted) setState(() => _probando = false);
   }
 
-  Widget _caso(Fila c) {
-    final r = _resultados[c['id']];
+  Widget _caso(Fila c, Fila? prueba) {
+    final r = prueba == null
+        ? null
+        : hijas(prueba, 'resultados')
+            .where((x) => x['caso'] == c['id'])
+            .firstOrNull;
     final fuentes = r == null ? const <Fila>[] : hijas(r, 'fuentes');
-    final bien = c['serie'] == null
-        ? fuentes.isEmpty
-        : fuentes.any((f) => f['serie'] == c['serie']);
+    final bien = r?['bien'] == true;
     return ExpansionTile(
       leading: Icon(
           r == null
@@ -248,6 +258,15 @@ class _InstruccionesState extends State<Instrucciones>
     final enCurso = versiones
         .where((v) => const {'borrador', 'revision'}.contains(v['estado']))
         .firstOrNull;
+    // Con un borrador se muestran sus pruebas; sin él, las de lo que está en uso.
+    final pruebas = _pruebas
+        .where((p) => enCurso == null
+            ? p['instruccion_id'] == null ||
+                (activa != null && p['instruccion_id'] == activa['id'])
+            : p['instruccion_id'] == enCurso['id'])
+        .toList();
+    final prueba = pruebas.firstOrNull;
+    final anteriores = pruebas.skip(1);
     final titulos = Theme.of(context).textTheme.titleMedium;
     Widget titulo(String t) => Padding(
         padding: const EdgeInsets.only(top: 24, bottom: 8),
@@ -321,11 +340,30 @@ class _InstruccionesState extends State<Instrucciones>
                 onPressed: _nuevoCaso),
           if (_casos.isNotEmpty)
             FilledButton.tonal(
-                onPressed:
-                    _probando ? null : () => _probar(enCurso?['id'] as String?),
+                onPressed: _probando || !(_edita || _publica)
+                    ? null
+                    : () => _probar(enCurso?['id'] as String?),
                 child: Text(_probando ? 'Ejecutando…' : 'Ejecutar los casos')),
         ]),
-        for (final c in _casos) _caso(c),
+        const SizedBox(height: 8),
+        Text(avisoPrueba(enCurso, prueba, widget.catalogos.personas)),
+        for (final c in _casos) _caso(c, prueba),
+        if (anteriores.isNotEmpty)
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: const Text('Pruebas anteriores'),
+            children: [
+              for (final p in anteriores)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('${p['aciertos']} de ${p['total']} correctos'),
+                  subtitle: Text([
+                    fechaHora(fechaDe(p['created_at'])!),
+                    widget.catalogos.personas[p['autor_id']],
+                  ].nonNulls.join(' · ')),
+                ),
+            ],
+          ),
         titulo('Historial'),
         if (versiones.isEmpty) const Text('Sin versiones.'),
         for (final v in versiones)

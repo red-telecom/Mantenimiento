@@ -11,6 +11,7 @@ import '../../widgets/forms/stacked_field.dart';
 import '../incidencias/piezas.dart';
 import '../settings/configuracion_comun.dart';
 import 'biblioteca.dart';
+import 'historial.dart';
 import 'instrucciones.dart';
 
 Future<void> abrirOriginal(
@@ -111,6 +112,12 @@ class _ConocimientoScreenState extends State<ConocimientoScreen> {
           revisa: _revisa,
           luego: _cargar),
       if (_escribe) 'Sin respuesta (${_sinRespuesta.length})': _pendientes,
+      _escribe ? 'Historial' : 'Mis consultas': () => Historial(
+          servicio: _servicio!,
+          catalogos: _catalogos,
+          versiones: _versiones!,
+          todas: _escribe,
+          instrucciones: _instrucciones),
       if (_instrucciones)
         'Instrucciones': () => Instrucciones(
             servicio: _servicio!,

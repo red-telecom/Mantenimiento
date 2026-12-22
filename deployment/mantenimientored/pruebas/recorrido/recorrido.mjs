@@ -92,7 +92,7 @@ async function recorre(tipo, viewport, correo) {
     for (const t of await s.texto()) if (ingles.test(t)) (enIngles[t.slice(0, 160)] ??= new Set()).add(nombre);
     if (nombre === 'orden' && !(await s.texto()).some((t) => t.includes('OT-1'))) fallos.push(`${tipo} · al pasar de una orden a otra sigue la anterior`);
     const ver = s.pagina.getByRole('button', { name: 'Ver', exact: true });
-    const pestanas = { ingenieria: ['Biblioteca', 'Instrucciones'], partidas: ['Equivalencias'] }[nombre];
+    const pestanas = { ingenieria: ['Biblioteca', 'Historial', 'Mis consultas', 'Instrucciones'], partidas: ['Equivalencias'] }[nombre];
     if (pestanas) {
       for (const p of pestanas) {
         const pestana = s.pagina.getByRole('tab', { name: p });

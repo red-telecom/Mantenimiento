@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:taskfleet_ops/models/project_note.dart';
 import 'package:taskfleet_ops/models/workspace.dart';
@@ -13,6 +15,10 @@ const muestra = 'áéíóú ÁÉÍÓÚ ü ñ Ñ ç · ¿Qué? ¡Sí! «cita» �
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    await initializeDateFormatting('es_ES');
+    Intl.defaultLocale = 'es_ES';
+  });
 
   test('cada estilo de la letra dibuja todos los símbolos', () async {
     for (final estilo in ['Regular', 'Italic', 'Medium', 'SemiBold', 'Bold']) {
