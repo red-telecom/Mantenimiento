@@ -736,7 +736,8 @@ class _LocationsMap extends StatelessWidget {
         key: ValueKey(focusEntry?.id),
         options: MapOptions(initialCameraFit: cameraFit),
         children: [
-          TileLayer(
+          if (GeocodingService.permitido)
+            TileLayer(
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             userAgentPackageName: 'es.mantenimientored.app',
             tileProvider: CancellableNetworkTileProvider(),

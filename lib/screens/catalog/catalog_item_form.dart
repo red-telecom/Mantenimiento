@@ -300,7 +300,7 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
               context,
               title: 'Datos principales',
               description:
-                  'Ten a mano los campos que más se usan para buscar y preparar ofertas.',
+                  'Ten a mano los campos que más se usan para buscar.',
               child: Column(
                 children: [
                   StackedField(
@@ -575,7 +575,7 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
           Text(
             _isEditing
                 ? 'Actualiza la entrada del catálogo de la empresa y mantén a la vista los campos clave de precios.'
-                : 'Añade al catálogo de la empresa una entrada reutilizable para los presupuestos de ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology).toLowerCase()}.',
+                : 'Añade al catálogo de la empresa una entrada reutilizable.',
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: 1.35,

@@ -123,6 +123,9 @@ class AddressSuggestion {
 
 /// Service for geocoding addresses using OpenStreetMap Nominatim API.
 class GeocodingService {
+  /// Enviar direcciones o la zona que se mira a OpenStreetMap necesita autorización: por defecto no se hace.
+  static const permitido = bool.fromEnvironment('MAPAS_EXTERNOS');
+
   static const String _baseUrl = 'https://nominatim.openstreetmap.org';
   static const String _userAgent = 'MantenimientoRed/1.0';
 
@@ -136,6 +139,7 @@ class GeocodingService {
   Future<({double latitude, double longitude})?> geocodeAddress(
     String address,
   ) async {
+    if (!permitido) return null;
     try {
       // Rate limiting: ensure at least 1 second between requests
       if (_lastRequestTime != null) {
@@ -232,7 +236,7 @@ class GeocodingService {
     String? countryCode,
   }) async {
     final trimmedQuery = query.trim();
-    if (trimmedQuery.length < 3) return const [];
+    if (!permitido || trimmedQuery.length < 3) return const [];
 
     try {
       if (_lastRequestTime != null) {
