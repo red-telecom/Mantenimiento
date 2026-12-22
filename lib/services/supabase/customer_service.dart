@@ -138,7 +138,7 @@ class SupabaseCustomerService {
         error: e,
         metadata: {'customerId': customerId},
       );
-      throw Exception('Error fetching customer: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -241,7 +241,7 @@ class SupabaseCustomerService {
       return await getCustomer(customerId) ?? _toCustomer(response);
     } catch (e) {
       AppLogger.error('Failed to create customer', error: e);
-      throw Exception('Error creating customer: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -309,7 +309,7 @@ class SupabaseCustomerService {
         error: e,
         metadata: {'name': name},
       );
-      throw Exception('Error creating customer: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -450,7 +450,7 @@ class SupabaseCustomerService {
         error: e,
         metadata: {'customerId': customerId},
       );
-      throw Exception('Error updating customer: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -474,7 +474,7 @@ class SupabaseCustomerService {
         error: e,
         metadata: {'propertyId': propertyId},
       );
-      throw Exception('Error fetching unit holders: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -514,7 +514,7 @@ class SupabaseCustomerService {
           'restrictedPropertyId': restrictedPropertyId,
         },
       );
-      throw Exception('Error creating unit holder contact: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -536,7 +536,7 @@ class SupabaseCustomerService {
         error: e,
         metadata: {'customerId': customerId},
       );
-      throw Exception('Error archiving customer: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -558,7 +558,7 @@ class SupabaseCustomerService {
         error: e,
         metadata: {'customerId': customerId},
       );
-      throw Exception('Error restoring customer: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -806,7 +806,7 @@ class SupabaseCustomerService {
       return response.map((row) => _toCustomer(row)).toList();
     } catch (e) {
       AppLogger.error('Failed to get child customers', error: e);
-      throw Exception('Error fetching child customers: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

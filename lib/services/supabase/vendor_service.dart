@@ -55,7 +55,7 @@ class SupabaseVendorService {
     final validationError = _getValidationError(vendor);
     if (validationError != null) {
       debugPrint('Vendor validation failed: $validationError');
-      throw Exception('Invalid vendor data: $validationError');
+      throw Exception('Los datos de la contrata no son válidos: $validationError');
     }
 
     final now = DateTime.now();
@@ -76,7 +76,7 @@ class SupabaseVendorService {
     final validationError = _getValidationError(vendor);
     if (validationError != null) {
       debugPrint('Vendor validation failed: $validationError');
-      throw Exception('Invalid vendor data: $validationError');
+      throw Exception('Los datos de la contrata no son válidos: $validationError');
     }
 
     final vendorData = _toDbFormat(vendor);

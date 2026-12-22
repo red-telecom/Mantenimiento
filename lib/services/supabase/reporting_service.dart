@@ -178,7 +178,7 @@ class SupabaseReportingService {
 
       return reports;
     } catch (e) {
-      throw Exception('Failed to generate profit/loss report: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -233,7 +233,7 @@ class SupabaseReportingService {
 
       return trends;
     } catch (e) {
-      throw Exception('Failed to generate revenue trends: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -307,7 +307,7 @@ class SupabaseReportingService {
 
       return trends;
     } catch (e) {
-      throw Exception('Failed to generate profit trends: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -364,7 +364,7 @@ class SupabaseReportingService {
 
       return trends;
     } catch (e) {
-      throw Exception('Failed to generate closing rate trends: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -444,7 +444,7 @@ class SupabaseReportingService {
 
       return reports;
     } catch (e) {
-      throw Exception('Failed to generate hours by worker report: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -533,7 +533,7 @@ class SupabaseReportingService {
 
       return reports;
     } catch (e) {
-      throw Exception('Failed to generate project completion report: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -604,7 +604,7 @@ class SupabaseReportingService {
         'monthlyLaborHours': monthlyLaborHours,
       };
     } catch (e) {
-      throw Exception('Failed to generate workspace stats: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

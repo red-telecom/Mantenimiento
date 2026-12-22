@@ -252,7 +252,7 @@ class SupabaseProjectService {
         error: e,
         metadata: {'workspaceId': workspaceId},
       );
-      throw Exception('Error generating serial number: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -424,7 +424,7 @@ class SupabaseProjectService {
         },
       );
       if (e is UserFacingException) rethrow;
-      throw Exception('Error creating project during $createStep: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -762,7 +762,7 @@ class SupabaseProjectService {
         newTeamIds: teamMemberIds?.toSet(),
       );
     } catch (e) {
-      throw Exception('Error updating project: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -990,7 +990,7 @@ class SupabaseProjectService {
           })
           .eq('id', projectId);
     } catch (e) {
-      throw Exception('Error updating project photo: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -999,7 +999,7 @@ class SupabaseProjectService {
     try {
       await _supabase.from('projects').delete().eq('id', projectId);
     } catch (e) {
-      throw Exception('Error deleting project: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1057,7 +1057,7 @@ class SupabaseProjectService {
         error: e,
         metadata: {'projectId': projectId},
       );
-      throw Exception('Error duplicating project: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1100,7 +1100,7 @@ class SupabaseProjectService {
 
       return (completedTasks / totalTasks) * 100;
     } catch (e) {
-      throw Exception('Error calculating project progress: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1137,7 +1137,7 @@ class SupabaseProjectService {
 
       return {'start': earliestStart, 'end': latestDue};
     } catch (e) {
-      throw Exception('Error getting project date range: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

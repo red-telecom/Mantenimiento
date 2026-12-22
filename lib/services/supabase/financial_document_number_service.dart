@@ -73,7 +73,7 @@ class SupabaseFinancialDocumentNumberService {
     DocumentNumberingConfig? config,
   }) async {
     if (!defaultPrefixes.containsKey(documentType)) {
-      throw ArgumentError('Invalid document type: $documentType');
+      throw ArgumentError('Tipo de documento no válido: $documentType');
     }
 
     final prefix = config?.prefix ?? defaultPrefixes[documentType]!;

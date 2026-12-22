@@ -43,7 +43,7 @@ class SupabaseFolderService {
         'name': name,
         'projectId': projectId,
       });
-      throw Exception('Failed to create folder: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -59,7 +59,7 @@ class SupabaseFolderService {
         'folderId': folderId,
         'newName': newName,
       });
-      throw Exception('Failed to rename folder: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -71,7 +71,7 @@ class SupabaseFolderService {
       AppLogger.error('Failed to delete folder', error: e, metadata: {
         'folderId': folderId,
       });
-      throw Exception('Failed to delete folder: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -303,7 +303,7 @@ class SupabaseFolderService {
       AppLogger.error('Failed to initialize default folders', error: e, metadata: {
         'projectId': projectId,
       });
-      throw Exception('Failed to initialize default folders: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

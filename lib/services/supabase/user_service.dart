@@ -79,7 +79,7 @@ class SupabaseUserService {
       await _supabase.from('users').update(supabaseUpdates).eq('id', userId);
     } catch (e) {
       AppLogger.error('Failed to update user profile', error: e, metadata: {'userId': userId});
-      throw Exception('Failed to update profile: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -212,7 +212,7 @@ class SupabaseUserService {
         'userId': userId,
         'workspaceId': workspaceId,
       });
-      throw Exception('Failed to upload profile picture: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

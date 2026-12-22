@@ -32,7 +32,7 @@ class SupabaseProjectTemplateService {
       if (response == null) return null;
       return _toProjectTemplate(response);
     } catch (e) {
-      throw Exception('Error getting project template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -179,7 +179,7 @@ class SupabaseProjectTemplateService {
       );
     } catch (e) {
       AppLogger.error('Failed to create project template', error: e);
-      throw Exception('Error creating project template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -310,7 +310,7 @@ class SupabaseProjectTemplateService {
       return newProjectId;
     } catch (e) {
       AppLogger.error('Failed to create project from template', error: e);
-      throw Exception('Error creating project from template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -333,7 +333,7 @@ class SupabaseProjectTemplateService {
           .update(updates)
           .eq('id', templateId);
     } catch (e) {
-      throw Exception('Error updating project template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -345,7 +345,7 @@ class SupabaseProjectTemplateService {
           .delete()
           .eq('id', templateId);
     } catch (e) {
-      throw Exception('Error deleting project template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

@@ -79,7 +79,7 @@ class SupabaseDocumentTemplateService {
       if (response == null) return null;
       return _toDocumentTemplate(response);
     } catch (e) {
-      throw Exception('Error fetching template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -101,7 +101,7 @@ class SupabaseDocumentTemplateService {
       if (response == null) return null;
       return _toDocumentTemplate(response);
     } catch (e) {
-      throw Exception('Error fetching default template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -140,7 +140,7 @@ class SupabaseDocumentTemplateService {
 
       return _toDocumentTemplate(response);
     } catch (e) {
-      throw Exception('Error creating template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -178,7 +178,7 @@ class SupabaseDocumentTemplateService {
           .update(updates)
           .eq('id', templateId);
     } catch (e) {
-      throw Exception('Error updating template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -187,7 +187,7 @@ class SupabaseDocumentTemplateService {
     try {
       await _supabase.from('document_templates').delete().eq('id', templateId);
     } catch (e) {
-      throw Exception('Error deleting template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -211,7 +211,7 @@ class SupabaseDocumentTemplateService {
         createdBy: createdBy,
       );
     } catch (e) {
-      throw Exception('Error duplicating template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -230,7 +230,7 @@ class SupabaseDocumentTemplateService {
         types: types,
       );
     } catch (e) {
-      throw Exception('Error initializing default templates: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -246,7 +246,7 @@ class SupabaseDocumentTemplateService {
         types: DocumentTypeExtension.coreDefaults,
       );
     } catch (e) {
-      throw Exception('Error initializing core default templates: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -264,7 +264,7 @@ class SupabaseDocumentTemplateService {
         types: typesForCategory,
       );
     } catch (e) {
-      throw Exception('Error initializing category templates: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

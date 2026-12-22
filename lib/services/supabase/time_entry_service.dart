@@ -191,7 +191,7 @@ class SupabaseTimeEntryService {
     try {
       final entry = await getTimeEntry(entryId);
       if (entry == null) {
-        throw Exception('Time entry not found');
+        throw Exception('No se ha encontrado el registro de horas');
       }
 
       if (entry.status != TimeEntryStatus.draft) {
@@ -300,11 +300,11 @@ class SupabaseTimeEntryService {
     try {
       final entry = await getTimeEntry(entryId);
       if (entry == null) {
-        throw Exception('Time entry not found');
+        throw Exception('No se ha encontrado el registro de horas');
       }
 
       if (entry.clockOut != null) {
-        throw Exception('Already clocked out');
+        throw Exception('La jornada ya está cerrada');
       }
 
       final clockOut = DateTime.now();
@@ -419,7 +419,7 @@ class SupabaseTimeEntryService {
     try {
       final entry = await getTimeEntry(entryId);
       if (entry == null) {
-        throw Exception('Time entry not found');
+        throw Exception('No se ha encontrado el registro de horas');
       }
 
       if (entry.clockOut == null) {
@@ -429,7 +429,7 @@ class SupabaseTimeEntryService {
       }
 
       if (!entry.canEdit) {
-        throw Exception('Entry cannot be edited');
+        throw Exception('El registro no se puede editar');
       }
 
       await _supabase.from('time_entries').update({
@@ -532,7 +532,7 @@ class SupabaseTimeEntryService {
     try {
       final entry = await getTimeEntry(entryId);
       if (entry == null) {
-        throw Exception('Time entry not found');
+        throw Exception('No se ha encontrado el registro de horas');
       }
 
       if (entry.status != TimeEntryStatus.submitted) {
@@ -578,7 +578,7 @@ class SupabaseTimeEntryService {
     try {
       final entry = await getTimeEntry(entryId);
       if (entry == null) {
-        throw Exception('Time entry not found');
+        throw Exception('No se ha encontrado el registro de horas');
       }
 
       if (entry.status != TimeEntryStatus.submitted) {

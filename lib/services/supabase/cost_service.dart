@@ -21,7 +21,7 @@ class SupabaseCostService {
 
       return response['id'];
     } catch (e) {
-      throw Exception('Error creating cost item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -40,7 +40,7 @@ class SupabaseCostService {
             return items;
           });
     } catch (e) {
-      throw Exception('Error fetching cost items: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -66,7 +66,7 @@ class SupabaseCostService {
             return items;
           });
     } catch (e) {
-      throw Exception('Error fetching cost items by type: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -92,7 +92,7 @@ class SupabaseCostService {
             return items;
           });
     } catch (e) {
-      throw Exception('Error fetching cost items by category: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -107,7 +107,7 @@ class SupabaseCostService {
           .update(data)
           .eq('id', costItem.id);
     } catch (e) {
-      throw Exception('Error updating cost item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -116,7 +116,7 @@ class SupabaseCostService {
     try {
       await _supabase.from('cost_items').delete().eq('id', costItemId);
     } catch (e) {
-      throw Exception('Error deleting cost item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -155,7 +155,7 @@ class SupabaseCostService {
         'totalCosts': materialCosts + laborCosts,
       };
     } catch (e) {
-      throw Exception('Error calculating cost totals: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -186,7 +186,7 @@ class SupabaseCostService {
         'totalWithMarkup': totalWithMarkup,
       };
     } catch (e) {
-      throw Exception('Error calculating cost totals with markup: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -214,7 +214,7 @@ class SupabaseCostService {
           .map(_toCostItem)
           .toList();
     } catch (e) {
-      throw Exception('Error fetching unbilled costs: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -236,7 +236,7 @@ class SupabaseCostService {
       );
       return (result as num?)?.toInt() ?? 0;
     } catch (e) {
-      throw Exception('Error billing costs to invoice: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -251,7 +251,7 @@ class SupabaseCostService {
           })
           .eq('id', costItemId);
     } catch (e) {
-      throw Exception('Error updating cost billable flag: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -267,7 +267,7 @@ class SupabaseCostService {
       if (response == null) return null;
       return _toCostItem(response);
     } catch (e) {
-      throw Exception('Error fetching cost item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

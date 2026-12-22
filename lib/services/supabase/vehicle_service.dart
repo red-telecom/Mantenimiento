@@ -40,7 +40,7 @@ class SupabaseVehicleService {
 
       return response.map((row) => _toVehicle(row)).toList();
     } catch (e) {
-      throw Exception('Error fetching vehicles: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -56,7 +56,7 @@ class SupabaseVehicleService {
       if (response == null) return null;
       return _toVehicle(response);
     } catch (e) {
-      throw Exception('Error fetching vehicle: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -74,7 +74,7 @@ class SupabaseVehicleService {
 
       return _toVehicle(response);
     } catch (e) {
-      throw Exception('Error adding vehicle: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -89,7 +89,7 @@ class SupabaseVehicleService {
           .update(vehicleData)
           .eq('id', vehicle.id);
     } catch (e) {
-      throw Exception('Error updating vehicle: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -101,7 +101,7 @@ class SupabaseVehicleService {
         'updated_at': DateTime.now().toIso8601String(),
       }).eq('id', vehicleId);
     } catch (e) {
-      throw Exception('Error updating vehicle image: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -120,7 +120,7 @@ class SupabaseVehicleService {
 
       await _supabase.from('vehicles').delete().eq('id', vehicleId);
     } catch (e) {
-      throw Exception('Error deleting vehicle: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -133,7 +133,7 @@ class SupabaseVehicleService {
         'updated_at': DateTime.now().toIso8601String(),
       }).eq('id', vehicleId);
     } catch (e) {
-      throw Exception('Error assigning vehicle: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -145,7 +145,7 @@ class SupabaseVehicleService {
         'updated_at': DateTime.now().toIso8601String(),
       }).eq('id', vehicleId);
     } catch (e) {
-      throw Exception('Error unassigning vehicle: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -160,7 +160,7 @@ class SupabaseVehicleService {
         'updated_at': DateTime.now().toIso8601String(),
       }).eq('id', vehicleId);
     } catch (e) {
-      throw Exception('Error assigning vehicle to project: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -172,7 +172,7 @@ class SupabaseVehicleService {
         'updated_at': DateTime.now().toIso8601String(),
       }).eq('id', vehicleId);
     } catch (e) {
-      throw Exception('Error clearing vehicle project: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -184,7 +184,7 @@ class SupabaseVehicleService {
         'updated_at': DateTime.now().toIso8601String(),
       }).eq('id', vehicleId);
     } catch (e) {
-      throw Exception('Error checking out vehicle: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -196,7 +196,7 @@ class SupabaseVehicleService {
         'updated_at': DateTime.now().toIso8601String(),
       }).eq('id', vehicleId);
     } catch (e) {
-      throw Exception('Error checking in vehicle: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -212,7 +212,7 @@ class SupabaseVehicleService {
 
       return response.map((row) => _toVehicle(row)).toList();
     } catch (e) {
-      throw Exception('Error fetching vehicles by status: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -229,7 +229,7 @@ class SupabaseVehicleService {
 
       return response.map((row) => _toVehicle(row)).toList();
     } catch (e) {
-      throw Exception('Error fetching assigned vehicles: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -245,7 +245,7 @@ class SupabaseVehicleService {
 
       return response.map((row) => _toVehicle(row)).toList();
     } catch (e) {
-      throw Exception('Error fetching project vehicles: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -276,7 +276,7 @@ class SupabaseVehicleService {
 
       return response.map((row) => _toMaintenanceLog(row)).toList();
     } catch (e) {
-      throw Exception('Error fetching maintenance logs: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -293,7 +293,7 @@ class SupabaseVehicleService {
 
       return _toMaintenanceLog(response);
     } catch (e) {
-      throw Exception('Error adding maintenance log: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -307,7 +307,7 @@ class SupabaseVehicleService {
           .update(logData)
           .eq('id', log.id);
     } catch (e) {
-      throw Exception('Error updating maintenance log: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -316,7 +316,7 @@ class SupabaseVehicleService {
     try {
       await _supabase.from('maintenance_logs').delete().eq('id', logId);
     } catch (e) {
-      throw Exception('Error deleting maintenance log: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -364,7 +364,7 @@ class SupabaseVehicleService {
 
       return _toExpense(response);
     } catch (e) {
-      throw Exception('Error adding expense: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -379,7 +379,7 @@ class SupabaseVehicleService {
           .update(data)
           .eq('id', expense.id);
     } catch (e) {
-      throw Exception('Error updating expense: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -391,7 +391,7 @@ class SupabaseVehicleService {
           .delete()
           .eq('id', expenseId);
     } catch (e) {
-      throw Exception('Error deleting expense: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

@@ -304,7 +304,7 @@ class SupabaseAiCopilotService {
     final payload = jsonDecode(response.body) as Map<String, dynamic>;
     final text = payload['text'];
     if (text is! String || text.isEmpty) {
-      throw Exception('Empty response from text op');
+      throw Exception('Respuesta vacía del servidor');
     }
     return text;
   }

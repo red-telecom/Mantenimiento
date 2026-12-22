@@ -31,25 +31,25 @@ const List<SlashCommand> kSlashCommands = [
   SlashCommand(
     name: 'shrug',
     description: 'Añadir ¯\\_(ツ)_/¯ a tu mensaje',
-    usage: '/shrug [message]',
+    usage: '/shrug [mensaje]',
     kind: SlashCommandKind.textSubstitution,
   ),
   SlashCommand(
     name: 'tableflip',
     description: 'Añadir (╯°□°)╯︵ ┻━┻',
-    usage: '/tableflip [message]',
+    usage: '/tableflip [mensaje]',
     kind: SlashCommandKind.textSubstitution,
   ),
   SlashCommand(
     name: 'unflip',
     description: 'Añadir ┬─┬ ノ( ゜-゜ノ)',
-    usage: '/unflip [message]',
+    usage: '/unflip [mensaje]',
     kind: SlashCommandKind.textSubstitution,
   ),
   SlashCommand(
     name: 'me',
     description: 'Mostrar un mensaje de acción en cursiva',
-    usage: '/me <action>',
+    usage: '/me <acción>',
     kind: SlashCommandKind.textSubstitution,
   ),
   SlashCommand(
@@ -61,7 +61,7 @@ const List<SlashCommand> kSlashCommands = [
   SlashCommand(
     name: 'rename',
     description: 'Cambiar el nombre del canal actual',
-    usage: '/rename <new-name>',
+    usage: '/rename <nombre-nuevo>',
     kind: SlashCommandKind.channelAction,
   ),
   SlashCommand(

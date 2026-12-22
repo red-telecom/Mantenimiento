@@ -22,7 +22,7 @@ class SupabaseBudgetTaskLinkService {
         'created_at': DateTime.now().toIso8601String(),
       });
     } catch (e) {
-      throw Exception('Error linking task to budget item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -38,7 +38,7 @@ class SupabaseBudgetTaskLinkService {
           .eq('task_id', taskId)
           .eq('budget_item_id', budgetItemId);
     } catch (e) {
-      throw Exception('Error unlinking task from budget item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -55,7 +55,7 @@ class SupabaseBudgetTaskLinkService {
           .eq('task_id', taskId)
           .eq('budget_item_id', budgetItemId);
     } catch (e) {
-      throw Exception('Error updating allocation: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -77,7 +77,7 @@ class SupabaseBudgetTaskLinkService {
         await _supabase.from('task_budget_items').insert(rows);
       }
     } catch (e) {
-      throw Exception('Error setting task budget items: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

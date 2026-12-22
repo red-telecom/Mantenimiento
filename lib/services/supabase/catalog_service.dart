@@ -64,7 +64,7 @@ class SupabaseCatalogService {
 
       return response.map((row) => _toCatalogItem(row)).toList();
     } catch (e) {
-      throw Exception('Error fetching catalog items: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -80,7 +80,7 @@ class SupabaseCatalogService {
       if (response == null) return null;
       return _toCatalogItem(response);
     } catch (e) {
-      throw Exception('Error fetching catalog item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -117,7 +117,7 @@ class SupabaseCatalogService {
 
       return _toCatalogItem(response);
     } catch (e) {
-      throw Exception('Error adding catalog item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -130,7 +130,7 @@ class SupabaseCatalogService {
       final itemData = _toSupabaseFormat(item);
       await _supabase.from('catalog_items').insert(itemData);
     } catch (e) {
-      throw Exception('Error creating catalog item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -142,7 +142,7 @@ class SupabaseCatalogService {
 
       await _supabase.from('catalog_items').update(itemData).eq('id', item.id);
     } catch (e) {
-      throw Exception('Error updating catalog item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -157,7 +157,7 @@ class SupabaseCatalogService {
     try {
       await _upsertCatalogItems(items);
     } catch (e) {
-      throw Exception('Error updating catalog items: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -194,7 +194,7 @@ class SupabaseCatalogService {
         projectCount: (row['project_count'] as num?)?.toInt() ?? 0,
       );
     } catch (e) {
-      throw Exception('Error cascading catalog changes to open jobs: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -203,7 +203,7 @@ class SupabaseCatalogService {
     try {
       await _supabase.from('catalog_items').delete().eq('id', itemId);
     } catch (e) {
-      throw Exception('Error deleting catalog item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -215,7 +215,7 @@ class SupabaseCatalogService {
     try {
       await _supabase.from('catalog_items').delete().inFilter('id', itemIds);
     } catch (e) {
-      throw Exception('Error deleting catalog items: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -257,7 +257,7 @@ class SupabaseCatalogService {
             .eq('id', orderedItemIds[i]);
       }
     } catch (e) {
-      throw Exception('Error reordering catalog items: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -398,7 +398,7 @@ class SupabaseCatalogService {
         additionalRowCount: reportRows.length > 16 ? reportRows.length - 16 : 0,
       );
     } catch (e) {
-      throw Exception('Error previewing catalog CSV import: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -623,7 +623,7 @@ class SupabaseCatalogService {
         reportRows: reportRows,
       );
     } catch (e) {
-      throw Exception('Error importing catalog CSV: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -706,7 +706,7 @@ class SupabaseCatalogService {
         );
       }
     } catch (e) {
-      throw Exception('Error copying budget items to catalog: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -962,7 +962,7 @@ class SupabaseCatalogService {
 
       final sourceId = _csvString(row, headerIndex, 'id');
       if (sourceId != null && !seenIds.add(sourceId)) {
-        throw Exception('Duplicate catalog row id "$sourceId" in CSV.');
+        throw Exception('El fichero repite la fila «$sourceId» del catálogo.');
       }
 
       final itemType = _csvString(row, headerIndex, 'item_type') == 'group'
@@ -1352,7 +1352,7 @@ class SupabaseCatalogService {
 
       return response.map((row) => _toCatalogItem(row)).toList();
     } catch (e) {
-      throw Exception('Error searching catalog items: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1372,7 +1372,7 @@ class SupabaseCatalogService {
 
       return response.map((row) => _toCatalogItem(row)).toList();
     } catch (e) {
-      throw Exception('Error fetching catalog items by category: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

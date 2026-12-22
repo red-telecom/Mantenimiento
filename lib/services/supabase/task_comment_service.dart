@@ -68,7 +68,7 @@ class SupabaseTaskCommentService {
 
       return comment;
     } catch (e) {
-      throw Exception('Error adding comment: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -230,7 +230,7 @@ class SupabaseTaskCommentService {
 
       return response.map((row) => _toComment(row)).toList();
     } catch (e) {
-      throw Exception('Error fetching comments: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -242,7 +242,7 @@ class SupabaseTaskCommentService {
           .update({'content': newContent})
           .eq('id', commentId);
     } catch (e) {
-      throw Exception('Error updating comment: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -251,7 +251,7 @@ class SupabaseTaskCommentService {
     try {
       await _supabase.from('task_comments').delete().eq('id', commentId);
     } catch (e) {
-      throw Exception('Error deleting comment: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
