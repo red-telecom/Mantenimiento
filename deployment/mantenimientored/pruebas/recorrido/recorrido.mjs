@@ -42,8 +42,8 @@ async function sesion(tipo, viewport, correo) {
 
   try {
   await pagina.goto(APP); await semantica();
-  await pagina.getByLabel('nombre@ejemplo.com').fill(correo);
-  await pagina.getByLabel('••••••••').fill(CLAVE);
+  await pagina.getByLabel(/Correo electrónico/i).fill(correo);
+  await pagina.getByLabel(/Contraseña/i).fill(CLAVE);
   await pagina.screenshot({ path: `salida/${tipo}-acceso.png` });
   await pagina.getByRole('button', { name: 'Entrar' }).click();
   await pagina.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000 });
