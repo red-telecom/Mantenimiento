@@ -197,6 +197,6 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Fuente Inter incluida con su licencia; la aplicación no pide tipografías a Google. En los PDF ya se dibujan «—», «€», «•» y «−».
 - El backlog separa desarrollo terminado y validación operativa por Fibraport.
 
-**Verificación:** pendiente de anotar tras el despliegue.
+**Verificación:** desplegado `e2308c64` con copia previa y 3 migraciones. 712 casos de permisos y 17 pruebas de reglas sin fallos; `comprobar.sh` sin fallos; restauración con 280 huellas iguales; la web no pide nada a terceros. Recorrido en escritorio, móvil y técnico con un proveedor simulado. Símbolos comprobados en PDF, web y Android. Revisión independiente: 12 hallazgos, 10 corregidos y 2 documentados en el ADR 0004. Ningún proveedor real probado: faltan las claves.
 
 **NEXT:** clave y autorización de un proveedor de IA; ficheros de muestra Q-002 a Q-005.

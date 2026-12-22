@@ -281,7 +281,7 @@ class _ConsultaState extends State<_Consulta>
             ].join(' · '),
                 style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 8),
-            SelectableText(f['texto'] as String),
+            Text(f['texto'] as String),
             if (f['clase'] == 'documento')
               TextButton.icon(
                   icon: const Icon(Icons.open_in_new),

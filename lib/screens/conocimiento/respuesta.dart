@@ -29,7 +29,7 @@ class RespuestaIa extends StatelessWidget {
               style: Theme.of(context).textTheme.titleSmall),
           Text('Modelo: ${respuesta['modelo']}', style: pequeno),
           const SizedBox(height: 8),
-          SelectableText('${respuesta['respuesta']}'),
+          Text('${respuesta['respuesta']}'),
           const SizedBox(height: 12),
           if (citas.isEmpty)
             const Text(
@@ -65,7 +65,7 @@ Future<void> mostrarBorradorIa(
                       'Borrador redactado por IA (${borrador['modelo']}). Revísalo antes de usarlo: no se guarda.',
                       style: Theme.of(c).textTheme.bodySmall),
                   const SizedBox(height: 12),
-                  SelectableText('${borrador['texto']}'),
+                  SelectionArea(child: Text('${borrador['texto']}')),
                 ]),
           ),
         ),
