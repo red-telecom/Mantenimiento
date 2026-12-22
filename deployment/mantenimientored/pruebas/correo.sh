@@ -6,8 +6,9 @@ cd /opt/mantenimientored/supabase
 val() { sed -n "s/^$1=//p" .env; }
 ANON=$(val ANON_KEY); SERVICIO=$(val SERVICE_ROLE_KEY); API=http://127.0.0.1:8000
 red=$(docker inspect supabase-auth -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}')
+# Sin AUTH: GoTrue se niega, con razón, a mandar credenciales por una conexión sin cifrar.
 docker run -d --name buzon --network "$red" --network-alias supabase-mail -p 127.0.0.1:8025:8025 \
-  -e MP_SMTP_BIND_ADDR=0.0.0.0:2500 -e MP_SMTP_AUTH_ACCEPT_ANY=1 -e MP_SMTP_AUTH_ALLOW_INSECURE=1 axllent/mailpit:v1.21 > /dev/null
+  -e MP_SMTP_BIND_ADDR=0.0.0.0:2500 axllent/mailpit:v1.21 > /dev/null
 trap 'docker rm -f buzon > /dev/null; docker compose logs --tail 20 auth functions' EXIT
 curl -sS --retry 30 --retry-all-errors --retry-delay 1 -o /dev/null http://127.0.0.1:8025/
 
