@@ -299,12 +299,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-027 — Contratas, cuadrillas, asignación y circuito de entrega
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-026, MR-009, MR-014 · Función propuesta: Backend/Flutter.
+- [ ] **P0 · En curso** · Dependencias: MR-026, MR-009, MR-014 · Función propuesta: Backend/Flutter.
 - **Trabajo:** Reutilizar Vendor, contactos, planificación y roles; limitar acceso a trabajos asignados; asignar, notificar, reasignar, aceptar/rechazar y seguir; canal de contrata definido.
 - **Candidato de reutilización / diseño:** Vendor, vendor_service, work_orders, calendar/schedule.
 - **Aceptación y pruebas:** Contrata A no ve trabajos B, reasignación auditable, confirmación cuando proceda; circuito/licencia para acceso externo validado antes de activarlo.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Cuadrillas propias y de contrata, asignación a persona, cuadrilla o contrata, aceptar o rechazar con motivo, avisos e histórico con autor que nadie puede reescribir. Quien va en la cuadrilla ve sus órdenes; el resto de técnicos, no. Pruebas en `supabase/tests/asignaciones.sql`, incluida la separación entre contratas. Pendiente: definir el canal con la contrata y validar la licencia antes de abrir el acceso externo; hasta entonces la oficina anota la respuesta.
 
 ### MR-028 — Material: entrega previa y saldo por origen
 

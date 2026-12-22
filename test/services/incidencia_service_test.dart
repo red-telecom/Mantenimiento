@@ -22,6 +22,26 @@ void main() {
     expect(t(const Duration(days: 1)), 'Vence en 1 d');
   });
 
+  test('la asignación dice cuadrilla, persona y contrata', () {
+    final Catalogos c = (
+      zonas: [],
+      tipos: [],
+      activos: [],
+      proyectos: {},
+      personas: {'p': 'Ana'},
+      contratas: {'v': 'Obras'},
+      cuadrillas: [
+        {'id': 'q', 'nombre': 'Norte'}
+      ],
+    );
+    expect(textoAsignacion({}, c), 'Sin asignar');
+    expect(
+        textoAsignacion(
+            {'cuadrilla_id': 'q', 'assigned_to': 'p', 'vendor_id': 'v'}, c),
+        'Norte · Ana · Obras');
+    expect(textoAsignacion({'cuadrilla_id': 'x'}, c), 'cuadrilla no disponible');
+  });
+
   test('la búsqueda ignora tildes y mayúsculas', () {
     expect(coincide('ALAVA nodo', ['Nodo 3', 'Álava', null]), isTrue);
     expect(coincide('', ['x']), isTrue);

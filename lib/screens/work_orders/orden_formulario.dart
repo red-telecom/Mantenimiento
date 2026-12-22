@@ -31,6 +31,7 @@ Future<void> editarOrden(
           : null)) as String?;
   var persona = orden?['assigned_to'] as String?;
   var contrata = orden?['vendor_id'] as String?;
+  var cuadrilla = orden?['cuadrilla_id'] as String?;
   var prioridad =
       (orden?['priority'] ?? incidencia?['prioridad'] ?? 'normal') as String;
   var desde = fechaDe(orden?['scheduled_start']);
@@ -57,6 +58,23 @@ Future<void> editarOrden(
             (v) => proyecto = v),
       desplegable('Persona asignada', persona,
           {null: 'Sin asignar', ...catalogos.personas}, (v) => persona = v),
+      desplegable(
+          'Cuadrilla',
+          cuadrilla,
+          {
+            null: 'Sin cuadrilla',
+            for (final c in catalogos.cuadrillas)
+              if (c['activa'] == true || c['id'] == cuadrilla)
+                c['id'] as String: c['nombre'] as String,
+          },
+          (v) => refrescar(() {
+                cuadrilla = v;
+                // Una cuadrilla es siempre de la misma contrata, o propia.
+                if (v != null) {
+                  contrata = catalogos.cuadrillas
+                      .firstWhere((c) => c['id'] == v)['vendor_id'] as String?;
+                }
+              })),
       desplegable('Contrata', contrata,
           {null: 'Personal propio', ...catalogos.contratas}, (v) => contrata = v),
       desplegable('Prioridad', prioridad, opcionesPrioridad,
@@ -83,6 +101,7 @@ Future<void> editarOrden(
           priority: WorkOrderPriority.fromWire(prioridad),
           assignedTo: persona,
           vendorId: contrata,
+          cuadrillaId: cuadrilla,
           location: oNulo(lugar),
           scheduledStart: desde,
           scheduledEnd: hasta,
@@ -95,6 +114,7 @@ Future<void> editarOrden(
           'priority': prioridad,
           'assigned_to': persona,
           'vendor_id': contrata,
+          'cuadrilla_id': cuadrilla,
           'location': oNulo(lugar),
           'scheduled_start': desde?.toUtc().toIso8601String(),
           'scheduled_end': hasta?.toUtc().toIso8601String(),

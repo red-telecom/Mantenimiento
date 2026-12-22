@@ -64,6 +64,11 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
       appBar: AppBar(
         title: const Text('Órdenes de trabajo'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.groups_outlined),
+            tooltip: 'Cuadrillas',
+            onPressed: () => context.go('/work-orders/crews'),
+          ),
           PopupMenuButton<WorkOrderStatus?>(
             icon: const Icon(Icons.filter_alt_outlined),
             tooltip: 'Filtrar estado',

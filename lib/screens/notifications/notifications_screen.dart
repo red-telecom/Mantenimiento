@@ -211,6 +211,7 @@ class _NotificationTile extends StatelessWidget {
     switch (type) {
       case 'mention':
         return Icons.alternate_email;
+      case 'orden_asignada':
       case 'task_assignment':
         return Icons.person_add_outlined;
       case 'task_completion':
@@ -221,6 +222,7 @@ class _NotificationTile extends StatelessWidget {
         return Icons.pending_actions_outlined;
       case 'time_entry_approved':
         return Icons.approval_outlined;
+      case 'orden_rechazada':
       case 'time_entry_rejected':
         return Icons.cancel_outlined;
       case 'document_signed':
