@@ -163,8 +163,10 @@ class ProjectTimelineWidget extends StatelessWidget {
                     Text(
                       remainingDays != null
                           ? (remainingDays >= 0
-                              ? 'Quedan $remainingDays días'
-                              : 'Vencido hace ${-remainingDays} días')
+                              ? remainingDays == 1
+                                  ? 'Queda 1 día'
+                                  : 'Quedan $remainingDays días'
+                              : 'Vencido hace ${-remainingDays == 1 ? '1 día' : '${-remainingDays} días'}')
                           : '',
                       style: TextStyle(
                         fontSize: 11,

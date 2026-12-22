@@ -242,9 +242,9 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
   }
 
   Widget _buildDetailsTab(Vendor vendor) {
-    final singularTerminology = singularProjectTerminology(
-      context.watch<WorkspaceProvider>().projectTerminology,
-    );
+    final pluralTerminology =
+        context.watch<WorkspaceProvider>().projectTerminology;
+    final singularTerminology = singularProjectTerminology(pluralTerminology);
     final displayContacts = _displayContacts(vendor);
     final inactiveCount = vendor.contacts.where((c) => !c.isActive).length;
 
@@ -274,7 +274,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
           minCardWidth: 320,
           children: [
             if (_openWorkFuture != null)
-              _buildOpenWorkCard(singularTerminology),
+              _buildOpenWorkCard(pluralTerminology),
             _buildBusinessInformationCard(vendor),
             _buildAccountingCard(vendor),
             _buildBusinessLocationCard(vendor),
@@ -352,7 +352,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
     );
   }
 
-  Widget _buildOpenWorkCard(String singularTerminology) {
+  Widget _buildOpenWorkCard(String pluralTerminology) {
     return EntityDetailCard(
       title: 'Trabajo abierto',
       icon: Icons.dashboard_outlined,
@@ -379,12 +379,12 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                 children: [
                   EntityDetailInfoRow(
                     icon: Icons.work_outline,
-                    label: '$singularTerminology abiertos',
+                    label: '$pluralTerminology abiertos',
                     value: '${summary.openProjects}',
                   ),
                   EntityDetailInfoRow(
                     icon: Icons.track_changes_outlined,
-                    label: '$singularTerminology en cartera',
+                    label: '$pluralTerminology en cartera',
                     value: '${summary.pipelineProjects}',
                   ),
                   EntityDetailInfoRow(
@@ -644,7 +644,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
             EntityDetailInfoRow(
               icon: Icons.percent_outlined,
               label: 'Porcentaje de descuento',
-              value: '${(vendor.discountRate! * 100).toStringAsFixed(1)}%',
+              value: '${(vendor.discountRate! * 100).toStringAsFixed(1).replaceFirst('.', ',')}%',
             ),
           if (!hasAccountingData)
             Text(

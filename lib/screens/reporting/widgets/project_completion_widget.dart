@@ -75,7 +75,7 @@ class ProjectCompletionWidget extends StatelessWidget {
                   Icon(Icons.trending_up, color: AppColors.successDark, size: 32),
                   const SizedBox(height: 8),
                   Text(
-                    '${avgCompletion.toStringAsFixed(1)}%',
+                    '${avgCompletion.toStringAsFixed(1).replaceFirst('.', ',')}%',
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.successDark),
                   ),
                   Text('Avance medio', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),

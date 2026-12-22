@@ -277,7 +277,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    '${issue.committedHours.toStringAsFixed(1)}h / ${issue.capacityHours.toStringAsFixed(1)}h (${(issue.utilizationPct * 100).toStringAsFixed(0)}%)',
+                    '${issue.committedHours.toStringAsFixed(1).replaceFirst('.', ',')}h / ${issue.capacityHours.toStringAsFixed(1).replaceFirst('.', ',')}h (${(issue.utilizationPct * 100).toStringAsFixed(0)}%)',
                   ),
                   trailing:
                       _canRebalance ? const Icon(Icons.chevron_right) : null,
@@ -344,7 +344,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
                         border: Border.all(color: color.withValues(alpha: 0.4)),
                       ),
                       child: Text(
-                        day.committedHours.toStringAsFixed(1),
+                        day.committedHours.toStringAsFixed(1).replaceFirst('.', ','),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12,

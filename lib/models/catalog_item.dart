@@ -304,8 +304,8 @@ class CatalogItem {
   static double calculatePriceFromMargin(double cost, double marginPercent) =>
       PricingMath.priceFromMargin(cost, marginPercent);
 
-  String get formattedMarkup => '${markup.toStringAsFixed(1)}%';
-  String get formattedMargin => '${margin.toStringAsFixed(1)}%';
+  String get formattedMarkup => '${markup.toStringAsFixed(1).replaceFirst('.', ',')}%';
+  String get formattedMargin => '${margin.toStringAsFixed(1).replaceFirst('.', ',')}%';
 
   bool validate() {
     return name.isNotEmpty &&

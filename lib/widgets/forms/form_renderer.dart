@@ -207,7 +207,7 @@ class FormRendererState extends State<FormRenderer> {
       final file = result.files.first;
 
       if (file.size > _maxFileSizeBytes) {
-        final sizeMB = (file.size / (1024 * 1024)).toStringAsFixed(1);
+        final sizeMB = (file.size / (1024 * 1024)).toStringAsFixed(1).replaceFirst('.', ',');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -703,7 +703,7 @@ class FormRendererState extends State<FormRenderer> {
                                     if (fileData['mimeType'] != null)
                                       fileData['mimeType'] as String,
                                     if (fileData['fileSize'] != null)
-                                      '${((fileData['fileSize'] as num).toDouble() / 1024).toStringAsFixed(1)} KB',
+                                      '${((fileData['fileSize'] as num).toDouble() / 1024).toStringAsFixed(1).replaceFirst('.', ',')} KB',
                                   ].join(' • '),
                                   style: const TextStyle(
                                     fontSize: 12,

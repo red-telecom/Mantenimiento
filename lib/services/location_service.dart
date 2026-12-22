@@ -257,7 +257,7 @@ class LocationService {
     if (distanceMeters < 1000) {
       return '${distanceMeters.toStringAsFixed(0)}m';
     } else {
-      return '${(distanceMeters / 1000).toStringAsFixed(1)}km';
+      return '${(distanceMeters / 1000).toStringAsFixed(1).replaceFirst('.', ',')}km';
     }
   }
 
