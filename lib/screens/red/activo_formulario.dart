@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../services/supabase/ficha_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/red_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../widgets/forms/stacked_field.dart';
 import '../settings/configuracion_comun.dart';
+import '../work_orders/ficha_formulario.dart';
 
 /// Alta o cambio de un nodo, un tramo o un elemento de la red.
 Future<void> editarActivo(
@@ -32,6 +34,16 @@ Future<void> editarActivo(
   var superior = a?['superior_id'] as String?;
   var origen = a?['origen_id'] as String?;
   var destino = a?['destino_id'] as String?;
+  final atributos = {...?(a?['atributos'] as Map?)};
+  final textos = <String, TextEditingController>{};
+  // Al cambiar de tipo aparecen sus datos y lo ya escrito se conserva.
+  List<Map> definidos() {
+    final campos = atributosDe(catalogos.tipos, tipo);
+    controladoresDe(campos, atributos)
+        .forEach((k, v) => textos.putIfAbsent(k, () => v));
+    return campos;
+  }
+
   Map<String?, String> elige(String vacio, Set<String> clases) => {
         null: vacio,
         for (final x in catalogos.activos)
@@ -52,7 +64,18 @@ Future<void> editarActivo(
           child: TextField(controller: codigo, autofocus: true)),
       StackedField(label: 'Nombre', child: TextField(controller: nombre)),
       desplegable('Tipo', tipo,
-          opcionesArbol(catalogos.tipos, 'Elige un tipo'), (v) => tipo = v),
+          opcionesArbol(catalogos.tipos, 'Elige un tipo'),
+          (v) => refrescar(() => tipo = v)),
+      for (final c in definidos())
+        KeyedSubtree(
+          key: ValueKey(c['clave']),
+          child: campoDato(
+              c,
+              textos[c['clave']],
+              atributos[c['clave']],
+              (v) => refrescar(() => atributos[c['clave']] = v),
+              () => refrescar(() {})),
+        ),
       desplegable('Zona', zona, opcionesArbol(catalogos.zonas, 'Sin indicar'),
           (v) => zona = v),
       desplegable(
@@ -96,6 +119,12 @@ Future<void> editarActivo(
         return 'Escribe el código y el nombre.';
       }
       if (tipo == null) return 'Elige un tipo.';
+      final campos = definidos();
+      final (datos, mal) = leerDatos(campos, textos, atributos);
+      if (mal != null) return '«$mal» tiene que ser un número.';
+      if (datoQueFalta(campos, datos) case final String falta) {
+        return 'Falta «$falta».';
+      }
       final puntos = [
         for (final x in coordenadas.text.split(',')) double.tryParse(x.trim())
       ];
@@ -133,6 +162,7 @@ Future<void> editarActivo(
             'precision_m': metros,
             'cabecera': clase == 'nodo' && cabecera,
             'notas': oNulo(notas),
+            'atributos': datos,
           },
           id: a?['id'] as String?);
       return null;

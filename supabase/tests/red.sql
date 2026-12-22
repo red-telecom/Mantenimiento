@@ -82,5 +82,15 @@ update activos_red set estado = 'fuera_de_servicio' where codigo = 'T-AD' and wo
 select pg_temp.igual('sin el otro lado del anillo ya no hay alternativa', 'B,C,CTO-1,D', pg_temp.aislados('T-AB'));
 select pg_temp.igual('una persona ajena no ve la afectación', '0', pg_temp.como(4, 'select a.* from activos_red r, lateral activo_afectacion(r.id) a'));
 select pg_temp.igual('solo un tramo tiene trazado', 'rechazado', pg_temp.como(1, 'update activos_red set trazado = ''[[1,1],[2,2]]'' where codigo = ''A'''));
+-- Datos propios de cada tipo
+select pg_temp.igual('quien administra define los datos del tipo', '1', pg_temp.como(1, $$update tipos_infraestructura set atributos = '[{"clave":"fibras","texto":"Fibras","clase":"numero","obligatorio":true},{"clave":"cubierta","texto":"Cubierta","clase":"opcion","obligatorio":false,"opciones":["PKP","KP"]}]' where nombre = 'FTTH'$$));
+select pg_temp.igual('un inventario no guarda fotos', 'rechazado', pg_temp.como(1, $$update tipos_infraestructura set atributos = '[{"clave":"f","texto":"F","clase":"foto","obligatorio":true}]' where nombre = 'FTTH'$$));
+insert into tipos_infraestructura(id, workspace_id, superior_id, nombre, atributos) select pg_temp.u(90), workspace_id, id, 'CTO', '[{"clave":"puertos","texto":"Puertos","clase":"numero","obligatorio":false}]' from tipos_infraestructura where nombre = 'FTTH' and workspace_id = pg_temp.u(10);
+select pg_temp.igual('el subtipo hereda', '1', pg_temp.como(1, $$update activos_red set tipo_id = pg_temp.u(90), atributos = '{"fibras": 48, "puertos": 16, "cubierta": "PKP", "inventado": 1}' where codigo = 'CTO-1'$$));
+select pg_temp.igual('lo que no está definido no se guarda', '{"fibras": 48, "puertos": 16, "cubierta": "PKP"}', (select atributos::text from activos_red where codigo = 'CTO-1' and workspace_id = pg_temp.u(10)));
+select pg_temp.igual('un número no admite texto', 'rechazado', pg_temp.como(1, $$update activos_red set atributos = '{"fibras": "muchas"}' where codigo = 'CTO-1'$$));
+select pg_temp.igual('solo las opciones de la lista', 'rechazado', pg_temp.como(1, $$update activos_red set atributos = '{"cubierta": "Otra"}' where codigo = 'CTO-1'$$));
+update activos_red set tipo_id = (select id from tipos_infraestructura where nombre = 'FTTH' and workspace_id = pg_temp.u(10)) where codigo = 'CTO-1' and workspace_id = pg_temp.u(10);
+select pg_temp.igual('al cambiar de tipo quedan los comunes', '{"fibras": 48, "cubierta": "PKP"}', (select atributos::text from activos_red where codigo = 'CTO-1' and workspace_id = pg_temp.u(10)));
 \echo 'red: correcto'
 rollback;

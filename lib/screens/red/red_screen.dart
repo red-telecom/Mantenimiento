@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../services/supabase/ficha_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/red_service.dart';
 import '../../services/supabase/zona_service.dart';
@@ -140,6 +141,9 @@ class _RedScreenState extends State<RedScreen> {
                   SelectableText('${a['latitud']}, ${a['longitud']}'),
                 if (a['precision_m'] != null)
                   Text('Posición con un margen de ${a['precision_m']} m'),
+                for (final c in atributosDe(_catalogos!.tipos, a['tipo_id']))
+                  if ((a['atributos'] as Map?)?[c['clave']] case final Object v)
+                    Text('${c['texto']}: ${textoRespuesta(c, v)}'),
                 if (a['notas'] != null) Text(a['notas'] as String),
                 for (final i in _abiertas[a['id']] ?? const <Fila>[])
                   TextButton.icon(
