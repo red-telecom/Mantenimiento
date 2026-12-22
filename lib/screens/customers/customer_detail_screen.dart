@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:url_launcher/url_launcher.dart';
-import '../../config/modulos.dart';
 import '../../theme/theme.dart';
 import '../../models/customer.dart';
 import '../../models/customer_contact.dart';
@@ -20,7 +19,6 @@ import '../../widgets/customers/customer_type_badge.dart';
 import '../../widgets/customers/customer_status_badge.dart';
 import '../../widgets/customers/customer_tag_chip.dart';
 import '../../widgets/customers/customer_messages_tab.dart';
-import '../../widgets/customers/customer_documents_tab.dart';
 import '../../widgets/customers/customer_files_tab.dart';
 import '../../widgets/customers/customer_locations_tab.dart';
 import '../../widgets/customer_form_popup.dart';
@@ -31,7 +29,6 @@ import '../../widgets/common/entity_archive_actions.dart';
 import '../../widgets/common/entity_archived_badge.dart';
 import '../../widgets/adaptive_map_widget.dart';
 import '../../services/geocoding_service.dart';
-import '../../utils/currency_utils.dart';
 
 class CustomerDetailScreen extends StatefulWidget {
   final String customerId;
@@ -160,7 +157,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     }
 
     return DefaultTabController(
-      length: finanzasVisibles ? 7 : 6,
+      length: 6,
       child: TabSwitchNotifier(
         child: Scaffold(
           body: NestedScrollView(
@@ -213,8 +210,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                     tabs: [
                       const Tab(icon: Icon(Icons.badge_outlined), text: 'Detalles'),
                       const Tab(icon: Icon(Icons.inbox_outlined), text: 'Bandeja de entrada'),
-                      if (finanzasVisibles)
-                        const Tab(icon: Icon(Icons.description_outlined), text: 'Documentos'),
                       const Tab(icon: Icon(Icons.folder_outlined), text: 'Archivos'),
                       const Tab(icon: Icon(Icons.sticky_note_2_outlined), text: 'Notas'),
                       const Tab(icon: Icon(Icons.place_outlined), text: 'Ubicaciones'),
@@ -247,7 +242,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                 CustomerMessagesTab(customer: _customer!),
 
                 // Documents Tab
-                if (finanzasVisibles) CustomerDocumentsTab(customer: _customer!),
 
                 // Files Tab
                 CustomerFilesTab(customer: _customer!),
@@ -796,11 +790,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                 value: '${activity['projectCount']}',
               ),
               EntityDetailInfoRow(
-                icon: Icons.attach_money_outlined,
-                label: 'Ingresos totales',
-                value: '${importe(activity['revenue'])}',
-              ),
-              EntityDetailInfoRow(
                 icon: Icons.update_outlined,
                 label: 'Cliente actualizado',
                 value: timeago.format(_customer!.updatedAt),
@@ -955,16 +944,12 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     final projects = await _customerService
         .getCustomerProjects(widget.customerId)
         .first;
-    final revenue = await _customerService.calculateCustomerRevenue(
-      widget.customerId,
-    );
     final lastActivity = await _customerService.getLastActivityDate(
       widget.customerId,
     );
 
     return {
       'projectCount': projects.length,
-      'revenue': revenue,
       'lastActivity': lastActivity,
     };
   }

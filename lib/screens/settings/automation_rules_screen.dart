@@ -22,6 +22,13 @@ class AutomationRulesScreen extends StatefulWidget {
 }
 
 class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
+  /// No se ofrecen: dependen de módulos retirados.
+  static const _ajenos = {
+    AutomationTriggerType.invoiceStatusChanged,
+    AutomationTriggerType.opportunityCreated,
+    AutomationTriggerType.timeEntryClockedOut,
+  };
+
   final dynamic _automationService = ServiceLocator.automationService;
 
   bool _isLoading = true;
@@ -269,20 +276,6 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           notificationBodyController.text =
               'Abre la tarea para revisar el alcance y la fecha límite.';
           break;
-        case 'invoice_overdue_alert':
-          nameController.text = 'Aviso de factura vencida';
-          descriptionController.text =
-              'Avisar a los administradores del espacio de trabajo cuando venzan facturas.';
-          triggerType = AutomationTriggerType.invoiceStatusChanged;
-          actionType = AutomationActionType.createNotification;
-          conditionFromStatus = '';
-          conditionToStatus = 'overdue';
-          notificationTarget = 'workspace_admins';
-          notificationTitleController.text =
-              'Factura vencida: {invoice_number}';
-          notificationBodyController.text =
-              'La factura ha pasado a vencida y requiere seguimiento.';
-          break;
         case 'new_job_schedule_template':
           nameController.text = 'Precargar planificación en proyectos nuevos';
           descriptionController.text =
@@ -292,19 +285,6 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           conditionFromStatus = '';
           conditionToStatus = '';
           applyTemplateIdController.text = '';
-          break;
-        case 'clockout_daily_log_reminder':
-          nameController.text = 'Recordatorio de parte diario';
-          descriptionController.text =
-              'Recordar a los miembros de la cuadrilla que rellenen el parte diario al fichar la salida.';
-          triggerType = AutomationTriggerType.timeEntryClockedOut;
-          actionType = AutomationActionType.createNotification;
-          conditionFromStatus = '';
-          conditionToStatus = '';
-          notificationTarget = 'actor';
-          notificationTitleController.text = 'Es hora de rellenar tu parte diario';
-          notificationBodyController.text =
-              'Acabas de fichar la salida. Dedica un minuto a anotar el avance de hoy, las fotos y cualquier incidencia.';
           break;
       }
 
@@ -392,16 +372,8 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                           child: Text('Aviso de nueva asignación'),
                         ),
                         DropdownMenuItem(
-                          value: 'invoice_overdue_alert',
-                          child: Text('Aviso de factura vencida'),
-                        ),
-                        DropdownMenuItem(
                           value: 'new_job_schedule_template',
                           child: Text('Precargar planificación en proyectos nuevos'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'clockout_daily_log_reminder',
-                          child: Text('Recordatorio de parte diario al fichar la salida'),
                         ),
                       ],
                       onChanged: (value) {
@@ -426,6 +398,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                         border: OutlineInputBorder(),
                       ),
                       items: AutomationTriggerType.values
+                          .where((v) => v == triggerType || !_ajenos.contains(v))
                           .map(
                             (value) => DropdownMenuItem(
                               value: value,
@@ -742,8 +715,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
             decoration: const InputDecoration(border: OutlineInputBorder()),
           ),
         ),
-        if (triggerType == AutomationTriggerType.taskStatusChanged ||
-            triggerType == AutomationTriggerType.invoiceStatusChanged) ...[
+        if (triggerType == AutomationTriggerType.taskStatusChanged) ...[
           const SizedBox(height: 8),
           StackedField(
             label: 'Estado de origen (opcional)',
@@ -961,7 +933,6 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
               decoration: const InputDecoration(border: OutlineInputBorder()),
               items: const [
                 DropdownMenuItem(value: 'task', child: Text('Tarea')),
-                DropdownMenuItem(value: 'invoice', child: Text('Factura')),
               ],
               onChanged: (value) => onUpdateFieldEntityChanged(value ?? 'task'),
             ),
@@ -1014,9 +985,6 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
   }
 
   List<String> _statusOptionsForTrigger(AutomationTriggerType type) {
-    if (type == AutomationTriggerType.invoiceStatusChanged) {
-      return const ['draft', 'sent', 'paid', 'overdue', 'cancelled'];
-    }
     return const ['not_started', 'working_on_it', 'stuck', 'done'];
   }
 
@@ -1044,14 +1012,12 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
       conditions['project_id'] = projectId.trim();
     }
 
-    if ((triggerType == AutomationTriggerType.taskStatusChanged ||
-            triggerType == AutomationTriggerType.invoiceStatusChanged) &&
+    if (triggerType == AutomationTriggerType.taskStatusChanged &&
         fromStatus.trim().isNotEmpty) {
       conditions['from_status'] = fromStatus.trim();
     }
 
-    if ((triggerType == AutomationTriggerType.taskStatusChanged ||
-            triggerType == AutomationTriggerType.invoiceStatusChanged) &&
+    if (triggerType == AutomationTriggerType.taskStatusChanged &&
         toStatus.trim().isNotEmpty) {
       conditions['to_status'] = toStatus.trim();
     }

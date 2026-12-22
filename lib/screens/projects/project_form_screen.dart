@@ -20,8 +20,6 @@ import '../../models/customer.dart';
 import '../../models/customer_location.dart';
 import '../../models/vendor.dart';
 import '../../models/vendor_subdivision.dart';
-import '../../models/price_type.dart';
-import '../../models/cost_plus_type.dart';
 import '../../models/job_type.dart';
 import '../../models/project_status_theme.dart';
 import '../../models/user.dart';
@@ -98,18 +96,11 @@ class _ProjectFormContentState extends State<ProjectFormContent>
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
-  final _budgetController = TextEditingController();
-  final _materialMarkupController = TextEditingController(text: '20');
-  final _laborMarkupController = TextEditingController(text: '30');
   dynamic get _customerService => ServiceLocator.customerService;
-  final _contractAmountController = TextEditingController();
-  final _costPlusValueController = TextEditingController();
   final _descriptionController = TextEditingController();
   final dynamic _userService = ServiceLocator.userService;
   final dynamic _workspaceMemberService = ServiceLocator.workspaceMemberService;
   ProjectStatus _selectedStatus = ProjectStatus.bidding;
-  PriceType _selectedPriceType = PriceType.timeAndMaterial;
-  CostPlusType _selectedCostPlusType = CostPlusType.percentage;
   DateTime? _selectedStartDate;
   DateTime? _selectedCompletionDate;
   String? _selectedCustomerId;
@@ -246,19 +237,8 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                 .getLocationsForCustomer(project.clientId!);
           }
           _customerName = normalizeProjectCustomerName(project.customerName);
-          _budgetController.text = project.estimatedBudget?.toString() ?? '';
-          _materialMarkupController.text = project.materialMarkupPercent
-              .toString();
-          _laborMarkupController.text = project.laborMarkupPercent.toString();
           _selectedStartDate = project.startDate;
           _selectedCompletionDate = project.targetCompletionDate;
-          _selectedPriceType = project.priceType;
-          _contractAmountController.text =
-              project.contractAmount?.toString() ?? '';
-          _selectedCostPlusType =
-              project.costPlusType ?? CostPlusType.percentage;
-          _costPlusValueController.text =
-              project.costPlusValue?.toString() ?? '';
           _descriptionController.text = project.description ?? '';
           _selectedProjectManagerId = project.projectManagerId;
           _photoUrl = project.photoUrl;
@@ -308,11 +288,6 @@ class _ProjectFormContentState extends State<ProjectFormContent>
   void dispose() {
     _nameController.dispose();
     _addressController.dispose();
-    _budgetController.dispose();
-    _materialMarkupController.dispose();
-    _laborMarkupController.dispose();
-    _contractAmountController.dispose();
-    _costPlusValueController.dispose();
     _descriptionController.dispose();
     _purchaseOrderController.dispose();
     _locationDetailsController.dispose();
@@ -543,10 +518,6 @@ class _ProjectFormContentState extends State<ProjectFormContent>
     required String address,
     required double? latitude,
     required double? longitude,
-    required double? estimatedBudget,
-    required double? contractAmount,
-    required CostPlusType? costPlusType,
-    required double? costPlusValue,
   }) {
     final clearFields = <ProjectUpdateField>{};
 
@@ -561,23 +532,11 @@ class _ProjectFormContentState extends State<ProjectFormContent>
     if (_selectedVendorSubdivisionId == null) {
       clearFields.add(ProjectUpdateField.vendorSubdivisionId);
     }
-    if (estimatedBudget == null) {
-      clearFields.add(ProjectUpdateField.estimatedBudget);
-    }
     if (_selectedStartDate == null) {
       clearFields.add(ProjectUpdateField.startDate);
     }
     if (_selectedCompletionDate == null) {
       clearFields.add(ProjectUpdateField.targetCompletionDate);
-    }
-    if (contractAmount == null) {
-      clearFields.add(ProjectUpdateField.contractAmount);
-    }
-    if (costPlusType == null) {
-      clearFields.add(ProjectUpdateField.costPlusType);
-    }
-    if (costPlusValue == null) {
-      clearFields.add(ProjectUpdateField.costPlusValue);
     }
     if (_descriptionController.text.trim().isEmpty) {
       clearFields.add(ProjectUpdateField.description);
@@ -648,29 +607,6 @@ class _ProjectFormContentState extends State<ProjectFormContent>
         throw Exception('No se ha encontrado ningún espacio de trabajo');
       }
 
-      final estimatedBudget = _budgetController.text.trim().isNotEmpty
-          ? double.tryParse(_budgetController.text.trim())
-          : null;
-      final materialMarkup =
-          double.tryParse(_materialMarkupController.text.trim()) ?? 20.0;
-      final laborMarkup =
-          double.tryParse(_laborMarkupController.text.trim()) ?? 30.0;
-
-      // Parse price type specific fields
-      final contractAmount =
-          _contractAmountController.text.trim().isNotEmpty &&
-              _selectedPriceType == PriceType.fixedPrice
-          ? double.tryParse(_contractAmountController.text.trim())
-          : null;
-      final costPlusType = _selectedPriceType == PriceType.costPlus
-          ? _selectedCostPlusType
-          : null;
-      final costPlusValue =
-          _costPlusValueController.text.trim().isNotEmpty &&
-              _selectedPriceType == PriceType.costPlus
-          ? double.tryParse(_costPlusValueController.text.trim())
-          : null;
-
       // Geocode the address to get coordinates
       double? latitude;
       double? longitude;
@@ -701,10 +637,6 @@ class _ProjectFormContentState extends State<ProjectFormContent>
               address: address,
               latitude: latitude,
               longitude: longitude,
-              estimatedBudget: estimatedBudget,
-              contractAmount: contractAmount,
-              costPlusType: costPlusType,
-              costPlusValue: costPlusValue,
             )
           : const <ProjectUpdateField>{};
 
@@ -717,15 +649,8 @@ class _ProjectFormContentState extends State<ProjectFormContent>
           status: _selectedStatus,
           clientId: _selectedCustomerId,
           customerName: _customerName,
-          estimatedBudget: estimatedBudget,
-          materialMarkupPercent: materialMarkup,
-          laborMarkupPercent: laborMarkup,
           startDate: _selectedStartDate,
           targetCompletionDate: _selectedCompletionDate,
-          priceType: _selectedPriceType,
-          contractAmount: contractAmount,
-          costPlusType: costPlusType,
-          costPlusValue: costPlusValue,
           description: _descriptionController.text.trim().isEmpty
               ? null
               : _descriptionController.text.trim(),
@@ -785,15 +710,8 @@ class _ProjectFormContentState extends State<ProjectFormContent>
           status: _selectedStatus,
           clientId: _selectedCustomerId,
           customerName: _customerName,
-          estimatedBudget: estimatedBudget,
-          materialMarkupPercent: materialMarkup,
-          laborMarkupPercent: laborMarkup,
           startDate: _selectedStartDate,
           targetCompletionDate: _selectedCompletionDate,
-          priceType: _selectedPriceType,
-          contractAmount: contractAmount,
-          costPlusType: costPlusType,
-          costPlusValue: costPlusValue,
           description: _descriptionController.text.trim().isEmpty
               ? null
               : _descriptionController.text.trim(),
@@ -1409,7 +1327,6 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(),
                               prefixIcon: Icon(Icons.person),
-                              helperText: 'Obligatorio para crear facturas',
                             ),
                             items: [
                               const DropdownMenuItem<String>(
@@ -1902,146 +1819,6 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                     const Divider(),
                     const SizedBox(height: 8),
                     Text(
-                      'Modelo de precios',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 16),
-                    StackedField(
-                      label: 'Tipo de precio',
-                      child: DropdownButtonFormField<PriceType>(
-                        borderRadius: AppRadius.cardRadius,
-                        initialValue: _selectedPriceType,
-                        decoration: const InputDecoration(
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.payments),
-                        ),
-                        items: PriceType.values.map((priceType) {
-                          return DropdownMenuItem(
-                            value: priceType,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  priceType.displayName,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                Text(
-                                  priceType.description,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() {
-                              _selectedPriceType = value;
-                            });
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    // Conditional fields based on price type
-                    if (_selectedPriceType == PriceType.fixedPrice) ...[
-                      StackedField(
-                        label: 'Importe del contrato',
-                        child: TextFormField(
-                          controller: _contractAmountController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: const InputDecoration(
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.attach_money),
-                            helperText: 'Precio cerrado total acordado con el cliente',
-                          ),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return null;
-                            }
-                            final number = double.tryParse(value);
-                            if (number == null || number <= 0) {
-                              return 'Introduce un número positivo válido';
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                    ],
-                    if (_selectedPriceType == PriceType.costPlus) ...[
-                      StackedField(
-                        label: 'Tipo de coste más margen',
-                        child: DropdownButtonFormField<CostPlusType>(
-                          borderRadius: AppRadius.cardRadius,
-                          initialValue: _selectedCostPlusType,
-                          decoration: const InputDecoration(
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.calculate),
-                          ),
-                          items: CostPlusType.values.map((type) {
-                            return DropdownMenuItem(
-                              value: type,
-                              child: Text(type.displayName),
-                            );
-                          }).toList(),
-                          onChanged: (value) {
-                            if (value != null) {
-                              setState(() {
-                                _selectedCostPlusType = value;
-                              });
-                            }
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      StackedField(
-                        label: _selectedCostPlusType == CostPlusType.percentage
-                            ? 'Porcentaje de honorarios'
-                            : 'Importe fijo de honorarios',
-                        child: TextFormField(
-                          controller: _costPlusValueController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: InputDecoration(
-                            border: const OutlineInputBorder(),
-                            prefixIcon: Icon(
-                              _selectedCostPlusType == CostPlusType.percentage
-                                  ? Icons.percent
-                                  : Icons.attach_money,
-                            ),
-                            helperText:
-                                _selectedCostPlusType == CostPlusType.percentage
-                                ? 'Porcentaje que se añade a los costes totales'
-                                : 'Importe fijo que se añade a los costes totales',
-                          ),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'El importe fijo es obligatorio en proyectos de coste más margen';
-                            }
-                            final number = double.tryParse(value);
-                            if (number == null || number <= 0) {
-                              return 'Introduce un número positivo válido';
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 24),
-                    const Divider(),
-                    const SizedBox(height: 8),
-                    Text(
                       'Plazos del $singular (opcional)',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
@@ -2121,98 +1898,6 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                         ),
                       ),
                     ],
-                    const SizedBox(height: 24),
-                    const Divider(),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Presupuesto y costes (opcional)',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 16),
-                    StackedField(
-                      label: 'Presupuesto estimado',
-                      child: TextFormField(
-                        controller: _budgetController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: const InputDecoration(
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.attach_money),
-                          helperText:
-                              'Opcional: presupuesto aprobado por el cliente para este proyecto',
-                        ),
-                        validator: (value) {
-                          if (value != null && value.trim().isNotEmpty) {
-                            final number = double.tryParse(value);
-                            if (number == null || number < 0) {
-                              return 'Introduce un número positivo válido';
-                            }
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: StackedField(
-                            label: 'Margen de material %',
-                            child: TextFormField(
-                              controller: _materialMarkupController,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                              decoration: const InputDecoration(
-                                border: OutlineInputBorder(),
-                                prefixIcon: Icon(Icons.percent),
-                                helperText: 'Margen sobre materiales',
-                              ),
-                              validator: (value) {
-                                if (value == null || value.trim().isEmpty) {
-                                  return 'Obligatorio';
-                                }
-                                final number = double.tryParse(value);
-                                if (number == null || number < 0) {
-                                  return 'No válido';
-                                }
-                                return null;
-                              },
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: StackedField(
-                            label: 'Margen de mano de obra %',
-                            child: TextFormField(
-                              controller: _laborMarkupController,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                              decoration: const InputDecoration(
-                                border: OutlineInputBorder(),
-                                prefixIcon: Icon(Icons.percent),
-                                helperText: 'Margen sobre mano de obra',
-                              ),
-                              validator: (value) {
-                                if (value == null || value.trim().isEmpty) {
-                                  return 'Obligatorio';
-                                }
-                                final number = double.tryParse(value);
-                                if (number == null || number < 0) {
-                                  return 'No válido';
-                                }
-                                return null;
-                              },
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                     // Custom fields — admin-defined per workspace.
                     // Hidden when zero defs exist.
                     AnimatedBuilder(

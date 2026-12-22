@@ -101,7 +101,6 @@ class _RentalRow extends StatelessWidget {
             if (rental.endDate != null) 'Finalizado el ${_d(rental.endDate!)}',
             '$days día${days == 1 ? '' : 's'}',
             if (billed > 0) '${importe(billed)}',
-            if (rental.isBillable) 'Facturable' else 'No facturable',
           ].join(' · '),
         ),
         trailing: PopupMenuButton<String>(

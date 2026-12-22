@@ -728,7 +728,7 @@ class _AssetFormContentState extends State<AssetFormContent>
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             subtitle: const Text(
-              'Factura este equipo a los proyectos con una tarifa diaria, semanal o mensual (p. ej., fusionadoras, reflectómetros, generadores)',
+              'Equipo de alquiler con tarifa diaria, semanal o mensual (p. ej., fusionadoras, reflectómetros, generadores)',
             ),
             value: _isLeasable,
             onChanged: (v) {

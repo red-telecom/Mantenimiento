@@ -10,7 +10,6 @@ import '../../models/customer.dart';
 import '../../models/job_type.dart';
 import '../../models/price_type.dart';
 import '../../models/project.dart';
-import '../../models/project_financial_summary.dart';
 import '../../models/project_status_theme.dart';
 import '../../models/project_task_metrics.dart';
 import '../../models/task.dart';
@@ -97,7 +96,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
   Map<String, ProjectTaskMetrics> _taskMetricsByProject = {};
   bool _isLoadingTaskMetrics = false;
   String? _taskMetricsWorkspaceId;
-  final Map<String, Future<ProjectFinancialSummary>> _financialsFutures = {};
   final Map<String, Future<List<Task>>> _tasksFutures = {};
   final Map<String, Future<List<ProjectAlert>>> _alertsFutures = {};
   final Map<String, Future<Customer?>> _customerFutures = {};
@@ -153,7 +151,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       _taskMetricsByProject = {};
       _isLoadingTaskMetrics = true;
       _taskMetricsWorkspaceId = workspaceId;
-      _financialsFutures.clear();
       _tasksFutures.clear();
       _alertsFutures.clear();
       _customerFutures.clear();
@@ -345,18 +342,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
     }
   }
 
-  Future<ProjectFinancialSummary> _financialsFutureFor(Project project) {
-    return _financialsFutures.putIfAbsent(
-      project.id,
-      () =>
-          ServiceLocator.projectService.getProjectFinancials(
-                project.id,
-                project,
-              )
-              as Future<ProjectFinancialSummary>,
-    );
-  }
-
   Future<List<Task>> _tasksFutureFor(Project project) {
     return _tasksFutures.putIfAbsent(
       project.id,
@@ -367,17 +352,10 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
   }
 
   Future<List<ProjectAlert>> _alertsFutureFor(Project project) {
-    return _alertsFutures.putIfAbsent(project.id, () async {
-      try {
-        final financials = await _financialsFutureFor(project);
-        return ProjectAlertsEngine.generateAlerts(
-          project,
-          financialSummary: financials,
-        );
-      } catch (_) {
-        return ProjectAlertsEngine.generateAlerts(project);
-      }
-    });
+    return _alertsFutures.putIfAbsent(
+      project.id,
+      () => ProjectAlertsEngine.generateAlerts(project),
+    );
   }
 
   Future<Customer?>? _customerFutureFor(Project project) {
@@ -717,7 +695,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
               controller: controller,
               autofocus: true,
               decoration: const InputDecoration(
-                hintText: 'p. ej., Activos - Presupuesto alto',
+                hintText: 'p. ej., Activos en Badajoz',
               ),
               onSubmitted: (value) {
                 if (value.trim().isNotEmpty) {
@@ -936,9 +914,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
               b.status.displayName.toLowerCase(),
             );
             break;
-          case 'budget':
-            cmp = (a.estimatedBudget ?? 0).compareTo(b.estimatedBudget ?? 0);
-            break;
           case 'tasks':
             final aMetrics = _taskMetricsByProject[a.id];
             final bMetrics = _taskMetricsByProject[b.id];
@@ -973,18 +948,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
           break;
         case ProjectSortOption.nameDesc:
           filtered.sort((a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()));
-          break;
-        case ProjectSortOption.budgetHigh:
-          filtered.sort(
-            (a, b) =>
-                (b.estimatedBudget ?? 0).compareTo(a.estimatedBudget ?? 0),
-          );
-          break;
-        case ProjectSortOption.budgetLow:
-          filtered.sort(
-            (a, b) =>
-                (a.estimatedBudget ?? 0).compareTo(b.estimatedBudget ?? 0),
-          );
           break;
       }
     }
@@ -1085,27 +1048,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       id: 'status',
       label: 'Estado',
       defaultWidth: kProjectTableColStatus,
-      minWidth: 80,
-      maxWidth: 200,
-    ),
-    const TableColumnSchema(
-      id: 'budget',
-      label: 'Presupuesto',
-      defaultWidth: kProjectTableColBudget,
-      minWidth: 80,
-      maxWidth: 200,
-    ),
-    const TableColumnSchema(
-      id: 'margin',
-      label: 'Margen',
-      defaultWidth: kProjectTableColMargin,
-      minWidth: 80,
-      maxWidth: 200,
-    ),
-    const TableColumnSchema(
-      id: 'profit',
-      label: 'Beneficio',
-      defaultWidth: kProjectTableColProfit,
       minWidth: 80,
       maxWidth: 200,
     ),
@@ -1269,7 +1211,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
                 ? null
                 : (_taskMetricsByProject[project.id] ??
                       ProjectTaskMetrics.empty(project.id)),
-            financialsFuture: _financialsFutureFor(project),
             customerFuture: _customerFutureFor(project),
             isFavorite: _favoriteProjectIds.contains(project.id),
             onFavoriteToggled: (isFav) => _toggleFavorite(project.id, isFav),
@@ -1356,7 +1297,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
             : (_taskMetricsByProject[projects[index].id] ??
                   ProjectTaskMetrics.empty(projects[index].id)),
         customerFuture: _customerFutureFor(projects[index]),
-        financialsFuture: _financialsFutureFor(projects[index]),
         tasksFuture: _tasksFutureFor(projects[index]),
         alertsFuture: _alertsFutureFor(projects[index]),
         workspaceUsersFuture: _workspaceUsersFutureFor(
@@ -2221,29 +2161,6 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                           avatar: Icon(type.icon, size: 14, color: type.color),
                           selected: _jobType == type,
                           onSelected: (_) => setState(() => _jobType = type),
-                        );
-                      }),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-
-                  // ── Price type section ──
-                  _buildSection(
-                    icon: Icons.payments_outlined,
-                    title: 'Tipo de precio',
-                    subtitle: _priceType?.displayName ?? 'Todas',
-                    isActive: _priceType != null,
-                    children: [
-                      ChoiceChip(
-                        label: const Text('Todas'),
-                        selected: _priceType == null,
-                        onSelected: (_) => setState(() => _priceType = null),
-                      ),
-                      ...PriceType.values.map((type) {
-                        return ChoiceChip(
-                          label: Text(type.displayName),
-                          selected: _priceType == type,
-                          onSelected: (_) => setState(() => _priceType = type),
                         );
                       }),
                     ],

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../utils/user_facing_error.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
-import 'widgets/project_sub_tab.dart';
 import 'package:intl/intl.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/workspace_provider.dart';
@@ -12,11 +11,8 @@ import '../../models/project.dart';
 import '../../models/project_status_theme.dart';
 import '../../utils/project_terminology.dart';
 import '../../models/activity_item.dart';
-import '../../widgets/price_type_badge.dart';
 import '../../theme/theme.dart';
 import '../../utils/address_formatter.dart';
-import 'widgets/kpi_dashboard_widget.dart';
-import '../../widgets/adaptive_navigation.dart';
 import '../../utils/etiquetas.dart';
 
 class ProjectDashboardScreen extends StatefulWidget {
@@ -26,22 +22,8 @@ class ProjectDashboardScreen extends StatefulWidget {
   State<ProjectDashboardScreen> createState() => _ProjectDashboardScreenState();
 }
 
-class _ProjectDashboardScreenState extends State<ProjectDashboardScreen>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+class _ProjectDashboardScreenState extends State<ProjectDashboardScreen> {
   dynamic get _dashboardService => ServiceLocator.dashboardService;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,44 +72,7 @@ class _ProjectDashboardScreenState extends State<ProjectDashboardScreen>
       );
     }
 
-    return TabSwitchNotifier(controller: _tabController, child: Column(
-      children: [
-        Container(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          child: TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            padding: EdgeInsets.zero,
-            tabAlignment: TabAlignment.start,
-            tabs: [
-              projectSubTab(icon: Icons.history, label: 'Actividad'),
-              projectSubTab(icon: Icons.dashboard_outlined, label: 'Resumen'),
-            ],
-          ),
-        ),
-        Expanded(
-          child: TabBarView(
-            physics: const NeverScrollableScrollPhysics(),
-            controller: _tabController,
-            children: [
-              _buildRecentActivityTab(workspaceId),
-              _buildOverviewTab(workspaceId),
-            ],
-          ),
-        ),
-      ],
-    ));
-  }
-
-  Widget _buildOverviewTab(String workspaceId) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.base),
-      child: Column(
-        children: [
-          KpiDashboardWidget(workspaceId: workspaceId),
-        ],
-      ),
-    );
+    return _buildRecentActivityTab(workspaceId);
   }
 
   Widget _buildRecentActivityTab(String workspaceId) {
@@ -585,8 +530,6 @@ class ProjectListTile extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                const SizedBox(width: 8),
-                PriceTypeBadge(priceType: project.priceType),
               ],
             ),
           ],

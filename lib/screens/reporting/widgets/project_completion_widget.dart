@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:provider/provider.dart';
 import '../../../providers/workspace_provider.dart';
-import '../../../services/reporting_service.dart';
+import '../../../services/supabase/reporting_service.dart';
 import '../../../theme/theme.dart';
 import '../../../utils/project_terminology.dart';
 
@@ -27,14 +27,6 @@ class ProjectCompletionWidget extends StatelessWidget {
         children: [
           // Overall Stats
           _buildOverallStats(),
-
-          const SizedBox(height: 16),
-
-          // Pie Chart
-          SizedBox(
-            height: 250,
-            child: _buildPieChart(context),
-          ),
 
           const SizedBox(height: 16),
 
@@ -91,84 +83,6 @@ class ProjectCompletionWidget extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPieChart(BuildContext context) {
-    final chrome = ChromeColors.of(context);
-    final colors = [
-      AppColors.success,
-      AppColors.info,
-      AppColors.warning,
-      AppColors.messageAccent,
-      AppColors.error,
-      AppColors.financialAccent,
-      Colors.pink,
-      Colors.indigo,
-    ];
-
-    return Row(
-      children: [
-        Expanded(
-          flex: 2,
-          child: PieChart(
-            PieChartData(
-              sections: reports.asMap().entries.map((entry) {
-                final index = entry.key;
-                final report = entry.value;
-                return PieChartSectionData(
-                  value: report.completionPercentage,
-                  title: '${report.completionPercentage.toStringAsFixed(0)}%',
-                  color: colors[index % colors.length],
-                  radius: 100,
-                  titleStyle: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                );
-              }).toList(),
-              sectionsSpace: 2,
-              centerSpaceRadius: 40,
-            ),
-          ),
-        ),
-        const SizedBox(width: 24),
-        Expanded(
-          flex: 1,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: reports.asMap().entries.map((entry) {
-              final index = entry.key;
-              final report = entry.value;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        color: colors[index % colors.length],
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        report.projectName,
-                        style: TextStyle(fontSize: 11, color: chrome.scaffoldTextSecondary),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
           ),
         ),
       ],

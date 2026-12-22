@@ -243,25 +243,6 @@ class SupabaseVendorService {
     return response.map((row) => _toVendor(row)).toList();
   }
 
-  /// Calculate total spending for a vendor (sum of all bills)
-  Future<double> calculateVendorSpending(String vendorId) async {
-    try {
-      final bills = await _supabase
-          .from('generated_documents')
-          .select('total_amount')
-          .eq('vendor_id', vendorId)
-          .eq('document_type', 'bill');
-
-      double total = 0.0;
-      for (final bill in bills) {
-        total += (bill['total_amount'] as num?)?.toDouble() ?? 0.0;
-      }
-      return total;
-    } catch (_) {
-      return 0.0;
-    }
-  }
-
   /// Get last activity date for a vendor (most recent linked project update)
   Future<DateTime?> getVendorLastActivityDate(String vendorId) async {
     try {
@@ -274,34 +255,14 @@ class SupabaseVendorService {
     }
   }
 
-  /// Get all projects associated with a vendor (via bills, purchase orders, or bid requests)
+  /// Get all projects associated with a vendor (por sus órdenes de trabajo)
   Future<List<Project>> getVendorProjects(String vendorId) async {
-    final projectIds = <String>{};
-
-    final bills = await _supabase
-        .from('bills')
+    final ordenes = await _supabase
+        .from('work_orders')
         .select('project_id')
-        .eq('vendor_id', vendorId);
-    for (final row in bills) {
-      if (row['project_id'] != null) projectIds.add(row['project_id']);
-    }
-
-    final pos = await _supabase
-        .from('purchase_orders')
-        .select('project_id')
-        .eq('vendor_id', vendorId);
-    for (final row in pos) {
-      if (row['project_id'] != null) projectIds.add(row['project_id']);
-    }
-
-    final bids = await _supabase
-        .from('bid_requests')
-        .select('project_id')
-        .eq('vendor_id', vendorId);
-    for (final row in bids) {
-      if (row['project_id'] != null) projectIds.add(row['project_id']);
-    }
-
+        .eq('vendor_id', vendorId)
+        .not('project_id', 'is', null);
+    final projectIds = {for (final o in ordenes) o['project_id'] as String};
     if (projectIds.isEmpty) return [];
 
     final projects = await _supabase

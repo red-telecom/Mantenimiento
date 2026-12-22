@@ -976,7 +976,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                             hintText: 'Opcional: para filiales',
                             border: OutlineInputBorder(),
                             helperText:
-                                'Vincula esta empresa a una matriz para la facturación consolidada',
+                                'Vincula esta empresa a su empresa matriz',
                           ),
                           items: [
                             const DropdownMenuItem<String>(

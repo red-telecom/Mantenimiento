@@ -57,12 +57,6 @@ List<OnboardingGoal> availableGoals([String singularTerminology = 'project']) {
       icon: Icons.calendar_month_outlined,
     ),
     const OnboardingGoal(
-      id: 'budgets',
-      title: 'Control del presupuesto',
-      description: 'Controlar costes y rentabilidad',
-      icon: Icons.attach_money_outlined,
-    ),
-    const OnboardingGoal(
       id: 'team',
       title: 'Gestión de equipos',
       description: 'Coordinar tu cuadrilla y las tareas',
@@ -1843,7 +1837,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Seleccionada automáticamente según tu dirección. Se usa en presupuestos, facturas e informes.',
+            'Seleccionada automáticamente según tu dirección. Se usa en los importes de partidas y costes.',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 13,

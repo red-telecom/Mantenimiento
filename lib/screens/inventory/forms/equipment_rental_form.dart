@@ -34,7 +34,6 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
   String? _projectId;
   DateTime _startDate = DateTime.now();
   DateTime? _endDate;
-  bool _isBillable = true;
   // All assets in the workspace, sorted leasable-first. The form used to
   // restrict this list to is_leasable=true only, but contractors regularly
   // want to spin up an ad-hoc rental for gear they never bothered flagging
@@ -75,7 +74,6 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
       _daily.text = e.dailyRate.toString();
       _weekly.text = e.weeklyRate?.toString() ?? '';
       _monthly.text = e.monthlyRate?.toString() ?? '';
-      _isBillable = e.isBillable;
       _notes.text = e.notes ?? '';
     } else {
       _projectId = widget.projectId;
@@ -179,7 +177,6 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
         dailyRate: double.tryParse(_daily.text.trim()) ?? 0,
         weeklyRate: double.tryParse(_weekly.text.trim()),
         monthlyRate: double.tryParse(_monthly.text.trim()),
-        isBillable: _isBillable,
         notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
         costItemId: widget.existing?.costItemId,
         createdAt: widget.existing?.createdAt ?? DateTime.now(),
@@ -386,16 +383,6 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 12),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Facturar al proyecto'),
-                subtitle: const Text(
-                  'Al cerrar el alquiler se anota una línea de coste en las finanzas del proyecto con la tarifa anterior.',
-                ),
-                value: _isBillable,
-                onChanged: (v) => setState(() => _isBillable = v),
               ),
               const SizedBox(height: 12),
               TextFormField(

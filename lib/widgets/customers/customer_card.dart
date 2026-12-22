@@ -2,12 +2,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:timeago/timeago.dart' as timeago;
-import '../../config/modulos.dart';
 import '../../models/customer.dart';
 import '../../providers/workspace_provider.dart';
 import '../../theme/theme.dart';
 import '../../utils/address_formatter.dart';
-import '../../utils/currency_utils.dart';
 import '../../utils/project_terminology.dart';
 import '../common/card_placeholder_background.dart';
 import '../common/entity_archived_badge.dart';
@@ -24,7 +22,6 @@ class CustomerCard extends StatelessWidget {
   final int projectCount;
   final int openJobs;
   final int closedJobs;
-  final double collectedRevenue;
   final DateTime? lastActivityDate;
   final EdgeInsetsGeometry margin;
   final double minHeight;
@@ -39,7 +36,6 @@ class CustomerCard extends StatelessWidget {
     this.projectCount = 0,
     this.openJobs = 0,
     this.closedJobs = 0,
-    this.collectedRevenue = 0,
     this.lastActivityDate,
     this.margin = const EdgeInsets.symmetric(horizontal: AppSpacing.base, vertical: AppSpacing.sm),
     this.minHeight = 250,
@@ -199,7 +195,7 @@ class CustomerCard extends StatelessWidget {
                         ],
                         const Divider(height: 1, color: AppColors.cardBorder),
                         const SizedBox(height: 10),
-                        _buildStatsStrip(context, compact),
+                        _buildStatsStrip(),
                         const SizedBox(height: 8),
                         Row(
                           children: [
@@ -395,11 +391,7 @@ class CustomerCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatsStrip(BuildContext context, bool compact) {
-    final currencyCode = context.watch<WorkspaceProvider>().currencyCode;
-    final collectedText = compact
-        ? CurrencyUtils.formatCurrencyCompact(collectedRevenue, currencyCode)
-        : CurrencyUtils.formatCurrency(collectedRevenue, currencyCode);
+  Widget _buildStatsStrip() {
     return Row(
       children: [
         Expanded(
@@ -414,15 +406,6 @@ class CustomerCard extends StatelessWidget {
             label: 'Cerrados',
             value: '$closedJobs',
             color: AppColors.textSecondary,
-          ),
-        ),
-        if (finanzasVisibles)
-          Expanded(
-          flex: 2,
-          child: _buildStatTile(
-            label: 'Cobrado',
-            value: collectedText,
-            color: AppColors.textPrimary,
           ),
         ),
       ],

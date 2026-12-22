@@ -1413,9 +1413,9 @@ enum _RolePreset {
   String get subtitle {
     switch (this) {
       case _RolePreset.masterAdmin:
-        return 'Gestiona usuarios, facturación y todos los módulos';
+        return 'Gestiona usuarios y todos los módulos';
       case _RolePreset.admin:
-        return 'Acceso operativo total. No puede gestionar usuarios ni facturación';
+        return 'Acceso operativo total. No puede gestionar usuarios';
       case _RolePreset.projectManager:
         return 'Gestiona los proyectos asignados, las planificaciones y la coordinación del equipo';
       case _RolePreset.fieldTech:
@@ -1423,7 +1423,7 @@ enum _RolePreset {
       case _RolePreset.client:
         return 'Portal externo: vista de solo lectura de su proyecto';
       case _RolePreset.vendor:
-        return 'Portal externo: solicitudes de oferta y sus facturas recibidas';
+        return 'Portal externo: sus trabajos y documentos';
       case _RolePreset.blank:
         return 'Empezar de cero: sin permisos definidos';
     }

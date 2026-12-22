@@ -1,22 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import '../../../config/modulos.dart';
 import '../../../models/project.dart';
-import '../../../models/project_financial_summary.dart';
 import '../../../providers/workspace_provider.dart';
-import '../../../services/service_locator.dart';
 import '../../../theme/theme.dart';
 import '../../../utils/project_terminology.dart';
 
 enum AlertType {
-  budgetOverrun,
   behindSchedule,
   overdue,
-  lowBudgetRemaining,
-  noBudget,
-  laborOverBudget,
-  laborNearBudget,
 }
 
 class ProjectAlert {
@@ -176,67 +168,11 @@ class ActiveAlertsWidget extends StatelessWidget {
 class ProjectAlertsEngine {
   static Future<List<ProjectAlert>> generateAlerts(
     Project project, {
-    ProjectFinancialSummary? financialSummary,
     String singular = 'Proyecto',
   }) async {
     final alerts = <ProjectAlert>[];
 
     try {
-      final budget = project.estimatedBudget ?? 0.0;
-
-      // Budget alerts
-      if (!finanzasVisibles) {
-        // Sin presupuestos en el alcance no hay nada que avisar.
-      } else if (budget > 0) {
-        final double revenue;
-        if (financialSummary != null) {
-          revenue = financialSummary.collectedSoFar;
-        } else {
-          revenue =
-              await ServiceLocator.projectService.calculateProjectRevenue(
-                    project.id,
-                    project.workspaceId,
-                  )
-                  as double;
-        }
-        final budgetUsage = revenue / budget;
-        final budgetRemaining = budget - revenue;
-
-        if (budgetUsage > 1.0) {
-          alerts.add(
-            ProjectAlert(
-              type: AlertType.budgetOverrun,
-              title: 'Presupuesto superado',
-              message:
-                  'El proyecto ha superado el presupuesto en ${NumberFormat('#,##0').format(revenue - budget)} €',
-              severity: AppSeverity.error,
-              icon: Icons.error,
-            ),
-          );
-        } else if (budgetUsage > 0.9) {
-          alerts.add(
-            ProjectAlert(
-              type: AlertType.lowBudgetRemaining,
-              title: 'Queda poco presupuesto',
-              message:
-                  'Solo quedan ${NumberFormat('#,##0').format(budgetRemaining)} € (${(1 - budgetUsage) * 100 ~/ 1}%)',
-              severity: AppSeverity.warning,
-              icon: Icons.warning,
-            ),
-          );
-        }
-      } else if (project.status.isOpen) {
-        alerts.add(
-          ProjectAlert(
-            type: AlertType.noBudget,
-            title: 'Sin presupuesto definido',
-            message: 'Este ${singular.toLowerCase()} no tiene un presupuesto estimado',
-            severity: AppSeverity.warning,
-            icon: Icons.info,
-          ),
-        );
-      }
-
       // Timeline alerts
       if (project.isOverdue()) {
         final daysOverdue = DateTime.now()
@@ -285,54 +221,6 @@ class ProjectAlertsEngine {
     } catch (e) {
       // Silently handle errors - don't show alerts if we can't calculate them
       debugPrint('Error generating alerts: $e');
-    }
-
-    // Labor variance alerts
-    try {
-      final laborSummaries = await ServiceLocator.budgetTaskLinkService
-          .getLaborSummaryForProject(project.id, project.workspaceId);
-
-      // Also need budget item names for the alert messages
-      final budgetItems = await ServiceLocator.budgetService
-          .getBudgetItems(project.id, workspaceId: project.workspaceId)
-          .first;
-      final itemNames = {for (final item in budgetItems) item.id: item.name};
-
-      for (final entry in laborSummaries.entries) {
-        final summary = entry.value;
-        if (summary.estimatedHours <= 0) continue;
-
-        final utilization = summary.hoursUtilization;
-        final itemName = itemNames[entry.key] ?? 'Artículo desconocido';
-
-        if (utilization > 100) {
-          final overageHours = summary.hoursVariance;
-          final overagePct = (utilization - 100).toStringAsFixed(0);
-          alerts.add(
-            ProjectAlert(
-              type: AlertType.laborOverBudget,
-              title: 'Mano de obra por encima del presupuesto',
-              message:
-                  'La mano de obra de «$itemName» supera lo estimado en ${overageHours.toStringAsFixed(1)} h ($overagePct% de más)',
-              severity: AppSeverity.error,
-              icon: Icons.timer_off,
-            ),
-          );
-        } else if (utilization > 80) {
-          alerts.add(
-            ProjectAlert(
-              type: AlertType.laborNearBudget,
-              title: 'Mano de obra cerca del presupuesto',
-              message:
-                  'La mano de obra de «$itemName» está al ${utilization.toStringAsFixed(0)}% de las horas estimadas',
-              severity: AppSeverity.warning,
-              icon: Icons.timer,
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      debugPrint('Error generating labor alerts: $e');
     }
 
     return alerts;

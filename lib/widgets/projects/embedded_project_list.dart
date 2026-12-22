@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../../models/customer.dart';
 import '../../models/project.dart';
-import '../../models/project_financial_summary.dart';
 import '../../models/project_status_theme.dart';
 import '../../models/project_task_metrics.dart';
 import '../../models/task.dart';
@@ -96,7 +95,6 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
   StreamSubscription<List<Project>>? _streamSub;
 
   // Cached futures keyed by project id — pruned when the project list changes.
-  final Map<String, Future<ProjectFinancialSummary>> _financialsFutures = {};
   final Map<String, Future<List<Task>>> _tasksFutures = {};
   final Map<String, Future<List<ProjectAlert>>> _alertsFutures = {};
   final Map<String, Future<Customer?>> _customerFutures = {};
@@ -170,7 +168,6 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
   /// Remove cached futures for projects no longer in the list.
   void _pruneStaleCache(List<Project> projects) {
     final currentIds = projects.map((p) => p.id).toSet();
-    _financialsFutures.removeWhere((k, _) => !currentIds.contains(k));
     _tasksFutures.removeWhere((k, _) => !currentIds.contains(k));
     _alertsFutures.removeWhere((k, _) => !currentIds.contains(k));
     // Customer futures are keyed by customerId, not projectId — leave them.
@@ -206,18 +203,6 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
     );
   }
 
-  Future<ProjectFinancialSummary> _financialsFutureFor(Project project) {
-    return _financialsFutures.putIfAbsent(
-      project.id,
-      () =>
-          ServiceLocator.projectService.getProjectFinancials(
-                project.id,
-                project,
-              )
-              as Future<ProjectFinancialSummary>,
-    );
-  }
-
   Future<List<Task>> _tasksFutureFor(Project project) {
     return _tasksFutures.putIfAbsent(
       project.id,
@@ -228,17 +213,10 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
   }
 
   Future<List<ProjectAlert>> _alertsFutureFor(Project project) {
-    return _alertsFutures.putIfAbsent(project.id, () async {
-      try {
-        final financials = await _financialsFutureFor(project);
-        return ProjectAlertsEngine.generateAlerts(
-          project,
-          financialSummary: financials,
-        );
-      } catch (_) {
-        return ProjectAlertsEngine.generateAlerts(project);
-      }
-    });
+    return _alertsFutures.putIfAbsent(
+      project.id,
+      () => ProjectAlertsEngine.generateAlerts(project),
+    );
   }
 
   Future<Customer?>? _customerFutureFor(Project project) {
@@ -291,8 +269,6 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
             cmp = a.status.displayName.toLowerCase().compareTo(
               b.status.displayName.toLowerCase(),
             );
-          case 'budget':
-            cmp = (a.estimatedBudget ?? 0).compareTo(b.estimatedBudget ?? 0);
           case 'tasks':
             final aM = _taskMetricsByProject[a.id];
             final bM = _taskMetricsByProject[b.id];
@@ -320,16 +296,6 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
           filtered.sort((a, b) => a.name.compareTo(b.name));
         case ProjectSortOption.nameDesc:
           filtered.sort((a, b) => b.name.compareTo(a.name));
-        case ProjectSortOption.budgetHigh:
-          filtered.sort(
-            (a, b) =>
-                (b.estimatedBudget ?? 0).compareTo(a.estimatedBudget ?? 0),
-          );
-        case ProjectSortOption.budgetLow:
-          filtered.sort(
-            (a, b) =>
-                (a.estimatedBudget ?? 0).compareTo(b.estimatedBudget ?? 0),
-          );
       }
     }
 
@@ -619,7 +585,6 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
               : (_taskMetricsByProject[project.id] ??
                     ProjectTaskMetrics.empty(project.id)),
           customerFuture: _customerFutureFor(project),
-          financialsFuture: _financialsFutureFor(project),
           tasksFuture: _tasksFutureFor(project),
           alertsFuture: _alertsFutureFor(project),
           workspaceUsersFuture: _workspaceUsersFuture,
@@ -653,27 +618,6 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
       id: 'status',
       label: 'Estado',
       defaultWidth: kProjectTableColStatus,
-      minWidth: 80,
-      maxWidth: 200,
-    ),
-    const TableColumnSchema(
-      id: 'budget',
-      label: 'Presupuesto',
-      defaultWidth: kProjectTableColBudget,
-      minWidth: 80,
-      maxWidth: 200,
-    ),
-    const TableColumnSchema(
-      id: 'margin',
-      label: 'Margen',
-      defaultWidth: kProjectTableColMargin,
-      minWidth: 80,
-      maxWidth: 200,
-    ),
-    const TableColumnSchema(
-      id: 'profit',
-      label: 'Beneficio',
-      defaultWidth: kProjectTableColProfit,
       minWidth: 80,
       maxWidth: 200,
     ),
@@ -757,7 +701,6 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
                 ? null
                 : (_taskMetricsByProject[project.id] ??
                       ProjectTaskMetrics.empty(project.id)),
-            financialsFuture: _financialsFutureFor(project),
             customerFuture: _customerFutureFor(project),
           );
         },

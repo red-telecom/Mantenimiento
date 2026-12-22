@@ -11,7 +11,6 @@ import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
 import '../../utils/project_terminology.dart';
 import '../common/zero_items_action_empty_state.dart';
-import 'vendor_related_project_scope.dart';
 
 class VendorFilesTab extends StatefulWidget {
   final Vendor vendor;
@@ -24,12 +23,12 @@ class VendorFilesTab extends StatefulWidget {
 
 class _VendorFilesTabState extends State<VendorFilesTab> {
   final dynamic _storageService = ServiceLocator.storageService;
-  late final Future<VendorRelatedProjectScope> _scopeFuture;
+  late final Future<List<Project>> _scopeFuture;
 
   @override
   void initState() {
     super.initState();
-    _scopeFuture = loadVendorRelatedProjectScope(widget.vendor);
+    _scopeFuture = ServiceLocator.vendorService.getVendorProjects(widget.vendor.id);
   }
 
   @override
@@ -39,7 +38,7 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
     final singularTerminology =
         singularProjectTerminology(pluralTerminology);
 
-    return FutureBuilder<VendorRelatedProjectScope>(
+    return FutureBuilder<List<Project>>(
       future: _scopeFuture,
       builder: (context, scopeSnapshot) {
         if (scopeSnapshot.connectionState == ConnectionState.waiting) {
@@ -47,13 +46,13 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
         }
 
         final scope = scopeSnapshot.data;
-        if (scope == null || !scope.hasRelatedProjects) {
+        if (scope == null || scope.isEmpty) {
           return ZeroItemsActionEmptyState(
             icon: Icons.folder_open_outlined,
             title:
                 'Aún no hay archivos de ${singularTerminology.toLowerCase()} vinculados a la contrata',
             subtitle:
-                'Cuando esta contrata esté asociada a pedidos de compra, facturas recibidas o solicitudes de oferta, aquí se podrán mostrar los archivos de ${singularTerminology.toLowerCase()} relacionados.',
+                'Cuando esta contrata tenga órdenes de trabajo asignadas, aquí se mostrarán los archivos de ${singularTerminology.toLowerCase()} relacionados.',
             ctaLabel: '',
             onTap: null,
             hintText:
@@ -62,7 +61,7 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
         }
 
         return FutureBuilder<List<_ProjectFileSummary>>(
-          future: _loadSummaries(scope.projects),
+          future: _loadSummaries(scope),
           builder: (context, summarySnapshot) {
             if (summarySnapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());

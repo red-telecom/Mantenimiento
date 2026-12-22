@@ -11,8 +11,6 @@ import '../../models/customer_source.dart';
 import '../../models/user.dart';
 import '../../services/service_locator.dart';
 import '../../services/supabase/customer_service.dart' show CustomerStats;
-import '../../utils/currency_utils.dart';
-import '../../providers/workspace_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/customers/customer_card.dart';
 import '../../widgets/customers/customer_type_badge.dart';
@@ -297,7 +295,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
                               projectCount: stats.totalProjects,
                               openJobs: stats.openJobs,
                               closedJobs: stats.closedJobs,
-                              collectedRevenue: stats.collectedRevenue,
                               lastActivityDate: stats.lastActivity,
                               onEdit: () => showCustomerFormPopup(
                                 context,
@@ -619,7 +616,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
   static const double _colCity = 140;
   static const double _colUpdated = 120;
   static const double _colJobsCount = 90;
-  static const double _colCollected = 130;
   static const double _colGap = 12;
 
   static const _tableColumns = [
@@ -680,13 +676,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
       maxWidth: 140,
     ),
     TableColumnSchema(
-      id: 'collected',
-      label: 'Facturas cobradas',
-      defaultWidth: _colCollected,
-      minWidth: 100,
-      maxWidth: 220,
-    ),
-    TableColumnSchema(
       id: 'updated',
       label: 'Actualizado',
       defaultWidth: _colUpdated,
@@ -695,7 +684,7 @@ class _CustomerListScreenState extends State<CustomerListScreen>
     ),
   ];
 
-  static const _unsortableColumns = {'openJobs', 'closedJobs', 'collected'};
+  static const _unsortableColumns = {'openJobs', 'closedJobs'};
 
   void _onColumnSortTap(String columnId) {
     if (_unsortableColumns.contains(columnId)) return;
@@ -931,7 +920,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
   }
 
   Widget _buildStatsCells(String customerId) {
-    final currencyCode = context.read<WorkspaceProvider>().currencyCode;
     return FutureBuilder<CustomerStats>(
       future: _getCustomerStats(customerId),
       builder: (context, snapshot) {
@@ -955,24 +943,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
                 style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: _colGap),
-            SizedBox(
-              width: _colW('collected', _colCollected),
-              child: Text(
-                stats == null
-                    ? '\u2014'
-                    : CurrencyUtils.formatCurrency(
-                        stats.collectedRevenue,
-                        currencyCode,
-                      ),
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

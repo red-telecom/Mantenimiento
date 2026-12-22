@@ -18,8 +18,6 @@ import '../../models/project.dart';
 import '../../models/customer.dart';
 import '../../models/customer_location.dart';
 import '../../widgets/customers/customer_location_form.dart';
-import '../../models/price_type.dart';
-import '../../models/cost_plus_type.dart';
 import '../../models/job_type.dart';
 import '../../models/project_status_theme.dart';
 import '../../models/user.dart';
@@ -69,7 +67,7 @@ class ProjectOnboardingWizard extends StatefulWidget {
 /// list of these based on workspace configuration — Custom Fields only
 /// appears when the workspace has at least one active `showInForm` def
 /// (or an archived def with a value on the edited project).
-enum _StepKind { customer, identify, team, pricing, customFields, review }
+enum _StepKind { customer, identify, team, customFields, review }
 
 class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
     with SingleTickerProviderStateMixin {
@@ -118,14 +116,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
   final _primaryContactEmailController = TextEditingController();
   bool _showPrimaryContact = false;
 
-  // Step 3: Pricing & Budget
-  PriceType _selectedPriceType = PriceType.timeAndMaterial;
-  CostPlusType _selectedCostPlusType = CostPlusType.percentage;
-  final _contractAmountController = TextEditingController();
-  final _costPlusValueController = TextEditingController();
-  final _budgetController = TextEditingController();
-  final _materialMarkupController = TextEditingController(text: '20');
-  final _laborMarkupController = TextEditingController(text: '30');
   final _purchaseOrderController = TextEditingController();
 
   // Step 4: Timeline
@@ -176,7 +166,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
       _StepKind.customer,
       _StepKind.identify,
       _StepKind.team,
-      _StepKind.pricing,
       if (_hasCustomFieldsStep) _StepKind.customFields,
       _StepKind.review,
     ];
@@ -214,13 +203,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
             subtitle: "¿Quién trabaja en este $lower?",
             icon: Icons.group,
           );
-        case _StepKind.pricing:
-          return _StepConfig(
-            number: number,
-            title: 'Precios',
-            subtitle: "¿Cómo se tarifica este $lower?",
-            icon: Icons.payments,
-          );
         case _StepKind.customFields:
           return _StepConfig(
             number: number,
@@ -253,8 +235,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           return 'Detalles';
         case _StepKind.team:
           return 'Equipo';
-        case _StepKind.pricing:
-          return 'Precios';
         case _StepKind.customFields:
           return 'Personalizado';
         case _StepKind.review:
@@ -313,7 +293,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
     _nameController.addListener(_markDirty);
     _descriptionController.addListener(_markDirty);
     _addressController.addListener(_markDirty);
-    _budgetController.addListener(_markDirty);
     if (_isEditMode) {
       _loadProject().then((_) => _initialLoadComplete = true);
     } else {
@@ -340,40 +319,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
       } catch (_) {}
     }
 
-    // Price type
-    if (settings.priceType != null) {
-      _selectedPriceType = PriceType.fromString(settings.priceType!);
-    }
-
-    // Markups
-    if (settings.materialMarkupPercent != null) {
-      _materialMarkupController.text = settings.materialMarkupPercent!
-          .toStringAsFixed(0);
-    }
-    if (settings.laborMarkupPercent != null) {
-      _laborMarkupController.text = settings.laborMarkupPercent!
-          .toStringAsFixed(0);
-    }
-
-    // Budget
-    if (settings.estimatedBudget != null) {
-      _budgetController.text = settings.estimatedBudget!.toStringAsFixed(2);
-    }
-
-    // Contract / cost-plus
-    if (settings.contractAmount != null) {
-      _contractAmountController.text = settings.contractAmount!.toStringAsFixed(
-        2,
-      );
-    }
-    if (settings.costPlusType != null) {
-      _selectedCostPlusType = CostPlusType.fromString(settings.costPlusType!);
-    }
-    if (settings.costPlusValue != null) {
-      _costPlusValueController.text = settings.costPlusValue!.toStringAsFixed(
-        2,
-      );
-    }
   }
 
   Future<void> _loadWorkspaceUsers(String workspaceId) async {
@@ -456,17 +401,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
               _primaryContactPhoneController.text.isNotEmpty ||
               _primaryContactEmailController.text.isNotEmpty;
 
-          _selectedPriceType = project.priceType;
-          _selectedCostPlusType =
-              project.costPlusType ?? CostPlusType.percentage;
-          _contractAmountController.text =
-              project.contractAmount?.toString() ?? '';
-          _costPlusValueController.text =
-              project.costPlusValue?.toString() ?? '';
-          _budgetController.text = project.estimatedBudget?.toString() ?? '';
-          _materialMarkupController.text = project.materialMarkupPercent
-              .toString();
-          _laborMarkupController.text = project.laborMarkupPercent.toString();
           _purchaseOrderController.text = project.purchaseOrderNumber ?? '';
 
           _selectedStatus = project.status;
@@ -508,11 +442,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
     _primaryContactRoleController.dispose();
     _primaryContactPhoneController.dispose();
     _primaryContactEmailController.dispose();
-    _contractAmountController.dispose();
-    _costPlusValueController.dispose();
-    _budgetController.dispose();
-    _materialMarkupController.dispose();
-    _laborMarkupController.dispose();
     _purchaseOrderController.dispose();
     _customFieldsProvider.removeListener(_onCustomFieldsChanged);
     _customFieldsProvider.dispose();
@@ -632,27 +561,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
         }
         return null;
       case _StepKind.team:
-        return null;
-      case _StepKind.pricing:
-        if (_selectedPriceType == PriceType.fixedPrice) {
-          if (_contractAmountController.text.trim().isNotEmpty) {
-            final amount = double.tryParse(
-              _contractAmountController.text.trim(),
-            );
-            if (amount == null || amount <= 0) {
-              return 'Introduce un importe de contrato válido';
-            }
-          }
-        }
-        if (_selectedPriceType == PriceType.costPlus) {
-          if (_costPlusValueController.text.trim().isEmpty) {
-            return 'El valor de los honorarios es obligatorio en proyectos de coste más margen';
-          }
-          final value = double.tryParse(_costPlusValueController.text.trim());
-          if (value == null || value <= 0) {
-            return 'Introduce un valor de honorarios válido';
-          }
-        }
         return null;
       case _StepKind.customFields:
         // Required-field validation happens inside the section itself;
@@ -778,10 +686,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
     required String address,
     required double? latitude,
     required double? longitude,
-    required double? estimatedBudget,
-    required double? contractAmount,
-    required CostPlusType? costPlusType,
-    required double? costPlusValue,
   }) {
     final clearFields = <ProjectUpdateField>{};
 
@@ -796,23 +700,11 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
     if (_selectedVendorSubdivisionId == null) {
       clearFields.add(ProjectUpdateField.vendorSubdivisionId);
     }
-    if (estimatedBudget == null) {
-      clearFields.add(ProjectUpdateField.estimatedBudget);
-    }
     if (_selectedStartDate == null) {
       clearFields.add(ProjectUpdateField.startDate);
     }
     if (_selectedCompletionDate == null) {
       clearFields.add(ProjectUpdateField.targetCompletionDate);
-    }
-    if (contractAmount == null) {
-      clearFields.add(ProjectUpdateField.contractAmount);
-    }
-    if (costPlusType == null) {
-      clearFields.add(ProjectUpdateField.costPlusType);
-    }
-    if (costPlusValue == null) {
-      clearFields.add(ProjectUpdateField.costPlusValue);
     }
     if (_descriptionController.text.trim().isEmpty) {
       clearFields.add(ProjectUpdateField.description);
@@ -885,28 +777,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
         throw Exception('No se ha encontrado ningún espacio de trabajo');
       }
 
-      // Parse budget values
-      final estimatedBudget = _budgetController.text.trim().isNotEmpty
-          ? double.tryParse(_budgetController.text.trim())
-          : null;
-      final materialMarkup =
-          double.tryParse(_materialMarkupController.text.trim()) ?? 20.0;
-      final laborMarkup =
-          double.tryParse(_laborMarkupController.text.trim()) ?? 30.0;
-      final contractAmount =
-          _contractAmountController.text.trim().isNotEmpty &&
-              _selectedPriceType == PriceType.fixedPrice
-          ? double.tryParse(_contractAmountController.text.trim())
-          : null;
-      final costPlusType = _selectedPriceType == PriceType.costPlus
-          ? _selectedCostPlusType
-          : null;
-      final costPlusValue =
-          _costPlusValueController.text.trim().isNotEmpty &&
-              _selectedPriceType == PriceType.costPlus
-          ? double.tryParse(_costPlusValueController.text.trim())
-          : null;
-
       // Geocode address unless user selected a suggestion that already has coordinates.
       double? latitude = _selectedAddressCoordinates?.latitude;
       double? longitude = _selectedAddressCoordinates?.longitude;
@@ -928,10 +798,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
               address: address,
               latitude: latitude,
               longitude: longitude,
-              estimatedBudget: estimatedBudget,
-              contractAmount: contractAmount,
-              costPlusType: costPlusType,
-              costPlusValue: costPlusValue,
             )
           : const <ProjectUpdateField>{};
 
@@ -943,15 +809,8 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           status: _selectedStatus,
           clientId: _selectedCustomerId,
           customerName: _customerName,
-          estimatedBudget: estimatedBudget,
-          materialMarkupPercent: materialMarkup,
-          laborMarkupPercent: laborMarkup,
           startDate: _selectedStartDate,
           targetCompletionDate: _selectedCompletionDate,
-          priceType: _selectedPriceType,
-          contractAmount: contractAmount,
-          costPlusType: costPlusType,
-          costPlusValue: costPlusValue,
           description: _descriptionController.text.trim().isEmpty
               ? null
               : _descriptionController.text.trim(),
@@ -1010,15 +869,8 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           status: _selectedStatus,
           clientId: _selectedCustomerId,
           customerName: _customerName,
-          estimatedBudget: estimatedBudget,
-          materialMarkupPercent: materialMarkup,
-          laborMarkupPercent: laborMarkup,
           startDate: _selectedStartDate,
           targetCompletionDate: _selectedCompletionDate,
-          priceType: _selectedPriceType,
-          contractAmount: contractAmount,
-          costPlusType: costPlusType,
-          costPlusValue: costPlusValue,
           description: _descriptionController.text.trim().isEmpty
               ? null
               : _descriptionController.text.trim(),
@@ -1057,7 +909,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
         );
 
         if (mounted) {
-          // If we have a template, apply tasks and budget items to new project
+          // If we have a template, apply tasks to new project
           if (widget.template != null) {
             try {
               // Apply tasks
@@ -1596,8 +1448,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
         return _buildStep2IdentifyProject();
       case _StepKind.team:
         return _buildStep3Team();
-      case _StepKind.pricing:
-        return _buildStep4Pricing();
       case _StepKind.customFields:
         return _buildCustomFieldsStep();
       case _StepKind.review:
@@ -2657,254 +2507,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
     );
   }
 
-  // ==================== STEP 4: PRICING ====================
-
-  Widget _buildStep4Pricing() {
-    final costPlusFeeEmpty =
-        _showFieldErrors &&
-        _selectedPriceType == PriceType.costPlus &&
-        _costPlusValueController.text.trim().isEmpty;
-    final costPlusFeeInvalid =
-        _showFieldErrors &&
-        _selectedPriceType == PriceType.costPlus &&
-        _costPlusValueController.text.trim().isNotEmpty &&
-        (double.tryParse(_costPlusValueController.text.trim()) == null ||
-            double.tryParse(_costPlusValueController.text.trim())! <= 0);
-    return SingleChildScrollView(
-      controller: _currentStep == 3 ? widget.scrollController : null,
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (_currentStep == 3) _buildValidationBanner(),
-
-          // Price Type - Segmented Button Style
-          _buildFieldLabel('Modelo de precios', required: true),
-          const SizedBox(height: 8),
-          _buildPriceTypeSelector(),
-          const SizedBox(height: 20),
-
-          // Conditional: Contract Amount for Fixed Price
-          if (_selectedPriceType == PriceType.fixedPrice) ...[
-            _buildFieldLabel('Importe del contrato', required: false),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _contractAmountController,
-              onChanged: (_) => _clearValidationErrors(),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                hintText: 'Introduce el importe del contrato',
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.attach_money),
-                errorText:
-                    _showFieldErrors &&
-                        _contractAmountController.text.trim().isNotEmpty &&
-                        (double.tryParse(
-                                  _contractAmountController.text.trim(),
-                                ) ==
-                                null ||
-                            double.tryParse(
-                                  _contractAmountController.text.trim(),
-                                )! <=
-                                0)
-                    ? 'Introduce un importe de contrato válido'
-                    : null,
-              ),
-            ),
-            const SizedBox(height: 20),
-          ],
-
-          // Conditional: Cost Plus fields
-          if (_selectedPriceType == PriceType.costPlus) ...[
-            _buildFieldLabel('Tipo de coste más margen', required: true),
-            const SizedBox(height: 8),
-            SegmentedButton<CostPlusType>(
-              segments: CostPlusType.values.map((type) {
-                return ButtonSegment(
-                  value: type,
-                  label: Text(type.displayName),
-                );
-              }).toList(),
-              selected: {_selectedCostPlusType},
-              onSelectionChanged: (selected) {
-                setState(() => _selectedCostPlusType = selected.first);
-              },
-            ),
-            const SizedBox(height: 16),
-            _buildFieldLabel(
-              _selectedCostPlusType == CostPlusType.percentage
-                  ? 'Porcentaje de honorarios'
-                  : 'Importe fijo de honorarios',
-              required: true,
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _costPlusValueController,
-              onChanged: (_) => _clearValidationErrors(),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                hintText: _selectedCostPlusType == CostPlusType.percentage
-                    ? 'Introduce el porcentaje (p. ej., 15)'
-                    : 'Introduce el importe fijo de honorarios',
-                border: const OutlineInputBorder(),
-                prefixIcon: Icon(
-                  _selectedCostPlusType == CostPlusType.percentage
-                      ? Icons.percent
-                      : Icons.attach_money,
-                ),
-                errorText: costPlusFeeEmpty
-                    ? 'El valor de los honorarios es obligatorio'
-                    : costPlusFeeInvalid
-                    ? 'Introduce un valor de honorarios válido'
-                    : null,
-              ),
-            ),
-            const SizedBox(height: 20),
-          ],
-
-          // Estimated Budget
-          _buildFieldLabel('Presupuesto estimado', required: false),
-          const SizedBox(height: 8),
-          TextFormField(
-            controller: _budgetController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              hintText: 'Presupuesto aprobado por el cliente (opcional)',
-              border: OutlineInputBorder(),
-              prefixIcon: Icon(Icons.account_balance_wallet),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // Markup percentages
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildFieldLabel('Margen de material %', required: false),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _materialMarkupController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: const InputDecoration(
-                        hintText: '20',
-                        border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.percent),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildFieldLabel('Margen de mano de obra %', required: false),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _laborMarkupController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: const InputDecoration(
-                        hintText: '30',
-                        border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.percent),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-
-          // Purchase Order Number
-          _buildFieldLabel('Número de pedido de compra', required: false),
-          const SizedBox(height: 8),
-          TextFormField(
-            controller: _purchaseOrderController,
-            decoration: const InputDecoration(
-              hintText: 'e.g., PO-230930',
-              border: OutlineInputBorder(),
-              prefixIcon: Icon(Icons.receipt_long),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPriceTypeSelector() {
-    return Column(
-      children: PriceType.values.map((priceType) {
-        final isSelected = _selectedPriceType == priceType;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: InkWell(
-            onTap: () => setState(() => _selectedPriceType = priceType),
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: isSelected
-                      ? Theme.of(context).colorScheme.primary
-                      : AppColors.cardBorder,
-                  width: isSelected ? 2 : 1,
-                ),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                color: isSelected
-                    ? Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.05)
-                    : null,
-              ),
-              child: Row(
-                children: [
-                  Radio<PriceType>(
-                    value: priceType,
-                    groupValue: _selectedPriceType,
-                    onChanged: (value) =>
-                        setState(() => _selectedPriceType = value!),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          priceType.displayName,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        Text(
-                          priceType.description,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
-
   // ==================== CUSTOM FIELDS (conditional step) ====================
 
   Widget _buildCustomFieldsStep() {
@@ -3111,12 +2713,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
             'Dirección',
             _addressController.text.isEmpty ? '—' : _addressController.text,
           ),
-          _buildSummaryRow('Precios', _selectedPriceType.displayName),
-          if (_selectedPriceType == PriceType.fixedPrice &&
-              _contractAmountController.text.isNotEmpty)
-            _buildSummaryRow('Contrato', '${_contractAmountController.text} €'),
-          if (_budgetController.text.isNotEmpty)
-            _buildSummaryRow('Presupuesto', '${_budgetController.text} €'),
           _buildSummaryRow('Estado', _selectedStatus.displayName),
           if (_selectedStartDate != null)
             _buildSummaryRow('Inicio', _formatDate(_selectedStartDate!)),

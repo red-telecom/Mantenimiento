@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../config/modulos.dart';
 import '../../models/work_order.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/service_locator.dart';
@@ -25,7 +24,6 @@ class AllWorkOrdersScreen extends StatefulWidget {
 }
 
 class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
-  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
   final _dateFmt = DateFormat.MMMd();
   WorkOrderStatus? _statusFilter;
   IncidenciaService? _servicio;
@@ -195,9 +193,6 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  if (finanzasVisibles)
-                    Text(_currency.format(w.totalAmount),
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
                   if (w.scheduledStart != null)
                     Text(_dateFmt.format(w.scheduledStart!),
                         style: const TextStyle(

@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../../../models/project.dart';
 import '../../../models/task.dart';
 import '../../../models/customer.dart';
-import '../../../models/project_financial_summary.dart';
 import '../../../models/project_health_score.dart';
 import '../../../models/project_task_metrics.dart';
 import '../../../models/project_status_theme.dart';
@@ -36,7 +35,6 @@ class ProjectCard extends StatefulWidget {
   final VoidCallback? onLongPress;
   final ProjectTaskMetrics? taskMetrics;
   final Future<Customer?>? customerFuture;
-  final Future<ProjectFinancialSummary>? financialsFuture;
   final Future<List<Task>>? tasksFuture;
   final Future<List<ProjectAlert>>? alertsFuture;
   final Future<Map<String, AppUser>>? workspaceUsersFuture;
@@ -53,7 +51,6 @@ class ProjectCard extends StatefulWidget {
     this.onLongPress,
     this.taskMetrics,
     this.customerFuture,
-    this.financialsFuture,
     this.tasksFuture,
     this.alertsFuture,
     this.workspaceUsersFuture,
@@ -66,11 +63,9 @@ class ProjectCard extends StatefulWidget {
 class _ProjectCardState extends State<ProjectCard> {
   late bool _isFavorite;
   late Future<List<ProjectAlert>> _alertsFuture;
-  late Future<ProjectFinancialSummary> _financialsFuture;
   late Future<List<Task>> _tasksFuture;
   late Future<_ProjectCardTaskSnapshot> _taskSnapshotFuture;
   late Future<List<AppUser>> _teamMembersFuture;
-  ProjectFinancialSummary? _financials;
 
   @override
   void initState() {
@@ -86,7 +81,6 @@ class _ProjectCardState extends State<ProjectCard> {
       _isFavorite = widget.isFavorite;
     }
     if (oldWidget.project.id != widget.project.id ||
-        oldWidget.financialsFuture != widget.financialsFuture ||
         oldWidget.tasksFuture != widget.tasksFuture ||
         oldWidget.alertsFuture != widget.alertsFuture ||
         oldWidget.workspaceUsersFuture != widget.workspaceUsersFuture) {
@@ -95,11 +89,7 @@ class _ProjectCardState extends State<ProjectCard> {
   }
 
   void _primeAsyncData() {
-    _financialsFuture =
-        widget.financialsFuture ??
-        (ServiceLocator.projectService.getProjectFinancials(project.id, project)
-            as Future<ProjectFinancialSummary>);
-    _alertsFuture = widget.alertsFuture ?? _buildAlertsFuture();
+    _alertsFuture = widget.alertsFuture ?? ProjectAlertsEngine.generateAlerts(project);
     _tasksFuture =
         widget.tasksFuture ??
         ServiceLocator.taskService
@@ -107,7 +97,6 @@ class _ProjectCardState extends State<ProjectCard> {
             .first;
     _taskSnapshotFuture = _buildTaskSnapshot();
     _teamMembersFuture = _buildTeamMembersFuture();
-    _loadExtraData();
   }
 
   Future<_ProjectCardTaskSnapshot> _buildTaskSnapshot() async {
@@ -118,32 +107,6 @@ class _ProjectCardState extends State<ProjectCard> {
 
     final tasks = await _tasksFuture;
     return _ProjectCardTaskSnapshot.fromTasks(tasks);
-  }
-
-  Future<List<ProjectAlert>> _buildAlertsFuture() async {
-    try {
-      final financials = await _financialsFuture;
-      return ProjectAlertsEngine.generateAlerts(
-        project,
-        financialSummary: financials,
-      );
-    } catch (_) {
-      return ProjectAlertsEngine.generateAlerts(project);
-    }
-  }
-
-  Future<void> _loadExtraData() async {
-    final projectId = project.id;
-    try {
-      final financials = await _financialsFuture;
-      if (mounted && widget.project.id == projectId) {
-        setState(() {
-          _financials = financials;
-        });
-      }
-    } catch (_) {
-      // Silently fail — card renders without extra data
-    }
   }
 
   Project get project => widget.project;
@@ -812,7 +775,6 @@ class _ProjectCardState extends State<ProjectCard> {
         totalTasks: metrics.totalCount,
         completedTasks: metrics.completedCount,
         overdueTasks: metrics.overdueCount,
-        financials: _financials,
       );
     }
 
@@ -824,7 +786,6 @@ class _ProjectCardState extends State<ProjectCard> {
     return healthService.computeScore(
       project: project,
       tasks: snapshot.tasks,
-      financials: _financials,
     );
   }
 
@@ -834,7 +795,7 @@ class _ProjectCardState extends State<ProjectCard> {
     required int completedTasks,
     required int overdueTasks,
   }) {
-    return 'Datos de la puntuación de salud de IA\nPlanificación: ${score.scheduleScore}/100 (30%)\nPresupuesto: ${score.budgetScore}/100 (25%)\nRitmo de tareas: ${score.taskVelocityScore}/100 (25%)\nTareas vencidas: ${score.overdueTasksScore}/100 (20%)\n\nTareas: $completedTasks/$totalTasks terminadas\nVencidas abiertas: $overdueTasks\n\nTotal ponderado: ${score.overallScore}/100';
+    return 'Puntuación de salud\nPlanificación: ${score.scheduleScore}/100 (40%)\nRitmo de tareas: ${score.taskVelocityScore}/100 (33%)\nTareas vencidas: ${score.overdueTasksScore}/100 (27%)\n\nTareas: $completedTasks/$totalTasks terminadas\nVencidas abiertas: $overdueTasks\n\nTotal ponderado: ${score.overallScore}/100';
   }
 
   /// Next Best Action driven by highest priority active alert.
@@ -911,15 +872,9 @@ class _ProjectCardState extends State<ProjectCard> {
   int _alertPriority(AlertType type) {
     switch (type) {
       case AlertType.overdue:
-      case AlertType.budgetOverrun:
-      case AlertType.laborOverBudget:
         return 0;
       case AlertType.behindSchedule:
-      case AlertType.lowBudgetRemaining:
-      case AlertType.laborNearBudget:
         return 1;
-      case AlertType.noBudget:
-        return 2;
     }
   }
 
@@ -931,12 +886,6 @@ class _ProjectCardState extends State<ProjectCard> {
     switch (alert.type) {
       case AlertType.overdue:
         return 'Resolver el riesgo de planificación: ${alert.message}';
-      case AlertType.budgetOverrun:
-      case AlertType.lowBudgetRemaining:
-      case AlertType.noBudget:
-      case AlertType.laborOverBudget:
-      case AlertType.laborNearBudget:
-        return 'Revisar el control del presupuesto: ${alert.message}';
       case AlertType.behindSchedule:
         return 'Planificar la recuperación de plazos: ${alert.message}';
     }
@@ -944,26 +893,6 @@ class _ProjectCardState extends State<ProjectCard> {
 
 
 
-
-  AppSeverityColors _getMarginCardColors(double margin) {
-    if (margin < 0) {
-      return AppSeverityTheme.colors(AppSeverity.error);
-    }
-    if (margin < 10) {
-      return AppSeverityTheme.colors(AppSeverity.warning);
-    }
-    return AppSeverityTheme.colors(AppSeverity.neutral);
-  }
-
-  AppSeverityColors _getProfitCardColors(double profit) {
-    if (profit < 0) {
-      return AppSeverityTheme.colors(AppSeverity.error);
-    }
-    if (profit == 0) {
-      return AppSeverityTheme.colors(AppSeverity.warning);
-    }
-    return AppSeverityTheme.colors(AppSeverity.neutral);
-  }
 
   Widget _buildPhaseBadge(BuildContext context, {bool isNarrowCard = false}) {
     String phaseText;
@@ -1322,22 +1251,6 @@ class _ProjectCardState extends State<ProjectCard> {
             dotColor: AppColors.error,
             isCompact: true,
           ),
-          if (project.estimatedBudget != null || project.contractAmount != null)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: const Color(0xFFD1FAE5),
-                borderRadius: BorderRadius.circular(AppRadius.xs),
-              ),
-              child: Text(
-                '${_formatBudget(project.contractAmount ?? project.estimatedBudget!)} €',
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.success,
-                ),
-              ),
-            ),
         ],
       );
     }
@@ -1730,15 +1643,6 @@ class _ProjectCardState extends State<ProjectCard> {
         ),
       ],
     );
-  }
-
-  String _formatBudget(double budget) {
-    if (budget >= 1000000) {
-      return '${(budget / 1000000).toStringAsFixed(1)}M';
-    } else if (budget >= 1000) {
-      return '${(budget / 1000).toStringAsFixed(0)}K';
-    }
-    return budget.toStringAsFixed(0);
   }
 
   void _showDeleteDialog(BuildContext context) async {

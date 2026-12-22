@@ -111,7 +111,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
       builder: (_) => AlertDialog(
         title: const Text('¿Devolver el equipo?'),
         content: Text(
-          'Cierra este alquiler a fecha de hoy. ${r.isBillable ? 'Se añadirá a las finanzas una partida de coste por ${r.daysBilled()} día(s).' : ''}',
+          'Cierra este alquiler a fecha de hoy.',
         ),
         actions: [
           TextButton(
@@ -479,7 +479,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                         Text('Equipos en el emplazamiento',
                             style: Theme.of(context).textTheme.titleMedium),
                         Text(
-                          'Al cerrar un alquiler facturable, se anota en Finanzas su tarifa × días.',
+                          'Equipos asignados al proyecto, con su tarifa por día.',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
@@ -538,10 +538,10 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                                 r.isOpen ? AppColors.info : AppColors.success,
                           ),
                           title: Text(
-                            '${_d(r.startDate)} → ${r.endDate == null ? 'Open' : _d(r.endDate!)}',
+                            '${_d(r.startDate)} → ${r.endDate == null ? 'abierto' : _d(r.endDate!)}',
                           ),
                           subtitle: Text(
-                            '$days ${days == 1 ? 'día' : 'días'} · ${importe(r.dailyRate)}/día · ${r.isBillable ? 'Facturable' : 'Interno'}',
+                            '$days ${days == 1 ? 'día' : 'días'} · ${importe(r.dailyRate)}/día',
                           ),
                           trailing: Wrap(
                             crossAxisAlignment: WrapCrossAlignment.center,

@@ -3,11 +3,7 @@ import 'package:flutter/material.dart';
 enum CalendarEventType {
   task,
   project,
-  invoice,
-  bill,
-  bidPackage,
   rental,
-  purchaseOrder,
 }
 
 extension CalendarEventTypeX on CalendarEventType {
@@ -17,16 +13,8 @@ extension CalendarEventTypeX on CalendarEventType {
         return 'Tarea';
       case CalendarEventType.project:
         return 'Proyecto';
-      case CalendarEventType.invoice:
-        return 'Factura';
-      case CalendarEventType.bill:
-        return 'Factura recibida';
-      case CalendarEventType.bidPackage:
-        return 'Oferta';
       case CalendarEventType.rental:
         return 'Alquiler';
-      case CalendarEventType.purchaseOrder:
-        return 'Pedido de compra';
     }
   }
 
@@ -36,16 +24,8 @@ extension CalendarEventTypeX on CalendarEventType {
         return Icons.check_circle_outline;
       case CalendarEventType.project:
         return Icons.folder_outlined;
-      case CalendarEventType.invoice:
-        return Icons.receipt_outlined;
-      case CalendarEventType.bill:
-        return Icons.receipt_long_outlined;
-      case CalendarEventType.bidPackage:
-        return Icons.gavel_outlined;
       case CalendarEventType.rental:
         return Icons.hardware_outlined;
-      case CalendarEventType.purchaseOrder:
-        return Icons.local_shipping_outlined;
     }
   }
 
@@ -55,16 +35,8 @@ extension CalendarEventTypeX on CalendarEventType {
         return const Color(0xFF3B82F6);
       case CalendarEventType.project:
         return const Color(0xFF8B5CF6);
-      case CalendarEventType.invoice:
-        return const Color(0xFF10B981);
-      case CalendarEventType.bill:
-        return const Color(0xFFF59E0B);
-      case CalendarEventType.bidPackage:
-        return const Color(0xFF6366F1);
       case CalendarEventType.rental:
         return const Color(0xFF14B8A6);
-      case CalendarEventType.purchaseOrder:
-        return const Color(0xFFEC4899);
     }
   }
 }
