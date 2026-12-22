@@ -374,7 +374,6 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
   List<Project> _sortedProjects(Map<String, Project> projectMap) {
     const inactiveStatuses = {
       ProjectStatus.complete,
-      ProjectStatus.lost,
       ProjectStatus.canceled,
     };
     return projectMap.values
@@ -402,7 +401,6 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
       if (proj == null) return true;
       return !const {
         ProjectStatus.complete,
-        ProjectStatus.lost,
         ProjectStatus.canceled,
       }.contains(proj.status);
     }).toList();

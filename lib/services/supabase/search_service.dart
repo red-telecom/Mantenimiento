@@ -3,7 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/task.dart';
 import '../../models/customer.dart';
 import '../../utils/address_formatter.dart';
-import '../../utils/etiquetas.dart';
 
 /// Represents a search result from any entity type
 class SearchResult {
@@ -36,10 +35,6 @@ class SearchResult {
         return '/customers/$id';
       case SearchResultType.vendor:
         return '/vendors/$id';
-      case SearchResultType.document:
-        return '/documents/$id';
-      case SearchResultType.opportunity:
-        return '/opportunities/$id';
       case SearchResultType.asset:
         return '/equipment/$id';
       case SearchResultType.catalogItem:
@@ -57,8 +52,6 @@ enum SearchResultType {
   task,
   customer,
   vendor,
-  document,
-  opportunity,
   asset,
   catalogItem,
   teamMember,
@@ -134,8 +127,6 @@ class SupabaseSearchService {
         () => _searchCustomers(queryLower, workspaceId, limit: perType));
     add(SearchResultType.vendor,
         () => _searchVendors(queryLower, workspaceId, limit: perType));
-    add(SearchResultType.document,
-        () => _searchDocuments(queryLower, workspaceId, limit: perType));
     add(SearchResultType.asset,
         () => _searchAssets(queryLower, workspaceId, limit: perType));
     add(SearchResultType.catalogItem,
@@ -427,49 +418,6 @@ class SupabaseSearchService {
     }
   }
 
-  Future<List<SearchResult>> _searchDocuments(
-    String query,
-    String workspaceId, {
-    int limit = 5,
-  }) {
-    return _searchSimple(
-      table: 'generated_documents',
-      select:
-          'id, document_number, template_name, customer_name, document_type, status, project_id, updated_at',
-      searchColumns: const [
-        'document_number',
-        'template_name',
-        'customer_name',
-      ],
-      query: query,
-      workspaceId: workspaceId,
-      limit: limit,
-      map: (row) {
-        final number = _stringValue(row['document_number']);
-        final templateName = _stringValue(row['template_name']);
-        final docType = _documentTypeLabel(_stringValue(row['document_type']));
-        final title = number.isNotEmpty
-            ? '$docType $number'.trim()
-            : (templateName.isNotEmpty ? templateName : docType);
-        if (title.isEmpty) return null;
-        final customerName = _stringValue(row['customer_name']);
-        return SearchResult(
-          id: row['id'] as String,
-          title: title,
-          subtitle: customerName.isEmpty
-              ? (templateName.isEmpty ? null : templateName)
-              : customerName,
-          type: SearchResultType.document,
-          parentId: row['project_id'] as String?,
-          metadata: {
-            'documentType': row['document_type'],
-            'status': row['status'],
-          },
-        );
-      },
-    );
-  }
-
 
   Future<List<SearchResult>> _searchAssets(
     String query,
@@ -657,13 +605,6 @@ class SupabaseSearchService {
     final workerCount = concurrency < tasks.length ? concurrency : tasks.length;
     await Future.wait(List.generate(workerCount, (_) => worker()));
     return results;
-  }
-
-  /// Turn a stored document_type (snake_case or camelCase) into a label, e.g.
-  /// `purchase_order` / `purchaseOrder` -> "Purchase Order".
-  String _documentTypeLabel(String raw) {
-    if (raw.isEmpty) return 'Documento';
-    return etiqueta(raw);
   }
 
   /// Detect the intent of a search query

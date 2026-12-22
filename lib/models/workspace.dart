@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'company_type.dart';
 
 /// System of measurement for workspace-scoped formatting (e.g. temperature units in field forms).
 enum UnitSystem {
@@ -12,7 +11,7 @@ enum UnitSystem {
   static UnitSystem fromValue(String? value) {
     return UnitSystem.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => UnitSystem.imperial,
+      orElse: () => UnitSystem.metric,
     );
   }
 }
@@ -42,7 +41,6 @@ class Workspace {
   final String name;
   final String ownerId;
   final String? avatarUrl; // URL to workspace avatar image
-  final CompanyType? companyType; // Type of company/business
   final String?
   projectTerminology; // Custom label for "Projects" (e.g., "Jobs", "Sites")
   final int?
@@ -146,7 +144,6 @@ class Workspace {
     required this.name,
     required this.ownerId,
     this.avatarUrl,
-    this.companyType,
     this.projectTerminology,
     this.startingProjectSerialNumber,
     this.enabledProjectTabs = const [],
@@ -160,7 +157,7 @@ class Workspace {
     this.website,
     this.currencyCode = 'EUR',
     this.timezone = 'UTC',
-    this.unitSystem = UnitSystem.imperial,
+    this.unitSystem = UnitSystem.metric,
     this.teamSize,
     this.goals = const [],
     this.onboardingCompleted = false,
@@ -183,9 +180,6 @@ class Workspace {
       name: json['name'] as String? ?? '',
       ownerId: json['ownerId'] as String? ?? '',
       avatarUrl: json['avatarUrl'] as String?,
-      companyType: json['companyType'] != null
-          ? CompanyType.fromString(json['companyType'] as String)
-          : null,
       projectTerminology: json['projectTerminology'] as String?,
       startingProjectSerialNumber: json['startingProjectSerialNumber'] as int?,
       enabledProjectTabs: json['enabledProjectTabs'] != null
@@ -257,7 +251,6 @@ class Workspace {
       'name': name,
       'ownerId': ownerId,
       if (avatarUrl != null) 'avatarUrl': avatarUrl,
-      if (companyType != null) 'companyType': companyType!.name,
       if (projectTerminology != null) 'projectTerminology': projectTerminology,
       if (startingProjectSerialNumber != null)
         'startingProjectSerialNumber': startingProjectSerialNumber,
@@ -297,7 +290,6 @@ class Workspace {
     String? name,
     String? ownerId,
     String? avatarUrl,
-    CompanyType? companyType,
     String? projectTerminology,
     int? startingProjectSerialNumber,
     List<String>? enabledProjectTabs,
@@ -332,7 +324,6 @@ class Workspace {
       name: name ?? this.name,
       ownerId: ownerId ?? this.ownerId,
       avatarUrl: avatarUrl ?? this.avatarUrl,
-      companyType: companyType ?? this.companyType,
       projectTerminology: projectTerminology ?? this.projectTerminology,
       startingProjectSerialNumber:
           startingProjectSerialNumber ?? this.startingProjectSerialNumber,

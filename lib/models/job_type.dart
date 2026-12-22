@@ -12,13 +12,13 @@ enum JobType {
   String get displayName {
     switch (this) {
       case JobType.smallRepairs:
-        return 'Reparaciones menores';
+        return 'Reparación';
       case JobType.majorRepairs:
-        return 'Reparaciones mayores';
+        return 'Reparación mayor';
       case JobType.newConstruction:
-        return 'Obra nueva';
+        return 'Despliegue';
       case JobType.renovation:
-        return 'Reforma';
+        return 'Modificación de red';
       case JobType.maintenance:
         return 'Mantenimiento';
       case JobType.emergency:
@@ -50,9 +50,9 @@ enum JobType {
       case JobType.majorRepairs:
         return Icons.construction;
       case JobType.newConstruction:
-        return Icons.apartment;
+        return Icons.cable;
       case JobType.renovation:
-        return Icons.home_repair_service;
+        return Icons.alt_route;
       case JobType.maintenance:
         return Icons.settings;
       case JobType.emergency:

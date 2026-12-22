@@ -1,5 +1,4 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../models/company_type.dart';
 import '../../models/user.dart';
 import '../../models/user_role.dart';
 import '../../utils/app_logger.dart';
@@ -44,7 +43,6 @@ class SupabaseAuthService {
     required String email,
     required String password,
     String? displayName,
-    CompanyType? companyType,
     String? redirectTo,
   }) async {
     try {
@@ -104,7 +102,6 @@ class SupabaseAuthService {
       await _ensureUserBootstrap(
         response.user!,
         displayName: displayName,
-        companyType: companyType,
       );
 
       AppLogger.info('SIGNUP: Signup completed successfully!');
@@ -392,7 +389,6 @@ class SupabaseAuthService {
   Future<void> _ensureUserBootstrap(
     User user, {
     String? displayName,
-    CompanyType? companyType,
   }) async {
     final existingUser = await getUserDocument(user.id);
     if (existingUser != null) {
@@ -406,7 +402,6 @@ class SupabaseAuthService {
         user.userMetadata?['full_name']?.toString() ??
         user.email?.split('@')[0] ??
         'Usuario';
-    final effectiveCompanyType = companyType ?? CompanyType.other;
     final hasPendingInvitation = await _authUserHasPendingWorkspaceInvitation();
     final assignedRole = hasPendingInvitation
         ? UserRole.fieldTechnician
@@ -476,9 +471,9 @@ class SupabaseAuthService {
       'bootstrap_owner_workspace',
       params: {
         'p_name': 'Empresa de $effectiveDisplayName',
-        'p_company_type': effectiveCompanyType.name,
-        'p_project_terminology': effectiveCompanyType.defaultProjectTerminology,
-        'p_enabled_project_tabs': effectiveCompanyType.defaultEnabledTabs,
+        'p_company_type': 'other',
+        'p_project_terminology': 'Trabajos',
+        'p_enabled_project_tabs': <String>[],
         'p_timezone': TimezoneOptions.defaultTimezone,
       },
     );

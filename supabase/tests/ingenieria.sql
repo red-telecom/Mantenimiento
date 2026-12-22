@@ -109,7 +109,7 @@ select pg_temp.igual('caducado no se abre', '0', pg_temp.como(2, 'select 1 from 
 update conocimientos set vigente_hasta = null where id = pg_temp.u(31);
 
 -- Consultas
-select pg_temp.igual('consultar cita y no genera', '1 false', pg_temp.valor(2, format('select jsonb_array_length(r->''fuentes'') || '' '' || (r->>''generacion'') from agente_consultar(%L, ''limpieza de conectores'') r', pg_temp.u(10))));
+select pg_temp.igual('consultar cita y no genera', '1 []', pg_temp.valor(2, format('select jsonb_array_length(r->''fuentes'') || '' '' || (r->>''generacion'') from agente_consultar(%L, ''limpieza de conectores'') r', pg_temp.u(10))));
 select pg_temp.valor(2, format('select agente_consultar(%L, ''vida útil de una arqueta'')', pg_temp.u(10)));
 select pg_temp.igual('cada cual ve las suyas', '0', pg_temp.como(3, 'select 1 from agente_consultas'));
 select pg_temp.igual('ingeniería ve las que no tienen respuesta', '1', pg_temp.como(5, 'select 1 from agente_consultas where fuentes = ''[]'''));
@@ -133,5 +133,34 @@ select pg_temp.igual('una instrucción hostil no quita las reglas ni abre lo ret
 select pg_temp.igual('se vuelve a la anterior', '1', pg_temp.como(5, 'select agente_pasar((select id from v where n = 10), ''publicada'')'));
 select pg_temp.igual('solo una en uso', '1', (select count(*)::text from agente_instrucciones where estado = 'publicada'));
 select pg_temp.igual('todo queda registrado', 'true', (select (count(*) > 10)::text from settings_audit_events where workspace_id = pg_temp.u(10) and target_type in ('conocimientos', 'agente_instrucciones')));
+-- Trazabilidad: qué se citó, con qué instrucciones y reglas. Lo decide el servidor
+select pg_temp.valor(2, format($q$select agente_consultar(%L, 'limpieza de conectores')$q$, pg_temp.u(10)));
+create temp view ultima as select * from agente_consultas where instrucciones <> '{}';
+select pg_temp.igual('la consulta guarda el fragmento exacto', 'Limpieza de conectores · página 1', (select f.texto || ' · ' || (q.fuentes->0->>'ubicacion') from ultima q join conocimiento_fragmentos f on f.id = (q.fuentes->0->>'fragmento')::uuid));
+select pg_temp.igual('y las instrucciones y reglas en vigor', 'true', (select (instrucciones = array[(select id from v where n = 10)] and reglas = md5(agente_reglas_protegidas()))::text from ultima));
+select pg_temp.igual('nadie escribe una consulta a mano', 'denegado', pg_temp.como(5, format($q$insert into agente_consultas(workspace_id, autor_id, pregunta) values (%L, %L, 'x')$q$, pg_temp.u(10), pg_temp.u(5))));
+update conocimientos set restringido = true where id = pg_temp.u(31);
+select pg_temp.igual('lo restringido tampoco sale por la consulta', '0', pg_temp.valor(2, format($q$select jsonb_array_length(agente_consultar(%L, 'limpieza de conectores')->'fuentes')$q$, pg_temp.u(10))));
+update conocimientos set restringido = false where id = pg_temp.u(31);
+
+-- Laboratorio
+select pg_temp.igual('sin casos no hay prueba', 'rechazado', pg_temp.valor(5, format('select agente_probar(%L)', pg_temp.u(10))));
+insert into agente_casos(workspace_id, pregunta, serie) values (pg_temp.u(10), 'limpieza de conectores', (select serie from conocimientos where id = pg_temp.u(31))), (pg_temp.u(10), 'vida útil de una arqueta', null), (pg_temp.u(10), 'limpieza de conectores', null);
+select pg_temp.como(6, format($q$insert into v select 12, agente_guardar(%L, null, 'Texto en prueba', null)$q$, pg_temp.u(10)));
+select pg_temp.igual('un técnico no prueba', 'denegado', pg_temp.valor(2, format('select agente_probar(%L)', pg_temp.u(10))));
+select pg_temp.valor(6, format('select agente_probar(%L, (select id from v where n = 12))', pg_temp.u(10)));
+select pg_temp.igual('queda el resultado y el texto probado', '2 de 3 Texto en prueba', (select aciertos || ' de ' || total || ' ' || texto from agente_pruebas));
+select pg_temp.igual('probar no cambia lo que está en uso', '10', (select v.n::text from v join agente_instrucciones i on i.id = v.id where i.estado = 'publicada'));
+select pg_temp.igual('un técnico no ve las pruebas', '0', pg_temp.como(2, 'select 1 from agente_pruebas'));
+select pg_temp.igual('nadie las cambia', 'denegado', pg_temp.como(5, 'delete from agente_pruebas'));
+
+-- PDF escaneado: solo el servidor entrega lo reconocido
+insert into conocimientos(id, workspace_id, clase, titulo, ruta, extraccion, global, autor_id) values (pg_temp.u(33), pg_temp.u(10), 'documento', 'Escaneado', pg_temp.u(10) || '/' || pg_temp.u(91) || '.pdf', 'sin_texto', true, pg_temp.u(6));
+select pg_temp.igual('una persona no entrega texto reconocido', 'denegado', pg_temp.valor(5, format($q$select conocimiento_reconocido(%L, 'x', '[]')$q$, pg_temp.u(33))));
+select pg_temp.igual('si el fichero ha cambiado no se guarda', '0', conocimiento_reconocido(pg_temp.u(33), 'otro', '["Texto antiguo"]')::text);
+select pg_temp.igual('se parte por tamaño', '3', conocimiento_reconocido(pg_temp.u(33), (select ruta from conocimientos where id = pg_temp.u(33)), jsonb_build_array('', 'Bandeja de corte', repeat('palabra ', 200)))::text);
+select pg_temp.igual('cita la página y avisa de que es reconocido', 'lista página 2 (texto reconocido)', (select c.extraccion || ' ' || f.ubicacion from conocimientos c join conocimiento_fragmentos f on f.conocimiento_id = c.id where c.id = pg_temp.u(33) and f.orden = 1));
+select pg_temp.igual('no se pierde ninguna palabra', '200', (select sum(array_length(regexp_split_to_array(texto, '\s+'), 1))::text from conocimiento_fragmentos where conocimiento_id = pg_temp.u(33) and orden > 1));
+
 \echo 'ingenieria: correcto'
 rollback;

@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../config/supabase_config.dart';
-import '../../models/company_type.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/timezone_options.dart';
 import 'settings_audit_service.dart';
@@ -16,7 +15,6 @@ class SupabaseWorkspaceService {
   Future<String> createWorkspace({
     required String name,
     required String ownerId,
-    required CompanyType companyType,
     String? projectTerminology,
     int? startingProjectSerialNumber,
     List<String>? enabledProjectTabs,
@@ -28,7 +26,7 @@ class SupabaseWorkspaceService {
     String? website,
     String currencyCode = 'EUR',
     String timezone = TimezoneOptions.defaultTimezone,
-    String unitSystem = 'imperial',
+    String unitSystem = 'metric',
     double? hourlyRate,
     double? weeklyWage,
     bool defaultTaxEnabled = true,
@@ -37,16 +35,16 @@ class SupabaseWorkspaceService {
   }) async {
     try {
       final effectiveProjectTerminology =
-          projectTerminology ?? companyType.defaultProjectTerminology;
+          projectTerminology ?? 'Trabajos';
       final effectiveEnabledTabs =
-          enabledProjectTabs ?? companyType.defaultEnabledTabs;
+          enabledProjectTabs ?? const <String>[];
 
       final now = DateTime.now();
 
       final workspaceData = {
         'name': name,
         'owner_id': ownerId,
-        'company_type': companyType.name,
+        'company_type': 'other',
         'project_terminology': effectiveProjectTerminology,
         if (startingProjectSerialNumber != null)
           'starting_project_serial_number': startingProjectSerialNumber,
@@ -228,7 +226,6 @@ class SupabaseWorkspaceService {
   Future<void> updateWorkspace({
     required String workspaceId,
     required String name,
-    CompanyType? companyType,
     String? projectTerminology,
     int? startingProjectSerialNumber,
     List<String>? enabledProjectTabs,
@@ -272,10 +269,6 @@ class SupabaseWorkspaceService {
 
       if (shouldUpdate('name')) {
         updates['name'] = name;
-      }
-
-      if (shouldUpdate('companyType') && companyType != null) {
-        updates['company_type'] = companyType.name;
       }
 
       if (shouldUpdate('projectTerminology')) {
@@ -532,7 +525,6 @@ class SupabaseWorkspaceService {
       'id': data['id'],
       'name': data['name'],
       'ownerId': data['owner_id'],
-      'companyType': data['company_type'],
       'projectTerminology': data['project_terminology'],
       'startingProjectSerialNumber': data['starting_project_serial_number'],
       'enabledProjectTabs': data['enabled_project_tabs'],
@@ -546,7 +538,7 @@ class SupabaseWorkspaceService {
       'website': data['website'],
       'currencyCode': data['currency_code'],
       'timezone': data['timezone'] ?? TimezoneOptions.defaultTimezone,
-      'unitSystem': data['unit_system'] ?? 'imperial',
+      'unitSystem': data['unit_system'] ?? 'metric',
       'hourlyRate': (data['hourly_rate'] as num?)?.toDouble(),
       'weeklyWage': (data['weekly_wage'] as num?)?.toDouble(),
       'defaultTaxEnabled': data['default_tax_enabled'] as bool? ?? true,

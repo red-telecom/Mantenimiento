@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:taskfleet_ops/utils/user_facing_error.dart';
 
 import 'package:flutter/material.dart';
@@ -8,7 +7,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../theme/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/workspace_provider.dart';
-import '../../services/ai_service.dart';
 import '../../utils/workspace_gated_loader.dart';
 import '../../services/service_locator.dart';
 import '../../services/supabase/asset_service.dart';
@@ -143,16 +141,6 @@ class _TaskFormContentState extends State<TaskFormContent>
   String _recurrenceFrequency = 'weekly';
   DateTime? _recurrenceEndDate;
   int? _recurrenceMaxOccurrences;
-
-  // AI inline action fields
-  final AiService _aiService = AiService();
-  bool _isImprovingDescription = false;
-  bool _isGeneratingChecklist = false;
-  bool _isEstimatingDuration = false;
-  List<String> _pendingChecklistTitles = [];
-
-  AiPersonaContext? get _persona =>
-      context.read<WorkspaceProvider>().aiPersonaContext;
 
   bool _initialLoadComplete = false;
 
@@ -613,20 +601,6 @@ class _TaskFormContentState extends State<TaskFormContent>
         savedTaskId = widget.taskId!;
       }
 
-      // Save any AI-generated pending checklist items (new task only)
-      if (widget.taskId == null && _pendingChecklistTitles.isNotEmpty) {
-        try {
-          for (final title in _pendingChecklistTitles) {
-            await ServiceLocator.taskService.addChecklistItem(
-              savedTaskId,
-              title,
-            );
-          }
-        } catch (_) {
-          // Non-critical
-        }
-      }
-
       // Save budget item links via junction table
       if (_selectedBudgetItemIds.isNotEmpty || widget.taskId != null) {
         try {
@@ -851,148 +825,6 @@ class _TaskFormContentState extends State<TaskFormContent>
         ),
       ],
     );
-  }
-
-  // ─── AI inline actions ───────────────────────────────────────────────────
-
-  Widget _buildAiActionBar() {
-    final anyLoading = _isImprovingDescription ||
-        _isGeneratingChecklist ||
-        _isEstimatingDuration;
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Wrap(
-        spacing: 8,
-        children: [
-          _AiActionChip(
-            icon: Icons.auto_awesome,
-            label: 'Mejorar',
-            loading: _isImprovingDescription,
-            disabled: anyLoading,
-            onTap: _improveDescription,
-          ),
-          _AiActionChip(
-            icon: Icons.auto_awesome,
-            label:
-                'Lista de comprobación${_pendingChecklistTitles.isNotEmpty ? ' (${_pendingChecklistTitles.length})' : ''}',
-            loading: _isGeneratingChecklist,
-            disabled: anyLoading,
-            onTap: _generateChecklist,
-          ),
-          _AiActionChip(
-            icon: Icons.schedule,
-            label: 'Estimar',
-            loading: _isEstimatingDuration,
-            disabled: anyLoading,
-            onTap: _estimateDuration,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _improveDescription() async {
-    final title = _titleController.text.trim();
-    if (title.isEmpty) return;
-    setState(() => _isImprovingDescription = true);
-    try {
-      final desc = _descriptionController.text.trim();
-      final prompt =
-          'Reescribe la descripción de esta tarea para que sea más clara y práctica para una cuadrilla. Tarea: «$title». Descripción: «${desc.isNotEmpty ? desc : '(ninguna)'}». Devuelve solo el texto mejorado de la descripción, sin comentarios adicionales.';
-      final result = await _aiService.askQuestion(
-        question: prompt,
-        persona: _persona,
-      );
-      if (mounted) {
-        setState(() => _descriptionController.text = result.trim());
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Las sugerencias de IA no están disponibles en este momento.'),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isImprovingDescription = false);
-    }
-  }
-
-  Future<void> _generateChecklist() async {
-    final title = _titleController.text.trim();
-    if (title.isEmpty) return;
-    setState(() => _isGeneratingChecklist = true);
-    try {
-      final desc = _descriptionController.text.trim();
-      final prompt =
-          'Genera entre 4 y 8 pasos prácticos de lista de comprobación para esta tarea de obra: «$title». ${desc.isNotEmpty ? 'Descripción: "$desc". ' : ''}Devuelve solo un array JSON de cadenas, p. ej. ["Paso 1", "Paso 2"].';
-      final result = await _aiService.askQuestion(
-        question: prompt,
-        persona: _persona,
-      );
-      final jsonStr = RegExp(
-        r'\[.*\]',
-        dotAll: true,
-      ).firstMatch(result)?.group(0);
-      if (jsonStr == null) return;
-      final steps = (jsonDecode(jsonStr) as List).cast<String>();
-      if (!mounted) return;
-      if (widget.taskId != null && _existingTask != null) {
-        // Existing task: save directly
-        for (final step in steps) {
-          await ServiceLocator.taskService.addChecklistItem(
-            widget.taskId!,
-            step,
-          );
-        }
-        await _loadTask();
-      } else {
-        // New task: store as pending
-        setState(() => _pendingChecklistTitles.addAll(steps));
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Las sugerencias de IA no están disponibles en este momento.'),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isGeneratingChecklist = false);
-    }
-  }
-
-  Future<void> _estimateDuration() async {
-    final title = _titleController.text.trim();
-    if (title.isEmpty) return;
-    setState(() => _isEstimatingDuration = true);
-    try {
-      final desc = _descriptionController.text.trim();
-      final prompt =
-          'Estima las horas de mano de obra para esta tarea de obra: «$title». ${desc.isNotEmpty ? 'Descripción: "$desc". ' : ''}Devuelve solo un número (horas en decimal), nada más.';
-      final result = await _aiService.askQuestion(
-        question: prompt,
-        persona: _persona,
-      );
-      final hours = double.tryParse(
-        result.trim().replaceAll(RegExp(r'[^0-9.]'), ''),
-      );
-      if (hours != null && mounted) {
-        setState(() => _durationController.text = hours.toStringAsFixed(1));
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Las sugerencias de IA no están disponibles en este momento.'),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isEstimatingDuration = false);
-    }
   }
 
   // Helper method to build section headers
@@ -2965,43 +2797,6 @@ class _TaskFormContentState extends State<TaskFormContent>
               ],
             ),
           );
-  }
-}
-
-/// Small chip button used in the AI action bar
-class _AiActionChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool loading;
-  final bool disabled;
-  final VoidCallback onTap;
-
-  const _AiActionChip({
-    required this.icon,
-    required this.label,
-    required this.loading,
-    required this.disabled,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ActionChip(
-      avatar: loading
-          ? SizedBox(
-              width: 14,
-              height: 14,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.sidebarText,
-              ),
-            )
-          : Icon(icon, size: 14, color: AppColors.sidebarText),
-      label: Text(label, style: const TextStyle(fontSize: 12)),
-      onPressed: disabled ? null : onTap,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-      visualDensity: VisualDensity.compact,
-    );
   }
 }
 

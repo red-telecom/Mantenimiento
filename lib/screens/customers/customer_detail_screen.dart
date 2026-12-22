@@ -8,7 +8,6 @@ import '../../models/customer.dart';
 import '../../models/customer_contact.dart';
 import '../../models/customer_tag.dart';
 import '../../models/project.dart';
-import '../../providers/auth_provider.dart';
 import '../../providers/workspace_provider.dart';
 import '../../services/service_locator.dart';
 import '../../widgets/adaptive_navigation.dart';
@@ -32,12 +31,10 @@ import '../../services/geocoding_service.dart';
 
 class CustomerDetailScreen extends StatefulWidget {
   final String customerId;
-  final bool openPortalInvite;
 
   const CustomerDetailScreen({
     super.key,
     required this.customerId,
-    this.openPortalInvite = false,
   });
 
   @override
@@ -47,7 +44,6 @@ class CustomerDetailScreen extends StatefulWidget {
 class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
   dynamic get _customerService => ServiceLocator.customerService;
   final dynamic _tagService = ServiceLocator.customerTagService;
-  final dynamic _portalService = ServiceLocator.clientPortalService;
   Customer? _customer;
   Customer? _parentCustomer;
   List<Customer> _childCustomers = [];
@@ -55,9 +51,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
   bool _isLoading = true;
   late final Stream<List<Project>> _customerProjectsStream = _customerService
       .getCustomerProjects(widget.customerId);
-  bool _openedPortalInviteFromRoute = false;
-  Future<List<Map<String, dynamic>>>? _portalInviteHistoryFuture;
-  Set<String> _pendingPortalContactIds = const {};
   final GeocodingService _geocodingService = GeocodingService();
   Future<({double latitude, double longitude})?>? _businessLocationFuture;
 
@@ -113,14 +106,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                   customer!.fullAddress!.trim().isNotEmpty
               ? _geocodeBusinessLocation(customer.fullAddress!)
               : null;
-          _portalInviteHistoryFuture = customer != null
-              ? _loadPortalInviteHistoryForCustomer(customer)
-              : Future.value(const []);
         });
-        if (customer != null) {
-          _loadPendingPortalContactIds(customer.workspaceId);
-        }
-        _openPortalInviteIfRequested();
       }
     } catch (e) {
       if (mounted) {
@@ -169,18 +155,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                   floating: true,
                   forceElevated: innerBoxIsScrolled,
                   actions: [
-                    IconButton(
-                      icon: const Icon(Icons.visibility_outlined),
-                      tooltip: 'Vista previa del portal de clientes',
-                      onPressed: () => context.push(
-                        '/portal/dashboard?preview=${widget.customerId}',
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.link),
-                      tooltip: 'Enviar acceso al portal',
-                      onPressed: () => _showSendPortalAccessDialog(),
-                    ),
                     IconButton(
                       icon: const Icon(Icons.edit),
                       onPressed: () async {
@@ -271,7 +245,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
   }
 
   Widget _buildDetailsTab() {
-    final contactsWithEmail = _getPortalEligibleContacts();
     final projectTerminology = context
         .watch<WorkspaceProvider>()
         .projectTerminology;
@@ -312,10 +285,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
         ),
         const SizedBox(height: 16),
         _buildContactsSection(activeContacts),
-        const SizedBox(height: 16),
-        const EntityDetailSectionHeader(title: 'Acceso del cliente'),
-        const SizedBox(height: 12),
-        _buildClientAccessCard(contactsWithEmail),
         const SizedBox(height: 16),
         const EntityDetailSectionHeader(title: 'Actividad'),
         const SizedBox(height: 12),
@@ -371,19 +340,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
               onTap: () => _launchWebsite(_customer!.website!),
               actionIcon: Icons.open_in_new,
               actionTooltip: 'Abrir sitio web',
-            ),
-          if (_customer!.source != null)
-            EntityDetailInfoRow(
-              icon: _customer!.source!.icon,
-              label: 'Origen',
-              value: _customer!.source!.displayName,
-            ),
-          if (_customer!.referrerName != null &&
-              _customer!.referrerName!.isNotEmpty)
-            EntityDetailInfoRow(
-              icon: Icons.person_outline,
-              label: 'Recomendado por',
-              value: _customer!.referrerName!,
             ),
           if (_customer!.accountOwnerId != null &&
               _customer!.accountOwnerId!.isNotEmpty)
@@ -595,97 +551,26 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
   }
 
   Widget _buildContactCard(CustomerContact contact, int index) {
-    final isLinked = contact.userId != null;
-    final isInvited =
-        contact.id != null && _pendingPortalContactIds.contains(contact.id);
-    final canManage = context.read<AuthProvider>().canManageUsers;
-    final canInviteToPortal =
-        contact.id != null &&
-        (contact.email ?? '').trim().isNotEmpty &&
-        canManage &&
-        !isLinked &&
-        !isInvited;
-    final canRevokePortal = canManage && isLinked && contact.id != null;
-    final canCancelPendingInvite = canManage && isInvited;
     return EntityDetailCard(
       title: 'Contacto ${index + 1}',
       icon: Icons.person_outline,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (contact.isPrimary)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.secondaryContainer,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                'Principal',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).colorScheme.onSecondaryContainer,
-                ),
+      trailing: contact.isPrimary
+          ? Container(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              'Principal',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSecondaryContainer,
               ),
             ),
-          if (isLinked) ...[
-            const SizedBox(width: 6),
-            _PortalStatusChip(
-              icon: Icons.verified_user_outlined,
-              label: 'Usuario del portal',
-              bg: AppColors.successLight,
-              fg: AppColors.successDark,
-              tooltip: 'Vinculado a un usuario del portal, limitado a este cliente',
-            ),
-          ] else if (isInvited) ...[
-            const SizedBox(width: 6),
-            _PortalStatusChip(
-              icon: Icons.mark_email_read_outlined,
-              label: 'Invitado',
-              bg: AppColors.warningLight,
-              fg: AppColors.warningDark,
-              tooltip:
-                  'Invitación al portal enviada, pendiente de que el contacto la acepte',
-            ),
-          ],
-          if (canInviteToPortal) ...[
-            const SizedBox(width: 8),
-            Tooltip(
-              message: 'Invitar a este contacto al portal de clientes',
-              child: IconButton(
-                iconSize: 18,
-                icon: const Icon(Icons.send_to_mobile_outlined),
-                onPressed: () => _inviteCustomerContactToPortal(contact),
-              ),
-            ),
-          ],
-          if (canRevokePortal || canCancelPendingInvite)
-            PopupMenuButton<String>(
-              iconSize: 18,
-              tooltip: 'Acceso al portal',
-              onSelected: (value) {
-                if (value == 'revoke') {
-                  _revokeCustomerPortalAccess(contact);
-                } else if (value == 'cancel_invite') {
-                  _cancelPendingPortalInviteForContact(contact);
-                }
-              },
-              itemBuilder: (ctx) => [
-                if (canRevokePortal)
-                  const PopupMenuItem(
-                    value: 'revoke',
-                    child: Text('Revocar acceso al portal'),
-                  ),
-                if (canCancelPendingInvite)
-                  const PopupMenuItem(
-                    value: 'cancel_invite',
-                    child: Text('Cancelar invitación pendiente'),
-                  ),
-              ],
-            ),
-        ],
-      ),
+            )
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -755,7 +640,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Añade al menos un contacto para que las comunicaciones y el acceso al portal de clientes tengan un responsable claro.',
+            'Añade al menos un contacto para que las comunicaciones tengan un responsable claro.',
             style: TextStyle(
               fontSize: 14,
               color: _surfaceMutedText,
@@ -821,125 +706,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     );
   }
 
-  Widget _buildClientAccessCard(List<dynamic> contactsWithEmail) {
-    final hasInviteableContacts = contactsWithEmail.isNotEmpty;
-    final singularTerminology = singularProjectTerminology(
-      context.watch<WorkspaceProvider>().projectTerminology,
-    ).toLowerCase();
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Da a los contactos del cliente acceso seguro a cada $singularTerminology mediante enlaces mágicos del portal de clientes.',
-              style: TextStyle(color: _surfaceMutedText),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Icon(Icons.people_outline, size: 18, color: AppColors.info),
-                const SizedBox(width: 8),
-                Text(
-                  '${contactsWithEmail.length} ${contactsWithEmail.length == 1 ? 'contacto' : 'contactos'} con correo',
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-            if (!hasInviteableContacts) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Añade el correo de un contacto activo del cliente para poder enviar invitaciones al portal.',
-                style: TextStyle(color: _surfaceMutedText),
-              ),
-            ],
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: hasInviteableContacts
-                  ? _showSendPortalAccessDialog
-                  : null,
-              icon: const Icon(Icons.link),
-              label: const Text('Enviar acceso al portal'),
-            ),
-            const SizedBox(height: 16),
-            const Divider(height: 1),
-            const SizedBox(height: 12),
-            Text(
-              'Historial de invitaciones',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: _surfaceText,
-              ),
-            ),
-            const SizedBox(height: 8),
-            _buildInviteHistoryList(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInviteHistoryList() {
-    final historyFuture = _portalInviteHistoryFuture;
-    if (historyFuture == null) {
-      return Text(
-        'Historial de invitaciones no disponible.',
-        style: TextStyle(color: _surfaceMutedText),
-      );
-    }
-
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      future: historyFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-          );
-        }
-
-        final history = snapshot.data ?? const <Map<String, dynamic>>[];
-        if (history.isEmpty) {
-          return Text(
-            'Aún no se han enviado invitaciones al portal.',
-            style: TextStyle(color: _surfaceMutedText),
-          );
-        }
-
-        return Column(
-          children: history.take(10).map(_buildInviteHistoryTile).toList(),
-        );
-      },
-    );
-  }
-
-  Widget _buildInviteHistoryTile(Map<String, dynamic> entry) {
-    final email = entry['email'] as String? ?? 'Correo desconocido';
-    final sentAt = _parseHistoryDate(entry['sentAt']);
-    final sentByName = entry['sentByName'] as String?;
-    final lastLoginAt = _parseHistoryDate(entry['lastLoginAt']);
-
-    final sentAtLabel = sentAt != null
-        ? timeago.format(sentAt)
-        : 'hora desconocida';
-    final sentByLabel = sentByName?.trim().isNotEmpty == true
-        ? sentByName!
-        : 'Remitente desconocido';
-    final loginLabel = lastLoginAt != null
-        ? 'Último acceso ${timeago.format(lastLoginAt)}'
-        : 'Nunca ha iniciado sesión';
-
-    return ListTile(
-      dense: true,
-      contentPadding: EdgeInsets.zero,
-      leading: const Icon(Icons.mark_email_read_outlined, size: 20),
-      title: Text(email),
-      subtitle: Text('Enviado $sentAtLabel por $sentByLabel • $loginLabel'),
-    );
-  }
-
   Future<Map<String, dynamic>> _getCustomerActivity() async {
     final projects = await _customerService
         .getCustomerProjects(widget.customerId)
@@ -954,106 +720,10 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     };
   }
 
-  Future<List<Map<String, dynamic>>> _loadPortalInviteHistoryForCustomer(
-    Customer customer,
-  ) async {
-    try {
-      final response = await _portalService.getCustomerPortalInviteHistory(
-        workspaceId: customer.workspaceId,
-        customerId: customer.id,
-      );
-
-      if (response is! List) {
-        return const [];
-      }
-
-      return response
-          .whereType<Map>()
-          .map((entry) => Map<String, dynamic>.from(entry))
-          .toList();
-    } catch (_) {
-      return const [];
-    }
-  }
-
   Future<({double latitude, double longitude})?> _geocodeBusinessLocation(
     String address,
   ) {
     return _geocodingService.geocodeAddress(address);
-  }
-
-  DateTime? _parseHistoryDate(dynamic raw) {
-    if (raw == null) return null;
-    if (raw is DateTime) return raw;
-    if (raw is String) return DateTime.tryParse(raw);
-    if (raw is int) return DateTime.fromMillisecondsSinceEpoch(raw);
-
-    try {
-      final converted = (raw as dynamic).toDate();
-      if (converted is DateTime) return converted;
-    } catch (_) {
-      // Ignore invalid date formats in mixed backend payloads.
-    }
-
-    return null;
-  }
-
-  void _refreshPortalInviteHistory() {
-    final customer = _customer;
-    if (customer == null) return;
-    setState(() {
-      _portalInviteHistoryFuture = _loadPortalInviteHistoryForCustomer(
-        customer,
-      );
-    });
-  }
-
-  List<dynamic> _getPortalEligibleContacts() {
-    return _customer!.contacts
-        .where((c) => c.email != null && c.email!.isNotEmpty && c.isActive)
-        .toList();
-  }
-
-  void _openPortalInviteIfRequested() {
-    if (_openedPortalInviteFromRoute ||
-        !widget.openPortalInvite ||
-        _customer == null) {
-      return;
-    }
-
-    _openedPortalInviteFromRoute = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _showSendPortalAccessDialog();
-    });
-  }
-
-  void _showSendPortalAccessDialog() {
-    final contactsWithEmail = _getPortalEligibleContacts();
-    final authProvider = context.read<AuthProvider>();
-
-    if (contactsWithEmail.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No se han encontrado contactos con correo'),
-          backgroundColor: AppColors.warning,
-        ),
-      );
-      return;
-    }
-
-    showDialog(
-      context: context,
-      builder: (context) => _SendPortalAccessDialog(
-        contacts: contactsWithEmail,
-        customerName: _customer!.name,
-        workspaceId: _customer!.workspaceId,
-        customerId: _customer!.id,
-        sentByUserId: authProvider.appUser?.id,
-        portalService: _portalService,
-        onInvitesSent: _refreshPortalInviteHistory,
-      ),
-    );
   }
 
   Future<void> _toggleCustomerArchive() async {
@@ -1076,143 +746,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     await launchUrl(uri, mode: mode ?? LaunchMode.platformDefault);
   }
 
-  Future<void> _loadPendingPortalContactIds(String workspaceId) async {
-    try {
-      final ids = await ServiceLocator.invitationService
-          .pendingPortalCustomerContactIds(workspaceId: workspaceId);
-      if (!mounted) return;
-      setState(() => _pendingPortalContactIds = ids);
-    } catch (e) {
-      // Non-fatal — just skip the Invited badge
-    }
-  }
-
-  Future<void> _cancelPendingPortalInviteForContact(
-    CustomerContact contact,
-  ) async {
-    final contactId = contact.id;
-    if (contactId == null) return;
-    try {
-      await ServiceLocator.invitationService
-          .revokePendingPortalInvitationForCustomerContact(
-            customerContactId: contactId,
-          );
-      if (mounted) {
-        setState(() {
-          _pendingPortalContactIds = {..._pendingPortalContactIds}
-            ..remove(contactId);
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Invitación al portal cancelada')),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('No se ha podido cancelar la invitación: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _revokeCustomerPortalAccess(CustomerContact contact) async {
-    final contactId = contact.id;
-    if (contactId == null) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('¿Revocar el acceso al portal?'),
-        content: Text(
-          '${contact.name} perderá de inmediato el acceso al portal de clientes. Se le puede volver a invitar más adelante si hace falta.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Revocar acceso'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-
-    try {
-      await ServiceLocator.invitationService.revokeCustomerPortalAccess(
-        customerContactId: contactId,
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Acceso al portal revocado para ${contact.name}')),
-        );
-        await _loadCustomer();
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('No se ha podido revocar el acceso: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _inviteCustomerContactToPortal(CustomerContact contact) async {
-    final contactId = contact.id;
-    if (contactId == null) return;
-    final invitedBy = context.read<AuthProvider>().appUser?.id;
-    if (invitedBy == null) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('¿Invitar al portal de clientes?'),
-        content: Text(
-          '${contact.name} (${contact.email}) recibirá un correo con un enlace para crear su cuenta. Cuando acepte, solo verá los proyectos y facturas vinculados a este cliente.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Enviar invitación'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-
-    try {
-      await ServiceLocator.invitationService.inviteCustomerContactToPortal(
-        customerContactId: contactId,
-        invitedBy: invitedBy,
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Invitación al portal enviada a ${contact.email}')),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('No se ha podido enviar la invitación: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
-    }
-  }
-
   Future<void> _launchWebsite(String rawUrl) async {
     final trimmed = rawUrl.trim();
     final parsed = Uri.tryParse(trimmed);
@@ -1220,239 +753,5 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
         ? Uri.parse('https://$trimmed')
         : (parsed.hasScheme ? parsed : Uri.parse('https://$trimmed'));
     await _launchUri(uri, mode: LaunchMode.externalApplication);
-  }
-}
-
-/// Dialog for sending portal access links to customer contacts
-class _SendPortalAccessDialog extends StatefulWidget {
-  final List<dynamic> contacts;
-  final String customerName;
-  final String workspaceId;
-  final String customerId;
-  final String? sentByUserId;
-  final dynamic portalService;
-  final VoidCallback? onInvitesSent;
-
-  const _SendPortalAccessDialog({
-    required this.contacts,
-    required this.customerName,
-    required this.workspaceId,
-    required this.customerId,
-    this.sentByUserId,
-    required this.portalService,
-    this.onInvitesSent,
-  });
-
-  @override
-  State<_SendPortalAccessDialog> createState() =>
-      _SendPortalAccessDialogState();
-}
-
-class _SendPortalAccessDialogState extends State<_SendPortalAccessDialog> {
-  final Set<String> _selectedEmails = {};
-  bool _isSending = false;
-  String? _error;
-  final List<String> _sentEmails = [];
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Row(
-        children: [
-          Icon(Icons.link, color: AppColors.info),
-          const SizedBox(width: 8),
-          const Expanded(child: Text('Enviar acceso al portal')),
-        ],
-      ),
-      content: SizedBox(
-        width: 400,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Selecciona los contactos a los que enviar un enlace de acceso al portal:',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (_error != null) ...[
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: AppColors.errorLight,
-                  borderRadius: BorderRadius.circular(AppRadius.xs),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.error, color: AppColors.errorDark, size: 16),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _error!,
-                        style: TextStyle(
-                          color: AppColors.errorDark,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-            ...widget.contacts.map((contact) {
-              final email = contact.email as String;
-              final name = contact.name as String;
-              final wasSent = _sentEmails.contains(email);
-
-              return CheckboxListTile(
-                value: wasSent ? true : _selectedEmails.contains(email),
-                enabled: !_isSending && !wasSent,
-                title: Text(name),
-                subtitle: Row(
-                  children: [
-                    Text(email),
-                    if (wasSent) ...[
-                      const SizedBox(width: 8),
-                      Icon(
-                        Icons.check_circle,
-                        color: AppColors.success,
-                        size: 16,
-                      ),
-                      Text(
-                        ' Enviado',
-                        style: TextStyle(
-                          color: AppColors.success,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                onChanged: wasSent
-                    ? null
-                    : (value) {
-                        setState(() {
-                          if (value == true) {
-                            _selectedEmails.add(email);
-                          } else {
-                            _selectedEmails.remove(email);
-                          }
-                        });
-                      },
-              );
-            }),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _isSending ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cerrar'),
-        ),
-        ElevatedButton.icon(
-          onPressed: _isSending || _selectedEmails.isEmpty
-              ? null
-              : _sendInvites,
-          icon: _isSending
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.send),
-          label: Text(_isSending ? 'Enviando...' : 'Enviar invitaciones'),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _sendInvites() async {
-    setState(() {
-      _isSending = true;
-      _error = null;
-    });
-
-    try {
-      for (final email in _selectedEmails) {
-        await widget.portalService.requestMagicLink(
-          email,
-          workspaceId: widget.workspaceId,
-          customerId: widget.customerId,
-          sentBy: widget.sentByUserId,
-        );
-        setState(() {
-          _sentEmails.add(email);
-        });
-      }
-
-      setState(() {
-        _selectedEmails.clear();
-        _isSending = false;
-      });
-
-      if (mounted) {
-        widget.onInvitesSent?.call();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Enlaces de acceso al portal enviados a ${_sentEmails.length} contacto(s)',
-            ),
-            backgroundColor: AppColors.success,
-          ),
-        );
-      }
-    } catch (e) {
-      setState(() {
-        _error = 'No se ha podido enviar la invitación: $e';
-        _isSending = false;
-      });
-    }
-  }
-}
-
-class _PortalStatusChip extends StatelessWidget {
-  const _PortalStatusChip({
-    required this.icon,
-    required this.label,
-    required this.bg,
-    required this.fg,
-    required this.tooltip,
-  });
-  final IconData icon;
-  final String label;
-  final Color bg;
-  final Color fg;
-  final String tooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 12, color: fg),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: fg,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

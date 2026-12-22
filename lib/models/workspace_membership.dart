@@ -53,7 +53,7 @@ class WorkspaceMembership {
     this.showBusinessDaysOnly = false,
     this.currencyCode = 'EUR',
     this.timezone = 'UTC',
-    this.unitSystem = UnitSystem.imperial,
+    this.unitSystem = UnitSystem.metric,
     this.hourlyRate,
     this.defaultHourlyRate,
     this.weeklyWage,

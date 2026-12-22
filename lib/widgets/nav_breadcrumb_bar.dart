@@ -132,6 +132,7 @@ const Map<String, String> _crumbLabels = {
   'file-tags': 'Etiquetas',
   'zones': 'Zonas',
   'sla': 'Plazos',
+  'ai': 'Inteligencia artificial',
   'sheets': 'Fichas técnicas',
   'vendor-types': 'Tipos de contrata',
   'customer-types': 'Tipos de cliente',

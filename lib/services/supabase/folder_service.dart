@@ -83,7 +83,9 @@ class SupabaseFolderService {
         .eq('workspace_id', workspaceId)
         .map((data) {
           final filtered = data
-              .where((row) => row['project_id'] == projectId)
+              .where((row) =>
+                  row['project_id'] == projectId &&
+                  !VirtualFolderType.retiradas.contains(row['virtual_type']))
               .map((row) => _toFileFolder(row))
               .toList();
           filtered.sort(_compareFolders);
@@ -92,7 +94,7 @@ class SupabaseFolderService {
           // [ensureModuleVirtualFolders]) lands at the same instant the
           // subscription's initial snapshot is delivered — both the snapshot
           // and the INSERT event carry the new row, producing a duplicate
-          // tree node (e.g. two "Warranties" folders) that sticks until
+          // tree node (e.g. two "Inspections" folders) that sticks until
           // refresh. We also collapse virtual folders that share a
           // virtual_type so a stale duplicate row from a past race can never
           // render twice. Keep the canonically-first row of each group.
@@ -132,17 +134,14 @@ class SupabaseFolderService {
 
   /// Canonical display order for virtual folders. Real (user-created)
   /// folders fall back to createdAt; virtual folders use this index so
-  /// backfilled folders (e.g. Specifications added to an older project
-  /// long after Inspections) still appear in the intended position.
+  /// backfilled folders (e.g. added to an older project later) still appear in the intended position.
   static const List<String> _virtualFolderOrder = [
     'tasks',
     'messages',
     'forms',
     'daily-logs',
     'inspections',
-    'specifications',
     'punch-list',
-    'warranties',
   ];
 
   static int _virtualRank(FileFolder f) {
@@ -165,7 +164,7 @@ class SupabaseFolderService {
 
   /// Default virtual folders seeded under the Content folder. Tasks,
   /// Messages, Forms, Documents are file-attachment lists; Daily Logs,
-  /// Inspections, Punch List, Warranties, Plans and Specifications are
+  /// Inspections and Punch List are
   /// module sections that used to be top-level project tabs.
   static const List<Map<String, String>> _defaultVirtualFolders = [
     {'name': 'Archivos de tareas', 'virtualType': 'tasks'},
@@ -173,14 +172,12 @@ class SupabaseFolderService {
     {'name': 'Formularios', 'virtualType': 'forms'},
     {'name': 'Partes diarios', 'virtualType': 'daily-logs'},
     {'name': 'Inspecciones', 'virtualType': 'inspections'},
-    {'name': 'Especificaciones', 'virtualType': 'specifications'},
     {'name': 'Lista de remates', 'virtualType': 'punch-list'},
-    {'name': 'Garantías', 'virtualType': 'warranties'},
   ];
 
   /// Backfills any missing entries from [_defaultVirtualFolders] for a
   /// project that already exists. Used to introduce new virtual-folder
-  /// sections (Plans, Specifications, Daily Logs, etc.) without a
+  /// sections (Daily Logs, etc.) without a
   /// data-migration step. Idempotent — safe to call on every Files tab
   /// open.
   Future<void> ensureDefaultVirtualFolders({

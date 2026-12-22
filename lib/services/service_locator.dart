@@ -26,16 +26,11 @@ import 'supabase/vendor_type_service.dart' as supabase_vendor_type;
 import 'supabase/vendor_service.dart' as supabase_vendor;
 import 'supabase/vendor_subdivision_service.dart'
     as supabase_vendor_subdivision;
-import 'supabase/client_portal_service.dart' as supabase_client_portal;
-import 'supabase/specification_service.dart' as supabase_specification;
-import 'supabase/vendor_portal_service.dart' as supabase_vendor_portal;
 import 'supabase/budget_service.dart' as supabase_budget;
 import 'supabase/work_order_service.dart' as supabase_work_order;
 import 'supabase/property_service.dart' as supabase_property;
 import 'supabase/area_service.dart' as supabase_area;
 import 'supabase/project_note_service.dart' as supabase_project_note;
-import 'supabase/document_service.dart' as supabase_document;
-import 'supabase/document_template_service.dart' as supabase_doc_template;
 import 'supabase/form_service.dart' as supabase_form;
 import 'supabase/message_service.dart' as supabase_message;
 import 'supabase/time_entry_service.dart' as supabase_time_entry;
@@ -53,7 +48,6 @@ import 'view_prefs_service.dart';
 import 'supabase/role_template_service.dart' as supabase_role_template;
 import 'supabase/workspace_settings_profile_service.dart'
     as supabase_workspace_settings_profile;
-import 'supabase/ai_copilot_service.dart' as supabase_ai_copilot;
 import 'supabase/automation_service.dart' as supabase_automation;
 import 'supabase/project_template_service.dart' as supabase_project_template;
 import 'supabase/task_group_template_service.dart' as supabase_task_group_template;
@@ -187,17 +181,6 @@ class ServiceLocator {
 
   static dynamic get vendorService => supabase_vendor.SupabaseVendorService();
 
-  static dynamic get clientPortalService =>
-      supabase_client_portal.SupabaseClientPortalService();
-
-  static supabase_vendor_portal.SupabaseVendorPortalService
-  get vendorPortalService =>
-      supabase_vendor_portal.SupabaseVendorPortalService();
-
-  static supabase_specification.SupabaseSpecificationService
-      get specificationService =>
-          supabase_specification.SupabaseSpecificationService();
-
   // ============================================================================
   // Financial
   // ============================================================================
@@ -224,12 +207,6 @@ class ServiceLocator {
   // ============================================================================
   // Documents
   // ============================================================================
-
-  static dynamic get documentService =>
-      supabase_document.SupabaseDocumentService();
-
-  static dynamic get documentTemplateService =>
-      supabase_doc_template.SupabaseDocumentTemplateService();
 
   static dynamic get formService => supabase_form.SupabaseFormService();
 
@@ -279,9 +256,6 @@ class ServiceLocator {
   static dynamic get analyticsService =>
       supabase_analytics.SupabaseAnalyticsService();
 
-
-  static dynamic get aiCopilotService =>
-      supabase_ai_copilot.SupabaseAiCopilotService();
 
   static dynamic get automationService =>
       supabase_automation.SupabaseAutomationService();
@@ -338,13 +312,8 @@ class ServiceLocator {
           );
 
   // ============================================================================
-  // Project modules (warranties, daily logs, inspections, punch lists)
+  // Project modules (daily logs, inspections, punch lists)
   // ============================================================================
-  static pm_svc.ProjectWarrantyService projectWarrantyServiceFor({
-    required String workspaceId, required String projectId,
-  }) => pm_svc.ProjectWarrantyService(
-    workspaceId: workspaceId, projectId: projectId);
-
   static pm_svc.ProjectDailyLogService projectDailyLogServiceFor({
     required String workspaceId, required String projectId,
   }) => pm_svc.ProjectDailyLogService(

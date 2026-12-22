@@ -12,6 +12,7 @@ import '../models/project_note.dart';
 import '../utils/pdf_export_io.dart'
     if (dart.library.html) '../utils/pdf_export_web.dart' as pdf_export;
 import '../utils/etiquetas.dart';
+import '../utils/fuente_pdf.dart';
 
 class PDFService {
   /// Generate PDF for a list of notes belonging to an entity (project,
@@ -24,7 +25,7 @@ class PDFService {
     String? filterTag,
     Uint8List? logoBytes,
   }) async {
-    final pdf = pw.Document();
+    final pdf = pw.Document(theme: await temaPdf());
 
     pw.ImageProvider? logoImage;
     if (logoBytes != null && logoBytes.isNotEmpty) {
@@ -260,7 +261,7 @@ class PDFService {
     Uint8List? supervisorSignatureBytes,
     Uint8List? customerSignatureBytes,
   }) async {
-    final pdf = pw.Document();
+    final pdf = pw.Document(theme: await temaPdf());
 
     pw.ImageProvider? logoImage;
     if (logoBytes != null && logoBytes.isNotEmpty) {

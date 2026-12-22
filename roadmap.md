@@ -1,7 +1,7 @@
 # ROADMAP — Mantenimiento Red / Fibraport
 
 **Versión:** 005 documental · **Actualizado:** 2026-12-22 · **Estado:** FASE 0, arranque autorizado en el servidor definitivo; acceso MCP pendiente.  
-[BLUEPRINT](BLUEPRINT.md) · [Backlog MR-001…MR-057](docs/BACKLOG.md) · [Base de conocimiento](docs/KNOWLEDGE_BASE_001.md) · [Diseño territorial y SLA](docs/PROJECT_MASTER.md) · [ADR-0001](docs/adr/0001-infrastructure.md)
+[BLUEPRINT](BLUEPRINT.md) · [Backlog MR-001…MR-061](docs/BACKLOG.md) · [Base de conocimiento](docs/KNOWLEDGE_BASE_001.md) · [Diseño territorial y SLA](docs/PROJECT_MASTER.md) · [ADR-0001](docs/adr/0001-infrastructure.md)
 
 ## 1. Objetivo de producto y estrategia
 
@@ -45,48 +45,48 @@ Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/
 | Fase | Entregable | Tareas y prioridad | Estado al registro |
 |---|---|---|---|
 | 0 — Fundamentos y levantamiento | Viabilidad de uso/infraestructura, fuentes de proceso, gobernanza y matriz de reutilización | MR-001–006 (6) | En curso; VPS activo según propietario, acceso y muestras pendientes |
-| 1 — Base ejecutable y segura | FieldFleet reproducible e instalado directamente en el VPS definitivo preoperativo, permisos/archivos/CI/backup, castellano integral y nueva identidad | MR-007–014 + MR-051 (9) | Pendiente |
-| 2 — Configuración territorial, red mínima y SLA | Panel editable para zonas, infraestructura, activos/tramos, asignaciones y políticas, cálculo SLA en servidor | MR-015–022 (8) | Pendiente de G1 y datos funcionales |
-| 3 — Vertical de negocio | Ticket→incidencia→OT→contrata/ejecución→parte→materiales→mapeo→revisión→fichero final; SLA asociado | MR-023–037 (15) | Pendiente de esquemas y gates |
-| 4 — Industrialización | GIS/topología, preventivos, cuadrillas, offline, automatización, stock, informes, agente técnico gobernado y QA | MR-038–046 + MR-052–057 (15) | Pendiente |
+| 1 — Base ejecutable y segura | FieldFleet reproducible e instalado directamente en el VPS definitivo preoperativo, permisos/archivos/CI/backup, castellano integral y nueva identidad | MR-007–014 + MR-051 (9) | En curso; estado en el backlog |
+| 2 — Configuración territorial, red mínima y SLA | Panel editable para zonas, infraestructura, activos/tramos, asignaciones y políticas, cálculo SLA en servidor | MR-015–022 (8) | Desarrollo cerrado; falta validar con datos reales |
+| 3 — Vertical de negocio | Ticket→incidencia→OT→contrata/ejecución→parte→materiales→mapeo→revisión→fichero final; SLA asociado | MR-023–037 (15) | En curso; bloqueada por las muestras de MR-003 |
+| 4 — Industrialización | GIS/topología, preventivos, cuadrillas, offline, automatización, stock, informes, agente técnico gobernado y QA | MR-038–046 + MR-052–061 (19) | En curso; estado en el backlog |
 | 5 — Aceptación y apertura real | UAT sintética en instalación definitiva, formación, runbooks, apertura autorizada y soporte | MR-047–050 (4) | Bloqueada hasta gates y aprobación |
 | Futuro | Instalación y averías de abonados separadas, IA/MCP avanzada y conectores solo si se aprueban | No comprometido | Fuera del MVP |
 
 ### Fase 0 — Fundamentos y levantamiento
 
 - [x] **MR-001 (P0)** Perímetro de uso y operador confirmados (DEC-014; obligaciones ELv2 vigentes).
-- [ ] **MR-002 (P0)** Confirmar VPS, accesos, DNS y entorno autorizado.
+- [x] **MR-002 (P0)** Confirmar VPS, accesos, DNS y entorno autorizado.
 - [ ] **MR-003 (P0)** Levantamiento de tickets, partes, salida y catálogos.
 - [ ] **MR-004 (P0)** Levantamiento de red, zonas y SLA.
 - [ ] **MR-005 (P0)** Gobierno Git, backlog y estrategia de cambios.
-- [ ] **MR-006 (P1)** Inventario de reutilización y prueba de encaje funcional.
+- [x] **MR-006 (P1)** Inventario de reutilización y prueba de encaje funcional.
 
 **G0 — alcance, responsables, criterios de validación y entorno identificados; muestras autorizadas disponibles o las tareas dependientes bloqueadas. Sin datos reales ni producción.**
 
 ### Fase 1 — Base FieldFleet ejecutable y segura
 
-- [ ] **MR-007 (P0)** Fijar stack reproducible y construir FieldFleet.
-- [ ] **MR-008 (P0)** Migraciones versionadas y baseline de base de datos.
-- [ ] **MR-009 (P0)** Identidad, usuarios, roles y permisos backend.
-- [ ] **MR-010 (P0)** Privacidad de evidencias y autorización de archivos.
+- [x] **MR-007 (P0)** Fijar stack reproducible y construir FieldFleet.
+- [x] **MR-008 (P0)** Migraciones versionadas y baseline de base de datos.
+- [x] **MR-009 (P0)** Identidad, usuarios, roles y permisos backend.
+- [x] **MR-010 (P0)** Privacidad de evidencias y autorización de archivos.
 - [ ] **MR-011 (P0)** Red, secretos, configuración y observabilidad del VPS definitivo.
 - [ ] **MR-012 (P0)** Backup, restauración y procedimiento de actualización.
-- [ ] **MR-013 (P0)** CI, checks y QA automatizados.
-- [ ] **MR-014 (P0)** Castellanización integral (es-ES) y navegación por rol.
+- [x] **MR-013 (P0)** CI, checks y QA automatizados.
+- [x] **MR-014 (P0)** Castellanización integral (es-ES) y navegación por rol.
 - [ ] **MR-051 (P0)** Identidad visual y de producto MantenimientoRed; preservar avisos legales exigidos.
 
 **G1 — instalación reproducible en el VPS definitivo aún preoperativo; migraciones y build comprobados; CI, autorización, archivos y restauración probados con datos sintéticos sin habilitar usuarios reales. Gate antes de datos reales. Castellanización de superficies habilitadas e identidad MantenimientoRed verificadas, con avisos legales preservados (MR-014/MR-051).**
 
 ### Fase 2 — Configuración territorial, red mínima y SLA
 
-- [ ] **MR-015 (P0)** Catálogo de zonas administrativas y zonas operativas.
-- [ ] **MR-016 (P0)** Catálogo de infraestructura y tipos de activos.
-- [ ] **MR-017 (P0)** Asignaciones N:M zona–infraestructura.
-- [ ] **MR-018 (P0)** Inventario mínimo de activos y tramos FTTH/Backhaul.
-- [ ] **MR-019 (P0)** Catálogo versionado de SLA, calendarios y objetivos.
-- [ ] **MR-020 (P0)** Asignación de SLA por zona, infraestructura y criterio.
-- [ ] **MR-021 (P0)** Motor SLA servidor y trazabilidad de objetivos.
-- [ ] **MR-022 (P1)** Panel de configuración y aceptación territorial.
+- [x] **MR-015 (P0)** Catálogo de zonas administrativas y zonas operativas.
+- [x] **MR-016 (P0)** Catálogo de infraestructura y tipos de activos.
+- [x] **MR-017 (P0)** Asignaciones N:M zona–infraestructura.
+- [x] **MR-018 (P0)** Inventario mínimo de activos y tramos FTTH/Backhaul.
+- [x] **MR-019 (P0)** Catálogo versionado de SLA, calendarios y objetivos.
+- [x] **MR-020 (P0)** Asignación de SLA por zona, infraestructura y criterio.
+- [x] **MR-021 (P0)** Motor SLA servidor y trazabilidad de objetivos.
+- [x] **MR-022 (P1)** Panel de configuración y aceptación territorial.
 
 **G2 — alta de zonas e infraestructuras, inventario mínimo y selección/versionado de SLA probados con Backhaul/FTTH, excepciones, ausencia de regla, calendario y permisos.**
 
@@ -94,12 +94,12 @@ Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/
 
 - [ ] **MR-023 (P0)** Dominio externo: ticket, original y deduplicación.
 - [ ] **MR-024 (P0)** Bandeja de entrada email y registro manual asistido.
-- [ ] **MR-025 (P0)** Incidencia de infraestructura, afectación y SLA.
-- [ ] **MR-026 (P0)** Órdenes de trabajo y transición operativa.
-- [ ] **MR-027 (P0)** Contratas, cuadrillas, asignación y circuito de entrega.
-- [ ] **MR-028 (P0)** Material: entrega previa y saldo por origen.
+- [x] **MR-025 (P0)** Incidencia de infraestructura, afectación y SLA.
+- [x] **MR-026 (P0)** Órdenes de trabajo y transición operativa.
+- [x] **MR-027 (P0)** Contratas, cuadrillas, asignación y circuito de entrega.
+- [x] **MR-028 (P0)** Material: entrega previa y saldo por origen.
 - [ ] **MR-029 (P0)** Recepción del parte de ejecución de contrata.
-- [ ] **MR-030 (P1)** Captura técnica, evidencias y mediciones.
+- [x] **MR-030 (P1)** Captura técnica, evidencias y mediciones.
 - [ ] **MR-031 (P0)** Consumos, devoluciones y conciliación por trabajo.
 - [ ] **MR-032 (P0)** Catálogos de partidas origen y destino independientes.
 - [ ] **MR-033 (P0)** Motor de mapeo de partidas y desgloses versionado.
@@ -112,20 +112,24 @@ Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/
 
 ### Fase 4 — Industrialización y operativa de campo
 
-- [ ] **MR-038 (P1)** Inventario de red ampliado, GIS y topología.
-- [ ] **MR-039 (P1)** Preventivo: planes, listas e inspecciones.
-- [ ] **MR-040 (P1)** Planificación avanzada y capacidad de cuadrillas.
+- [x] **MR-038 (P1)** Inventario de red ampliado, GIS y topología.
+- [x] **MR-039 (P1)** Preventivo: planes, listas e inspecciones.
+- [x] **MR-040 (P1)** Planificación avanzada y capacidad de cuadrillas.
 - [ ] **MR-041 (P1)** Movilidad offline fiable y recuperación.
-- [ ] **MR-042 (P1)** Alertas SLA, escalado y automatización robusta.
-- [ ] **MR-043 (P1)** Almacén ampliado y control de equipos.
+- [x] **MR-042 (P1)** Alertas SLA, escalado y automatización robusta.
+- [x] **MR-043 (P1)** Almacén ampliado y control de equipos.
 - [ ] **MR-044 (P1)** Panel de operaciones e informes SLA y preventivos.
 - [ ] **MR-045 (P1)** Informe de materiales, partidas, calidad y auditoría.
 - [ ] **MR-052 (P0)** Arquitectura, permisos y gobierno del agente técnico.
-- [ ] **MR-053 (P1)** Biblioteca técnica documental gestionada por ingeniería.
-- [ ] **MR-054 (P1)** Preguntas frecuentes y conocimiento aportado por ingenieros.
+- [x] **MR-053 (P1)** Biblioteca técnica documental gestionada por ingeniería.
+- [x] **MR-054 (P1)** Preguntas frecuentes y conocimiento aportado por ingenieros.
 - [ ] **MR-055 (P1)** Consulta técnica fundamentada en documentos y FAQ (RAG).
 - [ ] **MR-056 (P1)** Editor avanzado de prompt y laboratorio de ingeniería.
 - [ ] **MR-057 (P0)** Validación y puesta en servicio controlada del agente técnico.
+- [ ] **MR-058 (P1)** Proveedores de IA y custodia de claves.
+- [x] **MR-059 (P1)** Orquestación y límites por función.
+- [x] **MR-060 (P1)** Consumo, tarifa e informe facturable.
+- [x] **MR-061 (P1)** IA en los flujos de MantenimientoRed.
 - [ ] **MR-046 (P1)** Rendimiento, accesibilidad y regresiones de campo.
 
 **G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad de la apertura real; reconciliación y prueba offline cuando corresponda. Regresión de castellano e identidad comercial conforme a MR-014/MR-051. Agente técnico validado antes de la apertura real: fuentes vigentes y citas, aislamiento, edición/publicación del prompt y rollback, pruebas de calidad y controles de seguridad (MR-052–057). Sin proveedor autorizado o controles aprobados, mantener el agente deshabilitado y el gate de su entrega pendiente.**

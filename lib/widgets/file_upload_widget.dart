@@ -6,7 +6,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../services/service_locator.dart';
-import '../services/supabase/storage_service.dart';
 import '../theme/theme.dart';
 
 class FileUploadWidget extends StatefulWidget {
@@ -166,10 +165,6 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
             });
           },
         );
-      } on StorageQuotaExceededException catch (e) {
-        // Stop all uploads immediately on quota exceeded
-        failedUploads.add(e.toString());
-        break;
       } catch (e) {
         failedUploads.add('${platformFile.name}: $e');
       }

@@ -1404,7 +1404,7 @@ enum _RolePreset {
       case _RolePreset.client:
         return 'Cliente';
       case _RolePreset.vendor:
-        return 'Contrata / subcontrata';
+        return 'Contrata';
       case _RolePreset.blank:
         return 'En blanco: sin acceso';
     }
@@ -1419,11 +1419,11 @@ enum _RolePreset {
       case _RolePreset.projectManager:
         return 'Gestiona los proyectos asignados, las planificaciones y la coordinación del equipo';
       case _RolePreset.fieldTech:
-        return 'Trabajo en campo, registro de tiempo y acceso limitado de oficina';
+        return 'Trabajo en campo, partes y consulta básica';
       case _RolePreset.client:
-        return 'Portal externo: vista de solo lectura de su proyecto';
+        return 'Externo: el acceso todavía no está habilitado';
       case _RolePreset.vendor:
-        return 'Portal externo: sus trabajos y documentos';
+        return 'Externo: acceso todavía no habilitado';
       case _RolePreset.blank:
         return 'Empezar de cero: sin permisos definidos';
     }

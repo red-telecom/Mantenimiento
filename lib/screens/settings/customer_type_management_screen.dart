@@ -48,7 +48,7 @@ class _CustomerTypeManagementScreenState
                       child: TextField(
                         controller: nameController,
                         decoration: const InputDecoration(
-                          hintText: 'e.g., Healthcare',
+                          hintText: 'p. ej., Administración pública',
                         ),
                         autofocus: true,
                       ),

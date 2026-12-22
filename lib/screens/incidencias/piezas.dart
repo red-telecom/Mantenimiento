@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 
+import '../../services/supabase/ia_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/sla_service.dart';
 import '../../services/supabase/zona_service.dart';
@@ -86,6 +88,37 @@ Future<void> editarIncidencia(
   var prioridad = i?['prioridad'] as String? ?? 'normal';
   var inicio = fechaDe(version?['recibida_en']) ?? DateTime.now();
   var id = i?['id'] as String?;
+  final ia = IaService(servicio.empresa);
+  final funciones = ia.disponibles().catchError((_) => <String>{});
+  String? propuesta;
+  var clasificando = false;
+
+  /// La IA solo propone: la persona lo ve en el formulario y decide si lo guarda.
+  Future<void> clasificar(BuildContext contexto, StateSetter refrescar) async {
+    refrescar(() => clasificando = true);
+    Fila? r;
+    Object? error;
+    try {
+      r = await ia.llamar('clasificar', {
+        'peticion': const Uuid().v4(),
+        'texto': '${titulo.text}\n\n${descripcion.text}'.trim(),
+      });
+    } catch (e) {
+      error = e;
+    }
+    if (!contexto.mounted) return;
+    refrescar(() {
+      clasificando = false;
+      tipo = r?['tipo_id'] as String? ?? tipo;
+      prioridad = r?['prioridad'] as String? ?? prioridad;
+      propuesta = error != null
+          ? mensajeDeRechazo(error, 'proponer la clasificación')
+          : r!['tipo_id'] == null && r['prioridad'] == null
+              ? 'El texto no lo deja claro: elígelo a mano.'
+              : 'Propuesta de la IA (${r['modelo']}), revísala: ${r['motivo'] ?? 'sin explicación'}';
+    });
+  }
+
   return mostrarFormulario(
     context,
     icono: Icons.report_problem_outlined,
@@ -95,6 +128,30 @@ Future<void> editarIncidencia(
       StackedField(
           label: 'Título',
           child: TextField(controller: titulo, autofocus: true)),
+      if (i == null)
+        FutureBuilder(
+          future: funciones,
+          builder: (_, f) => f.data?.contains('clasificacion') != true
+              ? const SizedBox.shrink()
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    OutlinedButton.icon(
+                        icon: const Icon(Icons.auto_awesome_outlined),
+                        label: Text(clasificando
+                            ? 'Clasificando…'
+                            : 'Proponer infraestructura y prioridad'),
+                        onPressed: clasificando
+                            ? null
+                            : () => clasificar(contexto, refrescar)),
+                    if (propuesta != null)
+                      Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Semantics(
+                              liveRegion: true, child: Text(propuesta!))),
+                  ],
+                ),
+        ),
       desplegable('Zona', zona, opcionesArbol(catalogos.zonas, 'Sin indicar'),
           (v) => zona = v),
       desplegable('Infraestructura', tipo,

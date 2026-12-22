@@ -37,3 +37,21 @@ Cada CI compila un paquete de comprobación con firma de pruebas (artefacto `and
 ## Rol de ingeniería
 
 El rol «Ingeniería» escribe y publica conocimiento e instrucciones. Se asigna en Equipo. El agente sigue desactivado hasta autorizar un proveedor y cerrar MR-057.
+
+Los PDF escaneados los lee el propio servidor (`reconocer.sh`, cada pocos minutos). Conviene revisar el texto leído antes de publicarlos.
+
+## Inteligencia artificial
+
+Se configura en Ajustes › Inteligencia artificial. Viene sin conexiones y con todas las funciones apagadas. Diseño y privacidad: [ADR-0004](adr/0004-ai-administration.md).
+
+1. **Nombrar a quien presta el servicio:** `sudo ./operador-ia.sh correo`. Tiene que ser ya miembro. Solo quien está nombrado ve costes y tarifa. Nombrar a otra persona no retira a la anterior: hazlo con `--quitar`.
+2. **Fijar la tarifa** en la pestaña «Servicio». Sin tarifa no se usan modelos de pago del servicio. Su valor no se escribe en este repositorio.
+3. **Conectar:** nueva conexión y poner la clave en el panel; se comprueba al guardarla. Nunca por correo ni por chat.
+4. **Autorizar y activar.** Quien administra decide si ese proveedor puede recibir información de la red.
+5. **Habilitar modelos,** fijar el presupuesto del mes y activar cada función con sus modelos y límites.
+
+**Clave de cifrado.** `IA_CLAVE` está en el `.env` del servidor y entra en la copia cifrada. Si se pierde o se cambia, hay que volver a escribir las claves de los proveedores.
+
+**Tarea `mr-ia`,** cada 5 minutos: cambio de moneda, costes pendientes, catálogos y búsqueda por significado. Sin conexiones activas no llama a nadie. Lo que siga pendiente se anota a mano en «Servicio», con la factura del proveedor delante.
+
+**Parar todo:** desactivar las conexiones. La aplicación sigue funcionando, con la búsqueda por palabras.

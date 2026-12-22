@@ -12,7 +12,6 @@ import '../campo/campo_screen.dart';
 import '../../providers/workspace_provider.dart';
 import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
-import '../../widgets/home/authenticated_portal_home.dart';
 import '../../widgets/home/getting_started_widget.dart';
 import '../../widgets/home/active_projects_widget.dart';
 import '../../widgets/home/recent_projects_widget.dart';
@@ -118,11 +117,25 @@ class _HomeScreenState extends State<HomeScreen> {
     final workspaceId = authProvider.appUser?.currentWorkspaceId;
     final userId = authProvider.appUser?.id;
     final isFieldMode = authProvider.isFieldMode;
-    final isPortalUser =
-        authProvider.appUser?.role.isExternalPortal ?? false;
     final dashboardController = isFieldMode
         ? _fieldDashboardController
         : _managerDashboardController;
+
+    if (authProvider.appUser?.role.isExternalPortal ?? false) {
+      return const ColoredBox(
+        color: AppColors.background,
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(AppSpacing.xl),
+            child: Text(
+              'El acceso externo todavía no está habilitado. Contacta con la oficina.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, color: AppColors.textPrimary),
+            ),
+          ),
+        ),
+      );
+    }
 
     if (workspaceId == null || workspaceId.isEmpty || userId == null) {
       _scheduleWorkspaceRefresh(authProvider);
@@ -169,7 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    if (isFieldMode && !isPortalUser) return const CampoScreen();
+    if (isFieldMode) return const CampoScreen();
 
     return PopScope(
       canPop: false,
@@ -241,9 +254,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-          if (isPortalUser)
-            Expanded(child: AuthenticatedPortalHome(userId: userId))
-          else
             Expanded(
               child: _buildHomeTab(
                 context,

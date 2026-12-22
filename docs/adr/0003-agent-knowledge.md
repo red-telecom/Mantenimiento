@@ -1,6 +1,6 @@
 # ADR-0003 — Agente de ingeniería: conocimiento gobernado e instrucciones configurables
 
-**Fecha:** 2026-12-16 · **Estado:** requisito de documentación/FAQ confirmado; arquitectura y edición de prompt propuestas para validación; no implementado.  
+**Fecha:** 2026-12-16 · **Estado:** implementado; el agente sigue desactivado hasta autorizar un proveedor y cerrar MR-057. Proveedores y costes: [ADR-0004](0004-ai-administration.md).  
 **Referencias:** DEC-013, [BLUEPRINT](../../BLUEPRINT.md), [BACKLOG](../BACKLOG.md) MR-052–057, [ROADMAP](../../roadmap.md) F4/G4.
 
 ## Contexto y valoración

@@ -100,7 +100,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
   final _descriptionController = TextEditingController();
   final dynamic _userService = ServiceLocator.userService;
   final dynamic _workspaceMemberService = ServiceLocator.workspaceMemberService;
-  ProjectStatus _selectedStatus = ProjectStatus.bidding;
+  ProjectStatus _selectedStatus = ProjectStatus.planned;
   DateTime? _selectedStartDate;
   DateTime? _selectedCompletionDate;
   String? _selectedCustomerId;
@@ -122,7 +122,6 @@ class _ProjectFormContentState extends State<ProjectFormContent>
   final _purchaseOrderController = TextEditingController();
   DateTime? _dateRequestReceived;
   final _locationDetailsController = TextEditingController();
-  String? _selectedSalespersonId;
   String? _selectedSupervisorId;
   final _primaryContactNameController = TextEditingController();
   final _primaryContactRoleController = TextEditingController();
@@ -248,7 +247,6 @@ class _ProjectFormContentState extends State<ProjectFormContent>
           _purchaseOrderController.text = project.purchaseOrderNumber ?? '';
           _dateRequestReceived = project.dateRequestReceived;
           _locationDetailsController.text = project.locationDetails ?? '';
-          _selectedSalespersonId = project.salespersonId;
           _selectedSupervisorId = project.supervisorId;
           _primaryContactNameController.text = project.primaryContactName ?? '';
           _primaryContactRoleController.text = project.primaryContactRole ?? '';
@@ -559,9 +557,6 @@ class _ProjectFormContentState extends State<ProjectFormContent>
     if (_locationDetailsController.text.trim().isEmpty) {
       clearFields.add(ProjectUpdateField.locationDetails);
     }
-    if (_selectedSalespersonId == null) {
-      clearFields.add(ProjectUpdateField.salespersonId);
-    }
     if (_selectedSupervisorId == null) {
       clearFields.add(ProjectUpdateField.supervisorId);
     }
@@ -666,7 +661,6 @@ class _ProjectFormContentState extends State<ProjectFormContent>
           locationDetails: _locationDetailsController.text.trim().isEmpty
               ? null
               : _locationDetailsController.text.trim(),
-          salespersonId: _selectedSalespersonId,
           supervisorId: _selectedSupervisorId,
           primaryContactName: _primaryContactNameController.text.trim().isEmpty
               ? null
@@ -727,7 +721,6 @@ class _ProjectFormContentState extends State<ProjectFormContent>
           locationDetails: _locationDetailsController.text.trim().isEmpty
               ? null
               : _locationDetailsController.text.trim(),
-          salespersonId: _selectedSalespersonId,
           supervisorId: _selectedSupervisorId,
           primaryContactName: _primaryContactNameController.text.trim().isEmpty
               ? null
@@ -1689,49 +1682,6 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                         },
                       ),
 
-                    // Salesperson Picker
-                    _isLoadingUsers
-                        ? const Center(child: CircularProgressIndicator())
-                        : StackedField(
-                            label: 'Comercial (opcional)',
-                            child: DropdownButtonFormField<String>(
-                              borderRadius: AppRadius.cardRadius,
-                              value: _selectedSalespersonId,
-                              decoration: const InputDecoration(
-                                border: OutlineInputBorder(),
-                                prefixIcon: Icon(Icons.person_pin),
-                              ),
-                              items: [
-                                const DropdownMenuItem<String>(
-                                  value: null,
-                                  child: Text('Sin comercial asignado'),
-                                ),
-                                ..._workspaceUsers.map((user) {
-                                  return DropdownMenuItem<String>(
-                                    value: user.id,
-                                    child: Row(
-                                      children: [
-                                        UserAvatar(
-                                          user: user,
-                                          size: AvatarSize.small,
-                                          onTap: null,
-                                          navigable: false,
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(user.displayName ?? user.email),
-                                      ],
-                                    ),
-                                  );
-                                }),
-                              ],
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedSalespersonId = value;
-                                });
-                              },
-                            ),
-                          ),
-                    const SizedBox(height: 16),
                     StackedField(
                       label: 'Estado del $singular',
                       child: DropdownButtonFormField<ProjectStatus>(
@@ -1811,7 +1761,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                         decoration: const InputDecoration(
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.receipt_long),
-                          hintText: 'e.g., PO-230930',
+                          hintText: 'p. ej., PED-2026-001',
                         ),
                       ),
                     ),

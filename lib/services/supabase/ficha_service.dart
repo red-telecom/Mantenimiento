@@ -63,6 +63,16 @@ String? datoQueFalta(List<Object?> campos, Map respuestas) {
   return null;
 }
 
+/// Los datos que lleva un activo de ese tipo: los del tipo del que depende y los suyos.
+List<Map> atributosDe(List<Fila> tipos, Object? tipo) {
+  final t = tipos.where((x) => x['id'] == tipo).firstOrNull;
+  if (t == null) return const [];
+  return [
+    if (t['superior_id'] != null) ...atributosDe(tipos, t['superior_id']),
+    ...?(t['atributos'] as List?)?.cast<Map>(),
+  ];
+}
+
 int fichasPorEntregar(Fila orden) => hijas(orden, 'orden_fichas')
     .where((f) => f['obligatoria'] == true && f['estado'] != 'entregada')
     .length;

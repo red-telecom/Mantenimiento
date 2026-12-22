@@ -4,19 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../models/company_type.dart';
-import '../../models/workspace.dart';
-import '../onboarding/onboarding_screen.dart' show availableGoals;
 import '../../providers/auth_provider.dart';
 import '../../providers/workspace_provider.dart';
 import '../../services/service_locator.dart';
 import '../../utils/project_terminology.dart';
-import '../../services/ai_copilot_flags.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/app_time_formatter.dart';
 import '../../utils/country_list.dart';
 import '../../utils/currency_utils.dart';
-import '../../utils/tax_rate_lookup.dart';
 import '../../utils/timezone_options.dart';
 import '../../theme/theme.dart';
 import '../../widgets/workspace_avatar.dart';
@@ -48,8 +43,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
   final _nameController = TextEditingController();
   final _projectTerminologyController = TextEditingController();
   final _startingSerialNumberController = TextEditingController();
-  final _hourlyRateController = TextEditingController();
-  final _weeklyWageController = TextEditingController();
   final _workspaceService = ServiceLocator.workspaceService;
 
   // Company Address controllers
@@ -61,12 +54,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
   String? _selectedCountry;
   String _selectedCurrencyCode = 'EUR';
   String _selectedTimezone = TimezoneOptions.defaultTimezone;
-  String _selectedUnitSystem = 'imperial';
-
-  // Default tax settings
-  final _defaultTaxNameController = TextEditingController();
-  final _defaultTaxRateController = TextEditingController();
-  bool _defaultTaxEnabled = true;
+  String _selectedUnitSystem = 'metric';
 
   bool _isLoading = true;
   bool _isSaving = false;
@@ -75,22 +63,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
   String? _currentWorkspaceId;
   final Set<String> _dirtyFields = <String>{};
   final _imagePicker = ImagePicker();
-  CompanyType? _selectedCompanyType;
   StreamSubscription<Map<String, dynamic>?>? _workspaceSubscription;
-  // AI Persona state
-  final _aiPersonaNameController = TextEditingController();
-  final _aiPersonaContextController = TextEditingController();
-  String _aiPersonaAvatar = 'hard_hat';
-  String _aiPersonaStyle = 'mentor';
-
-  bool _isLoadingAiFlags = false;
-  final Set<String> _savingAiFlagKeys = <String>{};
-  Map<String, bool> _aiFlagValues = {
-    AiCopilotFlags.riskV1: false,
-    AiCopilotFlags.scheduleV1: false,
-    AiCopilotFlags.weeklyDigestV1: false,
-  };
-
   static const double _desktopBreakpoint = 700.0;
   static const double _twoColumnThreshold = 560.0;
 
@@ -184,33 +157,8 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
   // Schedule view settings
   bool _showBusinessDaysOnly = false;
 
-  // Goals & Team Size (from onboarding, now editable)
-  final Set<String> _selectedGoals = {};
-  TeamSize? _selectedTeamSize;
-
   void _markFieldDirty(String field) {
     _dirtyFields.add(field);
-  }
-
-  void _suggestTaxFromLocation() {
-    final suggestion = TaxRateLookup.suggest(
-      state: _stateController.text.trim(),
-      country: _selectedCountry,
-    );
-    if (suggestion != null) {
-      setState(() {
-        _defaultTaxNameController.text = suggestion.name;
-        _defaultTaxRateController.text = suggestion.rate.toString();
-      });
-      _markFieldDirty('defaultTaxName');
-      _markFieldDirty('defaultTaxRate');
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No se ha podido determinar el tipo impositivo de esta ubicación'),
-        ),
-      );
-    }
   }
 
   @override
@@ -230,12 +178,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     _stateController.dispose();
     _zipCodeController.dispose();
     _websiteController.dispose();
-    _hourlyRateController.dispose();
-    _weeklyWageController.dispose();
-    _defaultTaxNameController.dispose();
-    _defaultTaxRateController.dispose();
-    _aiPersonaNameController.dispose();
-    _aiPersonaContextController.dispose();
     super.dispose();
   }
 
@@ -256,8 +198,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         _isLoading = true;
       });
 
-      _loadAiFlags(workspaceId);
-
       // Subscribe to workspace changes
       _workspaceSubscription = _workspaceService
           .getWorkspace(workspaceId)
@@ -266,9 +206,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
               setState(() {
                 _workspaceData = data;
                 _nameController.text = data['name'] ?? '';
-                _selectedCompanyType = data['companyType'] != null
-                    ? CompanyType.fromString(data['companyType'] as String)
-                    : null;
                 _projectTerminologyController.text =
                     data['projectTerminology'] ?? 'Proyectos';
                 _startingSerialNumberController.text =
@@ -303,35 +240,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                     : TimezoneOptions.defaultTimezone;
                 final workspaceUnitSystem = data['unitSystem'] as String?;
                 _selectedUnitSystem =
-                    workspaceUnitSystem == 'metric' ? 'metric' : 'imperial';
-                _hourlyRateController.text =
-                    data['hourlyRate']?.toString() ?? '';
-                _weeklyWageController.text =
-                    data['weeklyWage']?.toString() ?? '';
-                // Default tax settings
-                _defaultTaxEnabled = data['defaultTaxEnabled'] as bool? ?? true;
-                _defaultTaxNameController.text =
-                    data['defaultTaxName'] as String? ?? 'IVA';
-                _defaultTaxRateController.text =
-                    (data['defaultTaxRate'] as num?)?.toString() ?? '0';
-                // AI Persona fields
-                _aiPersonaNameController.text =
-                    data['aiPersonaName'] as String? ?? '';
-                _aiPersonaAvatar =
-                    data['aiPersonaAvatar'] as String? ?? 'hard_hat';
-                _aiPersonaStyle = data['aiPersonaStyle'] as String? ?? 'mentor';
-                _aiPersonaContextController.text =
-                    data['aiPersonaContext'] as String? ?? '';
-                // Goals & Team Size
-                _selectedGoals.clear();
-                final goals = data['goals'];
-                if (goals is List) {
-                  _selectedGoals.addAll(goals.cast<String>());
-                }
-                final teamSizeValue = data['teamSize'] as int?;
-                _selectedTeamSize = teamSizeValue != null
-                    ? TeamSize.fromValue(teamSizeValue)
-                    : null;
+                    workspaceUnitSystem == 'imperial' ? 'imperial' : 'metric';
                 _dirtyFields.clear();
                 _isLoading = false;
               });
@@ -352,43 +261,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
           ),
         );
       }
-    }
-  }
-
-  Future<void> _loadAiFlags(String workspaceId) async {
-    setState(() => _isLoadingAiFlags = true);
-    try {
-      final riskEnabled = await ServiceLocator.aiCopilotService
-          .isFeatureEnabled(
-            workspaceId: workspaceId,
-            flagKey: AiCopilotFlags.riskV1,
-          );
-      final scheduleEnabled = await ServiceLocator.aiCopilotService
-          .isFeatureEnabled(
-            workspaceId: workspaceId,
-            flagKey: AiCopilotFlags.scheduleV1,
-          );
-      final digestEnabled = await ServiceLocator.aiCopilotService
-          .isFeatureEnabled(
-            workspaceId: workspaceId,
-            flagKey: AiCopilotFlags.weeklyDigestV1,
-          );
-      if (!mounted) return;
-      setState(() {
-        _aiFlagValues = {
-          AiCopilotFlags.riskV1: riskEnabled,
-          AiCopilotFlags.scheduleV1: scheduleEnabled,
-          AiCopilotFlags.weeklyDigestV1: digestEnabled,
-        };
-        _isLoadingAiFlags = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _isLoadingAiFlags = false);
-      AppLogger.warning(
-        'Failed to load AI feature flags',
-        metadata: {'workspaceId': workspaceId, 'error': e.toString()},
-      );
     }
   }
 
@@ -431,32 +303,12 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     final website = _websiteController.text.trim().isEmpty
         ? null
         : _websiteController.text.trim();
-    final hourlyRate = _hourlyRateController.text.trim().isEmpty
-        ? null
-        : double.tryParse(_hourlyRateController.text.trim());
-    final weeklyWage = _weeklyWageController.text.trim().isEmpty
-        ? null
-        : double.tryParse(_weeklyWageController.text.trim());
-    final defaultTaxName = _defaultTaxNameController.text.trim().isEmpty
-        ? 'IVA'
-        : _defaultTaxNameController.text.trim();
-    final defaultTaxRate = _defaultTaxRateController.text.trim().isEmpty
-        ? null
-        : double.tryParse(_defaultTaxRateController.text.trim());
-    final aiPersonaName = _aiPersonaNameController.text.trim().isEmpty
-        ? null
-        : _aiPersonaNameController.text.trim();
-    final aiPersonaContext = _aiPersonaContextController.text.trim().isEmpty
-        ? null
-        : _aiPersonaContextController.text.trim();
-
     setState(() => _isSaving = true);
 
     try {
       await _workspaceService.updateWorkspace(
         workspaceId: _currentWorkspaceId!,
         name: _nameController.text.trim(),
-        companyType: _selectedCompanyType,
         projectTerminology: projectTerminology,
         startingProjectSerialNumber: startingProjectSerialNumber,
         enabledProjectTabs: _enabledTabs,
@@ -471,17 +323,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         currencyCode: _selectedCurrencyCode,
         timezone: _selectedTimezone,
         unitSystem: _selectedUnitSystem,
-        hourlyRate: hourlyRate,
-        weeklyWage: weeklyWage,
-        defaultTaxEnabled: _defaultTaxEnabled,
-        defaultTaxName: defaultTaxName,
-        defaultTaxRate: defaultTaxRate,
-        aiPersonaName: aiPersonaName,
-        aiPersonaAvatar: _aiPersonaAvatar,
-        aiPersonaStyle: _aiPersonaStyle,
-        aiPersonaContext: aiPersonaContext,
-        goals: _selectedGoals.toList(),
-        teamSize: _selectedTeamSize?.value,
         touchedFields: Set<String>.from(_dirtyFields),
       );
 
@@ -492,7 +333,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         _workspaceData = {
           ..._workspaceData ?? {},
           'name': _nameController.text.trim(),
-          'companyType': _selectedCompanyType?.name,
           'projectTerminology': projectTerminology,
           'startingProjectSerialNumber': startingProjectSerialNumber,
           'enabledProjectTabs': _enabledTabs,
@@ -507,17 +347,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
           'currencyCode': _selectedCurrencyCode,
           'timezone': _selectedTimezone,
           'unitSystem': _selectedUnitSystem,
-          'hourlyRate': hourlyRate,
-          'weeklyWage': weeklyWage,
-          'defaultTaxEnabled': _defaultTaxEnabled,
-          'defaultTaxName': defaultTaxName,
-          'defaultTaxRate': defaultTaxRate,
-          'aiPersonaName': aiPersonaName,
-          'aiPersonaAvatar': _aiPersonaAvatar,
-          'aiPersonaStyle': _aiPersonaStyle,
-          'aiPersonaContext': aiPersonaContext,
-          'goals': _selectedGoals.toList(),
-          'teamSize': _selectedTeamSize?.value,
         };
         _dirtyFields.clear();
       });
@@ -654,63 +483,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     }
   }
 
-  List<DropdownMenuItem<CompanyType>> _buildCompanyTypeItems() {
-    final Map<String, List<CompanyType>> grouped = {};
-
-    // Group company types by category
-    for (final type in CompanyType.values) {
-      final category = type.category;
-      if (!grouped.containsKey(category)) {
-        grouped[category] = [];
-      }
-      grouped[category]!.add(type);
-    }
-
-    final List<DropdownMenuItem<CompanyType>> items = [];
-
-    // Add items with category headers
-    grouped.forEach((category, types) {
-      // Add category header (disabled)
-      items.add(
-        DropdownMenuItem<CompanyType>(
-          value: null,
-          enabled: false,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 8),
-            child: Text(
-              category,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                color: AppColors.textTertiary,
-              ),
-            ),
-          ),
-        ),
-      );
-
-      // Add company types under this category
-      items.addAll(
-        types.map(
-          (type) => DropdownMenuItem<CompanyType>(
-            value: type,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 24),
-              child: Row(
-                children: [
-                  Icon(type.icon, size: 20, color: AppColors.textTertiary),
-                  const SizedBox(width: 12),
-                  Text(type.displayName),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    });
-
-    return items;
-  }
-
   int _activeTabIndex = 0;
 
   void _showWorkspaceSnackBar(
@@ -819,7 +591,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // GoogleFonts.interTextTheme bakes in a dark default color, so it's
+        // El tema de texto bakes in a dark default color, so it's
         // invisible on the dark scaffold. Force the chrome-aware text color.
         Text(
           title,
@@ -1008,26 +780,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 ),
                 const SizedBox(height: 16),
                 StackedField(
-                  label: 'Tipo de empresa',
-                  child: DropdownButtonFormField<CompanyType>(
-                    borderRadius: AppRadius.cardRadius,
-                    initialValue: _selectedCompanyType,
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.business_center),
-                      helperText: 'Tipo de empresa o negocio',
-                    ),
-                    items: _buildCompanyTypeItems(),
-                    onChanged: (value) {
-                      setState(() {
-                        _selectedCompanyType = value;
-                        _markFieldDirty('companyType');
-                      });
-                    },
-                  ),
-                ),
-                const SizedBox(height: 16),
-                StackedField(
                   label: 'Terminología de proyectos',
                   child: TextFormField(
                     controller: _projectTerminologyController,
@@ -1105,93 +857,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
           ),
         ],
         const SizedBox(height: 24),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.base),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.flag_outlined),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Objetivos y equipo',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Lo que quieres conseguir y el tamaño de tu equipo. Nos ayuda a personalizar tu experiencia.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
-                ),
-                const Divider(),
-                const SizedBox(height: 8),
-                Text('Objetivos', style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: availableGoals().map((goal) {
-                    final isSelected = _selectedGoals.contains(goal.id);
-                    return FilterChip(
-                      label: Text(goal.title),
-                      selected: isSelected,
-                      showCheckmark: false,
-                      avatar: Icon(
-                        goal.icon,
-                        size: 16,
-                        color: isSelected
-                            ? Theme.of(context).colorScheme.primary
-                            : AppColors.textSecondary,
-                      ),
-                      onSelected: (selected) {
-                        setState(() {
-                          if (selected) {
-                            _selectedGoals.add(goal.id);
-                          } else {
-                            _selectedGoals.remove(goal.id);
-                          }
-                          _markFieldDirty('goals');
-                        });
-                      },
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 16),
-                StackedField(
-                  label: 'Tamaño del equipo',
-                  child: DropdownButtonFormField<TeamSize>(
-                    borderRadius: AppRadius.cardRadius,
-                    initialValue: _selectedTeamSize,
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.groups_outlined),
-                    ),
-                    items: TeamSize.values.map((size) {
-                      return DropdownMenuItem<TeamSize>(
-                        value: size,
-                        child: Text(size.label),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        _selectedTeamSize = value;
-                        _markFieldDirty('teamSize');
-                      });
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 24),
-        const SizedBox(height: 16),
         // Advanced settings — collapsed by default
         Card(
           child: ExpansionTile(
@@ -1225,173 +890,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
   }
 
   Widget _buildLocaleAndRatesTab() {
-    final wagesCard = Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.payments_outlined),
-                const SizedBox(width: 8),
-                Text(
-                  'Salarios predeterminados',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Salarios que se usan cuando un miembro del equipo no tiene una tarifa propia.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-            ),
-            const Divider(),
-            const SizedBox(height: 8),
-            StackedField(
-              label: 'Salario por hora predeterminado (opcional)',
-              child: TextFormField(
-                controller: _hourlyRateController,
-                decoration: const InputDecoration(
-                  hintText: 'e.g. 50.00',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.attach_money),
-                ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                validator: (value) {
-                  if (value != null && value.trim().isNotEmpty) {
-                    final number = double.tryParse(value.trim());
-                    if (number == null || number < 0) {
-                      return 'Introduce un número positivo válido';
-                    }
-                  }
-                  return null;
-                },
-                onChanged: (_) => _markFieldDirty('hourlyRate'),
-              ),
-            ),
-            const SizedBox(height: 16),
-            StackedField(
-              label: 'Salario semanal predeterminado (opcional)',
-              child: TextFormField(
-                controller: _weeklyWageController,
-                decoration: const InputDecoration(
-                  hintText: 'e.g. 1200.00',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.payments_outlined),
-                ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                validator: (value) {
-                  if (value != null && value.trim().isNotEmpty) {
-                    final number = double.tryParse(value.trim());
-                    if (number == null || number < 0) {
-                      return 'Introduce un número positivo válido';
-                    }
-                  }
-                  return null;
-                },
-                onChanged: (_) => _markFieldDirty('weeklyWage'),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    final taxCard = Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.receipt_long),
-                const SizedBox(width: 8),
-                Text(
-                  'Ajustes de impuestos predeterminados',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Se aplican a los documentos nuevos. Se pueden cambiar en cada documento.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-            ),
-            const Divider(),
-            SwitchListTile(
-              title: const Text('Aplicar impuestos de forma predeterminada'),
-              subtitle: const Text('Mostrar los campos de impuestos al crear documentos'),
-              value: _defaultTaxEnabled,
-              contentPadding: EdgeInsets.zero,
-              onChanged: (value) {
-                setState(() => _defaultTaxEnabled = value);
-                _markFieldDirty('defaultTaxEnabled');
-              },
-            ),
-            if (_defaultTaxEnabled) ...[
-              const SizedBox(height: 8),
-              StackedField(
-                label: 'Nombre del impuesto',
-                child: TextFormField(
-                  controller: _defaultTaxNameController,
-                  decoration: const InputDecoration(
-                    hintText: 'p. ej., IVA, IGIC, IPSI',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.label_outline),
-                  ),
-                  onChanged: (_) => _markFieldDirty('defaultTaxName'),
-                ),
-              ),
-              const SizedBox(height: 16),
-              StackedField(
-                label: 'Tipo impositivo',
-                child: TextFormField(
-                  controller: _defaultTaxRateController,
-                  decoration: InputDecoration(
-                    hintText: 'e.g. 8.5',
-                    border: const OutlineInputBorder(),
-                    prefixIcon: const Icon(Icons.percent),
-                    suffixText: '%',
-                    suffixIcon:
-                        _stateController.text.isNotEmpty ||
-                            (_selectedCountry != null &&
-                                _selectedCountry!.isNotEmpty)
-                        ? Tooltip(
-                            message: 'Sugerir según la ubicación',
-                            child: IconButton(
-                              icon: const Icon(Icons.auto_fix_high),
-                              onPressed: _suggestTaxFromLocation,
-                            ),
-                          )
-                        : null,
-                  ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  validator: (value) {
-                    if (value != null && value.trim().isNotEmpty) {
-                      final number = double.tryParse(value.trim());
-                      if (number == null || number < 0) {
-                        return 'Introduce un número positivo válido';
-                      }
-                    }
-                    return null;
-                  },
-                  onChanged: (_) => _markFieldDirty('defaultTaxRate'),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-
     final addressCard = Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.base),
@@ -1846,7 +1344,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
   }
 
 
-  Widget _buildProjectsTab({required bool canManageAiFlags}) {
+  Widget _buildProjectsTab() {
     final projectTerminology = context
         .read<WorkspaceProvider>()
         .projectTerminology;
@@ -1883,7 +1381,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
               child: TextFormField(
                 controller: _startingSerialNumberController,
                 decoration: InputDecoration(
-                  hintText: 'e.g. 100',
+                  hintText: 'p. ej., 100',
                   border: const OutlineInputBorder(),
                   prefixIcon: const Icon(Icons.numbers),
                   helperText:
@@ -2048,6 +1546,22 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       ),
     );
 
+    final iaCard = Card(
+      child: ListTile(
+        leading: const Icon(Icons.auto_awesome_outlined),
+        title: const Text('Inteligencia artificial'),
+        subtitle: const Text(
+          'Proveedores, modelos de cada función, límites de gasto y consumo.',
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/settings/ai'),
+      ),
+    );
+    final verIa = context
+        .read<AuthProvider>()
+        .effectivePermissions
+        .hasModuleAccess('ai_admin', 'read');
+
     final customFieldsCard = Card(
       child: ListTile(
         leading: const Icon(Icons.dynamic_form),
@@ -2074,7 +1588,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         const SizedBox(height: 24),
         _buildCardRow(zonasCard, slaCard),
         const SizedBox(height: 24),
-        fichasCard,
+        if (verIa) _buildCardRow(fichasCard, iaCard) else fichasCard,
       ],
     );
   }
@@ -2086,7 +1600,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     final canViewAuditLog =
         authProvider.canManageUsers || authProvider.canAccessSettings;
     final canManageRoleTemplates = authProvider.canManageUsers;
-    final canManageAiFlags = canManageRoleTemplates;
     // Mirrors the is_pm_or_admin RLS check on automation_rules: admins and
     // members with projects write access can manage automations.
     final canManageAutomations =
@@ -2105,7 +1618,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       _WorkspaceSettingsTabConfig(
         label: projectTerminology,
         icon: Icons.folder_outlined,
-        child: _buildProjectsTab(canManageAiFlags: canManageAiFlags),
+        child: _buildProjectsTab(),
       ),
       _WorkspaceSettingsTabConfig(
         label: 'Región',

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../models/workspace.dart';
 import '../models/workspace_membership.dart';
-import '../services/ai_service.dart';
 import '../services/service_locator.dart';
 import '../utils/app_logger.dart';
 
@@ -118,7 +117,7 @@ class WorkspaceProvider with ChangeNotifier {
 
   UnitSystem get unitSystem {
     if (_workspaces.isEmpty) {
-      return UnitSystem.imperial;
+      return UnitSystem.metric;
     }
     final activeWorkspace = _workspaces.firstWhere(
       (w) => w.workspaceId == _currentWorkspaceId,
@@ -166,18 +165,6 @@ class WorkspaceProvider with ChangeNotifier {
     } catch (_) {
       return _workspaces.isNotEmpty ? _workspaces.first : null;
     }
-  }
-
-  /// Returns the AI persona context for the active workspace.
-  AiPersonaContext? get aiPersonaContext {
-    final ws = activeWorkspace;
-    if (ws == null) return null;
-    return AiPersonaContext(
-      name: ws.aiPersonaName,
-      style: ws.aiPersonaStyle,
-      customContext: ws.aiPersonaContext,
-      workspaceName: ws.workspaceName,
-    );
   }
 
   Future<void> loadWorkspaces(String userId) async {

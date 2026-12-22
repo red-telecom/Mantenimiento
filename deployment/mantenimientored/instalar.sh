@@ -57,6 +57,7 @@ fi
 [ -z "${ACCESO_PERMITIDO:-}" ] || poner ACCESO_PERMITIDO "\"$ACCESO_PERMITIDO\""
 [ -z "${WEB_BIND:-}" ] || poner WEB_BIND "$WEB_BIND"   # p. ej. "127.0.0.1:" en CI
 grep -q '^ACCESO_PERMITIDO=' .env || poner ACCESO_PERMITIDO '"127.0.0.1/32"'
+grep -q '^IA_CLAVE=' .env || poner IA_CLAVE "$(openssl rand -hex 32)"
 poner COMPOSE_FILE docker-compose.yml:docker-compose.mr.yml
 chmod 600 .env
 
@@ -73,14 +74,10 @@ cp -r "$REPO/supabase/templates" mr/correo
 chmod 755 "$BASE" "$SB" mr
 chmod -R a+rX mr/web mr/correo
 
-# Funciones Edge. Fuera las que exigen proveedores o permisos no autorizados (IA, MCP, Stripe, importación web).
-EXCLUIDAS=" main ai-copilot ai-text-ops daily-ai-summary mcp-server stripe-invoice-webhook generate-invoice-payment-link catalog-web-import "
-rm -rf volumes/functions/hello
+# Funciones Edge: las del repositorio y ninguna más. «main» es el encaminador de la imagen de Supabase.
+for f in volumes/functions/*/; do [ "$(basename "$f")" = main ] || rm -rf "$f"; done
 for f in "$REPO"/supabase/functions/*/; do
-  n=$(basename "$f")
-  [[ $EXCLUIDAS == *" $n "* ]] && continue
-  rm -rf "volumes/functions/$n"
-  cp -r "$f" "volumes/functions/$n"
+  [ "$(basename "$f")" = main ] || cp -r "$f" volumes/functions/
 done
 chmod -R a+rX volumes/functions volumes/api volumes/db/*.sql volumes/realtime
 

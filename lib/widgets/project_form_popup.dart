@@ -222,7 +222,7 @@ class _ProjectCreationChoice extends StatelessWidget {
         children: [
           // The dialog surface tracks colorScheme.surface; pin the heading
           // color to onSurface so it stays legible in dark chrome (where the
-          // GoogleFonts inter default body color would otherwise sit dark
+          // the text theme default body color would otherwise sit dark
           // on dark).
           Text(
             '¿Cómo quieres empezar?',
@@ -546,7 +546,7 @@ class _TemplateCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              '${template.budgetItems.length} partidas de presupuesto',
+                              '${template.budgetItems.length} partidas de coste',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: onSurface.withValues(alpha: 0.45),

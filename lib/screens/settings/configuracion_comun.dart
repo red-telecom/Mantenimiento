@@ -212,6 +212,9 @@ Widget cuerpoCargado({
     return const Center(
         child: Text('No se ha encontrado ningún espacio de trabajo'));
   }
+  if (error is PostgrestException && error.code == '42501') {
+    return const Center(child: Text('No tienes permiso para ver esta pantalla.'));
+  }
   if (error != null) {
     return Center(
       child: Column(mainAxisSize: MainAxisSize.min, children: [

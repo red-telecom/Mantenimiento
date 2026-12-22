@@ -8,6 +8,7 @@ import '../../widgets/common/form_popup_footer.dart';
 import '../../widgets/common/form_popup_scaffold.dart';
 import '../../widgets/forms/stacked_field.dart';
 import 'configuracion_comun.dart';
+import 'editor_datos.dart';
 
 /// Configuración de zonas y tipos de infraestructura.
 class ZonasScreen extends StatefulWidget {
@@ -405,6 +406,27 @@ class _ZonasScreenState extends State<ZonasScreen> {
     return 'Tipo no disponible';
   }
 
+  Future<void> _editarAtributos(Fila t) async {
+    final datos = [...?(t['atributos'] as List?)?.cast<Fila>()];
+    await mostrarFormulario(
+      context,
+      icono: Icons.list_alt_outlined,
+      titulo: 'Datos de ${t['nombre']}',
+      boton: 'Guardar',
+      campos: (_, refrescar) => [
+        const Text(
+            'Se piden al dar de alta un activo de este tipo. Los subtipos también los tienen. Si quitas un dato, deja de verse en los activos.'),
+        ...editorDatos(context, datos, refrescar, fotos: false),
+      ],
+      enviar: () async {
+        await _servicio!.guardar('tipos_infraestructura', {'atributos': datos},
+            id: t['id'] as String);
+        return null;
+      },
+      luego: _cargar,
+    );
+  }
+
   Widget _filaTipo(Fila t, int profundidad) => ListTile(
         contentPadding: EdgeInsets.only(left: 16 + 24.0 * profundidad, right: 8),
         leading: const Icon(Icons.hub_outlined),
@@ -412,6 +434,8 @@ class _ZonasScreenState extends State<ZonasScreen> {
         subtitle: Text([
           if (profundidad > 0) 'Subtipo',
           if (t['activo'] != true) 'Inactivo',
+          if (t['atributos'] case final List l when l.isNotEmpty)
+            l.length == 1 ? '1 dato por activo' : '${l.length} datos por activo',
           if (t['descripcion'] != null) t['descripcion'] as String,
         ].join(' · ')),
         trailing: !_puedeEditar
@@ -430,6 +454,8 @@ class _ZonasScreenState extends State<ZonasScreen> {
                           tabla: 'tipos_infraestructura',
                           titulo: 'Editar infraestructura',
                           fila: t);
+                    case 'datos':
+                      await _editarAtributos(t);
                     case 'eliminar':
                       if (await confirmarBorrado(context, t['nombre'] as String)) {
                         await _aplicar(
@@ -443,6 +469,8 @@ class _ZonasScreenState extends State<ZonasScreen> {
                   if (profundidad == 0)
                     const PopupMenuItem(
                         value: 'subtipo', child: Text('Añadir subtipo')),
+                  const PopupMenuItem(
+                      value: 'datos', child: Text('Datos de sus activos')),
                   const PopupMenuItem(value: 'editar', child: Text('Editar')),
                   const PopupMenuItem(
                       value: 'eliminar', child: Text('Eliminar')),

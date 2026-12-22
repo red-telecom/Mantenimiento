@@ -376,7 +376,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Añadir competencias predeterminadas'),
         content: const Text(
-          'Se añadirán competencias habituales de construcción: electricidad, fontanería, climatización, carpintería, pladur, pintura, cubiertas y hormigón.\n\nLas competencias existentes con el mismo nombre no se verán afectadas.',
+          'Se añadirán competencias habituales de red: empalme de fibra, reflectometría, acometidas, tendido de cable, trabajos en altura, obra civil, equipos activos y electricidad.\n\nLas competencias existentes con el mismo nombre no se verán afectadas.',
         ),
         actions: [
           TextButton(

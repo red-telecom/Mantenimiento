@@ -1,70 +1,13 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../models/project_modules/warranty.dart';
 import '../../../models/project_modules/daily_log.dart';
 import '../../../models/project_modules/inspection.dart';
 import '../../../models/project_modules/punch_list.dart';
 
-/// Project-scoped services for Warranties, Daily Logs, Inspections, and
+/// Project-scoped services for Daily Logs, Inspections, and
 /// Punch Lists. Each is constructed with both workspaceId (for RLS scoping)
 /// and projectId (the parent project). RLS already enforces workspace access.
 SupabaseClient get _db => Supabase.instance.client;
-
-// ============================================================================
-// Warranties
-// ============================================================================
-class ProjectWarrantyService {
-  final String workspaceId;
-  final String projectId;
-  ProjectWarrantyService({required this.workspaceId, required this.projectId});
-
-  Stream<List<ProjectWarranty>> watchWarranties() => _db
-    .from('project_warranties').stream(primaryKey: ['id'])
-    .eq('project_id', projectId)
-    .map((rows) {
-      final list = rows.map(ProjectWarranty.fromRow).toList();
-      list.sort((a, b) {
-        final ae = a.endsOn ?? DateTime(9999);
-        final be = b.endsOn ?? DateTime(9999);
-        return ae.compareTo(be);
-      });
-      return list;
-    });
-
-  Future<ProjectWarranty> createWarranty(ProjectWarranty w) async {
-    final row = await _db.from('project_warranties').insert(w.toInsert())
-      .select().single();
-    return ProjectWarranty.fromRow(row);
-  }
-
-  Future<void> updateWarranty(String id, Map<String, dynamic> patch) async {
-    patch['updated_at'] = DateTime.now().toIso8601String();
-    await _db.from('project_warranties').update(patch).eq('id', id);
-  }
-
-  Future<void> deleteWarranty(String id) async {
-    await _db.from('project_warranties').delete().eq('id', id);
-  }
-
-  // Claims
-  Stream<List<ProjectWarrantyClaim>> watchClaims(String warrantyId) => _db
-    .from('project_warranty_claims').stream(primaryKey: ['id'])
-    .eq('warranty_id', warrantyId)
-    .map((rows) => rows.map(ProjectWarrantyClaim.fromRow).toList()
-      ..sort((a, b) => b.claimDate.compareTo(a.claimDate)));
-
-  Future<void> createClaim(ProjectWarrantyClaim c) async {
-    await _db.from('project_warranty_claims').insert(c.toInsert());
-  }
-
-  Future<void> updateClaim(String id, Map<String, dynamic> patch) async {
-    await _db.from('project_warranty_claims').update(patch).eq('id', id);
-  }
-
-  Future<void> deleteClaim(String id) async {
-    await _db.from('project_warranty_claims').delete().eq('id', id);
-  }
-}
 
 // ============================================================================
 // Daily logs

@@ -10,7 +10,6 @@ import '../../models/customer_contact.dart';
 import '../../models/customer_type_config.dart';
 import '../../models/customer_status.dart';
 import '../../widgets/customers/customer_type_badge.dart';
-import '../../models/customer_source.dart';
 import '../../models/user.dart';
 import '../../services/service_locator.dart';
 import '../../services/geocoding_service.dart';
@@ -117,8 +116,6 @@ class _CustomerFormContentState extends State<CustomerFormContent>
 
   // Phase 1 fields
   CustomerStatus _selectedStatus = CustomerStatus.active;
-  CustomerSource? _selectedSource;
-  final _referrerNameController = TextEditingController();
   List<String> _selectedTagIds = [];
   String? _selectedOwnerId;
   List<AppUser> _workspaceUsers = [];
@@ -248,8 +245,6 @@ class _CustomerFormContentState extends State<CustomerFormContent>
           _selectedCountry = customer.country;
           // Phase 1 fields
           _selectedStatus = customer.status;
-          _selectedSource = customer.source;
-          _referrerNameController.text = customer.referrerName ?? '';
           _websiteController.text = customer.website ?? '';
           _businessPhoneController.text = customer.businessPhone ?? '';
           _businessEmailController.text = customer.businessEmail ?? '';
@@ -290,7 +285,6 @@ class _CustomerFormContentState extends State<CustomerFormContent>
     _websiteController.dispose();
     _businessPhoneController.dispose();
     _businessEmailController.dispose();
-    _referrerNameController.dispose();
     super.dispose();
   }
 
@@ -440,12 +434,6 @@ class _CustomerFormContentState extends State<CustomerFormContent>
           parentCustomerId: _selectedParentId,
           // Phase 1 fields
           status: _selectedStatus,
-          source: _selectedSource,
-          referrerName: _selectedSource == CustomerSource.referral
-              ? _referrerNameController.text.trim().isNotEmpty
-                    ? _referrerNameController.text.trim()
-                    : null
-              : null,
           tagIds: _selectedTagIds,
           accountOwnerId: _selectedOwnerId,
           // Other fields
@@ -520,12 +508,6 @@ class _CustomerFormContentState extends State<CustomerFormContent>
           'parentCustomerId': _selectedParentId,
           // Phase 1 fields
           'status': _selectedStatus.name,
-          'source': _selectedSource?.name,
-          'referrerName': _selectedSource == CustomerSource.referral
-              ? _referrerNameController.text.trim().isNotEmpty
-                    ? _referrerNameController.text.trim()
-                    : null
-              : null,
           'tagIds': _selectedTagIds,
           'accountOwnerId': _selectedOwnerId,
           // Other fields
@@ -651,46 +633,6 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                           },
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      StackedField(
-                        label: 'Origen',
-                        child: DropdownButtonFormField<CustomerSource>(
-                          borderRadius: AppRadius.cardRadius,
-                          initialValue: _selectedSource,
-                          decoration: const InputDecoration(
-                            hintText: '¿Cómo conseguiste este cliente?',
-                            border: OutlineInputBorder(),
-                          ),
-                          items: [
-                            const DropdownMenuItem<CustomerSource>(
-                              value: null,
-                              child: Text('Sin especificar'),
-                            ),
-                            ...CustomerSource.values.map((source) {
-                              return DropdownMenuItem(
-                                value: source,
-                                child: Text(source.displayName),
-                              );
-                            }),
-                          ],
-                          onChanged: (value) {
-                            setState(() => _selectedSource = value);
-                          },
-                        ),
-                      ),
-                      if (_selectedSource == CustomerSource.referral) ...[
-                        const SizedBox(height: 16),
-                        StackedField(
-                          label: 'Nombre del recomendador',
-                          child: TextFormField(
-                            controller: _referrerNameController,
-                            decoration: const InputDecoration(
-                              hintText: '¿Quién recomendó a este cliente?',
-                              border: OutlineInputBorder(),
-                            ),
-                          ),
-                        ),
-                      ],
                       const SizedBox(height: 16),
                       Consumer<AuthProvider>(
                         builder: (context, authProvider, _) {
@@ -1033,7 +975,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                                 decoration: const InputDecoration(
                                   border: OutlineInputBorder(),
                                   prefixIcon: Icon(Icons.email),
-                                  hintText: 'billing@example.com',
+                                  hintText: 'contacto@ejemplo.es',
                                 ),
                               ),
                             ),
@@ -1044,7 +986,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                       CheckboxListTile(
                         title: const Text('Exento de impuestos'),
                         subtitle: const Text(
-                          'La empresa está exenta de impuesto sobre las ventas',
+                          'La empresa está exenta de IVA',
                         ),
                         value: _taxExempt,
                         onChanged: (value) {

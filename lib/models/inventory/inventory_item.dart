@@ -7,7 +7,7 @@ class InventoryItem {
   final String? sku;
   final String name;
   final String? description;
-  final String category;        // see [InventoryItemCategory]
+  final String category;        // texto libre
   final String unitOfMeasure;   // each, box, gallon, sqft, ...
   final String? defaultSupplierId;
   final double unitCost;        // what we pay
@@ -123,30 +123,4 @@ class InventoryItem {
         createdAt: createdAt,
         updatedAt: updatedAt,
       );
-}
-
-/// Pre-defined categories tailored to restoration / GC work. Stored as text
-/// so users can extend at any time via free entry.
-class InventoryItemCategory {
-  static const all = <String, String>{
-    'antimicrobial': 'Antimicrobianos / biocidas',
-    'ppe': 'EPI y seguridad',
-    'plastic_sheeting': 'Láminas de plástico y confinamiento',
-    'drywall': 'Pladur y pasta de juntas',
-    'lumber': 'Madera y estructura',
-    'fasteners': 'Tornillería y herrajes',
-    'cleaning': 'Productos de limpieza',
-    'paint': 'Pintura y acabados',
-    'flooring': 'Materiales para suelos',
-    'electrical': 'Material eléctrico',
-    'plumbing': 'Material de fontanería',
-    'tools_consumable': 'Herramientas consumibles (hojas, brocas)',
-    'water_damage': 'Material para daños por agua',
-    'mold_remediation': 'Eliminación de moho',
-    'fire_smoke': 'Restauración tras incendio y humo',
-    'other': 'Otros',
-  };
-
-  static String displayNameFor(String key) =>
-      all[key] ?? key.replaceAll('_', ' ');
 }

@@ -18,7 +18,6 @@ import '../../utils/raw_data_export.dart';
 import '../../utils/user_facing_error.dart';
 import '../../widgets/catalog/catalog_inline_add_row.dart';
 import '../../widgets/catalog/catalog_csv_import_dialog.dart';
-import '../../widgets/catalog/catalog_web_import_dialog.dart';
 import '../../widgets/catalog/catalog_item_form_popup.dart';
 import '../../widgets/catalog/catalog_mass_edit_dialog.dart';
 import '../../widgets/catalog/catalog_view_row.dart';
@@ -1653,22 +1652,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
       builder: (ctx) => SimpleDialog(
         title: const Text('Importar y exportar'),
         children: [
-          SimpleDialogOption(
-            onPressed: () {
-              Navigator.pop(ctx);
-              showCatalogWebImportDialog(context, workspaceId: workspaceId);
-            },
-            child: const ListTile(
-              dense: true,
-              leading: Icon(Icons.travel_explore),
-              title: Text('Importar desde la web (IA)'),
-              subtitle: Text(
-                'Pega la URL de un producto de un proveedor',
-                style: TextStyle(fontSize: 11),
-              ),
-              contentPadding: EdgeInsets.zero,
-            ),
-          ),
           SimpleDialogOption(
             onPressed: () {
               Navigator.pop(ctx);

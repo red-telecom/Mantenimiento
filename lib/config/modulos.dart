@@ -9,20 +9,18 @@ const _prefijosOcultos = [
   '/bid-packages',
   '/budget',
   '/change-orders',
-  '/documents', // pedidos, ofertas y facturas
+  '/documents', // documentos comerciales
   '/financials',
   '/opportunities',
-  '/portal/invoices',
-  '/portal/property',
+  '/portal', // sin acceso externo
   '/settings/api-keys',
   '/settings/document-numbering',
+  '/sign', // firma pública de documentos comerciales
   '/subcontracts',
   '/time',
   '/time-tracking',
   '/vehicles',
-  '/vendor-portal/bids',
-  '/vendor-portal/bills',
-  '/vendor-portal/selections',
+  '/vendor-portal',
 ];
 
 final _seccionesDeProyectoOcultas = RegExp(

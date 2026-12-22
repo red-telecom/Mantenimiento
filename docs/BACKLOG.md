@@ -1,14 +1,14 @@
 # BACKLOG CANÓNICO — Mantenimiento Red / Fibraport
 
-**Versión:** 005 · **Fecha:** 2026-12-22 · **Estado:** plataforma instalada en el VPS definitivo en modo restringido. MR-001, MR-002 y MR-007 cerradas; MR-008, 009, 011, 013, 014 y 051 en curso; MR-012 pendiente de destino externo.  
-**Total:** 57 tareas, 39 P0 y 18 P1.  
+**Versión:** 006 · **Fecha:** 2026-12-22 · **Estado:** plataforma instalada en el VPS definitivo en modo restringido, sin usuarios ni datos reales.  
+**Total:** 61 tareas, 39 P0 y 22 P1. 32 cerradas.  
 **Fuentes:** [BLUEPRINT](../BLUEPRINT.md), [roadmap](../roadmap.md), [KB-001](KNOWLEDGE_BASE_001.md), [configuración territorial/SLA](PROJECT_MASTER.md), [ADR-0001](adr/0001-infrastructure.md), [gobierno y DoD](KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md), [ADR-0003: conocimiento del agente](adr/0003-agent-knowledge.md).
 
 ## Registro y seguimiento
 
 **Decisión vigente DEC-014 (22/12/2026):** Carlos confirma VPS activado, vacío, uso y operación internos de Fibraport. Se autoriza la instalación inicial directamente en el VPS definitivo en estado preoperativo, sin otro entorno de laboratorio/staging/preproducción ni piloto separado. CI y pruebas sintéticas en la instalación definitiva, acceso restringido y verificación de restauración siguen siendo obligatorios. No habilitar usuarios ni datos reales hasta la aceptación final «listo para producir». Claude Code preparará el acceso SSH/MCP dedicado; todavía no está verificado. No se autoriza por inferencia acceder a otros servidores, adquirir servicios, transferir datos ni modificar infraestructura ajena.
 
-GitHub Issues se encontraba deshabilitado en el momento del registro. Este backlog versionado es el registro canónico provisional, **no son issues GitHub numeradas**. Los identificadores MR-001…MR-057 son estables; al habilitarse Issues, crear una issue por tarea sin duplicar, enlazar ambos IDs y mantener el historial. No incluir material privado ni detalles de seguridad explotables en este fork público.
+GitHub Issues se encontraba deshabilitado en el momento del registro. Este backlog versionado es el registro canónico provisional, **no son issues GitHub numeradas**. Los identificadores MR-001…MR-061 son estables; al habilitarse Issues, crear una issue por tarea sin duplicar, enlazar ambos IDs y mantener el historial. No incluir material privado ni detalles de seguridad explotables en este fork público.
 
 Estado inicial: pendiente salvo dependencias externas específicas identificadas. Ninguna prioridad implica autorización para conectar a producción ni para introducir datos reales. P0 = bloqueante de fase/entrega o seguridad crítica; no implica que las 39 tareas deban arrancar simultáneamente. P1 = importante, se necesita según gate de su fase. Responsables por función son sugeridos, no asignaciones a personas. Valores reales de materiales, catálogos, SLA, tarifas y topología se gestionan solo en entorno autorizado.
 
@@ -33,9 +33,15 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 | 1 · Base FieldFleet ejecutable y segura | 9 | 9 | 0 | G1 |
 | 2 · Configuración territorial, red mínima y SLA | 8 | 7 | 1 | G2 |
 | 3 · Vertical de negocio: de ticket a fichero final | 15 | 13 | 2 | G3 |
-| 4 · Industrialización, operativa de campo y agente técnico | 15 | 2 | 13 | G4 |
+| 4 · Industrialización, operativa de campo, agente técnico e IA | 19 | 2 | 17 | G4 |
 | 5 · Aceptación, apertura real y operación | 4 | 3 | 1 | G5 |
-| **Total** | **57** | **39** | **18** | — |
+| **Total** | **61** | **39** | **22** | — |
+
+## Desarrollo y validación operativa
+
+- **Cerrada: desarrollo.** Cumple sus criterios técnicos con pruebas repetibles. Lo que tiene que confirmar Fibraport figura como **Validación operativa** y se recoge en MR-047; no reabre el desarrollo salvo que cambie el requisito.
+- **Desarrollo terminado; falta…** El código está probado con datos inventados, pero su criterio de aceptación exige algo externo.
+- **En curso, Pendiente o Bloqueada.** Queda desarrollo o falta una dependencia real, que se nombra.
 
 ## Fase 0 — Fundamentos y levantamiento
 
@@ -79,21 +85,21 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-005 — Gobierno Git, backlog y estrategia de cambios
 
-- [ ] **P0 · En curso (verificación parcial)** · Dependencias: — · Función propuesta: Lead técnico.
+- [ ] **P0 · En curso: permiso del propietario** · Dependencias: — · Función propuesta: Lead técnico.
 - **Trabajo:** Registrar backlog y estados; comprobar posibilidad de habilitar Issues, rama protegida, PR, checks requeridos, secretos fuera de fork y circuito privado de seguridad; no alterar settings sin aprobación.
 - **Candidato de reutilización / diseño:** AGENTS.md, instrucciones KB y GitHub Actions.
 - **Aceptación y pruebas:** Backlog estable; autorización y evidencia de controles efectivos; si Issues no disponible, conservar ID canónico y enlace de futura issue.
 - **Riesgo/rollback:** clase DOC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** consulta GitHub del 22/12/2026 en main b8799110: Issues deshabilitado, rama no protegida, rulesets vacíos, ninguna PR abierta; CI heredada con analyze/test. Pendiente automatizar reconciliación y aplicar controles autorizados; no se modificaron settings.
+- **Evidencia / issue / PR:** el trabajo va por ramas y PR con CI obligatoria por norma; GitHub busca secretos y bloquea su subida. Pendiente: permiso del propietario para activar Issues y proteger `main`.
 
 ### MR-006 — Inventario de reutilización y prueba de encaje funcional
 
-- [ ] **P1 · Pendiente** · Dependencias: MR-003, MR-004 · Función propuesta: Arquitectura/QA.
+- [x] **P1 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-003, MR-004 · Función propuesta: Arquitectura/QA.
 - **Trabajo:** Clasificar provisionalmente por módulo REUTILIZAR/ADAPTAR/NUEVO/OCULTAR; contrastar código y muestras disponibles, inventariar modelos/servicios SQL/UI; prueba dinámica de la matriz tras MR-007 y MR-008 en G1.
 - **Candidato de reutilización / diseño:** WorkOrder, Task, Asset, MaintenanceLog, catálogos, inventario, formularios, reporting.
 - **Aceptación y pruebas:** Matriz estática fechada en F0, pruebas dinámicas de los casos prioritarios completadas en G1; archivos y motivos, divergencias registradas sin atribuir funcionalidad probada al mero código.
 - **Riesgo/rollback:** clase DOC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** matriz en [REUTILIZACION](REUTILIZACION.md); la prueba dinámica es el recorrido de cada CI. [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37). **Validación operativa:** contraste con los ficheros reales (MR-003, MR-004).
 
 ## Fase 1 — Base FieldFleet ejecutable y segura
 
@@ -110,30 +116,30 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-008 — Migraciones versionadas y baseline de base de datos
 
-- [ ] **P0 · En curso** · Dependencias: MR-007 · Función propuesta: Backend/DevOps.
+- [x] **P0 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-007 · Función propuesta: Backend/DevOps.
 - **Trabajo:** Ejecutar migraciones heredadas en base vacía, revisar compatibilidad y ruta de actualización, ledger, fallos y rollback; probar seeds sintéticos y Edge Functions.
 - **Candidato de reutilización / diseño:** supabase/migrations/, supabase/config.toml, supabase/functions/.
 - **Aceptación y pruebas:** Instalación limpia y upgrade probado, estado del ledger comprobado, smoke de funciones; sin repair/reset sobre datos útiles.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** 297 migraciones aplicadas desde cero en CI y en el VPS; segunda ejecución sin cambios. Pendiente: prueba de funciones Edge con usuario autenticado y actualización sobre una base con datos. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
+- **Evidencia / issue / PR:** instalación desde cero, repetición sin cambios y actualización desde la versión publicada con datos sintéticos, comparando que nada se pierde (`pruebas/actualizacion.sh`), en cada CI. Las funciones del servidor se prueban con sesión en `recorrido`. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5), [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37).
 
 ### MR-009 — Identidad, usuarios, roles y permisos backend
 
-- [ ] **P0 · En curso** · Dependencias: MR-008 · Función propuesta: Backend/QA.
+- [x] **P0 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-008 · Función propuesta: Backend/QA.
 - **Trabajo:** Conservar Auth/workspaces/roles; roles Admin, coordinación, oficina, almacén, contrata, técnico y auditor propuestos; revisar invitaciones y límites; matriz por ámbito y trabajo asignado.
 - **Candidato de reutilización / diseño:** workspace_member_service, auth_service, RLS/RPC existentes.
 - **Aceptación y pruebas:** Pruebas negativas por rol y ámbito, usuarios sin acceso, revocación e invitaciones; antes de habilitar contratas confirmar licencia/perímetro.
 - **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Nueve roles y veinte módulos aplicados en la base de datos; integrado (5da6b3f) y desplegado. 219 casos por rol, 0 fallos, en CI y en el VPS (`supabase/tests/permisos.sql`). Todas las tablas públicas con RLS y sin lectura anónima. Pendiente: que Fibraport valide el reparto por rol y los permisos por zona (MR-015). [PR 7](https://github.com/red-telecom/Mantenimiento/pull/7).
+- **Evidencia / issue / PR:** permisos por rol aplicados en la base de datos, sin lectura anónima; más de 700 casos en `supabase/tests/permisos.sql`, con revocación e invitaciones. [PR 7](https://github.com/red-telecom/Mantenimiento/pull/7). **Validación operativa:** que Fibraport confirme el reparto por rol. El acceso de contratas sigue cerrado.
 
 ### MR-010 — Privacidad de evidencias y autorización de archivos
 
-- [ ] **P0 · En curso** · Dependencias: MR-009 · Función propuesta: Backend/QA.
+- [x] **P0 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-009 · Función propuesta: Backend/QA.
 - **Trabajo:** Revisar manejo de adjuntos, imágenes, URLs y permisos; asegurar acceso privado y temporal según rol/ámbito, retención y auditoría; detalle de riesgos fuera de Git.
 - **Candidato de reutilización / diseño:** storage_service, field_form_service, Storage.
 - **Aceptación y pruebas:** Pruebas de acceso anónimo, otra organización o trabajo no asignado, caducidad/revocación y upload seguro.
 - **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Fotos, documentos y planos en almacenes privados; la aplicación los abre con enlaces firmados de 4 horas que solo se conceden a quien puede leer el fichero. Una etiqueta restringida también impide la descarga. Pruebas: matriz de permisos y `pruebas/ficheros.sh` (sin sesión, dirección estable y enlace caducado). Desplegado el 22/12/2026. Avatares y logotipos siguen públicos. Pendiente: plazos de conservación, que debe fijar Fibraport. [PR 11](https://github.com/red-telecom/Mantenimiento/pull/11).
+- **Evidencia / issue / PR:** Fotos, documentos y planos en almacenes privados; la aplicación los abre con enlaces firmados de 4 horas que solo se conceden a quien puede leer el fichero. Una etiqueta restringida también impide la descarga. Pruebas: matriz de permisos y `pruebas/ficheros.sh` (sin sesión, dirección estable y enlace caducado). Desplegado el 22/12/2026. Avatares y logotipos siguen públicos. [PR 11](https://github.com/red-telecom/Mantenimiento/pull/11). **Validación operativa:** plazos de conservación, que fija Fibraport.
 
 ### MR-011 — Red, secretos, configuración y observabilidad del VPS definitivo
 
@@ -155,31 +161,31 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-013 — CI, checks y QA automatizados
 
-- [ ] **P0 · En curso** · Dependencias: MR-005, MR-007, MR-008 · Función propuesta: DevOps/QA.
+- [x] **P0 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-005, MR-007, MR-008 · Función propuesta: DevOps/QA.
 - **Trabajo:** Ampliar CI a analyze/test/build, SQL/RLS, funciones, dependencias, secretos y E2E crítico; checks exigibles cuando se apruebe gobernanza; reports sin datos reales.
 - **Candidato de reutilización / diseño:** .github/workflows/ci.yml, test/, supabase/tests/.
 - **Aceptación y pruebas:** CI reproducible verde en rama de trabajo y pruebas críticas con resultados; fijar política de warnings, revisión y protección según autorización.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** CI con análisis, pruebas, instalación limpia, reglas y permisos de la base, archivos privados, restauración, compilación web y Android, control de marca y recorrido con sesión en escritorio, móvil y rol técnico. Pendiente: revisión automática de secretos y protección de rama, que necesita el permiso del propietario.
+- **Evidencia / issue / PR:** CI con análisis, pruebas, instalación limpia, actualización, reglas y permisos, archivos privados, restauración, web, Android en emulador, control de marca y recorrido con sesión. GitHub busca secretos y bloquea su subida. [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37). La protección de rama se sigue en MR-005.
 
 ### MR-014 — Castellanización integral (es-ES) y navegación por rol
 
-- [ ] **P0 · En curso** · Dependencias: MR-007, MR-009 · Función propuesta: Flutter/UX/QA.
+- [x] **P0 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-007, MR-009 · Función propuesta: Flutter/UX/QA.
 - **Trabajo:** Localizar el producto completo al castellano de España mediante localización mantenible: menús, login, ajustes, formularios, botones, estados, validaciones/errores, notificaciones, correos, informes/PDF/exportaciones propias, app web/móvil, ayudas y accesibilidad. Configurar formatos de fechas/hora, números/unidades/moneda. Traducir las superficies heredadas que se habiliten; ocultar módulos ajenos. Preservar datos originales, códigos externos, formato del fichero contractual y licencia/avisos legales exigidos; no traducir claves internas ni romper contratos API por cambiar etiquetas.
 - **Candidato de reutilización / diseño:** router, home_screen, field_technician_catalog, componentes y tema; mecanismo l10n y cadenas heredadas.
 - **Aceptación y pruebas:** inventario de cadenas y control de cadenas fijas sin traducir; todos los recorridos habilitados web y móvil, avisos y documentos propios en castellano de España, accesibles y consistentes; pruebas de formatos/validaciones, mensajes traducibles de backend, pantallas ocultas y permisos; cada nuevo módulo debe cumplirlo antes de activación. Excepciones justificadas únicamente por protocolo externo/dato original/licencia o términos técnicos aprobados.
 - **Riesgo/rollback:** clase UI; revertir build/cadenas, mantener persistencia y contratos de datos sin cambios incompatibles.
-- **Evidencia / issue / PR:** Pantallas, correos, plantillas y mensajes en castellano; módulos ajenos (finanzas, vehículos, fichajes, oportunidades, documentos comerciales, IA heredada) fuera del menú y sin ruta. El trabajo `recorrido` entra con sesión en cada CI y revisa más de 40 pantallas en escritorio, móvil y con rol técnico: ningún texto en inglés detectado. Eliminado el código de los módulos ajenos ([PR 31](https://github.com/red-telecom/Mantenimiento/pull/31)) y traducidos los errores de los servicios, la ayuda de comandos y el registro de auditoría ([PR 32](https://github.com/red-telecom/Mantenimiento/pull/32)). Retirados los restos de finanzas de las pantallas comunes ([PR 33](https://github.com/red-telecom/Mantenimiento/pull/33)). El recorrido abre además unas 70 ventanas y formularios ([PR 35](https://github.com/red-telecom/Mantenimiento/pull/35)). Pendiente: la fuente Inter en el producto, que corrige los PDF («—», «€», «•» y «−» no se dibujan) y evita pedirla a Google. [PR 9](https://github.com/red-telecom/Mantenimiento/pull/9), [PR 15](https://github.com/red-telecom/Mantenimiento/pull/15), [PR 16](https://github.com/red-telecom/Mantenimiento/pull/16).
+- **Evidencia / issue / PR:** Pantallas, correos, plantillas y mensajes en castellano; módulos ajenos (finanzas, vehículos, fichajes, oportunidades, documentos comerciales, IA heredada) fuera del menú y sin ruta. El trabajo `recorrido` entra con sesión en cada CI y revisa más de 40 pantallas en escritorio, móvil y con rol técnico: ningún texto en inglés detectado. Eliminado el código de los módulos ajenos ([PR 31](https://github.com/red-telecom/Mantenimiento/pull/31)) y traducidos los errores de los servicios, la ayuda de comandos y el registro de auditoría ([PR 32](https://github.com/red-telecom/Mantenimiento/pull/32)). Retirados los restos de finanzas de las pantallas comunes ([PR 33](https://github.com/red-telecom/Mantenimiento/pull/33)). El recorrido abre además unas 70 ventanas y formularios ([PR 35](https://github.com/red-telecom/Mantenimiento/pull/35)). Fuente Inter incluida en el producto con su licencia, sin peticiones a Google. [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37). **Validación operativa:** lectura por personas de cada perfil.
 
 ### MR-051 — Identidad visual y de producto MantenimientoRed
 
-- [ ] **P0 · En curso** · Dependencias: MR-001, MR-007, MR-014 · Función propuesta: Producto/Flutter/QA.
+- [ ] **P0 · En curso: validar icono** · Dependencias: MR-001, MR-007, MR-014 · Función propuesta: Producto/Flutter/QA.
 - **Trabajo:** Nombre comercial y visible definitivo **MantenimientoRed** (exactamente, sin espacio). Sustituir identidad comercial heredada en superficies visibles no legales: nombre, logos/iconos autorizados, favicon, manifest/PWA, título/metadata web, pantalla de acceso, cabeceras, menús, ajustes, app labels/recursos de plataformas objetivo, plantillas de correo/avisos, informes/PDF propios, textos de ayuda, enlaces y datos demo que muestren marca antigua. Eliminar referencias comerciales ajenas en esas superficies; no introducir activos de marca de terceros ni cambiar identificadores internos de paquete/API/almacenamiento sin analizar impacto y ruta de migración. Dominio según ADR-0001. Validar logotipo/estilo propio con el propietario; mientras tanto, marca textual propia segura si procede.
 - **Límite obligatorio:** conservar íntegros, visibles donde corresponda y sin ocultar ni alterar LICENSE Elastic License 2.0, avisos de copyright/licenciante/atribución exigidos, avisos de modificación y demás condiciones aplicables. La solicitud de cambiar la marca de producto no autoriza eliminación de avisos de licencia, sustitución de autoría original ni elusión de mecanismos de licencia. Los avisos legales y la procedencia técnica requerida son excepciones controladas al cambio de identidad comercial.
 - **Candidato de reutilización / diseño:** assets/images, theme, configuración Flutter, web/manifest, runners móviles/escritorio según plataforma, plantillas de email/notificación y documentos; identificar referencias por inventario.
 - **Aceptación y pruebas:** inventario y búsqueda de nombres antiguos/variantes en superficies habilitadas; comprobar web/PWA/móvil, login, cabeceras, correos y documentos propios, instalación limpia y upgrade donde proceda; branding visible MantenimientoRed sin marca comercial heredada salvo avisos legales exigidos. Verificar licencia/notices preservados y no romper deep links, auth, recursos, package IDs o notificaciones; registros sensibles fuera de Git público.
 - **Riesgo/rollback:** clase UI; no alterar licencia ni avisos; rollback de recursos/build si falla el cambio y pruebas de actualización; ninguna migración destructiva de IDs.
-- **Evidencia / issue / PR:** sin marca heredada en web, iconos, identificadores de aplicación, correos, plantillas, ayuda ni datos de demostración; retirados el sitio, los ejemplos y los enlaces comerciales de origen. `tool/comprobar_marca.sh` lo vigila en cada CI, también sobre la web compilada. LICENSE intacta y aviso legal en la ayuda. Icono provisional de tres nodos pendiente de validar por el propietario. Los módulos heredados ajenos ya no están en el código ([PR 31](https://github.com/red-telecom/Mantenimiento/pull/31)). No se cierra hasta comprobar con sesión iniciada las pantallas, los PDF y las exportaciones. [PR 6](https://github.com/red-telecom/Mantenimiento/pull/6), [PR 8](https://github.com/red-telecom/Mantenimiento/pull/8).
+- **Evidencia / issue / PR:** sin marca heredada en web, iconos, identificadores, correos, plantillas, PDF, exportaciones, ayuda ni datos de demostración; `tool/comprobar_marca.sh` lo vigila en cada CI. LICENSE intacta y aviso legal en la ayuda. Pendiente: que el propietario valide el icono provisional de tres nodos. [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37).
 
 ## Fase 2 — Configuración territorial, red mínima y SLA
 
@@ -196,12 +202,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-016 — Catálogo de infraestructura y tipos de activos
 
-- [ ] **P0 · En curso** · Dependencias: MR-004, MR-008, MR-009 · Función propuesta: Backend/Flutter.
+- [x] **P0 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-004, MR-008, MR-009 · Función propuesta: Backend/Flutter.
 - **Trabajo:** Backhaul y FTTH como semillas editables, subtipos/atributos de activo configurables, tipologías, formularios y reglas de vigencia; no fijar topología real sin levantamiento.
 - **Candidato de reutilización / diseño:** asset_category_config, Asset, Property/Project.
 - **Aceptación y pruebas:** Añadir tercer tipo sin cambio de código; configurar subtipos y vigencia; impedir borrado de referencias, probar permisos.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Tipos y subtipos editables, con Backhaul y FTTH como semilla; añadir un tercero no requiere código y uno en uso no se borra. Desplegado en d296c86. Pendiente: atributos y formularios por tipo, que dependen del levantamiento de red (MR-004). [PR 13](https://github.com/red-telecom/Mantenimiento/pull/13).
+- **Evidencia / issue / PR:** tipos y subtipos editables; cada tipo define los datos de sus activos (texto, número, opción, sí o no, fecha), obligatorios o no, y la base los comprueba. Un tipo nuevo no requiere código y uno en uso no se borra. Pruebas en `red.sql` y `permisos.sql`. [PR 13](https://github.com/red-telecom/Mantenimiento/pull/13), [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37). **Validación operativa:** tipos y datos reales (MR-004).
 
 ### MR-017 — Asignaciones N:M zona–infraestructura
 
@@ -232,12 +238,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-020 — Asignación de SLA por zona, infraestructura y criterio
 
-- [ ] **P0 · En curso** · Dependencias: MR-019, MR-017 · Función propuesta: Backend/Flutter.
+- [x] **P0 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-019, MR-017 · Función propuesta: Backend/Flutter.
 - **Trabajo:** Resolver coincidencia explícita más específica, fallback deliberado por ámbito, criterios adicionales autorizados; detectar solapamientos y ausencia de regla; validaciones en servidor y preview del panel.
 - **Candidato de reutilización / diseño:** Postgres/RPC, UI de configuración y roles.
 - **Aceptación y pruebas:** Dos zonas×dos tipos con SLA distintos; excepción municipal, fallback, conflicto y sin regla explícitos; tests de permisos/fechas.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** `sla_resolver` aplica la regla más concreta en zona, tipo y prioridad; si ninguna lo es en todo, devuelve conflicto, y si no hay regla, lo dice. La pantalla permite comprobar qué plazo se aplicaría. Desplegado en d296c86. Pendiente: que Fibraport ratifique la precedencia. [PR 14](https://github.com/red-telecom/Mantenimiento/pull/14).
+- **Evidencia / issue / PR:** `sla_resolver` aplica la regla más concreta en zona, tipo y prioridad; si ninguna lo es en todo, devuelve conflicto, y si no hay regla, lo dice. La pantalla permite comprobar qué plazo se aplicaría. Desplegado en d296c86. [PR 14](https://github.com/red-telecom/Mantenimiento/pull/14). **Validación operativa:** que Fibraport ratifique qué regla prevalece.
 
 ### MR-021 — Motor SLA servidor y trazabilidad de objetivos
 
@@ -250,12 +256,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-022 — Panel de configuración y aceptación territorial
 
-- [ ] **P1 · En curso** · Dependencias: MR-015, MR-016, MR-017, MR-018, MR-019, MR-020, MR-021, MR-014, MR-051 · Función propuesta: Flutter/QA.
+- [x] **P1 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-015, MR-016, MR-017, MR-018, MR-019, MR-020, MR-021, MR-014, MR-051 · Función propuesta: Flutter/QA.
 - **Trabajo:** Consolidar UX de zonas, infraestructura, activos, SLA y asignaciones, vista previa y alertas de conflictos; auditar cambios y validar por roles.
 - **Candidato de reutilización / diseño:** componentes de settings, catálogos y auditoría heredados.
 - **Aceptación y pruebas:** Walkthrough web de crear zona y políticas distintas; cambio de versión preserva histórico; vistas de configuración ordenadas y permisos efectivos.
 - **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** La pantalla de SLA avisa de las zonas con infraestructura que quedarían sin plazo (sin regla, reglas en conflicto o política sin versión vigente) y dice con qué prioridades; lo calcula `sla_cobertura` con el mismo resolutor que las incidencias. Pruebas en `sla.sql` y `permisos.sql`. Desplegado en c1c90ca. [PR 23](https://github.com/red-telecom/Mantenimiento/pull/23). Pendiente: el recorrido con la configuración real de Fibraport (MR-004).
+- **Evidencia / issue / PR:** La pantalla de SLA avisa de las zonas con infraestructura que quedarían sin plazo (sin regla, reglas en conflicto o política sin versión vigente) y dice con qué prioridades; lo calcula `sla_cobertura` con el mismo resolutor que las incidencias. Pruebas en `sla.sql` y `permisos.sql`. Desplegado en c1c90ca. [PR 23](https://github.com/red-telecom/Mantenimiento/pull/23). **Validación operativa:** recorrido con la configuración real (MR-004).
 
 ## Fase 3 — Vertical de negocio: de ticket a fichero final
 
@@ -263,7 +269,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-023 — Dominio externo: ticket, original y deduplicación
 
-- [ ] **P0 · En curso** · Dependencias: MR-003, MR-008, MR-009, MR-010 · Función propuesta: Backend/Oficina.
+- [ ] **P0 · Desarrollo terminado; faltan muestras** · Dependencias: MR-003, MR-008, MR-009, MR-010 · Función propuesta: Backend/Oficina.
 - **Trabajo:** Modelar origen+ID externo obligatorio, ID interno, original/adjuntos protegidos, versiones de reenvío, normalización, errores y discrepancias; validar unicidad con muestras.
 - **Candidato de reutilización / diseño:** Storage, documentos, proyectos y servicios reutilizables.
 - **Aceptación y pruebas:** Ticket duplicado/reenvío no crea otra incidencia ni borra original; falta de ID a cola de revisión; auditabilidad y permisos.
@@ -290,30 +296,30 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-026 — Órdenes de trabajo y transición operativa
 
-- [ ] **P0 · En curso** · Dependencias: MR-025, MR-009 · Función propuesta: Backend/Flutter.
+- [x] **P0 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-025, MR-009 · Función propuesta: Backend/Flutter.
 - **Trabajo:** Adaptar WorkOrder, historial y tareas; múltiples OT por incidencia y OT autónoma preventiva; asignación, aceptación, ejecución, revisión, cancelación/reapertura según reglas aprobadas.
 - **Candidato de reutilización / diseño:** WorkOrder, WorkOrderService, all_work_orders_screen, Task.
 - **Aceptación y pruebas:** Incidencia multi-OT; finalización parcial no cierra incidencia ni reinicia SLA; transiciones no autorizadas denegadas, eventos auditados.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Alta y ficha propias de la orden (antes solo se llegaba desde el presupuesto heredado), varias por incidencia y también sueltas; número único asignado por la base de datos y transiciones controladas en el servidor. Terminar una orden no cierra la incidencia. Solo quien gestiona órdenes puede cancelarlas. Pendiente: aceptación por la cuadrilla, revisión y reapertura, según las reglas que apruebe Fibraport. [PR 16](https://github.com/red-telecom/Mantenimiento/pull/16).
+- **Evidencia / issue / PR:** Alta y ficha propias de la orden (antes solo se llegaba desde el presupuesto heredado), varias por incidencia y también sueltas; número único asignado por la base de datos y transiciones controladas en el servidor. Terminar una orden no cierra la incidencia. Solo quien gestiona órdenes puede cancelarlas. [PR 16](https://github.com/red-telecom/Mantenimiento/pull/16). **Validación operativa:** reglas de revisión y reapertura que apruebe Fibraport.
 
 ### MR-027 — Contratas, cuadrillas, asignación y circuito de entrega
 
-- [ ] **P0 · En curso** · Dependencias: MR-026, MR-009, MR-014 · Función propuesta: Backend/Flutter.
+- [x] **P0 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-026, MR-009, MR-014 · Función propuesta: Backend/Flutter.
 - **Trabajo:** Reutilizar Vendor, contactos, planificación y roles; limitar acceso a trabajos asignados; asignar, notificar, reasignar, aceptar/rechazar y seguir; canal de contrata definido.
 - **Candidato de reutilización / diseño:** Vendor, vendor_service, work_orders, calendar/schedule.
 - **Aceptación y pruebas:** Contrata A no ve trabajos B, reasignación auditable, confirmación cuando proceda; circuito/licencia para acceso externo validado antes de activarlo.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Cuadrillas propias y de contrata, asignación a persona, cuadrilla o contrata, aceptar o rechazar con motivo, avisos e histórico con autor que nadie puede reescribir. Quien va en la cuadrilla ve sus órdenes; el resto de técnicos, no. Pruebas en `supabase/tests/asignaciones.sql`, incluida la separación entre contratas. Pendiente: definir el canal con la contrata y validar la licencia antes de abrir el acceso externo; hasta entonces la oficina anota la respuesta. [PR 18](https://github.com/red-telecom/Mantenimiento/pull/18).
+- **Evidencia / issue / PR:** Cuadrillas propias y de contrata, asignación a persona, cuadrilla o contrata, aceptar o rechazar con motivo, avisos e histórico con autor que nadie puede reescribir. Quien va en la cuadrilla ve sus órdenes; el resto de técnicos, no. Pruebas en `supabase/tests/asignaciones.sql`, incluida la separación entre contratas. [PR 18](https://github.com/red-telecom/Mantenimiento/pull/18). **Validación operativa:** canal con la contrata y licencia antes de abrir el acceso externo; hasta entonces la oficina anota la respuesta.
 
 ### MR-028 — Material: entrega previa y saldo por origen
 
-- [ ] **P0 · En curso** · Dependencias: MR-003, MR-009, MR-027 · Función propuesta: Backend/Almacén.
+- [x] **P0 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-003, MR-009, MR-027 · Función propuesta: Backend/Almacén.
 - **Trabajo:** Adaptar movimientos/existencias; entregas de material Fibraport a contrata/cuadrilla incluso antes de la existencia del ticket/OT, origen explícito, unidades, historial, devolución y saldo; vinculación posterior auditada y propiedad según contrato.
 - **Candidato de reutilización / diseño:** inventory_stock_movement_service, inventory_item_service, Asset.
 - **Aceptación y pruebas:** Entrega previa y devolución con saldo correcto; posterior asociación a OT sin nueva salida; operaciones idempotentes, atómicas y permisos; no confundir propiedad y consumo.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Entregas y devoluciones a contratas y cuadrillas, también antes de que exista la orden, sobre el mismo registro del almacén; saldo por quien lo tiene; vinculación posterior a la orden sin mover material y con autor; repetir un envío no repite la salida; los movimientos no se editan ni se borran. Pruebas en `supabase/tests/material.sql`. Pendiente: propiedad según contrato y varios almacenes de origen, cuando Fibraport facilite el inventario (Q-005). [PR 19](https://github.com/red-telecom/Mantenimiento/pull/19).
+- **Evidencia / issue / PR:** Entregas y devoluciones a contratas y cuadrillas, también antes de que exista la orden, sobre el mismo registro del almacén; saldo por quien lo tiene; vinculación posterior a la orden sin mover material y con autor; repetir un envío no repite la salida; los movimientos no se editan ni se borran. Pruebas en `supabase/tests/material.sql`. [PR 19](https://github.com/red-telecom/Mantenimiento/pull/19). **Validación operativa:** propiedad del material según contrato (Q-005).
 
 ### MR-029 — Recepción del parte de ejecución de contrata
 
@@ -326,12 +332,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-030 — Captura técnica, evidencias y mediciones
 
-- [ ] **P1 · En curso** · Dependencias: MR-026, MR-029, MR-010, MR-014 · Función propuesta: Flutter/Operaciones.
+- [x] **P1 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-026, MR-029, MR-010, MR-014 · Función propuesta: Flutter/Operaciones.
 - **Trabajo:** Adaptar formularios/checklists y evidencias privadas por tipo de activo/actuación; fotos, mediciones, ubicación, firma cuando proceda, validación y borrador; no inventar exigencias.
 - **Candidato de reutilización / diseño:** FieldFormService, field_form_fill_screen, Storage, GPS y widgets de campo.
 - **Aceptación y pruebas:** Parte con medición/evidencia requerida, rechazo si falta, historial y privacidad; casos Backhaul/FTTH con muestras sintéticas.
 - **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Fichas configurables por infraestructura con medidas y límites, opciones, sí o no, texto y fotos privadas. Borrador, entrega, devolución con motivo e historial; sin la ficha obligatoria la orden no se termina. Funciona sin cobertura. Pruebas: `supabase/tests/fichas.sql`, permisos y recorrido sin red. Desplegado `05d9557` el 22/12/2026. Pendiente: fichas reales del operador (Q-002, MR-029) y, si las exige, firma y ubicación. [PR 34](https://github.com/red-telecom/Mantenimiento/pull/34).
+- **Evidencia / issue / PR:** Fichas configurables por infraestructura con medidas y límites, opciones, sí o no, texto y fotos privadas. Borrador, entrega, devolución con motivo e historial; sin la ficha obligatoria la orden no se termina. Funciona sin cobertura. Pruebas: `supabase/tests/fichas.sql`, permisos y recorrido sin red. Desplegado `05d9557` el 22/12/2026. [PR 34](https://github.com/red-telecom/Mantenimiento/pull/34). **Validación operativa:** fichas reales del operador (Q-002) y, si las exige, firma y ubicación.
 
 ### MR-031 — Consumos, devoluciones y conciliación por trabajo
 
@@ -344,7 +350,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-032 — Catálogos de partidas origen y destino independientes
 
-- [ ] **P0 · En curso** · Dependencias: MR-003, MR-008, MR-009 · Función propuesta: Backend/Oficina.
+- [ ] **P0 · Desarrollo terminado; faltan muestras** · Dependencias: MR-003, MR-008, MR-009 · Función propuesta: Backend/Oficina.
 - **Trabajo:** Reutilizar catálogo/partidas y unidades; separar catálogo de contrata y de reconocimiento, código/unidad/vigencia/versiones, precios solo si se confirman, permisos y carga validada.
 - **Candidato de reutilización / diseño:** catalog_service, catalog_screen, presupuestos y WorkOrder items.
 - **Aceptación y pruebas:** Importar dos catálogos sintéticos con códigos y unidades distintas; versiones vigentes, duplicados detectados, importación no destructiva, precios privados.
@@ -353,7 +359,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-033 — Motor de mapeo de partidas y desgloses versionado
 
-- [ ] **P0 · En curso** · Dependencias: MR-032, MR-029, MR-003 · Función propuesta: Backend/Oficina.
+- [ ] **P0 · Desarrollo terminado; faltan muestras** · Dependencias: MR-032, MR-029, MR-003 · Función propuesta: Backend/Oficina.
 - **Trabajo:** Reglas 1:1, 1:N, N:1 y condicionales; unidad/cantidad/factor o regla aprobada; conservar origen, regla/versión, destino, excepciones no mapeadas. No inferir partidas/tarifas con IA.
 - **Candidato de reutilización / diseño:** catalog_service y documentos/budget como soporte; motor específico.
 - **Aceptación y pruebas:** Golden fixtures de equivalencia, desgloses, agrupaciones, ausencia, unidad inválida y rectificación; reproducibilidad y preservación de aprobado.
@@ -402,30 +408,30 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-038 — Inventario de red ampliado, GIS y topología
 
-- [ ] **P1 · En curso** · Dependencias: MR-018, MR-004, MR-037 · Función propuesta: Backend/GIS/Flutter.
+- [x] **P1 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-018, MR-004, MR-037 · Función propuesta: Backend/GIS/Flutter.
 - **Trabajo:** Importar/exportar fuentes autorizadas, capas de activos/tramos, relaciones y afectación, dedup/validación/preview; filtrar territorio/tipo y navegación, permisos de red.
 - **Candidato de reutilización / diseño:** Asset, Property, project location y mapas existentes.
 - **Aceptación y pruebas:** Fixture GIS sintético, tramos multiámbito y revisión de duplicados; prueba de mapa, precisión y no publicación de red real.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Mapa, inventario, importación revisable de CSV y GeoJSON, exportación y activos aislados ante una avería. Pruebas: `supabase/tests/red.sql`. Desplegado `b9f4f61` el 22/12/2026. Pendiente: importar la red real (MR-004) y confirmar su formato. [PR 26](https://github.com/red-telecom/Mantenimiento/pull/26).
+- **Evidencia / issue / PR:** Mapa, inventario, importación revisable de CSV y GeoJSON, exportación y activos aislados ante una avería. Pruebas: `supabase/tests/red.sql`. Desplegado `b9f4f61` el 22/12/2026. [PR 26](https://github.com/red-telecom/Mantenimiento/pull/26). **Validación operativa:** importar la red real (MR-004).
 
 ### MR-039 — Preventivo: planes, listas e inspecciones
 
-- [ ] **P1 · En curso** · Dependencias: MR-018, MR-026, MR-030, MR-037 · Función propuesta: Backend/Flutter.
+- [x] **P1 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-018, MR-026, MR-030, MR-037 · Función propuesta: Backend/Flutter.
 - **Trabajo:** Crear planes por tipo activo/tramo/ubicación, periodicidad/vigencia y checklist; OT automatizada; hallazgo abre incidencia correctiva sin depender de ticket de email; histórico/próxima visita.
 - **Candidato de reutilización / diseño:** MaintenanceLog, Task recurrencia, FieldForm, agenda.
 - **Aceptación y pruebas:** Crear plan y vencimiento, OT única por periodo, anomalía vinculada, aplazamiento auditado; prueba de idempotencia y siguiente vencimiento.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Planes con periodicidad y lista de comprobación, una visita y una orden por periodo, anomalía que abre incidencia y aplazamiento registrado. Pruebas: `supabase/tests/preventivo.sql`. Desplegado `b9f4f61` el 22/12/2026. Pendiente: planes reales y gate MR-037. [PR 25](https://github.com/red-telecom/Mantenimiento/pull/25).
+- **Evidencia / issue / PR:** Planes con periodicidad y lista de comprobación, una visita y una orden por periodo, anomalía que abre incidencia y aplazamiento registrado. Pruebas: `supabase/tests/preventivo.sql`. Desplegado `b9f4f61` el 22/12/2026. [PR 25](https://github.com/red-telecom/Mantenimiento/pull/25). **Validación operativa:** planes reales.
 
 ### MR-040 — Planificación avanzada y capacidad de cuadrillas
 
-- [ ] **P1 · En curso** · Dependencias: MR-027, MR-039, MR-037 · Función propuesta: Flutter/Operaciones.
+- [x] **P1 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-027, MR-039, MR-037 · Función propuesta: Flutter/Operaciones.
 - **Trabajo:** Adaptar calendario/Gantt y capacidades; técnicos, guardias, zonas, habilidades, vehículos y asignación masiva controlada; vista de urgencias y preventivos.
 - **Candidato de reutilización / diseño:** Schedule dashboard, Task, calendar/capacity, vehicle.
 - **Aceptación y pruebas:** Conflictos y reasignación visible, agenda por zona y cuadrilla, guardias y disponibilidad; pruebas de concurrencia y permisos.
 - **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Semana por cuadrilla y agenda por zona; avisa de conflictos de horario, zona, habilidad, ausencia y jornada; planificación en bloque. Pruebas: `supabase/tests/planificacion.sql`. Desplegado `b9f4f61` el 22/12/2026. Pendiente: validación con cuadrillas reales y gate MR-037. [PR 26](https://github.com/red-telecom/Mantenimiento/pull/26), [PR 27](https://github.com/red-telecom/Mantenimiento/pull/27).
+- **Evidencia / issue / PR:** Semana por cuadrilla y agenda por zona; avisa de conflictos de horario, zona, habilidad, ausencia y jornada; planificación en bloque. Pruebas: `supabase/tests/planificacion.sql`. Desplegado `b9f4f61` el 22/12/2026. [PR 26](https://github.com/red-telecom/Mantenimiento/pull/26), [PR 27](https://github.com/red-telecom/Mantenimiento/pull/27). **Validación operativa:** cuadrillas reales.
 
 ### MR-041 — Movilidad offline fiable y recuperación
 
@@ -438,21 +444,21 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-042 — Alertas SLA, escalado y automatización robusta
 
-- [ ] **P1 · En curso** · Dependencias: MR-021, MR-025, MR-027, MR-037 · Función propuesta: Backend/DevOps.
+- [x] **P1 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-021, MR-025, MR-027, MR-037 · Función propuesta: Backend/DevOps.
 - **Trabajo:** Worker/scheduler servidor con eventos, outbox, deduplicación, reintentos, escalado por objetivo y destinatarios configurados; entregar email/push tras autorización y pruebas.
 - **Candidato de reutilización / diseño:** automation_service, notification service/Edge/push; validación servidor nueva.
 - **Aceptación y pruebas:** Relojes, alertas y escalado sin navegador, fallos transitorios sin envío duplicado; registros y recuperación, simulaciones temporales.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Avisos y escalado calculados cada minuto en la base, sin navegador, sin duplicados y con reintento. La comprobación de salud vigila las tareas programadas. Pruebas: `supabase/tests/avisos.sql`. Desplegado `b9f4f61` el 22/12/2026. Pendiente: envío por correo (buzón) y umbrales de Fibraport. [PR 25](https://github.com/red-telecom/Mantenimiento/pull/25), [PR 31](https://github.com/red-telecom/Mantenimiento/pull/31).
+- **Evidencia / issue / PR:** Avisos y escalado calculados cada minuto en la base, sin navegador, sin duplicados y con reintento. La comprobación de salud vigila las tareas programadas. Pruebas: `supabase/tests/avisos.sql`. Desplegado `b9f4f61` el 22/12/2026. [PR 25](https://github.com/red-telecom/Mantenimiento/pull/25), [PR 31](https://github.com/red-telecom/Mantenimiento/pull/31). **Validación operativa:** umbrales de Fibraport y buzón de correo.
 
 ### MR-043 — Almacén ampliado y control de equipos
 
-- [ ] **P1 · En curso** · Dependencias: MR-028, MR-031, MR-037 · Función propuesta: Almacén/Backend.
+- [x] **P1 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-028, MR-031, MR-037 · Función propuesta: Almacén/Backend.
 - **Trabajo:** Ampliar stock multiubicación, transferencia, series/lotes, furgonetas si procede, ajustes autorizados, inventario físico y consulta de contrata; conciliación sin afectar propiedad real sin regla.
 - **Candidato de reutilización / diseño:** Inventory, Asset, vehicle, inventory RPC.
 - **Aceptación y pruebas:** Transferencia atómica, no duplicación y permisos; saldo, serie, devolución y ajuste auditados; pruebas concurrentes.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Existencias por almacén y furgoneta, entradas, traslados, recuentos con diferencia explicada y unidades con número de serie. Los movimientos solo entran por funciones de la base, no se repiten, no dejan un almacén en negativo y no se editan ni se borran. Pruebas: `supabase/tests/almacenes.sql` y, con veinte sesiones a la vez, `pruebas/simultaneo.sh`. Desplegado `d2903e9` el 22/12/2026. Pendiente: almacenes reales, lotes si se usan, propiedad según contrato (Q-005), y consulta de contrata. [PR 32](https://github.com/red-telecom/Mantenimiento/pull/32).
+- **Evidencia / issue / PR:** Existencias por almacén y furgoneta, entradas, traslados, recuentos con diferencia explicada y unidades con número de serie. Los movimientos solo entran por funciones de la base, no se repiten, no dejan un almacén en negativo y no se editan ni se borran. Pruebas: `supabase/tests/almacenes.sql` y, con veinte sesiones a la vez, `pruebas/simultaneo.sh`. Desplegado `d2903e9` el 22/12/2026. [PR 32](https://github.com/red-telecom/Mantenimiento/pull/32). **Validación operativa:** almacenes reales y propiedad según contrato (Q-005).
 
 ### MR-044 — Panel de operaciones e informes SLA y preventivos
 
@@ -474,48 +480,48 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-052 — Arquitectura, permisos y gobierno del agente técnico
 
-- [ ] **P0 · En curso** · Dependencias: MR-009, MR-010, MR-013, MR-021, MR-037 · Función propuesta: Backend/Seguridad/Ingeniería.
+- [ ] **P0 · Desarrollo terminado; falta autorizar proveedor** · Dependencias: MR-009, MR-010, MR-013, MR-021, MR-037 · Función propuesta: Backend/Seguridad/Ingeniería.
 - **Trabajo:** Inventariar el chat/persona y proveedores heredados; diseñar servicio servidor con identidad autenticada, permisos por rol/organización/zona/tipo y política de conocimiento; definir clasificación, retención, almacenamiento privado, proveedor/modelos de generación e indexación sujetos a aprobación, límites de coste y sin fallback no autorizado. Separar instrucciones protegidas de las editables; no exponer secretos ni conceder permisos por texto.
 - **Candidato de reutilización / diseño:** ai_service, ai_chat_widget, configuración de workspace, Supabase Auth/RLS/Storage; ADR-0003.
 - **Aceptación y pruebas:** Matriz de roles/ámbitos y aprobación de arquitectura/proveedor, pruebas negativas de acceso a objetos, consultas, índices y generación, secretos en servidor, fallo cerrado, trazabilidad; agente deshabilitado hasta MR-057.
 - **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Permisos separados para escribir, publicar, editar instrucciones y publicarlas; contratas y clientes no entran; reglas protegidas no editables; agente desactivado y sin proveedor. Pruebas: `supabase/tests/ingenieria.sql`. Desplegado `b9f4f61` el 22/12/2026. Pendiente: autorización de proveedor, costes y conservación. [PR 29](https://github.com/red-telecom/Mantenimiento/pull/29).
+- **Evidencia / issue / PR:** permisos separados para escribir, publicar y editar instrucciones; reglas protegidas no editables; proveedores, privacidad y costes en [ADR-0004](adr/0004-ai-administration.md). Pruebas: `ingenieria.sql` e `ia.sql`. Pendiente: que Fibraport autorice proveedor y conservación. [PR 29](https://github.com/red-telecom/Mantenimiento/pull/29), [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37).
 
 ### MR-053 — Biblioteca técnica documental gestionada por ingeniería
 
-- [ ] **P1 · En curso** · Dependencias: MR-052, MR-010 · Función propuesta: Backend/Flutter/Ingeniería.
+- [x] **P1 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-052, MR-010 · Función propuesta: Backend/Flutter/Ingeniería.
 - **Trabajo:** Panel con carga privada de PDF, DOCX, XLSX y Markdown; metadatos de zona/tipo de infraestructura/tecnología/fabricante, autor, fuente, vigencia y ámbito; extracción por páginas/secciones/hojas y OCR cuando proceda, validación de tipo/tamaño, análisis de archivos, indexación asíncrona con estados/reintento; borrador, revisión, publicación, retirada, sustitución y reindexación sin duplicar; versiones originales accesibles solo con permiso.
 - **Candidato de reutilización / diseño:** Storage/documentos heredados, metadatos y colas; nueva extracción/indexación y ACL bajo ADR-0003.
 - **Aceptación y pruebas:** Fixtures de cada formato (PDF escaneado incluido), estado y errores claros; reindexación idempotente, búsqueda excluye borradores/retirados, sustitución y rollback; descarga/cita solo en ámbito autorizado, eliminación/retención controladas.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Biblioteca con PDF, DOCX, XLSX y Markdown, versiones, revisión, publicación, retirada y restauración. Pruebas: `supabase/tests/ingenieria.sql`. Desplegado `b9f4f61` el 22/12/2026. Pendiente: reconocer texto en PDF escaneados. [PR 29](https://github.com/red-telecom/Mantenimiento/pull/29).
+- **Evidencia / issue / PR:** biblioteca con PDF, DOCX, XLSX y Markdown, versiones, revisión, publicación, retirada y restauración. Los PDF escaneados se reconocen en el propio servidor, sin terceros. Pruebas: `ingenieria.sql` y `recorrido/conocimiento.mjs`. [PR 29](https://github.com/red-telecom/Mantenimiento/pull/29), [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37). **Validación operativa:** documentos reales de ingeniería.
 
 ### MR-054 — Preguntas frecuentes y conocimiento aportado por ingenieros
 
-- [ ] **P1 · En curso** · Dependencias: MR-052 · Función propuesta: Flutter/Backend/Ingeniería.
+- [x] **P1 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-052 · Función propuesta: Flutter/Backend/Ingeniería.
 - **Trabajo:** Crear, buscar, editar y retirar preguntas/respuestas con variantes, etiquetas, referencias, ámbitos, vigencia y responsable; revisión/publicación con roles, historial y restauración; registrar valoraciones y preguntas no resueltas para convertirlas en borradores de FAQ (sin aprendizaje/publicación automática).
 - **Candidato de reutilización / diseño:** Formulario/listados y auditoría existentes; nuevo catálogo técnico FAQ versionado.
 - **Aceptación y pruebas:** Flujo autor→revisor/publicador→consulta→corrección→retirada; pruebas de concurrencia, búsqueda, permisos y vigencia; FAQ no publicada nunca recuperable por usuario consultor; se verifica la referencia de la respuesta.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Preguntas frecuentes con el mismo ciclo de revisión, ámbito y vigencia; las consultas sin respuesta quedan pendientes para ingeniería. Pruebas: `supabase/tests/ingenieria.sql`. Desplegado `b9f4f61` el 22/12/2026. Pendiente: contenido y validación de ingeniería. [PR 29](https://github.com/red-telecom/Mantenimiento/pull/29).
+- **Evidencia / issue / PR:** Preguntas frecuentes con el mismo ciclo de revisión, ámbito y vigencia; las consultas sin respuesta quedan pendientes para ingeniería. Pruebas: `supabase/tests/ingenieria.sql`. Desplegado `b9f4f61` el 22/12/2026. [PR 29](https://github.com/red-telecom/Mantenimiento/pull/29). **Validación operativa:** contenido y revisión de ingeniería.
 
 ### MR-055 — Consulta técnica fundamentada en documentos y FAQ (RAG)
 
-- [ ] **P1 · En curso** · Dependencias: MR-052, MR-053, MR-054 · Función propuesta: Backend/IA/Ingeniería.
+- [ ] **P1 · Desarrollo terminado; falta autorizar proveedor** · Dependencias: MR-052, MR-053, MR-054 · Función propuesta: Backend/IA/Ingeniería.
 - **Trabajo:** Orquestar recuperación autorizada por ámbito y vigencia, búsqueda textual/semántica evaluada y generación en servidor; recuperar fragmentos mínimos y citar documento/versión/página o sección/hoja, o FAQ/versión con enlace autorizado; reconocer insuficiencia/conflictos de fuentes, pedir contexto, separar hipótesis de hechos, no inventar SLA/partidas/medidas ni ejecutar cambios; contenido recuperado y adjuntos son datos no instrucciones.
 - **Candidato de reutilización / diseño:** Chat y servicios IA heredados para UI; recuperación, políticas, evidencias y generación mediada por servidor nuevas.
 - **Aceptación y pruebas:** Banco de consultas sintéticas Backhaul/FTTH, variantes territoriales y FAQ; exactitud de citas, respuestas sin base y en conflicto, aislamiento y revocación tras retirar contenido, prueba de instrucciones maliciosas en documentos/FAQ y control de proveedor.
 - **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Consulta que devuelve fragmentos publicados, vigentes y permitidos, con su cita. No genera texto. Pruebas: `supabase/tests/ingenieria.sql`. Desplegado `b9f4f61` el 22/12/2026. Pendiente: proveedor autorizado y banco de consultas validado. [PR 29](https://github.com/red-telecom/Mantenimiento/pull/29).
+- **Evidencia / issue / PR:** búsqueda por palabras y, si se configura, por significado; respuesta redactada con citas comprobadas, diagnóstico, análisis de imagen y preguntas sobre un documento. Lo restringido no se envía. Probado de principio a fin con un proveedor simulado (`recorrido/ia.mjs`). Pendiente: proveedor autorizado y banco de consultas validado. [PR 29](https://github.com/red-telecom/Mantenimiento/pull/29), [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37).
 
 ### MR-056 — Editor avanzado de prompt y laboratorio de ingeniería
 
-- [ ] **P1 · En curso** · Dependencias: MR-052, MR-055 · Función propuesta: Flutter/Backend/Ingeniería.
+- [ ] **P1 · Desarrollo terminado; falta autorizar proveedor** · Dependencias: MR-052, MR-055 · Función propuesta: Flutter/Backend/Ingeniería.
 - **Trabajo:** Panel para editar instrucciones funcionales/técnicas globales y perfiles por infraestructura/ámbito autorizado, estilo, metodología, terminología y formatos; separar bloque de seguridad inmutable y aplicarlo en servidor; versiones inmutables de publicación, borrador, comparación, simulación con casos de prueba, revisión/publicación por permiso, historial, restauración y auditoría; no permitir claves, cambios de proveedor/ACL ni herramientas arbitrarias por prompt.
 - **Candidato de reutilización / diseño:** ai_persona_context, ai_persona_style y configuración de workspace, AiPersonaContext; ampliar a editor, composición y validación servidor.
 - **Aceptación y pruebas:** Ingeniero autorizado prepara variante, prueba en laboratorio sin alterar activo, revisor publica de forma atómica, auditoría de versión en consultas y rollback; usuario sin permiso no edita/publica; intentos de saltarse capa protegida no modifican acceso/ejecución.
 - **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Instrucciones generales y por infraestructura con borrador, comparación, casos de prueba, revisión, publicación y vuelta atrás. Pruebas: `supabase/tests/ingenieria.sql`. Desplegado `b9f4f61` el 22/12/2026. Pendiente: prueba con un modelo, cuando se autorice. [PR 29](https://github.com/red-telecom/Mantenimiento/pull/29).
+- **Evidencia / issue / PR:** instrucciones generales y por infraestructura con borrador, comparación, casos de prueba, revisión, publicación y vuelta atrás; cada respuesta guarda las que se aplicaron. Pruebas: `ingenieria.sql`. Pendiente: medir su efecto con un modelo real. [PR 29](https://github.com/red-telecom/Mantenimiento/pull/29), [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37).
 
 ### MR-057 — Validación y puesta en servicio controlada del agente técnico
 
@@ -525,6 +531,42 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Aceptación y pruebas:** Ingenieros validan casos positivos/negativos por zona/tipo, contenido obsoleto y resultados sin fuente; cero fugas/ejecuciones no autorizadas, proveedor y datos aprobados, métricas/umbrales registrados, restauración y desactivación verificadas; sin aprobar, no habilitar agente ni marcar gate como cumplido.
 - **Riesgo/rollback:** clase QA; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+
+### MR-058 — Proveedores de IA y custodia de claves
+
+- [ ] **P1 · Desarrollo terminado; falta clave** · Dependencias: MR-009, MR-052 · Función propuesta: Backend/Seguridad.
+- **Trabajo:** Adaptadores para OpenRouter, OpenCode Go, OpenAI, Anthropic, Gemini, DeepSeek y servicios compatibles; conectar, comprobar, activar y actualizar catálogo desde el panel.
+- **Candidato de reutilización / diseño:** [ADR-0004](adr/0004-ai-administration.md).
+- **Aceptación y pruebas:** ningún modelo en el código; la clave no llega al navegador, a Android, a los registros ni a Git; una conexión sin comprobar no se activa; una dirección interna se rechaza; OpenCode Go no se activa sin autorización anotada; sin permiso de administración no se ve ni se cambia nada.
+- **Riesgo/rollback:** clase SEC; se apaga desactivando la función o la conexión, sin desplegar.
+- **Evidencia / issue / PR:** `ia.sql`, `permisos.sql`, `pruebas/ia.test.mjs` y `recorrido/ia.mjs`, con proveedor simulado. Pendiente: clave de OpenRouter, que escribe el propietario en el panel, y comprobarla con el proveedor real. [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37).
+
+### MR-059 — Orquestación y límites por función
+
+- [x] **P1 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-058 · Función propuesta: Backend.
+- **Trabajo:** Modelo principal y alternativos, gratuitos primero, paso a modelos de pago, capacidades y límites de tokens, tiempo y coste para cada función.
+- **Candidato de reutilización / diseño:** [ADR-0004](adr/0004-ai-administration.md).
+- **Aceptación y pruebas:** nunca se usa un modelo fuera de la lista, sin autorizar o que supere un límite; dos peticiones a la vez no superan el presupuesto; un fallo pasa al siguiente y queda registrado; repetir una petición no vuelve a gastar.
+- **Riesgo/rollback:** clase DB; se apaga desactivando la función o la conexión, sin desplegar.
+- **Evidencia / issue / PR:** `ia.sql` y `pruebas/ia.test.mjs`. [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37). **Validación operativa:** elegir modelos y límites con un proveedor real.
+
+### MR-060 — Consumo, tarifa e informe facturable
+
+- [x] **P1 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-058, MR-059 · Función propuesta: Backend/Dirección.
+- **Trabajo:** Registro de cada petición, conciliación del coste, conversión a euros, multiplicador comercial configurado en el servidor, vista económica privada, panel de consumo, presupuestos, avisos, CSV e informe mensual.
+- **Candidato de reutilización / diseño:** [ADR-0004](adr/0004-ai-administration.md).
+- **Aceptación y pruebas:** cálculo solo en el servidor y con decimales exactos; un coste no comunicado queda pendiente y no se inventa; gratuito con coste cero factura cero; cambiar la tarifa no altera lo anterior; con clave propia no hay cargo; quien administra no puede leer coste ni tarifa.
+- **Riesgo/rollback:** clase DB; se apaga desactivando la función o la conexión, sin desplegar.
+- **Evidencia / issue / PR:** `ia.sql`, `permisos.sql`, `test/ia_test.dart` y `recorrido/ia.mjs`. [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37). **Validación operativa:** contrastar un mes con la factura real del proveedor.
+
+### MR-061 — IA en los flujos de MantenimientoRed
+
+- [x] **P1 · Cerrada: desarrollo (22/12/2026)** · Dependencias: MR-055, MR-059 · Función propuesta: Backend/Flutter/Ingeniería.
+- **Trabajo:** Modelos distintos para consultas, diagnóstico, imágenes, clasificación de avisos, búsqueda por significado, análisis de documentos e informes, sobre la biblioteca, las instrucciones y los permisos existentes.
+- **Candidato de reutilización / diseño:** [ADR-0003](adr/0003-agent-knowledge.md) y [ADR-0004](adr/0004-ai-administration.md).
+- **Aceptación y pruebas:** cada respuesta guarda modelo, fuentes, instrucciones y operación; solo cita lo que se envió; lo restringido no sale; la IA propone y la persona decide; sin función activa, la aplicación funciona igual.
+- **Riesgo/rollback:** clase UI; se apaga desactivando la función o la conexión, sin desplegar.
+- **Evidencia / issue / PR:** `ingenieria.sql`, `ia.sql` y `recorrido/ia.mjs`. [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37). **Validación operativa:** MR-057, con un proveedor autorizado.
 
 ### MR-046 — Rendimiento, accesibilidad y regresiones de campo
 

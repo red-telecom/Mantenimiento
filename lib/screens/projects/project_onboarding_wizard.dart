@@ -108,7 +108,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
   // Step 3: Team & Pricing
   String? _selectedProjectManagerId;
   String? _selectedSupervisorId;
-  String? _selectedSalespersonId;
   List<String> _selectedTeamMemberIds = [];
   final _primaryContactNameController = TextEditingController();
   final _primaryContactRoleController = TextEditingController();
@@ -119,7 +118,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
   final _purchaseOrderController = TextEditingController();
 
   // Step 4: Timeline
-  ProjectStatus _selectedStatus = ProjectStatus.bidding;
+  ProjectStatus _selectedStatus = ProjectStatus.planned;
   DateTime? _selectedStartDate;
   DateTime? _selectedCompletionDate;
   DateTime? _dateRequestReceived;
@@ -387,7 +386,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           _customerName = normalizeProjectCustomerName(project.customerName);
           _selectedProjectManagerId = project.projectManagerId;
           _selectedSupervisorId = project.supervisorId;
-          _selectedSalespersonId = project.salespersonId;
           _selectedTeamMemberIds = List<String>.from(project.teamMemberIds);
           _primaryContactNameController.text = project.primaryContactName ?? '';
           _primaryContactRoleController.text = project.primaryContactRole ?? '';
@@ -727,9 +725,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
     if (_locationDetailsController.text.trim().isEmpty) {
       clearFields.add(ProjectUpdateField.locationDetails);
     }
-    if (_selectedSalespersonId == null) {
-      clearFields.add(ProjectUpdateField.salespersonId);
-    }
     if (_selectedSupervisorId == null) {
       clearFields.add(ProjectUpdateField.supervisorId);
     }
@@ -826,7 +821,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           locationDetails: _locationDetailsController.text.trim().isEmpty
               ? null
               : _locationDetailsController.text.trim(),
-          salespersonId: _selectedSalespersonId,
           supervisorId: _selectedSupervisorId,
           primaryContactName: _primaryContactNameController.text.trim().isEmpty
               ? null
@@ -886,7 +880,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           locationDetails: _locationDetailsController.text.trim().isEmpty
               ? null
               : _locationDetailsController.text.trim(),
-          salespersonId: _selectedSalespersonId,
           supervisorId: _selectedSupervisorId,
           primaryContactName: _primaryContactNameController.text.trim().isEmpty
               ? null
@@ -2304,47 +2297,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                   ],
                   onChanged: (value) =>
                       setState(() => _selectedSupervisorId = value),
-                ),
-          const SizedBox(height: 20),
-
-          // Salesperson
-          _buildFieldLabel('Comercial', required: false),
-          const SizedBox(height: 8),
-          _isLoadingUsers
-              ? const Center(child: CircularProgressIndicator())
-              : DropdownButtonFormField<String>(
-                  borderRadius: AppRadius.cardRadius,
-                  value: _selectedSalespersonId,
-                  decoration: const InputDecoration(
-                    hintText: 'Seleccionar comercial',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.person_pin),
-                  ),
-                  items: [
-                    const DropdownMenuItem<String>(
-                      value: null,
-                      child: Text('Sin comercial asignado'),
-                    ),
-                    ..._workspaceUsers.map((user) {
-                      return DropdownMenuItem<String>(
-                        value: user.id,
-                        child: Row(
-                          children: [
-                            UserAvatar(
-                              user: user,
-                              size: AvatarSize.small,
-                              onTap: null,
-                              navigable: false,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(user.displayName ?? user.email),
-                          ],
-                        ),
-                      );
-                    }),
-                  ],
-                  onChanged: (value) =>
-                      setState(() => _selectedSalespersonId = value),
                 ),
           const SizedBox(height: 20),
 

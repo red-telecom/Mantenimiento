@@ -58,6 +58,7 @@ import 'screens/planificacion/planificacion_screen.dart';
 import 'screens/preventivo/preventivo_screen.dart';
 import 'screens/red/red_screen.dart';
 import 'screens/settings/fichas_screen.dart';
+import 'screens/settings/ia_screen.dart';
 import 'screens/settings/sla_screen.dart';
 import 'screens/work_orders/cuadrillas_screen.dart';
 import 'screens/work_orders/orden_screen.dart';
@@ -72,11 +73,6 @@ import 'screens/inventory/inventory_screen.dart';
 import 'screens/common/qr_scanner_screen.dart';
 import 'screens/team/team_screen.dart';
 import 'widgets/adaptive_navigation.dart';
-import 'screens/client_portal/portal_login_screen.dart';
-import 'screens/client_portal/portal_dashboard_screen.dart';
-import 'screens/client_portal/portal_project_screen.dart';
-import 'screens/client_portal/portal_document_detail_screen.dart';
-import 'screens/client_portal/portal_preview_scope.dart';
 import 'screens/catalog/catalog_screen.dart';
 import 'screens/catalog/catalog_item_form_screen.dart';
 import 'screens/forms/form_builder_screen.dart';
@@ -88,15 +84,11 @@ import 'screens/field_forms/field_form_template_editor_screen.dart';
 import 'screens/field_forms/field_form_fill_screen.dart';
 import 'screens/field_forms/field_form_submission_detail_screen.dart';
 import 'screens/field_forms/public_field_form_sign_screen.dart';
-import 'screens/documents/public_document_sign_screen.dart';
 import 'screens/files/workspace_files_screen.dart';
 import 'screens/templates/templates_screen.dart';
 import 'screens/notifications/notifications_screen.dart';
 import 'screens/help/help_about_screen.dart';
 import 'screens/calendar/calendar_screen.dart';
-import 'screens/vendor_portal/vendor_portal_login_screen.dart';
-import 'screens/vendor_portal/vendor_portal_dashboard_screen.dart';
-import 'screens/vendor_portal/vendor_portal_work_orders_screen.dart';
 
 
 /// Wraps a routed screen in a [SelectionArea] so its text is highlightable /
@@ -113,8 +105,8 @@ class AppRouter {
     // Legacy hash-route deep links (/#/vendors, /#/invite/<token>) predate
     // the path URL strategy. The browser reports path '/' for them, which
     // makes GoRouter fall back to initialLocation — so resolve it from the
-    // fragment here. Auth-token fragments (#access_token=…) belong to the
-    // magic-link consumer in main.dart, not the router.
+    // fragment here. Auth-token fragments (#access_token=…) belong to
+    // supabase_flutter, not the router.
     var initialLocation = '/login';
     if (kIsWeb) {
       final legacyFragment = Uri.base.fragment;
@@ -175,20 +167,13 @@ class AppRouter {
             state.matchedLocation == '/verify-email-pending' ||
             state.matchedLocation == '/verify-email';
         final isOnboardingRoute = state.matchedLocation == '/onboarding';
-        final isPortalRoute = state.matchedLocation.startsWith('/portal');
-        final isVendorPortalRoute =
-            state.matchedLocation.startsWith('/vendor-portal');
         final isPublicFormRoute = state.matchedLocation.startsWith('/f/');
-        final isDocumentSignRoute = state.matchedLocation.startsWith('/sign/');
         final isPublicRoute =
             isAuthRoute ||
             isVerificationRoute ||
             isOnboardingRoute ||
             state.matchedLocation.startsWith('/invite/') ||
-            isPortalRoute ||
-            isVendorPortalRoute ||
-            isPublicFormRoute ||
-            isDocumentSignRoute;
+            isPublicFormRoute;
 
         // If user is not logged in and trying to access protected route.
         // Carry the original location so the deep link survives the
@@ -224,6 +209,13 @@ class AppRouter {
                 state.matchedLocation == '/settings/permission-matrix';
             final isRestrictedSettingsRoute =
                 state.matchedLocation == '/workspaces/settings';
+
+            // El acceso externo no está habilitado: solo aviso y perfil.
+            if ((appUser?.role.isExternalPortal ?? false) &&
+                state.matchedLocation != '/' &&
+                state.matchedLocation != '/profile') {
+              return '/';
+            }
 
             // Don't run permission gates until the appUser + role
             // templates have hydrated. Otherwise a deep-link/refresh
@@ -281,19 +273,6 @@ class AppRouter {
                 '🔒 ROUTER: Blocking task write route ${state.matchedLocation}',
               );
               return '/tasks';
-            }
-
-            final isAdminTimeTrackingRoute =
-                state.matchedLocation == '/time-tracking/dashboard' ||
-                state.matchedLocation == '/time-tracking/approvals' ||
-                state.matchedLocation == '/time-tracking/employees';
-            if (permissionsHydrated &&
-                isAdminTimeTrackingRoute &&
-                !authProvider.canManageUsers) {
-              debugPrint(
-                '🔒 ROUTER: Blocking non-admin from ${state.matchedLocation}',
-              );
-              return '/time-tracking';
             }
 
             debugPrint(
@@ -426,75 +405,6 @@ class AppRouter {
                 MemberWelcomeScreen(workspaceName: workspaceName));
           },
         ),
-        // Client Portal routes (public - no login required)
-        GoRoute(
-          path: '/portal',
-          builder: (context, state) {
-            final token = state.uri.queryParameters['token'];
-            return _selectable(PortalLoginScreen(token: token));
-          },
-        ),
-        GoRoute(
-          path: '/portal/dashboard',
-          builder: (context, state) => _selectable(
-            PortalPreviewScope.wrapRoute(
-              context,
-              state,
-              const PortalDashboardScreen(),
-            ),
-          ),
-        ),
-
-
-        GoRoute(
-          path: '/portal/documents/:documentId',
-          builder: (context, state) {
-            final documentId = state.pathParameters['documentId']!;
-            return _selectable(PortalPreviewScope.wrapRoute(
-              context,
-              state,
-              PortalDocumentDetailScreen(documentId: documentId),
-            ));
-          },
-        ),
-        GoRoute(
-          path: '/portal/projects/:projectId',
-          builder: (context, state) {
-            final projectId = state.pathParameters['projectId']!;
-            return _selectable(PortalPreviewScope.wrapRoute(
-              context,
-              state,
-              PortalProjectScreen(projectId: projectId),
-            ));
-          },
-        ),
-
-        // Vendor Portal routes (public - magic-link auth)
-        GoRoute(
-          path: '/vendor-portal',
-          builder: (context, state) =>
-              _selectable(const VendorPortalLoginScreen()),
-        ),
-        GoRoute(
-          path: '/vendor-portal/dashboard',
-          builder: (context, state) =>
-              _selectable(const VendorPortalDashboardScreen()),
-        ),
-
-        GoRoute(
-          path: '/vendor-portal/work-orders',
-          builder: (context, state) =>
-              _selectable(const VendorPortalWorkOrdersScreen()),
-        ),
-
-
-        GoRoute(
-          path: '/sign/:token',
-          builder: (context, state) {
-            final token = state.pathParameters['token']!;
-            return _selectable(PublicDocumentSignScreen(token: token));
-          },
-        ),
         GoRoute(
           path: '/sign-form/:token',
           builder: (context, state) {
@@ -568,8 +478,6 @@ class AppRouter {
             } else if (location == '/tasks') {
               selectedIndex = 3; // Tasks
               // Schedule removed - merged into Tasks
-            } else if (location.startsWith('/opportunities')) {
-              selectedIndex = 23; // Opportunities (P2-1 pipeline)
             } else if (location.startsWith('/work-orders')) {
               selectedIndex = 24;
             } else if (location.startsWith('/incidents')) {
@@ -909,6 +817,11 @@ class AppRouter {
                   const NoTransitionPage(child: SlaScreen()),
             ),
             GoRoute(
+              path: '/settings/ai',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: IaScreen()),
+            ),
+            GoRoute(
               path: '/settings/sheets',
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: FichasScreen()),
@@ -935,13 +848,10 @@ class AppRouter {
                 if (id == 'new') {
                   return const NoTransitionPage(child: CustomerFormScreen());
                 }
-                final openPortalInvite =
-                    state.uri.queryParameters['openPortalInvite'] == 'true';
                 return NoTransitionPage(
                   child: CustomerDetailScreen(
                     key: ValueKey(id),
                     customerId: id,
-                    openPortalInvite: openPortalInvite,
                   ),
                 );
               },
@@ -1290,8 +1200,6 @@ class AppRouter {
                   VirtualFolderType.dailyLogs,
                   VirtualFolderType.inspections,
                   VirtualFolderType.punchList,
-                  VirtualFolderType.warranties,
-                  VirtualFolderType.specifications,
                 };
                 final initialVirtualFolder =
                     allowedFolders.contains(requestedFolder)

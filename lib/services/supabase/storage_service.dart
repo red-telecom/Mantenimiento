@@ -10,34 +10,6 @@ import '../../utils/image_compress_utils.dart';
 import '../../utils/storage_path_utils.dart';
 import 'enlaces_privados.dart';
 
-/// Thrown when a workspace exceeds its storage quota.
-class StorageQuotaExceededException implements Exception {
-  final int usedBytes;
-  final int limitBytes;
-  final int fileSizeBytes;
-
-  StorageQuotaExceededException({
-    required this.usedBytes,
-    required this.limitBytes,
-    required this.fileSizeBytes,
-  });
-
-  String get usedFormatted => _formatBytes(usedBytes);
-  String get limitFormatted => _formatBytes(limitBytes);
-
-  static String _formatBytes(int bytes) {
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1).replaceFirst('.', ',')} KB';
-    if (bytes < 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1).replaceFirst('.', ',')} MB';
-    }
-    return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1).replaceFirst('.', ',')} GB';
-  }
-
-  @override
-  String toString() =>
-      'Has alcanzado el límite de almacenamiento ($usedFormatted de $limitFormatted usados). Mejora tu plan para tener más almacenamiento.';
-}
-
 /// Supabase implementation of StorageService
 class SupabaseStorageService {
   final SupabaseClient _supabase = Supabase.instance.client;
@@ -56,45 +28,6 @@ class SupabaseStorageService {
     'application/vnd.ms-excel',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   ];
-
-  /// Storage limits per subscription tier (in bytes).
-  static const Map<String, int> _storageLimits = {
-    'free': 1 * 1024 * 1024 * 1024, // 1 GB
-    'pro': 10 * 1024 * 1024 * 1024, // 10 GB
-    'business': 100 * 1024 * 1024 * 1024, // 100 GB
-  };
-
-  /// Get the current storage usage for a workspace (in bytes).
-  Future<int> getWorkspaceStorageUsage(String workspaceId) async {
-    final result = await _supabase.rpc(
-      'get_workspace_storage_usage',
-      params: {'p_workspace_id': workspaceId},
-    );
-    return (result as num?)?.toInt() ?? 0;
-  }
-
-  /// Check if the workspace has enough storage quota for a new file.
-  /// Throws [StorageQuotaExceededException] if the quota would be exceeded.
-  Future<void> _checkStorageQuota(String workspaceId, int fileSizeBytes) async {
-    // Look up workspace subscription tier
-    final workspace = await _supabase
-        .from('workspaces')
-        .select('subscription_tier')
-        .eq('id', workspaceId)
-        .maybeSingle();
-
-    final tier = workspace?['subscription_tier'] as String? ?? 'free';
-    final limitBytes = _storageLimits[tier] ?? _storageLimits['free']!;
-    final usedBytes = await getWorkspaceStorageUsage(workspaceId);
-
-    if (usedBytes + fileSizeBytes > limitBytes) {
-      throw StorageQuotaExceededException(
-        usedBytes: usedBytes,
-        limitBytes: limitBytes,
-        fileSizeBytes: fileSizeBytes,
-      );
-    }
-  }
 
   /// Validate file before upload
   ({bool isValid, String? error}) validateFile(File file, String fileName) {
@@ -294,9 +227,6 @@ class SupabaseStorageService {
         throw Exception(validation.error);
       }
 
-      // Check storage quota before uploading
-      await _checkStorageQuota(workspaceId, file.lengthSync());
-
       // Generate unique filename
       final uniqueFileName = _generateUniqueFileName(fileName);
       final mimeType = lookupMimeType(fileName) ?? 'application/octet-stream';
@@ -433,9 +363,6 @@ class SupabaseStorageService {
       if (!validation.isValid) {
         throw Exception(validation.error);
       }
-
-      // Check storage quota before uploading
-      await _checkStorageQuota(workspaceId, bytes.length);
 
       // Generate unique filename
       final uniqueFileName = _generateUniqueFileName(fileName);
@@ -1109,8 +1036,6 @@ class SupabaseStorageService {
         throw Exception(validation.error);
       }
 
-      await _checkStorageQuota(workspaceId, bytes.length);
-
       final uniqueName = _generateUniqueFileName('${documentId}_$fileName');
       final storagePath = '$workspaceId/payment-attachments/$uniqueName';
       final mimeType = lookupMimeType(fileName) ?? 'application/octet-stream';
@@ -1144,8 +1069,6 @@ class SupabaseStorageService {
     required String documentId,
   }) async {
     try {
-      await _checkStorageQuota(workspaceId, signatureBytes.length);
-
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final fileName = '${documentId}_$timestamp.png';
       final storagePath = '$workspaceId/signatures/$fileName';
