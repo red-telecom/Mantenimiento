@@ -13,6 +13,7 @@ tarea() { # tarea nombre script calendario
 [Unit]
 Description=MantenimientoRed: $1
 After=docker.service
+OnFailure=mr-aviso@%n.service
 [Service]
 Type=oneshot
 Environment=HOME=/root
@@ -29,6 +30,15 @@ WantedBy=timers.target
 F
   chmod 644 "/etc/systemd/system/$1".{service,timer}
 }
+# %i es la unidad que ha fallado. Un aviso por unidad cada 6 horas, para no enviar uno cada 15 minutos.
+cat > /etc/systemd/system/mr-aviso@.service <<F
+[Unit]
+Description=MantenimientoRed: aviso de fallo de %i
+[Service]
+Type=oneshot
+ExecStart=$AQUI/avisar.sh %i
+F
+chmod 644 /etc/systemd/system/mr-aviso@.service
 tarea mr-copia copia.sh '*-*-* 02:30:00'
 tarea mr-restauracion probar-restauracion.sh 'Sun *-*-* 04:00:00'
 tarea mr-salud comprobar.sh '*:0/15'
