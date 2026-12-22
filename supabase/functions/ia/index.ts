@@ -2,8 +2,8 @@
 // Lo que pide una persona se comprueba con su sesión; la clave de servicio solo se usa para reservar, liquidar y leer la conexión.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4";
 import { cifrar, descifrar } from "./cifrado.ts";
-import { direccionAdmitida, Fallo, llamar, type Modelo, proveedores } from "./proveedores.ts";
-import { ejecutar, encargoAgente, type Medios, objeto, Rechazo, revisarCitas } from "./orquesta.ts";
+import { costeOpenRouter, direccionAdmitida, Fallo, llamar, type Modelo, proveedores } from "./proveedores.ts";
+import { ejecutar, encargoAgente, loteQueCabe, type Medios, objeto, Rechazo, revisarCitas } from "./orquesta.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const responde = (estado: number, cuerpo: unknown) => new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...cors, "Content-Type": "application/json" } });
@@ -71,7 +71,8 @@ async function mantener() {
   for (const o of pendientes ?? []) {
     try {
       const j = await llamar({ tipo: o.tipo, clave: await descifrar(entorno("IA_CLAVE"), o.conexion_id, o.clave), modelo: "" }, `/generation?id=${encodeURIComponent(o.id_externo)}`, { segundos: 15 });
-      if (typeof j.data?.total_cost === "number") { await servicio.rpc("ia_conciliar", { p_id: o.id, p_coste: j.data.total_cost, p_moneda: "USD", p_fuente: "consulta" }); conciliadas++; }
+      const coste = costeOpenRouter(j.data?.total_cost, j.data?.is_byok, j.data?.upstream_inference_cost);
+      if (coste !== null) { await servicio.rpc("ia_conciliar", { p_id: o.id, p_coste: coste, p_moneda: "USD", p_fuente: "consulta" }); conciliadas++; }
     } catch { /* se vuelve a intentar en la próxima pasada */ }
   }
   hecho.conciliadas = conciliadas;
@@ -79,7 +80,11 @@ async function mantener() {
   for (const c of viejas ?? []) await comprobar(c.id);
   const { data: trozos } = await servicio.rpc("ia_por_vectorizar");
   if (trozos?.length) {
-    const lote = trozos.filter((x: any) => x.workspace_id === trozos[0].workspace_id && x.modelo_id === trozos[0].modelo_id);
+    const [{ data: f }, { data: m }] = await Promise.all([
+      servicio.from("ia_funciones").select("max_entrada").eq("workspace_id", trozos[0].workspace_id).eq("funcion", "busqueda").single(),
+      servicio.from("ia_modelos").select("contexto").eq("id", trozos[0].modelo_id).single(),
+    ]);
+    const lote = loteQueCabe(trozos.filter((x: any) => x.workspace_id === trozos[0].workspace_id && x.modelo_id === trozos[0].modelo_id), Math.min(f?.max_entrada ?? 0, m?.contexto ?? Infinity));
     try {
       const r = await ejecutar({ empresa: lote[0].workspace_id, usuario: null, peticion: crypto.randomUUID(), funcion: "busqueda", encargo: () => ({ vectores: lote.map((x: any) => x.texto), sesion: "biblioteca" }) }, soloModelo(lote[0].modelo_id));
       const { error } = await servicio.rpc("ia_vectorizar", { p_modelo: lote[0].modelo_id, p_vectores: lote.map((x: any, i: number) => ({ id: x.fragmento_id, vector: JSON.stringify(r.vectores![i]) })) });
@@ -117,6 +122,9 @@ Deno.serve(async (req) => {
         if (/\s/.test(clave)) throw new Rechazo("La clave no puede llevar espacios", 400);
         const { error: no } = await servicio.from("ia_conexiones").update({ clave_cifrada: await cifrar(entorno("IA_CLAVE"), id, clave), clave_pista: clave.length > 12 ? clave.slice(-4) : null, activa: false, estado: "sin_verificar", error: null }).eq("id", id);
         if (no) throw new Rechazo("No se ha podido guardar la clave", 500);
+        const { data: c } = await servicio.from("ia_conexiones").select("workspace_id").eq("id", id).single();
+        const { error: sinRastro } = await servicio.from("settings_audit_events").insert({ workspace_id: c!.workspace_id, actor_user_id: user.id, target_type: "ia_conexiones", target_id: id, event_type: "clave" });
+        if (sinRastro) console.error("ia: cambio de clave sin anotar", sinRastro.code);
       }
       return responde(200, await comprobar(id));
     }

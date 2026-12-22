@@ -44,7 +44,7 @@ Los PDF escaneados los lee el propio servidor (`reconocer.sh`, cada pocos minuto
 
 Se configura en Ajustes › Inteligencia artificial. Viene sin conexiones y con todas las funciones apagadas. Diseño y privacidad: [ADR-0004](adr/0004-ai-administration.md).
 
-1. **Nombrar a quien presta el servicio:** `sudo ./operador-ia.sh correo`. Tiene que ser ya miembro. Es la única persona que ve costes y tarifa; `--quitar` lo retira.
+1. **Nombrar a quien presta el servicio:** `sudo ./operador-ia.sh correo`. Tiene que ser ya miembro. Solo quien está nombrado ve costes y tarifa. Nombrar a otra persona no retira a la anterior: hazlo con `--quitar`.
 2. **Fijar la tarifa** en la pestaña «Servicio». Sin tarifa no se usan modelos de pago del servicio. Su valor no se escribe en este repositorio.
 3. **Conectar:** nueva conexión y poner la clave en el panel; se comprueba al guardarla. Nunca por correo ni por chat.
 4. **Autorizar y activar.** Quien administra decide si ese proveedor puede recibir información de la red.

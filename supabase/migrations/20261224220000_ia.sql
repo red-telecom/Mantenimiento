@@ -226,10 +226,11 @@ begin
   select x.motivo into motivo_ from ia_candidatas(p_workspace, p_funcion) x where x.modelo_id = p_modelo;
   if not found or motivo_ is not null then raise exception '%', coalesce(motivo_, 'Modelo no asignado a esta función') using errcode = '23514'; end if;
   select * into m from ia_modelos where id = p_modelo; select * into c from ia_conexiones where id = m.conexion_id;
-  select count(*) n, bool_or(estado = 'en_curso') en_curso, bool_or(usuario_id is distinct from p_usuario or workspace_id <> p_workspace or funcion <> p_funcion) ajena, coalesce(sum(computo), 0) computo
+  select count(*) n, bool_or(estado = 'en_curso') en_curso, bool_or(estado = 'correcta') hecha, bool_or(usuario_id is distinct from p_usuario or workspace_id <> p_workspace) ajena, coalesce(sum(computo), 0) computo
     into previo from ia_operaciones where peticion = p_peticion;
   if previo.ajena then raise exception 'Sin permiso' using errcode = '42501'; end if;
   if previo.en_curso then raise exception 'La petición ya está en curso' using errcode = '23514'; end if;
+  if previo.hecha then raise exception 'Esa petición ya se ha completado. Haz una nueva' using errcode = '23514'; end if; -- repetirla sería pagar dos veces
   if previo.n >= 20 then raise exception 'Demasiados intentos para la misma petición' using errcode = '23514'; end if;
   if p_usuario is not null and (select count(*) from ia_operaciones where usuario_id = p_usuario and created_at > now() - interval '1 minute') >= 30 then
     raise exception 'Demasiadas peticiones seguidas. Espera un minuto' using errcode = '23514';
@@ -339,6 +340,10 @@ begin
     return r;
   end if;
   perform ia_exigir_conexion(p_id);
+  -- La autorización vale para las condiciones de privacidad que se vieron: si las cambia quien no administra, hay que volver a darla.
+  update ia_conexiones set autorizada = false where id = p_id and autorizada and not permiso_interno(workspace_id, 'ai_admin', 'write')
+    and (coalesce((p->>'sin_retencion')::boolean, sin_retencion) is distinct from sin_retencion
+      or array(select btrim(x) from jsonb_array_elements_text(coalesce(p->'proveedores', '[]')) x where btrim(x) <> '') is distinct from proveedores);
   -- Con otra dirección hay que volver a escribir la clave: así nadie la manda a un sitio distinto de aquel para el que se dio.
   update ia_conexiones set nombre = btrim(p->>'nombre'), sin_retencion = coalesce((p->>'sin_retencion')::boolean, sin_retencion),
     proveedores = array(select btrim(x) from jsonb_array_elements_text(coalesce(p->'proveedores', '[]')) x where btrim(x) <> '') where id = p_id;
@@ -388,7 +393,8 @@ create function public.ia_cambiar_modelo(p_id uuid, p_habilitado boolean, p_dato
 declare c ia_conexiones;
 begin
   select c2.* into c from ia_modelos m join ia_conexiones c2 on c2.id = m.conexion_id where m.id = p_id;
-  perform ia_exigir(c.workspace_id, 'administrar');
+  -- Qué modelos se usan lo decide quien administra; precio y capacidades los anota quien lleva la conexión.
+  if p_datos is null or p_habilitado is distinct from (select habilitado from ia_modelos where id = p_id) then perform ia_exigir(c.workspace_id, 'administrar'); end if;
   update ia_modelos set habilitado = p_habilitado where id = p_id;
   if p_datos is not null then
     if c.tipo in ('openrouter', 'opencode_go') then raise exception 'Este proveedor publica sus precios: se toman del catálogo' using errcode = '23514'; end if;
@@ -446,7 +452,7 @@ begin
   perform ia_exigir(p_workspace, case when p_economia then 'operar' else 'ver' end);
   return query select jsonb_build_object('id', o.id, 'fecha', o.created_at, 'dia', (o.created_at at time zone 'Europe/Madrid')::date, 'usuario_id', o.usuario_id, 'persona', coalesce(nullif(btrim(u.display_name), ''), u.email), 'funcion', o.funcion, 'gestion', o.gestion, 'tipo', o.tipo,
       'proveedor', o.proveedor, 'modelo', o.modelo, 'entrada', o.tokens_entrada, 'salida', o.tokens_salida, 'gratuito', o.gratuito, 'estado', o.estado, 'coste_estado', o.coste_estado, 'importe', o.importe,
-      'estimado', case when o.gestion = 'propia' then o.computo end, 'incluido', o.consumo_incluido, 'duracion_ms', o.duracion_ms, 'intento', o.intento, 'peticion', o.peticion)
+      'estimado', case when o.gestion = 'propia' then o.computo end, 'incluido', case when o.gestion = 'propia' or p_economia then o.consumo_incluido end, 'duracion_ms', o.duracion_ms, 'intento', o.intento, 'peticion', o.peticion)
     || case when p_economia then jsonb_build_object('coste', o.coste, 'moneda', o.moneda, 'cambio', o.cambio, 'cambio_fecha', o.cambio_fecha, 'coste_euros', o.coste_euros, 'multiplicador', o.multiplicador, 'coste_fuente', o.coste_fuente, 'id_externo', o.id_externo) else '{}' end
   from ia_operaciones o left join users u on u.id = o.usuario_id
   where o.workspace_id = p_workspace and o.created_at >= p_desde::timestamp at time zone 'Europe/Madrid' and o.created_at < (p_hasta + 1)::timestamp at time zone 'Europe/Madrid' order by o.created_at desc, o.id;

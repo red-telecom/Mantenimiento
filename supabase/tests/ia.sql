@@ -54,6 +54,17 @@ select pg_temp.igual('y la desautoriza', 'sin_verificar|', (select estado || '|'
 select pg_temp.igual('la clave cifrada no sale en el panel', 'false', (pg_temp.como(1, $$select ia_panel(pg_temp.u(10))::text$$) ~ 'v1\.x\.y')::text);
 select pg_temp.igual('ni en la auditoría', '0', (select count(*)::text from settings_audit_events where workspace_id = pg_temp.u(10) and concat(before_data, after_data) ~ 'v1\.x\.y|clave_cifrada'));
 
+select pg_temp.como(2, $$select ia_guardar_conexion(pg_temp.u(10), pg_temp.c('r'), '{"nombre":"Servicio","sin_retencion":true,"proveedores":[]}')$$);
+select pg_temp.igual('cambiar el nombre conserva la autorización', 'true', (select autorizada::text from ia_conexiones where id = pg_temp.c('r')));
+select pg_temp.como(2, $$select ia_guardar_conexion(pg_temp.u(10), pg_temp.c('r'), '{"nombre":"Servicio","sin_retencion":false,"proveedores":[]}')$$);
+select pg_temp.igual('rebajar la privacidad la retira', 'false', (select autorizada::text from ia_conexiones where id = pg_temp.c('r')));
+select pg_temp.igual('y la vuelve a dar quien administra', '', pg_temp.como(1, $$select ia_cambiar_conexion(pg_temp.c('r'), true, true)$$));
+-- Una conexión del servicio con un proveedor que no publica precios: los anota quien la lleva, sin ser administrador.
+select set_config('ia.s', pg_temp.como(2, $$select ia_guardar_conexion(pg_temp.u(10), null, '{"tipo":"openai","gestion":"operador","nombre":"Directa"}')$$), true);
+select ia_catalogo_guardar(pg_temp.c('s'), '[{"modelo":"directo"}]');
+select pg_temp.igual('quien presta el servicio anota sus precios', '', pg_temp.como(2, format('select ia_cambiar_modelo(%L, false, ''{"entrada":1,"salida":2,"contexto":1000,"capacidades":["texto"]}'')', (select id from ia_modelos where modelo = 'directo'))));
+select pg_temp.igual('quien administra no', 'denegado', pg_temp.como(1, format('select ia_cambiar_modelo(%L, false, ''{"entrada":1}'')', (select id from ia_modelos where modelo = 'directo'))));
+
 -- Catálogo
 select ia_catalogo_guardar(pg_temp.c('r'), '[{"modelo":"libre","capacidades":["texto"],"contexto":100000,"precio_entrada":0,"precio_salida":0},{"modelo":"pago","capacidades":["texto"],"contexto":100000,"precio_entrada":0.000001,"precio_salida":0.000002},{"modelo":"caro","capacidades":["texto"],"contexto":100000,"precio_entrada":0.001,"precio_salida":0.002}]');
 select ia_catalogo_guardar(pg_temp.c('o'), '[{"modelo":"propio"}]');
@@ -62,6 +73,7 @@ grant execute on function pg_temp.m(text) to authenticated;
 select pg_temp.igual('el precio publicado no se cambia a mano', 'rechazado', pg_temp.como(1, $$select ia_cambiar_modelo(pg_temp.m('pago'), true, '{"entrada":1}')$$));
 select pg_temp.igual('habilitar modelos', '', pg_temp.como(1, format('select ia_cambiar_modelo(pg_temp.m(%L), true)', x))) from unnest('{libre,pago,caro}'::text[]) x;
 select pg_temp.igual('anotar precio y capacidades', '', pg_temp.como(1, $$select ia_cambiar_modelo(pg_temp.m('propio'), true, '{"entrada":2,"salida":4,"contexto":100000,"capacidades":["texto"]}')$$));
+select pg_temp.igual('quien presta el servicio no elige modelos', 'denegado', pg_temp.como(2, $$select ia_cambiar_modelo(pg_temp.m('pago'), false)$$));
 select ia_catalogo_guardar(pg_temp.c('o'), '[{"modelo":"propio"}]');
 select pg_temp.igual('el catálogo conserva lo anotado', '0.000002|{texto}', (select trim_scale(precio_entrada) || '|' || capacidades::text from ia_modelos where modelo = 'propio'));
 
@@ -94,6 +106,7 @@ select pg_temp.igual('importe exacto con decimales', '0.00185185183515', trim_sc
 select pg_temp.igual('coste en euros aparte', '0.00061728394505|3|0.5|pago-2026', concat_ws('|', trim_scale(pg_temp.op(101, 'coste_euros')::numeric), pg_temp.op(101, 'multiplicador'), pg_temp.op(101, 'cambio'), pg_temp.op(101, 'modelo')));
 select ia_liquidar(pg_temp.op(101, 'id')::uuid, 'correcta', '{"coste":9}');
 select ia_conciliar(pg_temp.op(101, 'id')::uuid, 9, 'USD', 'consulta');
+select pg_temp.igual('lo completado no se vuelve a pagar', 'Esa petición ya se ha completado. Haz una nueva', pg_temp.reserva(101, 'pago')->>'no');
 select pg_temp.igual('repetir la liquidación no duplica', '0.00185185183515', trim_scale(pg_temp.op(101, 'importe')::numeric)::text);
 
 -- La tarifa nueva no toca lo anterior ni lo reservado

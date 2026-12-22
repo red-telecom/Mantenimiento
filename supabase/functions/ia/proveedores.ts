@@ -58,10 +58,16 @@ const chat = (base: string, extra: Partial<Adaptador> = {}, limite = "max_tokens
 const reparto = (c: Conexion) => ({
   provider: {
     data_collection: "deny", ...(c.sin_retencion ? { zdr: true } : {}), ...(c.proveedores?.length ? { only: c.proveedores } : {}),
-    ...(c.precio_entrada || c.precio_salida || c.precio_peticion
-      ? { max_price: { prompt: Number(((c.precio_entrada ?? 0) * 1e6).toFixed(6)), completion: Number(((c.precio_salida ?? 0) * 1e6).toFixed(6)), request: c.precio_peticion ?? 0 } } : {}),
+    // También con precio cero: si un modelo gratuito pasa a ser de pago, se rechaza en vez de cobrarse.
+    ...(c.precio_entrada != null && c.precio_salida != null
+      ? { max_price: { prompt: Number((c.precio_entrada * 1e6).toFixed(6)), completion: Number((c.precio_salida * 1e6).toFixed(6)), request: c.precio_peticion ?? 0 } } : {}),
   },
 });
+/** Si OpenRouter usa una clave nuestra de otro proveedor, su coste es solo la comisión: hay que sumar lo que cobra ese proveedor o dejarlo por conocer. */
+export const costeOpenRouter = (coste: unknown, claveAjena: unknown, ajeno: unknown): number | null => {
+  const a = numero(coste), b = numero(ajeno);
+  return claveAjena !== true ? a : a === null || b === null ? null : a + b;
+};
 const sesionGo = (sesion: string) => ({ "x-opencode-session": sesion });
 
 export const proveedores: Record<string, Adaptador> = {
@@ -79,7 +85,7 @@ export const proveedores: Record<string, Adaptador> = {
     }),
     redactar: (c, e) => ({ ruta: "/chat/completions", cuerpo: { model: c.modelo, messages: mensajes(e), max_tokens: e.max, ...reparto(c) } }),
     vectores: (c, textos) => ({ ruta: "/embeddings", cuerpo: { model: c.modelo, input: textos, ...reparto(c) } }),
-    leer: (j) => ({ ...leerChat(j), coste: numero(j.usage?.cost) }),
+    leer: (j) => ({ ...leerChat(j), coste: costeOpenRouter(j.usage?.cost, j.usage?.is_byok, j.usage?.cost_details?.upstream_inference_cost) }),
   },
   // «cost» es lo cobrado al saldo: cero dentro de la suscripción. «allowance» es lo que gasta del cupo y «list_cost», una tarifa teórica que no se usa.
   opencode_go: {
@@ -136,7 +142,7 @@ export async function llamar(c: Conexion, ruta: string, opciones: { cuerpo?: Dat
   }
   if (!r.ok) {
     await r.body?.cancel();
-    throw new Fallo(explicacion(r.status), [408, 504, 520, 522, 524].includes(r.status) ? "dudoso" : "no", r.status);
+    throw new Fallo(explicacion(r.status), [408, 500, 502, 504, 520, 522, 524].includes(r.status) ? "dudoso" : "no", r.status);
   }
   try { return await r.json(); } catch { throw new Fallo("La respuesta del proveedor no se entiende o ha llegado cortada", "dudoso"); }
 }

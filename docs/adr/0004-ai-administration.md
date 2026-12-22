@@ -7,14 +7,18 @@
 
 1. **Una sola puerta.** Solo la función `ia` del servidor habla con los proveedores. Hay un adaptador para cada uno: OpenRouter (principal), OpenCode Go, OpenAI, Anthropic, Google Gemini, DeepSeek y cualquier servicio con API compatible. Ningún modelo está escrito en el código: salen del catálogo del proveedor.
 2. **Claves.** Se cifran con AES-256-GCM y una clave que está en el servidor, fuera de la base de datos. Cada una queda ligada a su conexión. La aplicación solo recibe los cuatro últimos caracteres. Al cambiar la dirección de un servicio compatible se borra la clave.
-3. **Dos permisos distintos.** Una conexión no se usa si no está **activa** y **autorizada para información de la red**. La autorización la da quien administra la plataforma, no quien presta el servicio de IA. Lo marcado «Solo para ingeniería» no se envía nunca.
+3. **Dos permisos distintos.** Una conexión no se usa si no está **activa** y **autorizada para información de la red**. La autorización la da quien administra la plataforma, no quien presta el servicio de IA. Si este cambia después las condiciones de privacidad, hay que volver a autorizarla. Lo marcado «Solo para ingeniería» no se envía nunca.
 4. **Orquestación.** Cada función tiene sus modelos por orden, preferencia por gratuitos, permiso para pasar a modelos de pago, capacidades exigidas y límites de tokens, tiempo y coste. Solo se prueban los modelos de esa lista.
 5. **Límites que se cumplen.** Antes de llamar se reserva el coste máximo posible, de una en una por empresa. Si no cabe en el límite de la petición, de la función o del mes, no se llama. Sin presupuesto mensual, solo se usan modelos gratuitos.
-6. **Coste conocido o pendiente.** Se guarda el que comunica el proveedor. Si no lo comunica, la operación queda pendiente y cuenta por su máximo. OpenRouter se consulta después de forma automática; los demás se anotan a mano. Los precios de catálogo sirven para limitar, nunca como coste cobrado.
+6. **Coste conocido o pendiente.** Se guarda el que comunica el proveedor. Si no lo comunica, la operación queda pendiente y cuenta por su máximo. OpenRouter se consulta después de forma automática; los demás se anotan a mano. Los precios de catálogo sirven para limitar, nunca como coste cobrado. Un error 500 o 502 del proveedor puede haberse cobrado y también queda pendiente.
 7. **Tarifa.** Las conexiones **del servicio** se facturan multiplicando el coste efectivo por la tarifa vigente al empezar la petición. La tarifa se configura en la instalación y su valor no se publica aquí. Cambiarla no afecta a lo anterior. Las conexiones **propias** no generan cargo: las factura el proveedor.
-8. **Quién ve el dinero.** El coste de adquisición, la tarifa y el margen solo los ve quien presta el servicio, nombrado desde el servidor. Quien administra la plataforma ve el importe facturable y se le indica que lleva aplicada la tarifa del servicio. La base de datos lo impone; no depende de ocultar pantallas.
+8. **Quién ve el dinero.** El coste de adquisición, la tarifa y el margen solo los ve quien presta el servicio, nombrado desde el servidor. Quien administra la plataforma ve el importe facturable y se le indica que lleva aplicada la tarifa del servicio. La base de datos lo impone; no depende de ocultar pantallas. Límite conocido: con el importe, el modelo y los tokens de una operación, que se enseñan a propósito, y los precios públicos del proveedor se puede estimar la tarifa. Evitarlo exigiría ocultar el modelo o los tokens a quien paga.
 9. **Conversión.** Los costes en dólares se pasan a euros con el cambio de referencia diario del Banco Central Europeo. Se guardan la moneda original, el cambio y su fecha.
 10. **La IA propone.** Redacta con fuentes citadas, propone clasificación e informes. No cambia incidencias, plazos ni la red. Una cita que no corresponde a una fuente enviada se elimina.
+
+## Riesgo aceptado
+
+La dirección de un servicio compatible se comprueba en cada uso, pero el nombre se resuelve otra vez al conectar. El riesgo es bajo: se exige HTTPS con certificado válido para ese nombre, no se siguen redirecciones y solo la escribe quien administra.
 
 ## OpenCode Go
 

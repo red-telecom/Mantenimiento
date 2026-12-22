@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cifrar, descifrar } from "../../../supabase/functions/ia/cifrado.ts";
-import { direccionAdmitida, Fallo, generar, proveedores } from "../../../supabase/functions/ia/proveedores.ts";
-import { ejecutar, encargoAgente, objeto, revisarCitas } from "../../../supabase/functions/ia/orquesta.ts";
+import { costeOpenRouter, direccionAdmitida, Fallo, generar, proveedores } from "../../../supabase/functions/ia/proveedores.ts";
+import { ejecutar, encargoAgente, loteQueCabe, objeto, revisarCitas } from "../../../supabase/functions/ia/orquesta.ts";
 
 const json = (cuerpo, estado = 200) => async () => new Response(JSON.stringify(cuerpo), { status: estado });
 const encargo = { sistema: "S", texto: "T", max: 50, sesion: "s" };
@@ -28,6 +28,16 @@ test("OpenRouter: privacidad, proveedores admitidos, precio máximo y coste comu
   assert.equal(enviado.headers.Authorization, "Bearer k-secreta");
   assert.equal(enviado.redirect, "error");
   assert.deepEqual([r.coste, r.modelo, r.proveedor, r.id, r.entrada, r.salida], [0.0000123, "m-2026", "Azure", "gen-1", 10, 2]);
+});
+
+test("OpenRouter: un modelo gratuito no puede pasar a ser de pago sin avisar", async () => {
+  let p;
+  await generar(con("openrouter", { precio_entrada: 0, precio_salida: 0, precio_peticion: 0 }), encargo, 5, async (_, o) => { p = JSON.parse(o.body).provider; return bien(); });
+  assert.deepEqual(p.max_price, { prompt: 0, completion: 0, request: 0 });
+});
+
+test("OpenRouter con clave de otro proveedor: se suma lo que cobra o queda por conocer", () => {
+  assert.deepEqual([costeOpenRouter(0.1, false, 9), costeOpenRouter(0.01, true, 0.2), costeOpenRouter(0.01, true, null), costeOpenRouter(undefined, false, null)], [0.1, 0.21000000000000002, null, null]);
 });
 
 test("un coste que no se comunica no se inventa", async () => {
@@ -62,7 +72,7 @@ test("qué fallos pueden haberse cobrado", async () => {
   const cobro = (pedir) => generar(con("openai"), encargo, 5, pedir).then(() => "bien", (e) => (assert.ok(e instanceof Fallo && !e.message.includes("k-secreta")), e.cobro));
   assert.equal(await cobro(json({ error: "k-secreta" }, 429)), "no");
   assert.equal(await cobro(json({}, 503)), "no");
-  assert.equal(await cobro(json({}, 504)), "dudoso");
+  for (const e of [500, 502, 504]) assert.equal(await cobro(json({}, e)), "dudoso", e);
   assert.equal(await cobro(json({ choices: [{ message: { content: " " } }] })), "dudoso");
   assert.equal(await cobro(async () => { throw new TypeError("connection closed before message completed"); }), "dudoso");
   assert.equal(await cobro(async () => { throw new TypeError("dns error: no record"); }), "no");
@@ -127,6 +137,23 @@ test("una petición en curso no se repite con otro modelo", async () => {
   const m = medios({ a: bien, b: bien }, { reservas: { a: "La petición ya está en curso" } });
   await assert.rejects(ejecutar(trabajo, m), /en curso/);
   assert.deepEqual(m.apuntes, []);
+});
+test("una petición ya completada no se vuelve a pagar con otro modelo", async () => {
+  const m = medios({ a: bien, b: bien }, { reservas: { a: "Esa petición ya se ha completado. Haz una nueva" } });
+  await assert.rejects(ejecutar(trabajo, m), /completado/);
+  assert.deepEqual(m.apuntes, []);
+});
+test("si no se puede guardar la liquidación, se repite", async () => {
+  const m = medios({ a: bien }), rpc = m.rpc;
+  let veces = 0;
+  m.rpc = async (n, d) => (n === "ia_liquidar" && ++veces === 1 ? { data: null, error: { code: "08006" } } : rpc(n, d));
+  await ejecutar(trabajo, m);
+  assert.deepEqual([veces, m.apuntes], [2, ["reserva a", "correcta op-a 0.1"]]);
+});
+test("los vectores van en lotes que caben en el límite", () => {
+  const t = (n) => ({ texto: "x".repeat(n) });
+  assert.equal(loteQueCabe([t(1000), t(1000), t(1000)], 1000).length, 2);
+  assert.equal(loteQueCabe([t(5000), t(10)], 1000).length, 1);
 });
 test("respeta el tiempo total y aparta una clave que no vale", async () => {
   let t = 0;

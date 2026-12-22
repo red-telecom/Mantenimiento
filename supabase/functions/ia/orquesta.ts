@@ -12,6 +12,13 @@ export function tokensMaximos(e: Encargo | { vectores: string[] }): number {
   return "vectores" in e ? Math.ceil(e.vectores.reduce((n, t) => n + bytes(t), 0) / 2) : Math.ceil((bytes(e.sistema) + bytes(e.texto)) / 2) + (e.imagen ? 20000 : 0) + 50;
 }
 
+/** Los primeros fragmentos que caben en el límite; uno como mínimo, para que un fragmento demasiado largo se vea como error y no como nada que hacer. */
+export function loteQueCabe<T extends { texto: string }>(trozos: T[], limite: number): T[] {
+  let n = 1;
+  while (n < trozos.length && tokensMaximos({ vectores: trozos.slice(0, n + 1).map((t) => t.texto) }) <= limite) n++;
+  return trozos.slice(0, n);
+}
+
 export async function ejecutar(t: Trabajo, m: Medios): Promise<Resultado & { operacion: string }> {
   const ahora = m.ahora ?? Date.now;
   const f = await m.ajustes(t.empresa, t.funcion);
@@ -27,13 +34,19 @@ export async function ejecutar(t: Trabajo, m: Medios): Promise<Resultado & { ope
     if (quedan < 3) { ultimo = "Se ha agotado el tiempo de la función"; break; }
     const { data: r, error: no } = await m.rpc("ia_reservar", { p_workspace: t.empresa, p_usuario: t.usuario, p_peticion: t.peticion, p_funcion: t.funcion, p_modelo: candidato.modelo_id, p_entrada: entrada, p_salida: f.max_salida });
     if (no) {
-      if (no.code !== "23514" || /en curso|seguidas|intentos/.test(no.message)) throw new Rechazo(no.code === "23514" ? no.message : "No se ha podido reservar la petición", no.code === "42501" ? 403 : 409);
+      if (no.code !== "23514" || /en curso|completado|seguidas|intentos/.test(no.message)) throw new Rechazo(no.code === "23514" ? no.message : "No se ha podido reservar la petición", no.code === "42501" ? 403 : 409);
       ultimo = no.message; // no cabe en los límites con este modelo: quizá sí con el siguiente
       continue;
     }
     const liquidar = async (estado: string, x: Resultado, fallo?: string) => {
-      const { error: e } = await m.rpc("ia_liquidar", { p_id: r.operacion, p_estado: estado, p: { modelo: x.modelo, proveedor: x.proveedor, id: x.id, entrada: x.entrada, salida: x.salida, coste: x.coste, incluido: x.incluido, moneda: "USD", error: fallo } });
-      if (e) console.error("ia: operación sin liquidar", r.operacion, e.code); // la recoge la tarea de conciliación
+      const datos = { p_id: r.operacion, p_estado: estado, p: { modelo: x.modelo, proveedor: x.proveedor, id: x.id, entrada: x.entrada, salida: x.salida, coste: x.coste, incluido: x.incluido, moneda: "USD", error: fallo } };
+      // Repetirla no duplica nada. Si no se pudiera guardar, la tarea de conciliación la deja pendiente y el identificador queda en el registro.
+      for (const espera of [500, 2000, 0]) {
+        const { error: e } = await m.rpc("ia_liquidar", datos);
+        if (!e) return;
+        if (!espera) console.error("ia: operación sin liquidar", r.operacion, x.id, e.code);
+        else await new Promise((s) => setTimeout(s, espera));
+      }
     };
     let clave: string;
     try { clave = await m.descifrar(r.conexion, r.clave); } catch {
