@@ -4,14 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/workspace_member.dart';
 import '../../models/role_permissions.dart';
-import '../../models/vehicle.dart';
 import '../../models/workspace_role_template.dart';
 import '../../models/user.dart';
 import '../../models/user_role.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/workspace_provider.dart';
 import '../../services/service_locator.dart';
-import '../../services/supabase/vehicle_service.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/module_permissions.dart';
 import '../../utils/table_column_visibility.dart';
@@ -27,7 +25,6 @@ import '../settings/skills_management_screen.dart';
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
 import '../../widgets/common/zero_items_action_empty_state.dart';
 import '../../widgets/adaptive_navigation.dart';
-import '../../utils/currency_utils.dart';
 
 class TeamScreen extends StatefulWidget {
   final String? initialTab;
@@ -56,28 +53,20 @@ class _TeamScreenState extends State<TeamScreen> {
 
   // Column visibility for the members table.
   // Persisted per-device under [_columnPrefsKey] so each user's chosen
-  // layout survives reloads. The Vehicles column is hidden by default —
-  // it's behind one extra query and only matters for fleet-using teams,
-  // so opt-in keeps the toolbar quiet for everyone else.
+  // layout survives reloads.
   static const _allColumns = <String>[
     'email',
     'role',
-    'hourly',
-    'weekly',
     'joined',
   ];
   static const _defaultVisibleColumns = <String>[
     'email',
     'role',
-    'hourly',
-    'weekly',
     'joined',
   ];
   static const _columnNames = <String, String>{
     'email': 'Correo',
     'role': 'Rol',
-    'hourly': 'Salario por hora',
-    'weekly': 'Salario semanal',
     'joined': 'Alta',
   };
   static const _columnPrefsKey = 'team_visible_columns';
@@ -86,11 +75,6 @@ class _TeamScreenState extends State<TeamScreen> {
     _defaultVisibleColumns,
   );
   bool _columnPrefsLoaded = false;
-
-  // Vehicles bucketed by user id (primary OR current driver). Loaded once
-  // per workspace and cached so toggling the column doesn't re-fetch.
-  Future<Map<String, List<Vehicle>>>? _vehiclesByUserFuture;
-  String? _vehiclesLoadedForWorkspace;
 
   @override
   void initState() {
@@ -123,41 +107,6 @@ class _TeamScreenState extends State<TeamScreen> {
   void _toggleColumn(String columnId) {
     setState(() => _colVis = _colVis.toggle(columnId));
     _saveColumnPreferences();
-  }
-
-  /// Fetch every vehicle in the workspace once and bucket by user id.
-  /// Each vehicle appears under its primary driver *and* its current
-  /// driver (if different) so a member with handed-off keys still shows
-  /// up in the row. One query is cheaper than per-row N queries; for
-  /// workspaces with hundreds of vehicles this still fits in one round
-  /// trip.
-  Future<Map<String, List<Vehicle>>> _loadVehiclesByUser(
-    String workspaceId,
-  ) async {
-    final service = SupabaseVehicleService(workspaceId: workspaceId);
-    final vehicles = await service.getVehiclesOnce();
-    final byUser = <String, List<Vehicle>>{};
-    for (final v in vehicles) {
-      final primary = v.assignedToUserId;
-      final current = v.currentDriverId;
-      if (primary != null && primary.isNotEmpty) {
-        byUser.putIfAbsent(primary, () => []).add(v);
-      }
-      if (current != null && current.isNotEmpty && current != primary) {
-        byUser.putIfAbsent(current, () => []).add(v);
-      }
-    }
-    return byUser;
-  }
-
-  Future<Map<String, List<Vehicle>>> _ensureVehiclesLoaded(String workspaceId) {
-    if (_vehiclesByUserFuture != null &&
-        _vehiclesLoadedForWorkspace == workspaceId) {
-      return _vehiclesByUserFuture!;
-    }
-    _vehiclesLoadedForWorkspace = workspaceId;
-    _vehiclesByUserFuture = _loadVehiclesByUser(workspaceId);
-    return _vehiclesByUserFuture!;
   }
 
   Future<void> _loadRoleTemplatesForWorkspace(String workspaceId) async {
@@ -319,8 +268,6 @@ class _TeamScreenState extends State<TeamScreen> {
   Future<void> _updateMemberSettings(
     BuildContext context,
     WorkspaceMember member, {
-    double? hourlyRate,
-    double? weeklyWage,
     Map<String, String>? modulePermissions,
     String? interfaceMode,
   }) async {
@@ -328,23 +275,9 @@ class _TeamScreenState extends State<TeamScreen> {
       await _memberService.updateMemberSettings(
         workspaceId: member.workspaceId,
         userId: member.userId,
-        hourlyRate: hourlyRate,
-        weeklyWage: weeklyWage,
         modulePermissions: modulePermissions,
         interfaceMode: interfaceMode,
       );
-
-      // If we just changed the current user's own wage, refresh the cached
-      // workspace memberships so screens reading WorkspaceProvider (e.g. the
-      // clock-in wage gate, R012) pick it up without a full reload.
-      if (mounted && (hourlyRate != null || weeklyWage != null)) {
-        final auth = context.read<AuthProvider>();
-        if (auth.appUser?.id == member.userId) {
-          await context
-              .read<WorkspaceProvider>()
-              .loadWorkspaces(member.userId);
-        }
-      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -519,10 +452,6 @@ class _TeamScreenState extends State<TeamScreen> {
     final workspaceProvider = context.watch<WorkspaceProvider>();
     final currentUser = authProvider.appUser;
     final workspaceId = currentUser?.currentWorkspaceId;
-    final defaultHourlyRate =
-        workspaceProvider.activeWorkspace?.defaultHourlyRate;
-    final defaultWeeklyWage =
-        workspaceProvider.activeWorkspace?.defaultWeeklyWage;
 
     if (currentUser == null || workspaceId == null) {
       return const Scaffold(body: Center(child: Text('No hay ningún espacio de trabajo seleccionado')));
@@ -608,8 +537,6 @@ class _TeamScreenState extends State<TeamScreen> {
                   _buildMembersTab(
                     workspaceId: workspaceId,
                     currentUserId: currentUser.id,
-                    defaultHourlyRate: defaultHourlyRate,
-                    defaultWeeklyWage: defaultWeeklyWage,
                   ),
                   TeamCapacityTab(
                     workspaceId: workspaceId,
@@ -633,8 +560,6 @@ class _TeamScreenState extends State<TeamScreen> {
   Widget _buildMembersTab({
     required String workspaceId,
     required String currentUserId,
-    required double? defaultHourlyRate,
-    required double? defaultWeeklyWage,
   }) {
     return Column(
       children: [
@@ -744,8 +669,6 @@ class _TeamScreenState extends State<TeamScreen> {
                           members,
                           currentUserId,
                           isCurrentUserAdmin,
-                          defaultHourlyRate,
-                          defaultWeeklyWage,
                           workspaceId,
                         );
                       } else {
@@ -754,8 +677,6 @@ class _TeamScreenState extends State<TeamScreen> {
                           members,
                           currentUserId,
                           isCurrentUserAdmin,
-                          defaultHourlyRate,
-                          defaultWeeklyWage,
                         );
                       }
                     },
@@ -774,8 +695,6 @@ class _TeamScreenState extends State<TeamScreen> {
     List<WorkspaceMember> members,
     String currentUserId,
     bool isCurrentUserAdmin,
-    double? defaultHourlyRate,
-    double? defaultWeeklyWage,
     String workspaceId,
   ) {
     // Filter members based on search query
@@ -784,17 +703,6 @@ class _TeamScreenState extends State<TeamScreen> {
       // We'll filter once we have user details
       return true;
     }).toList();
-
-    // Only fetch vehicles when the column is on — avoids a query for
-    // workspaces that don't use the fleet feature.
-    final vehiclesFuture = _isColumnVisible('vehicles')
-        ? _ensureVehiclesLoaded(workspaceId)
-        : Future.value(<String, List<Vehicle>>{});
-
-    return FutureBuilder<Map<String, List<Vehicle>>>(
-      future: vehiclesFuture,
-      builder: (context, snapshot) {
-        final vehiclesByUser = snapshot.data ?? const <String, List<Vehicle>>{};
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.base),
@@ -837,35 +745,11 @@ class _TeamScreenState extends State<TeamScreen> {
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
-                      if (_isColumnVisible('hourly'))
-                        const Expanded(
-                          flex: 2,
-                          child: Text(
-                            'Salario por hora',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      if (_isColumnVisible('weekly'))
-                        const Expanded(
-                          flex: 2,
-                          child: Text(
-                            'Salario semanal',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ),
                       if (_isColumnVisible('joined'))
                         const Expanded(
                           flex: 2,
                           child: Text(
                             'Alta',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      if (_isColumnVisible('vehicles'))
-                        const Expanded(
-                          flex: 3,
-                          child: Text(
-                            'Vehículos',
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -888,9 +772,6 @@ class _TeamScreenState extends State<TeamScreen> {
                       member,
                       currentUserId,
                       isCurrentUserAdmin,
-                      defaultHourlyRate,
-                      defaultWeeklyWage,
-                      vehiclesByUser[member.userId] ?? const <Vehicle>[],
                     );
                   },
                 ),
@@ -898,8 +779,6 @@ class _TeamScreenState extends State<TeamScreen> {
             ),
           ),
         );
-      },
-    );
   }
 
   Widget _buildTableRow(
@@ -907,9 +786,6 @@ class _TeamScreenState extends State<TeamScreen> {
     WorkspaceMember member,
     String currentUserId,
     bool isCurrentUserAdmin,
-    double? defaultHourlyRate,
-    double? defaultWeeklyWage,
-    List<Vehicle> memberVehicles,
   ) {
     return FutureBuilder<AppUser?>(
       future: _userService.getUserById(member.userId),
@@ -921,21 +797,6 @@ class _TeamScreenState extends State<TeamScreen> {
         final selectedTemplate = _templateForMember(member);
         final displayRoleName = _displayRoleNameForMember(member);
         final isAdminMember = _isAdminMember(member);
-        final hourlyDisplay = _formatWage(
-          member.hourlyRate,
-          defaultHourlyRate,
-          fallbackLabel: 'Fijar salario',
-        );
-        final weeklyDisplay = _formatWage(
-          member.weeklyWage,
-          defaultWeeklyWage,
-          fallbackLabel: 'Fijar salario',
-        );
-        final hourlyIsDefault =
-            member.hourlyRate == null && defaultHourlyRate != null;
-        final weeklyIsDefault =
-            member.weeklyWage == null && defaultWeeklyWage != null;
-
         // Filter based on search query
         if (_searchQuery.isNotEmpty &&
             !displayName.toLowerCase().contains(_searchQuery) &&
@@ -1100,58 +961,6 @@ class _TeamScreenState extends State<TeamScreen> {
                   ),
                 ),
 
-                // Hourly Wage
-                if (_isColumnVisible('hourly'))
-                  Expanded(
-                    flex: 2,
-                    child: isCurrentUserAdmin
-                        ? InkWell(
-                            onTap: () =>
-                                _showCompensationDialog(context, member),
-                            child: Text(
-                              hourlyDisplay,
-                              style: TextStyle(
-                                color: member.hourlyRate != null
-                                    ? null
-                                    : (hourlyIsDefault
-                                          ? AppColors.textPrimary
-                                          : AppColors.info),
-                                decoration: member.hourlyRate != null ||
-                                        hourlyIsDefault
-                                    ? null
-                                    : TextDecoration.underline,
-                              ),
-                            ),
-                          )
-                        : Text(hourlyDisplay),
-                  ),
-
-                // Weekly Wage
-                if (_isColumnVisible('weekly'))
-                  Expanded(
-                    flex: 2,
-                    child: isCurrentUserAdmin
-                        ? InkWell(
-                            onTap: () =>
-                                _showCompensationDialog(context, member),
-                            child: Text(
-                              weeklyDisplay,
-                              style: TextStyle(
-                                color: member.weeklyWage != null
-                                    ? null
-                                    : (weeklyIsDefault
-                                          ? AppColors.textPrimary
-                                          : AppColors.info),
-                                decoration: member.weeklyWage != null ||
-                                        weeklyIsDefault
-                                    ? null
-                                    : TextDecoration.underline,
-                              ),
-                            ),
-                          )
-                        : Text(weeklyDisplay),
-                  ),
-
                 // Joined date
                 if (_isColumnVisible('joined'))
                   Expanded(
@@ -1163,13 +972,6 @@ class _TeamScreenState extends State<TeamScreen> {
                         fontSize: 13,
                       ),
                     ),
-                  ),
-
-                // Vehicles
-                if (_isColumnVisible('vehicles'))
-                  Expanded(
-                    flex: 3,
-                    child: _VehiclesCell(vehicles: memberVehicles),
                   ),
 
                 // Actions
@@ -1215,8 +1017,6 @@ class _TeamScreenState extends State<TeamScreen> {
     List<WorkspaceMember> members,
     String currentUserId,
     bool isCurrentUserAdmin,
-    double? defaultHourlyRate,
-    double? defaultWeeklyWage,
   ) {
     return ListView.builder(
       padding: const EdgeInsets.all(AppSpacing.base),
@@ -1228,8 +1028,6 @@ class _TeamScreenState extends State<TeamScreen> {
           member,
           currentUserId,
           isCurrentUserAdmin,
-          defaultHourlyRate,
-          defaultWeeklyWage,
         );
       },
     );
@@ -1240,8 +1038,6 @@ class _TeamScreenState extends State<TeamScreen> {
     WorkspaceMember member,
     String currentUserId,
     bool isCurrentUserAdmin,
-    double? defaultHourlyRate,
-    double? defaultWeeklyWage,
   ) {
     return FutureBuilder<AppUser?>(
       future: _userService.getUserById(member.userId),
@@ -1357,36 +1153,6 @@ class _TeamScreenState extends State<TeamScreen> {
                       children: [
                         _buildInfoChip(
                           context,
-                          icon: Icons.attach_money,
-                          label: _formatWage(
-                            member.hourlyRate,
-                            defaultHourlyRate,
-                            fallbackLabel: 'Sin salario por hora',
-                            includeLabel: true,
-                            labelPrefix: 'Por hora',
-                          ),
-                          color: AppColors.info,
-                          onTap: isCurrentUserAdmin
-                              ? () => _showCompensationDialog(context, member)
-                              : null,
-                        ),
-                        _buildInfoChip(
-                          context,
-                          icon: Icons.payments_outlined,
-                          label: _formatWage(
-                            member.weeklyWage,
-                            defaultWeeklyWage,
-                            fallbackLabel: 'Sin salario semanal',
-                            includeLabel: true,
-                            labelPrefix: 'Semanal',
-                          ),
-                          color: AppColors.financialAccent,
-                          onTap: isCurrentUserAdmin
-                              ? () => _showCompensationDialog(context, member)
-                              : null,
-                        ),
-                        _buildInfoChip(
-                          context,
                           icon: Icons.shield_outlined,
                           label: _permissionSummary(_effectivePermissionsForMember(member)),
                           color: AppColors.messageAccent,
@@ -1445,28 +1211,6 @@ class _TeamScreenState extends State<TeamScreen> {
         ),
       ),
     );
-  }
-
-  String _formatWage(
-    double? memberValue,
-    double? defaultValue, {
-    required String fallbackLabel,
-    bool includeLabel = false,
-    String labelPrefix = '',
-  }) {
-    final format = (double value) => '${importe(value)}';
-    String value;
-    if (memberValue != null) {
-      value = format(memberValue);
-    } else if (defaultValue != null) {
-      value = 'Predeterminado: ${format(defaultValue)}';
-    } else {
-      value = fallbackLabel;
-    }
-    if (!includeLabel || labelPrefix.isEmpty) {
-      return value;
-    }
-    return '$labelPrefix: $value';
   }
 
   Widget _buildMemberActions(
@@ -1588,84 +1332,6 @@ class _TeamScreenState extends State<TeamScreen> {
         selectedTemplate,
         isCurrentUserAdmin,
       );
-    }
-  }
-
-  Future<void> _showCompensationDialog(
-    BuildContext context,
-    WorkspaceMember member,
-  ) async {
-    final hourlyController = TextEditingController(
-      text: member.hourlyRate?.toString() ?? '',
-    );
-    final weeklyController = TextEditingController(
-      text: member.weeklyWage?.toString() ?? '',
-    );
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Actualizar salarios'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            StackedField(
-              label: 'Salario por hora (€)',
-              child: TextField(
-                controller: hourlyController,
-                decoration: const InputDecoration(
-                  prefixText: '€ ',
-                  hintText: '0.00',
-                ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                autofocus: true,
-              ),
-            ),
-            const SizedBox(height: 12),
-            StackedField(
-              label: 'Salario semanal (€)',
-              child: TextField(
-                controller: weeklyController,
-                decoration: const InputDecoration(
-                  prefixText: '€ ',
-                  hintText: '0.00',
-                ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && mounted) {
-      final rate = hourlyController.text.trim().isEmpty
-          ? null
-          : double.tryParse(hourlyController.text.trim());
-      final weeklyWage = weeklyController.text.trim().isEmpty
-          ? null
-          : double.tryParse(weeklyController.text.trim());
-      if (rate != null || weeklyWage != null) {
-        _updateMemberSettings(
-          context,
-          member,
-          hourlyRate: rate,
-          weeklyWage: weeklyWage,
-        );
-      }
     }
   }
 
@@ -1978,94 +1644,6 @@ class _TeamScreenState extends State<TeamScreen> {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Renders a member's vehicles in the team table row. Shows up to two
-/// names inline with a "+N" overflow chip; tap any chip to jump to the
-/// vehicle detail. The cell stays empty (subtle dash) when the member
-/// has no fleet attachment, since most teams will have non-driver members
-/// and a row of "—" is noisier than blank.
-class _VehiclesCell extends StatelessWidget {
-  final List<Vehicle> vehicles;
-
-  const _VehiclesCell({required this.vehicles});
-
-  @override
-  Widget build(BuildContext context) {
-    if (vehicles.isEmpty) {
-      return const Text(
-        '—',
-        style: TextStyle(color: AppColors.textTertiary),
-      );
-    }
-
-    const maxInline = 2;
-    final shown = vehicles.take(maxInline).toList();
-    final overflow = vehicles.length - shown.length;
-
-    return Wrap(
-      spacing: 6,
-      runSpacing: 4,
-      children: [
-        for (final v in shown)
-          _VehicleChip(
-            label: v.name.isNotEmpty
-                ? v.name
-                : (v.licensePlate.isNotEmpty ? v.licensePlate : 'Vehículo'),
-            onTap: () => context.push('/vehicles/${v.id}'),
-          ),
-        if (overflow > 0)
-          _VehicleChip(label: '+$overflow', onTap: null, dense: true),
-      ],
-    );
-  }
-}
-
-class _VehicleChip extends StatelessWidget {
-  final String label;
-  final VoidCallback? onTap;
-  final bool dense;
-
-  const _VehicleChip({required this.label, this.onTap, this.dense = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final content = Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: dense ? 6 : 8,
-        vertical: 2,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (!dense) ...[
-            const Icon(
-              Icons.directions_car,
-              size: 13,
-              color: AppColors.textTertiary,
-            ),
-            const SizedBox(width: 4),
-          ],
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-    if (onTap == null) return content;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: content,
     );
   }
 }
