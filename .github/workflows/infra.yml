@@ -26,30 +26,13 @@ jobs:
           sudo WEB_BIND=127.0.0.1: APP_DOMAIN="$APP_DOMAIN" API_DOMAIN="$API_DOMAIN" deployment/mantenimientored/instalar.sh
       - name: Comprobar
         run: sudo deployment/mantenimientored/comprobar.sh
-      - name: Matriz de permisos por rol
-        run: >
-          sudo docker exec -i supabase-db
-          psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/tests/permisos.sql
-      - name: Reglas de zonas e infraestructura
-        run: >
-          sudo docker exec -i supabase-db
-          psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/tests/zonas.sql
-      - name: Motor de SLA
-        run: >
-          sudo docker exec -i supabase-db
-          psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/tests/sla.sql
-      - name: Incidencias, tickets y órdenes
-        run: >
-          sudo docker exec -i supabase-db
-          psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/tests/incidencias.sql
-      - name: Cuadrillas y asignación de órdenes
-        run: >
-          sudo docker exec -i supabase-db
-          psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/tests/asignaciones.sql
-      - name: Material entregado
-        run: >
-          sudo docker exec -i supabase-db
-          psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/tests/material.sql
+      - name: Pruebas de la base de datos
+        run: |
+          for t in supabase/tests/*.sql; do
+            echo "== $t"
+            sudo docker exec -i supabase-db psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres < "$t" 2>&1 | grep -v 'bien:'
+          done
+        shell: bash # con pipefail: el fallo de psql no se pierde
       - name: Los ficheros no se abren sin permiso ni tras caducar
         run: sudo CI=true deployment/mantenimientored/pruebas/ficheros.sh
       - name: Alta de una cuenta

@@ -112,6 +112,7 @@ const Map<String, String> _crumbLabels = {
   'work-orders': 'Órdenes de trabajo',
   'crews': 'Cuadrillas',
   'incidents': 'Incidencias',
+  'preventive': 'Preventivo',
   'equipment': 'Equipos',
   'field-forms': 'Formularios',
   'forms': 'Formularios',

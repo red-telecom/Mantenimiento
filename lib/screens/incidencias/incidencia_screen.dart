@@ -215,6 +215,8 @@ class _IncidenciaScreenState extends State<IncidenciaScreen> {
         'Pasa de «${estadosIncidencia[d['antes']]}» a «${estadosIncidencia[d['despues']]}»${d['motivo'] == null ? '' : ': ${d['motivo']}'}',
       'objetivo' =>
         '${objetivosSla[d['objetivo']]}, hecho el ${fechaHora(fechaDe(d['momento'])!)}',
+      'aviso' =>
+        'Aviso enviado por el plazo «${objetivosSla[d['objetivo']]}», que vence el ${fechaHora(fechaDe(d['vence_en'])!)}. Personas avisadas: ${d['personas']}',
       _ => () {
           final campos = {
             for (final c in d.keys)

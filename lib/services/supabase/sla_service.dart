@@ -53,6 +53,11 @@ String textoPlazo(int minutos) {
   return [if (horas > 0) '$horas h', if (resto > 0) '$resto min'].join(' ');
 }
 
+/// «30 min antes de vencer», «Al vencer», «2 h después de vencer».
+String textoAviso(int minutos) => minutos == 0
+    ? 'Al vencer'
+    : '${textoPlazo(minutos.abs())} ${minutos > 0 ? 'antes' : 'después'} de vencer';
+
 /// Calendarios, políticas con versiones y reglas de asignación (MR-019, MR-020).
 class SlaService {
   SlaService(this._empresa);
@@ -118,6 +123,21 @@ class SlaService {
     }) as List;
     return Fila.from(filas.single as Map);
   }
+
+  Future<List<Fila>> avisos() => _bd
+      .from('sla_avisos')
+      .select()
+      .eq('workspace_id', _empresa)
+      .order('minutos', ascending: false);
+
+  Future<Map<String?, String>> roles() async => {
+        for (final r in await _bd
+            .from('workspace_role_templates')
+            .select('id, name')
+            .eq('workspace_id', _empresa)
+            .order('name'))
+          r['id'] as String: r['name'] as String,
+      };
 
   /// Zonas con infraestructura cuyo plazo no está claro, con las prioridades afectadas.
   Future<List<Fila>> cobertura() async =>

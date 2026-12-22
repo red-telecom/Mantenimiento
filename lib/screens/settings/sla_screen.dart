@@ -33,7 +33,8 @@ class _SlaScreenState extends State<SlaScreen> {
   bool _puedeEditar = false;
   Object? _error;
   List<Fila>? _politicas;
-  List<Fila> _calendarios = [], _reglas = [], _zonas = [], _tipos = [], _avisos = [];
+  List<Fila> _calendarios = [], _reglas = [], _zonas = [], _tipos = [], _avisos = [], _alertas = [];
+  Map<String?, String> _roles = {}, _personas = {};
 
   @override
   void initState() {
@@ -52,14 +53,15 @@ class _SlaScreenState extends State<SlaScreen> {
   Future<void> _cargar() async {
     final s = _servicio!;
     try {
-      final r = await Future.wait([
+      final (r, roles, personas) = await (Future.wait([
         s.politicas(),
         s.calendarios(),
         s.reglas(),
         _zonaServicio.zonas(),
         _zonaServicio.tipos(),
         s.cobertura(),
-      ]);
+        s.avisos(),
+      ]), s.roles(), _zonaServicio.personas()).wait;
       if (!mounted) return;
       setState(() {
         _error = null;
@@ -69,6 +71,9 @@ class _SlaScreenState extends State<SlaScreen> {
         _zonas = r[3];
         _tipos = r[4];
         _avisos = r[5];
+        _alertas = r[6];
+        _roles = roles;
+        _personas = personas;
       });
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -564,6 +569,95 @@ class _SlaScreenState extends State<SlaScreen> {
     );
   }
 
+  // Avisos ----------------------------------------------------------------------
+
+  String _destino(Fila a) => a['rol_id'] != null
+      ? 'Rol ${_roles[a['rol_id']] ?? 'no disponible'}'
+      : a['persona_id'] != null
+          ? _personas[a['persona_id']] ?? 'Persona no disponible'
+          : 'Quien responde de la incidencia';
+
+  Widget _filaAlerta(Fila a) {
+    final nombre =
+        '${objetivosSla[a['objetivo']] ?? 'Cualquier plazo'}: ${textoAviso(a['minutos'] as int).toLowerCase()}';
+    return ListTile(
+      leading: const Icon(Icons.notifications_active_outlined),
+      title: Text(nombre),
+      subtitle: Text(
+          [_destino(a), if (a['activo'] != true) 'Desactivado'].join(' · ')),
+      trailing: !_puedeEditar
+          ? null
+          : PopupMenuButton<String>(
+              tooltip: 'Acciones',
+              onSelected: (accion) => accion == 'eliminar'
+                  ? _eliminar('sla_avisos', a, nombre)
+                  : _aplicar(
+                      () => _zonaServicio.guardar(
+                          'sla_avisos', {'activo': a['activo'] != true},
+                          id: a['id'] as String),
+                      'cambiar el aviso'),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                    value: 'cambiar',
+                    child: Text(
+                        a['activo'] == true ? 'Desactivar' : 'Activar')),
+                const PopupMenuItem(value: 'eliminar', child: Text('Eliminar')),
+              ],
+            ),
+    );
+  }
+
+  Future<void> _nuevaAlerta() {
+    String? objetivo, destino;
+    var momento = 'antes';
+    final cuanto = TextEditingController(text: '1');
+    return mostrarFormulario(
+      context,
+      icono: Icons.notifications_active_outlined,
+      titulo: 'Nuevo aviso',
+      boton: 'Crear',
+      campos: (_, refrescar) => [
+        desplegable('Plazo', objetivo,
+            {null: 'Cualquiera', ...objetivosSla}, (v) => objetivo = v),
+        desplegable(
+            'Cuándo avisar',
+            momento,
+            const {
+              'antes': 'Antes de vencer',
+              'vencer': 'Al vencer',
+              'despues': 'Después de vencer',
+            },
+            (v) => refrescar(() => momento = v ?? momento)),
+        if (momento != 'vencer')
+          StackedField(
+              label: 'Cuánto, en horas (por ejemplo 2 o 0:30)',
+              child: TextField(controller: cuanto)),
+        desplegable(
+            'A quién',
+            destino,
+            {
+              null: 'Quien responde de la incidencia',
+              for (final r in _roles.entries) 'rol:${r.key}': 'Rol ${r.value}',
+              for (final p in _personas.entries) 'persona:${p.key}': p.value,
+            },
+            (v) => destino = v),
+      ],
+      enviar: () async {
+        final minutos = momento == 'vencer' ? 0 : leerPlazo(cuanto.text);
+        if (minutos == null) return 'Escribe las horas así: 2 o 0:30';
+        if (minutos > 43200) return 'Como máximo, 720 horas.';
+        final partes = destino?.split(':');
+        await _zonaServicio.guardar('sla_avisos', {
+          'objetivo': objetivo,
+          'minutos': momento == 'despues' ? -minutos : minutos,
+          if (partes != null) '${partes[0]}_id': partes[1],
+        });
+        return null;
+      },
+      luego: _cargar,
+    );
+  }
+
   String _textoAviso(Fila a) {
     final prioridades = (a['prioridades'] as List).cast<String>();
     return [
@@ -749,11 +843,16 @@ class _SlaScreenState extends State<SlaScreen> {
               ]),
           listaConAcciones(_calendarios, _filaCalendario, 'Todavía no hay calendarios.',
               [if (_puedeEditar) _boton('Calendario', _editarCalendario)]),
+          listaConAcciones(
+              _alertas,
+              _filaAlerta,
+              'Todavía no hay avisos: nadie recibirá una notificación cuando un plazo esté a punto de vencer.',
+              [if (_puedeEditar) _boton('Aviso', _nuevaAlerta)]),
         ],
       );
     }
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Plazos de servicio (SLA)'),
@@ -761,6 +860,7 @@ class _SlaScreenState extends State<SlaScreen> {
             Tab(text: 'Políticas'),
             Tab(text: 'Reglas'),
             Tab(text: 'Calendarios'),
+            Tab(text: 'Avisos'),
           ]),
         ),
         body: Column(children: [
