@@ -74,7 +74,7 @@ class SupabaseRoleTemplateService extends RoleTemplateService {
     String? description,
     String? color,
   }) async {
-    final normalized = normalizeModulePermissions(modulePermissions);
+    final normalized = modulePermissionsForDb(modulePermissions);
     final trimmedName = name.trim();
 
     if (trimmedName.isEmpty) {
@@ -180,7 +180,7 @@ class SupabaseRoleTemplateService extends RoleTemplateService {
       }
 
       if (modulePermissions != null) {
-        updates['module_permissions'] = normalizeModulePermissions(
+        updates['module_permissions'] = modulePermissionsForDb(
           modulePermissions,
         );
       }

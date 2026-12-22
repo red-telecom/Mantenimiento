@@ -75,10 +75,7 @@ class RolePermissions {
   bool get canViewFinancials =>
       isAdmin ||
       _moduleLevel('reports') != 'none' ||
-      _moduleLevel('budget') != 'none' ||
-      _moduleLevel('customer_invoices') != 'none' ||
-      _moduleLevel('vendor_bills') != 'none' ||
-      _moduleLevel('estimating') != 'none';
+      _moduleLevel('budget') != 'none';
 
   bool get isReadOnly {
     if (isAdmin) return false;

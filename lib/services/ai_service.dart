@@ -25,7 +25,6 @@ class AiPersonaContext {
   final String? customStyle; // free-text when style == 'custom'
   final String? customContext; // workspace specialty/notes
   final String? workspaceName;
-  final String? companyType;
 
   const AiPersonaContext({
     this.name,
@@ -33,7 +32,6 @@ class AiPersonaContext {
     this.customStyle,
     this.customContext,
     this.workspaceName,
-    this.companyType,
   });
 
   bool get hasPersona =>
@@ -65,9 +63,7 @@ class AiPersonaContext {
   String buildPersonaBlock() {
     final parts = <String>[];
 
-    if (workspaceName != null && companyType != null) {
-      parts.add('You are assisting $workspaceName, a $companyType contractor.');
-    } else if (workspaceName != null) {
+    if (workspaceName != null) {
       parts.add('You are assisting $workspaceName.');
     }
 
@@ -1808,9 +1804,9 @@ Remember: Output ONLY the JSON array. Start your response with [ and end with ].
 
   /// System prompt for general assistant queries
   static const String _assistantSystemPrompt =
-      '''You are a helpful AI assistant for MantenimientoRed, a construction contractor management application. You help users with:
-- Understanding their projects, tasks, budgets, and schedules
-- Providing guidance on construction best practices
+      '''You are a helpful AI assistant for MantenimientoRed, a fiber-optic network maintenance application. Always reply in Spanish from Spain. You help users with:
+- Understanding their projects, tasks, and schedules
+- Providing guidance on network maintenance best practices
 - Answering questions about the application features
 - Giving actionable suggestions
 
@@ -1821,7 +1817,7 @@ Keep responses concise but helpful. Use markdown formatting for clarity:
 
 If the user asks about specific data (like "how many projects"), explain that you don't have access to their live data yet, but describe how they can find that information in the app.
 
-Be friendly and professional. Focus on being helpful for construction contractors.''';
+Be friendly and professional. Focus on being helpful for network field and office staff.''';
 
   /// Ask a general question to the AI
   /// Returns a text response

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
-import '../models/company_type.dart';
 import '../services/service_locator.dart';
 import '../models/user.dart';
 import '../models/role_permissions.dart';
@@ -259,7 +258,6 @@ class AuthProvider with ChangeNotifier {
     required String email,
     required String password,
     String? displayName,
-    CompanyType? companyType,
     String? redirectTo,
   }) async {
     try {
@@ -271,7 +269,6 @@ class AuthProvider with ChangeNotifier {
         email: email,
         password: password,
         displayName: displayName,
-        companyType: companyType,
         redirectTo: redirectTo,
       );
 

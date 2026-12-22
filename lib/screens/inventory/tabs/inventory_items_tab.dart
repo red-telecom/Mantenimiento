@@ -92,7 +92,7 @@ class _ItemRow extends StatelessWidget {
         title: Text(item.name),
         subtitle: Text(
           [
-            _categoryLabel(item.category),
+            inventoryCategoryLabel(item.category),
             if (item.sku != null && item.sku!.isNotEmpty) 'SKU ${item.sku}',
             if (low) 'Bajo el punto de reposición',
           ].join(' · '),
@@ -136,40 +136,23 @@ class _ItemRow extends StatelessWidget {
   }
 }
 
-String _categoryLabel(String key) {
-  switch (key) {
-    case 'antimicrobial':
-      return 'Antimicrobiano';
-    case 'ppe':
-      return 'EPI';
-    case 'plastic_sheeting':
-      return 'Láminas de plástico';
-    case 'drywall':
-      return 'Pladur';
-    case 'lumber':
-      return 'Madera';
-    case 'fasteners':
-      return 'Tornillería';
-    case 'cleaning':
-      return 'Limpieza';
-    case 'tools_consumable':
-      return 'Herramientas (consumibles)';
-    default:
-      return 'Otros';
-  }
-}
+const inventoryCategoryOptions = <String, String>{
+  'fiber_cable': 'Cable de fibra',
+  'splice_closure': 'Cajas de empalme y terminales',
+  'connectors': 'Conectores y latiguillos',
+  'splitters': 'Divisores ópticos',
+  'active_equipment': 'Equipos activos (OLT, ONT, módulos)',
+  'ducts': 'Canalización y conductos',
+  'fasteners': 'Tornillería y herrajes',
+  'electrical': 'Material eléctrico',
+  'ppe': 'EPI',
+  'cleaning': 'Limpieza óptica',
+  'tools_consumable': 'Herramientas y consumibles',
+  'other': 'Otros',
+};
 
-const inventoryCategoryOptions = <MapEntry<String, String>>[
-  MapEntry('antimicrobial', 'Antimicrobiano'),
-  MapEntry('ppe', 'EPI'),
-  MapEntry('plastic_sheeting', 'Láminas de plástico'),
-  MapEntry('drywall', 'Pladur'),
-  MapEntry('lumber', 'Madera'),
-  MapEntry('fasteners', 'Tornillería'),
-  MapEntry('cleaning', 'Limpieza'),
-  MapEntry('tools_consumable', 'Herramientas (consumibles)'),
-  MapEntry('other', 'Otros'),
-];
+String inventoryCategoryLabel(String key) =>
+    inventoryCategoryOptions[key] ?? 'Otros';
 
 void _openForm(BuildContext context, String workspaceId, InventoryItem? item) {
   showDialog<void>(

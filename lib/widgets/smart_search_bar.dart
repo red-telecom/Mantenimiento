@@ -345,14 +345,6 @@ class _SmartSearchBarState extends State<SmartSearchBar> {
         icon = Icons.store_outlined;
         color = AppColors.financialAccent;
         break;
-      case SearchResultType.document:
-        icon = Icons.description_outlined;
-        color = AppColors.invoiceAccent;
-        break;
-      case SearchResultType.opportunity:
-        icon = Icons.trending_up;
-        color = AppColors.secondary;
-        break;
       case SearchResultType.asset:
         icon = Icons.handyman_outlined;
         color = AppColors.planAccent;
@@ -406,14 +398,6 @@ class _SmartSearchBarState extends State<SmartSearchBar> {
       case SearchResultType.vendor:
         label = 'Contrata';
         color = AppColors.financialAccent;
-        break;
-      case SearchResultType.document:
-        label = 'Doc.';
-        color = AppColors.invoiceAccent;
-        break;
-      case SearchResultType.opportunity:
-        label = 'Oportunidad';
-        color = AppColors.secondary;
         break;
       case SearchResultType.asset:
         label = 'Equipos';
@@ -621,36 +605,6 @@ _AiScopeType _scopeTypeForResult(SearchResultType type) {
     SearchResultType.customer => _AiScopeType.customer,
     SearchResultType.task => _AiScopeType.task,
     _ => _AiScopeType.workspace,
-  };
-}
-
-String _searchResultTypeLabel(SearchResultType type) {
-  return switch (type) {
-    SearchResultType.project => 'Proyecto',
-    SearchResultType.task => 'Tarea',
-    SearchResultType.customer => 'Cliente',
-    SearchResultType.vendor => 'Contrata',
-    SearchResultType.document => 'Documento',
-    SearchResultType.opportunity => 'Oportunidad',
-    SearchResultType.asset => 'Equipos',
-    SearchResultType.catalogItem => 'Catálogo',
-    SearchResultType.teamMember => 'Equipo',
-    SearchResultType.aiSuggestion => 'AI',
-  };
-}
-
-IconData _searchResultTypeIcon(SearchResultType type) {
-  return switch (type) {
-    SearchResultType.project => Icons.folder_outlined,
-    SearchResultType.task => Icons.task_alt,
-    SearchResultType.customer => Icons.person_outline,
-    SearchResultType.vendor => Icons.store_outlined,
-    SearchResultType.document => Icons.description_outlined,
-    SearchResultType.opportunity => Icons.trending_up,
-    SearchResultType.asset => Icons.handyman_outlined,
-    SearchResultType.catalogItem => Icons.inventory_2_outlined,
-    SearchResultType.teamMember => Icons.badge_outlined,
-    SearchResultType.aiSuggestion => Icons.auto_awesome_outlined,
   };
 }
 

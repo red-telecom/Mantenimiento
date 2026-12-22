@@ -23,11 +23,11 @@ String roleTooltipMessage(WorkspaceRoleTemplate template) {
     case UserRole.projectManager:
       return 'Coordinación: planifica, asigna y supervisa trabajos, técnicos y contratas.';
     case UserRole.fieldTechnician:
-      return 'Técnico: pensado para el móvil. Tareas asignadas, registro de tiempo y subida de archivos multimedia.';
+      return 'Técnico: pensado para el móvil. Trabajo asignado, partes y fotos.';
     case UserRole.client:
-      return 'Cliente: portal externo. Vista de solo lectura de su proyecto y de los documentos compartidos.';
+      return 'Cliente: externo. El acceso todavía no está habilitado.';
     case UserRole.vendor:
-      return 'Contrata: portal externo. Solicitudes de oferta, pedidos de compra y sus facturas recibidas.';
+      return 'Contrata: externo. El acceso todavía no está habilitado.';
     case null:
       break;
   }
@@ -294,7 +294,7 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
         _LegendItem(label: 'Solo ver', child: const _CrudRow(flags: {'R'})),
         _LegendItem(label: 'Sin acceso', child: const _CrudRow(flags: {})),
         _LegendItem(
-          label: 'Rol de portal',
+          label: 'Rol externo',
           child: Container(
             width: 14,
             height: 14,
@@ -519,9 +519,9 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
     }
     final counts = countParts.isEmpty ? '' : ' · ${countParts.join(' ')}';
     if (t.isAdmin) return 'Administrador total$counts';
-    if (t.role == UserRole.client) return 'Externo · portal$counts';
-    if (t.role == UserRole.vendor) return 'Externo · portal$counts';
-    return '${t.isSystem ? 'System' : 'Custom'}$counts';
+    if (t.role == UserRole.client) return 'Externo$counts';
+    if (t.role == UserRole.vendor) return 'Externo$counts';
+    return '${t.isSystem ? 'Del sistema' : 'Personalizado'}$counts';
   }
 
   Widget _buildEditableCell(WorkspaceRoleTemplate t, String module) {

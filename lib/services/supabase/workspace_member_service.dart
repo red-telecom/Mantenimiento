@@ -786,7 +786,9 @@ class SupabaseWorkspaceMemberService {
       }
 
       if (modulePermissions != null) {
-        updates['module_permissions'] = modulePermissions;
+        updates['module_permissions'] = modulePermissionsForDb(
+          modulePermissions,
+        );
       }
 
       if (interfaceMode != null) {

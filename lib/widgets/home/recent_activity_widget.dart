@@ -269,8 +269,6 @@ class _ActivityTimelineItem extends StatelessWidget {
         return AppColors.taskAccent;
       case ActivityType.customerCreated:
         return AppColors.customerAccent;
-      case ActivityType.invoiceCreated:
-        return AppColors.invoiceAccent;
       case ActivityType.planUploaded:
         return AppColors.planAccent;
     }
@@ -287,7 +285,7 @@ class _ActivityTimelineItem extends StatelessWidget {
     } else if (difference.inHours < 24) {
       return 'hace ${difference.inHours} h';
     } else if (difference.inDays == 1) {
-      return 'yesterday';
+      return 'ayer';
     } else if (difference.inDays < 7) {
       return 'hace ${difference.inDays} d';
     } else {

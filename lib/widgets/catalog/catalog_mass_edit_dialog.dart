@@ -611,7 +611,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Busca coincidencias por nombre en las partidas de presupuesto de proyectos activos, en pausa y adjudicados. Los artículos contratados (aprobados) no se modifican.',
+                  'Busca coincidencias por nombre en las partidas de coste de los proyectos abiertos. Las partidas aprobadas no se modifican.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -826,7 +826,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
             if (mounted) {
               final msg = summary.matchedBudgetItems == 0
                   ? 'Catálogo actualizado. No se han encontrado artículos coincidentes en proyectos abiertos.'
-                  : 'Catálogo actualizado. También ${summary.matchedBudgetItems == 1 ? 'se ha actualizado' : 'se han actualizado'} ${summary.matchedBudgetItems} ${summary.matchedBudgetItems == 1 ? 'partida de presupuesto' : 'partidas de presupuesto'} en ${summary.touchedOpenProjects} ${summary.touchedOpenProjects == 1 ? 'proyecto abierto' : 'proyectos abiertos'}.';
+                  : 'Catálogo actualizado. También ${summary.matchedBudgetItems == 1 ? 'se ha actualizado' : 'se han actualizado'} ${summary.matchedBudgetItems} ${summary.matchedBudgetItems == 1 ? 'partida de coste' : 'partidas de coste'} en ${summary.touchedOpenProjects} ${summary.touchedOpenProjects == 1 ? 'proyecto abierto' : 'proyectos abiertos'}.';
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text(msg),
                 behavior: SnackBarBehavior.floating,

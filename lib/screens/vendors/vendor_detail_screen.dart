@@ -10,7 +10,6 @@ import '../../models/license_info.dart';
 import '../../models/project.dart';
 import '../../models/vendor.dart';
 import '../../models/vendor_contact.dart';
-import '../../providers/auth_provider.dart';
 import '../../providers/workspace_provider.dart';
 import '../../services/geocoding_service.dart';
 import '../../services/service_locator.dart';
@@ -52,7 +51,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
   bool _isLoading = true;
   String? _error;
   bool _showInactiveContacts = false;
-  Set<String> _pendingPortalContactIds = const {};
   late final Future<List<Project>> _vendorProjectsFuture = _vendorService
       .getVendorProjects(widget.vendorId);
   Future<Map<String, dynamic>>? _activityFuture;
@@ -93,9 +91,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
             ? _geocodeBusinessLocation(vendor.fullAddress!)
             : null;
       });
-      if (vendor != null) {
-        _loadPendingPortalContactIds(vendor.workspaceId);
-      }
     } catch (e) {
       if (!mounted) return;
 
@@ -796,10 +791,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
   }
 
   Widget _buildVendorContactCard(VendorContact contact, int index) {
-    final isLinked = contact.userId != null;
-    final isInvited =
-        contact.id != null && _pendingPortalContactIds.contains(contact.id);
-    final canManage = context.read<AuthProvider>().canManageUsers;
     return EntityDetailCard(
       title: contact.isPrimary ? 'Contacto principal' : 'Contacto ${index + 1}',
       icon: contact.isPrimary ? Icons.star_outline : Icons.person_outline,
@@ -823,111 +814,14 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
               ),
             ),
           if (!contact.isActive) const SizedBox(width: 8),
-          if (isLinked) ...[
-            Tooltip(
-              message: 'Vinculado a un usuario del portal, limitado a esta contrata',
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.successLight,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.verified_user_outlined,
-                      size: 12,
-                      color: AppColors.successDark,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Usuario del portal',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.successDark,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-          ] else if (isInvited) ...[
-            Tooltip(
-              message: 'Invitación al portal enviada, pendiente de aceptación',
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.warningLight,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.mark_email_read_outlined,
-                      size: 12,
-                      color: AppColors.warningDark,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Invitado',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.warningDark,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-          ],
           PopupMenuButton<String>(
             iconSize: 18,
             onSelected: (value) {
               if (value == 'edit') _editVendorContact(contact);
               if (value == 'delete') _deleteVendorContact(contact);
-              if (value == 'invite_portal') {
-                _inviteVendorContactToPortal(contact);
-              }
-              if (value == 'revoke_portal') {
-                _revokeVendorPortalAccess(contact);
-              }
-              if (value == 'cancel_invite') {
-                _cancelPendingPortalInviteForVendorContact(contact);
-              }
             },
             itemBuilder: (context) => [
               const PopupMenuItem(value: 'edit', child: Text('Editar')),
-              if ((contact.email ?? '').trim().isNotEmpty &&
-                  contact.id != null &&
-                  canManage &&
-                  !isLinked &&
-                  !isInvited)
-                const PopupMenuItem(
-                  value: 'invite_portal',
-                  child: Text('Invitar al portal de contratas'),
-                ),
-              if (canManage && isInvited && contact.id != null)
-                const PopupMenuItem(
-                  value: 'cancel_invite',
-                  child: Text('Cancelar invitación pendiente'),
-                ),
-              if (canManage && isLinked && contact.id != null)
-                const PopupMenuItem(
-                  value: 'revoke_portal',
-                  child: Text('Revocar acceso al portal'),
-                ),
               if (contact.isActive && !contact.isPrimary)
                 const PopupMenuItem(value: 'delete', child: Text('Eliminar')),
             ],
@@ -1074,143 +968,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
 
       updatedContacts[index] = result.copyWith(isPrimary: contact.isPrimary);
       await _saveVendorContacts(updatedContacts);
-    }
-  }
-
-  Future<void> _loadPendingPortalContactIds(String workspaceId) async {
-    try {
-      final ids = await ServiceLocator.invitationService
-          .pendingPortalVendorContactIds(workspaceId: workspaceId);
-      if (!mounted) return;
-      setState(() => _pendingPortalContactIds = ids);
-    } catch (_) {
-      // Non-fatal
-    }
-  }
-
-  Future<void> _cancelPendingPortalInviteForVendorContact(
-    VendorContact contact,
-  ) async {
-    final contactId = contact.id;
-    if (contactId == null) return;
-    try {
-      await ServiceLocator.invitationService
-          .revokePendingPortalInvitationForVendorContact(
-            vendorContactId: contactId,
-          );
-      if (mounted) {
-        setState(() {
-          _pendingPortalContactIds = {..._pendingPortalContactIds}
-            ..remove(contactId);
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Invitación al portal cancelada')),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('No se ha podido cancelar la invitación: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _revokeVendorPortalAccess(VendorContact contact) async {
-    final contactId = contact.id;
-    if (contactId == null) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('¿Revocar el acceso al portal?'),
-        content: Text(
-          '${contact.name} perderá de inmediato el acceso al portal de contratas. Se le puede volver a invitar más adelante si hace falta.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Revocar acceso'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-
-    try {
-      await ServiceLocator.invitationService.revokeVendorPortalAccess(
-        vendorContactId: contactId,
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Acceso al portal revocado para ${contact.name}')),
-        );
-        await _loadVendor();
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('No se ha podido revocar el acceso: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _inviteVendorContactToPortal(VendorContact contact) async {
-    final contactId = contact.id;
-    if (contactId == null) return;
-    final invitedBy = context.read<AuthProvider>().appUser?.id;
-    if (invitedBy == null) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('¿Invitar al portal de contratas?'),
-        content: Text(
-          '${contact.name} (${contact.email}) recibirá un correo con un enlace para crear su cuenta. Cuando acepte, solo verá las solicitudes de oferta, las facturas recibidas y los pedidos de compra vinculados a esta contrata.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Enviar invitación'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-
-    try {
-      await ServiceLocator.invitationService.inviteVendorContactToPortal(
-        vendorContactId: contactId,
-        invitedBy: invitedBy,
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Invitación al portal enviada a ${contact.email}')),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('No se ha podido enviar la invitación: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
     }
   }
 

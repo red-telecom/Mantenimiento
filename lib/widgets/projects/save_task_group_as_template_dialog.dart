@@ -150,7 +150,7 @@ class _SaveTaskGroupAsTemplateDialogState
                 child: TextField(
                   controller: _nameController,
                   decoration: const InputDecoration(
-                    hintText: 'p. ej., Fase de ofertas',
+                    hintText: 'p. ej., Despliegue de acometida',
                   ),
                   autofocus: true,
                   onSubmitted: (_) => _save(),

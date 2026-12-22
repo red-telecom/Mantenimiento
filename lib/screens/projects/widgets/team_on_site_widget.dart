@@ -208,8 +208,6 @@ class _TeamOnSiteTodayWidgetState extends State<TeamOnSiteTodayWidget> {
       roleText = 'Jefe de $memberSingular';
     } else if (member.user.id == widget.project.supervisorId) {
       roleText = 'Supervisor';
-    } else if (member.user.id == widget.project.salespersonId) {
-      roleText = 'Ventas';
     }
 
     return Container(

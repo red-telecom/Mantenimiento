@@ -11,9 +11,9 @@ import '../../widgets/common/app_search_bar.dart';
 import '../../widgets/adaptive_navigation.dart';
 import '../../models/field_form_template.dart';
 
-/// Unified templates screen: Documents, Forms, and Workflows.
+/// Unified templates screen: Forms and Workflows.
 class TemplatesScreen extends StatefulWidget {
-  /// Initial tab index (0 = Documents, 1 = Forms, 2 = Workflows)
+  /// Initial tab index (1 = Forms, 2 = Workflows)
   final int initialTabIndex;
 
   const TemplatesScreen({super.key, this.initialTabIndex = 0});
@@ -28,8 +28,6 @@ class _TemplatesScreenState extends State<TemplatesScreen>
   // Las plantillas de documentos comerciales quedan fuera de alcance.
   static const _primera = 1;
   int get _pestana => _tabController.index + _primera;
-  dynamic get _documentTemplateService =>
-      ServiceLocator.documentTemplateService;
   dynamic get _workflowTemplateService =>
       ServiceLocator.workflowTemplateService;
   dynamic get _fieldFormService => ServiceLocator.fieldFormService;
@@ -115,12 +113,6 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                     ],
                   ),
                 ),
-                if (_pestana == 0)
-                  IconButton(
-                    icon: const Icon(Icons.auto_fix_high),
-                    tooltip: 'Generar todas las plantillas predeterminadas',
-                    onPressed: () => _generateAllDefaults(context, workspaceId),
-                  ),
                 if (_pestana == 2)
                   IconButton(
                     icon: const Icon(Icons.auto_fix_high),
@@ -131,11 +123,9 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                   ),
                 IconButton(
                   icon: const Icon(Icons.add),
-                  tooltip: switch (_pestana) {
-                    1 => 'Crear plantilla de formulario',
-                    2 => 'Crear plantilla de flujo de trabajo',
-                    _ => 'Crear plantilla de documento',
-                  },
+                  tooltip: _pestana == 1
+                      ? 'Crear plantilla de formulario'
+                      : 'Crear plantilla de flujo de trabajo',
                   onPressed: () => _createTemplate(context),
                 ),
               ],
@@ -159,42 +149,8 @@ class _TemplatesScreenState extends State<TemplatesScreen>
   void _createTemplate(BuildContext context) {
     if (_pestana == 1) {
       context.push('/field-forms/new');
-    } else if (_pestana == 2) {
-      _showWorkflowTemplateDialog(context);
     } else {
-      context.go('/documents/templates/new');
-    }
-  }
-
-  Future<void> _generateAllDefaults(
-    BuildContext context,
-    String workspaceId,
-  ) async {
-    final authProvider = context.read<AuthProvider>();
-    final userId = authProvider.appUser?.id ?? '';
-
-    try {
-      await _documentTemplateService.initializeDefaultTemplates(
-        workspaceId,
-        userId,
-      );
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Se han creado todas las plantillas predeterminadas'),
-          ),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              UserFacingError.uiMessage(e, action: 'crear las plantillas'),
-            ),
-          ),
-        );
-      }
+      _showWorkflowTemplateDialog(context);
     }
   }
 

@@ -509,7 +509,7 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
                           ),
                           DropdownMenuItem(
                             value: 'Subcontrata',
-                            child: Text('Subcontrata'),
+                            child: Text('Contrata'),
                           ),
                           DropdownMenuItem(
                             value: 'Otros',
@@ -626,9 +626,9 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
     final usage = widget.item?.usageCount ?? 0;
     return _buildSection(
       context,
-      title: 'Contabilidad e inventario',
+      title: 'Compra y almacén',
       description:
-          'Usar este artículo como registro de referencia en facturas, facturas recibidas, gastos e inventario.',
+          'Datos de compra y control de existencias del artículo.',
       child: Column(
         children: [
           Row(
@@ -756,7 +756,7 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
               controller: _purchaseDescriptionController,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
-                hintText: 'Aparece en las líneas de facturas recibidas y gastos',
+                hintText: 'p. ej., referencia y formato del fabricante',
               ),
               maxLines: 2,
             ),
@@ -765,7 +765,7 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
           SwitchListTile(
             title: const Text('Controlar existencias'),
             subtitle: const Text(
-              'Descontar existencias cuando se venda o se use este artículo',
+              'Descontar existencias cuando se use este artículo',
             ),
             value: _inventoryTracked,
             onChanged: (v) => setState(() => _inventoryTracked = v),

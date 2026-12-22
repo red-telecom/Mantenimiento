@@ -5,7 +5,7 @@ enum ModuleGroup { core, financial, contactsDocs, system }
 
 const Map<ModuleGroup, String> moduleGroupLabels = {
   ModuleGroup.core: 'Operaciones',
-  ModuleGroup.financial: 'Económico',
+  ModuleGroup.financial: 'Costes',
   ModuleGroup.contactsDocs: 'Contactos y documentos',
   ModuleGroup.system: 'Sistema',
 };
@@ -18,18 +18,12 @@ const List<String> orderedModuleKeys = [
   'tasks',
   'work_orders',
   'field_reports',
-  'time_tracking',
   'inventory',
   'assets',
-  'estimating',
-  'customer_invoices',
-  'vendor_bills',
-  'change_orders',
   'budget',
   'customers',
   'vendors',
   'documents',
-  'bid_requests',
   'team',
   'reports',
   'knowledge',
@@ -45,18 +39,12 @@ const Map<String, ModuleGroup> moduleGroups = {
   'tasks': ModuleGroup.core,
   'work_orders': ModuleGroup.core,
   'field_reports': ModuleGroup.core,
-  'time_tracking': ModuleGroup.core,
   'inventory': ModuleGroup.core,
   'assets': ModuleGroup.core,
-  'estimating': ModuleGroup.financial,
-  'customer_invoices': ModuleGroup.financial,
-  'vendor_bills': ModuleGroup.financial,
-  'change_orders': ModuleGroup.financial,
   'budget': ModuleGroup.financial,
   'customers': ModuleGroup.contactsDocs,
   'vendors': ModuleGroup.contactsDocs,
   'documents': ModuleGroup.contactsDocs,
-  'bid_requests': ModuleGroup.contactsDocs,
   'team': ModuleGroup.system,
   'reports': ModuleGroup.system,
   'knowledge': ModuleGroup.core,
@@ -72,18 +60,12 @@ const Map<String, String> modulePermissionLabels = {
   'tasks': 'Tareas',
   'work_orders': 'Órdenes de trabajo',
   'field_reports': 'Partes e inspecciones',
-  'time_tracking': 'Horas',
   'inventory': 'Almacén',
   'assets': 'Equipos y vehículos',
-  'estimating': 'Ofertas',
-  'customer_invoices': 'Facturas emitidas',
-  'vendor_bills': 'Facturas y pedidos de contratas',
-  'change_orders': 'Modificados',
   'budget': 'Costes',
   'customers': 'Clientes',
   'vendors': 'Contratas',
   'documents': 'Documentos',
-  'bid_requests': 'Peticiones de oferta',
   'team': 'Equipo',
   'reports': 'Informes',
   'knowledge': 'Conocimiento técnico',
@@ -104,30 +86,18 @@ const Map<String, String> modulePermissionDescriptions = {
       'Emitir, asignar y cerrar órdenes de trabajo.',
   'field_reports':
       'Registrar partes diarios, inspecciones, listas y formularios.',
-  'time_tracking':
-      'Registrar las horas propias. Las ajenas requieren además Informes o Equipo.',
   'inventory':
       'Gestionar materiales, movimientos, pedidos y catálogo.',
   'assets':
       'Gestionar equipos, vehículos y su mantenimiento.',
-  'estimating':
-      'Preparar y enviar ofertas.',
-  'customer_invoices':
-      'Crear y enviar facturas.',
-  'vendor_bills':
-      'Registrar y revisar facturas y pedidos de contratas.',
-  'change_orders':
-      'Crear y aprobar cambios de alcance o precio.',
   'budget':
       'Ver y editar costes y partidas.',
   'customers':
       'Gestionar clientes y contactos.',
   'vendors':
-      'Gestionar contratas, contactos y subcontratos.',
+      'Gestionar contratas y sus contactos.',
   'documents':
       'Subir, compartir y gestionar ficheros y documentos.',
-  'bid_requests':
-      'Pedir ofertas a contratas y revisarlas.',
   'team':
       'Ver a las personas del equipo y sus asignaciones.',
   'reports':
@@ -185,16 +155,10 @@ Map<String, String> defaultPermissionsForRole(UserRole role) {
         'projects': 'write',
         'properties': 'write',
         'tasks': 'write',
-        'time_tracking': 'write',
-        'estimating': 'read',
-        'customer_invoices': 'read',
-        'vendor_bills': 'read',
-        'change_orders': 'write',
         'budget': 'read',
         'customers': 'read',
         'vendors': 'read',
         'documents': 'write',
-        'bid_requests': 'write',
         'work_orders': 'write',
         'field_reports': 'write',
         'inventory': 'read',
@@ -208,7 +172,6 @@ Map<String, String> defaultPermissionsForRole(UserRole role) {
         'projects': 'read',
         'properties': 'read',
         'tasks': 'write',
-        'time_tracking': 'write',
         'work_orders': 'write',
         'field_reports': 'write',
         'inventory': 'read',
@@ -220,17 +183,13 @@ Map<String, String> defaultPermissionsForRole(UserRole role) {
       return withDefault(const {
         'projects': 'read',
         'properties': 'read',
-        'customer_invoices': 'read',
-        'change_orders': 'read',
         'customers': 'read',
         'documents': 'read',
       });
     case UserRole.vendor:
       return withDefault(const {
-        'vendor_bills': 'read',
         'vendors': 'read',
         'documents': 'read',
-        'bid_requests': 'write',
       });
   }
 }
@@ -247,3 +206,20 @@ Map<String, String> normalizeModulePermissions(
   }
   return normalized;
 }
+
+/// Módulos retirados que la base todavía conoce.
+const _retiredModuleKeys = [
+  'time_tracking',
+  'estimating',
+  'customer_invoices',
+  'vendor_bills',
+  'change_orders',
+  'bid_requests',
+];
+
+/// Permisos para guardar. Si falta una clave, la base aplica el nivel por
+/// defecto del rol (a veces «write»): las retiradas se guardan como «none».
+Map<String, String> modulePermissionsForDb(Map<String, String> permissions) => {
+  for (final key in _retiredModuleKeys) key: 'none',
+  ...normalizeModulePermissions(permissions),
+};

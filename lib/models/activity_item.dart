@@ -10,7 +10,6 @@ enum ActivityType {
   taskUpdated,
   taskCompleted,
   customerCreated,
-  invoiceCreated,
   planUploaded,
 }
 
@@ -138,12 +137,6 @@ class ActivityItem {
         title = 'Nuevo cliente añadido';
         description = entityName;
         break;
-      case 'invoices':
-        type = ActivityType.invoiceCreated;
-        entityName = data['invoiceNumber'] as String?;
-        title = 'Factura creada';
-        description = 'Factura n.º $entityName';
-        break;
       case 'plans':
         type = ActivityType.planUploaded;
         // Prefer fileName, fall back to plan name. Without either the
@@ -154,7 +147,7 @@ class ActivityItem {
         entityName = (fileName != null && fileName.isNotEmpty)
             ? fileName
             : planName;
-        title = 'Plano de obra subido';
+        title = 'Plano subido';
         description = entityName;
         break;
       default:
@@ -191,8 +184,6 @@ class ActivityItem {
         return '✓';
       case ActivityType.customerCreated:
         return '👤';
-      case ActivityType.invoiceCreated:
-        return '💰';
       case ActivityType.planUploaded:
         return '📐';
     }
@@ -215,8 +206,6 @@ class ActivityItem {
         return '/tasks';
       case ActivityType.customerCreated:
         return '/customers/$entityId';
-      case ActivityType.invoiceCreated:
-        return '/documents/$entityId';
       case ActivityType.planUploaded:
         final projectId = metadata?['projectId'] as String?;
         if (projectId != null) {

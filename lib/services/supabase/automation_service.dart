@@ -250,56 +250,6 @@ class SupabaseAutomationService {
     );
   }
 
-  Future<void> processInvoiceStatusChanged({
-    required String workspaceId,
-    required String invoiceId,
-    required String projectId,
-    required String invoiceNumber,
-    required String fromStatus,
-    required String toStatus,
-    required String actorUserId,
-    String? eventKey,
-  }) async {
-    await _processEvent(
-      workspaceId: workspaceId,
-      triggerType: AutomationTriggerType.invoiceStatusChanged,
-      eventKey:
-          eventKey ??
-          'invoice_status_changed:$invoiceId:$fromStatus:$toStatus:${DateTime.now().toIso8601String()}',
-      actorUserId: actorUserId,
-      context: {
-        'invoice_id': invoiceId,
-        'project_id': projectId,
-        'invoice_number': invoiceNumber,
-        'from_status': fromStatus,
-        'to_status': toStatus,
-      },
-    );
-  }
-
-  /// New lead entered the pipeline — e.g. auto-apply an intake to-do list.
-  /// Event key is timestamp-free: an opportunity is only created once, so
-  /// retries dedupe naturally.
-  Future<void> processOpportunityCreated({
-    required String workspaceId,
-    required String opportunityId,
-    required String opportunityName,
-    String? customerId,
-    required String actorUserId,
-  }) async {
-    await _processEvent(
-      workspaceId: workspaceId,
-      triggerType: AutomationTriggerType.opportunityCreated,
-      eventKey: 'opportunity_created:$opportunityId',
-      actorUserId: actorUserId,
-      context: {
-        'opportunity_id': opportunityId,
-        'opportunity_name': opportunityName,
-        if (customerId != null) 'customer_id': customerId,
-      },
-    );
-  }
-
   /// New job created — e.g. preload a schedule template via
   /// the apply_task_template action.
   Future<void> processProjectCreated({
@@ -314,32 +264,6 @@ class SupabaseAutomationService {
       eventKey: 'project_created:$projectId',
       actorUserId: actorUserId,
       context: {'project_id': projectId, 'project_name': projectName},
-    );
-  }
-
-  /// A document was signed in-app. Note: signatures captured through the
-  /// PUBLIC signing link run unauthenticated, where RLS hides the rules —
-  /// those signings do not fire automations (server-side dispatch would be
-  /// needed).
-  Future<void> processDocumentSigned({
-    required String workspaceId,
-    required String documentId,
-    required String documentType,
-    String? documentNumber,
-    String? projectId,
-    required String actorUserId,
-  }) async {
-    await _processEvent(
-      workspaceId: workspaceId,
-      triggerType: AutomationTriggerType.documentSigned,
-      eventKey: 'document_signed:$documentId',
-      actorUserId: actorUserId,
-      context: {
-        'document_id': documentId,
-        'document_type': documentType,
-        if (documentNumber != null) 'document_number': documentNumber,
-        if (projectId != null) 'project_id': projectId,
-      },
     );
   }
 

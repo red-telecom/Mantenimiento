@@ -11,8 +11,11 @@ void main() {
       '/opportunities/1/edit',
       '/projects/1/budget',
       '/projects/1/plans/2/scan',
-      '/portal/invoices/3',
+      '/portal',
+      '/portal/projects/1',
+      '/vendor-portal/work-orders',
       '/documents/create',
+      '/sign/abc',
       '/settings/document-numbering',
     ]) {
       expect(rutaOculta(ruta), isTrue, reason: ruta);
@@ -34,7 +37,7 @@ void main() {
       '/inventory',
       '/equipment/1',
       '/timeline',
-      '/portal/projects/1',
+      '/sign-form/abc',
     ]) {
       expect(rutaOculta(ruta), isFalse, reason: ruta);
     }

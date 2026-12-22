@@ -24,12 +24,6 @@ class SupabaseInvitationService {
   }
 
   /// Invite a user to a workspace.
-  ///
-  /// Pass [portalCustomerContactId] or [portalVendorContactId] (exclusively —
-  /// at most one) to bind the invitation to an external contact record. When
-  /// the invitee accepts, accept_workspace_invitation will stamp their new
-  /// auth user_id onto that contact so portal-scoped RLS knows which rows
-  /// belong to them.
   Future<WorkspaceInvitation> inviteUser({
     required String workspaceId,
     required String email,
@@ -37,14 +31,7 @@ class SupabaseInvitationService {
     required String invitedBy,
     String interfaceMode = 'manager',
     String? roleTemplateId,
-    String? portalCustomerContactId,
-    String? portalVendorContactId,
   }) async {
-    if (portalCustomerContactId != null && portalVendorContactId != null) {
-      throw ArgumentError(
-        'Una invitación no puede vincularse a la vez a un cliente y a una contrata.',
-      );
-    }
     try {
       final normalizedEmail = email.trim().toLowerCase();
 
@@ -96,10 +83,6 @@ class SupabaseInvitationService {
         'status': 'pending',
         'expires_at': expiresAt.toIso8601String(),
         'created_at': now.toIso8601String(),
-        if (portalCustomerContactId != null)
-          'portal_customer_contact_id': portalCustomerContactId,
-        if (portalVendorContactId != null)
-          'portal_vendor_contact_id': portalVendorContactId,
       };
 
       final response = await _supabase
@@ -416,193 +399,6 @@ class SupabaseInvitationService {
       AppLogger.error('Error sending invitation email', error: e);
       // Don't throw - invitation was created, email can be resent later
     }
-  }
-
-  /// Invite a customer contact to the portal. Looks up the contact's email,
-  /// resolves the workspace system Customer role template, and issues an
-  /// invitation that will link this auth user to the contact on acceptance.
-  Future<WorkspaceInvitation> inviteCustomerContactToPortal({
-    required String customerContactId,
-    required String invitedBy,
-  }) async {
-    final row = await _supabase
-        .from('customer_contacts')
-        .select('id, email, user_id, customer_id, customers!inner(workspace_id)')
-        .eq('id', customerContactId)
-        .maybeSingle();
-
-    if (row == null) {
-      throw Exception('No se ha encontrado el contacto del cliente');
-    }
-    if (row['user_id'] != null) {
-      throw Exception('Este contacto ya tiene un usuario del portal.');
-    }
-    final email = (row['email'] as String?)?.trim();
-    if (email == null || email.isEmpty) {
-      throw Exception(
-        'El contacto del cliente no tiene correo. Añádelo antes de enviar la invitación al portal.',
-      );
-    }
-    final workspaceId =
-        (row['customers'] as Map<String, dynamic>)['workspace_id'] as String;
-
-    final templateId = await _findSystemRoleTemplateId(
-      workspaceId: workspaceId,
-      role: 'client',
-    );
-
-    return inviteUser(
-      workspaceId: workspaceId,
-      email: email,
-      role: UserRole.client,
-      invitedBy: invitedBy,
-      roleTemplateId: templateId,
-      portalCustomerContactId: customerContactId,
-    );
-  }
-
-  /// Invite a vendor contact to the portal.
-  Future<WorkspaceInvitation> inviteVendorContactToPortal({
-    required String vendorContactId,
-    required String invitedBy,
-  }) async {
-    final row = await _supabase
-        .from('vendor_contacts')
-        .select('id, email, user_id, vendor_id, vendors!inner(workspace_id)')
-        .eq('id', vendorContactId)
-        .maybeSingle();
-
-    if (row == null) {
-      throw Exception('No se ha encontrado el contacto de la contrata');
-    }
-    if (row['user_id'] != null) {
-      throw Exception('Este contacto ya tiene un usuario del portal.');
-    }
-    final email = (row['email'] as String?)?.trim();
-    if (email == null || email.isEmpty) {
-      throw Exception(
-        'El contacto de la contrata no tiene correo. Añádelo antes de enviar la invitación al portal.',
-      );
-    }
-    final workspaceId =
-        (row['vendors'] as Map<String, dynamic>)['workspace_id'] as String;
-
-    final templateId = await _findSystemRoleTemplateId(
-      workspaceId: workspaceId,
-      role: 'vendor',
-    );
-
-    return inviteUser(
-      workspaceId: workspaceId,
-      email: email,
-      role: UserRole.vendor,
-      invitedBy: invitedBy,
-      roleTemplateId: templateId,
-      portalVendorContactId: vendorContactId,
-    );
-  }
-
-  /// Revoke portal access from a linked contact. Unlinks the contact's
-  /// user_id AND removes the auth user's workspace_members row in one atomic
-  /// step via revoke_portal_contact_access.
-  /// Returns the set of customer_contact ids that have a pending portal
-  /// invitation in the given workspace. Used by the customer detail screen to
-  /// render an "Invited" badge on pending contacts.
-  Future<Set<String>> pendingPortalCustomerContactIds({
-    required String workspaceId,
-  }) async {
-    final rows = await _supabase
-        .from('workspace_invitations')
-        .select('portal_customer_contact_id')
-        .eq('workspace_id', workspaceId)
-        .eq('status', 'pending')
-        .not('portal_customer_contact_id', 'is', null);
-    return (rows as List)
-        .map(
-          (r) =>
-              (r as Map<String, dynamic>)['portal_customer_contact_id']
-                  as String?,
-        )
-        .whereType<String>()
-        .toSet();
-  }
-
-  Future<Set<String>> pendingPortalVendorContactIds({
-    required String workspaceId,
-  }) async {
-    final rows = await _supabase
-        .from('workspace_invitations')
-        .select('portal_vendor_contact_id')
-        .eq('workspace_id', workspaceId)
-        .eq('status', 'pending')
-        .not('portal_vendor_contact_id', 'is', null);
-    return (rows as List)
-        .map(
-          (r) =>
-              (r as Map<String, dynamic>)['portal_vendor_contact_id'] as String?,
-        )
-        .whereType<String>()
-        .toSet();
-  }
-
-  /// Revoke a pending portal invitation by contact id. Use this when the
-  /// admin wants to cancel an invite before the invitee accepts.
-  Future<void> revokePendingPortalInvitationForCustomerContact({
-    required String customerContactId,
-  }) async {
-    await _supabase
-        .from('workspace_invitations')
-        .update({'status': 'revoked'})
-        .eq('portal_customer_contact_id', customerContactId)
-        .eq('status', 'pending');
-  }
-
-  Future<void> revokePendingPortalInvitationForVendorContact({
-    required String vendorContactId,
-  }) async {
-    await _supabase
-        .from('workspace_invitations')
-        .update({'status': 'revoked'})
-        .eq('portal_vendor_contact_id', vendorContactId)
-        .eq('status', 'pending');
-  }
-
-  Future<void> revokeCustomerPortalAccess({
-    required String customerContactId,
-  }) async {
-    await _supabase.rpc(
-      'revoke_portal_contact_access',
-      params: {
-        'contact_id': customerContactId,
-        'contact_kind': 'customer',
-      },
-    );
-  }
-
-  Future<void> revokeVendorPortalAccess({
-    required String vendorContactId,
-  }) async {
-    await _supabase.rpc(
-      'revoke_portal_contact_access',
-      params: {
-        'contact_id': vendorContactId,
-        'contact_kind': 'vendor',
-      },
-    );
-  }
-
-  Future<String?> _findSystemRoleTemplateId({
-    required String workspaceId,
-    required String role,
-  }) async {
-    final row = await _supabase
-        .from('workspace_role_templates')
-        .select('id')
-        .eq('workspace_id', workspaceId)
-        .eq('is_system', true)
-        .eq('role', role)
-        .maybeSingle();
-    return row?['id'] as String?;
   }
 
   String _roleToString(UserRole role) {
