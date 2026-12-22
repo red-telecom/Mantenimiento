@@ -255,7 +255,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** componentes de settings, catálogos y auditoría heredados.
 - **Aceptación y pruebas:** Walkthrough web de crear zona y políticas distintas; cambio de versión preserva histórico; vistas de configuración ordenadas y permisos efectivos.
 - **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** La pantalla de SLA avisa de las zonas con infraestructura que quedarían sin plazo (sin regla, reglas en conflicto o política sin versión vigente) y dice con qué prioridades; lo calcula `sla_cobertura` con el mismo resolutor que las incidencias. Pruebas en `sla.sql` y `permisos.sql`. Pendiente: el recorrido con la configuración real de Fibraport (MR-004).
+- **Evidencia / issue / PR:** La pantalla de SLA avisa de las zonas con infraestructura que quedarían sin plazo (sin regla, reglas en conflicto o política sin versión vigente) y dice con qué prioridades; lo calcula `sla_cobertura` con el mismo resolutor que las incidencias. Pruebas en `sla.sql` y `permisos.sql`. Desplegado en c1c90ca. [PR 23](https://github.com/red-telecom/Mantenimiento/pull/23). Pendiente: el recorrido con la configuración real de Fibraport (MR-004).
 
 ## Fase 3 — Vertical de negocio: de ticket a fichero final
 
