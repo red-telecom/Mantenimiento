@@ -17,6 +17,8 @@ jobs:
       API_DOMAIN: api.localhost
     steps:
       - uses: actions/checkout@v4
+      - name: Qué ocupa los puertos web en el runner
+        run: sudo ss -ltnp | grep -E ':(80|443) ' || echo libres
       - name: Instalar desde cero
         run: |
           sudo APP_DOMAIN="$APP_DOMAIN" API_DOMAIN="$API_DOMAIN" deployment/mantenimientored/instalar.sh
@@ -32,4 +34,5 @@ jobs:
         run: |
           cd /opt/mantenimientored/supabase 2>/dev/null || exit 0
           sudo docker compose ps -a
+          sudo ss -ltnp
           sudo docker compose logs --tail 40
