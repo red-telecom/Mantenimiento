@@ -24,7 +24,6 @@ import 'tabs/project_messages_tab.dart';
 import 'tabs/project_notes_tab.dart';
 import 'tabs/project_inventory_tab.dart';
 import 'tabs/project_overview_tab.dart';
-import 'tabs/project_info_tab.dart';
 import '../../widgets/projects/project_header.dart';
 import 'project_schedule_screen.dart';
 
@@ -249,9 +248,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
         normalized == 'punch-list' ||
         normalized == 'warranties') {
       return 'files';
-    }
-    if (normalized == 'properties' || normalized == 'property') {
-      return 'info';
     }
     // backward-compat: old 'materials' and 'assets' tabs are now 'inventory'
     if (normalized == 'materials' || normalized == 'assets') {
@@ -607,20 +603,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
     switch (tabId) {
       case 'overview':
         return _buildOverviewTab(project);
-      case 'info':
-        return ProjectInfoTab(
-          project: project,
-          onNavigateToTasks: () {
-            final tasksIndex = _enabledTabs.indexOf('tasks');
-            if (tasksIndex >= 0) _activateTab(tasksIndex, updateRoute: true);
-          },
-          onOpenTasksForProperty: (propertyId) {
-            final tasksIndex = _enabledTabs.indexOf('tasks');
-            if (tasksIndex < 0) return;
-            setState(() => _taskPropertyFilterId = propertyId);
-            _activateTab(tasksIndex, updateRoute: true);
-          },
-        );
       case 'tasks':
         return _buildTasksTab(project);
       case 'messages':

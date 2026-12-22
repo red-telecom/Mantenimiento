@@ -34,7 +34,6 @@ import 'supabase/work_order_service.dart' as supabase_work_order;
 import 'supabase/cost_service.dart' as supabase_cost;
 import 'supabase/property_service.dart' as supabase_property;
 import 'supabase/area_service.dart' as supabase_area;
-import 'supabase/property_contents_service.dart' as supabase_contents;
 import 'supabase/project_note_service.dart' as supabase_project_note;
 import 'supabase/document_service.dart' as supabase_document;
 import 'supabase/document_template_service.dart' as supabase_doc_template;
@@ -223,9 +222,6 @@ class ServiceLocator {
       supabase_property.SupabasePropertyService();
 
   static dynamic get areaService => supabase_area.SupabaseAreaService();
-
-  static dynamic get propertyContentsService =>
-      supabase_contents.SupabasePropertyContentsService();
 
   static supabase_project_note.SupabaseProjectNoteService
   get projectNoteService => supabase_project_note.SupabaseProjectNoteService();

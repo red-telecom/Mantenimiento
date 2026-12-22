@@ -8,7 +8,6 @@ import '../../models/task.dart';
 import '../../models/user.dart';
 import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
-import '../properties/property_detail_view.dart';
 import 'mobile_task_detail_sheet.dart';
 
 /// Compact row widget for the mobile list view.
@@ -384,10 +383,7 @@ class MobileTaskRow extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: GestureDetector(
-                        onTap: () => _openPropertyDetail(
-                          context,
-                          propertyShortcut.property,
-                        ),
+                        onTap: null,
                         behavior: HitTestBehavior.opaque,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -542,20 +538,6 @@ class MobileTaskRow extends StatelessWidget {
       return name;
     }
     return identifier;
-  }
-
-  void _openPropertyDetail(BuildContext context, Property property) {
-    final currentProject = project;
-    if (currentProject == null) return;
-
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => PropertyDetailView(
-          project: currentProject,
-          propertyId: property.id,
-        ),
-      ),
-    );
   }
 }
 
