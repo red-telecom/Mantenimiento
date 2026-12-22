@@ -117,7 +117,6 @@ import 'screens/templates/templates_screen.dart';
 import 'screens/notifications/notifications_screen.dart';
 import 'screens/help/help_about_screen.dart';
 import 'screens/calendar/calendar_screen.dart';
-import 'screens/apps/get_the_app_screen.dart';
 import 'screens/vendor_portal/vendor_portal_login_screen.dart';
 import 'screens/vendor_portal/vendor_portal_dashboard_screen.dart';
 import 'screens/vendor_portal/vendor_portal_bids_screen.dart';
@@ -210,10 +209,6 @@ class AppRouter {
             state.matchedLocation.startsWith('/vendor-portal');
         final isPublicFormRoute = state.matchedLocation.startsWith('/f/');
         final isDocumentSignRoute = state.matchedLocation.startsWith('/sign/');
-        // /apps is the "get the mobile app" page — public on purpose so
-        // marketing emails and social posts can link to it without
-        // forcing a signup first.
-        final isAppsRoute = state.matchedLocation == '/apps';
         final isPublicRoute =
             isAuthRoute ||
             isVerificationRoute ||
@@ -222,8 +217,7 @@ class AppRouter {
             isPortalRoute ||
             isVendorPortalRoute ||
             isPublicFormRoute ||
-            isDocumentSignRoute ||
-            isAppsRoute;
+            isDocumentSignRoute;
 
         // If user is not logged in and trying to access protected route.
         // Carry the original location so the deep link survives the
@@ -378,13 +372,6 @@ class AppRouter {
         return null;
       },
       routes: [
-        // Public download landing. Outside the project ShellRoute so
-        // unauthenticated marketing visitors don't trigger workspace
-        // / nav chrome that depends on a signed-in user.
-        GoRoute(
-          path: '/apps',
-          builder: (context, state) => _selectable(const GetTheAppScreen()),
-        ),
         GoRoute(
           path: '/login',
           builder: (context, state) => _selectable(const LoginScreen()),

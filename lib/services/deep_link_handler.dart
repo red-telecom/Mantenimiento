@@ -4,7 +4,6 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
-import '../config/mobile_app_links.dart';
 import '../utils/app_logger.dart';
 
 /// Bridges incoming Universal Links (iOS) and App Links (Android) into
@@ -16,19 +15,19 @@ import '../utils/app_logger.dart';
 /// DeepLinkHandler(router: router).start();
 /// ```
 ///
-/// When the OS delivers a URL like `https://app.example.com/projects/abc`
+/// When the OS delivers a URL like `https://mantenimientored.es/projects/abc`
 /// (because iOS verified the AASA or Android verified assetlinks.json),
 /// the handler strips the host and pushes the path through `router.go`,
 /// landing the user inside the app at the same resource they would have
 /// reached on the web.
-///
-/// URLs that target the marketing hosts (`example.com/get-the-app`,
-/// blog posts, etc.) are ignored — those should stay in the browser.
 class DeepLinkHandler {
   DeepLinkHandler({
     required this.router,
     AppLinks? appLinks,
   }) : _appLinks = appLinks ?? AppLinks();
+
+  /// Igual que en web/.well-known, Runner.entitlements y AndroidManifest.xml.
+  static const _host = 'mantenimientored.es';
 
   final GoRouter router;
   final AppLinks _appLinks;
@@ -74,37 +73,15 @@ class DeepLinkHandler {
     // App Link domains. Other URIs (custom schemes, third-party
     // domains) are ignored.
     final host = uri.host.toLowerCase();
-    if (!MobileAppLinks.deepLinkHosts.contains(host)) {
+    if (host != _host) {
       AppLogger.debug('deep link ignored (unknown host)',
           metadata: {'host': host, 'uri': uri.toString()});
       return;
     }
-    // For the marketing host (example.com), only /projects/* and
-    // similar app-routes deep into the portal. /get-the-app, /blog,
-    // /services etc. should stay in the browser — Apple's AASA file
-    // already excludes them, but be defensive in case a stale AASA
-    // is cached on the device.
     final path = uri.path.isEmpty ? '/' : uri.path;
-    if (host == 'example.com' && _isMarketingPath(path)) {
-      AppLogger.debug('deep link skipped (marketing path)',
-          metadata: {'path': path});
-      return;
-    }
     final fullPath = uri.hasQuery ? '$path?${uri.query}' : path;
     AppLogger.debug('deep link dispatched',
         metadata: {'host': host, 'path': fullPath});
     router.go(fullPath);
-  }
-
-  static bool _isMarketingPath(String path) {
-    return path == '/' ||
-        path == '/get-the-app' ||
-        path == '/apps' ||
-        path.startsWith('/blog') ||
-        path.startsWith('/services') ||
-        path == '/privacy' ||
-        path == '/terms' ||
-        path == '/cookies' ||
-        path == '/api-policy';
   }
 }

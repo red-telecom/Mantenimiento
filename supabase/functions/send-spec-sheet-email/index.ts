@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4";
+import { configCorreo, enviarCorreo } from "../_shared/correo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -60,9 +61,7 @@ serve(async (req: Request) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const supabaseServiceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    const resendApiKey = Deno.env.get("RESEND_API_KEY");
-    const fromEmail =
-      Deno.env.get("FROM_EMAIL") || "FieldFleet <noreply@example.com>";
+    const correo = configCorreo();
 
     if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceRoleKey) {
       return new Response(JSON.stringify({ error: "Supabase configuration missing" }), {
@@ -70,7 +69,7 @@ serve(async (req: Request) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    if (!resendApiKey) {
+    if (!correo) {
       return new Response(JSON.stringify({ error: "Email service not configured" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -162,15 +161,15 @@ serve(async (req: Request) => {
     );
 
     const resolvedTitle = escapeHtml(sheetRow.title as string);
-    const defaultSubject = `Specifications: ${sheetRow.title}`;
-    const defaultMessage = "Please find the attached specifications sheet for your records.";
+    const defaultSubject = `Especificaciones: ${sheetRow.title}`;
+    const defaultMessage = "Adjuntamos la hoja de especificaciones para tu archivo.";
     const resolvedSubject = subject?.trim() || defaultSubject;
     const resolvedMessage = escapeHtml(message?.trim() || defaultMessage)
       .replaceAll("\n", "<br/>");
     const normalizedRecipient = normalizeEmail(recipientEmail);
 
     const linkBlock = fileRow.file_url
-      ? `<p style="margin: 8px 0;"><a href="${escapeHtml(fileRow.file_url as string)}" style="color: #1f3a8a;">Open PDF</a></p>`
+      ? `<p style="margin: 8px 0;"><a href="${escapeHtml(fileRow.file_url as string)}" style="color: #1f3a8a;">Abrir PDF</a></p>`
       : "";
 
     const html = `
@@ -178,7 +177,7 @@ serve(async (req: Request) => {
       <html><head><meta charset="utf-8"></head>
         <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; line-height: 1.6; color: #333; max-width: 620px; margin: 0 auto; padding: 20px;">
           <div style="background: #1f3a8a; color: white; padding: 20px; border-radius: 8px 8px 0 0;">
-            <h1 style="margin: 0; font-size: 20px;">Specifications Sheet</h1>
+            <h1 style="margin: 0; font-size: 20px;">Hoja de especificaciones</h1>
           </div>
           <div style="background: #fff; border: 1px solid #e5e7eb; border-top: none; padding: 24px;">
             <p><strong>${resolvedTitle}</strong></p>
@@ -189,39 +188,16 @@ serve(async (req: Request) => {
       </html>
     `;
 
-    const resendPayload: Record<string, unknown> = {
-      from: fromEmail,
+    const resultado = await enviarCorreo(correo, {
       to: normalizedRecipient,
       subject: resolvedSubject,
       html,
-    };
-    if (includeAsAttachment && bytes) {
-      resendPayload.attachments = [{
-        filename: fileName,
-        content: bytesToBase64(bytes),
-      }];
-    }
-
-    const resendResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(resendPayload),
+      attachments: includeAsAttachment && bytes
+        ? [{ filename: fileName, content: bytesToBase64(bytes) }]
+        : undefined,
     });
-
-    if (!resendResponse.ok) {
-      const errorText = await resendResponse.text();
-      return new Response(
-        JSON.stringify({ error: "Failed to send email", details: errorText }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-
-    const resendResult = await resendResponse.json();
     return new Response(
-      JSON.stringify({ success: true, id: resendResult.id, attached: includeAsAttachment }),
+      JSON.stringify({ success: true, id: resultado.id, attached: includeAsAttachment }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (error) {

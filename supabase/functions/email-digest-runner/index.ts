@@ -9,14 +9,14 @@
 // (see migration 20260503160300). End users can't trigger this.
 //
 // Per user: select their pending rows for this mode, build a single
-// digest email (each row contributes one section), send via Resend, then
+// digest email (each row contributes one section), send via SMTP, then
 // mark the rows delivered. On send failure: bump attempts and keep them
 // on the queue for the next run.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4";
-import { buildTaskFleetEmail } from "../_shared/email_template.ts";
-import { getResendConfig, sendResendEmail } from "../_shared/resend.ts";
+import { buildEmail } from "../_shared/email_template.ts";
+import { configCorreo, enviarCorreo } from "../_shared/correo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -39,7 +39,7 @@ type QueueRow = {
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const SITE_URL = Deno.env.get("SITE_URL") || "https://app.example.com";
+const SITE_URL = Deno.env.get("SITE_URL") || "https://mantenimientored.es";
 const MAX_USERS_PER_RUN = Number(Deno.env.get("DIGEST_MAX_USERS_PER_RUN") || "200");
 const MAX_ROWS_PER_USER = Number(Deno.env.get("DIGEST_MAX_ROWS_PER_USER") || "100");
 
@@ -60,7 +60,7 @@ function buildDigestHtml(rows: QueueRow[]): string {
     .join("\n");
 
   return `
-    <p style="margin: 0 0 16px 0;">Here's a summary of recent activity in your workspace.</p>
+    <p style="margin: 0 0 16px 0;">Resumen de la actividad reciente.</p>
     ${sections}
   `;
 }
@@ -83,10 +83,10 @@ serve(async (req: Request) => {
     const body = (await req.json().catch(() => ({}))) as { mode?: string };
     const mode = body.mode === "daily" ? "daily" : "hourly";
 
-    const resendConfig = getResendConfig();
-    if (!resendConfig) {
+    const correo = configCorreo();
+    if (!correo) {
       return new Response(
-        JSON.stringify({ error: "RESEND_API_KEY not configured" }),
+        JSON.stringify({ error: "SMTP sin configurar" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -153,19 +153,19 @@ serve(async (req: Request) => {
       }
 
       const subject = mode === "daily"
-        ? `FieldFleet daily digest (${rows.length} update${rows.length === 1 ? "" : "s"})`
-        : `FieldFleet update digest (${rows.length} update${rows.length === 1 ? "" : "s"})`;
+        ? `MantenimientoRed: resumen diario (${rows.length} ${rows.length === 1 ? "novedad" : "novedades"})`
+        : `MantenimientoRed: resumen de actividad (${rows.length} ${rows.length === 1 ? "novedad" : "novedades"})`;
 
-      const html = buildTaskFleetEmail({
-        preheader: `${rows.length} new update${rows.length === 1 ? "" : "s"} from your workspace`,
-        title: mode === "daily" ? "Your daily digest" : "Your latest updates",
+      const html = buildEmail({
+        preheader: `${rows.length} ${rows.length === 1 ? "novedad" : "novedades"}`,
+        title: mode === "daily" ? "Resumen diario" : "Últimas novedades",
         bodyHtml: buildDigestHtml(rows),
-        ctaLabel: "Open FieldFleet",
+        ctaLabel: "Abrir MantenimientoRed",
         ctaUrl: `${SITE_URL}/#/notifications`,
       });
 
       try {
-        await sendResendEmail(resendConfig, {
+        await enviarCorreo(correo, {
           to: userData.email,
           subject,
           html,

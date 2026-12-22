@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../services/floorplan/presets.dart';
-import '../mobile_app/app_download_section.dart';
 import '../../theme/theme.dart';
 
 /// Modal grid picker shown before a new floorplan is created. Returns the
@@ -93,7 +92,7 @@ class _PresetCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.sm),
         onTap: disabled
-            ? () => showAppDownloadSheet(context)
+            ? null
             : () => Navigator.pop(context, preset),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.base),

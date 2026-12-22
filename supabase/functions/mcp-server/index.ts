@@ -1,7 +1,7 @@
 // mcp-server — Model Context Protocol server over streamable HTTP.
 //
 // Lets external AI assistants (Claude, ChatGPT, or anything MCP-capable)
-// act on a FieldFleet workspace: list jobs, read the WIP schedule and cash
+// act on a MantenimientoRed workspace: list jobs, read the WIP schedule and cash
 // flow, search the catalog, list invoices/tasks, and create tasks.
 //
 // Auth: callers present a workspace API key ("tfk_…", created by a
@@ -26,7 +26,7 @@ const corsHeaders = {
 };
 
 const PROTOCOL_VERSION = "2025-03-26";
-const SERVER_INFO = { name: "taskfleet-mcp", version: "1.0.0" };
+const SERVER_INFO = { name: "mantenimientored-mcp", version: "1.0.0" };
 
 interface KeyContext {
   workspaceId: string;
@@ -322,7 +322,7 @@ serve(async (req: Request) => {
       return json(
         {
           error:
-            "Provide a FieldFleet workspace API key (Settings → API Keys) " +
+            "Provide a MantenimientoRed workspace API key (Settings → API Keys) " +
             "as a Bearer token",
         },
         401,
@@ -361,7 +361,7 @@ serve(async (req: Request) => {
         capabilities: { tools: {} },
         serverInfo: SERVER_INFO,
         instructions:
-          "FieldFleet construction-management workspace. Use list_projects " +
+          "MantenimientoRed construction-management workspace. Use list_projects " +
           "to discover jobs, get_wip_report / get_cash_flow for financial " +
           "position, and create_task to add work items.",
       }));

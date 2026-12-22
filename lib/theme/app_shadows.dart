@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Shadow tokens for the FieldFleet design system.
+/// Shadow tokens for the MantenimientoRed design system.
 ///
 /// Inspired by Apple's layered shadow approach:
 /// a wide soft ambient layer + a tight key-light layer,

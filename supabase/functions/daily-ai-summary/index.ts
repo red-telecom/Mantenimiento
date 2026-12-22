@@ -392,8 +392,8 @@ async function callOpenRouter(prompt: string, system: string) {
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
-      "HTTP-Referer": "https://example.com",
-      "X-Title": "FieldFleet",
+      "HTTP-Referer": "https://mantenimientored.es",
+      "X-Title": "MantenimientoRed",
     },
     body: JSON.stringify({
       model,

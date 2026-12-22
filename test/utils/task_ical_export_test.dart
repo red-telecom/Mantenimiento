@@ -43,7 +43,7 @@ void main() {
 
       expect(ics, contains('BEGIN:VCALENDAR'));
       expect(ics, contains('X-WR-CALNAME:Kitchen Remodel'));
-      expect(ics, contains('UID:t1@taskfleet'));
+      expect(ics, contains('UID:t1@mantenimientored.es'));
       expect(ics, contains('DTSTART;VALUE=DATE:20260601'));
       // DTEND is exclusive per RFC 5545: due 6/3 → DTEND 6/4
       expect(ics, contains('DTEND;VALUE=DATE:20260604'));
@@ -75,8 +75,8 @@ void main() {
         calendarName: 'Test',
       );
 
-      expect(ics, isNot(contains('UID:group@taskfleet')));
-      expect(ics, isNot(contains('UID:undated@taskfleet')));
+      expect(ics, isNot(contains('UID:group@mantenimientored.es')));
+      expect(ics, isNot(contains('UID:undated@mantenimientored.es')));
       expect(ics, contains('SUMMARY:Order tile\\; grout\\, sealant'));
       expect(ics, contains('DESCRIPTION:Line one\\nLine two'));
       expect(ics, contains('STATUS:COMPLETED'));

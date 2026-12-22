@@ -1,5 +1,5 @@
 name: room_scan
-description: Native room-scan plugin for FieldFleet. iOS uses RoomPlan + ARKit; Android uses ARCore. Exposes channels consumed directly by the host app.
+description: Native room-scan plugin for MantenimientoRed. iOS uses RoomPlan + ARKit; Android uses ARCore. Exposes channels consumed directly by the host app.
 version: 0.1.0
 publish_to: 'none'
 

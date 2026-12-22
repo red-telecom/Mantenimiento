@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Border-radius tokens for the FieldFleet design system.
+/// Border-radius tokens for the MantenimientoRed design system.
 ///
 /// Radii are slightly more generous than before to match the
 /// Apple / macOS glass aesthetic (more rounded, softer edges).

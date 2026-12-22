@@ -1,10 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4";
 import {
-  buildTaskFleetEmail,
+  buildEmail,
   escapeHtml,
 } from "../_shared/email_template.ts";
-import { getResendConfig, sendResendEmail } from "../_shared/resend.ts";
+import { configCorreo, enviarCorreo } from "../_shared/correo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,13 +12,15 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-interface InvitationEmailRequest {
-  email: string;
-  workspaceName: string;
-  inviterName: string;
-  token: string;
-  role?: string;
-}
+// Mismos nombres que lib/models/user_role.dart
+const ROLES: Record<string, string> = {
+  master_admin: "Administrador principal",
+  admin: "Administrador",
+  project_manager: "Coordinación",
+  field_technician: "Técnico",
+  client: "Cliente",
+  vendor: "Contrata",
+};
 
 serve(async (req: Request) => {
   // Handle CORS preflight
@@ -68,58 +70,72 @@ serve(async (req: Request) => {
 
     console.log(`Request authenticated for user: ${user.id}`);
 
-    const resendConfig = getResendConfig();
-    const SITE_URL = Deno.env.get("SITE_URL") || "https://app.example.com";
+    const correo = configCorreo();
+    const SITE_URL = Deno.env.get("SITE_URL") || "https://mantenimientored.es";
 
-    if (!resendConfig) {
-      console.error("RESEND_API_KEY not configured");
+    if (!correo) {
+      console.error("SMTP sin configurar");
       return new Response(
         JSON.stringify({ error: "Email service not configured" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    const { email, workspaceName, inviterName, token, role }: InvitationEmailRequest = await req.json();
+    const { token } = await req.json();
 
-    if (!email || !workspaceName || !token) {
+    // Los datos salen de la invitación guardada y RLS solo se la muestra a quien administra el espacio:
+    // así nadie puede usar esta función para enviar correos arbitrarios.
+    const { data: invitacion } = await supabase
+      .from("workspace_invitations")
+      .select("email, role, workspaces(name), workspace_role_templates(name)")
+      .eq("token", String(token ?? ""))
+      .eq("status", "pending")
+      .maybeSingle();
+
+    if (!invitacion) {
       return new Response(
-        JSON.stringify({ error: "Missing required fields: email, workspaceName, token" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({ error: "Invitation not found or access denied" }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
+    const { data: autor } = await supabase.from("users").select("display_name, email").eq("id", user.id).maybeSingle();
+    const email = invitacion.email as string;
+    const workspaceName = (invitacion.workspaces as unknown as { name: string }).name;
+    const inviterName = autor?.display_name || autor?.email || user.email || "El equipo";
+
     const inviteUrl = `${SITE_URL}/#/invite/${token}`;
-    const displayRole = role ? role.charAt(0).toUpperCase() + role.slice(1).replace('_', ' ') : 'Team Member';
+    const displayRole = (invitacion.workspace_role_templates as unknown as { name: string } | null)?.name ??
+      ROLES[invitacion.role as string] ?? "Miembro del equipo";
     const safeWorkspaceName = escapeHtml(workspaceName);
     const safeInviterName = escapeHtml(inviterName);
     const safeEmail = escapeHtml(email);
     const safeDisplayRole = escapeHtml(displayRole);
 
-    const html = buildTaskFleetEmail({
-      preheader: `${inviterName} invited you to ${workspaceName}`,
-      title: "You’re Invited to FieldFleet",
+    const html = buildEmail({
+      preheader: `${inviterName} te invita a ${workspaceName}`,
+      title: "Invitación a MantenimientoRed",
       bodyHtml: `
-        <p style="margin: 0 0 12px 0;"><strong>${safeInviterName}</strong> has invited you to join <strong>${safeWorkspaceName}</strong>.</p>
+        <p style="margin: 0 0 12px 0;"><strong>${safeInviterName}</strong> te invita a unirte a <strong>${safeWorkspaceName}</strong>.</p>
         <p style="margin: 0 0 12px 0;">
-          Assigned role:
+          Rol asignado:
           <span style="display: inline-block; background: #e7eef7; color: #0d4f8b; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600;">
             ${safeDisplayRole}
           </span>
         </p>
-        <p style="margin: 0 0 12px 0;">This invitation expires in 7 days.</p>
-        <p style="margin: 0; font-size: 13px; color: #516173;">If the button does not work, open this link:<br/><a href="${inviteUrl}" style="color: #0d4f8b; word-break: break-all;">${inviteUrl}</a></p>
+        <p style="margin: 0 0 12px 0;">La invitación caduca en 7 días.</p>
+        <p style="margin: 0; font-size: 13px; color: #516173;">Si el botón no funciona, abre este enlace:<br/><a href="${inviteUrl}" style="color: #0d4f8b; word-break: break-all;">${inviteUrl}</a></p>
       `,
-      ctaLabel: "Accept Invitation",
+      ctaLabel: "Aceptar invitación",
       ctaUrl: inviteUrl,
-      footerHtml: `<p style="margin: 0;">This invitation was sent to <strong>${safeEmail}</strong>.</p><p style="margin: 8px 0 0 0;">If this wasn’t expected, you can ignore this email.</p>`,
+      footerHtml: `<p style="margin: 0;">Invitación enviada a <strong>${safeEmail}</strong>.</p><p style="margin: 8px 0 0 0;">Si no la esperabas, puedes ignorar este correo.</p>`,
     });
 
-    const result = await sendResendEmail(resendConfig, {
+    const result = await enviarCorreo(correo, {
       to: email,
-      subject: `FieldFleet: Invitation to ${workspaceName}`,
+      subject: `MantenimientoRed: invitación a ${workspaceName}`,
       html,
     });
-    console.log(`Invitation email sent to ${email}. Resend ID: ${result.id}`);
 
     return new Response(
       JSON.stringify({ success: true, id: result.id }),

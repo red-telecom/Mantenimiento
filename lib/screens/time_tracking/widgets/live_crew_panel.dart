@@ -505,7 +505,7 @@ class _CrewMap extends StatelessWidget {
               'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
           subdomains: const ['a', 'b', 'c', 'd'],
           tileProvider: CancellableNetworkTileProvider(),
-          userAgentPackageName: 'com.example.com',
+          userAgentPackageName: 'es.mantenimientored.app',
         ),
         // Dashed radius rings for active workers only
         CircleLayer(

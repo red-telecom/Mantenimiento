@@ -129,7 +129,7 @@ serve(async (req: Request) => {
         if (existing && existing.length > 0) continue;
 
         const dueDateRaw = typeof task.due_date === "string" ? task.due_date : "";
-        const dueDateLabel = dueDateRaw ? dueDateRaw.slice(0, 10) : "unknown";
+        const dueDateLabel = dueDateRaw ? dueDateRaw.slice(0, 10) : "sin fecha";
 
         const { data: inserted, error: insertError } = await admin
           .from("notifications")
@@ -137,8 +137,8 @@ serve(async (req: Request) => {
             user_id: userId,
             workspace_id: workspaceId,
             type: "priority_alert",
-            title: `High-priority task overdue: ${task.title}`,
-            body: `Due ${dueDateLabel}. Tap to open task details.`,
+            title: `Tarea prioritaria vencida: ${task.title}`,
+            body: `Vencía el ${dueDateLabel}. Ábrela para ver el detalle.`,
             metadata: {
               target_type: "task",
               task_id: task.id,

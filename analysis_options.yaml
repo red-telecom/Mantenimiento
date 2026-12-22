@@ -12,7 +12,6 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     # Nested standalone packages with their own pubspec; analyzed separately.
-    - pro_room_scanner/**
     - plugins/**
     - deployment/**
     - build/**

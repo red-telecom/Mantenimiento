@@ -4,7 +4,7 @@
 Pod::Spec.new do |s|
   s.name             = 'room_scan'
   s.version          = '0.1.0'
-  s.summary          = 'Native room-scan plugin for FieldFleet.'
+  s.summary          = 'Native room-scan plugin for MantenimientoRed.'
   s.description      = <<-DESC
 RoomPlan-backed room scanning on iOS 16+ LiDAR devices with an ARKit
 plane-tap fallback for older hardware. Surfaces a MethodChannel + EventChannel
@@ -12,7 +12,7 @@ and a UIKit platform view consumed by the Flutter app.
                        DESC
   s.homepage         = 'https://example.com'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'FieldFleet' => 'engineering@example.com' }
+  s.author           = { 'MantenimientoRed' => 'engineering@example.com' }
   s.source           = { :path => '.' }
   s.source_files     = 'Classes/**/*'
   s.dependency 'Flutter'

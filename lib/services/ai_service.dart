@@ -524,7 +524,7 @@ class AiService {
     model: 'openai/gpt-oss-120b:free',
     apiKey: String.fromEnvironment('OPENROUTER_API_KEY'),
     extraHeaders: {
-      'HTTP-Referer': 'https://example.com',
+      'HTTP-Referer': 'https://mantenimientored.es',
       'X-Title': 'MantenimientoRed',
     },
   );
@@ -536,13 +536,13 @@ class AiService {
     model: 'tencent/hy3-preview:free',
     apiKey: String.fromEnvironment('OPENROUTER_API_KEY'),
     extraHeaders: {
-      'HTTP-Referer': 'https://example.com',
+      'HTTP-Referer': 'https://mantenimientored.es',
       'X-Title': 'MantenimientoRed',
     },
   );
 
-  // 3. Last resort: FieldFleet AI (local llama-server)
-  static const _taskfleetAi = AiProviderConfig(
+  // 3. Last resort: IA propia (local llama-server)
+  static const _iaLocal = AiProviderConfig(
     name: 'MantenimientoRed AI',
     baseUrl: 'https://ai.example.com/completion',
     model: null,
@@ -562,7 +562,7 @@ class AiService {
   static final List<AiProviderConfig> _providers = [
     _openRouterMimo, // 2. Then Mimo
     _openRouterGlm, // 1. Try GLM first (reliable JSON output)
-    _taskfleetAi, // 3. Then local llama-server
+    _iaLocal, // 3. Then local llama-server
   ];
 
   Future<T> _runWithProviderFallback<T>({
@@ -1917,7 +1917,7 @@ Be friendly and professional. Focus on being helpful for construction contractor
     String progressMessage = 'Looking at image...',
   }) {
     return _callProviderGeneric(
-      _taskfleetAi,
+      _iaLocal,
       systemPrompt,
       '$userPrompt\n[img-1]',
       nPredict: nPredict,

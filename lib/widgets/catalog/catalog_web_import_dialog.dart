@@ -139,7 +139,7 @@ class _CatalogWebImportDialogState extends State<_CatalogWebImportDialog> {
               keyboardType: TextInputType.url,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
-                hintText: 'https://www.homedepot.com/p/…',
+                hintText: 'https://…',
                 prefixIcon: Icon(Icons.link),
               ),
               onSubmitted: (_) => _importing ? null : _import(),

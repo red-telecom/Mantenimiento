@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// The FieldFleet wordmark.
+/// The MantenimientoRed wordmark.
 ///
 /// Renders the brand lockup entirely as text and shapes so it stays crisp at
 /// any size.
@@ -20,7 +20,7 @@ class LogoWidget extends StatelessWidget {
     this.lightTheme = false,
   });
 
-  /// Brand colors sampled from the FieldFleet logo artwork. Kept in sync with
+  /// Brand colors sampled from the MantenimientoRed logo artwork. Kept in sync with
   /// `tool/generate_brand_logos.dart`, which renders the matching app icons.
   static const Color _navy = Color(0xFF12283F);
   static const Color _orange = Color(0xFFF47A2A);

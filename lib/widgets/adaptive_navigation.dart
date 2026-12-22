@@ -2456,16 +2456,6 @@ class _MobileScaffoldState extends State<_MobileScaffold>
           },
         ),
       _OverlayAction(
-        icon: Icons.smartphone_outlined,
-        label: 'Mobile app',
-        color: AppColors.secondary,
-        destinationIndex: -1,
-        onTap: () {
-          _dismiss();
-          context.go('/apps');
-        },
-      ),
-      _OverlayAction(
         icon: Icons.logout,
         label: 'Logout',
         color: AppColors.secondary,

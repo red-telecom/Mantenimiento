@@ -13,6 +13,17 @@ services:
     ports: !override ["127.0.0.1:8000:8000"]
   auth:
     logging: *logs
+    environment: # plantillas propias en castellano; Caddy las sirve solo en la red interna
+      GOTRUE_MAILER_TEMPLATES_INVITE: http://caddy:8081/invite.html
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://caddy:8081/confirmation.html
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://caddy:8081/recovery.html
+      GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: http://caddy:8081/magic_link.html
+      GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE: http://caddy:8081/email_change.html
+      GOTRUE_MAILER_SUBJECTS_INVITE: Invitación a MantenimientoRed
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Confirma tu cuenta de MantenimientoRed
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: Restablece tu contraseña de MantenimientoRed
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: Tu enlace de acceso a MantenimientoRed
+      GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE: Confirma tu nuevo correo en MantenimientoRed
   rest:
     logging: *logs
   realtime:
@@ -29,6 +40,13 @@ services:
     logging: *logs
     environment:
       SITE_URL: ${SITE_URL}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+      SMTP_ADMIN_EMAIL: ${SMTP_ADMIN_EMAIL}
+      SMTP_SENDER_NAME: ${SMTP_SENDER_NAME}
+      AVISOS_CORREO: ${AVISOS_CORREO:-}
   db:
     logging: *logs
   supavisor:
@@ -49,6 +67,7 @@ services:
     volumes:
       - ./mr/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./mr/web:/srv/web:ro
+      - ./mr/correo:/srv/correo:ro
       - caddy-data:/data
       - caddy-config:/config
     healthcheck:

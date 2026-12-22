@@ -1,4 +1,4 @@
-/// 4px-grid spacing tokens for the FieldFleet design system.
+/// 4px-grid spacing tokens for the MantenimientoRed design system.
 abstract final class AppSpacing {
   // ── Raw scale ──────────────────────────────────────────
   static const double xs = 4;

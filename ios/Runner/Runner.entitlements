@@ -6,16 +6,14 @@
 	     https://<domain>/.well-known/apple-app-site-association
 	     on install, verify the appID matches this app, and route
 	     matching URLs to the app instead of Safari.
-	     Mirrors the host list in MobileAppLinks.deepLinkHosts. -->
+	     Mirrors the host list in DeepLinkHandler. -->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:example.com</string>
-		<string>applinks:app.example.com</string>
-		<!-- webcredentials lets iOS auto-fill FieldFleet passwords
+		<string>applinks:mantenimientored.es</string>
+		<!-- webcredentials lets iOS auto-fill MantenimientoRed passwords
 		     stored in iCloud Keychain on the web portal. Same AASA
 		     file declares both capabilities. -->
-		<string>webcredentials:example.com</string>
-		<string>webcredentials:app.example.com</string>
+		<string>webcredentials:mantenimientored.es</string>
 	</array>
 </dict>
 </plist>

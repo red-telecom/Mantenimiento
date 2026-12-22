@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Centralized color tokens for the FieldFleet design system.
+/// Centralized color tokens for the MantenimientoRed design system.
 abstract final class AppColors {
   // ── Brand ──────────────────────────────────────────────
   static const Color primary = Color(0xFF004A99);

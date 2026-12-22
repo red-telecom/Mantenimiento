@@ -1,28 +1,23 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Confirm your FieldFleet account</title>
+    <title>Confirma tu correo</title>
   </head>
   <body style="margin: 0; padding: 20px; background: #f5f8fc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #1f2937;">
     <div style="max-width: 620px; margin: 0 auto;">
-      <div style="background: linear-gradient(140deg, #0a1628 0%, #0d4f8b 70%, #1565a8 100%); color: #ffffff; padding: 26px 28px; border-radius: 12px 12px 0 0;">
-        <h1 style="margin: 0; font-size: 24px; line-height: 1.3;">Confirm Your Email</h1>
+      <div style="background: #12283f; color: #ffffff; padding: 26px 28px; border-radius: 12px 12px 0 0;">
+        <p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 700;">MantenimientoRed</p>
+        <h1 style="margin: 0; font-size: 24px; line-height: 1.3;">Confirma tu correo</h1>
       </div>
       <div style="background: #ffffff; border: 1px solid #dbe4ef; border-top: none; padding: 28px;">
-        <p style="margin: 0 0 12px 0;">Welcome to FieldFleet.</p>
-        <p style="margin: 0 0 16px 0;">Enter the verification code below on the confirmation screen to finish setting up your account.</p>
-        <div style="text-align: center; margin: 28px 0;">
-          <div style="display: inline-block; background: #f5f8fc; border: 1px solid #dbe4ef; border-radius: 10px; padding: 18px 32px;">
-            <div style="font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #516173; margin-bottom: 6px;">Verification code</div>
-            <div style="font-size: 32px; font-weight: 700; letter-spacing: 0.18em; color: #0d4f8b; font-family: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;">{{ .Token }}</div>
-          </div>
-        </div>
-        <p style="margin: 0; font-size: 13px; color: #516173;">This code expires in 1 hour. Return to the FieldFleet sign-up screen and paste it into the verification field.</p>
+        <p style="margin: 0 0 12px 0;">Escribe este código en la pantalla de verificación para terminar de crear tu cuenta.</p>
+        <p style="margin: 28px 0; text-align: center; font-size: 32px; font-weight: 700; letter-spacing: 0.18em; color: #0d4f8b; font-family: Menlo, Consolas, 'Liberation Mono', monospace;">{{ .Token }}</p>
+        <p style="margin: 0 0 12px 0;">El código caduca en 1 hora.</p>
       </div>
       <div style="background: #eef3f9; color: #516173; font-size: 13px; padding: 18px 24px; border-radius: 0 0 12px 12px; border: 1px solid #dbe4ef; border-top: none;">
-        <p style="margin: 0;">If this was not you, you can ignore this email.</p>
+        <p style="margin: 0;">Si no lo has pedido tú, ignora este correo.</p>
       </div>
     </div>
   </body>

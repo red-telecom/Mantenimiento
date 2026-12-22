@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../models/floorplan/scan/floor_plan_scan_result.dart';
 import '../../../widgets/adaptive_navigation.dart';
-import '../../../widgets/mobile_app/app_download_section.dart';
 import '../../../theme/theme.dart';
 
 /// Shown when the native plugin says it cannot scan on this device — either
@@ -50,14 +49,6 @@ class RoomScanUnsupportedScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-                const AppDownloadSection(
-                  eyebrow: 'GET THE APP',
-                  title: 'Scan rooms with MantenimientoRed mobile',
-                  body: 'Room scanning uses your phone\'s camera and AR '
-                      'runtime. Install the mobile app, sign in with the '
-                      'same account, and scans appear in the same project.',
-                ),
-                const SizedBox(height: 16),
                 Center(
                   child: OutlinedButton(
                     onPressed: () =>

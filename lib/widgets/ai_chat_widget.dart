@@ -322,7 +322,7 @@ class _AiChatWidgetState extends State<AiChatWidget> {
                 child: TextField(
                   controller: _controller,
                   // Theme.colorScheme.surface (the container background here)
-                  // is a dark navy on FieldFleet's dark theme — the default
+                  // is a dark navy on MantenimientoRed's dark theme — the default
                   // hint color renders as dark blue on dark blue, which is
                   // illegible. Force a contrasting hint + a filled white
                   // input so the placeholder reads cleanly.

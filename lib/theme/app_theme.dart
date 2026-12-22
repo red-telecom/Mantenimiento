@@ -5,7 +5,7 @@ import 'app_radius.dart';
 import 'app_shadows.dart';
 import 'chrome_colors.dart';
 
-/// Central ThemeData factory for the FieldFleet design system.
+/// Central ThemeData factory for the MantenimientoRed design system.
 abstract final class AppTheme {
   static ThemeData build({bool darkChrome = true}) {
     final chrome = darkChrome ? ChromeColors.dark : ChromeColors.light;

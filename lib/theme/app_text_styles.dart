@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_text_weights.dart';
 
-/// Named typography scale for the FieldFleet design system.
+/// Named typography scale for the MantenimientoRed design system.
 ///
 /// The codebase has 3,000+ inline `fontSize:` literals spread across ~20
 /// distinct sizes with no naming convention. These tokens collapse that to

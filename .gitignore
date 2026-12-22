@@ -165,4 +165,3 @@ qa/
 .env
 .env.*
 !*.env.example
-!deployment/.env.example

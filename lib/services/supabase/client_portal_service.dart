@@ -73,7 +73,7 @@ class SupabaseClientPortalService {
       // /portal which redirects to /portal/dashboard for authed users.
       final redirect = kIsWeb
           ? '${SupabaseConfig.siteUrl}/#/portal'
-          : 'io.supabase.taskfleet://client-portal-callback/';
+          : 'es.mantenimientored.app://client-portal-callback/';
       await _supabase.auth.signInWithOtp(
         email: normalizedEmail,
         emailRedirectTo: redirect,

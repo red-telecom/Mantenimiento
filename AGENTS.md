@@ -1,21 +1,17 @@
 IMPORTANT:
-This checkout is the public source-available distribution of FieldFleet,
-built by TaskFleet (https://taskfleet.app). Treat it differently from the
-private production repository.
+MantenimientoRed is Fibraport's internal tool for maintaining fibre infrastructure. It is a modified
+version of FieldFleet (© Taskfleet AI Inc.), used under the Elastic License 2.0.
 
 ## Repository Purpose
-- This is the public distribution of FieldFleet: usable, self-hostable, and
-  open to contributions under the Elastic License 2.0.
-- It is not the production deployment repository.
-- Do not add customer data, QA credentials, database/auth dumps, private
-  deployment scripts, screenshots containing real data, or local secrets.
+- This repository is PUBLIC. Do not add customer data, credentials, database/auth dumps, private host
+  details, screenshots containing real data, or local secrets.
+- The only deployment is described in `deployment/mantenimientored/`.
+- No upstream branding outside licence notices and internal technical identifiers:
+  `tool/comprobar_marca.sh` enforces it in CI.
 
 ## Working Rules
 - After a big change, commit it before starting a new change.
 - Keep edits scoped and consistent with the existing Flutter/Supabase patterns.
-- Do not reintroduce private TaskFleet production domains, credentials, or
-  environment-specific host paths. The public marketing site
-  `https://taskfleet.app` is fine to link.
 - Use placeholders such as `https://api.example.com`,
   `https://app.example.com`, `your-firebase-project-id`, and
   `your-production-supabase-anon-key` in public examples.
@@ -27,9 +23,8 @@ private production repository.
 ## License And Monetization
 - The project is licensed under the Elastic License 2.0 (source-available,
   not OSI open source).
-- Keep `LICENSE` and README language aligned: anyone may use, self-host,
-  modify, and contribute; offering FieldFleet to third parties as a hosted
-  or managed service requires a commercial agreement with TaskFleet.
+- Never change `LICENSE` or remove the copyright and modification notices in the README and in Help.
+- The licence does not allow offering the software to third parties as a hosted or managed service.
 - Do not change the license to MIT, Apache, GPL, or another open-source license
   unless the owner explicitly requests that.
 

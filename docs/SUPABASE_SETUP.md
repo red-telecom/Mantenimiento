@@ -1,6 +1,6 @@
 # Self-Hosted Supabase Setup Guide
 
-This guide covers setting up Supabase on your local server for FieldFleet.
+This guide covers setting up Supabase on your local server for MantenimientoRed.
 
 ## Prerequisites
 
@@ -77,8 +77,8 @@ FILE_SIZE_LIMIT=209715200  # 200MB
 ############
 # Studio (Admin Dashboard)
 ############
-STUDIO_DEFAULT_ORGANIZATION=FieldFleet
-STUDIO_DEFAULT_PROJECT=FieldFleet
+STUDIO_DEFAULT_ORGANIZATION=MantenimientoRed
+STUDIO_DEFAULT_PROJECT=MantenimientoRed
 ```
 
 ### Generate JWT Keys
@@ -133,7 +133,7 @@ docker compose logs -f
 
 This repository uses the Supabase CLI with Podman or Docker for local
 development. The public checkout is configured as Supabase project
-`fieldfleet_public` on ports `55321`-`55329`. Those nonstandard ports avoid
+`mantenimientored` on ports `55321`-`55329`. Those nonstandard ports avoid
 accidentally connecting to another local Supabase stack that uses the default
 `54321`-`54329` range.
 
@@ -143,7 +143,7 @@ the active containers and migration history:
 ```bash
 supabase status
 docker ps --filter name=supabase_
-docker exec supabase_db_fieldfleet_public psql -U postgres -d postgres \
+docker exec supabase_db_mantenimientored psql -U postgres -d postgres \
   -c "select count(*) from supabase_migrations.schema_migrations;"
 ```
 
@@ -158,7 +158,7 @@ until the Podman VM is started again.
 ### Start after reboot
 
 ```bash
-cd /path/to/fieldfleet
+cd /path/to/mantenimientored
 podman machine start
 supabase start
 ```
@@ -194,7 +194,7 @@ scripts/create_local_demo_user.sh
 Default local credentials:
 
 ```text
-Email: demo@fieldfleet.local
+Email: demo@mantenimientored.local
 Password: local-demo-pass
 ```
 
@@ -207,7 +207,7 @@ normal bootstrap code path.
 You can override the disposable credentials for one run:
 
 ```bash
-DEMO_EMAIL=demo+$(date +%s)@fieldfleet.local \
+DEMO_EMAIL=demo+$(date +%s)@mantenimientored.local \
 DEMO_PASSWORD='replace-with-a-local-password' \
 scripts/create_local_demo_user.sh
 ```
@@ -244,7 +244,7 @@ During public-checkout validation, a clean isolated replay exposed several
 classes of migration drift that should stay fixed:
 
 - Local project id and ports must not overlap another Supabase stack. This repo
-  uses `fieldfleet_public` and `55321`-`55329`.
+  uses `mantenimientored` and `55321`-`55329`.
 - Public migrations must not assume private-only tables such as `public.notes`.
   Guard legacy-table policy or DDL changes with `to_regclass(...)` checks.
 - Migration filenames must have unique timestamp prefixes; duplicate versions

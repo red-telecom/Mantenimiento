@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
 import '../../config/build_info.dart';
 import '../../widgets/feedback_dialog.dart';
 import '../../theme/theme.dart';
@@ -16,15 +15,6 @@ class HelpAboutScreen extends StatefulWidget {
 
 class _HelpAboutScreenState extends State<HelpAboutScreen> {
   late final Future<_CommitUpdatesFeed?> _whatsNewFeed = _loadWhatsNewFeed();
-
-  Future<void> _openUri(BuildContext context, Uri uri) async {
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not open ${uri.toString()}')),
-      );
-    }
-  }
 
   Future<_CommitUpdatesFeed?> _loadWhatsNewFeed() async {
     try {
@@ -474,22 +464,6 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
                 spacing: 10,
                 runSpacing: 10,
                 children: [
-                  OutlinedButton.icon(
-                    onPressed: () => _openUri(
-                      context,
-                      Uri.parse('mailto:support@example.com'),
-                    ),
-                    icon: const Icon(Icons.mail_outline),
-                    label: const Text('Email Support'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => _openUri(
-                      context,
-                      Uri.parse('https://app.example.com'),
-                    ),
-                    icon: const Icon(Icons.public),
-                    label: const Text('Portal'),
-                  ),
                   OutlinedButton.icon(
                     onPressed: () => showFeedbackDialog(context),
                     icon: const Icon(Icons.feedback_outlined),
