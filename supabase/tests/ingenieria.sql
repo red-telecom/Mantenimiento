@@ -133,4 +133,5 @@ select pg_temp.igual('una instrucción hostil no quita las reglas ni abre lo ret
 select pg_temp.igual('se vuelve a la anterior', '1', pg_temp.como(5, 'select agente_pasar((select id from v where n = 10), ''publicada'')'));
 select pg_temp.igual('solo una en uso', '1', (select count(*)::text from agente_instrucciones where estado = 'publicada'));
 select pg_temp.igual('todo queda registrado', 'true', (select (count(*) > 10)::text from settings_audit_events where workspace_id = pg_temp.u(10) and target_type in ('conocimientos', 'agente_instrucciones')));
+\echo 'ingenieria: correcto'
 rollback;

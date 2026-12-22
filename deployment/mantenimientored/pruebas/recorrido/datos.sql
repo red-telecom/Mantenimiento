@@ -62,3 +62,10 @@ insert into conocimientos(id, workspace_id, serie, clase, titulo, variantes, res
 insert into conocimiento_fragmentos(workspace_id, conocimiento_id, orden, texto, busca) select :e, id, 1, respuesta, vector_texto(titulo || ' ' || respuesta) from conocimientos where id = 'dddddddd-0000-4000-8000-000000000020';
 insert into agente_instrucciones(workspace_id, numero, estado, texto, autor_id, publicado_por, publicado_en) values (:e, 1, 'publicada', 'Responde con pasos numerados.', :'admin', :'admin', now());
 insert into agente_casos(workspace_id, pregunta, serie) values (:e, 'cierre de una arqueta', 'dddddddd-0000-4000-8000-000000000021');
+-- Partidas inventadas.
+insert into partida_catalogos(id, workspace_id, nombre, lado) values ('dddddddd-0000-4000-8000-000000000030', :e, 'Contrata de prueba', 'origen'), ('dddddddd-0000-4000-8000-000000000031', :e, 'Entrega de prueba', 'destino');
+insert into partida_versiones(id, workspace_id, catalogo_id, numero, vigente_desde) values ('dddddddd-0000-4000-8000-000000000032', :e, 'dddddddd-0000-4000-8000-000000000030', 1, current_date), ('dddddddd-0000-4000-8000-000000000033', :e, 'dddddddd-0000-4000-8000-000000000031', 1, current_date);
+insert into partidas(workspace_id, version_id, codigo, descripcion, unidad, precio) values (:e, 'dddddddd-0000-4000-8000-000000000032', 'PR-1', 'Tendido de prueba', 'm', null), (:e, 'dddddddd-0000-4000-8000-000000000033', 'EN-1', 'Entrega de tendido de prueba', 'km', 1.5);
+update partida_versiones set publicada_en = now() where workspace_id = :e;
+insert into equivalencias(id, workspace_id, origen_id, destino_id, numero, vigente_desde) values ('dddddddd-0000-4000-8000-000000000034', :e, 'dddddddd-0000-4000-8000-000000000030', 'dddddddd-0000-4000-8000-000000000031', 1, current_date);
+insert into equivalencia_reglas(workspace_id, equivalencia_id, orden, origen, destino, nota) values (:e, 'dddddddd-0000-4000-8000-000000000034', 1, '[{"codigo":"PR-1","cantidad":1000}]', '[{"codigo":"EN-1","cantidad":1}]', 'Metros a kilómetros');
