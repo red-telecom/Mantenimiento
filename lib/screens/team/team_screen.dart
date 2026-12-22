@@ -64,7 +64,6 @@ class _TeamScreenState extends State<TeamScreen> {
     'hourly',
     'weekly',
     'joined',
-    'vehicles',
   ];
   static const _defaultVisibleColumns = <String>[
     'email',
@@ -79,7 +78,6 @@ class _TeamScreenState extends State<TeamScreen> {
     'hourly': 'Hourly Wage',
     'weekly': 'Weekly Wage',
     'joined': 'Joined',
-    'vehicles': 'Vehicles',
   };
   static const _columnPrefsKey = 'team_visible_columns';
 
@@ -109,7 +107,9 @@ class _TeamScreenState extends State<TeamScreen> {
     setState(() {
       _columnPrefsLoaded = true;
       if (saved != null) {
-        _colVis = TableColumnVisibility(saved);
+        _colVis = TableColumnVisibility(
+          saved.where(_allColumns.contains).toList(),
+        );
       }
     });
   }

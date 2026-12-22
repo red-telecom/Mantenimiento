@@ -1086,44 +1086,12 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
             ),
           );
 
-          // Ask about AI setup before closing wizard (context is still valid)
-          final useAi = await showDialog<bool>(
-            context: context,
-            barrierDismissible: false,
-            builder: (ctx) => AlertDialog(
-              icon: const Icon(
-                Icons.auto_awesome,
-                color: AppColors.secondaryDark,
-                size: 36,
-              ),
-              title: const Text('Set Up with AI?'),
-              content: Text(
-                'Would you like AI to generate phases, tasks, and budget items for this ${_singularTerminology(context, listen: false).toLowerCase()}?',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(false),
-                  child: const Text('Skip'),
-                ),
-                FilledButton.icon(
-                  onPressed: () => Navigator.of(ctx).pop(true),
-                  icon: const Icon(Icons.auto_awesome, size: 18),
-                  label: const Text('Set Up with AI'),
-                ),
-              ],
-            ),
-          );
 
           if (!mounted) return;
 
           widget.onComplete?.call();
           Navigator.of(context).pop();
-          // Navigate with aiSetup flag so the detail screen can show the wizard
-          if (useAi == true) {
-            context.go('/projects/${newProject.id}?aiSetup=true');
-          } else {
-            context.go('/projects/${newProject.id}');
-          }
+          context.go('/projects/${newProject.id}');
         }
       }
     } catch (e) {
@@ -3101,7 +3069,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           const SizedBox(height: 20),
 
           // AI Feedback section (stub)
-          if (!_isEditMode) _buildAiFeedbackSection(),
         ],
       ),
     );
@@ -3192,46 +3159,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
     );
   }
 
-  Widget _buildAiFeedbackSection() {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.base),
-      decoration: BoxDecoration(
-        color: AppColors.secondaryDark.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: AppColors.secondaryDark.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.auto_awesome, color: AppColors.secondaryDark),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'AI ${_singularTerminology(context)} Setup',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.secondaryDark,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'After creating your ${_singularTerminology(context).toLowerCase()}, AI can automatically generate phases, tasks, and budget items based on your ${_singularTerminology(context).toLowerCase()} details.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.secondaryDark,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildFieldLabel(
     String label, {

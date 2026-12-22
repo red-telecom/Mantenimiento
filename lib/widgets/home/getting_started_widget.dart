@@ -570,13 +570,6 @@ class _GettingStartedWidgetState extends State<GettingStartedWidget>
           route: '/tasks',
         ),
         _ChecklistStep(
-          id: 'clock_in',
-          title: 'Clock in for your first shift',
-          subtitle: 'Start tracking time from the field dashboard',
-          icon: Icons.timer_outlined,
-          route: '/time-tracking',
-        ),
-        _ChecklistStep(
           id: 'update_task',
           title: 'Update an assigned task',
           subtitle: 'Mark progress so the team can see field activity',

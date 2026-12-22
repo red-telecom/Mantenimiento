@@ -2401,13 +2401,6 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
           onPressed: () => _showSendDialog(context),
         ),
       ],
-      if (_linkedBudgetItems.isNotEmpty && document.projectId != null)
-        IconButton(
-          icon: const Icon(Icons.table_view),
-          tooltip: 'Open $_projectTerminologySingular Budget',
-          onPressed: () =>
-              context.push('/projects/${document.projectId}/budget'),
-        ),
       IconButton(
         icon: _isExportingPdf
             ? const SizedBox(

@@ -4,7 +4,6 @@ import '../../models/user.dart';
 import '../../models/user_role.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/timezone_options.dart';
-import 'field_form_service.dart';
 
 /// Supabase implementation of AuthService
 ///
@@ -498,7 +497,6 @@ class SupabaseAuthService {
     await _createDefaultCostCategories(workspaceId);
     await _seedCoreDocumentTemplates(workspaceId, user.id);
     await _seedCoreWorkflowTemplates(workspaceId, user.id);
-    await _seedDefaultFieldFormTemplates(workspaceId, user.id);
   }
 
   Future<bool> _authUserHasPendingWorkspaceInvitation() async {
@@ -607,28 +605,6 @@ class SupabaseAuthService {
     }
   }
 
-  Future<void> _seedDefaultFieldFormTemplates(
-    String workspaceId,
-    String createdBy,
-  ) async {
-    try {
-      await FieldFormService().generateDefaultTemplates(
-        workspaceId: workspaceId,
-        createdBy: createdBy,
-      );
-    } catch (e, stackTrace) {
-      // Template seeding should not block account creation.
-      AppLogger.warning(
-        'Failed to seed default field form templates',
-        metadata: {
-          'workspaceId': workspaceId,
-          'createdBy': createdBy,
-          'error': e.toString(),
-          'stackTrace': stackTrace.toString(),
-        },
-      );
-    }
-  }
 
   /// Map UserRole to user_role DB enum
   String _mapUserRoleToDbRole(UserRole role) {

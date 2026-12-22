@@ -15,10 +15,8 @@ import 'task_form_popup.dart';
 import 'customer_form_popup.dart';
 import 'vendor_form_popup.dart';
 import 'asset_form_popup.dart';
-import 'vehicle_form_popup.dart';
 import 'project_selector_dialog.dart';
 import 'smart_search_bar.dart';
-import 'ai_chat_popup.dart';
 import 'nav_breadcrumb_bar.dart';
 import '../models/project.dart';
 import '../utils/safe_router_state.dart';
@@ -116,166 +114,38 @@ class _ContentHeaderState extends State<ContentHeader> {
     else if (isProjectDetail) {
       final projectIdMatch = RegExp(r'/projects/([^/?]+)').firstMatch(location);
       final projectId = projectIdMatch?.group(1);
-      final uri = Uri.parse(location);
-      final tab = uri.queryParameters['tab'];
-      final subtab = uri.queryParameters['subtab'];
 
       if (projectId != null && projectId != 'new') {
-        // Financials Tab
-        if (tab == 'financials') {
-          switch (subtab) {
-            case 'budget':
-              contextActions.add(
-                _QuickActionData(
-                  key: 'editBudget',
-                  icon: Icons.grid_view_rounded,
-                  label: 'Edit Budget',
-                  description: 'Add or edit budget items',
-                  color: AppColors.info,
-                  onTap: () => context.go(
-                    '/projects/$projectId?tab=financials&subtab=budget',
-                  ),
-                ),
-              );
-              break;
-            case 'bid-requests':
-              contextActions.add(
-                _QuickActionData(
-                  key: 'bidRequest',
-                  icon: Icons.request_quote_outlined,
-                  label: 'Bid Request',
-                  description: 'Create a bid request',
-                  color: AppColors.info,
-                  onTap: () =>
-                      context.go('/documents/create?projectId=$projectId'),
-                ),
-              );
-              break;
-            case 'change-orders':
-              contextActions.add(
-                _QuickActionData(
-                  key: 'changeOrder',
-                  icon: Icons.edit_note_outlined,
-                  label: 'Change Order',
-                  description: 'Create a change order',
-                  color: AppColors.success,
-                  onTap: () =>
-                      context.go('/documents/create?projectId=$projectId'),
-                ),
-              );
-              break;
-            case 'invoices':
-              contextActions.add(
-                _QuickActionData(
-                  key: 'invoice',
-                  icon: Icons.receipt_outlined,
-                  label: 'Invoice',
-                  description: 'Create a new invoice',
-                  color: AppColors.info,
-                  onTap: () =>
-                      context.go('/documents/create?projectId=$projectId'),
-                ),
-              );
-              break;
-            case 'balance':
-              contextActions.add(
-                _QuickActionData(
-                  key: 'issueRefund',
-                  icon: Icons.sync_rounded,
-                  label: 'Issue Refund',
-                  description: 'Track refund or adjustment',
-                  color: AppColors.warning,
-                  onTap: () => context.go(
-                    '/projects/$projectId?tab=financials&subtab=balance',
-                  ),
-                ),
-              );
-              break;
-            case 'purchase-orders':
-              contextActions.add(
-                _QuickActionData(
-                  key: 'purchaseOrder',
-                  icon: Icons.shopping_cart_outlined,
-                  label: 'Purchase Order',
-                  description: 'Create a purchase order',
-                  color: AppColors.warning,
-                  onTap: () =>
-                      context.go('/documents/create?projectId=$projectId'),
-                ),
-              );
-              break;
-            case 'bills':
-              contextActions.add(
-                _QuickActionData(
-                  key: 'bill',
-                  icon: Icons.receipt_long_outlined,
-                  label: 'Bill',
-                  description: 'Record a new bill',
-                  color: AppColors.error,
-                  onTap: () =>
-                      context.go('/documents/create?projectId=$projectId'),
-                ),
-              );
-              break;
-            default:
-              contextActions.add(
-                _QuickActionData(
-                  key: 'editBudget',
-                  icon: Icons.grid_view_rounded,
-                  label: 'Edit Budget',
-                  description: 'Manage project budget',
-                  color: AppColors.info,
-                  onTap: () => context.go(
-                    '/projects/$projectId?tab=financials&subtab=budget',
-                  ),
-                ),
-              );
-          }
-        }
-        // Other Project Tabs
-        else {
-          contextActions.add(
-            _QuickActionData(
-              key: 'task',
-              icon: Icons.add_task_outlined,
-              label: 'Task',
-              description: 'Add task to this project',
-              color: AppColors.info,
-              onTap: () => showTaskFormPopup(context, projectId: projectId),
-            ),
-          );
-          contextActions.add(
-            _QuickActionData(
-              key: 'message',
-              icon: Icons.message_outlined,
-              label: 'Message',
-              description: 'Message project team',
-              color: AppColors.success,
-              onTap: () => showMessagingPopup(context),
-            ),
-          );
-          contextActions.add(
-            _QuickActionData(
-              key: 'logTime',
-              icon: Icons.timer_outlined,
-              label: 'Log Time',
-              description: 'Track hours worked',
-              color: AppColors.warning,
-              onTap: () =>
-                  context.go('/projects/$projectId?tab=time-tracking'),
-            ),
-          );
-          contextActions.add(
-            _QuickActionData(
-              key: 'uploadFile',
-              icon: Icons.upload_file_outlined,
-              label: 'Upload File',
-              description: 'Add files to project',
-              color: AppColors.messageAccent,
-              onTap: () => context.go('/projects/$projectId?tab=files'),
-            ),
-          );
-        }
+        contextActions.add(
+          _QuickActionData(
+            key: 'task',
+            icon: Icons.add_task_outlined,
+            label: 'Task',
+            description: 'Add task to this project',
+            color: AppColors.info,
+            onTap: () => showTaskFormPopup(context, projectId: projectId),
+          ),
+        );
+        contextActions.add(
+          _QuickActionData(
+            key: 'message',
+            icon: Icons.message_outlined,
+            label: 'Message',
+            description: 'Message project team',
+            color: AppColors.success,
+            onTap: () => showMessagingPopup(context),
+          ),
+        );
+        contextActions.add(
+          _QuickActionData(
+            key: 'uploadFile',
+            icon: Icons.upload_file_outlined,
+            label: 'Upload File',
+            description: 'Add files to project',
+            color: AppColors.messageAccent,
+            onTap: () => context.go('/projects/$projectId?tab=files'),
+          ),
+        );
       }
     }
     // CUSTOMER LIST SCREEN
@@ -317,36 +187,6 @@ class _ContentHeaderState extends State<ContentHeader> {
         ),
       );
     }
-    // VEHICLE LIST SCREEN
-    else if (location == '/vehicles') {
-      contextActions.add(
-        _QuickActionData(
-          key: 'vehicle',
-          icon: Icons.directions_car_outlined,
-          label: 'Vehicle',
-          description: 'Add a new vehicle',
-          color: AppColors.info,
-          onTap: () => showVehicleFormPopup(context),
-        ),
-      );
-    }
-    // INVOICE LIST SCREEN
-    else if (location == '/invoices') {
-      contextActions.add(
-        _QuickActionData(
-          key: 'invoice',
-          icon: Icons.receipt_outlined,
-          label: 'Invoice',
-          description: 'Create a new invoice',
-          color: AppColors.info,
-          onTap: () => _showWithProjectSelector(
-            context,
-            (projectId) =>
-                context.go('/documents/create?projectId=$projectId'),
-          ),
-        ),
-      );
-    }
     // TEAM SCREEN
     else if (location == '/team') {
       final authProvider = context.read<AuthProvider>();
@@ -368,65 +208,6 @@ class _ContentHeaderState extends State<ContentHeader> {
           ),
         );
       }
-    }
-    // FINANCIALS SCREEN
-    else if (location == '/financials') {
-      contextActions.add(
-        _QuickActionData(
-          key: 'bidRequest',
-          icon: Icons.request_quote_outlined,
-          label: 'Bid Request',
-          description: 'Create a bid request',
-          color: AppColors.info,
-          onTap: () => _showWithProjectSelector(
-            context,
-            (projectId) =>
-                context.go('/documents/create?projectId=$projectId'),
-          ),
-        ),
-      );
-      contextActions.add(
-        _QuickActionData(
-          key: 'changeOrder',
-          icon: Icons.edit_note_outlined,
-          label: 'Change Order',
-          description: 'Create a change order',
-          color: AppColors.success,
-          onTap: () => _showWithProjectSelector(
-            context,
-            (projectId) =>
-                context.go('/documents/create?projectId=$projectId'),
-          ),
-        ),
-      );
-      contextActions.add(
-        _QuickActionData(
-          key: 'purchaseOrder',
-          icon: Icons.shopping_cart_outlined,
-          label: 'Purchase Order',
-          description: 'Create a purchase order',
-          color: AppColors.warning,
-          onTap: () => _showWithProjectSelector(
-            context,
-            (projectId) =>
-                context.go('/documents/create?projectId=$projectId'),
-          ),
-        ),
-      );
-      contextActions.add(
-        _QuickActionData(
-          key: 'bill',
-          icon: Icons.receipt_long_outlined,
-          label: 'Bill',
-          description: 'Create a new bill',
-          color: AppColors.error,
-          onTap: () => _showWithProjectSelector(
-            context,
-            (projectId) =>
-                context.go('/documents/create?projectId=$projectId'),
-          ),
-        ),
-      );
     }
     // TASKS VIEW
     else if (location == '/tasks') {
@@ -484,10 +265,10 @@ class _ContentHeaderState extends State<ContentHeader> {
         onTap: () => showMessagingPopup(context),
       ),
       _QuickActionData(
-        key: 'invoice',
+        key: 'document',
         icon: Icons.receipt_outlined,
-        label: 'Invoice',
-        description: 'Create a new invoice',
+        label: 'Document',
+        description: 'Create a new document',
         color: AppColors.error,
         onTap: () => _showWithProjectSelector(
           context,
@@ -618,19 +399,6 @@ class _ContentHeaderState extends State<ContentHeader> {
               onPressed: () => showFeedbackDialog(context),
             ),
             const SizedBox(width: 2),
-            IconButton(
-              icon: const Icon(Icons.auto_awesome_outlined),
-              tooltip: 'AI Assistant',
-              iconSize: 21,
-              style: IconButton.styleFrom(
-                foregroundColor: AppColors.secondaryDark,
-              ),
-              onPressed: () => showAiChatPopup(
-                context,
-                projectId: activeProjectId == 'new' ? null : activeProjectId,
-              ),
-            ),
-            const SizedBox(width: 2),
             // Dark/Light mode toggle
             Builder(builder: (context) {
               final chromeProvider = context.watch<ChromeProvider>();
@@ -652,19 +420,6 @@ class _ContentHeaderState extends State<ContentHeader> {
                 },
               );
             }),
-            const SizedBox(width: 2),
-            // Time/Clock Icon
-            IconButton(
-              icon: const Icon(Icons.access_time_outlined),
-              tooltip: 'Time',
-              iconSize: 21,
-              style: IconButton.styleFrom(
-                foregroundColor: chrome.text,
-              ),
-              onPressed: () {
-                context.go('/time-tracking');
-              },
-            ),
             const SizedBox(width: 2),
             // Inbox Icon
             if (currentUser != null)

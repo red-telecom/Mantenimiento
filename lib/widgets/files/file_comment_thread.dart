@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -371,32 +370,15 @@ class _ComposerState extends State<_Composer> {
   final TextEditingController _controller = TextEditingController();
   List<String> _mentioned = const [];
   bool _sending = false;
-  bool _aiBusy = false;
-  String? _aiMessage;
-  bool _aiMessageIsError = false;
-  Timer? _aiMessageTimer;
 
   late final _commentService = ServiceLocator.fileCommentService;
-  late final _aiService = ServiceLocator.aiCopilotService;
 
   @override
   void dispose() {
     _controller.dispose();
-    _aiMessageTimer?.cancel();
     super.dispose();
   }
 
-  void _setAiMessage(String message, {bool isError = false}) {
-    _aiMessageTimer?.cancel();
-    setState(() {
-      _aiMessage = message;
-      _aiMessageIsError = isError;
-    });
-    _aiMessageTimer = Timer(const Duration(seconds: 4), () {
-      if (!mounted) return;
-      setState(() => _aiMessage = null);
-    });
-  }
 
   Future<void> _send() async {
     final body = _controller.text.trim();
@@ -431,48 +413,6 @@ class _ComposerState extends State<_Composer> {
     }
   }
 
-  Future<void> _runAi(String op, {String? style, String? tone}) async {
-    final text = _controller.text.trim();
-    if (text.isEmpty) {
-      _setAiMessage('Type a comment first', isError: true);
-      return;
-    }
-    setState(() => _aiBusy = true);
-    try {
-      String result;
-      switch (op) {
-        case 'rewrite':
-          result = await _aiService.rewriteText(
-            workspaceId: widget.file.workspaceId,
-            text: text,
-            style: style ?? 'clear',
-          );
-          break;
-        case 'expand':
-          result = await _aiService.expandText(
-            workspaceId: widget.file.workspaceId,
-            text: text,
-          );
-          break;
-        case 'tone':
-        default:
-          result = await _aiService.toneText(
-            workspaceId: widget.file.workspaceId,
-            text: text,
-            tone: tone ?? 'friendly',
-          );
-          break;
-      }
-      if (!mounted) return;
-      _controller.text = result;
-      _setAiMessage('Updated by AI');
-    } catch (e) {
-      if (!mounted) return;
-      _setAiMessage('AI assist unavailable: $e', isError: true);
-    } finally {
-      if (mounted) setState(() => _aiBusy = false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -526,27 +466,6 @@ class _ComposerState extends State<_Composer> {
         const SizedBox(height: 8),
         Row(
           children: [
-            _AiChip(
-              label: 'Rewrite',
-              icon: Icons.auto_fix_high,
-              busy: _aiBusy,
-              onTap: () => _runAi('rewrite'),
-            ),
-            const SizedBox(width: 6),
-            _AiChip(
-              label: 'Expand',
-              icon: Icons.unfold_more,
-              busy: _aiBusy,
-              onTap: () => _runAi('expand'),
-            ),
-            const SizedBox(width: 6),
-            _AiChip(
-              label: 'Tone',
-              icon: Icons.tune,
-              busy: _aiBusy,
-              onTap: _pickToneAndRun,
-            ),
-            const SizedBox(width: 6),
             _SendChip(
               label: widget.replyingToId == null ? 'Send' : 'Reply',
               busy: _sending,
@@ -554,69 +473,13 @@ class _ComposerState extends State<_Composer> {
             ),
           ],
         ),
-        if (_aiMessage != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            _aiMessage!,
-            style: TextStyle(
-              fontSize: 11,
-              color: _aiMessageIsError
-                  ? AppColors.error
-                  : AppColors.textSecondary,
-            ),
-          ),
-        ],
       ],
     );
   }
 
-  Future<void> _pickToneAndRun() async {
-    final tone = await showMenu<String>(
-      context: context,
-      position: const RelativeRect.fromLTRB(0, 0, 0, 0),
-      items: const [
-        PopupMenuItem(value: 'friendly', child: Text('Friendly')),
-        PopupMenuItem(value: 'formal', child: Text('Formal')),
-        PopupMenuItem(value: 'direct', child: Text('Direct')),
-      ],
-    );
-    if (tone == null) return;
-    await _runAi('tone', tone: tone);
-  }
 }
 
-class _AiChip extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool busy;
-  final VoidCallback onTap;
 
-  const _AiChip({
-    required this.label,
-    required this.icon,
-    required this.busy,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ActionChip(
-      avatar: busy
-          ? const SizedBox(
-              width: 12,
-              height: 12,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : Icon(icon, size: 14),
-      label: Text(label, style: const TextStyle(fontSize: 11)),
-      onPressed: busy ? null : onTap,
-      visualDensity: VisualDensity.compact,
-    );
-  }
-}
-
-/// Primary-color twin of [_AiChip] — same dimensions and visual density so
-/// it doesn't tower over the AI chips in the row.
 class _SendChip extends StatelessWidget {
   final String label;
   final bool busy;

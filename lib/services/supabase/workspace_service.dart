@@ -4,7 +4,6 @@ import '../../config/supabase_config.dart';
 import '../../models/company_type.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/timezone_options.dart';
-import 'field_form_service.dart';
 import 'settings_audit_service.dart';
 
 class SupabaseWorkspaceService {
@@ -90,7 +89,6 @@ class SupabaseWorkspaceService {
 
       await _seedCoreDocumentTemplates(workspaceId, ownerId);
       await _seedCoreWorkflowTemplates(workspaceId, ownerId);
-      await _seedDefaultFieldFormTemplates(workspaceId, ownerId);
       await _seedCustomerTypes(workspaceId);
       await _seedVendorTypes(workspaceId);
       await _seedCostCategories(workspaceId);
@@ -153,27 +151,6 @@ class SupabaseWorkspaceService {
     }
   }
 
-  Future<void> _seedDefaultFieldFormTemplates(
-    String workspaceId,
-    String createdBy,
-  ) async {
-    try {
-      await FieldFormService().generateDefaultTemplates(
-        workspaceId: workspaceId,
-        createdBy: createdBy,
-      );
-    } catch (e, stackTrace) {
-      AppLogger.warning(
-        'Failed to seed default field form templates',
-        metadata: {
-          'workspaceId': workspaceId,
-          'createdBy': createdBy,
-          'error': e.toString(),
-          'stackTrace': stackTrace.toString(),
-        },
-      );
-    }
-  }
 
   Future<void> _seedCustomerTypes(String workspaceId) async {
     try {

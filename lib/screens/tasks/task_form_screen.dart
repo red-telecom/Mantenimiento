@@ -1205,13 +1205,6 @@ class _TaskFormContentState extends State<TaskFormContent>
           ),
           maxLines: 4,
         ),
-        ValueListenableBuilder<TextEditingValue>(
-          valueListenable: _titleController,
-          builder: (context, value, _) {
-            if (value.text.trim().isEmpty) return const SizedBox.shrink();
-            return _buildAiActionBar();
-          },
-        ),
         if (widget.taskId != null && _existingTask != null) ...[
           const SizedBox(height: 24),
           Container(

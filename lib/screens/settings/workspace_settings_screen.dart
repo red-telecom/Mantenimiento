@@ -102,10 +102,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
   // top-level tabs.
   static const _availableTabs = {
     'overview': 'Overview',
-    'info': 'Properties',
     'tasks': 'Tasks',
-    'financials': 'Financials',
-    'selections': 'Selections',
     'inventory': 'Inventory',
     'messages': 'Messages',
     'files': 'Files',
@@ -174,12 +171,9 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     'projects': 'Projects',
     'tasks': 'Tasks',
     'customers': 'Customers',
-    'financials': 'Financials',
     'vendors': 'Vendors',
-    'timesheets': 'Time',
     'team': 'Team',
     'assets': 'Assets',
-    'vehicles': 'Vehicles',
     'reports': 'Reports',
     'catalog': 'Catalog',
   };
@@ -1237,7 +1231,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        _buildAiAssistantCard(),
         const SizedBox(height: 16),
         // Advanced settings — collapsed by default
         Card(
@@ -1898,19 +1891,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                     context.push('/settings/automations');
                   },
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.key_outlined),
-                  title: const Text('API Keys'),
-                  subtitle: const Text(
-                    'Connect AI assistants (MCP) and integrations to this '
-                    'workspace',
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    context.push('/settings/api-keys');
-                  },
-                ),
               ],
             ],
           ),
@@ -1919,97 +1899,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     );
   }
 
-  Widget _buildAiAssistantCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.smart_toy_outlined),
-                const SizedBox(width: 8),
-                Text(
-                  'AI Assistant',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Personalize your AI assistant name and personality.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-            ),
-            const Divider(),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _aiPersonaNameController,
-              onChanged: (_) => setState(() {
-                _markFieldDirty('aiPersonaName');
-              }),
-              decoration: const InputDecoration(
-                labelText: 'Assistant name (optional)',
-                hintText: 'e.g., Max, Aria, Atlas',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text('Avatar', style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: 8),
-            PersonaAvatarPicker(
-              selectedAvatar: _aiPersonaAvatar,
-              onAvatarSelected: (slug) => setState(() {
-                _aiPersonaAvatar = slug;
-                _markFieldDirty('aiPersonaAvatar');
-              }),
-            ),
-            const SizedBox(height: 16),
-            Text('Personality', style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: 8),
-            PersonaStylePicker(
-              selectedStyle: _aiPersonaStyle,
-              onStyleSelected: (slug) => setState(() {
-                _aiPersonaStyle = slug;
-                _markFieldDirty('aiPersonaStyle');
-              }),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Workspace context (optional)',
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                TextButton.icon(
-                  onPressed: _autoFillPersonaContext,
-                  icon: const Icon(Icons.auto_fix_high, size: 16),
-                  label: const Text('Auto-fill'),
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            TextField(
-              controller: _aiPersonaContextController,
-              maxLines: 3,
-              onChanged: (_) => setState(() {
-                _markFieldDirty('aiPersonaContext');
-              }),
-              decoration: const InputDecoration(
-                hintText:
-                    'e.g., We specialize in water damage restoration. Primary markets: Pacific Northwest. Typical job size \$15k-\$80k.',
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _buildProjectsTab({required bool canManageAiFlags}) {
     final projectTerminology = context
@@ -2190,54 +2079,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       ),
     );
 
-    final copilotFlagsCard = Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.auto_awesome_outlined),
-                const SizedBox(width: 8),
-                Text(
-                  'AI Copilot Features',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Enable experimental AI features. These are in early access and may change.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-            ),
-            const Divider(),
-            if (_isLoadingAiFlags)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: LinearProgressIndicator(minHeight: 2),
-              )
-            else ...[
-              _buildAiFlagTile(
-                title: 'Risk Score',
-                subtitle: '$singular AI risk assessment cards',
-                flagKey: AiCopilotFlags.riskV1,
-              ),
-              _buildAiFlagTile(
-                title: 'Schedule Optimizer',
-                subtitle: 'AI dependency/order suggestions',
-                flagKey: AiCopilotFlags.scheduleV1,
-              ),
-              _buildAiFlagTile(
-                title: 'Weekly Digest',
-                subtitle: 'Weekly $singularLower summary cards',
-                flagKey: AiCopilotFlags.weeklyDigestV1,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
 
     return _buildCenteredTabBody(
       children: [
@@ -2249,10 +2090,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         _buildCardRow(numberingCard, projectTabsCard),
         const SizedBox(height: 24),
         _buildCardRow(scheduleViewCard, customFieldsCard),
-        if (canManageAiFlags) ...[
-          const SizedBox(height: 24),
-          copilotFlagsCard,
-        ],
       ],
     );
   }
@@ -2564,32 +2401,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     }
   }
 
-  Widget _buildAiFlagTile({
-    required String title,
-    required String subtitle,
-    required String flagKey,
-  }) {
-    final saving = _savingAiFlagKeys.contains(flagKey);
-    final enabled = _aiFlagValues[flagKey] == true;
-
-    return SwitchListTile(
-      title: Text(title),
-      subtitle: Text(subtitle),
-      value: enabled,
-      onChanged: saving
-          ? null
-          : (value) {
-              _setAiFlag(flagKey: flagKey, enabled: value);
-            },
-      secondary: saving
-          ? const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : const Icon(Icons.flag_outlined),
-    );
-  }
 
   String _formatDate(dynamic timestamp, String timezone) {
     try {

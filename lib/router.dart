@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'config/beta_signup_config.dart';
+import 'config/modulos.dart';
 import 'models/file_folder.dart';
 import 'models/generated_document.dart';
 
@@ -195,6 +196,7 @@ class AppRouter {
         );
       },
       redirect: (context, state) {
+        if (rutaOculta(state.uri.path)) return '/';
         final bool isLoggedIn = authService.currentUser != null;
         final isAuthRoute =
             state.matchedLocation == '/login' ||
@@ -820,7 +822,6 @@ class AppRouter {
                 final taskId = state.uri.queryParameters['taskId'];
                 final taskView = state.uri.queryParameters['taskView'];
                 final taskMetric = state.uri.queryParameters['taskMetric'];
-                final aiSetup = state.uri.queryParameters['aiSetup'] == 'true';
                 return NoTransitionPage(
                   child: ProjectDetailScreen(
                     projectId: id,
@@ -828,7 +829,6 @@ class AppRouter {
                     initialTaskId: taskId,
                     initialTaskView: taskView,
                     initialTaskMetric: taskMetric,
-                    showAiSetup: aiSetup,
                   ),
                 );
               },

@@ -16,42 +16,35 @@ class FieldTechnicianCatalog implements WidgetCatalogProvider {
   static const List<String> _defaultOrder = [
     'getting_started',
     'todays_schedule',
-    'time_clock',
     'driving_directions',
     'safety_checklist',
     'pending_forms',
     'my_tasks',
     'job_site_weather',
     'photo_upload_queue',
-    'vehicle_equipment',
     'messaging_summary',
     'material_usage',
     'active_projects',
-    'daily_summary',
     'recent_activity',
   ];
 
   static const List<String> _defaultHidden = [
     'material_usage',
     'active_projects',
-    'daily_summary',
     'recent_activity',
   ];
 
   static const Map<String, String> _labels = {
     'getting_started': 'Getting Started',
     'todays_schedule': "Today's Schedule",
-    'time_clock': 'Time Clock',
     'driving_directions': 'Driving Directions',
     'safety_checklist': 'Safety Checklist',
     'pending_forms': 'Pending Forms',
     'job_site_weather': 'Job Site Weather',
-    'vehicle_equipment': 'Vehicle & Equipment',
     'photo_upload_queue': 'Photo Upload Queue',
     'material_usage': 'Material Usage',
     'my_tasks': 'My Tasks',
     'active_projects': 'Active Projects',
-    'daily_summary': 'Daily Summary',
     'messaging_summary': 'Messaging Summary',
     'recent_activity': 'Recent Activity',
   };
@@ -77,16 +70,6 @@ class FieldTechnicianCatalog implements WidgetCatalogProvider {
       defaultH: 3,
       needsProjectData: true,
       needsTaskData: true,
-      autoHeight: true,
-    ),
-    'time_clock': const DashboardWidgetMeta(
-      id: 'time_clock',
-      label: 'Time Clock',
-      icon: Icons.timer,
-      accentColor: AppColors.success,
-      description: 'Clock in and out of jobs',
-      defaultH: 2,
-      minH: 2,
       autoHeight: true,
     ),
     'driving_directions': const DashboardWidgetMeta(
@@ -129,15 +112,6 @@ class FieldTechnicianCatalog implements WidgetCatalogProvider {
       defaultH: 2,
       minH: 2,
     ),
-    'vehicle_equipment': const DashboardWidgetMeta(
-      id: 'vehicle_equipment',
-      label: 'Vehicle & Equipment',
-      icon: Icons.local_shipping,
-      accentColor: Color(0xFF0891B2),
-      description: 'Vehicle and equipment assigned to you',
-      defaultH: 3,
-      autoHeight: true,
-    ),
     'photo_upload_queue': const DashboardWidgetMeta(
       id: 'photo_upload_queue',
       label: 'Photo Upload Queue',
@@ -179,16 +153,6 @@ class FieldTechnicianCatalog implements WidgetCatalogProvider {
       description: 'Your in-progress Projects at a glance',
       needsProjectData: true,
       defaultH: 3,
-      autoHeight: true,
-    ),
-    'daily_summary': const DashboardWidgetMeta(
-      id: 'daily_summary',
-      label: 'Daily Summary',
-      icon: Icons.today,
-      accentColor: Color(0xFF2563EB),
-      description: "AI recap of today's urgent actions and inbox",
-      defaultH: 2,
-      minH: 2,
       autoHeight: true,
     ),
     'messaging_summary': const DashboardWidgetMeta(

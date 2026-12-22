@@ -7,13 +7,10 @@ import '../../models/document_template.dart';
 import '../../models/document_type.dart';
 import '../../models/template_category.dart';
 import '../../models/workflow_template.dart';
-import '../../models/project.dart';
 import '../../services/service_locator.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/theme.dart';
-import '../../widgets/ai/ai_project_setup_wizard.dart';
 import '../../widgets/common/app_search_bar.dart';
-import '../../widgets/project_selector_dialog.dart';
 import '../../widgets/adaptive_navigation.dart';
 import '../../models/field_form_template.dart';
 
@@ -41,7 +38,6 @@ class _TemplatesScreenState extends State<TemplatesScreen>
   bool _showSystemWorkflowTemplates = true;
   bool _showCustomWorkflowTemplates = true;
   bool _isGeneratingWorkflowDefaults = false;
-  bool _isGeneratingFieldFormDefaults = false;
   String _fieldFormSearchQuery = '';
   FieldFormCategory? _fieldFormFilterCategory;
 
@@ -124,14 +120,6 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                     icon: const Icon(Icons.auto_fix_high),
                     tooltip: 'Generate All Default Templates',
                     onPressed: () => _generateAllDefaults(context, workspaceId),
-                  ),
-                if (_tabController.index == 1)
-                  IconButton(
-                    icon: const Icon(Icons.auto_fix_high),
-                    tooltip: 'Generate Default Form Templates',
-                    onPressed: _isGeneratingFieldFormDefaults
-                        ? null
-                        : () => _generateFieldFormDefaults(context, workspaceId),
                   ),
                 if (_tabController.index == 2)
                   IconButton(
@@ -423,37 +411,6 @@ class _TemplatesScreenState extends State<TemplatesScreen>
     }
   }
 
-  Future<void> _generateFieldFormDefaults(
-      BuildContext context, String workspaceId) async {
-    final auth = context.read<AuthProvider>();
-    final userId = auth.appUser?.id ?? '';
-
-    setState(() => _isGeneratingFieldFormDefaults = true);
-    try {
-      await _fieldFormService.generateDefaultTemplates(
-        workspaceId: workspaceId,
-        createdBy: userId,
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Default field form templates created!')),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              UserFacingError.uiMessage(e, action: 'creating templates'),
-            ),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isGeneratingFieldFormDefaults = false);
-    }
-  }
 
 
   // ==================== Document Templates Tab ====================
@@ -980,12 +937,6 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                                       template: template,
                                     );
                                     break;
-                                  case 'use_ai_setup':
-                                    await _useWorkflowTemplateInAiSetup(
-                                      context,
-                                      template,
-                                    );
-                                    break;
                                   case 'duplicate':
                                     await _duplicateWorkflowTemplate(
                                       context,
@@ -1010,10 +961,6 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                                     value: 'customize',
                                     child: Text('Customize (Copy)'),
                                   ),
-                                const PopupMenuItem(
-                                  value: 'use_ai_setup',
-                                  child: Text('Use in AI Setup'),
-                                ),
                                 if (!template.isSystem)
                                   const PopupMenuItem(
                                     value: 'edit',
@@ -1273,13 +1220,6 @@ class _TemplatesScreenState extends State<TemplatesScreen>
               },
               child: const Text('Customize (Copy)'),
             ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              await _useWorkflowTemplateInAiSetup(context, template);
-            },
-            child: const Text('Use in AI Setup'),
-          ),
           if (!template.isSystem)
             TextButton(
               onPressed: () async {
@@ -1323,32 +1263,6 @@ class _TemplatesScreenState extends State<TemplatesScreen>
     }
   }
 
-  Future<void> _useWorkflowTemplateInAiSetup(
-    BuildContext context,
-    WorkflowTemplate template,
-  ) async {
-    final workspaceId = context
-        .read<AuthProvider>()
-        .appUser
-        ?.currentWorkspaceId;
-    if (workspaceId == null || workspaceId.isEmpty) {
-      return;
-    }
-
-    final project = await showDialog<Project>(
-      context: context,
-      builder: (context) => ProjectSelectorDialog(workspaceId: workspaceId),
-    );
-
-    if (!context.mounted || project == null) return;
-
-    showAiProjectSetupWizard(
-      context,
-      project: project,
-      workspaceId: workspaceId,
-      initialWorkflowTemplateId: template.id,
-    );
-  }
 
   Future<void> _duplicateWorkflowTemplate(
     BuildContext context,

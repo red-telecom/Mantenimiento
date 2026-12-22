@@ -263,8 +263,6 @@ class _ProjectCardState extends State<ProjectCard> {
                   _buildProgressRow(context),
                   const SizedBox(height: AppSpacing.md),
 
-                  // Financial row
-                  _buildFinancialRow(),
                 ],
               ),
             ),
@@ -333,9 +331,6 @@ class _ProjectCardState extends State<ProjectCard> {
                     const SizedBox(height: 12),
                   ],
 
-                  // Financial row (hide on narrow)
-                  if (!isNarrowCard) ...[
-                    _buildFinancialRow(),
                     const SizedBox(height: 12),
                     _buildBottomMetaRow(),
                   ],
@@ -959,121 +954,8 @@ class _ProjectCardState extends State<ProjectCard> {
     }
   }
 
-  /// Financial row showing Approved/Estimate, Profit and Margin in separate boxes
-  Widget _buildFinancialRow() {
-    if (_financials == null) return const SizedBox.shrink();
 
-    final amount = _financials!.approvedPrice;
-    final margin = _financials!.projectedMargin;
-    final profit = _financials!.projectedProfit;
-    final marginVisual = _getMarginCardColors(margin);
-    final profitVisual = _getProfitCardColors(profit);
-    final formattedAmount = '\$${_formatBudget(amount)}';
-    final formattedProfit =
-        '${profit < 0 ? '-\$' : '\$'}${_formatBudget(profit.abs())}';
 
-    final isPreAward =
-        project.status == ProjectStatus.lead ||
-        project.status == ProjectStatus.bidding ||
-        project.status == ProjectStatus.proposalSent;
-
-    return InkWell(
-      onTap: _onFinancialRowTap,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      child: Row(
-        children: [
-          // Approved / Estimate box
-          Expanded(
-            child: _buildFinancialBox(
-              label: isPreAward ? 'ESTIMATE' : 'APPROVED',
-              value: formattedAmount,
-              colors: AppSeverityTheme.colors(AppSeverity.neutral),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Profit box
-          Expanded(
-            child: _buildFinancialBox(
-              label: 'PROFIT',
-              value: formattedProfit,
-              colors: profitVisual,
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Margin box
-          Expanded(
-            child: _buildFinancialBox(
-              label: 'MARGIN',
-              value: '${margin.toStringAsFixed(1)}%',
-              colors: marginVisual,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _onFinancialRowTap() async {
-    try {
-      final rows = await Supabase.instance.client
-          .from('generated_documents')
-          .select('id')
-          .eq('project_id', project.id)
-          .order('created_at', ascending: false)
-          .limit(1);
-
-      if (!mounted) return;
-
-      if (rows.isNotEmpty) {
-        context.go('/documents/${rows.first['id']}');
-      } else {
-        context.go('/projects/${project.id}/budget');
-      }
-    } catch (_) {
-      if (!mounted) return;
-      context.go('/projects/${project.id}/budget');
-    }
-  }
-
-  Widget _buildFinancialBox({
-    required String label,
-    required String value,
-    required AppSeverityColors colors,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: colors.background,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: colors.border, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: colors.label,
-              letterSpacing: 0.5,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: colors.value,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
 
   AppSeverityColors _getMarginCardColors(double margin) {
     if (margin < 0) {

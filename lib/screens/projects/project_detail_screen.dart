@@ -36,13 +36,10 @@ import '../time_tracking/weekly_timesheet_screen.dart';
 import '../time_tracking/widgets/time_tracking_view_bar.dart';
 import '../plans/plans_list_screen.dart';
 import 'budget_view_screen.dart';
-import '../../widgets/task_scheduler_wizard.dart';
-import '../../widgets/ai_task_generator_wizard.dart';
 
 import '../../models/property.dart';
 import '../../providers/workspace_provider.dart';
 import '../../utils/project_terminology.dart';
-import '../../widgets/ai/ai_project_setup_wizard.dart';
 import '../../widgets/budget_document_wizard.dart';
 import '../../widgets/common/searchable_filter_chips.dart';
 import '../../theme/theme.dart';
@@ -54,7 +51,6 @@ class ProjectDetailScreen extends StatefulWidget {
   final String? initialTaskId;
   final String? initialTaskView;
   final String? initialTaskMetric;
-  final bool showAiSetup;
 
   const ProjectDetailScreen({
     super.key,
@@ -63,7 +59,6 @@ class ProjectDetailScreen extends StatefulWidget {
     this.initialTaskId,
     this.initialTaskView,
     this.initialTaskMetric,
-    this.showAiSetup = false,
   });
 
   @override
@@ -88,7 +83,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
   DateTime? _taskDueDateEnd;
   List<String> _enabledTabs = []; // Currently enabled tabs
   String _projectTerminology = 'Projects';
-  bool _aiSetupShown = false;
   bool _initialTaskOpened = false;
   StreamSubscription<Map<String, dynamic>?>? _workspaceSubscription;
   String? _subscribedWorkspaceId;
@@ -127,13 +121,9 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
   // Note: 'documents' and 'forms' have been merged into 'files'.
   static const _allTabDefinitions = {
     'overview': {'name': 'Overview', 'icon': Icons.dashboard},
-    'info': {'name': 'Properties', 'icon': Icons.home_work_outlined},
     'tasks': {'name': 'Tasks', 'icon': Icons.task},
-    'budget': {'name': 'Financials', 'icon': Icons.attach_money},
     'inventory': {'name': 'Inventory', 'icon': Icons.warehouse_outlined},
     'messages': {'name': 'Messages', 'icon': Icons.message},
-    'time-tracking': {'name': 'Time', 'icon': Icons.access_time},
-    'plans': {'name': 'Plans', 'icon': Icons.map},
     'files': {'name': 'Files', 'icon': Icons.attach_file},
     'notes': {'name': 'Notes', 'icon': Icons.sticky_note_2},
     // 'daily-logs', 'inspections', 'punch-list', 'warranties' moved
@@ -144,17 +134,9 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
   // 'documents' and 'forms' removed — they are now sections within 'files'.
   static const _allTabsOrdered = [
     'overview',
-    'info',
     'tasks',
-    // Financials hosts the Budget / Purchase Orders / Bills/Expenses /
-    // Invoices / etc. sub-views via its in-tab dropdown selector.
-    // Purchase Orders used to be a top-level tab but is now a sub-view
-    // of Financials, ordered between Budget and Bills/Expenses.
-    'budget',
     'inventory',
     'messages',
-    'time-tracking',
-    'plans',
     'files',
     'notes',
   ];
@@ -636,18 +618,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
 
         _tryOpenInitialTask();
 
-        // Show AI setup wizard if requested (after project creation)
-        if (widget.showAiSetup && !_aiSetupShown) {
-          _aiSetupShown = true;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            showAiProjectSetupWizard(
-              context,
-              project: project,
-              workspaceId: project.workspaceId,
-            );
-          });
-        }
 
         return Scaffold(
           body: NestedScrollView(
@@ -821,7 +791,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
           showBottomBorder: false,
           filterCount: _taskFilterCount,
           onFilterTap: () => _showProjectTaskFilterDialog(project),
-          quickToggles: [_buildScheduleButton(project)],
         ),
         Expanded(child: _buildTasksContent(project)),
       ],
@@ -861,56 +830,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
     );
   }
 
-  Widget _buildScheduleButton(Project project) {
-    return PopupMenuButton<String>(
-      tooltip: 'AI Tools',
-      offset: const Offset(0, 40),
-      onSelected: (value) {
-        final workspaceId =
-            context.read<AuthProvider>().appUser?.currentWorkspaceId ?? '';
-        switch (value) {
-          case 'schedule':
-            showTaskSchedulerWizard(
-              context,
-              project: project,
-              workspaceId: workspaceId,
-            );
-          case 'generate':
-            showAiTaskGeneratorWizard(
-              context,
-              projectId: project.id,
-              workspaceId: project.workspaceId,
-              project: project,
-            );
-        }
-      },
-      itemBuilder: (context) => [
-        const PopupMenuItem(
-          value: 'schedule',
-          child: ListTile(
-            leading: Icon(Icons.auto_awesome, color: AppColors.secondaryDark),
-            title: Text('Schedule Tasks'),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-          ),
-        ),
-        const PopupMenuItem(
-          value: 'generate',
-          child: ListTile(
-            leading: Icon(Icons.auto_awesome, color: AppColors.secondaryDark),
-            title: Text('Generate Tasks'),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-          ),
-        ),
-      ],
-      child: const Icon(
-        Icons.auto_awesome,
-        size: 21,
-        color: AppColors.secondaryDark,
-      ),
-    );
-  }
 
   void _showProjectTaskFilterDialog(Project project) {
     final workspaceId =

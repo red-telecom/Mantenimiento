@@ -22,14 +22,10 @@ import 'photo_capture_assign_dialog.dart';
 import 'project_selector_dialog.dart';
 import 'top_bar.dart'; // Renamed to ContentHeader inside the file, but file name remains for now
 import 'user_avatar.dart';
-import 'ai_chat_popup.dart';
-import 'budget_item_form_popup.dart';
 import 'workspace_avatar.dart';
 import 'workspace_switcher.dart';
 import 'asset_form_popup.dart';
-import 'vehicle_form_popup.dart';
 import 'catalog/catalog_item_form_popup.dart';
-import '../screens/time_tracking/time_entry_form_dialog.dart';
 import 'nav_breadcrumb_bar.dart';
 import '../utils/safe_router_state.dart';
 
@@ -157,7 +153,7 @@ const _navSections = [
   // Assets (index 10) removed from the sidebar — it now lives as the
   // "Equipment" tab inside Inventory (index 20). The index/destination is
   // retained below to preserve positional indexing, just no longer surfaced.
-  _NavSection('TRACK', [16, 20, 11]),
+  _NavSection('TRACK', [16, 20]),
   _NavSection('ANALYZE', [17, 12]),
   _NavSection('HELP', [19]),
 ];
@@ -1216,12 +1212,10 @@ class _MobileScaffoldState extends State<_MobileScaffold>
         authProvider.effectivePermissions.hasModuleAccess(module, 'read');
 
     final moreIndices = <int>{
-      if (!isClient && showTab('timesheets') && canAccess('team')) 8,
       if (!isClient && showTab('customers') && canAccess('projects')) 4,
       if (!isClient && showTab('vendors') && canAccess('budget')) 7,
       if (!isClient && showTab('team') && canAccess('team')) 9,
       if (!isClient && showTab('files') && canAccess('documents')) 18,
-      if (!isClient && showTab('vehicles') && canAccess('settings')) 11,
       if (!isClient && showTab('catalog') && canAccess('budget')) 16,
       if (!isClient && showTab('reports') && canAccess('projects')) 12,
       if (!isClient && showTab('templates') && canAccess('settings')) 17,
@@ -1375,9 +1369,8 @@ class _MobileScaffoldState extends State<_MobileScaffold>
                               Icons.add_task,
                               'Tasks',
                             )
-                          : _buildAiNavItem(context),
+                          : const SizedBox.shrink(),
                     ),
-                    if (!isClient) Expanded(child: _buildAiNavItem(context)),
                     Expanded(
                       child: _buildMoreNavItem(
                         isSelected: _isMoreDestinationSelected(
@@ -1472,14 +1465,6 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     );
   }
 
-  Widget _buildAiNavItem(BuildContext context) {
-    return _NavItemShell(
-      onTap: () => showAiChatPopup(context),
-      isSelected: false,
-      icon: Icons.auto_awesome_outlined,
-      label: 'AI',
-    );
-  }
 
   Widget _buildMoreNavItem({required bool isSelected}) {
     final highlightMore = _showMore || isSelected;
@@ -1508,17 +1493,6 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     return match?.group(1);
   }
 
-  /// Returns the active tab name if the current route is a project detail page.
-  /// Checks both `?tab=budget` query param and `/projects/:id/budget` path.
-  String? _currentRouteProjectTab(BuildContext context) {
-    final uri = safeRouteUri(context);
-    final tabParam = uri.queryParameters['tab'];
-    if (tabParam != null) return tabParam;
-    // Detect standalone tab routes like /projects/:id/budget
-    final path = uri.path;
-    final match = RegExp(r'/projects/[^/?#]+/(\w+)').firstMatch(path);
-    return match?.group(1);
-  }
 
   Widget _buildQuickAddOverlay(
     BuildContext context,
@@ -1545,9 +1519,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     // Route context
     final currentUri = safeRouteUri(context).toString();
     final projectId = _currentRouteProjectId(context);
-    final currentTab = _currentRouteProjectTab(context);
     final insideProject = projectId != null;
-    final onBudgetTab = insideProject && currentTab == 'budget';
 
     // Task - pre-scoped to the current project when inside one
     final taskAction = _OverlayAction(
@@ -1590,35 +1562,6 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       },
     );
 
-    // Budget-tab actions (only shown when on the budget tab of a project)
-    final budgetActions = onBudgetTab && workspaceId.isNotEmpty
-        ? [
-            _OverlayAction(
-              icon: Icons.add,
-              label: 'Budget Item',
-              color: AppColors.success,
-              onTap: () => showBudgetItemFormPopup(
-                context,
-                projectId: projectId,
-                workspaceId: workspaceId,
-                hierarchyLevel: 0,
-                isGroup: false,
-              ),
-            ),
-            _OverlayAction(
-              icon: Icons.create_new_folder_outlined,
-              label: 'Budget Group',
-              color: AppColors.info,
-              onTap: () => showBudgetItemFormPopup(
-                context,
-                projectId: projectId,
-                workspaceId: workspaceId,
-                hierarchyLevel: 0,
-                isGroup: true,
-              ),
-            ),
-          ]
-        : <_OverlayAction>[];
 
     // Reusable action definitions
     final jobAction = _OverlayAction(
@@ -1661,13 +1604,6 @@ class _MobileScaffoldState extends State<_MobileScaffold>
           )
         : null;
 
-    // Context-specific actions
-    final vehicleAction = _OverlayAction(
-      icon: Icons.directions_car_outlined,
-      label: 'Vehicle',
-      color: AppColors.info,
-      onTap: () => showVehicleFormPopup(context),
-    );
     final assetAction = _OverlayAction(
       icon: Icons.inventory_2_outlined,
       label: 'Equipment',
@@ -1680,54 +1616,12 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       color: AppColors.financialAccent,
       onTap: () => showCatalogItemFormPopup(context),
     );
-    final logTimeAction = _OverlayAction(
-      icon: Icons.timer_outlined,
-      label: 'Log Time',
-      color: AppColors.success,
-      onTap: () => showTimeEntryFormDialog(
-        context,
-        selectedDate: DateTime.now(),
-        initialProjectId: insideProject ? projectId : null,
-      ),
-    );
-
-    // Mobile-only: launch the AR room scan flow. Routes into the current
-    // project when we have one; otherwise prompts the user to pick one
-    // first, mirroring the Task action's UX.
-    final isMobilePlatform = !kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS);
-    final scanRoomAction = isMobilePlatform
-            ? _OverlayAction(
-                icon: Icons.view_in_ar_outlined,
-                label: 'Scan Room',
-                color: AppColors.secondary,
-                onTap: () async {
-                  if (workspaceId.isEmpty) return;
-                  if (insideProject) {
-                    context.push(
-                      '/projects/$projectId/plans/scan',
-                    );
-                  } else {
-                    final project = await showDialog<Project>(
-                      context: context,
-                      builder: (ctx) =>
-                          ProjectSelectorDialog(workspaceId: workspaceId),
-                    );
-                    if (project != null && context.mounted) {
-                      context.push('/projects/${project.id}/plans/scan');
-                    }
-                  }
-                },
-              )
-            : null;
 
     // Default global list used when no specific context matches
     final globalActions = <_OverlayAction>[
       jobAction,
       taskAction,
       photoAction,
-      if (scanRoomAction != null) scanRoomAction,
       customerAction,
       messageAction,
       documentAction,
@@ -1736,30 +1630,17 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     ];
 
     List<_OverlayAction> buildContextActions() {
-      // Budget tab: focused on budget-specific + scoped task/photo
-      if (onBudgetTab) {
-        return [...budgetActions, taskAction, photoAction, messageAction, documentAction];
-      }
 
       // Inside a project: scoped actions, no "create job"
       if (insideProject) {
         return [
           taskAction,
           photoAction,
-          if (scanRoomAction != null) scanRoomAction,
           messageAction,
           documentAction,
-          logTimeAction,
         ];
       }
 
-      // Route-specific ordering
-      if (currentUri.startsWith('/time-tracking')) {
-        return [logTimeAction, ...globalActions];
-      }
-      if (currentUri.startsWith('/vehicles')) {
-        return [vehicleAction, ...globalActions];
-      }
       if ((currentUri.startsWith('/assets') || currentUri.startsWith('/equipment'))) {
         return [assetAction, ...globalActions];
       }
@@ -1806,7 +1687,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     }
 
     final actions = isField
-        ? [...budgetActions, taskAction, photoAction]
+        ? [taskAction, photoAction]
         : buildContextActions();
 
     return _GlassOverlay(
@@ -2352,14 +2233,6 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     final canAccessSettings = _canAccessWorkspaceSettings(authProvider);
 
     final items = <_OverlayAction>[
-      if (!isClient && showTab('timesheets') && canAccess('team'))
-        _OverlayAction(
-          icon: Icons.access_time,
-          label: 'Time',
-          color: AppColors.secondary,
-          destinationIndex: 9,
-          onTap: () => widget.onDestinationSelected(8),
-        ),
       if (!isClient && showTab('customers') && canAccess('projects'))
         _OverlayAction(
           icon: Icons.person_add_outlined,
@@ -2391,14 +2264,6 @@ class _MobileScaffoldState extends State<_MobileScaffold>
           color: AppColors.secondary,
           destinationIndex: 18,
           onTap: () => widget.onDestinationSelected(18),
-        ),
-      if (!isClient && showTab('vehicles') && canAccess('settings'))
-        _OverlayAction(
-          icon: Icons.directions_car_outlined,
-          label: 'Vehicles',
-          color: AppColors.secondary,
-          destinationIndex: 11,
-          onTap: () => widget.onDestinationSelected(11),
         ),
       if (!isClient && showTab('catalog') && canAccess('budget'))
         _OverlayAction(

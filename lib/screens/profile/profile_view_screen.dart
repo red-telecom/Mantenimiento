@@ -800,8 +800,6 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
                   child: Column(
                     children: [
                       _buildContactCard(context, user),
-                      const SizedBox(height: 16),
-                      _MemberVehiclesCard(userId: user.id),
                       if (user.bio != null) ...[
                         const SizedBox(height: 16),
                         _buildAboutCard(context, user),
@@ -839,8 +837,6 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
                 _buildStatsCard(context, user),
                 const SizedBox(height: 16),
                 _buildContactCard(context, user),
-                const SizedBox(height: 16),
-                _MemberVehiclesCard(userId: user.id),
                 if (user.bio != null) ...[
                   const SizedBox(height: 16),
                   _buildAboutCard(context, user),

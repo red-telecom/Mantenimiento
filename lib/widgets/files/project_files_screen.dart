@@ -1746,19 +1746,11 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Generate the default form templates to get started.',
+                        'Create a form template under Templates to get started.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                       const SizedBox(height: 16),
-                      FilledButton.icon(
-                        onPressed: () async {
-                          Navigator.of(dialogContext).pop();
-                          await _generateDefaultFieldFormTemplates();
-                        },
-                        icon: const Icon(Icons.auto_fix_high, size: 18),
-                        label: const Text('Generate Default Templates'),
-                      ),
                     ],
                   ),
                 ),
@@ -1798,30 +1790,6 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     if (mounted) setState(() => _fieldFormStream = null);
   }
 
-  Future<void> _generateDefaultFieldFormTemplates() async {
-    final auth = context.read<AuthProvider>();
-    final userId = auth.appUser?.id ?? '';
-
-    try {
-      await ServiceLocator.fieldFormService.generateDefaultTemplates(
-        workspaceId: widget.workspaceId,
-        createdBy: userId,
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Default field form templates created!')),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            UserFacingError.uiMessage(e, action: 'creating templates'),
-          ),
-        ),
-      );
-    }
-  }
 
   // DocumentListPanel activates its inline detail pane at ≥1200px content
   // width. With the 280px folder sidebar this requires ≥1480px total — fine.

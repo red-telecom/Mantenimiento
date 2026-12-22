@@ -1,0 +1,38 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:taskfleet_ops/config/modulos.dart';
+
+void main() {
+  test('oculta los módulos ajenos y sus rutas anidadas', () {
+    for (final ruta in [
+      '/financials',
+      '/vehicles/new',
+      '/time',
+      '/time-tracking/weekly',
+      '/opportunities/1/edit',
+      '/projects/1/budget',
+      '/projects/1/plans/2/scan',
+      '/portal/invoices/3',
+    ]) {
+      expect(rutaOculta(ruta), isTrue, reason: ruta);
+    }
+  });
+
+  test('mantiene los módulos de mantenimiento', () {
+    for (final ruta in [
+      '/',
+      '/projects',
+      '/projects/new',
+      '/projects/1',
+      '/projects/1/schedule',
+      '/projects/budget',
+      '/tasks',
+      '/work-orders',
+      '/inventory',
+      '/equipment/1',
+      '/timeline',
+      '/portal/projects/1',
+    ]) {
+      expect(rutaOculta(ruta), isFalse, reason: ruta);
+    }
+  });
+}

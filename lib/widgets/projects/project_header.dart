@@ -19,7 +19,6 @@ import '../../utils/project_terminology.dart';
 import '../../widgets/price_type_badge.dart';
 import '../../widgets/project_form_popup.dart';
 import '../../widgets/projects/save_as_template_dialog.dart';
-import '../ai/ai_project_setup_wizard.dart';
 import 'compact_progress_bar.dart';
 import 'project_picker_tile.dart';
 
@@ -700,20 +699,6 @@ class _ProjectHeaderState extends State<ProjectHeader> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          icon: Icon(Icons.auto_awesome,
-              size: iconSize, color: AppColors.secondaryDark),
-          onPressed: () {
-            showAiProjectSetupWizard(
-              context,
-              project: widget.project,
-              workspaceId: widget.project.workspaceId,
-            );
-          },
-          tooltip: 'AI Setup Wizard',
-          visualDensity: density,
-          constraints: constraints,
-        ),
         if (authProvider.canEditProjects)
           IconButton(
             icon: Icon(Icons.edit, size: iconSize, color: chrome.text),

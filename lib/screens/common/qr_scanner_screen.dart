@@ -34,7 +34,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   }
 
   void _handleScannedCode(String code) {
-    // Parse QR code format: "asset:ID" or "vehicle:ID"
+    // Parse QR code format: "asset:ID"
     final parts = code.split(':');
     
     if (parts.length != 2) {
@@ -47,8 +47,6 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
     if (type == 'asset') {
       context.go('/equipment/$id');
-    } else if (type == 'vehicle') {
-      context.go('/vehicles/$id');
     } else {
       _showError('Unknown QR code type: $type');
     }

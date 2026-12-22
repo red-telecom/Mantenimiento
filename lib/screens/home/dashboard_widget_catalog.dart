@@ -95,31 +95,21 @@ class DashboardWidgetCatalog {
   //                      ↑ communications + activity feed
   static const List<String> defaultOrder = [
     'getting_started',
-    'daily_summary',
-    'weekly_digest',
     'todays_schedule',
     'my_tasks',
     'active_projects',
     'recent_projects',
-    'financial_summary',
-    'team_utilization',
-    'capacity_alerts',
     'messaging_summary',
     'recent_activity',
   ];
 
   static const Map<String, String> labels = {
     'getting_started': 'Getting Started',
-    'daily_summary': 'Daily Summary',
-    'weekly_digest': 'Weekly Digest',
-    'team_utilization': 'Team Utilization',
     'recent_projects': 'Recent Projects',
     'active_projects': 'Active Projects',
     'my_tasks': 'My Tasks',
     'todays_schedule': "Today's Schedule",
     'messaging_summary': 'Messaging Summary',
-    'capacity_alerts': 'Capacity Alerts',
-    'financial_summary': 'Financial Summary',
     'recent_activity': 'Recent Activity',
   };
 
@@ -138,28 +128,6 @@ class DashboardWidgetCatalog {
       description: 'Setup checklist to get your workspace ready',
       defaultW: 12,
       defaultH: 3,
-      autoHeight: true,
-    ),
-    'daily_summary': const DashboardWidgetMeta(
-      id: 'daily_summary',
-      label: 'Daily Summary',
-      icon: Icons.today,
-      accentColor: Color(0xFF2563EB),
-      description: "AI recap of today's urgent actions and inbox",
-      defaultW: 4,
-      defaultH: 2,
-      minH: 2,
-      autoHeight: true,
-    ),
-    'weekly_digest': const DashboardWidgetMeta(
-      id: 'weekly_digest',
-      label: 'Weekly Digest',
-      icon: Icons.auto_awesome,
-      accentColor: Color(0xFF7C3AED),
-      description: 'AI week-over-week digest for a Project',
-      defaultW: 4,
-      defaultH: 2,
-      minH: 2,
       autoHeight: true,
     ),
     'recent_projects': const DashboardWidgetMeta(
@@ -204,44 +172,6 @@ class DashboardWidgetCatalog {
       description: 'Unread conversations and recent messages',
       defaultW: 4,
       defaultH: 2,
-      autoHeight: true,
-    ),
-    'team_utilization': const DashboardWidgetMeta(
-      id: 'team_utilization',
-      label: 'Team Utilization',
-      icon: Icons.groups,
-      accentColor: Color(0xFF7C3AED),
-      description: "Who's busy and who has capacity this week",
-      // The widget uses a LayoutBuilder inside its content branch to switch
-      // between compact and full chip layouts. LayoutBuilder reports 0 to
-      // intrinsic-height calculations, so autoHeight under-measures the cell
-      // at ~96 px (header + padding only) and the chips paint outside the
-      // card boundary. Sized to its declared slot instead.
-      //
-      // 1/3 width by default — the summary chips + a few member rows fit
-      // comfortably there. The widget switches to a compact chip layout
-      // below 300 px so very narrow widths still render cleanly.
-      defaultW: 4,
-      defaultH: 3,
-    ),
-    'capacity_alerts': const DashboardWidgetMeta(
-      id: 'capacity_alerts',
-      label: 'Capacity Alerts',
-      icon: Icons.warning_amber,
-      accentColor: AppColors.error,
-      description: 'Warnings when team members are overloaded',
-      defaultW: 4,
-      defaultH: 2,
-      autoHeight: true,
-    ),
-    'financial_summary': const DashboardWidgetMeta(
-      id: 'financial_summary',
-      label: 'Financial Summary',
-      icon: Icons.account_balance_wallet,
-      accentColor: AppColors.financialAccent,
-      description: 'Revenue, profit and forecast across all Projects',
-      defaultW: 4,
-      defaultH: 3,
       autoHeight: true,
     ),
     'recent_activity': const DashboardWidgetMeta(

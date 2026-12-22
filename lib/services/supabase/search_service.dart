@@ -136,8 +136,6 @@ class SupabaseSearchService {
         () => _searchVendors(queryLower, workspaceId, limit: perType));
     add(SearchResultType.document,
         () => _searchDocuments(queryLower, workspaceId, limit: perType));
-    add(SearchResultType.opportunity,
-        () => _searchOpportunities(queryLower, workspaceId, limit: perType));
     add(SearchResultType.asset,
         () => _searchAssets(queryLower, workspaceId, limit: perType));
     add(SearchResultType.catalogItem,
@@ -472,33 +470,6 @@ class SupabaseSearchService {
     );
   }
 
-  Future<List<SearchResult>> _searchOpportunities(
-    String query,
-    String workspaceId, {
-    int limit = 5,
-  }) {
-    return _searchSimple(
-      table: 'opportunities',
-      select: 'id, name, description, source, stage, updated_at',
-      searchColumns: const ['name', 'description', 'source'],
-      query: query,
-      workspaceId: workspaceId,
-      limit: limit,
-      map: (row) {
-        final name = _stringValue(row['name']);
-        if (name.isEmpty) return null;
-        final stage = _stringValue(row['stage']);
-        final source = _stringValue(row['source']);
-        return SearchResult(
-          id: row['id'] as String,
-          title: name,
-          subtitle: stage.isNotEmpty ? stage : (source.isEmpty ? null : source),
-          type: SearchResultType.opportunity,
-          metadata: {'stage': row['stage']},
-        );
-      },
-    );
-  }
 
   Future<List<SearchResult>> _searchAssets(
     String query,
@@ -836,87 +807,6 @@ class SupabaseSearchService {
     return params;
   }
 
-  /// Get AI-powered suggestions based on query
-  List<SearchResult> getAiSuggestions(String query, SearchIntent intent,
-      {String projectTerminology = 'Projects'}) {
-    final suggestions = <SearchResult>[];
-    final queryLower = query.toLowerCase();
-    final singular = singularProjectTerminology(projectTerminology);
-
-    // Add contextual AI suggestions based on intent
-    if (intent.type == SearchIntentType.question) {
-      suggestions.add(
-        SearchResult(
-          id: 'ai_answer',
-          title: 'Ask AI: "$query"',
-          subtitle: 'Get an AI-powered answer',
-          type: SearchResultType.aiSuggestion,
-          metadata: {'action': 'ask_ai', 'query': query},
-        ),
-      );
-    }
-
-    // Suggest creating entities
-    if (queryLower.contains('create') ||
-        queryLower.contains('new') ||
-        queryLower.contains('add')) {
-      if (queryLower.contains('task')) {
-        suggestions.add(
-          SearchResult(
-            id: 'ai_create_task',
-            title: 'Create new task',
-            subtitle: 'AI will help you create a task',
-            type: SearchResultType.aiSuggestion,
-            metadata: {'action': 'create_task'},
-          ),
-        );
-      }
-      if (queryLower.contains('project')) {
-        suggestions.add(
-          SearchResult(
-            id: 'ai_create_project',
-            title: 'Create new ${singular.toLowerCase()}',
-            subtitle: 'Start a new ${singular.toLowerCase()}',
-            type: SearchResultType.aiSuggestion,
-            metadata: {'action': 'create_project'},
-          ),
-        );
-      }
-    }
-
-    // Suggest analytics/reports for question patterns
-    if (queryLower.contains('how many') ||
-        queryLower.contains('total') ||
-        queryLower.contains('count')) {
-      suggestions.add(
-        SearchResult(
-          id: 'ai_analytics',
-          title: 'View Analytics',
-          subtitle: 'See detailed reports and metrics',
-          type: SearchResultType.aiSuggestion,
-          metadata: {'action': 'analytics'},
-        ),
-      );
-    }
-
-    // Suggest overdue tasks
-    if (queryLower.contains('overdue') ||
-        queryLower.contains('late') ||
-        queryLower.contains('behind')) {
-      suggestions.add(
-        SearchResult(
-          id: 'ai_overdue',
-          title: 'Show overdue items',
-          subtitle:
-              'View all overdue tasks and ${projectTerminology.toLowerCase()}',
-          type: SearchResultType.aiSuggestion,
-          metadata: {'action': 'show_overdue'},
-        ),
-      );
-    }
-
-    return suggestions;
-  }
 
   // Helper methods to convert Supabase format to Firestore format
 

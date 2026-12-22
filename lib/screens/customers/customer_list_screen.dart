@@ -360,7 +360,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
             }),
             centerSlot: _buildViewIcons(),
             quickToggles: [
-              _buildPipelineButton(),
               _buildRecordToggle(),
               _buildTypesButton(),
             ],
@@ -430,14 +429,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
     );
   }
 
-  Widget _buildPipelineButton() {
-    return _ToggleIconButton(
-      icon: Icons.trending_up,
-      tooltip: 'Opportunity Pipeline',
-      isActive: false,
-      onTap: () => context.go('/opportunities'),
-    );
-  }
 
   void _showCustomerFilterDialog() {
     showDialog(

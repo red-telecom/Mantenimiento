@@ -22,12 +22,10 @@ class ProjectOverviewCatalog implements WidgetCatalogProvider {
   //   Row 4 (1/3 + 2/3): recent_notes    recent_activity
   //                      ↑ notes + activity feed
   static const List<String> _defaultOrder = [
-    'summary_kpis',
     'active_alerts',
     'project_details',
     'project_timeline',
     'phase_timeline',
-    'budget_burndown',
     'location_weather',
     'team_on_site',
     'messaging_summary',
@@ -36,9 +34,7 @@ class ProjectOverviewCatalog implements WidgetCatalogProvider {
   ];
 
   static const Map<String, String> _labels = {
-    'summary_kpis': 'Summary KPIs',
     'active_alerts': 'Active Alerts',
-    'budget_burndown': 'Budget Burndown',
     'phase_timeline': 'Phase Timeline',
     'project_timeline': 'Timeline',
     'project_details': 'Project Details',
@@ -55,16 +51,6 @@ class ProjectOverviewCatalog implements WidgetCatalogProvider {
   // benefit from horizontal room (budget burndown, phase timeline) default
   // wider so they don't cramp at 1/3.
   static final Map<String, DashboardWidgetMeta> _widgets = {
-    'summary_kpis': const DashboardWidgetMeta(
-      id: 'summary_kpis',
-      label: 'Summary KPIs',
-      icon: Icons.dashboard,
-      accentColor: Color(0xFF2563EB),
-      description: 'Approved, collected, profit and balance',
-      defaultW: 4,
-      defaultH: 3,
-      autoHeight: true,
-    ),
     'active_alerts': const DashboardWidgetMeta(
       id: 'active_alerts',
       label: 'Active Alerts',
@@ -73,18 +59,6 @@ class ProjectOverviewCatalog implements WidgetCatalogProvider {
       description: 'Issues needing attention on this Project',
       defaultW: 4,
       defaultH: 2,
-      autoHeight: true,
-    ),
-    'budget_burndown': const DashboardWidgetMeta(
-      id: 'budget_burndown',
-      label: 'Budget Burndown',
-      icon: Icons.trending_down,
-      accentColor: AppColors.success,
-      description: 'Actual spend charted against the budget',
-      // 1/3 width — pairs with project_timeline + phase_timeline in
-      // the "schedule + money" row. Empty state stays proportional.
-      defaultW: 4,
-      defaultH: 4,
       autoHeight: true,
     ),
     'phase_timeline': const DashboardWidgetMeta(

@@ -223,19 +223,12 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
 
   Widget _buildWidget(String id) {
     switch (id) {
-      case 'summary_kpis':
-        return SummaryDashboardWidget(
-          project: widget.project,
-          preferHalfLayout: _controller.config.sizeOf(id) == 'half',
-        );
       case 'active_alerts':
         return ActiveAlertsWidget(project: widget.project);
       case 'project_timeline':
         return ProjectTimelineWidget(project: widget.project);
       case 'project_details':
         return ProjectDetailsWidget(project: widget.project);
-      case 'budget_burndown':
-        return BudgetBurndownChart(project: widget.project);
       case 'phase_timeline':
         return ProjectPhaseTimeline(
           projectId: widget.project.id,

@@ -14,25 +14,17 @@ import '../../widgets/home/authenticated_portal_home.dart';
 import '../../widgets/home/getting_started_widget.dart';
 import '../../widgets/home/master_admin_tier_banner.dart';
 import '../../widgets/home/active_projects_widget.dart';
-import '../../widgets/home/daily_summary_card.dart';
-import '../../widgets/home/weekly_digest_card.dart';
 import '../../widgets/home/recent_projects_widget.dart';
 import '../../widgets/home/my_tasks_widget.dart';
 import '../../widgets/home/recent_activity_widget.dart';
-import '../../widgets/home/capacity_alerts_widget.dart';
-import '../../widgets/home/financial_summary_widget.dart';
-import '../../widgets/home/team_utilization_widget.dart';
 import '../../widgets/home/field/todays_schedule_widget.dart';
-import '../../widgets/home/field/time_clock_widget.dart';
 import '../../widgets/home/field/pending_forms_widget.dart';
-import '../../widgets/home/field/vehicle_equipment_widget.dart';
 import '../../widgets/home/field/job_site_weather_widget.dart';
 import '../../widgets/home/field/photo_upload_queue_widget.dart';
 import '../../widgets/home/field/safety_checklist_widget.dart';
 import '../../widgets/home/field/driving_directions_widget.dart';
 import '../../widgets/home/field/material_usage_widget.dart';
 import '../../widgets/dashboard/messaging_summary_widget.dart';
-import '../../widgets/dashboard/company_snapshot_widget.dart';
 import 'dashboard_widget_catalog.dart';
 import 'dashboard_edit_controller.dart';
 import 'field_technician_catalog.dart';
@@ -41,7 +33,6 @@ import 'widgets/widget_grid.dart';
 import 'widgets/edit_toolbar_actions.dart';
 import 'widgets/manage_widgets_sheet.dart';
 import '../../config/feature_flags.dart';
-import '../../widgets/adaptive_navigation.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -253,7 +244,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           if (isPortalUser)
             Expanded(child: AuthenticatedPortalHome(userId: userId))
-          else if (isFieldMode)
+          else
             Expanded(
               child: _buildHomeTab(
                 context,
@@ -262,52 +253,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 dashboardController: dashboardController,
               ),
             )
-          else
-            Expanded(
-              child: DefaultTabController(
-                length: 2,
-                child: TabSwitchNotifier(
-                  child: Builder(
-                    builder: (context) {
-                      final tabController = DefaultTabController.of(context);
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Container(
-                            color: Theme.of(context).scaffoldBackgroundColor,
-                            child: const TabBar(
-                              isScrollable: true,
-                              padding: EdgeInsets.zero,
-                              tabAlignment: TabAlignment.start,
-                              tabs: [
-                                Tab(icon: Icon(Icons.home_outlined), text: 'Home'),
-                                Tab(icon: Icon(Icons.dashboard_outlined), text: 'Overview'),
-                              ],
-                            ),
-                          ),
-                          Expanded(
-                            child: TabBarView(
-                              physics: const NeverScrollableScrollPhysics(),
-                              children: [
-                                _buildHomeTab(
-                                  context,
-                                  workspaceId,
-                                  userId,
-                                  dashboardController: dashboardController,
-                                  onViewDashboard: () =>
-                                      tabController.animateTo(1),
-                                ),
-                                _buildOverviewTab(workspaceId),
-                              ],
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -318,7 +263,6 @@ class _HomeScreenState extends State<HomeScreen> {
     String workspaceId,
     String userId, {
     required DashboardEditController dashboardController,
-    VoidCallback? onViewDashboard,
   }) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -330,7 +274,6 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.all(AppSpacing.base),
             columns: 2,
             gap: AppSpacing.sm,
-            onViewDashboard: onViewDashboard,
           );
         } else if (AppBreakpoints.isTablet(constraints.maxWidth)) {
           return _buildResponsiveDashboard(
@@ -340,7 +283,6 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.all(AppSpacing.base),
             columns: 2,
             gap: AppSpacing.sm,
-            onViewDashboard: onViewDashboard,
           );
         } else {
           final bottomInset = MediaQuery.of(context).padding.bottom;
@@ -356,38 +298,12 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             columns: 1,
             gap: AppSpacing.xs,
-            onViewDashboard: onViewDashboard,
           );
         }
       },
     );
   }
 
-  Widget _buildOverviewTab(String workspaceId) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final EdgeInsets padding;
-        if (AppBreakpoints.isDesktop(constraints.maxWidth)) {
-          padding = const EdgeInsets.all(AppSpacing.screenPaddingDesktop);
-        } else if (AppBreakpoints.isTablet(constraints.maxWidth)) {
-          padding = const EdgeInsets.all(AppSpacing.screenPaddingTablet);
-        } else {
-          final bottomInset = MediaQuery.of(context).padding.bottom;
-          padding = EdgeInsets.fromLTRB(
-            AppSpacing.screenPaddingMobile,
-            AppSpacing.screenPaddingMobile,
-            AppSpacing.screenPaddingMobile,
-            AppSpacing.screenPaddingMobile + 70 + bottomInset,
-          );
-        }
-
-        return SingleChildScrollView(
-          padding: padding,
-          child: CompanySnapshotWidget(workspaceId: workspaceId),
-        );
-      },
-    );
-  }
 
   Widget _buildResponsiveDashboard({
     required DashboardEditController dashboardController,
@@ -396,7 +312,6 @@ class _HomeScreenState extends State<HomeScreen> {
     required EdgeInsets padding,
     required int columns,
     required double gap,
-    VoidCallback? onViewDashboard,
   }) {
     return ListenableBuilder(
       listenable: dashboardController,
@@ -435,7 +350,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     userId: userId,
                     columns: columns,
                     gap: gap,
-                    onViewDashboard: onViewDashboard,
                     needsProjectData: needsProjectData,
                     needsTaskData: needsTaskData,
                   ),
@@ -455,7 +369,6 @@ class _HomeScreenState extends State<HomeScreen> {
     required double gap,
     required bool needsProjectData,
     required bool needsTaskData,
-    VoidCallback? onViewDashboard,
   }) {
     if (!needsProjectData && !needsTaskData) {
       return _renderGrid(
@@ -466,7 +379,6 @@ class _HomeScreenState extends State<HomeScreen> {
           id: id,
           workspaceId: workspaceId,
           userId: userId,
-          onViewDashboard: onViewDashboard,
         ),
       );
     }
@@ -495,7 +407,6 @@ class _HomeScreenState extends State<HomeScreen> {
               userId: userId,
               allProjects: allProjects,
               projectNamesById: projectNamesById,
-              onViewDashboard: onViewDashboard,
             ),
           );
         }
@@ -516,7 +427,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 allProjects: allProjects,
                 projectNamesById: projectNamesById,
                 allTasks: allTasks,
-                onViewDashboard: onViewDashboard,
               ),
             );
           },
@@ -555,7 +465,6 @@ class _HomeScreenState extends State<HomeScreen> {
     List<Project>? allProjects,
     Map<String, String> projectNamesById = const <String, String>{},
     List<Task>? allTasks,
-    VoidCallback? onViewDashboard,
   }) {
     switch (id) {
       case 'getting_started':
@@ -570,10 +479,6 @@ class _HomeScreenState extends State<HomeScreen> {
           isFieldMode: isFieldMode,
           onAutoHide: () => controller.hideWidget('getting_started'),
         );
-      case 'daily_summary':
-        return DailySummaryCard(workspaceId: workspaceId, userId: userId);
-      case 'weekly_digest':
-        return WeeklyDigestCard(workspaceId: workspaceId, userId: userId);
       case 'recent_projects':
         return RecentProjectsWidget(
           workspaceId: workspaceId,
@@ -595,15 +500,6 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       case 'messaging_summary':
         return MessagingSummaryWidget(workspaceId: workspaceId);
-      case 'team_utilization':
-        return TeamUtilizationWidget(workspaceId: workspaceId);
-      case 'capacity_alerts':
-        return CapacityAlertsWidget(workspaceId: workspaceId);
-      case 'financial_summary':
-        return FinancialSummaryWidget(
-          workspaceId: workspaceId,
-          onViewDashboard: onViewDashboard,
-        );
       case 'recent_activity':
         return RecentActivityWidget(workspaceId: workspaceId);
       case 'todays_schedule':
@@ -614,16 +510,12 @@ class _HomeScreenState extends State<HomeScreen> {
           projectNamesById: projectNamesById,
           allTasks: allTasks,
         );
-      case 'time_clock':
-        return TimeClockWidget(workspaceId: workspaceId, userId: userId);
       case 'pending_forms':
         return PendingFormsWidget(
           workspaceId: workspaceId,
           userId: userId,
           allProjects: allProjects,
         );
-      case 'vehicle_equipment':
-        return VehicleEquipmentWidget(workspaceId: workspaceId, userId: userId);
       case 'job_site_weather':
         return JobSiteWeatherWidget(
           workspaceId: workspaceId,
