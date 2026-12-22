@@ -84,6 +84,6 @@ void main() {
     final firmada = await c.firmar(foto);
     expect(firmada, isNot(foto));
     await c.patch(filas, body: jsonEncode({'photo_url': firmada, 'x': 1}));
-    expect(jsonDecode(pedidas.last.body), {'photo_url': foto, 'x': 1});
+    expect(jsonDecode(pedidas.singleWhere((p) => p.method == 'PATCH').body), {'photo_url': foto, 'x': 1});
   });
 }
