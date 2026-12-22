@@ -26,6 +26,15 @@ jobs:
         run: >
           sudo docker exec -i supabase-db
           psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/tests/permisos.sql
+      - name: Alta de una cuenta
+        run: |
+          clave=$(openssl rand -hex 12)
+          printf '%s\n' cuenta@example.com 'Cuenta de prueba' "$clave" "$clave" | sudo deployment/mantenimientored/cuenta.sh
+          if printf '%s\n' cuenta@example.com 'Cuenta de prueba' "$clave" "$clave" | sudo deployment/mantenimientored/cuenta.sh; then echo "Ha admitido un correo repetido"; exit 1; fi
+          if printf '%s\n' corta@example.com 'Clave corta' abc abc | sudo deployment/mantenimientored/cuenta.sh; then echo "Ha admitido una contraseña corta"; exit 1; fi
+          anon=$(sudo sed -n 's/^ANON_KEY=//p' /opt/mantenimientored/supabase/.env)
+          curl -fsS "http://127.0.0.1:8000/auth/v1/token?grant_type=password" -H "apikey: $anon" -H 'content-type: application/json' \
+            -d "{\"email\":\"cuenta@example.com\",\"password\":\"$clave\"}" | jq -e .access_token > /dev/null
       - name: Correos de acceso e invitación
         run: sudo CI=true deployment/mantenimientored/pruebas/correo.sh
       - name: Repetir la instalación (idempotencia)

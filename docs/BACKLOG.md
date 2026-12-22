@@ -151,7 +151,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** deployment/mantenimientored/, ADR-0001.
 - **Aceptación y pruebas:** Restauración íntegra de datos y archivos sintéticos, checksums y tiempos medidos; no declarar por mera existencia de backup.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Copia cifrada diaria y restauración semanal comparada con el original; ejecutadas en el VPS (195 comprobaciones iguales, 20 s, base sin datos reales). La copia sigue en el mismo servidor. Pendiente: destino externo, custodia de la clave y RPO/RTO. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
+- **Evidencia / issue / PR:** Copia cifrada diaria y restauración semanal comparada con el original; ejecutadas en el VPS (195 comprobaciones iguales, 20 s, base sin datos reales). Copia externa preparada y probada a mano (`traer-copia.ps1`, ver [OPERACION](OPERACION.md)); rechaza una copia dañada. Pendiente: que el propietario autorice el equipo de destino, custodie la clave y confirme RPO/RTO. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
 
 ### MR-013 — CI, checks y QA automatizados
 
