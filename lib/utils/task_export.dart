@@ -24,24 +24,24 @@ class TaskExport {
     String fileLabel = 'tasks',
   }) async {
     if (tasks.isEmpty) {
-      throw Exception('No tasks to export');
+      throw Exception('No hay tareas que exportar');
     }
 
     final rows = <List<dynamic>>[];
 
     // Header
     rows.add([
-      'Title',
-      'Status',
-      'Priority',
-      'Progress',
-      'Project',
-      'Job #',
-      'Assignees',
-      'Start Date',
-      'Due Date',
-      'Est. Hours',
-      'Description',
+      'Título',
+      'Estado',
+      'Prioridad',
+      'Progreso',
+      'Proyecto',
+      'N.º de trabajo',
+      'Responsables',
+      'Fecha de inicio',
+      'Fecha límite',
+      'Horas est.',
+      'Descripción',
     ]);
 
     for (final task in tasks) {
@@ -69,6 +69,6 @@ class TaskExport {
     final safeLabel = fileLabel.replaceAll(' ', '_').replaceAll(RegExp(r'[^\w]'), '');
     final fileName = '${safeLabel}_${DateTime.now().millisecondsSinceEpoch}.csv';
 
-    await platform_export.exportCsv(csv, fileName, 'Task Export – $fileLabel');
+    await platform_export.exportCsv(csv, fileName, 'Exportación de tareas – $fileLabel');
   }
 }

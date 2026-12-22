@@ -38,7 +38,7 @@ class FormPopupFooter extends StatelessWidget {
     required this.onSubmit,
     required this.submitLabel,
     this.onCancel,
-    this.cancelLabel = 'Cancel',
+    this.cancelLabel = 'Cancelar',
     this.submitIcon,
     this.busy = false,
     this.dense = false,

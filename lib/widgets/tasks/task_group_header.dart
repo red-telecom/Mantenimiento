@@ -139,10 +139,10 @@ class _TaskGroupHeaderState extends State<TaskGroupHeader> {
     final today = DateTime(now.year, now.month, now.day);
     final value = DateTime(date.year, date.month, date.day);
     final diff = value.difference(today).inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Tomorrow';
-    if (diff == -1) return 'Yesterday';
-    return '${date.month}/${date.day}/${date.year}';
+    if (diff == 0) return 'Hoy';
+    if (diff == 1) return 'Mañana';
+    if (diff == -1) return 'Ayer';
+    return '${date.day}/${date.month}/${date.year}';
   }
 
   Color _statusColor(String status) {
@@ -161,13 +161,13 @@ class _TaskGroupHeaderState extends State<TaskGroupHeader> {
   String _statusLabel(String status) {
     switch (status) {
       case 'not_started':
-        return 'Not Started';
+        return 'Sin empezar';
       case 'working_on_it':
-        return 'Working on it';
+        return 'En ello';
       case 'stuck':
-        return 'Stuck';
+        return 'Atascada';
       case 'done':
-        return 'Done';
+        return 'Terminada';
       default:
         return status;
     }
@@ -320,7 +320,7 @@ class _TaskGroupHeaderState extends State<TaskGroupHeader> {
                       minWidth: 28,
                       minHeight: 28,
                     ),
-                    tooltip: 'Edit group',
+                    tooltip: 'Editar grupo',
                     color: AppColors.textSecondary,
                     visualDensity: VisualDensity.compact,
                   ),
@@ -338,7 +338,7 @@ class _TaskGroupHeaderState extends State<TaskGroupHeader> {
                       minWidth: 28,
                       minHeight: 28,
                     ),
-                    tooltip: 'Add task to group',
+                    tooltip: 'Añadir tarea al grupo',
                     color: AppColors.textSecondary,
                     visualDensity: VisualDensity.compact,
                   ),
@@ -352,7 +352,7 @@ class _TaskGroupHeaderState extends State<TaskGroupHeader> {
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Text(
-                  '${widget.taskCount} task${widget.taskCount == 1 ? '' : 's'}',
+                  '${widget.taskCount} ${widget.taskCount == 1 ? 'tarea' : 'tareas'}',
                   style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.textSecondary,
@@ -363,7 +363,7 @@ class _TaskGroupHeaderState extends State<TaskGroupHeader> {
               // Progress summary
               if (widget.taskCount > 0)
                 Text(
-                  '${widget.completedCount}/${widget.taskCount} complete',
+                  '${widget.completedCount}/${widget.taskCount} terminadas',
                   style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.textTertiary,
@@ -387,7 +387,7 @@ class _TaskGroupHeaderState extends State<TaskGroupHeader> {
                     borderRadius: BorderRadius.circular(AppRadius.xs),
                   ),
                   child: const Text(
-                    'Drop here',
+                    'Suelta aquí',
                     style: TextStyle(
                       fontSize: 11,
                       color: AppColors.info,
@@ -563,13 +563,13 @@ class _TaskGroupHeaderState extends State<TaskGroupHeader> {
     final color = _statusColor(status);
     return PopupMenuButton<String>(
       onSelected: (value) => widget.onSummaryStatusChanged?.call(value),
-      tooltip: 'Change phase status',
+      tooltip: 'Cambiar el estado de la fase',
       offset: const Offset(0, 30),
       itemBuilder: (_) => const [
-        PopupMenuItem(value: 'not_started', child: Text('Not Started')),
-        PopupMenuItem(value: 'working_on_it', child: Text('Working on it')),
-        PopupMenuItem(value: 'stuck', child: Text('Stuck')),
-        PopupMenuItem(value: 'done', child: Text('Done')),
+        PopupMenuItem(value: 'not_started', child: Text('Sin empezar')),
+        PopupMenuItem(value: 'working_on_it', child: Text('En ello')),
+        PopupMenuItem(value: 'stuck', child: Text('Atascada')),
+        PopupMenuItem(value: 'done', child: Text('Terminada')),
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: AppSpacing.xs),
@@ -613,7 +613,7 @@ class _TaskGroupHeaderState extends State<TaskGroupHeader> {
     final textColor = dueDate == null
         ? AppColors.textTertiary
         : (isOverdue ? AppColors.error : AppColors.textSecondary);
-    final label = dueDate == null ? 'No date' : _formatDate(dueDate);
+    final label = dueDate == null ? 'Sin fecha' : _formatDate(dueDate);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
@@ -720,7 +720,7 @@ class _TaskGroupHeaderState extends State<TaskGroupHeader> {
     final selectedIds = widget.summaryAssignees.map((u) => u.id).toSet();
     const unassignSentinel = '__unassign_all__';
     return PopupMenuButton<String>(
-      tooltip: 'Assign all tasks in phase',
+      tooltip: 'Asignar todas las tareas de la fase',
       offset: const Offset(0, 30),
       onSelected: (userId) => widget.onSummaryAssigneeSelected?.call(
         userId == unassignSentinel ? null : userId,
@@ -732,7 +732,7 @@ class _TaskGroupHeaderState extends State<TaskGroupHeader> {
             children: [
               const Icon(Icons.person_off_outlined, size: 16),
               const SizedBox(width: 8),
-              const Text('Unassign all'),
+              const Text('Quitar todas las asignaciones'),
               if (selectedIds.isEmpty) ...[
                 const Spacer(),
                 const Icon(Icons.check, size: 16),

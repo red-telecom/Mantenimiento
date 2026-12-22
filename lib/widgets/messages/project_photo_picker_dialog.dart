@@ -102,7 +102,7 @@ class _ProjectPhotoPickerDialogState extends State<_ProjectPhotoPickerDialog> {
                   Icon(Icons.photo_library, color: colorScheme.primary),
                   const SizedBox(width: 8),
                   Text(
-                    '$singular Photos',
+                    'Fotos del $singular',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.w600,
@@ -159,7 +159,7 @@ class _ProjectPhotoPickerDialogState extends State<_ProjectPhotoPickerDialog> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'No photos in this ${singular.toLowerCase()}',
+                            'No hay fotos en este ${singular.toLowerCase()}',
                             style: TextStyle(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -191,7 +191,7 @@ class _ProjectPhotoPickerDialogState extends State<_ProjectPhotoPickerDialog> {
                                   ..clearSnackBars()
                                   ..showSnackBar(
                                     const SnackBar(
-                                      content: Text('Already attached'),
+                                      content: Text('Ya está adjunta'),
                                       duration: Duration(seconds: 2),
                                       behavior: SnackBarBehavior.floating,
                                     ),
@@ -280,7 +280,7 @@ class _ProjectPhotoPickerDialogState extends State<_ProjectPhotoPickerDialog> {
               child: Row(
                 children: [
                   Text(
-                    '${_selectedIds.length} selected',
+                    '${_selectedIds.length} seleccionadas',
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,
@@ -289,12 +289,12 @@ class _ProjectPhotoPickerDialogState extends State<_ProjectPhotoPickerDialog> {
                   const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
                     onPressed: _selectedIds.isEmpty ? null : _confirm,
-                    child: const Text('Attach'),
+                    child: const Text('Adjuntar'),
                   ),
                 ],
               ),

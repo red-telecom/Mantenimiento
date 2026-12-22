@@ -215,7 +215,7 @@ class _SmartSearchBarState extends State<SmartSearchBar> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'No matches for "${_controller.text.trim()}"',
+              'Sin resultados para «${_controller.text.trim()}»',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -224,7 +224,7 @@ class _SmartSearchBarState extends State<SmartSearchBar> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Try a different keyword.',
+              'Prueba con otra palabra.',
               style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
             ),
           ],
@@ -246,7 +246,7 @@ class _SmartSearchBarState extends State<SmartSearchBar> {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
               child: Text(
-                'Results',
+                'Resultados',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -392,39 +392,39 @@ class _SmartSearchBarState extends State<SmartSearchBar> {
 
     switch (type) {
       case SearchResultType.project:
-        label = 'Project';
+        label = 'Proyecto';
         color = AppColors.info;
         break;
       case SearchResultType.task:
-        label = 'Task';
+        label = 'Tarea';
         color = AppColors.success;
         break;
       case SearchResultType.customer:
-        label = 'Customer';
+        label = 'Cliente';
         color = AppColors.warning;
         break;
       case SearchResultType.vendor:
-        label = 'Vendor';
+        label = 'Contrata';
         color = AppColors.financialAccent;
         break;
       case SearchResultType.document:
-        label = 'Doc';
+        label = 'Doc.';
         color = AppColors.invoiceAccent;
         break;
       case SearchResultType.opportunity:
-        label = 'Opportunity';
+        label = 'Oportunidad';
         color = AppColors.secondary;
         break;
       case SearchResultType.asset:
-        label = 'Equipment';
+        label = 'Equipos';
         color = AppColors.planAccent;
         break;
       case SearchResultType.catalogItem:
-        label = 'Catalog';
+        label = 'Catálogo';
         color = AppColors.secondaryDark;
         break;
       case SearchResultType.teamMember:
-        label = 'Team';
+        label = 'Equipo';
         color = AppColors.messageAccent;
         break;
       default:
@@ -466,7 +466,7 @@ class _SmartSearchBarState extends State<SmartSearchBar> {
             onChanged: _onSearchChanged,
             onSubmitted: (_) => _submitCurrentQuery(),
             decoration: InputDecoration(
-              hintText: 'Search...',
+              hintText: 'Buscar...',
               hintStyle: chrome.isDark
                   ? const TextStyle(color: AppColors.textTertiary)
                   : null,
@@ -556,10 +556,10 @@ class _AiScopeResolution {
 
   String get displayLabel {
     return switch (type) {
-      _AiScopeType.project => 'Project: ${result?.title ?? ''}'.trim(),
-      _AiScopeType.customer => 'Customer: ${result?.title ?? ''}'.trim(),
-      _AiScopeType.task => 'Task: ${result?.title ?? ''}'.trim(),
-      _AiScopeType.workspace => 'Workspace overview',
+      _AiScopeType.project => 'Proyecto: ${result?.title ?? ''}'.trim(),
+      _AiScopeType.customer => 'Cliente: ${result?.title ?? ''}'.trim(),
+      _AiScopeType.task => 'Tarea: ${result?.title ?? ''}'.trim(),
+      _AiScopeType.workspace => 'Resumen del espacio de trabajo',
     };
   }
 }
@@ -626,15 +626,15 @@ _AiScopeType _scopeTypeForResult(SearchResultType type) {
 
 String _searchResultTypeLabel(SearchResultType type) {
   return switch (type) {
-    SearchResultType.project => 'Project',
-    SearchResultType.task => 'Task',
-    SearchResultType.customer => 'Customer',
-    SearchResultType.vendor => 'Vendor',
-    SearchResultType.document => 'Document',
-    SearchResultType.opportunity => 'Opportunity',
-    SearchResultType.asset => 'Equipment',
-    SearchResultType.catalogItem => 'Catalog',
-    SearchResultType.teamMember => 'Team',
+    SearchResultType.project => 'Proyecto',
+    SearchResultType.task => 'Tarea',
+    SearchResultType.customer => 'Cliente',
+    SearchResultType.vendor => 'Contrata',
+    SearchResultType.document => 'Documento',
+    SearchResultType.opportunity => 'Oportunidad',
+    SearchResultType.asset => 'Equipos',
+    SearchResultType.catalogItem => 'Catálogo',
+    SearchResultType.teamMember => 'Equipo',
     SearchResultType.aiSuggestion => 'AI',
   };
 }

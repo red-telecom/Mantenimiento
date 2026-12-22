@@ -111,7 +111,7 @@ class EntityEmptyState extends StatelessWidget {
             TextButton.icon(
               onPressed: onClearFilters,
               icon: const Icon(Icons.clear_all),
-              label: const Text('Clear Filters'),
+              label: const Text('Borrar filtros'),
             ),
           ] else ...[
             AnimatedEmptyStateCta(
@@ -122,8 +122,8 @@ class EntityEmptyState extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               kIsWeb
-                  ? 'Click "$createLabel" to begin'
-                  : 'Tap "$createLabel" to begin',
+                  ? 'Haz clic en «$createLabel» para empezar'
+                  : 'Toca «$createLabel» para empezar',
               style: TextStyle(
                 fontSize: 12,
                 color: AppColors.textTertiary,

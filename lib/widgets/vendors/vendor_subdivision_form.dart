@@ -168,7 +168,7 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    _isEditing ? 'Edit Subdivision' : 'Create Subdivision',
+                    _isEditing ? 'Editar subdivisión' : 'Crear subdivisión',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -178,19 +178,19 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
                   TextFormField(
                     controller: _nameController,
                     decoration: const InputDecoration(
-                      labelText: 'Subdivision Name *',
-                      hintText: 'e.g., Sales, Warehouse, Service Dept',
+                      labelText: 'Nombre de la subdivisión *',
+                      hintText: 'p. ej., Ventas, Almacén, Dpto. de servicio',
                     ),
                     validator: (v) => (v == null || v.trim().isEmpty)
-                        ? 'Name is required'
+                        ? 'El nombre es obligatorio'
                         : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _addressController,
                     decoration: const InputDecoration(
-                      labelText: 'Street Address',
-                      hintText: 'Start typing to search addresses...',
+                      labelText: 'Calle y número',
+                      hintText: 'Empieza a escribir para buscar direcciones...',
                       prefixIcon: Icon(Icons.location_on_outlined),
                     ),
                   ),
@@ -210,7 +210,7 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                           SizedBox(width: 10),
-                          Text('Searching addresses...'),
+                          Text('Buscando direcciones...'),
                         ],
                       ),
                     ),
@@ -256,7 +256,7 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
                         flex: 2,
                         child: TextFormField(
                           controller: _cityController,
-                          decoration: const InputDecoration(labelText: 'City'),
+                          decoration: const InputDecoration(labelText: 'Localidad'),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -264,7 +264,7 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
                         child: TextFormField(
                           controller: _stateController,
                           decoration: const InputDecoration(
-                            labelText: 'State / Province',
+                            labelText: 'Provincia / Región',
                           ),
                         ),
                       ),
@@ -277,7 +277,7 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
                         child: TextFormField(
                           controller: _zipController,
                           decoration: const InputDecoration(
-                            labelText: 'ZIP / Postal Code',
+                            labelText: 'Código postal',
                           ),
                         ),
                       ),
@@ -286,7 +286,7 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
                         child: TextFormField(
                           controller: _countryController,
                           decoration: const InputDecoration(
-                            labelText: 'Country',
+                            labelText: 'País',
                           ),
                         ),
                       ),
@@ -298,12 +298,12 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
                       borderRadius: AppRadius.cardRadius,
                       initialValue: _selectedContactId,
                       decoration: const InputDecoration(
-                        labelText: 'Site Contact',
+                        labelText: 'Contacto en el emplazamiento',
                       ),
                       items: [
                         const DropdownMenuItem(
                           value: null,
-                          child: Text('None'),
+                          child: Text('Ninguno'),
                         ),
                         ...widget.contacts
                             .where((c) => c.isActive && c.id != null)
@@ -325,16 +325,16 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
                   TextFormField(
                     controller: _accessDetailsController,
                     decoration: const InputDecoration(
-                      labelText: 'Access Details',
+                      labelText: 'Datos de acceso',
                       hintText:
-                          'Gate codes, keys, hours, parking instructions...',
+                          'Códigos de puerta, llaves, horario, instrucciones de aparcamiento...',
                     ),
                     maxLines: 3,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _notesController,
-                    decoration: const InputDecoration(labelText: 'Notes'),
+                    decoration: const InputDecoration(labelText: 'Notas'),
                     maxLines: 2,
                   ),
                   const SizedBox(height: 24),
@@ -345,7 +345,7 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
                         onPressed: _saving
                             ? null
                             : () => Navigator.of(context).pop(),
-                        child: const Text('Cancel'),
+                        child: const Text('Cancelar'),
                       ),
                       const SizedBox(width: 12),
                       FilledButton(
@@ -359,7 +359,7 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
                                   color: Colors.white,
                                 ),
                               )
-                            : Text(_isEditing ? 'Save' : 'Create'),
+                            : Text(_isEditing ? 'Guardar' : 'Crear'),
                       ),
                     ],
                   ),
@@ -400,7 +400,7 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
-                'Could not geocode address. Subdivision will be saved without map coordinates.',
+                'No se ha podido geolocalizar la dirección. La subdivisión se guardará sin coordenadas en el mapa.',
               ),
               duration: Duration(seconds: 3),
             ),
@@ -447,7 +447,7 @@ class _VendorSubdivisionFormState extends State<VendorSubdivisionForm> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Error saving subdivision: $e')));
+        ).showSnackBar(SnackBar(content: Text('Error al guardar la subdivisión: $e')));
       }
     } finally {
       if (mounted) setState(() => _saving = false);

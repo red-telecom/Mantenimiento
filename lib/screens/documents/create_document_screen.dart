@@ -103,13 +103,13 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
   final _workspaceService = ServiceLocator.workspaceService;
 
   bool get _isEditing => widget.existingDocument != null;
-  String get _screenTitle => _isEditing ? 'Edit Document' : 'Create Document';
+  String get _screenTitle => _isEditing ? 'Editar documento' : 'Crear documento';
   String get _submitButtonLabel =>
-      _isEditing ? 'Update Document' : 'Create Document';
-  String get _submitProgressLabel => _isEditing ? 'Updating...' : 'Creating...';
+      _isEditing ? 'Actualizar documento' : 'Crear documento';
+  String get _submitProgressLabel => _isEditing ? 'Actualizando...' : 'Creando...';
   String get _successMessage => _isEditing
-      ? 'Document updated successfully'
-      : 'Document created successfully';
+      ? 'Documento actualizado correctamente'
+      : 'Documento creado correctamente';
 
   /// True when the active template is a vendor-facing document
   /// (purchase order, bill, expense, request-for-bid, etc.). When true the
@@ -172,7 +172,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
 
   // Tax settings
   bool _collectTax = false;
-  String _taxName = 'Tax';
+  String _taxName = 'Impuesto';
   double _taxRate = 0;
 
   // Holdback (retainage) settings — only meaningful for customer invoices.
@@ -232,7 +232,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
   GlobalKey? _highlightedSectionKey;
 
   // Tax controllers
-  final _taxNameController = TextEditingController(text: 'Tax');
+  final _taxNameController = TextEditingController(text: 'Impuesto');
   final _taxRateController = TextEditingController(text: '0');
 
   // Computed totals
@@ -371,7 +371,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
     _collectTax = document.collectTax;
     _taxName = (document.taxName != null && document.taxName!.trim().isNotEmpty)
         ? document.taxName!.trim()
-        : 'Tax';
+        : 'Impuesto';
     _taxRate = document.taxRate;
     _taxNameController.text = _taxName;
     _taxRateController.text = _taxRate > 0 ? _taxRate.toString() : '0';
@@ -430,7 +430,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
         sortOrder: index,
         name: (row['name'] as String?) ??
             (row['description'] as String?) ??
-            'Line Item',
+            'Concepto',
         description: row['description'] as String?,
         quantity: quantity,
         unit: row['unit'] as String?,
@@ -482,12 +482,11 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
 
     // Default email subject
     if (_emailSubjectController.text.trim().isEmpty) {
-      _emailSubjectController.text = 'Document for your signature';
+      _emailSubjectController.text = 'Documento para tu firma';
     }
     if (_emailMessageController.text.trim().isEmpty) {
       _emailMessageController.text =
-          'Please review and sign the attached document at your earliest convenience.\n\n'
-          'Click the link below to view and sign the document.';
+          'Revisa y firma el documento adjunto en cuanto puedas.\n\nPulsa el enlace de abajo para ver y firmar el documento.';
     }
   }
 
@@ -603,14 +602,14 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                   ),
                 ),
                 const Text(
-                  'From',
+                  'De',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: _preparedByNameController,
                   decoration: const InputDecoration(
-                    labelText: 'Name',
+                    labelText: 'Nombre',
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.person),
                     isDense: true,
@@ -624,7 +623,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 TextField(
                   controller: _preparedByOrgController,
                   decoration: const InputDecoration(
-                    labelText: 'Organization',
+                    labelText: 'Organización',
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.business),
                     isDense: true,
@@ -635,7 +634,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 TextField(
                   controller: _preparedByPhoneController,
                   decoration: const InputDecoration(
-                    labelText: 'Phone',
+                    labelText: 'Teléfono',
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.phone),
                     isDense: true,
@@ -647,7 +646,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 TextField(
                   controller: _preparedByEmailController,
                   decoration: const InputDecoration(
-                    labelText: 'Email',
+                    labelText: 'Correo',
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.email),
                     isDense: true,
@@ -662,7 +661,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Done'),
+                    child: const Text('Terminada'),
                   ),
                 ),
               ],
@@ -705,14 +704,14 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                   ),
                 ),
                 const Text(
-                  'Footer',
+                  'Pie de página',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: _footerController,
                   decoration: const InputDecoration(
-                    labelText: 'Footer Content',
+                    labelText: 'Contenido del pie de página',
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -724,7 +723,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Done'),
+                    child: const Text('Terminada'),
                   ),
                 ),
               ],
@@ -1060,10 +1059,10 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
   /// Returns an error message if the form is invalid, or null if valid.
   String? _validateForm() {
     if (_selectedTemplate == null) {
-      return 'Please select a template.';
+      return 'Selecciona una plantilla.';
     }
     if (_preparedByNameController.text.trim().isEmpty) {
-      return 'Please enter a name in the "From" section.';
+      return 'Introduce un nombre en la sección «De».';
     }
     // Change orders amend an existing contract — every line item must come
     // from a budget item that's already been approved. We block at save
@@ -1142,7 +1141,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
         setState(() {
           _showFieldErrors = true;
           _validationMessage =
-              'Please select a project — AIA Pay Applications are project-scoped.';
+              'Selecciona un proyecto: las certificaciones de pago AIA pertenecen a un proyecto.';
         });
         _shakeController.forward(from: 0);
         return null;
@@ -1159,7 +1158,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
     if (workspaceId == null || userId == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Unable to resolve workspace or user.')),
+          const SnackBar(content: Text('No se ha podido identificar el espacio de trabajo o el usuario.')),
         );
       }
       return null;
@@ -1319,7 +1318,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
             content: Text(
               UserFacingError.uiMessage(
                 e,
-                action: _isEditing ? 'updating document' : 'creating document',
+                action: _isEditing ? 'actualizar el documento' : 'crear el documento',
               ),
             ),
           ),
@@ -1335,7 +1334,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
   Map<String, dynamic> _buildContextData() {
     final authProvider = context.read<AuthProvider>();
     final now = _documentDate;
-    final dateFormat = DateFormat('MM/dd/yyyy');
+    final dateFormat = DateFormat('dd/MM/yyyy');
     final dateSuffix = _dateSuffix;
     final visibleContextItems =
         _lineItems.where((item) => item.isVisible).toList();
@@ -1413,7 +1412,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
         .toList();
     if (uncategorizedItems.isNotEmpty) {
       categories.add({
-        'categoryName': 'Selections',
+        'categoryName': 'Selecciones',
         'items': uncategorizedItems.map(toSelectionItem).toList(),
       });
     }
@@ -1424,7 +1423,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
       final qty = isWhole
           ? item.quantity.toStringAsFixed(0)
           : item.quantity.toStringAsFixed(2);
-      return qty == '1' ? 'One-time' : '$qty units';
+      return qty == '1' ? 'Pago único' : '$qty unidades';
     }
 
     final services = visibleLeafItems
@@ -1511,7 +1510,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
         'day': now.day.toString(),
         'month': DateFormat('MMMM').format(now),
         'year': now.year.toString(),
-        'time': DateFormat('hh:mm a').format(now),
+        'time': DateFormat('HH:mm').format(now),
       },
       'user': {
         'name': authProvider.appUser?.displayName ?? '',
@@ -1601,9 +1600,9 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
       'workOrder': {
         'number': 'WO-$dateSuffix',
         'description': scopeDescription,
-        'timeReceived': DateFormat('hh:mm a').format(now),
+        'timeReceived': DateFormat('HH:mm').format(now),
         'emergencyDescription': scopeDescription,
-        'dispatchTime': DateFormat('hh:mm a').format(now),
+        'dispatchTime': DateFormat('HH:mm').format(now),
         'completionNotes': '',
         'scheduledDate': dateFormat.format(_documentDate),
         'notes': scopeDescription,
@@ -1633,8 +1632,8 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
         'number': 'AGR-$dateSuffix',
         'servicesDescription': scopeDescription,
         'duration': '12 months',
-        'paymentTerms': 'Net 30',
-        'cancellationPolicy': '30 days written notice required.',
+        'paymentTerms': '30 días',
+        'cancellationPolicy': 'Se requiere un preaviso por escrito de 30 días.',
       },
       'rental': {
         'number': 'RENT-$dateSuffix',
@@ -1720,7 +1719,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
       'bill': {
         'number': 'BILL-$dateSuffix',
         'total': _grandTotal.toStringAsFixed(2),
-        'status': 'Unpaid',
+        'status': 'Sin pagar',
       },
       'expense': {'total': _grandTotal.toStringAsFixed(2)},
       // Only include lineItems in template context when the widget won't
@@ -1795,7 +1794,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                     if (widget.onBack != null)
                       IconButton(
                         icon: const Icon(Icons.arrow_back, size: 20),
-                        tooltip: 'Back',
+                        tooltip: 'Atrás',
                         onPressed: widget.onBack,
                       ),
                     const Spacer(),
@@ -1811,12 +1810,12 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                     if (!isDesktop) ...[
                       IconButton(
                         icon: const Icon(Icons.settings, size: 20),
-                        tooltip: 'Settings',
+                        tooltip: 'Ajustes',
                         onPressed: () => _showSettingsBottomSheet(context),
                       ),
                       IconButton(
                         icon: Icon(_showPreview ? Icons.edit : Icons.preview),
-                        tooltip: _showPreview ? 'Edit' : 'Preview',
+                        tooltip: _showPreview ? 'Editar' : 'Vista previa',
                         onPressed: () {
                           setState(() => _showPreview = !_showPreview);
                         },
@@ -1849,13 +1848,13 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
           if (!isDesktop)
             IconButton(
               icon: const Icon(Icons.settings, size: 20),
-              tooltip: 'Settings',
+              tooltip: 'Ajustes',
               onPressed: () => _showSettingsBottomSheet(context),
             ),
           if (!isDesktop)
             IconButton(
               icon: Icon(_showPreview ? Icons.edit : Icons.preview),
-              tooltip: _showPreview ? 'Edit' : 'Preview',
+              tooltip: _showPreview ? 'Editar' : 'Vista previa',
               onPressed: () {
                 setState(() => _showPreview = !_showPreview);
               },
@@ -2005,7 +2004,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                   ),
                 ),
                 const Text(
-                  'Settings',
+                  'Ajustes',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
@@ -2024,7 +2023,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Line Item Visibility',
+          'Visibilidad de los conceptos',
           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
@@ -2032,15 +2031,15 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
           segments: const [
             ButtonSegment(
               value: LineItemVisibility.all,
-              label: Text('All', style: TextStyle(fontSize: 12)),
+              label: Text('Todas', style: TextStyle(fontSize: 12)),
             ),
             ButtonSegment(
               value: LineItemVisibility.topLevel,
-              label: Text('Top', style: TextStyle(fontSize: 12)),
+              label: Text('Superior', style: TextStyle(fontSize: 12)),
             ),
             ButtonSegment(
               value: LineItemVisibility.none,
-              label: Text('None', style: TextStyle(fontSize: 12)),
+              label: Text('Ninguno', style: TextStyle(fontSize: 12)),
             ),
           ],
           selected: {_lineItemVisibility},
@@ -2053,11 +2052,11 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
         Text(
             switch (_lineItemVisibility) {
               LineItemVisibility.all =>
-                'Show all line items and groups in the document.',
+                'Mostrar todos los conceptos y grupos en el documento.',
               LineItemVisibility.topLevel =>
-                'Show only top-level groups with totals, hide individual items.',
+                'Mostrar solo los grupos de primer nivel con sus totales y ocultar los conceptos.',
               LineItemVisibility.none =>
-                'Hide the line items table. Pricing from the template text will be used instead.',
+                'Ocultar la tabla de conceptos. Se usarán los precios del texto de la plantilla.',
             },
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
       ],
@@ -2069,7 +2068,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SwitchListTile(
-          title: const Text('Collect Tax', style: TextStyle(fontSize: 14)),
+          title: const Text('Aplicar impuesto', style: TextStyle(fontSize: 14)),
           value: _collectTax,
           dense: true,
           contentPadding: EdgeInsets.zero,
@@ -2080,18 +2079,18 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
           TextField(
             controller: _taxNameController,
             decoration: const InputDecoration(
-              labelText: 'Tax Name',
+              labelText: 'Nombre del impuesto',
               border: OutlineInputBorder(),
               isDense: true,
             ),
             onChanged: (value) =>
-                setState(() => _taxName = value.isEmpty ? 'Tax' : value),
+                setState(() => _taxName = value.isEmpty ? 'Impuesto' : value),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _taxRateController,
             decoration: const InputDecoration(
-              labelText: 'Tax Rate',
+              labelText: 'Tipo impositivo',
               border: OutlineInputBorder(),
               isDense: true,
               suffix: Text('%'),
@@ -2106,11 +2105,11 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
           TextField(
             controller: _discountController,
             decoration: const InputDecoration(
-              labelText: 'Discount',
+              labelText: 'Descuento',
               border: OutlineInputBorder(),
               isDense: true,
-              prefixText: '\$ ',
-              helperText: 'Flat amount, applied before tax',
+              prefixText: '€ ',
+              helperText: 'Importe fijo, aplicado antes de impuestos',
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onChanged: (value) =>
@@ -2130,7 +2129,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
               _buildTotalRow('Subtotal', _subtotal),
               if (_discountAmount > 0) ...[
                 const SizedBox(height: 8),
-                _buildTotalRow('Discount', -_discountAmount),
+                _buildTotalRow('Descuento', -_discountAmount),
               ],
               if (_collectTax && _taxRate > 0) ...[
                 const SizedBox(height: 8),
@@ -2140,7 +2139,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 ),
               ],
               const Divider(height: 16),
-              _buildTotalRow('Grand Total', _grandTotal, bold: true),
+              _buildTotalRow('Total general', _grandTotal, bold: true),
               if (_isInvoiceCategory) ...[
                 const Divider(height: 16),
                 _buildHoldbackEditor(),
@@ -2160,7 +2159,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
           children: [
             Expanded(
               child: Text(
-                'Apply holdback (retainage)',
+                'Aplicar retención (garantía)',
                 style: const TextStyle(fontSize: 11),
               ),
             ),
@@ -2179,7 +2178,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
-                labelText: 'Holdback',
+                labelText: 'Retención',
                 border: OutlineInputBorder(),
                 isDense: true,
                 suffixText: '%',
@@ -2195,7 +2194,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
           ),
           const SizedBox(height: 8),
           _buildTotalRow(
-            'Holdback withheld (${_holdbackPercent.toStringAsFixed(1)}%)',
+            'Importe retenido (${_holdbackPercent.toStringAsFixed(1)} %)',
             _holdbackAmount,
           ),
         ],
@@ -2249,7 +2248,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Core templates are set up by default. You can customize them under Documents > Templates.',
+                        'Las plantillas básicas vienen configuradas por defecto. Puedes personalizarlas en Documentos > Plantillas.',
                         style: TextStyle(
                           color: ChromeColors.of(context).textActive,
                         ),
@@ -2307,7 +2306,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
               }
 
               final templateCell = cell(
-                title: 'Select Template',
+                title: 'Seleccionar plantilla',
                 icon: Icons.article,
                 isComplete: _selectedTemplate != null,
                 isRequired: true,
@@ -2315,13 +2314,13 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 sectionKey: _templateSectionKey,
               );
               final dateCell = cell(
-                title: 'Date',
+                title: 'Fecha',
                 icon: Icons.calendar_today,
                 isComplete: true,
                 card: _buildDocumentDatesSection(),
               );
               final fromCell = cell(
-                title: 'From',
+                title: 'De',
                 icon: Icons.business,
                 isComplete: _preparedByNameController.text.isNotEmpty,
                 isRequired: true,
@@ -2329,13 +2328,13 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 sectionKey: _preparedBySectionKey,
               );
               final projectCell = cell(
-                title: 'Select ${_getSingularTerminology()}',
+                title: 'Seleccionar ${_getSingularTerminology()}',
                 icon: Icons.folder,
                 isComplete: _selectedProject != null,
                 card: _buildProjectSelector(),
               );
               final customerCell = cell(
-                title: _isVendorDocument ? 'Select Vendor' : 'Select Customer',
+                title: _isVendorDocument ? 'Seleccionar contrata' : 'Seleccionar cliente',
                 icon: _isVendorDocument ? Icons.local_shipping : Icons.person,
                 isComplete: _isVendorDocument
                     ? _selectedVendor != null
@@ -2409,14 +2408,14 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
             _highlightableSection(
               key: _photoSectionKey,
               child: _buildSectionHeader(
-                'Attach Files',
+                'Adjuntar archivos',
                 Icons.attach_file,
                 isComplete: _attachedPhotoIds.isNotEmpty,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              'Select photos, PDFs, Word, or Excel files from the ${_getSingularTerminology().toLowerCase()} to include in the document and customer email.',
+              'Selecciona fotos, PDF, archivos de Word o Excel del ${_getSingularTerminology().toLowerCase()} para incluirlos en el documento y en el correo al cliente.',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 6),
@@ -2488,7 +2487,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Document Preview',
+            'Vista previa del documento',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -2511,8 +2510,8 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                     Expanded(
                       child: Text(
                         kIsWeb
-                            ? 'Click any field in the preview to quickly edit it.'
-                            : 'Tap any field in the preview to quickly edit it.',
+                            ? 'Haz clic en cualquier campo de la vista previa para editarlo rápidamente.'
+                            : 'Toca cualquier campo de la vista previa para editarlo rápidamente.',
                         style: TextStyle(
                           fontSize: 11,
                           color: ChromeColors.of(context).textActive,
@@ -2538,11 +2537,11 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
           const SizedBox(height: 16),
           DocumentPreviewWidget(
             logoUrl: _workspace?.avatarUrl,
-            templateName: _selectedTemplate?.name ?? 'Document',
+            templateName: _selectedTemplate?.name ?? 'Documento',
             documentDate: _documentDate,
             expiryDate: _showExpiryDate ? _expiryDate : null,
             expiryDateLabel:
-                _selectedTemplate?.type.expiryDateLabel ?? 'Expires',
+                _selectedTemplate?.type.expiryDateLabel ?? 'Caduca',
             documentType: _selectedTemplate?.type,
             preparedBy: _preparedByInfo,
             preparedFor: _preparedForInfo,
@@ -2601,7 +2600,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Budget Sync Mode',
+              'Modo de sincronización del presupuesto',
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
@@ -2753,7 +2752,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
           if (isRequired) ...[
             const SizedBox(width: 6),
             Text(
-              '*Required',
+              '*Obligatorio',
               style: TextStyle(
                 fontSize: 10,
                 color: AppColors.error,
@@ -2779,12 +2778,12 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 color: AppColors.textTertiary,
               ),
               const SizedBox(height: 12),
-              const Text('No templates available'),
+              const Text('No hay plantillas disponibles'),
               const SizedBox(height: 12),
               TextButton.icon(
                 onPressed: () => context.go('/documents/templates/new'),
                 icon: const Icon(Icons.add),
-                label: const Text('Create Template'),
+                label: const Text('Crear plantilla'),
               ),
             ],
           ),
@@ -3026,7 +3025,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 style: const TextStyle(fontSize: 12),
                 decoration: InputDecoration(
                   hintText:
-                      'Select a ${_getSingularTerminology().toLowerCase()}',
+                      'Selecciona un ${_getSingularTerminology().toLowerCase()}',
                   hintStyle: const TextStyle(fontSize: 12),
                   border: const OutlineInputBorder(),
                   prefixIcon: const Icon(Icons.folder, size: 16),
@@ -3036,7 +3035,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                   DropdownMenuItem<Project?>(
                     value: null,
                     child: Text(
-                      'No ${_getSingularTerminology().toLowerCase()}',
+                      'Sin ${_getSingularTerminology().toLowerCase()}',
                     ),
                   ),
                   ..._projects.map(
@@ -3055,18 +3054,18 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                     final confirmed = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: Text('Change ${_getSingularTerminology()}?'),
+                        title: Text('¿Cambiar de ${_getSingularTerminology()}?'),
                         content: Text(
-                          'Switching ${context.read<WorkspaceProvider>().projectTerminology.toLowerCase()} will clear your current line items and attached files.',
+                          'Si cambias de ${context.read<WorkspaceProvider>().projectTerminology.toLowerCase()} se borrarán los conceptos actuales y los archivos adjuntos.',
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('Cancel'),
+                            child: const Text('Cancelar'),
                           ),
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('Change'),
+                            child: const Text('Cambiar'),
                           ),
                         ],
                       ),
@@ -3171,7 +3170,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
               children: [
                 Expanded(
                   child: Text(
-                    'Customer',
+                    'Cliente',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -3180,7 +3179,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 if (_selectedCustomer != null)
                   IconButton(
                     icon: const Icon(Icons.edit, size: 18),
-                    tooltip: 'Edit Customer',
+                    tooltip: 'Editar cliente',
                     visualDensity: VisualDensity.compact,
                     constraints: const BoxConstraints(),
                     padding: const EdgeInsets.all(AppSpacing.xs),
@@ -3193,7 +3192,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 const SizedBox(width: 4),
                 IconButton(
                   icon: const Icon(Icons.person_add, size: 18),
-                  tooltip: 'New Customer',
+                  tooltip: 'Cliente nuevo',
                   visualDensity: VisualDensity.compact,
                   constraints: const BoxConstraints(),
                   padding: const EdgeInsets.all(AppSpacing.xs),
@@ -3212,7 +3211,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
               initialValue: _selectedCustomer,
               style: const TextStyle(fontSize: 12),
               decoration: const InputDecoration(
-                hintText: 'Select a customer',
+                hintText: 'Selecciona un cliente',
                 hintStyle: TextStyle(fontSize: 12),
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.person, size: 16),
@@ -3221,7 +3220,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
               items: [
                 const DropdownMenuItem<Customer?>(
                   value: null,
-                  child: Text('No customer'),
+                  child: Text('Sin cliente'),
                 ),
                 ..._customers.map(
                   (customer) => DropdownMenuItem<Customer?>(
@@ -3259,7 +3258,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                   return Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: StackedField(
-                      label: 'Customer Contact',
+                      label: 'Contacto del cliente',
                       child: DropdownButtonFormField<CustomerContact>(
                         borderRadius: AppRadius.cardRadius,
                         key: ValueKey(
@@ -3398,12 +3397,12 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
   }
 
   Widget _buildDocumentDatesSection() {
-    final dateFormat = DateFormat('MMMM dd, yyyy');
+    final dateFormat = DateFormat("d 'de' MMMM 'de' yyyy");
     final expiryLabel =
-        _selectedTemplate?.type.expiryDateLabel ?? 'Expiry Date';
+        _selectedTemplate?.type.expiryDateLabel ?? 'Fecha de caducidad';
 
     final documentDateField = StackedField(
-      label: 'Document Date',
+      label: 'Fecha del documento',
       child: InkWell(
         onTap: _pickDocumentDate,
         borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -3578,7 +3577,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
             border: OutlineInputBorder(),
             prefixIcon: Icon(Icons.location_on, size: 16),
             isDense: true,
-            hintText: 'Start typing to search addresses...',
+            hintText: 'Empieza a escribir para buscar direcciones...',
             hintStyle: TextStyle(fontSize: 12),
           ),
           maxLines: 2,
@@ -3600,7 +3599,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
                 SizedBox(width: 10),
-                Text('Searching addresses...'),
+                Text('Buscando direcciones...'),
               ],
             ),
           ),
@@ -3654,7 +3653,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
               children: [
                 Expanded(
                   child: Text(
-                    'Vendor',
+                    'Contrata',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -3663,7 +3662,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 if (_selectedVendor != null)
                   IconButton(
                     icon: const Icon(Icons.edit, size: 18),
-                    tooltip: 'Edit Vendor',
+                    tooltip: 'Editar contrata',
                     visualDensity: VisualDensity.compact,
                     constraints: const BoxConstraints(),
                     padding: const EdgeInsets.all(AppSpacing.xs),
@@ -3676,7 +3675,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 const SizedBox(width: 4),
                 IconButton(
                   icon: const Icon(Icons.add_business, size: 18),
-                  tooltip: 'New Vendor',
+                  tooltip: 'Contrata nueva',
                   visualDensity: VisualDensity.compact,
                   constraints: const BoxConstraints(),
                   padding: const EdgeInsets.all(AppSpacing.xs),
@@ -3699,7 +3698,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
               initialValue: _selectedVendor,
               style: const TextStyle(fontSize: 12),
               decoration: const InputDecoration(
-                hintText: 'Select a vendor',
+                hintText: 'Selecciona una contrata',
                 hintStyle: TextStyle(fontSize: 12),
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.local_shipping, size: 16),
@@ -3708,7 +3707,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
               items: [
                 const DropdownMenuItem<Vendor?>(
                   value: null,
-                  child: Text('No vendor'),
+                  child: Text('Sin contrata'),
                 ),
                 ..._vendors.map(
                   (vendor) => DropdownMenuItem<Vendor?>(
@@ -3732,7 +3731,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
               if (activeContacts.length > 1) ...[
                 const SizedBox(height: 12),
                 StackedField(
-                  label: 'Vendor Contact',
+                  label: 'Contacto de la contrata',
                   child: DropdownButtonFormField<VendorContact>(
                     borderRadius: AppRadius.cardRadius,
                     key: ValueKey(
@@ -3874,7 +3873,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
               children: [
                 Expanded(
                   child: Text(
-                    'From',
+                    'De',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -3882,7 +3881,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 ),
                 IconButton(
                   icon: const Icon(Icons.edit, size: 18),
-                  tooltip: 'Edit From',
+                  tooltip: 'Editar remitente',
                   visualDensity: VisualDensity.compact,
                   constraints: const BoxConstraints(),
                   padding: const EdgeInsets.all(AppSpacing.xs),
@@ -3913,7 +3912,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            org.isEmpty ? 'Add organization' : org,
+                            org.isEmpty ? 'Añadir organización' : org,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -3958,7 +3957,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'From',
+                    'De',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -3969,7 +3968,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                     controller: _preparedByOrgController,
                     style: fieldStyle,
                     decoration: const InputDecoration(
-                      labelText: 'Organization',
+                      labelText: 'Organización',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.business, size: 18),
                       isDense: true,
@@ -3981,7 +3980,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                     controller: _preparedByNameController,
                     style: fieldStyle,
                     decoration: const InputDecoration(
-                      labelText: 'Name',
+                      labelText: 'Nombre',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.person, size: 18),
                       isDense: true,
@@ -3996,7 +3995,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                     controller: _preparedByPhoneController,
                     style: fieldStyle,
                     decoration: const InputDecoration(
-                      labelText: 'Phone',
+                      labelText: 'Teléfono',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.phone, size: 18),
                       isDense: true,
@@ -4009,7 +4008,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                     controller: _preparedByEmailController,
                     style: fieldStyle,
                     decoration: const InputDecoration(
-                      labelText: 'Email',
+                      labelText: 'Correo',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.email, size: 18),
                       isDense: true,
@@ -4026,7 +4025,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                     alignment: Alignment.centerRight,
                     child: FilledButton(
                       onPressed: () => Navigator.pop(ctx),
-                      child: const Text('Done'),
+                      child: const Text('Terminada'),
                     ),
                   ),
                 ],
@@ -4057,11 +4056,11 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'AI Draft',
+                    'Borrador con IA',
                     style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                   ),
                   Text(
-                    'Auto-generate scope, footer, and email content',
+                    'Generar automáticamente el alcance, el pie de página y el correo',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -4073,14 +4072,14 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
             if (_aiDraftScope != null) ...[
               InputChip(
                 avatar: const Icon(Icons.check_circle, size: 16),
-                label: const Text('AI content applied'),
+                label: const Text('Contenido de la IA aplicado'),
                 deleteIcon: const Icon(Icons.close, size: 16),
                 onDeleted: _clearAiDraft,
               ),
               const SizedBox(width: 8),
               IconButton(
                 icon: const Icon(Icons.refresh, size: 20),
-                tooltip: 'Regenerate',
+                tooltip: 'Volver a generar',
                 onPressed: canGenerate ? _generateAiDraft : null,
               ),
             ] else ...[
@@ -4094,7 +4093,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                       )
                     : const Icon(Icons.auto_awesome, size: 16),
                 label: Text(
-                  _isGeneratingAiDraft ? 'Generating...' : 'Generate',
+                  _isGeneratingAiDraft ? 'Generando...' : 'Generar',
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.secondaryDark,
@@ -4112,10 +4111,9 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
     setState(() {
       _aiDraftScope = null;
       _footerController.clear();
-      _emailSubjectController.text = 'Document for your signature';
+      _emailSubjectController.text = 'Documento para tu firma';
       _emailMessageController.text =
-          'Please review and sign the attached document at your earliest convenience.\n\n'
-          'Click the link below to view and sign the document.';
+          'Revisa y firma el documento adjunto en cuanto puedas.\n\nPulsa el enlace de abajo para ver y firmar el documento.';
     });
   }
 
@@ -4138,18 +4136,18 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Overwrite existing content?'),
+          title: const Text('¿Sobrescribir el contenido actual?'),
           content: const Text(
-            'AI generation will replace your current footer and email content. Continue?',
+            'La generación con IA sustituirá el pie de página y el texto del correo actuales. ¿Continuar?',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Continue'),
+              child: const Text('Continuar'),
             ),
           ],
         ),
@@ -4190,7 +4188,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                         ),
                         const SizedBox(width: 8),
                         const Text(
-                          'Generating AI Draft...',
+                          'Generando borrador con IA...',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -4208,7 +4206,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
                             controller: scrollController,
                             child: Text(
                               display.isEmpty
-                                  ? 'Waiting for response...'
+                                  ? 'Esperando respuesta...'
                                   : display,
                               style: TextStyle(
                                 fontSize: 11,
@@ -4245,7 +4243,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
       final persona = context.read<WorkspaceProvider>().aiPersonaContext;
 
       final draft = await AiService().generateDocumentDraft(
-        documentTypeName: _selectedTemplate?.type.displayName ?? 'Document',
+        documentTypeName: _selectedTemplate?.type.displayName ?? 'Documento',
         projectName: _selectedProject?.name,
         projectAddress: _selectedProject?.address,
         projectDescription: _selectedProject?.description,
@@ -4283,7 +4281,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('AI draft failed: ${e.toString()}'),
+          content: Text('No se ha podido generar el borrador con IA: ${e.toString()}'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -4301,13 +4299,13 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
       child: Padding(
         padding: const EdgeInsets.all(10),
         child: StackedField(
-          label: 'Footer Content',
+          label: 'Contenido del pie de página',
           child: TextField(
             controller: _footerController,
             style: const TextStyle(fontSize: 12),
             decoration: const InputDecoration(
               hintText:
-                  'e.g., Terms and conditions, company registration info...',
+                  'p. ej., Términos y condiciones, datos registrales de la empresa...',
               hintStyle: TextStyle(fontSize: 12),
               border: OutlineInputBorder(),
               alignLabelWithHint: true,

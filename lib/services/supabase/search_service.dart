@@ -4,6 +4,7 @@ import '../../models/task.dart';
 import '../../models/customer.dart';
 import '../../utils/address_formatter.dart';
 import '../../utils/project_terminology.dart';
+import '../../utils/etiquetas.dart';
 
 /// Represents a search result from any entity type
 class SearchResult {
@@ -274,7 +275,7 @@ class SupabaseSearchService {
               .inFilter('id', projectIds.toList());
           for (final row in projectResponse) {
             projectNames[row['id'] as String] =
-                row['name'] as String? ?? 'Unknown Project';
+                row['name'] as String? ?? 'Proyecto desconocido';
           }
         } catch (_) {}
       }
@@ -286,7 +287,7 @@ class SupabaseSearchService {
             id: task.id,
             title: task.title,
             subtitle: task.description ??
-                (task.isComplete ? 'Completed' : 'In Progress'),
+                (task.isComplete ? 'Terminado' : 'En curso'),
             type: SearchResultType.task,
             parentId: task.projectId,
             parentName: projectNames[task.projectId],
@@ -313,7 +314,7 @@ class SupabaseSearchService {
       const select = '''
         *,
         customer_contacts(name, email, phone, is_primary, is_active)
-      ''';
+''';
 
       // Two bounded queries instead of fetching a wide slice of the table and
       // filtering in Dart: (A) matches on the customer's own columns, and
@@ -662,15 +663,8 @@ class SupabaseSearchService {
   /// Turn a stored document_type (snake_case or camelCase) into a label, e.g.
   /// `purchase_order` / `purchaseOrder` -> "Purchase Order".
   String _documentTypeLabel(String raw) {
-    if (raw.isEmpty) return 'Document';
-    final spaced = raw
-        .replaceAll('_', ' ')
-        .replaceAllMapped(RegExp(r'([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}');
-    return spaced
-        .split(' ')
-        .where((w) => w.isNotEmpty)
-        .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
-        .join(' ');
+    if (raw.isEmpty) return 'Documento';
+    return etiqueta(raw);
   }
 
   /// Detect the intent of a search query
@@ -706,21 +700,21 @@ class SupabaseSearchService {
 
   bool _isQuestion(String query) {
     final questionStarters = [
-      'what',
-      'when',
-      'where',
-      'who',
-      'why',
-      'how',
-      'is there',
-      'are there',
-      'do we',
-      'can i',
-      'show me',
-      'find',
-      'list',
-      'get',
-      'tell me',
+      'qué',
+      'cuándo',
+      'dónde',
+      'quién',
+      'por qué',
+      'cómo',
+      'cuánto',
+      'hay',
+      'existen',
+      'tenemos',
+      'puedo',
+      'muéstrame',
+      'busca',
+      'lista',
+      'dime',
     ];
 
     for (final starter in questionStarters) {
@@ -731,7 +725,7 @@ class SupabaseSearchService {
   }
 
   bool _isNavigationIntent(String query) {
-    final navKeywords = ['go to', 'open', 'navigate to', 'show', 'view'];
+    final navKeywords = ['ir a', 'abrir', 'navegar a', 'mostrar', 'ver '];
     for (final keyword in navKeywords) {
       if (query.startsWith(keyword)) return true;
     }
@@ -796,11 +790,11 @@ class SupabaseSearchService {
 
     // Remove navigation keywords
     var target = query
-        .replaceAll('go to', '')
-        .replaceAll('open', '')
-        .replaceAll('navigate to', '')
-        .replaceAll('show', '')
-        .replaceAll('view', '')
+        .replaceAll('ir a', '')
+        .replaceAll('abrir', '')
+        .replaceAll('navegar a', '')
+        .replaceAll('mostrar', '')
+        .replaceAll('ver ', '')
         .trim();
 
     params['target'] = target;

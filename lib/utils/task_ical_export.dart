@@ -83,7 +83,7 @@ class TaskIcalExport {
     await platform_export.exportCsv(
       ics,
       fileName,
-      'Schedule – $calendarName',
+      'Planificación – $calendarName',
     );
   }
 

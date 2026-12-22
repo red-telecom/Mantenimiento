@@ -1,3 +1,4 @@
+import '../utils/currency_utils.dart';
 enum DocumentLineItemType { group, item }
 
 /// A line item for documents that can be linked to budget items or standalone.
@@ -90,10 +91,10 @@ class DocumentLineItem {
       vendorBidPrice == null ? null : quantity * vendorBidPrice!;
 
   /// Formatted total as currency string
-  String get formattedTotal => '\$${total.toStringAsFixed(2)}';
+  String get formattedTotal => '${importe(total)}';
 
   /// Formatted unit price as currency string
-  String get formattedUnitPrice => '\$${unitPrice.toStringAsFixed(2)}';
+  String get formattedUnitPrice => '${importe(unitPrice)}';
 
   /// Formatted quantity
   String get formattedQuantity {
@@ -222,13 +223,13 @@ class DocumentLineItem {
 
 /// Visibility mode for line items in documents
 enum LineItemVisibility {
-  all('all', 'All Items', 'Show all line items with full details'),
+  all('all', 'Todos los elementos', 'Mostrar todas las partidas con el detalle completo'),
   topLevel(
     'top_level',
-    'Top Level Only',
-    'Show only top-level groups with totals',
+    'Solo nivel superior',
+    'Mostrar solo los grupos de nivel superior con totales',
   ),
-  none('none', 'Hide All', 'Hide line items section entirely');
+  none('none', 'Ocultar todo', 'Ocultar por completo la sección de partidas');
 
   final String dbValue;
   final String displayName;

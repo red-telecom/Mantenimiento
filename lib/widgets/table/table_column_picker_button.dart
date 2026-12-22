@@ -18,7 +18,7 @@ class TableColumnPickerButton extends StatelessWidget {
     required this.isColumnVisible,
     required this.onToggleColumn,
     required this.columnLabel,
-    this.tooltip = 'Show/Hide Columns',
+    this.tooltip = 'Mostrar/ocultar columnas',
     this.badgeBackgroundColor,
     this.badgeTextColor,
   });
@@ -79,7 +79,7 @@ class TableDefaultColumnPickerButton extends StatelessWidget {
     required this.isColumnVisible,
     required this.onToggleColumn,
     required this.columnNames,
-    this.tooltip = 'Show/Hide Columns',
+    this.tooltip = 'Mostrar/ocultar columnas',
   });
 
   @override

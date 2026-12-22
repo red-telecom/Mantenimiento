@@ -81,7 +81,7 @@ class CatalogItem {
     this.internalNotes,
     this.barcode,
     this.tags = const [],
-    this.currency = 'USD',
+    this.currency = 'EUR',
     this.minPrice,
     this.defaultTaxRate = 0,
     this.defaultVendorId,
@@ -127,7 +127,7 @@ class CatalogItem {
       internalNotes: json['internalNotes'] as String?,
       barcode: json['barcode'] as String?,
       tags: (json['tags'] as List?)?.cast<String>() ?? const [],
-      currency: json['currency'] as String? ?? 'USD',
+      currency: json['currency'] as String? ?? 'EUR',
       minPrice: (json['minPrice'] as num?)?.toDouble(),
       defaultTaxRate: (json['defaultTaxRate'] as num?)?.toDouble() ?? 0.0,
       defaultVendorId: json['defaultVendorId'] as String?,
@@ -318,6 +318,6 @@ class CatalogItem {
   }
 
   String get hierarchyLevelName {
-    return itemType == CatalogItemType.group ? 'Group' : 'Item';
+    return itemType == CatalogItemType.group ? 'Grupo' : 'Elemento';
   }
 }

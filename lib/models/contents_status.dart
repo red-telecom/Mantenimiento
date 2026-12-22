@@ -15,21 +15,21 @@ enum ContentsStatus {
   String get displayName {
     switch (this) {
       case ContentsStatus.identified:
-        return 'Identified';
+        return 'Identificado';
       case ContentsStatus.clean:
-        return 'Clean';
+        return 'Limpiar';
       case ContentsStatus.store:
-        return 'To Store';
+        return 'Para almacenar';
       case ContentsStatus.dispose:
-        return 'To Dispose';
+        return 'Para desechar';
       case ContentsStatus.packed:
-        return 'Packed';
+        return 'Embalado';
       case ContentsStatus.stored:
-        return 'Stored';
+        return 'Almacenado';
       case ContentsStatus.returned:
-        return 'Returned';
+        return 'Devuelto';
       case ContentsStatus.disposed:
-        return 'Disposed';
+        return 'Desechado';
     }
   }
 

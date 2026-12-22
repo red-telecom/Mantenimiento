@@ -138,64 +138,64 @@ extension DocumentTypeExtension on DocumentType {
     switch (this) {
       // Customer Order types
       case DocumentType.changeOrder:
-        return 'Change Order';
+        return 'Modificación de contrato';
       case DocumentType.equipmentRental:
-        return 'Equipment Rental Agreement';
+        return 'Contrato de alquiler de equipos';
       case DocumentType.inspectionForm:
-        return 'Initial Inspection Form';
+        return 'Formulario de inspección inicial';
       case DocumentType.quotation:
-        return 'Quotation';
+        return 'Oferta';
       case DocumentType.selections:
-        return 'Selections';
+        return 'Selecciones';
       case DocumentType.serviceAgreement:
-        return 'Service Agreement';
+        return 'Contrato de servicios';
       case DocumentType.workAuthEmergency:
-        return 'Work Authorization - Emergency';
+        return 'Autorización de trabajo: urgencia';
       case DocumentType.workAuthRestoration:
-        return 'Work Authorization - Restoration';
+        return 'Autorización de trabajo: restauración';
       case DocumentType.workAuthServices:
-        return 'Work Authorization - Services & Repairs';
+        return 'Autorización de trabajo: servicios y reparaciones';
       case DocumentType.workOrder:
-        return 'Work Order';
+        return 'Orden de trabajo';
       case DocumentType.workOrderEmergency:
-        return 'Work Order - Emergency Service';
+        return 'Orden de trabajo: servicio urgente';
       case DocumentType.workOrderMaintenance:
-        return 'Work Order - Maintenance';
+        return 'Orden de trabajo: mantenimiento';
 
       // Customer Invoice types
       case DocumentType.credit:
-        return 'Credit';
+        return 'Abono';
       case DocumentType.deposit:
-        return 'Deposit';
+        return 'Anticipo';
       case DocumentType.invoice:
-        return 'Invoice';
+        return 'Factura';
       case DocumentType.progressInvoice:
-        return 'Progress Invoice';
+        return 'Certificación parcial';
       case DocumentType.refund:
-        return 'Refund';
+        return 'Reembolso';
       case DocumentType.aiaPayApp:
-        return 'AIA Pay Application (G702/G703)';
+        return 'Solicitud de pago AIA (G702/G703)';
       case DocumentType.aiaContract:
-        return 'AIA Contract (A101/A102)';
+        return 'Contrato AIA (A101/A102)';
 
       // Vendor Order types
       case DocumentType.purchaseOrder:
-        return 'Purchase Order';
+        return 'Pedido de compra';
       case DocumentType.requestForBid:
-        return 'Request for Bid';
+        return 'Petición de oferta';
 
       // Vendor Bill types
       case DocumentType.bill:
-        return 'Bill';
+        return 'Factura recibida';
       case DocumentType.vendorCredit:
-        return 'Credit';
+        return 'Abono';
       case DocumentType.expense:
-        return 'Expense';
+        return 'Gasto';
       case DocumentType.vendorRefund:
-        return 'Refund';
+        return 'Reembolso';
 
       case DocumentType.custom:
-        return 'Custom';
+        return 'Personalizado';
     }
   }
 
@@ -438,15 +438,15 @@ extension DocumentTypeExtension on DocumentType {
       case DocumentType.aiaPayApp:
       case DocumentType.deposit:
       case DocumentType.bill:
-        return 'Due Date';
+        return 'Fecha límite';
       case DocumentType.quotation:
       case DocumentType.requestForBid:
-        return 'Valid Until';
+        return 'Válida hasta';
       case DocumentType.serviceAgreement:
       case DocumentType.equipmentRental:
-        return 'End Date';
+        return 'Fecha de fin';
       default:
-        return 'Expiry Date';
+        return 'Fecha de caducidad';
     }
   }
 

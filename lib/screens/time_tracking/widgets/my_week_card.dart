@@ -300,7 +300,7 @@ class _MyWeekCardState extends State<MyWeekCard>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            DateFormat('h:mm a').format(lastProject.clockIn),
+                            DateFormat('HH:mm').format(lastProject.clockIn),
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -507,7 +507,7 @@ class _WeekRangeBadge extends StatelessWidget {
       'Nov',
       'Dec',
     ];
-    return '${months[d.month - 1]} ${d.day}';
+    return '${d.day} ${months[d.month - 1]}';
   }
 }
 

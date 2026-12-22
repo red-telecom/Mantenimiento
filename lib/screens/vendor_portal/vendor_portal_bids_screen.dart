@@ -5,6 +5,7 @@ import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
 import '../../widgets/common/list_skeleton.dart';
 import 'vendor_portal_shell.dart';
+import '../../utils/currency_utils.dart';
 
 class VendorPortalBidsScreen extends StatefulWidget {
   const VendorPortalBidsScreen({super.key});
@@ -282,7 +283,7 @@ class _VendorBidRespondScreenState extends State<VendorBidRespondScreen> {
                     const Text('Bid Total',
                         style: TextStyle(fontWeight: FontWeight.w600)),
                     const Spacer(),
-                    Text('\$${_runningTotal.toStringAsFixed(2)}',
+                    Text('${importe(_runningTotal)}',
                         style: const TextStyle(
                             fontSize: 18, fontWeight: FontWeight.bold)),
                   ],
@@ -345,7 +346,7 @@ class _VendorBidRespondScreenState extends State<VendorBidRespondScreen> {
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(
                       labelText: 'Unit price',
-                      prefixText: '\$ ',
+                      prefixText: '€ ',
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),

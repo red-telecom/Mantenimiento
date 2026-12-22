@@ -249,7 +249,7 @@ class _WorkspaceFilesBrowserState extends State<WorkspaceFilesBrowser> {
 
   Widget _buildToolbar() {
     return ViewToolbar(
-      searchHint: 'Search files, projects, customers, vendors...',
+      searchHint: 'Buscar archivos, proyectos, clientes, contratas...',
       searchQuery: widget.searchQuery,
       onSearch: widget.onSearchChanged,
       filterCount: widget.filter.activeCount,
@@ -265,7 +265,7 @@ class _WorkspaceFilesBrowserState extends State<WorkspaceFilesBrowser> {
         ),
         ViewIconButton(
           icon: Icons.grid_view,
-          tooltip: 'Grid view',
+          tooltip: 'Vista de cuadrícula',
           isSelected: !_isListView,
           onTap: () {
             if (_isListView) {
@@ -276,7 +276,7 @@ class _WorkspaceFilesBrowserState extends State<WorkspaceFilesBrowser> {
         ),
         ViewIconButton(
           icon: Icons.view_list,
-          tooltip: 'List view',
+          tooltip: 'Vista de lista',
           isSelected: _isListView,
           onTap: () {
             if (!_isListView) {
@@ -289,7 +289,7 @@ class _WorkspaceFilesBrowserState extends State<WorkspaceFilesBrowser> {
           ViewIconButton(
             icon: Icons.upload_file_outlined,
             tooltip:
-                'Upload to a ${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology).toLowerCase()}…',
+                'Subir a un ${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology).toLowerCase()}…',
             isSelected: false,
             onTap: _pickProjectForUpload,
           ),
@@ -315,7 +315,7 @@ class _WorkspaceFilesBrowserState extends State<WorkspaceFilesBrowser> {
     if (scoped.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('No $projectTermPluralLower available to upload to.'),
+          content: Text('No hay $projectTermPluralLower disponibles a los que subir archivos.'),
         ),
       );
       return;
@@ -334,7 +334,7 @@ class _WorkspaceFilesBrowserState extends State<WorkspaceFilesBrowser> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Text(
-                'Upload to which $projectTermLower?',
+                '¿A qué $projectTermLower quieres subirlo?',
                 style: const TextStyle(
                     fontSize: 16, fontWeight: FontWeight.w600),
               ),
@@ -393,9 +393,9 @@ class _WorkspaceFilesBrowserState extends State<WorkspaceFilesBrowser> {
     String? countText;
     if (resultCount != null) {
       if (filtered && totalCount != null && totalCount != resultCount) {
-        countText = '$resultCount of $totalCount';
+        countText = '$resultCount de $totalCount';
       } else {
-        countText = resultCount == 1 ? '1 file' : '$resultCount files';
+        countText = resultCount == 1 ? '1 archivo' : '$resultCount archivos';
       }
     }
     return Container(
@@ -430,8 +430,8 @@ class _WorkspaceFilesBrowserState extends State<WorkspaceFilesBrowser> {
               ),
               child: Text(
                 hasSearch && hasFilter
-                    ? 'search + filters'
-                    : (hasFilter ? 'filtered' : 'searching'),
+                    ? 'búsqueda y filtros'
+                    : (hasFilter ? 'con filtros' : 'buscando'),
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
@@ -461,7 +461,7 @@ class _WorkspaceFilesBrowserState extends State<WorkspaceFilesBrowser> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Change',
+                      'Cambiar',
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 13,
@@ -586,7 +586,7 @@ class _WorkspaceFilesBrowserState extends State<WorkspaceFilesBrowser> {
       ByTagScope(:final tagId) => () {
           final tag = widget.workspaceTags.firstWhere(
             (t) => t.id == tagId,
-            orElse: () => throw StateError('Tag $tagId not found'),
+            orElse: () => throw StateError('No se ha encontrado la etiqueta $tagId'),
           );
           final name = tag.name.toLowerCase();
           return all.where((f) {
@@ -723,28 +723,26 @@ class _WorkspaceFilesBrowserState extends State<WorkspaceFilesBrowser> {
     String title;
     String subtitle;
     if (hasSearch && hasFilter) {
-      title = 'No files match your search and filters';
-      subtitle = 'Try loosening the filters, clearing the search, '
-          'or switching the view.';
+      title = 'Ningún archivo coincide con la búsqueda y los filtros';
+      subtitle = 'Prueba a relajar los filtros, borrar la búsqueda o cambiar de vista.';
     } else if (hasSearch) {
-      title = 'No files match your search';
-      subtitle = 'Try a different keyword or clear the search '
-          'to see everything in this view.';
+      title = 'Ningún archivo coincide con la búsqueda';
+      subtitle = 'Prueba con otra palabra o borra la búsqueda para ver todo lo que hay en esta vista.';
     } else if (hasFilter) {
-      title = 'No files match your filters';
-      subtitle = 'Adjust or clear filters to see more files.';
+      title = 'Ningún archivo coincide con los filtros';
+      subtitle = 'Ajusta o borra los filtros para ver más archivos.';
     } else {
       final scope = widget.scope;
       title = switch (scope) {
-        AllWorkspaceScope() => 'No files in this workspace yet',
+        AllWorkspaceScope() => 'Todavía no hay archivos en este espacio de trabajo',
         ByCustomerScope() =>
-          'No files for this customer\'s projects yet',
-        ByTagScope() => 'No files with this tag yet',
-        ByProjectScope() => 'No files in this project yet',
+          'Todavía no hay archivos en los proyectos de este cliente',
+        ByTagScope() => 'Todavía no hay archivos con esta etiqueta',
+        ByProjectScope() => 'Todavía no hay archivos en este proyecto',
       };
       subtitle = widget.onNavigateToProject != null
-          ? 'Pick a project to upload your first file.'
-          : 'Files uploaded in projects will show up here.';
+          ? 'Elige un proyecto para subir tu primer archivo.'
+          : 'Los archivos subidos en los proyectos aparecerán aquí.';
     }
 
     return Center(
@@ -783,20 +781,20 @@ class _WorkspaceFilesBrowserState extends State<WorkspaceFilesBrowser> {
                 if (hasSearch)
                   TextButton.icon(
                     icon: const Icon(Icons.close, size: 16),
-                    label: const Text('Clear search'),
+                    label: const Text('Borrar búsqueda'),
                     onPressed: () => widget.onSearchChanged(''),
                   ),
                 if (hasFilter)
                   TextButton.icon(
                     icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
-                    label: const Text('Clear filters'),
+                    label: const Text('Borrar filtros'),
                     onPressed: () => widget.onFilterChanged(FilesFilter.empty),
                   ),
                 if (!hasActiveQuery && widget.onNavigateToProject != null)
                   FilledButton.icon(
                     icon: const Icon(Icons.upload_file_outlined, size: 16),
                     label: Text(
-                      'Upload to a ${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology).toLowerCase()}',
+                      'Subir a un ${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology).toLowerCase()}',
                     ),
                     onPressed: _pickProjectForUpload,
                   ),
@@ -813,7 +811,7 @@ class _WorkspaceFilesBrowserState extends State<WorkspaceFilesBrowser> {
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Text(
-          'Failed to load files: $error',
+          'No se han podido cargar los archivos: $error',
           style: TextStyle(color: AppColors.error),
           textAlign: TextAlign.center,
         ),

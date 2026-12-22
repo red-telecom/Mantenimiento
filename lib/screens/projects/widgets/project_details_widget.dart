@@ -100,7 +100,7 @@ class _ProjectDetailsWidgetState extends State<ProjectDetailsWidget> {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            '$terminology Details',
+            'Detalles del $terminology',
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
         ),
@@ -150,7 +150,7 @@ class _ProjectDetailsWidgetState extends State<ProjectDetailsWidget> {
         widget.project.purchaseOrderNumber!.isNotEmpty) {
       tiles.add(
         _DetailTile(
-          label: 'PO Number',
+          label: 'Número de pedido de compra',
           value: widget.project.purchaseOrderNumber!,
         ),
       );
@@ -159,7 +159,7 @@ class _ProjectDetailsWidgetState extends State<ProjectDetailsWidget> {
         widget.project.locationDetails!.isNotEmpty) {
       tiles.add(
         _DetailTile(
-          label: 'Location Details',
+          label: 'Detalles de la ubicación',
           value: widget.project.locationDetails!,
         ),
       );
@@ -170,7 +170,7 @@ class _ProjectDetailsWidgetState extends State<ProjectDetailsWidget> {
           future: _customerLocationFuture,
           builder: (context, snapshot) {
             return _DetailTile(
-              label: 'Customer Location',
+              label: 'Ubicación del cliente',
               value: snapshot.data?.name ?? '…',
             );
           },
@@ -183,7 +183,7 @@ class _ProjectDetailsWidgetState extends State<ProjectDetailsWidget> {
           future: _vendorSubdivisionFuture,
           builder: (context, snapshot) {
             return _DetailTile(
-              label: 'Vendor Division',
+              label: 'División de la contrata',
               value: snapshot.data?.name ?? '…',
             );
           },
@@ -209,7 +209,7 @@ class _ProjectDetailsWidgetState extends State<ProjectDetailsWidget> {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: Text(
-          'No additional details',
+          'No hay más detalles',
           style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
         ),
       );
@@ -230,7 +230,7 @@ class _ProjectDetailsWidgetState extends State<ProjectDetailsWidget> {
     if (value == null) return '—';
     switch (def.type) {
       case CustomFieldType.checkbox:
-        return value == true ? 'Yes' : 'No';
+        return value == true ? 'Sí' : 'No';
       case CustomFieldType.multiSelect:
         if (value is List) return value.join(', ');
         return value.toString();

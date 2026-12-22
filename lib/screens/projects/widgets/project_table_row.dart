@@ -18,6 +18,7 @@ import '../../../widgets/project_form_popup.dart';
 import '../../../widgets/projects/save_as_template_dialog.dart';
 import '../../../widgets/table/hover_action_row.dart';
 import '../../../widgets/table/table_view_styles.dart';
+import '../../../utils/currency_utils.dart';
 
 // Column widths — exported so the header in projects_table_screen stays in sync.
 const double kProjectTableColId = 72;
@@ -251,7 +252,7 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
             children: [
               Icon(Icons.edit, size: 18),
               SizedBox(width: 12),
-              Text('Edit'),
+              Text('Editar'),
             ],
           ),
         ),
@@ -261,7 +262,7 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
             children: [
               Icon(Icons.content_copy, size: 18),
               SizedBox(width: 12),
-              Text('Duplicate'),
+              Text('Duplicar'),
             ],
           ),
         ),
@@ -271,7 +272,7 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
             children: [
               Icon(Icons.bookmark_add, size: 18),
               SizedBox(width: 12),
-              Text('Save as Template'),
+              Text('Guardar como plantilla'),
             ],
           ),
         ),
@@ -282,7 +283,7 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
               children: [
                 Icon(Icons.check_circle_outline, size: 18),
                 SizedBox(width: 12),
-                Text('Mark Complete'),
+                Text('Marcar como terminado'),
               ],
             ),
           ),
@@ -292,7 +293,7 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
             children: [
               Icon(Icons.delete, size: 18, color: AppColors.error),
               SizedBox(width: 12),
-              Text('Delete', style: TextStyle(color: AppColors.error)),
+              Text('Eliminar', style: TextStyle(color: AppColors.error)),
             ],
           ),
         ),
@@ -476,7 +477,7 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
       return const Text('—', style: TextStyle(color: AppColors.textTertiary));
     }
     return Text(
-      '\$${budget.toStringAsFixed(0)}',
+      '${importe(budget, 0)}',
       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
     );
   }
@@ -567,14 +568,14 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
     }
 
     final secondary = [
-      if (taskMetrics.overdueCount > 0) '${taskMetrics.overdueCount} overdue',
-      if (taskMetrics.dueTodayCount > 0) '${taskMetrics.dueTodayCount} due',
+      if (taskMetrics.overdueCount > 0) '${taskMetrics.overdueCount} vencidas',
+      if (taskMetrics.dueTodayCount > 0) '${taskMetrics.dueTodayCount} para hoy',
       if (taskMetrics.overdueCount == 0 && taskMetrics.dueTodayCount == 0)
-        'No urgent tasks',
+        'No hay tareas urgentes',
     ].join(' · ');
 
     return _buildTwoLineCell(
-      primary: '${taskMetrics.openCount} open',
+      primary: '${taskMetrics.openCount} abiertas',
       secondary: secondary,
       secondaryColor: taskMetrics.overdueCount > 0 ? AppColors.error : null,
     );
@@ -585,10 +586,10 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
     final end = widget.project.targetCompletionDate;
 
     return _buildTwoLineCell(
-      primary: start != null ? _formatDateShort(start) : 'No start date',
+      primary: start != null ? _formatDateShort(start) : 'Sin fecha de inicio',
       secondary: end != null
-          ? 'Target ${_formatDateShort(end)}'
-          : 'No target date',
+          ? 'Objetivo ${_formatDateShort(end)}'
+          : 'Sin fecha objetivo',
     );
   }
 
@@ -659,20 +660,20 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
 
   String _formatDateShort(DateTime date) {
     const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'mayo',
+      'jun',
+      'jul',
+      'ago',
+      'sept',
+      'oct',
+      'nov',
+      'dic',
     ];
-    return '${months[date.month - 1]} ${date.day}';
+    return '${date.day} ${months[date.month - 1]}';
   }
 
   AppSeverityColors _marginColors(double margin) {
@@ -696,16 +697,16 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
   }
 
   String _formatCompactCurrency(double amount) {
-    final prefix = amount < 0 ? '-\$' : '\$';
+    final prefix = amount < 0 ? '-' : '';
     final absAmount = amount.abs();
 
     if (absAmount >= 1000000) {
-      return '$prefix${(absAmount / 1000000).toStringAsFixed(1)}M';
+      return '$prefix${(absAmount / 1000000).toStringAsFixed(1).replaceAll('.', ',')} M€';
     }
     if (absAmount >= 1000) {
-      return '$prefix${(absAmount / 1000).toStringAsFixed(0)}K';
+      return '$prefix${(absAmount / 1000).toStringAsFixed(0)} mil €';
     }
-    return '$prefix${absAmount.toStringAsFixed(0)}';
+    return '$prefix${absAmount.toStringAsFixed(0)} €';
   }
 
   Future<void> _duplicateProject(BuildContext context) async {
@@ -714,16 +715,16 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Duplicate $singular'),
-        content: Text('Create a copy of "${widget.project.name}"?'),
+        title: Text('Duplicar $singular'),
+        content: Text('¿Crear una copia de «${widget.project.name}»?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Duplicate'),
+            child: const Text('Duplicar'),
           ),
         ],
       ),
@@ -734,7 +735,7 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
         await ServiceLocator.projectService.duplicateProject(widget.project.id);
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('$singular duplicated successfully')),
+            SnackBar(content: Text('$singular duplicado')),
           );
         }
       } catch (e) {
@@ -742,7 +743,7 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'duplicating project'),
+                UserFacingError.uiMessage(e, action: 'duplicar el proyecto'),
               ),
               backgroundColor: AppColors.error,
             ),
@@ -758,16 +759,16 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Close $singular'),
-        content: Text('Mark "${widget.project.name}" as complete?'),
+        title: Text('Cerrar $singular'),
+        content: Text('¿Marcar «${widget.project.name}» como terminado?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Close'),
+            child: const Text('Cerrar'),
           ),
         ],
       ),
@@ -782,14 +783,14 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
         if (context.mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text('$singular closed')));
+          ).showSnackBar(SnackBar(content: Text('$singular cerrado')));
         }
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'closing project'),
+                UserFacingError.uiMessage(e, action: 'cerrar el proyecto'),
               ),
               backgroundColor: AppColors.error,
             ),
@@ -805,19 +806,19 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete $singular'),
+        title: Text('Eliminar $singular'),
         content: Text(
-          'Are you sure you want to delete "${widget.project.name}"? This action cannot be undone.',
+          '¿Seguro que quieres eliminar «${widget.project.name}»? Esta acción no se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -829,14 +830,14 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
         if (context.mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text('$singular deleted')));
+          ).showSnackBar(SnackBar(content: Text('$singular eliminado')));
         }
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'deleting project'),
+                UserFacingError.uiMessage(e, action: 'eliminar el proyecto'),
               ),
               backgroundColor: AppColors.error,
             ),

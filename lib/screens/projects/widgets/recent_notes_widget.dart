@@ -67,7 +67,7 @@ class _RecentNotesWidgetState extends State<RecentNotesWidget> {
                     size: 20, color: AppColors.textSecondary),
                 const SizedBox(width: 8),
                 const Text(
-                  'Recent Notes',
+                  'Notas recientes',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -82,7 +82,7 @@ class _RecentNotesWidgetState extends State<RecentNotesWidget> {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text('View all'),
+                    child: const Text('Ver todo'),
                   ),
               ],
             ),
@@ -106,7 +106,7 @@ class _RecentNotesWidgetState extends State<RecentNotesWidget> {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                     child: Text(
-                      'No notes yet.',
+                      'Aún no hay notas.',
                       style: TextStyle(
                         color: AppColors.textTertiary,
                         fontSize: 13,
@@ -181,7 +181,7 @@ class _RecentNoteRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${note.authorName} · ${DateFormat('MMM d, h:mm a').format(note.createdAt)}',
+                  '${note.authorName} · ${DateFormat('d MMM, HH:mm').format(note.createdAt)}',
                   style: TextStyle(
                     fontSize: 11,
                     color: AppColors.textTertiary,

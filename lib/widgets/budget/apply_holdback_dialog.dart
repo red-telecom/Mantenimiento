@@ -56,7 +56,7 @@ class _ApplyHoldbackContent extends StatefulWidget {
 
 class _ApplyHoldbackContentState extends State<_ApplyHoldbackContent> {
   final _svc = HoldbackService();
-  final _money = NumberFormat.currency(symbol: r'$', decimalDigits: 2);
+  final _money = NumberFormat.currency(symbol: '€', decimalDigits: 2);
 
   late final TextEditingController _pctCtl;
   bool _saving = false;

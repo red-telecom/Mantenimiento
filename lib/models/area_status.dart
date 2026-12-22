@@ -12,15 +12,15 @@ enum AreaStatus {
   String get displayName {
     switch (this) {
       case AreaStatus.notAffected:
-        return 'Not Affected';
+        return 'No afectada';
       case AreaStatus.affected:
-        return 'Affected';
+        return 'Afectada';
       case AreaStatus.drying:
-        return 'Drying';
+        return 'En secado';
       case AreaStatus.dry:
-        return 'Dry';
+        return 'Seca';
       case AreaStatus.restored:
-        return 'Restored';
+        return 'Restaurada';
     }
   }
 

@@ -38,7 +38,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     final parts = code.split(':');
     
     if (parts.length != 2) {
-      _showError('Invalid QR code format');
+      _showError('Formato de código QR no válido');
       return;
     }
 
@@ -48,7 +48,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     if (type == 'asset') {
       context.go('/equipment/$id');
     } else {
-      _showError('Unknown QR code type: $type');
+      _showError('Tipo de código QR desconocido: $type');
     }
   }
 
@@ -71,7 +71,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Scan QR Code'),
+        title: const Text('Escanear código QR'),
         actions: [
           IconButton(
             icon: const Icon(Icons.flash_on),
@@ -100,7 +100,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: const Text(
-                'Point your camera at an Asset or Vehicle QR code',
+                'Apunta con la cámara al código QR de un equipo o vehículo',
                 style: TextStyle(color: Colors.white),
                 textAlign: TextAlign.center,
               ),

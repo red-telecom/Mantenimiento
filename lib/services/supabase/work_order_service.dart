@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/work_order.dart';
 import '../service_locator.dart';
+import '../../utils/currency_utils.dart';
 
 class SupabaseWorkOrderService {
   SupabaseWorkOrderService();
@@ -276,7 +277,7 @@ class SupabaseWorkOrderService {
         .single();
     final wo = WorkOrder.fromRow(Map<String, dynamic>.from(row));
     final createdLabel =
-        kind == 'rental' ? 'Rental request created' : 'Work order created';
+        kind == 'rental' ? 'Solicitud de alquiler creada' : 'Orden de trabajo creada';
     await _addHistory(wo.id, workspaceId, 'created', message: createdLabel);
     return wo;
   }
@@ -324,13 +325,13 @@ class SupabaseWorkOrderService {
     final next = current + amount;
     await update(id, {'paid_to_date': next});
     final kindLabel =
-        (row['kind'] as String?) == 'rental' ? 'rental' : 'work order';
+        (row['kind'] as String?) == 'rental' ? 'rental' : 'orden de trabajo';
     await _addHistory(
       id,
       (row['workspace_id'] ?? '') as String,
       'payment_recorded',
       message:
-          'Payment recorded on $kindLabel: \$${amount.toStringAsFixed(2)}',
+          'Pago registrado en $kindLabel: ${importe(amount)}',
     );
   }
 
@@ -366,7 +367,7 @@ class SupabaseWorkOrderService {
       await _budgetRecompute(budgetItemId);
     }
     await _addHistory(workOrderId, workspaceId, 'item_added',
-        message: 'Added item: $description');
+        message: 'Artículo añadido: $description');
     return WorkOrderItem.fromRow(Map<String, dynamic>.from(row));
   }
 
@@ -448,7 +449,7 @@ class SupabaseWorkOrderService {
         .select()
         .single();
     await _addHistory(workOrderId, workspaceId, 'signed',
-        message: '$role signed by $signerName',
+        message: 'Firmado por $signerName como $role',
         actorName: signerName);
     return WorkOrderSignature.fromRow(Map<String, dynamic>.from(row));
   }

@@ -17,33 +17,26 @@ import '../../utils/user_facing_error.dart';
 String roleTooltipMessage(WorkspaceRoleTemplate template) {
   switch (template.role) {
     case UserRole.masterAdmin:
-      return 'Master Admin — owner tier. Reserved for future billing '
-          'controls. Functionally identical to Admin today.';
+      return 'Administrador principal: nivel propietario. Reservado para futuros controles de facturación. Hoy funciona igual que Administrador.';
     case UserRole.admin:
-      return 'Admin — full access across every module, including user '
-          'management and workspace settings.';
+      return 'Administrador: acceso total a todos los módulos, incluida la gestión de usuarios y los ajustes del espacio de trabajo.';
     case UserRole.projectManager:
-      return 'Project Manager — runs assigned jobs end to end. Writes '
-          'financials, customers, and vendors; coordinates the team.';
+      return 'Jefe de proyecto: lleva los proyectos asignados de principio a fin. Edita finanzas, clientes y contratas; coordina el equipo.';
     case UserRole.fieldTechnician:
-      return 'Field Technician — mobile-first. Assigned tasks, time '
-          'logging, and media upload.';
+      return 'Técnico de campo: pensado para el móvil. Tareas asignadas, registro de tiempo y subida de archivos multimedia.';
     case UserRole.client:
-      return 'Customer — external portal. Read-only view of their '
-          'own job and shared documents.';
+      return 'Cliente: portal externo. Vista de solo lectura de su proyecto y de los documentos compartidos.';
     case UserRole.vendor:
-      return 'Vendor — external portal. Bid requests, purchase orders, '
-          'and own bills.';
+      return 'Contrata: portal externo. Solicitudes de oferta, pedidos de compra y sus facturas recibidas.';
     case null:
       break;
   }
   if (template.isAdmin) {
-    return 'Custom role with full admin override enabled. Inherits every '
-        'module at Edit level.';
+    return 'Rol personalizado con acceso total de administrador activado. Hereda todos los módulos con nivel de edición.';
   }
   return template.description?.isNotEmpty == true
       ? template.description!
-      : 'Custom role. Click to configure per-module permissions.';
+      : 'Rol personalizado. Haz clic para configurar los permisos por módulo.';
 }
 
 /// Read-only permission matrix: rows = modules (grouped), columns = role
@@ -122,7 +115,7 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _error = UserFacingError.uiMessage(e, action: 'load permission matrix');
+        _error = UserFacingError.uiMessage(e, action: 'cargar la matriz de permisos');
       });
     }
   }
@@ -163,7 +156,7 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
         : _error != null
         ? Center(child: Text(_error!))
         : _templates.isEmpty
-        ? const Center(child: Text('No role templates found.'))
+        ? const Center(child: Text('No se han encontrado plantillas de rol.'))
         : _buildBody();
 
     if (widget.embedded) return body;
@@ -172,13 +165,13 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          tooltip: 'Back to Workspace Settings',
+          tooltip: 'Volver a los ajustes del espacio de trabajo',
           onPressed: () => context.pop(),
         ),
-        title: const Text('Permission Matrix'),
+        title: const Text('Matriz de permisos'),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: 'Actualizar',
             icon: const Icon(Icons.refresh),
             onPressed: _isLoading ? null : _load,
           ),
@@ -221,7 +214,7 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
           child: TextField(
             controller: _moduleQueryController,
             decoration: InputDecoration(
-              hintText: 'Filter modules',
+              hintText: 'Filtrar módulos',
               prefixIcon: const Icon(Icons.search, size: 18),
               suffixIcon: _moduleQuery.isEmpty
                   ? null
@@ -245,17 +238,17 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
           ),
         ),
         const Text(
-          'Compare to baseline:',
+          'Comparar con la referencia:',
           style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
         ),
         DropdownButton<String?>(
           value: _diffBaselineId,
           isDense: true,
-          hint: const Text('Off', style: TextStyle(fontSize: 12)),
+          hint: const Text('Desactivado', style: TextStyle(fontSize: 12)),
           items: [
             const DropdownMenuItem<String?>(
               value: null,
-              child: Text('Off', style: TextStyle(fontSize: 12)),
+              child: Text('Desactivado', style: TextStyle(fontSize: 12)),
             ),
             for (final t in _templates)
               DropdownMenuItem<String?>(
@@ -268,7 +261,7 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
         if (_diffBaselineId != null)
           TextButton.icon(
             icon: const Icon(Icons.close, size: 14),
-            label: const Text('Clear'),
+            label: const Text('Borrar'),
             onPressed: () => setState(() => _diffBaselineId = null),
           ),
       ],
@@ -284,9 +277,7 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
 
   Widget _buildHeaderCopy() {
     return const Text(
-      'Click a cell to change its permission. Click a column header to open '
-      'the role editor, or right-click a custom role to rename it. Use the '
-      'baseline dropdown to highlight where roles diverge.',
+      'Haz clic en una celda para cambiar su permiso. Haz clic en la cabecera de una columna para abrir el editor de roles, o haz clic derecho en un rol personalizado para cambiarle el nombre. Usa el desplegable de referencia para resaltar en qué difieren los roles.',
       style: TextStyle(fontSize: 13),
     );
   }
@@ -297,13 +288,13 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
       runSpacing: 8,
       children: [
         _LegendItem(
-          label: 'Full CRUD',
+          label: 'CRUD completo',
           child: const _CrudRow(flags: {'C', 'R', 'E', 'D'}),
         ),
-        _LegendItem(label: 'View only', child: const _CrudRow(flags: {'R'})),
-        _LegendItem(label: 'No access', child: const _CrudRow(flags: {})),
+        _LegendItem(label: 'Solo ver', child: const _CrudRow(flags: {'R'})),
+        _LegendItem(label: 'Sin acceso', child: const _CrudRow(flags: {})),
         _LegendItem(
-          label: 'Portal role',
+          label: 'Rol de portal',
           child: Container(
             width: 14,
             height: 14,
@@ -316,7 +307,7 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
         ),
         if (_diffBaselineId != null) ...[
           _LegendItem(
-            label: 'Differs from baseline',
+            label: 'Difiere de la referencia',
             child: Container(
               width: 14,
               height: 14,
@@ -328,7 +319,7 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
             ),
           ),
           _LegendItem(
-            label: 'Matches baseline (dimmed)',
+            label: 'Coincide con la referencia (atenuado)',
             child: Opacity(
               opacity: 0.35,
               child: const _CrudRow(flags: {'R'}),
@@ -389,7 +380,7 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.md),
                         child: Text(
-                          'No modules match',
+                          'Ningún módulo coincide',
                           style: TextStyle(
                             fontSize: 12,
                             color: colorScheme.onSurfaceVariant,
@@ -524,12 +515,12 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
       countParts.add('${usage.memberCount}');
     }
     if (usage.pendingInvitationCount > 0) {
-      countParts.add('+${usage.pendingInvitationCount} pending');
+      countParts.add('+${usage.pendingInvitationCount} pendientes');
     }
     final counts = countParts.isEmpty ? '' : ' · ${countParts.join(' ')}';
-    if (t.isAdmin) return 'Full admin$counts';
-    if (t.role == UserRole.client) return 'External · portal$counts';
-    if (t.role == UserRole.vendor) return 'External · portal$counts';
+    if (t.isAdmin) return 'Administrador total$counts';
+    if (t.role == UserRole.client) return 'Externo · portal$counts';
+    if (t.role == UserRole.vendor) return 'Externo · portal$counts';
     return '${t.isSystem ? 'System' : 'Custom'}$counts';
   }
 
@@ -630,7 +621,7 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(UserFacingError.uiMessage(e, action: 'update cell')),
+          content: Text(UserFacingError.uiMessage(e, action: 'actualizar la celda')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -657,7 +648,7 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setDialogState) {
             return AlertDialog(
-              title: const Text('Rename role'),
+              title: const Text('Cambiar nombre del rol'),
               content: TextField(
                 controller: controller,
                 autofocus: true,
@@ -673,13 +664,13 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel'),
+                  child: const Text('Cancelar'),
                 ),
                 FilledButton(
                   onPressed: () {
                     final trimmed = controller.text.trim();
                     if (trimmed.isEmpty) {
-                      setDialogState(() => error = 'Name is required');
+                      setDialogState(() => error = 'El nombre es obligatorio');
                       return;
                     }
                     final clash = _templates.any(
@@ -689,13 +680,13 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
                     );
                     if (clash) {
                       setDialogState(
-                        () => error = 'Another role already has this name',
+                        () => error = 'Otro rol ya tiene este nombre',
                       );
                       return;
                     }
                     Navigator.pop(ctx, trimmed);
                   },
-                  child: const Text('Rename'),
+                  child: const Text('Cambiar nombre'),
                 ),
               ],
             );
@@ -712,7 +703,7 @@ class PermissionMatrixScreenState extends State<PermissionMatrixScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(UserFacingError.uiMessage(e, action: 'rename role')),
+          content: Text(UserFacingError.uiMessage(e, action: 'cambiar el nombre del rol')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -901,7 +892,7 @@ class _LeftHeaderCell extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       alignment: Alignment.centerLeft,
       child: const Text(
-        'Module',
+        'Módulo',
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
@@ -1042,7 +1033,7 @@ class _RoleHeaderCell extends StatelessWidget {
                             borderRadius: BorderRadius.circular(3),
                           ),
                           child: Text(
-                            'CUSTOM',
+                            'PERSONALIZADO',
                             style: TextStyle(
                               fontSize: 8,
                               fontWeight: FontWeight.w700,
@@ -1089,7 +1080,7 @@ class _RoleHeaderCell extends StatelessWidget {
             children: const [
               Icon(Icons.edit_note, size: 16),
               SizedBox(width: 8),
-              Text('Open in Editor tab'),
+              Text('Abrir en la pestaña Editor'),
             ],
           ),
         ),
@@ -1100,7 +1091,7 @@ class _RoleHeaderCell extends StatelessWidget {
               children: const [
                 Icon(Icons.drive_file_rename_outline, size: 16),
                 SizedBox(width: 8),
-                Text('Rename role'),
+                Text('Cambiar nombre del rol'),
               ],
             ),
           ),

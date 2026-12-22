@@ -5,6 +5,7 @@ import '../services/service_locator.dart';
 import '../theme/theme.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
+import '../utils/currency_utils.dart';
 
 class BudgetToCatalogDialog extends StatefulWidget {
   final String projectId;
@@ -254,7 +255,7 @@ class _BudgetToCatalogDialogState extends State<BudgetToCatalogDialog> {
                           ),
                         const Spacer(),
                         Text(
-                          'Unit Cost: \$${_previewUnitCost(item).toStringAsFixed(2)}',
+                          'Unit Cost: ${importe(_previewUnitCost(item))}',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,
@@ -262,7 +263,7 @@ class _BudgetToCatalogDialogState extends State<BudgetToCatalogDialog> {
                         ),
                         const SizedBox(width: 16),
                         Text(
-                          'Unit Price: \$${_previewUnitPrice(item).toStringAsFixed(2)}',
+                          'Unit Price: ${importe(_previewUnitPrice(item))}',
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,

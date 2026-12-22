@@ -68,7 +68,7 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
       }
     } catch (e) {
       setState(() {
-        _errorMessage = 'Error picking file: $e';
+        _errorMessage = 'Error al seleccionar el archivo: $e';
       });
     }
   }
@@ -96,7 +96,7 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
       }
     } catch (e) {
       setState(() {
-        _errorMessage = 'Error picking image: $e';
+        _errorMessage = 'Error al seleccionar la imagen: $e';
       });
     }
   }
@@ -104,7 +104,7 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
   Future<void> _pickAndUploadCamera() async {
     if (kIsWeb) {
       setState(() {
-        _errorMessage = 'Camera is not available on web';
+        _errorMessage = 'La cámara no está disponible en la web';
       });
       return;
     }
@@ -130,7 +130,7 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
       }
     } catch (e) {
       setState(() {
-        _errorMessage = 'Error taking photo: $e';
+        _errorMessage = 'Error al hacer la foto: $e';
       });
     }
   }
@@ -204,8 +204,8 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
         SnackBar(
           content: Text(
             successfulUploads == 1
-                ? 'File uploaded successfully'
-                : '$successfulUploads files uploaded successfully',
+                ? 'Archivo subido correctamente'
+                : '$successfulUploads archivos subidos correctamente',
           ),
           backgroundColor: AppColors.success,
         ),
@@ -217,8 +217,8 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
       SnackBar(
         content: Text(
           successfulUploads == 0
-              ? 'All ${files.length} uploads failed'
-              : 'Uploaded $successfulUploads of ${files.length} files',
+              ? 'Han fallado las ${files.length} subidas'
+              : 'Se han subido $successfulUploads de ${files.length} archivos',
         ),
         backgroundColor: successfulUploads == 0
             ? AppColors.error
@@ -234,7 +234,7 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
     if (kIsWeb) {
       // On web, use bytes
       if (platformFile.bytes == null) {
-        throw Exception('File bytes are null');
+        throw Exception('El contenido del archivo es nulo');
       }
 
       await _storageService.uploadFileBytes(
@@ -250,7 +250,7 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
     } else {
       // On mobile/desktop, use file path
       if (platformFile.path == null) {
-        throw Exception('File path is null');
+        throw Exception('La ruta del archivo es nula');
       }
 
       final file = File(platformFile.path!);
@@ -279,8 +279,8 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
             children: [
               Text(
                 _totalUploads > 1
-                    ? 'Uploading ${_completedUploads + 1} of $_totalUploads'
-                    : 'Uploading...',
+                    ? 'Subiendo ${_completedUploads + 1} de $_totalUploads'
+                    : 'Subiendo...',
               ),
               const SizedBox(height: 8),
               LinearProgressIndicator(value: _uploadProgress),
@@ -325,24 +325,24 @@ class _FileUploadWidgetState extends State<FileUploadWidget> {
                 ElevatedButton.icon(
                   onPressed: canUpload ? _pickAndUploadFile : null,
                   icon: const Icon(Icons.attach_file),
-                  label: const Text('Choose Files'),
+                  label: const Text('Elegir archivos'),
                 ),
                 ElevatedButton.icon(
                   onPressed: canUpload ? _pickAndUploadImage : null,
                   icon: const Icon(Icons.photo_library),
-                  label: const Text('Photo Library'),
+                  label: const Text('Fototeca'),
                 ),
                 if (!kIsWeb)
                   ElevatedButton.icon(
                     onPressed: canUpload ? _pickAndUploadCamera : null,
                     icon: const Icon(Icons.camera_alt),
-                    label: const Text('Camera'),
+                    label: const Text('Cámara'),
                   ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Max size: 10MB. Supported: JPG, PNG, PDF, DOC, XLS',
+              'Tamaño máximo: 10 MB. Formatos admitidos: JPG, PNG, PDF, DOC, XLS',
               style: Theme.of(context).textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),

@@ -17,9 +17,9 @@ class ProjectHealthScore {
   });
 
   String get label {
-    if (overallScore >= 70) return 'Healthy';
-    if (overallScore >= 40) return 'At Risk';
-    return 'Critical';
+    if (overallScore >= 70) return 'Todo en orden';
+    if (overallScore >= 40) return 'En riesgo';
+    return 'Crítico';
   }
 
   Color get color {

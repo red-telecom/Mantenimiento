@@ -76,7 +76,7 @@ class AppLogger {
   }) {
     _logger.e(message, error: error, stackTrace: stackTrace);
     if (metadata != null) {
-      _logger.d('Metadata: $metadata');
+      _logger.d('Metadatos: $metadata');
     }
   }
 
@@ -96,7 +96,7 @@ class AppLogger {
   }) {
     _logger.f(message, error: error, stackTrace: stackTrace);
     if (metadata != null) {
-      _logger.d('Metadata: $metadata');
+      _logger.d('Metadatos: $metadata');
     }
   }
 
@@ -107,14 +107,14 @@ class AppLogger {
     String? workspaceId,
   }) async {
     debug(
-      'User context set',
+      'Contexto de usuario establecido',
       metadata: {'userId': userId, 'workspaceId': workspaceId ?? 'none'},
     );
   }
 
   /// Clear user context (on logout)
   static Future<void> clearUserContext() async {
-    debug('User context cleared');
+    debug('Contexto de usuario borrado');
   }
 
   /// Log a breadcrumb (navigation, user action, etc.)

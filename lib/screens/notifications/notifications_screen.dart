@@ -32,9 +32,9 @@ class NotificationsScreen extends StatelessWidget {
         children: [
           ModuleHeader(
             icon: Icons.notifications_outlined,
-            title: 'Notifications',
+            title: 'Notificaciones',
             description:
-                'Recent alerts and activity across your workspace.',
+                'Alertas y actividad recientes de tu espacio de trabajo.',
             trailing: [
               _MuteMenuButton(userId: appUser.id, workspaceId: workspaceId),
               TextButton(
@@ -42,7 +42,7 @@ class NotificationsScreen extends StatelessWidget {
                   userId: appUser.id,
                   workspaceId: workspaceId,
                 ),
-                child: const Text('Mark all as read'),
+                child: const Text('Marcar todas como leídas'),
               ),
             ],
           ),
@@ -72,7 +72,7 @@ class NotificationsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'No notifications yet',
+                    'Aún no hay notificaciones',
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 16,
@@ -139,7 +139,7 @@ class _MuteMenuButtonState extends State<_MuteMenuButton> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not update workspace mute')),
+        const SnackBar(content: Text('No se ha podido cambiar el silencio del espacio de trabajo')),
       );
     }
   }
@@ -155,7 +155,7 @@ class _MuteMenuButtonState extends State<_MuteMenuButton> {
         final mutedUntil = snapshot.data;
         final isMuted = mutedUntil != null;
         return PopupMenuButton<String>(
-          tooltip: isMuted ? 'Workspace muted' : 'Mute workspace notifications',
+          tooltip: isMuted ? 'Espacio de trabajo silenciado' : 'Silenciar las notificaciones del espacio de trabajo',
           icon: Icon(
             isMuted ? Icons.notifications_off : Icons.notifications_active,
             size: 20,
@@ -183,15 +183,15 @@ class _MuteMenuButtonState extends State<_MuteMenuButton> {
             if (isMuted)
               const PopupMenuItem(
                 value: 'unmute',
-                child: Text('Unmute this workspace'),
+                child: Text('Dejar de silenciar este espacio de trabajo'),
               )
             else ...[
-              const PopupMenuItem(value: '1h', child: Text('Mute for 1 hour')),
-              const PopupMenuItem(value: '8h', child: Text('Mute for 8 hours')),
-              const PopupMenuItem(value: '24h', child: Text('Mute for 24 hours')),
+              const PopupMenuItem(value: '1h', child: Text('Silenciar 1 hora')),
+              const PopupMenuItem(value: '8h', child: Text('Silenciar 8 horas')),
+              const PopupMenuItem(value: '24h', child: Text('Silenciar 24 horas')),
               const PopupMenuItem(
                 value: 'forever',
-                child: Text('Mute until I unmute'),
+                child: Text('Silenciar hasta que lo reactive'),
               ),
             ],
           ],
@@ -273,11 +273,11 @@ class _NotificationTile extends StatelessWidget {
     final now = DateTime.now();
     final diff = now.difference(dateTime);
 
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
-    return '${dateTime.month}/${dateTime.day}/${dateTime.year}';
+    if (diff.inMinutes < 1) return 'Ahora mismo';
+    if (diff.inMinutes < 60) return 'hace ${diff.inMinutes} min';
+    if (diff.inHours < 24) return 'hace ${diff.inHours} h';
+    if (diff.inDays < 7) return 'hace ${diff.inDays} d';
+    return '${dateTime.day}/${dateTime.month}/${dateTime.year}';
   }
 
   @override

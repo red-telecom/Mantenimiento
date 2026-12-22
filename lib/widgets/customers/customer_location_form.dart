@@ -170,7 +170,7 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    _isEditing ? 'Edit Location' : 'Create Location',
+                    _isEditing ? 'Editar ubicación' : 'Crear ubicación',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -180,19 +180,19 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
                   TextFormField(
                     controller: _nameController,
                     decoration: const InputDecoration(
-                      labelText: 'Location Name *',
-                      hintText: 'e.g., Main Office, Unit 101, TSCC 3066',
+                      labelText: 'Nombre de la ubicación *',
+                      hintText: 'p. ej., Oficina central, Nodo 101, Armario CTO-3066',
                     ),
                     validator: (v) => (v == null || v.trim().isEmpty)
-                        ? 'Name is required'
+                        ? 'El nombre es obligatorio'
                         : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _addressController,
                     decoration: const InputDecoration(
-                      labelText: 'Street Address',
-                      hintText: 'Start typing to search addresses...',
+                      labelText: 'Calle y número',
+                      hintText: 'Empieza a escribir para buscar direcciones...',
                       prefixIcon: Icon(Icons.location_on_outlined),
                     ),
                   ),
@@ -212,7 +212,7 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                           SizedBox(width: 10),
-                          Text('Searching addresses...'),
+                          Text('Buscando direcciones...'),
                         ],
                       ),
                     ),
@@ -258,7 +258,7 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
                         flex: 2,
                         child: TextFormField(
                           controller: _cityController,
-                          decoration: const InputDecoration(labelText: 'City'),
+                          decoration: const InputDecoration(labelText: 'Localidad'),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -266,7 +266,7 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
                         child: TextFormField(
                           controller: _stateController,
                           decoration: const InputDecoration(
-                            labelText: 'State / Province',
+                            labelText: 'Provincia / Región',
                           ),
                         ),
                       ),
@@ -279,7 +279,7 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
                         child: TextFormField(
                           controller: _zipController,
                           decoration: const InputDecoration(
-                            labelText: 'ZIP / Postal Code',
+                            labelText: 'Código postal',
                           ),
                         ),
                       ),
@@ -288,7 +288,7 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
                         child: TextFormField(
                           controller: _countryController,
                           decoration: const InputDecoration(
-                            labelText: 'Country',
+                            labelText: 'País',
                           ),
                         ),
                       ),
@@ -298,7 +298,7 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
                   if (widget.contacts.isNotEmpty) ...[
                     InputDecorator(
                       decoration: const InputDecoration(
-                        labelText: 'Site Contacts',
+                        labelText: 'Contactos en el emplazamiento',
                         contentPadding: EdgeInsets.fromLTRB(12, 8, 12, 8),
                       ),
                       child: Wrap(
@@ -337,16 +337,16 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
                   TextFormField(
                     controller: _accessDetailsController,
                     decoration: const InputDecoration(
-                      labelText: 'Access Details',
+                      labelText: 'Datos de acceso',
                       hintText:
-                          'Gate codes, keys, hours, parking instructions...',
+                          'Códigos de puerta, llaves, horario, instrucciones de aparcamiento...',
                     ),
                     maxLines: 3,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _notesController,
-                    decoration: const InputDecoration(labelText: 'Notes'),
+                    decoration: const InputDecoration(labelText: 'Notas'),
                     maxLines: 2,
                   ),
                   const SizedBox(height: 24),
@@ -357,7 +357,7 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
                         onPressed: _saving
                             ? null
                             : () => Navigator.of(context).pop(),
-                        child: const Text('Cancel'),
+                        child: const Text('Cancelar'),
                       ),
                       const SizedBox(width: 12),
                       FilledButton(
@@ -371,7 +371,7 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
                                   color: Colors.white,
                                 ),
                               )
-                            : Text(_isEditing ? 'Save' : 'Create'),
+                            : Text(_isEditing ? 'Guardar' : 'Crear'),
                       ),
                     ],
                   ),
@@ -413,7 +413,7 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
-                'Could not geocode address. Location will be saved without map coordinates.',
+                'No se ha podido geolocalizar la dirección. La ubicación se guardará sin coordenadas en el mapa.',
               ),
               duration: Duration(seconds: 3),
             ),
@@ -460,7 +460,7 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Error saving location: $e')));
+        ).showSnackBar(SnackBar(content: Text('Error al guardar la ubicación: $e')));
       }
     } finally {
       if (mounted) setState(() => _saving = false);

@@ -1359,7 +1359,7 @@ class _AiTaskGeneratorWizardState extends State<AiTaskGeneratorWizard> {
                   },
                   child: Text(
                     _startDate != null
-                        ? '${_startDate!.month}/${_startDate!.day}/${_startDate!.year}'
+                        ? '${_startDate!.day}/${_startDate!.month}/${_startDate!.year}'
                         : 'Select',
                   ),
                 ),

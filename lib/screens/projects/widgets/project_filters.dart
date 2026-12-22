@@ -23,15 +23,15 @@ extension ProjectSortOptionLabel on ProjectSortOption {
   String get label {
     switch (this) {
       case ProjectSortOption.recent:
-        return 'Recent';
+        return 'Recientes';
       case ProjectSortOption.nameAsc:
-        return 'Name (A-Z)';
+        return 'Nombre (A-Z)';
       case ProjectSortOption.nameDesc:
-        return 'Name (Z-A)';
+        return 'Nombre (Z-A)';
       case ProjectSortOption.budgetHigh:
-        return 'Budget (High-Low)';
+        return 'Presupuesto (mayor a menor)';
       case ProjectSortOption.budgetLow:
-        return 'Budget (Low-High)';
+        return 'Presupuesto (menor a mayor)';
     }
   }
 }
@@ -169,10 +169,10 @@ class _ProjectFiltersState extends State<ProjectFilters> {
 
   Widget _buildStatusOnlyDropdown() {
     return _buildInlineDropdown<ProjectStatus?>(
-      label: 'Status',
+      label: 'Estado',
       value: widget.selectedStatus,
       items: [
-        const DropdownMenuItem(value: null, child: Text('All')),
+        const DropdownMenuItem(value: null, child: Text('Todas')),
         ...ProjectStatus.values.map((status) {
           return DropdownMenuItem(
             value: status,
@@ -207,7 +207,7 @@ class _ProjectFiltersState extends State<ProjectFilters> {
                 ? Theme.of(context).colorScheme.primary
                 : AppColors.textSecondary,
           ),
-          tooltip: 'Filters',
+          tooltip: 'Filtros',
           onPressed: () => _showFilterBottomSheet(context),
           visualDensity: VisualDensity.compact,
         ),
@@ -274,7 +274,7 @@ class _ProjectFiltersState extends State<ProjectFilters> {
             final customer = customers
                 .where((c) => c.id == widget.selectedCustomerId)
                 .firstOrNull;
-            final name = customer?.name ?? 'Customer';
+            final name = customer?.name ?? 'Cliente';
             return InputChip(
               label: Text(
                 name.length > 20 ? '${name.substring(0, 20)}...' : name,
@@ -318,7 +318,7 @@ class _ProjectFiltersState extends State<ProjectFilters> {
 
     if (widget.selectedSalespersonId != null) {
       final name =
-          _userDisplayName(widget.selectedSalespersonId!) ?? 'Sales';
+          _userDisplayName(widget.selectedSalespersonId!) ?? 'Ventas';
       chips.add(Padding(
         padding: const EdgeInsets.only(right: 6),
         child: InputChip(
@@ -335,7 +335,7 @@ class _ProjectFiltersState extends State<ProjectFilters> {
 
   Widget _buildSortDropdown() {
     return _buildInlineDropdown<ProjectSortOption>(
-      label: 'Sort',
+      label: 'Ordenar',
       value: widget.selectedSort,
       items: ProjectSortOption.values.map((option) {
         return DropdownMenuItem(value: option, child: Text(option.label));
@@ -405,10 +405,10 @@ class _ProjectFiltersState extends State<ProjectFilters> {
                                 draftSalespersonId = null;
                               });
                             },
-                            child: const Text('Clear all'),
+                            child: const Text('Borrar todo'),
                           ),
                           const Text(
-                            'Filters',
+                            'Filtros',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
@@ -423,7 +423,7 @@ class _ProjectFiltersState extends State<ProjectFilters> {
                               widget.onSalespersonChanged(draftSalespersonId);
                               Navigator.pop(builderContext);
                             },
-                            child: const Text('Apply'),
+                            child: const Text('Aplicar'),
                           ),
                         ],
                       ),
@@ -453,9 +453,9 @@ class _ProjectFiltersState extends State<ProjectFilters> {
                               data: Theme.of(builderContext).copyWith(dividerColor: Colors.transparent),
                               child: ExpansionTile(
                                 leading: Icon(Icons.flag_outlined, size: 20, color: draftStatus != null ? AppColors.primary : AppColors.textSecondary),
-                                title: const Text('Status', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                                title: const Text('Estado', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                                 subtitle: Text(
-                                  draftStatus?.displayName ?? 'All',
+                                  draftStatus?.displayName ?? 'Todas',
                                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                 ),
                                 initiallyExpanded: true,
@@ -467,7 +467,7 @@ class _ProjectFiltersState extends State<ProjectFilters> {
                                       runSpacing: 4,
                                       children: [
                                         ChoiceChip(
-                                          label: const Text('All'),
+                                          label: const Text('Todas'),
                                           selected: draftStatus == null,
                                           onSelected: (_) {
                                             setSheetState(() => draftStatus = null);
@@ -514,9 +514,9 @@ class _ProjectFiltersState extends State<ProjectFilters> {
                                 data: Theme.of(builderContext).copyWith(dividerColor: Colors.transparent),
                                 child: ExpansionTile(
                                   leading: Icon(Icons.people_outline, size: 20, color: draftCustomerId != null ? AppColors.primary : AppColors.textSecondary),
-                                  title: const Text('Customer', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                                  title: const Text('Cliente', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                                   subtitle: Text(
-                                    draftCustomerId != null ? 'Selected' : 'All',
+                                    draftCustomerId != null ? 'Seleccionados' : 'Todas',
                                     style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                   ),
                                   initiallyExpanded: true,
@@ -533,7 +533,7 @@ class _ProjectFiltersState extends State<ProjectFilters> {
                                             selectedId: draftCustomerId,
                                             onAllSelected: () => setSheetState(() => draftCustomerId = null),
                                             onItemSelected: (id) => setSheetState(() => draftCustomerId = id),
-                                            searchHint: 'Search customers...',
+                                            searchHint: 'Buscar clientes...',
                                           );
                                         },
                                       ),
@@ -562,9 +562,9 @@ class _ProjectFiltersState extends State<ProjectFilters> {
                               data: Theme.of(builderContext).copyWith(dividerColor: Colors.transparent),
                               child: ExpansionTile(
                                 leading: Icon(Icons.manage_accounts_outlined, size: 20, color: draftPMId != null ? AppColors.primary : AppColors.textSecondary),
-                                title: Text('$singular Manager', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                                title: Text('Jefe de $singular', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                                 subtitle: Text(
-                                  draftPMId != null ? (_userDisplayName(draftPMId!) ?? 'Selected') : 'All',
+                                  draftPMId != null ? (_userDisplayName(draftPMId!) ?? 'Seleccionados') : 'Todas',
                                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                 ),
                                 initiallyExpanded: true,
@@ -590,7 +590,7 @@ class _ProjectFiltersState extends State<ProjectFilters> {
                                             selectedId: draftPMId,
                                             onAllSelected: () => setSheetState(() => draftPMId = null),
                                             onItemSelected: (id) => setSheetState(() => draftPMId = id),
-                                            searchHint: 'Search project managers...',
+                                            searchHint: 'Buscar jefes de proyecto...',
                                           ),
                                   ),
                                 ],
@@ -618,7 +618,7 @@ class _ProjectFiltersState extends State<ProjectFilters> {
                                 leading: Icon(Icons.supervisor_account_outlined, size: 20, color: draftSupervisorId != null ? AppColors.primary : AppColors.textSecondary),
                                 title: const Text('Supervisor', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                                 subtitle: Text(
-                                  draftSupervisorId != null ? (_userDisplayName(draftSupervisorId!) ?? 'Selected') : 'All',
+                                  draftSupervisorId != null ? (_userDisplayName(draftSupervisorId!) ?? 'Seleccionados') : 'Todas',
                                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                 ),
                                 initiallyExpanded: true,
@@ -644,7 +644,7 @@ class _ProjectFiltersState extends State<ProjectFilters> {
                                             selectedId: draftSupervisorId,
                                             onAllSelected: () => setSheetState(() => draftSupervisorId = null),
                                             onItemSelected: (id) => setSheetState(() => draftSupervisorId = id),
-                                            searchHint: 'Search supervisors...',
+                                            searchHint: 'Buscar supervisores...',
                                           ),
                                   ),
                                 ],
@@ -670,9 +670,9 @@ class _ProjectFiltersState extends State<ProjectFilters> {
                               data: Theme.of(builderContext).copyWith(dividerColor: Colors.transparent),
                               child: ExpansionTile(
                                 leading: Icon(Icons.badge_outlined, size: 20, color: draftSalespersonId != null ? AppColors.primary : AppColors.textSecondary),
-                                title: const Text('Sales Person', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                                title: const Text('Comercial', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                                 subtitle: Text(
-                                  draftSalespersonId != null ? (_userDisplayName(draftSalespersonId!) ?? 'Selected') : 'All',
+                                  draftSalespersonId != null ? (_userDisplayName(draftSalespersonId!) ?? 'Seleccionados') : 'Todas',
                                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                 ),
                                 initiallyExpanded: true,
@@ -694,7 +694,7 @@ class _ProjectFiltersState extends State<ProjectFilters> {
                                             selectedId: draftSalespersonId,
                                             onAllSelected: () => setSheetState(() => draftSalespersonId = null),
                                             onItemSelected: (id) => setSheetState(() => draftSalespersonId = id),
-                                            searchHint: 'Search sales people...',
+                                            searchHint: 'Buscar comerciales...',
                                           ),
                                   ),
                                 ],

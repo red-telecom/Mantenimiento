@@ -260,7 +260,7 @@ class SupabaseRoleTemplateService extends RoleTemplateService {
       }
 
       if (previous['is_system'] == true) {
-        throw Exception('System templates cannot be deleted');
+        throw Exception('Las plantillas del sistema no se pueden eliminar');
       }
 
       // Guard: deleting an admin template must not leave the workspace

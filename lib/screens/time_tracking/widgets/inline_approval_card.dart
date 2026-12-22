@@ -199,10 +199,10 @@ class _ApprovalRow extends StatelessWidget {
     final displayName = user?.displayName ?? user?.email ?? 'Unknown';
     final initials = _initials(displayName);
     final projectName = project?.name ?? 'Unknown project';
-    final dateStr = DateFormat('MMM d').format(entry.date);
-    final clockIn = DateFormat('h:mm a').format(entry.clockIn);
+    final dateStr = DateFormat('d MMM').format(entry.date);
+    final clockIn = DateFormat('HH:mm').format(entry.clockIn);
     final clockOut = entry.clockOut != null
-        ? DateFormat('h:mm a').format(entry.clockOut!)
+        ? DateFormat('HH:mm').format(entry.clockOut!)
         : 'N/A';
     final hours = (entry.totalDuration / 60.0).toStringAsFixed(2);
 

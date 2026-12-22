@@ -773,7 +773,7 @@ class _WidgetGridState extends State<WidgetGrid> {
           onDragCompleted: _resetDragState,
           feedback: _DragFeedback(meta: meta),
           child: Tooltip(
-            message: 'Drag to move',
+            message: 'Arrastra para mover',
             waitDuration: const Duration(milliseconds: 400),
             child: SizedBox(
               height: 20,
@@ -1378,7 +1378,7 @@ class _WidgetGridState extends State<WidgetGrid> {
             ),
             child: Center(
               child: Text(
-                'Drop widgets here to add a new row',
+                'Suelta widgets aquí para añadir una fila',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.primary.withValues(alpha: 0.7),
@@ -1669,13 +1669,13 @@ class _ResizeSizeChip extends StatelessWidget {
   /// pairs ("Min size"). A diagonal drag can pin opposite directions at once
   /// (e.g. min width + max height) — both get named.
   String? get _constraintLabel {
-    if (resize.atMinW && resize.atMinH) return 'Min size';
-    if (resize.atMaxW && resize.atMaxH) return 'Max size';
+    if (resize.atMinW && resize.atMinH) return 'Tamaño mín.';
+    if (resize.atMaxW && resize.atMaxH) return 'Tamaño máx.';
     final parts = <String>[
-      if (resize.atMinW) 'Min width',
-      if (resize.atMaxW) 'Max width',
-      if (resize.atMinH) 'Min height',
-      if (resize.atMaxH) 'Max height',
+      if (resize.atMinW) 'Ancho mín.',
+      if (resize.atMaxW) 'Ancho máx.',
+      if (resize.atMinH) 'Altura mín.',
+      if (resize.atMaxH) 'Altura máx.',
     ];
     return parts.isEmpty ? null : parts.join(' · ');
   }
@@ -1972,10 +1972,10 @@ class _PreviewFrame extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'Preview · ${switch (breakpoint) {
-                        GridBreakpoint.mobile => 'Mobile',
-                        GridBreakpoint.tablet => 'Tablet',
-                        GridBreakpoint.desktop => 'Desktop',
+                      'Vista previa · ${switch (breakpoint) {
+                        GridBreakpoint.mobile => 'Móvil',
+                        GridBreakpoint.tablet => 'Tableta',
+                        GridBreakpoint.desktop => 'Ordenador',
                       }}',
                       style: const TextStyle(
                         fontSize: 11,
@@ -2188,7 +2188,7 @@ class _EditCoachMarkState extends State<_EditCoachMark> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Customize your dashboard',
+                      'Personaliza tu panel',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -2196,10 +2196,7 @@ class _EditCoachMarkState extends State<_EditCoachMark> {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      'Move a card by dragging the handle at its top edge '
-                      '(or long-press anywhere on it). Drag a corner to '
-                      'resize. Tap × to remove — hidden cards can be added '
-                      'back from Widgets. Press Esc when done.',
+                      'Mueve una tarjeta arrastrando el asa de su borde superior (o manteniéndola pulsada en cualquier punto). Arrastra una esquina para cambiar el tamaño. Toca × para quitarla; las tarjetas ocultas se pueden volver a añadir desde Widgets. Pulsa Esc cuando termines.',
                       style: TextStyle(fontSize: 13, height: 1.4),
                     ),
                   ],
@@ -2208,7 +2205,7 @@ class _EditCoachMarkState extends State<_EditCoachMark> {
               const SizedBox(width: AppSpacing.sm),
               TextButton(
                 onPressed: _dismiss,
-                child: const Text('Got it'),
+                child: const Text('Entendido'),
               ),
             ],
           ),

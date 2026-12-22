@@ -25,10 +25,10 @@ class _FeedbackDialog extends StatefulWidget {
 
 class _FeedbackDialogState extends State<_FeedbackDialog> {
   static const _categories = <String, String>{
-    'bug': 'Bug Report',
-    'feature_request': 'Feature Request',
-    'improvement': 'Improvement',
-    'general': 'General Feedback',
+    'bug': 'Informe de error',
+    'feature_request': 'Petición de función',
+    'improvement': 'Mejora',
+    'general': 'Comentarios generales',
   };
 
   final _formKey = GlobalKey<FormState>();
@@ -63,7 +63,7 @@ class _FeedbackDialogState extends State<_FeedbackDialog> {
       if (mounted) {
         Navigator.of(context).pop(true);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Thank you for your feedback!')),
+          const SnackBar(content: Text('Gracias por tus comentarios')),
         );
       }
     } catch (e) {
@@ -72,7 +72,7 @@ class _FeedbackDialogState extends State<_FeedbackDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'submitting feedback'),
+              UserFacingError.uiMessage(e, action: 'enviar los comentarios'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -84,7 +84,7 @@ class _FeedbackDialogState extends State<_FeedbackDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Send Feedback'),
+      title: const Text('Enviar comentarios'),
       content: SizedBox(
         width: 400,
         child: Form(
@@ -93,7 +93,7 @@ class _FeedbackDialogState extends State<_FeedbackDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               StackedField(
-                label: 'Category',
+                label: 'Categoría',
                 child: DropdownButtonFormField<String>(
                   borderRadius: AppRadius.cardRadius,
                   initialValue: _category,
@@ -120,21 +120,21 @@ class _FeedbackDialogState extends State<_FeedbackDialog> {
               ),
               const SizedBox(height: 16),
               StackedField(
-                label: 'Message',
+                label: 'Mensaje',
                 child: TextFormField(
                   controller: _messageController,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
-                    hintText: 'Tell us what you think...',
+                    hintText: 'Cuéntanos qué opinas...',
                   ),
                   maxLines: 5,
                   minLines: 3,
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) {
-                      return 'Please enter your feedback';
+                      return 'Escribe tus comentarios';
                     }
                     if (v.trim().length < 10) {
-                      return 'Please provide at least 10 characters';
+                      return 'Escribe al menos 10 caracteres';
                     }
                     return null;
                   },
@@ -147,7 +147,7 @@ class _FeedbackDialogState extends State<_FeedbackDialog> {
       actions: [
         TextButton(
           onPressed: _submitting ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         FilledButton(
           onPressed: _submitting ? null : _submit,
@@ -157,7 +157,7 @@ class _FeedbackDialogState extends State<_FeedbackDialog> {
                   height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Submit'),
+              : const Text('Enviar'),
         ),
       ],
     );

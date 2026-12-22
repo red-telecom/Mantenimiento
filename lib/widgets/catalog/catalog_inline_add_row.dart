@@ -138,7 +138,7 @@ class _CatalogInlineAddRowState extends State<CatalogInlineAddRow>
                               focusNode: unitFocus,
                               style: const TextStyle(fontSize: 13),
                               decoration: _fieldDecoration(
-                                hintText: 'Unit',
+                                hintText: 'Unidad',
                               ),
                               onSubmitted: (_) =>
                                   unitCostFocus.requestFocus(),
@@ -156,8 +156,8 @@ class _CatalogInlineAddRowState extends State<CatalogInlineAddRow>
                                     decimal: true,
                                   ),
                               decoration: _fieldDecoration(
-                                hintText: 'Unit cost',
-                                prefixText: '\$ ',
+                                hintText: 'Coste unitario',
+                                prefixText: '€ ',
                               ),
                               onSubmitted: (_) =>
                                   unitPriceFocus.requestFocus(),
@@ -175,8 +175,8 @@ class _CatalogInlineAddRowState extends State<CatalogInlineAddRow>
                                     decimal: true,
                                   ),
                               decoration: _fieldDecoration(
-                                hintText: 'Unit price',
-                                prefixText: '\$ ',
+                                hintText: 'Precio unitario',
+                                prefixText: '€ ',
                               ),
                               onSubmitted: (_) => _trySave(),
                               onTapOutside: (_) {},
@@ -215,7 +215,7 @@ class _CatalogInlineAddRowState extends State<CatalogInlineAddRow>
     return TextButton.icon(
       onPressed: _trySave,
       icon: const Icon(Icons.check, size: 14),
-      label: Text(widget.isGroup ? 'Add group' : 'Add item'),
+      label: Text(widget.isGroup ? 'Añadir grupo' : 'Añadir elemento'),
       style: TextButton.styleFrom(
         foregroundColor: AppColors.info,
         visualDensity: VisualDensity.compact,
@@ -235,7 +235,7 @@ class _CatalogInlineAddRowState extends State<CatalogInlineAddRow>
       constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
       padding: EdgeInsets.zero,
       splashRadius: 14,
-      tooltip: 'Cancel',
+      tooltip: 'Cancelar',
     );
   }
 
@@ -249,7 +249,7 @@ class _CatalogInlineAddRowState extends State<CatalogInlineAddRow>
         isDense: true,
         contentPadding:
             const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
-        hintText: widget.isGroup ? 'Group name...' : 'Item name...',
+        hintText: widget.isGroup ? 'Nombre del grupo...' : 'Nombre del artículo...',
         hintStyle: TextStyle(
           fontSize: 13,
           color: AppColors.textTertiary,
@@ -269,7 +269,7 @@ class _CatalogInlineAddRowState extends State<CatalogInlineAddRow>
       minLines: 1,
       maxLines: 3,
       decoration: _fieldDecoration(
-        hintText: 'Description...',
+        hintText: 'Descripción...',
       ),
       onSubmitted: (_) {
         if (!widget.isGroup) {

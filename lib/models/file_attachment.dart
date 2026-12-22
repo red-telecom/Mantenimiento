@@ -141,7 +141,7 @@ class FileAttachment {
   // Get file extension from filename
   String get fileExtension {
     final parts = fileName.split('.');
-    return parts.length > 1 ? parts.last.toUpperCase() : 'FILE';
+    return parts.length > 1 ? parts.last.toUpperCase() : 'ARCHIVO';
   }
 
   /// Convert to a [MessageAttachment] for use in the messaging system.

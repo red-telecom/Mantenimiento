@@ -272,7 +272,7 @@ class _InlineEditCellState extends State<InlineEditCell> {
         content = Row(
           children: [
             Text(
-              widget.currencySymbol ?? '\$',
+              widget.currencySymbol ?? '€',
               style: const TextStyle(fontSize: 14),
             ),
             Expanded(child: textField),

@@ -45,19 +45,19 @@ class _ProjectCostingScreenState extends State<ProjectCostingScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Cost Item'),
+        title: const Text('Eliminar partida de coste'),
         content: Text(
-          'Are you sure you want to delete "${costItem.description}"?',
+          '¿Seguro que quieres eliminar «${costItem.description}»?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -69,14 +69,14 @@ class _ProjectCostingScreenState extends State<ProjectCostingScreen> {
         if (mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(const SnackBar(content: Text('Cost item deleted')));
+          ).showSnackBar(const SnackBar(content: Text('Partida de coste eliminada')));
         }
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'deleting cost item'),
+                UserFacingError.uiMessage(e, action: 'eliminar la partida de coste'),
               ),
               backgroundColor: AppColors.error,
             ),
@@ -95,13 +95,13 @@ class _ProjectCostingScreenState extends State<ProjectCostingScreen> {
 
     if (workspaceId == null) {
       return const Scaffold(
-        body: Center(child: Text('Error: No workspace found')),
+        body: Center(child: Text('Error: no se ha encontrado ningún espacio de trabajo')),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('$singular Costs'),
+        title: Text('Costes del $singular'),
         actions: [
           // Filter menu
           PopupMenuButton<String>(
@@ -118,12 +118,12 @@ class _ProjectCostingScreenState extends State<ProjectCostingScreen> {
               });
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(value: 'all', child: Text('All Types')),
+              const PopupMenuItem(value: 'all', child: Text('Todos los tipos')),
               const PopupMenuItem(
                 value: 'material',
-                child: Text('Materials Only'),
+                child: Text('Solo materiales'),
               ),
-              const PopupMenuItem(value: 'labor', child: Text('Labor Only')),
+              const PopupMenuItem(value: 'labor', child: Text('Solo mano de obra')),
             ],
           ),
         ],
@@ -140,7 +140,7 @@ class _ProjectCostingScreenState extends State<ProjectCostingScreen> {
               child: SelectableText(
                 UserFacingError.uiMessage(
                   projectSnapshot.error,
-                  action: 'load this project',
+                  action: 'cargar este proyecto',
                 ),
               ),
             );
@@ -148,7 +148,7 @@ class _ProjectCostingScreenState extends State<ProjectCostingScreen> {
 
           final project = projectSnapshot.data;
           if (project == null) {
-            return Center(child: Text('$singular not found'));
+            return Center(child: Text('$singular no encontrado'));
           }
 
           return StreamBuilder<List<CostItem>>(
@@ -167,7 +167,7 @@ class _ProjectCostingScreenState extends State<ProjectCostingScreen> {
                   child: SelectableText(
                     UserFacingError.uiMessage(
                       costItemsSnapshot.error,
-                      action: 'load cost items',
+                      action: 'cargar las partidas de coste',
                     ),
                   ),
                 );
@@ -209,7 +209,7 @@ class _ProjectCostingScreenState extends State<ProjectCostingScreen> {
                                 ),
                                 const SizedBox(height: 16),
                                 Text(
-                                  'No cost items yet',
+                                  'Aún no hay partidas de coste',
                                   style: TextStyle(
                                     fontSize: 18,
                                     color: AppColors.textSecondary,
@@ -217,7 +217,7 @@ class _ProjectCostingScreenState extends State<ProjectCostingScreen> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  kIsWeb ? 'Click the + button to add your first cost' : 'Tap the + button to add your first cost',
+                                  kIsWeb ? 'Haz clic en el botón + para añadir tu primer coste' : 'Toca el botón + para añadir tu primer coste',
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColors.textTertiary,
@@ -301,7 +301,7 @@ class _ProjectCostingScreenState extends State<ProjectCostingScreen> {
                                             ),
                                           ),
                                           Text(
-                                            '${item.date.month}/${item.date.day}/${item.date.year}',
+                                            '${item.date.day}/${item.date.month}/${item.date.year}',
                                             style: TextStyle(
                                               fontSize: 11,
                                               color: AppColors.textSecondary,

@@ -54,14 +54,14 @@ class DocumentStatusPipeline extends StatelessWidget {
         // AIA contracts sit in the invoice category but are agreements that end
         // at signature, not payable bills, so they get the order pipeline.
         labels = document.documentType == DocumentType.aiaContract
-            ? ['Draft', 'Sent', 'Viewed', 'Approved', 'Signed']
-            : ['Draft', 'Sent', 'Viewed', 'Approved', 'Paid'];
+            ? ['Borrador', 'Enviado', 'Visto', 'Aprobado', 'Firmado']
+            : ['Borrador', 'Enviado', 'Visto', 'Aprobado', 'Pagado'];
       case TemplateCategory.customerOrder:
-        labels = ['Draft', 'Sent', 'Viewed', 'Approved', 'Signed'];
+        labels = ['Borrador', 'Enviado', 'Visto', 'Aprobado', 'Firmado'];
       case TemplateCategory.vendorOrder:
-        labels = ['Draft', 'Sent', 'Viewed', 'Approved'];
+        labels = ['Borrador', 'Enviado', 'Visto', 'Aprobado'];
       case TemplateCategory.vendorBill:
-        labels = ['Draft', 'Approved', 'Paid'];
+        labels = ['Borrador', 'Aprobado', 'Pagado'];
     }
 
     // Map each label to a completion state based on the document fields.
@@ -72,15 +72,15 @@ class DocumentStatusPipeline extends StatelessWidget {
     return labels.map((label) {
       // A partially paid invoice is neither "Paid" nor indistinguishable from
       // unpaid: surface the in-between state with the running amounts.
-      if (label == 'Paid' &&
+      if (label == 'Pagado' &&
           document.paidDate == null &&
           document.amountPaid > 0) {
-        final fmt = NumberFormat.currency(symbol: r'$', decimalDigits: 2);
+        final fmt = NumberFormat.currency(symbol: '€', decimalDigits: 2);
         return _PipelineStage(
-          label: 'Partially Paid',
+          label: 'Pagado parcialmente',
           state: _StageState.partial,
           tooltip:
-              'Paid ${fmt.format(document.amountPaid)} of ${fmt.format(document.totalAmount)}',
+              'Pagado ${fmt.format(document.amountPaid)} de ${fmt.format(document.totalAmount)}',
         );
       }
       if (completedSet.contains(label)) {
@@ -101,12 +101,12 @@ class DocumentStatusPipeline extends StatelessWidget {
 
     // Draft is completed once the document moves past draft.
     if (s != DocumentStatus.draft) {
-      completed.add('Draft');
+      completed.add('Borrador');
     }
 
     // Sent is completed if sentAt is set.
     if (document.sentAt != null) {
-      completed.add('Sent');
+      completed.add('Enviado');
     }
 
     // Viewed is completed if status has progressed past viewed,
@@ -118,22 +118,22 @@ class DocumentStatusPipeline extends StatelessWidget {
     };
     if (viewedOrBeyond.contains(s) ||
         (s == DocumentStatus.viewed && document.approvedAt != null)) {
-      completed.add('Viewed');
+      completed.add('Visto');
     }
 
     // Approved is completed if approvedAt is set.
     if (document.approvedAt != null) {
-      completed.add('Approved');
+      completed.add('Aprobado');
     }
 
     // Signed is completed if signedAt is set.
     if (document.signedAt != null) {
-      completed.add('Signed');
+      completed.add('Firmado');
     }
 
     // Paid is completed if paidDate is set.
     if (document.paidDate != null) {
-      completed.add('Paid');
+      completed.add('Pagado');
     }
 
     return completed;
@@ -147,35 +147,35 @@ class DocumentStatusPipeline extends StatelessWidget {
 
     switch (document.status) {
       case DocumentStatus.draft:
-        return 'Draft';
+        return 'Borrador';
       case DocumentStatus.sent:
-        return 'Sent';
+        return 'Enviado';
       case DocumentStatus.viewed:
-        return 'Viewed';
+        return 'Visto';
       case DocumentStatus.approved:
         // Approved but not yet paid/signed → Approved is current if it's the
         // terminal stage, otherwise the next stage (Paid/Signed) is current.
         final category = document.documentType.category;
         if (category == TemplateCategory.vendorOrder) return '';
-        return category == TemplateCategory.customerInvoice ? 'Paid' : 'Signed';
+        return category == TemplateCategory.customerInvoice ? 'Pagado' : 'Firmado';
       case DocumentStatus.signed:
-        return 'Signed';
+        return 'Firmado';
       case DocumentStatus.pending:
-        return 'Approved';
+        return 'Aprobado';
       case DocumentStatus.denied:
       case DocumentStatus.changesRequested:
         // For denied/changes requested, highlight the last reached stage.
-        if (document.approvedAt != null) return 'Approved';
-        if (document.sentAt != null) return 'Sent';
-        return 'Draft';
+        if (document.approvedAt != null) return 'Aprobado';
+        if (document.sentAt != null) return 'Enviado';
+        return 'Borrador';
       case DocumentStatus.responded:
-        return 'Bid Received';
+        return 'Oferta recibida';
       case DocumentStatus.applied:
-        return 'Applied';
+        return 'Aplicado';
       case DocumentStatus.notSelected:
-        return 'Not Selected';
+        return 'No seleccionado';
       case DocumentStatus.withdrawn:
-        return 'Withdrawn';
+        return 'Retirado';
     }
   }
 }

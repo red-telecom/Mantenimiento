@@ -133,17 +133,17 @@ class FileFolder {
 
     switch (virtualType) {
       case VirtualFolderType.tasks:
-        return 'Task Files';
+        return 'Archivos de tareas';
       case VirtualFolderType.messages:
-        return 'Message Files';
+        return 'Archivos de mensajes';
       case VirtualFolderType.forms:
-        return 'Forms';
+        return 'Formularios';
       case VirtualFolderType.documents:
-        return 'Financials';
+        return 'Finanzas';
       case VirtualFolderType.plans:
-        return 'Plans';
+        return 'Planos';
       case VirtualFolderType.specifications:
-        return 'Specifications';
+        return 'Especificaciones';
       default:
         return name;
     }

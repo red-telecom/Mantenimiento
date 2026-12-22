@@ -79,10 +79,10 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
       setState(() => _isLoadingTemplates = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Failed to load roles. Please try again.'),
+          content: const Text('No se han podido cargar los roles. Inténtalo de nuevo.'),
           backgroundColor: AppColors.error,
           action: SnackBarAction(
-            label: 'Retry',
+            label: 'Reintentar',
             textColor: Colors.white,
             onPressed: _loadRoleTemplates,
           ),
@@ -139,7 +139,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: SelectableText(
-            'Error: Not logged in',
+            'Error: no has iniciado sesión',
             style: TextStyle(color: Colors.white),
           ),
           backgroundColor: AppColors.error,
@@ -154,7 +154,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
     try {
       final selectedTemplate = _selectedTemplate;
       if (selectedTemplate == null) {
-        throw Exception('Please select a role template');
+        throw Exception('Selecciona una plantilla de rol');
       }
 
       await _invitationService.inviteUser(
@@ -168,7 +168,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Invitation sent successfully!')),
+          const SnackBar(content: Text('Invitación enviada')),
         );
 
         // Clear form
@@ -184,7 +184,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: SelectableText(
-              'Failed to send invitation: $e',
+              'No se ha podido enviar la invitación: $e',
               style: const TextStyle(color: Colors.white),
             ),
             backgroundColor: AppColors.error,
@@ -206,7 +206,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Invitation resent!')));
+        ).showSnackBar(const SnackBar(content: Text('Invitación reenviada')));
       }
     } catch (e) {
       AppLogger.error('Failed to resend invitation', error: e);
@@ -214,7 +214,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: SelectableText(
-              'Failed to resend: $e',
+              'No se ha podido reenviar: $e',
               style: const TextStyle(color: Colors.white),
             ),
             backgroundColor: AppColors.error,
@@ -230,16 +230,16 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Revoke Invitation?'),
-        content: const Text('Are you sure you want to revoke this invitation?'),
+        title: const Text('¿Revocar invitación?'),
+        content: const Text('¿Seguro que quieres revocar esta invitación?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Revoke'),
+            child: const Text('Revocar'),
           ),
         ],
       ),
@@ -253,7 +253,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Invitation revoked')));
+        ).showSnackBar(const SnackBar(content: Text('Invitación revocada')));
       }
     } catch (e) {
       AppLogger.error('Failed to revoke invitation', error: e);
@@ -261,7 +261,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: SelectableText(
-              'Failed to revoke: $e',
+              'No se ha podido revocar: $e',
               style: const TextStyle(color: Colors.white),
             ),
             backgroundColor: AppColors.error,
@@ -281,7 +281,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Invitation link copied to clipboard!'),
+            content: Text('Enlace de invitación copiado al portapapeles'),
             duration: Duration(seconds: 2),
           ),
         );
@@ -297,12 +297,12 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Invitation Link'),
+            title: const Text('Enlace de invitación'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Copy this link to share:'),
+                const Text('Copia este enlace para compartirlo:'),
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
@@ -324,7 +324,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Close'),
+                child: const Text('Cerrar'),
               ),
             ],
           ),
@@ -336,7 +336,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Invite Team Member')),
+      appBar: AppBar(title: const Text('Invitar a un miembro del equipo')),
       body: Column(
         children: [
           // Invitation Form
@@ -350,14 +350,14 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Send Team Invitation',
+                      'Enviar invitación al equipo',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 16),
                     StackedField(
-                      label: 'Email Address',
+                      label: 'Correo',
                       child: TextFormField(
                         controller: _emailController,
                         decoration: const InputDecoration(
@@ -368,14 +368,14 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
                         keyboardType: TextInputType.emailAddress,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Email is required';
+                            return 'El correo es obligatorio';
                           }
                           // More permissive email regex that allows + and other valid characters
                           final emailRegex = RegExp(
                             r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
                           );
                           if (!emailRegex.hasMatch(value)) {
-                            return 'Please enter a valid email';
+                            return 'Introduce un correo válido';
                           }
                           return null;
                         },
@@ -383,7 +383,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
                     ),
                     const SizedBox(height: 16),
                     StackedField(
-                      label: 'Role',
+                      label: 'Rol',
                       child: _isLoadingTemplates
                           ? const LinearProgressIndicator()
                           : DropdownButtonFormField<String>(
@@ -429,7 +429,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
                                 ),
                               )
                             : const Icon(Icons.send),
-                        label: const Text('Send Team Invite'),
+                        label: const Text('Enviar invitación'),
                       ),
                     ),
                   ],
@@ -448,7 +448,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.base),
                     child: Text(
-                      'Pending Team Invitations',
+                      'Invitaciones al equipo pendientes',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -475,7 +475,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
                               child: SelectableText(
                                 UserFacingError.uiMessage(
                                   snapshot.error,
-                                  action: 'load data',
+                                  action: 'cargar los datos',
                                 ),
                                 style: const TextStyle(
                                   color: AppColors.errorDark,
@@ -498,7 +498,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
 
                         if (invitations.isEmpty) {
                           return const Center(
-                            child: Text('No pending invitations'),
+                            child: Text('No hay invitaciones pendientes'),
                           );
                         }
 
@@ -539,10 +539,10 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
         .inDays;
     final isExpiringSoon = daysUntilExpiry >= 0 && daysUntilExpiry <= 2;
     final expiryLabel = daysUntilExpiry < 0
-        ? 'Expired'
+        ? 'Caducado'
         : daysUntilExpiry == 0
-            ? 'Expires today'
-            : 'Expires in $daysUntilExpiry day${daysUntilExpiry == 1 ? '' : 's'}';
+            ? 'Caduca hoy'
+            : 'Caduca en $daysUntilExpiry día${daysUntilExpiry == 1 ? '' : 's'}';
 
     return ListTile(
       leading: CircleAvatar(child: Text(invitation.email[0].toUpperCase())),
@@ -550,7 +550,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Role: ${_resolveInvitationRoleName(invitation)}'),
+          Text('Rol: ${_resolveInvitationRoleName(invitation)}'),
           Text(
             expiryLabel,
             style: TextStyle(
@@ -565,17 +565,17 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
         children: [
           IconButton(
             icon: const Icon(Icons.link),
-            tooltip: 'Copy Link',
+            tooltip: 'Copiar enlace',
             onPressed: () => _copyInvitationLink(invitation.token),
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Resend',
+            tooltip: 'Reenviar',
             onPressed: () => _resendInvitation(invitation.id),
           ),
           IconButton(
             icon: const Icon(Icons.delete),
-            tooltip: 'Revoke',
+            tooltip: 'Revocar',
             onPressed: () => _revokeInvitation(invitation.id),
           ),
         ],

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../utils/currency_utils.dart';
 
 enum CostItemType {
   material,
@@ -9,7 +10,7 @@ enum CostItemType {
       case CostItemType.material:
         return 'Material';
       case CostItemType.labor:
-        return 'Labor';
+        return 'Mano de obra';
     }
   }
 
@@ -20,7 +21,7 @@ enum CostItemType {
       case 'labor':
         return CostItemType.labor;
       default:
-        throw ArgumentError('Invalid cost item type: $type');
+        throw ArgumentError('Tipo de partida de coste no válido: $type');
     }
   }
 }
@@ -156,7 +157,7 @@ class CostItem {
   // Formatted display for quantity
   String get formattedQuantity {
     if (type == CostItemType.labor) {
-      return '${quantity.toStringAsFixed(1)} hrs';
+      return '${quantity.toStringAsFixed(1)} h';
     }
     return quantity.toStringAsFixed(2);
   }
@@ -164,13 +165,13 @@ class CostItem {
   // Formatted display for unit price
   String get formattedUnitPrice {
     if (type == CostItemType.labor) {
-      return '\$${unitPrice.toStringAsFixed(2)}/hr';
+      return '${importe(unitPrice)}/hr';
     }
-    return '\$${unitPrice.toStringAsFixed(2)}';
+    return '${importe(unitPrice)}';
   }
 
   // Formatted display for total cost
   String get formattedTotalCost {
-    return '\$${totalCost.toStringAsFixed(2)}';
+    return '${importe(totalCost)}';
   }
 }

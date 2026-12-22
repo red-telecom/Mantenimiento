@@ -59,7 +59,7 @@ class VendorPortalShell extends StatelessWidget {
               ),
             ),
           IconButton(
-            tooltip: 'Sign Out',
+            tooltip: 'Cerrar sesión',
             icon: const Icon(Icons.logout),
             onPressed: () => _signOut(context),
           ),
@@ -88,15 +88,15 @@ class VendorPortalShell extends StatelessWidget {
         },
         destinations: const [
           NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined), label: 'Home'),
+              icon: Icon(Icons.dashboard_outlined), label: 'Inicio'),
           NavigationDestination(
-              icon: Icon(Icons.gavel_outlined), label: 'Bids'),
+              icon: Icon(Icons.gavel_outlined), label: 'Ofertas'),
           NavigationDestination(
-              icon: Icon(Icons.assignment_outlined), label: 'Work Orders'),
+              icon: Icon(Icons.assignment_outlined), label: 'Órdenes de trabajo'),
           NavigationDestination(
-              icon: Icon(Icons.checklist_outlined), label: 'Selections'),
+              icon: Icon(Icons.checklist_outlined), label: 'Selecciones'),
           NavigationDestination(
-              icon: Icon(Icons.receipt_long_outlined), label: 'Bills'),
+              icon: Icon(Icons.receipt_long_outlined), label: 'Facturas'),
         ],
       ),
       body: child,

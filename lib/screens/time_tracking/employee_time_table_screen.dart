@@ -26,6 +26,7 @@ import '../../widgets/table/table_layout_shell.dart';
 import '../../widgets/table/table_view_styles.dart';
 import 'widgets/employee_time_table_row.dart';
 import 'widgets/time_tracking_view_bar.dart';
+import '../../utils/currency_utils.dart';
 
 /// Date range presets for time tracking.
 enum _DateRangePreset {
@@ -71,8 +72,8 @@ class EmployeeTimeTableScreen extends StatefulWidget {
 
 class _EmployeeTimeTableScreenState extends State<EmployeeTimeTableScreen> {
   static final _exportFileDateFormat = DateFormat('yyyy-MM-dd');
-  static final _exportDisplayDateFormat = DateFormat('MMM d, yyyy');
-  static final _exportGeneratedDateFormat = DateFormat('MMM d, yyyy h:mm a');
+  static final _exportDisplayDateFormat = DateFormat('d MMM yyyy');
+  static final _exportGeneratedDateFormat = DateFormat('d MMM yyyy HH:mm');
 
   dynamic get _timeEntryService => ServiceLocator.timeEntryService;
   dynamic get _memberService => ServiceLocator.workspaceMemberService;
@@ -923,7 +924,7 @@ class _EmployeeTimeTableScreenState extends State<EmployeeTimeTableScreen> {
       ),
       const SizedBox(width: 8),
       _SummaryChip(
-        label: '\$${totalCost.toStringAsFixed(0)}',
+        label: '${importe(totalCost, 0)}',
         subtitle: 'Cost',
         icon: Icons.payments_outlined,
       ),
@@ -1202,7 +1203,7 @@ class _EmployeeTimeTableScreenState extends State<EmployeeTimeTableScreen> {
 
       pdf.addPage(
         pw.MultiPage(
-          pageFormat: PdfPageFormat.letter.landscape,
+          pageFormat: PdfPageFormat.a4.landscape,
           margin: const pw.EdgeInsets.all(AppSpacing.xxl),
           build: (pdfContext) => [
             pw.Header(
@@ -1250,7 +1251,7 @@ class _EmployeeTimeTableScreenState extends State<EmployeeTimeTableScreen> {
                     'Overtime: ${(totals.overtimeHours + totals.doubleTimeHours).toStringAsFixed(2)}h',
                   ]),
                   _buildPdfSummaryColumn([
-                    'Labor Cost: \$${totals.totalCost.toStringAsFixed(2)}',
+                    'Labor Cost: ${importe(totals.totalCost)}',
                     'Entries: ${totals.totalEntries}',
                     'Pending: ${totals.pendingEntries}',
                     'Approved: ${totals.approvedEntries}',
@@ -1312,7 +1313,7 @@ class _EmployeeTimeTableScreenState extends State<EmployeeTimeTableScreen> {
                       _buildPdfTableCell(
                         member.hourlyRate == null
                             ? '-'
-                            : '\$${member.hourlyRate!.toStringAsFixed(2)}/hr',
+                            : '${importe(member.hourlyRate!)}/hr',
                       ),
                       _buildPdfTableCell(
                         '${summary.totalHours.toStringAsFixed(1)}h',
@@ -1322,7 +1323,7 @@ class _EmployeeTimeTableScreenState extends State<EmployeeTimeTableScreen> {
                       ),
                       _buildPdfTableCell('${overtime.toStringAsFixed(1)}h'),
                       _buildPdfTableCell(
-                        '\$${summary.totalCost.toStringAsFixed(2)}',
+                        '${importe(summary.totalCost)}',
                       ),
                       _buildPdfTableCell('${summary.pendingEntries}'),
                       _buildPdfTableCell('${summary.approvedEntries}'),
@@ -1694,7 +1695,7 @@ class _EmployeeTimeTableScreenState extends State<EmployeeTimeTableScreen> {
           SizedBox(
             width: _colW('total_cost', kEmployeeTimeColTotalCost),
             child: Text(
-              '\$${totalCost.toStringAsFixed(2)}',
+              '${importe(totalCost)}',
               style: footerStyle,
             ),
           ),

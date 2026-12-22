@@ -28,7 +28,7 @@ class PayApplicationsListScreen extends StatefulWidget {
 class _PayApplicationsListScreenState
     extends State<PayApplicationsListScreen> {
   final _svc = PayApplicationService();
-  final _money = NumberFormat.currency(symbol: r'$', decimalDigits: 0);
+  final _money = NumberFormat.currency(symbol: '€', decimalDigits: 0);
   final _date = DateFormat.yMMMd();
   late Future<List<PayApplication>> _future;
 

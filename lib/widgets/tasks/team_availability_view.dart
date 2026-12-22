@@ -350,8 +350,8 @@ class _TeamAvailabilityViewState extends State<TeamAvailabilityView> {
   Widget _buildHeaderBar() {
     final days = _days;
     final isMobile = _isMobile;
-    final startLabel = DateFormat('MMM d').format(days.first);
-    final endLabel = DateFormat('MMM d, y').format(days.last);
+    final startLabel = DateFormat('d MMM').format(days.first);
+    final endLabel = DateFormat('d MMM y').format(days.last);
 
     return Container(
       padding: EdgeInsets.only(
@@ -366,7 +366,7 @@ class _TeamAvailabilityViewState extends State<TeamAvailabilityView> {
           IconButton(
             icon: const Icon(Icons.chevron_left),
             onPressed: _previous,
-            tooltip: 'Previous',
+            tooltip: 'Anterior',
             iconSize: isMobile ? 20 : 24,
             constraints: isMobile
                 ? const BoxConstraints(minWidth: 32, minHeight: 32)
@@ -392,7 +392,7 @@ class _TeamAvailabilityViewState extends State<TeamAvailabilityView> {
           IconButton(
             icon: const Icon(Icons.chevron_right),
             onPressed: _next,
-            tooltip: 'Next',
+            tooltip: 'Siguiente',
             iconSize: isMobile ? 20 : 24,
             constraints: isMobile
                 ? const BoxConstraints(minWidth: 32, minHeight: 32)
@@ -404,7 +404,7 @@ class _TeamAvailabilityViewState extends State<TeamAvailabilityView> {
             TextButton.icon(
               onPressed: _goToToday,
               icon: const Icon(Icons.today, size: 18),
-              label: const Text('Today'),
+              label: const Text('Hoy'),
             ),
             const SizedBox(width: 8),
           ],
@@ -412,7 +412,7 @@ class _TeamAvailabilityViewState extends State<TeamAvailabilityView> {
             IconButton(
               onPressed: _goToToday,
               icon: const Icon(Icons.today, size: 18),
-              tooltip: 'Today',
+              tooltip: 'Hoy',
               constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
               padding: EdgeInsets.zero,
             ),
@@ -489,8 +489,8 @@ class _TeamAvailabilityViewState extends State<TeamAvailabilityView> {
     final isUnassigned = userId == '__unassigned__';
     final user = isUnassigned ? null : widget.usersMap[userId];
     final name = isUnassigned
-        ? 'Unassigned'
-        : user?.displayName ?? user?.email ?? 'Unknown';
+        ? 'Sin asignar'
+        : user?.displayName ?? user?.email ?? 'Desconocido';
     final initials = isUnassigned ? '?' : (user?.getInitials() ?? '?');
     final isMobile = _isMobile;
 
@@ -730,7 +730,7 @@ class _TeamAvailabilityViewState extends State<TeamAvailabilityView> {
                       child: Padding(
                         padding: const EdgeInsets.only(top: 2, left: 4),
                         child: Text(
-                          '+$overflow more',
+                          '+$overflow más',
                           style: TextStyle(
                             fontSize: 10,
                             color: Theme.of(context).colorScheme.primary,
@@ -780,12 +780,12 @@ class _TeamAvailabilityViewState extends State<TeamAvailabilityView> {
           Icon(Icons.groups_outlined, size: 48, color: AppColors.textTertiary),
           const SizedBox(height: 12),
           Text(
-            'No tasks with dates in this range',
+            'No hay tareas con fechas en este intervalo',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
           ),
           const SizedBox(height: 4),
           Text(
-            'Assign dates and team members to tasks to see them here',
+            'Asigna fechas y miembros del equipo a las tareas para verlas aquí',
             style: TextStyle(color: AppColors.textTertiary, fontSize: 12),
           ),
         ],

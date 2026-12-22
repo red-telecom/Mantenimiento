@@ -47,7 +47,7 @@ class AddRoomEdit extends AiFloorplanEdit {
       AddRoomEdit(
         name: (json['name'] as String?)?.trim().isNotEmpty == true
             ? (json['name'] as String).trim()
-            : 'Room',
+            : 'Estancia',
         x: ((json['x'] as num?) ?? 0).toDouble() * factor,
         y: ((json['y'] as num?) ?? 0).toDouble() * factor,
         width: ((json['width'] as num?) ?? 100).toDouble() * factor,

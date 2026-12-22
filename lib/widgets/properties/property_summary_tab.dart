@@ -438,7 +438,7 @@ class PropertySummaryTab extends StatelessWidget {
   }
 
   Widget _buildDetailsCard(BuildContext context) {
-    final dateFormat = DateFormat('MMM d, yyyy h:mm a');
+    final dateFormat = DateFormat('d MMM yyyy HH:mm');
 
     return Card(
       child: Padding(
@@ -710,7 +710,7 @@ class _PlanPreview extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w500)),
               const SizedBox(height: 4),
               Text(
-                'Uploaded ${DateFormat('MMM d, y').format(file.uploadedAt)}',
+                'Uploaded ${DateFormat('d MMM y').format(file.uploadedAt)}',
                 style: TextStyle(fontSize: 12, color: chrome.text),
               ),
               Text(

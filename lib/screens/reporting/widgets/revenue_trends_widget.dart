@@ -48,7 +48,7 @@ class RevenueTrendsWidget extends StatelessWidget {
       0.0,
       (sum, trend) => sum + trend.totalRevenue,
     );
-    final currencyFormat = NumberFormat.currency(symbol: '\$', decimalDigits: 0);
+    final currencyFormat = NumberFormat.currency(symbol: '€', decimalDigits: 0);
 
     return Card(
       color: AppColors.infoLight,
@@ -62,7 +62,7 @@ class RevenueTrendsWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Total Revenue',
+                  'Ingresos totales',
                   style: TextStyle(
                     fontSize: 14,
                     color: AppColors.textPrimary,
@@ -176,13 +176,13 @@ class RevenueTrendsWidget extends StatelessWidget {
   String _formatAxisCurrency(double value) {
     final abs = value.abs();
     if (abs >= 1000) {
-      return NumberFormat.compactCurrency(symbol: '\$').format(value);
+      return NumberFormat.compactCurrency(symbol: '€').format(value);
     }
-    return NumberFormat.currency(symbol: '\$', decimalDigits: 0).format(value);
+    return NumberFormat.currency(symbol: '€', decimalDigits: 0).format(value);
   }
 
   Widget _buildMonthlyBreakdown(BuildContext context) {
-    final currencyFormat = NumberFormat.currency(symbol: '\$');
+    final currencyFormat = NumberFormat.currency(symbol: '€');
 
     return Card(
       child: Padding(
@@ -191,7 +191,7 @@ class RevenueTrendsWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Monthly Breakdown',
+              'Desglose mensual',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -249,7 +249,7 @@ class RevenueTrendsWidget extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No revenue data available',
+              'No hay datos de ingresos',
               style: TextStyle(
                 fontSize: 18,
                 color: chrome.scaffoldText,
@@ -257,7 +257,7 @@ class RevenueTrendsWidget extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Mark invoices as paid to see revenue trends',
+              'Marca facturas como pagadas para ver la evolución de los ingresos',
               style: TextStyle(
                 fontSize: 14,
                 color: chrome.scaffoldTextSecondary,

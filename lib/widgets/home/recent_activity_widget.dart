@@ -67,7 +67,7 @@ class _RecentActivityWidgetState extends State<RecentActivityWidget> {
                 const SizedBox(width: AppSpacing.iconGap),
                 const Expanded(
                   child: Text(
-                    'Recent Activity',
+                    'Actividad reciente',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -123,7 +123,7 @@ class _RecentActivityWidgetState extends State<RecentActivityWidget> {
     return const Padding(
       padding: EdgeInsets.all(AppSpacing.base),
       child: Text(
-        'Unable to load activity',
+        'No se ha podido cargar la actividad',
         style: TextStyle(color: AppColors.textTertiary),
       ),
     );
@@ -138,12 +138,12 @@ class _RecentActivityWidgetState extends State<RecentActivityWidget> {
             Icon(Icons.timeline, size: 48, color: AppColors.cardBorder),
             SizedBox(height: AppSpacing.iconGap),
             Text(
-              'No recent activity',
+              'No hay actividad reciente',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
             ),
             SizedBox(height: 4),
             Text(
-              'Activity will appear as you work',
+              'La actividad aparecerá a medida que trabajes',
               style: TextStyle(color: AppColors.textTertiary, fontSize: 12),
             ),
           ],
@@ -240,7 +240,7 @@ class _ActivityTimelineItem extends StatelessWidget {
                   if (activity.userName != null) ...[
                     const SizedBox(height: 2),
                     Text(
-                      'by ${activity.userName}',
+                      'por ${activity.userName}',
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.textTertiary,
@@ -281,17 +281,17 @@ class _ActivityTimelineItem extends StatelessWidget {
     final difference = now.difference(timestamp);
 
     if (difference.inMinutes < 1) {
-      return 'just now';
+      return 'ahora mismo';
     } else if (difference.inMinutes < 60) {
-      return '${difference.inMinutes}m ago';
+      return 'hace ${difference.inMinutes} min';
     } else if (difference.inHours < 24) {
-      return '${difference.inHours}h ago';
+      return 'hace ${difference.inHours} h';
     } else if (difference.inDays == 1) {
       return 'yesterday';
     } else if (difference.inDays < 7) {
-      return '${difference.inDays}d ago';
+      return 'hace ${difference.inDays} d';
     } else {
-      return DateFormat('MMM d').format(timestamp);
+      return DateFormat('d MMM').format(timestamp);
     }
   }
 }

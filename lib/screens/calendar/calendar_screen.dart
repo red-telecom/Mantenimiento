@@ -10,6 +10,7 @@ import '../../theme/theme.dart';
 import '../../widgets/common/module_header.dart';
 import '../../widgets/common/view_icon_button.dart';
 import '../../widgets/common/view_toolbar.dart';
+import '../../utils/etiquetas.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -32,9 +33,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   String _viewType = 'calendar';
 
   static const List<(String, IconData, String)> _viewOptions = [
-    ('calendar', Icons.calendar_view_month_outlined, 'Calendar'),
-    ('grid', Icons.grid_view, 'Grid'),
-    ('list', Icons.view_list, 'List'),
+    ('calendar', Icons.calendar_view_month_outlined, 'Calendario'),
+    ('grid', Icons.grid_view, 'Cuadrícula'),
+    ('list', Icons.view_list, 'Lista'),
     ('kanban', Icons.view_kanban, 'Kanban'),
     ('gantt', Icons.view_timeline, 'Gantt'),
   ];
@@ -60,7 +61,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     if (workspaceId.isEmpty) {
       return const Scaffold(
-          body: Center(child: Text('No active workspace.')));
+          body: Center(child: Text('No hay ningún espacio de trabajo activo.')));
     }
 
     _loadEvents(workspaceId);
@@ -76,19 +77,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
         children: [
           ModuleHeader(
             icon: Icons.calendar_today_outlined,
-            title: 'Calendar',
-            description: 'Unified view of all deadlines, reminders and scheduled events '
-                'across every module.',
+            title: 'Calendario',
+            description: 'Vista unificada de todas las fechas límite, recordatorios y eventos planificados de todos los módulos.',
             trailing: [
               IconButton(
                 icon: const Icon(Icons.refresh_outlined, size: 20),
-                tooltip: 'Refresh',
+                tooltip: 'Actualizar',
                 onPressed: () => _refresh(workspaceId),
               ),
             ],
           ),
           ViewToolbar(
-            searchHint: 'Search calendar...',
+            searchHint: 'Buscar en el calendario...',
             searchQuery: _searchQuery,
             onSearch: (value) => setState(() => _searchQuery = value),
             centerSlot: _buildViewIcons(),
@@ -104,7 +104,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 }
                 if (snapshot.hasError) {
                   return Center(
-                      child: Text('Error loading calendar data.',
+                      child: Text('Error al cargar los datos del calendario.',
                           style: TextStyle(color: AppColors.error)));
                 }
                 final allEvents = snapshot.data ?? [];
@@ -222,7 +222,7 @@ class _CalendarFilterDialogState extends State<_CalendarFilterDialog> {
         children: [
           const Icon(Icons.filter_alt_outlined, size: 20),
           const SizedBox(width: 8),
-          const Text('Filters'),
+          const Text('Filtros'),
           const Spacer(),
           TextButton(
             onPressed: () {
@@ -232,7 +232,7 @@ class _CalendarFilterDialogState extends State<_CalendarFilterDialog> {
                     : CalendarEventType.values.toSet();
               });
             },
-            child: Text(allSelected ? 'Clear all' : 'Select all'),
+            child: Text(allSelected ? 'Borrar todo' : 'Seleccionar todo'),
           ),
         ],
       ),
@@ -242,7 +242,7 @@ class _CalendarFilterDialogState extends State<_CalendarFilterDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Event types',
+            Text('Tipos de evento',
                 style: theme.textTheme.labelLarge
                     ?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
@@ -300,9 +300,9 @@ class _CalendarFilterDialogState extends State<_CalendarFilterDialog> {
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: const Text('Overdue only'),
+              title: const Text('Solo vencidos'),
               subtitle: Text(
-                'Show only events past their due date',
+                'Mostrar solo los eventos con la fecha límite pasada',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
@@ -316,14 +316,14 @@ class _CalendarFilterDialogState extends State<_CalendarFilterDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop((
             types: _types,
             overdueOnly: _overdueOnly,
           )),
-          child: const Text('Apply'),
+          child: const Text('Aplicar'),
         ),
       ],
     );
@@ -430,7 +430,7 @@ class _MonthTabView extends StatelessWidget {
         const SizedBox(height: 4),
         // Day of week headers
         Row(
-          children: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
+          children: ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do']
               .map((d) => Expanded(
                     child: Center(
                       child: Text(
@@ -539,7 +539,7 @@ class _MonthTabView extends StatelessWidget {
                     theme.colorScheme.onSurface.withValues(alpha: 0.2)),
             const SizedBox(height: 12),
             Text(
-              'Select a day to see events',
+              'Selecciona un día para ver los eventos',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color:
                     theme.colorScheme.onSurface.withValues(alpha: 0.45),
@@ -559,13 +559,13 @@ class _MonthTabView extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  DateFormat('EEEE, MMMM d').format(selectedDay!),
+                  DateFormat("EEEE, d 'de' MMMM").format(selectedDay!),
                   style: theme.textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
               Text(
-                '${dayEvents.length} event${dayEvents.length == 1 ? '' : 's'}',
+                '${dayEvents.length} ${dayEvents.length == 1 ? 'evento' : 'eventos'}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                 ),
@@ -577,7 +577,7 @@ class _MonthTabView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
             child: Text(
-              'No events on this day.',
+              'No hay eventos este día.',
               style: theme.textTheme.bodyMedium?.copyWith(
                   color:
                       theme.colorScheme.onSurface.withValues(alpha: 0.45)),
@@ -607,7 +607,7 @@ class _MonthTabView extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
           child: Text(
-            'Tap a day to see events',
+            'Toca un día para ver los eventos',
             style: theme.textTheme.bodyMedium?.copyWith(
                 color:
                     theme.colorScheme.onSurface.withValues(alpha: 0.45)),
@@ -622,14 +622,14 @@ class _MonthTabView extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(
-            DateFormat('EEEE, MMMM d').format(selectedDay!),
+            DateFormat("EEEE, d 'de' MMMM").format(selectedDay!),
             style: theme.textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
         if (dayEvents.isEmpty)
           Text(
-            'No events on this day.',
+            'No hay eventos este día.',
             style: theme.textTheme.bodyMedium?.copyWith(
                 color:
                     theme.colorScheme.onSurface.withValues(alpha: 0.45)),
@@ -674,7 +674,7 @@ class _AgendaTabView extends StatelessWidget {
                     .onSurface
                     .withValues(alpha: 0.2)),
             const SizedBox(height: 12),
-            Text('No events to display.',
+            Text('No hay eventos que mostrar.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context)
                         .colorScheme
@@ -721,8 +721,8 @@ class _AgendaTabView extends StatelessWidget {
                     ),
                     child: Text(
                       isToday
-                          ? 'Today'
-                          : DateFormat('EEEE, MMMM d, yyyy').format(day),
+                          ? 'Hoy'
+                          : DateFormat("EEEE, d 'de' MMMM 'de' yyyy").format(day),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -737,7 +737,7 @@ class _AgendaTabView extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${dayEvents.length} event${dayEvents.length == 1 ? '' : 's'}',
+                    '${dayEvents.length} ${dayEvents.length == 1 ? 'evento' : 'eventos'}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurface
                           .withValues(alpha: 0.4),
@@ -771,9 +771,9 @@ class _EventTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = event.type.color;
-    final dateStr = DateFormat('MMM d').format(event.date);
+    final dateStr = DateFormat('d MMM').format(event.date);
     final endStr = event.endDate != null
-        ? ' – ${DateFormat('MMM d').format(event.endDate!)}'
+        ? ' – ${DateFormat('d MMM').format(event.endDate!)}'
         : '';
     final muted = theme.colorScheme.onSurface.withValues(alpha: 0.55);
 
@@ -976,9 +976,9 @@ class _EventDetailsDialog extends StatelessWidget {
     final muted = theme.colorScheme.onSurface.withValues(alpha: 0.6);
 
     final dateStr = event.endDate != null
-        ? '${DateFormat('EEE, MMM d, yyyy').format(event.date)} – '
-            '${DateFormat('EEE, MMM d, yyyy').format(event.endDate!)}'
-        : DateFormat('EEEE, MMMM d, yyyy').format(event.date);
+        ? '${DateFormat('EEE, d MMM yyyy').format(event.date)} – '
+            '${DateFormat('EEE, d MMM yyyy').format(event.endDate!)}'
+        : DateFormat("EEEE, d 'de' MMMM 'de' yyyy").format(event.date);
 
     final maxHeight = MediaQuery.of(context).size.height * 0.8;
     return Dialog(
@@ -1041,7 +1041,7 @@ class _EventDetailsDialog extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
-                                  'Job ${event.jobNumber}',
+                                  'Proyecto ${event.jobNumber}',
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
@@ -1061,7 +1061,7 @@ class _EventDetailsDialog extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
-                                  'OVERDUE',
+                                  'VENCIDO',
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
@@ -1083,7 +1083,7 @@ class _EventDetailsDialog extends StatelessWidget {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
-                    tooltip: 'Close',
+                    tooltip: 'Cerrar',
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -1097,28 +1097,26 @@ class _EventDetailsDialog extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _detailRow(
-                      context, Icons.event_outlined, 'Date', dateStr),
+                      context, Icons.event_outlined, 'Fecha', dateStr),
                   if (event.jobName != null && event.jobName != event.title)
-                    _detailRow(context, Icons.folder_outlined, 'Job',
+                    _detailRow(context, Icons.folder_outlined, 'Proyecto',
                         event.jobName!),
                   if (event.status != null && event.status!.isNotEmpty)
                     _detailRow(
                         context,
                         Icons.flag_outlined,
-                        'Status',
-                        event.status!
-                            .replaceAll('_', ' ')
-                            .toUpperCase()),
+                        'Estado',
+                        etiqueta(event.status!)),
                   if (event.customerName != null)
-                    _detailRow(context, Icons.person_outline, 'Customer',
+                    _detailRow(context, Icons.person_outline, 'Cliente',
                         event.customerName!),
                   if (event.customerAddress != null)
-                    _detailRow(context, Icons.place_outlined, 'Address',
+                    _detailRow(context, Icons.place_outlined, 'Dirección',
                         event.customerAddress!),
                   if (event.subtitle != null &&
                       event.subtitle != event.customerName &&
                       event.subtitle != event.status)
-                    _detailRow(context, Icons.info_outline, 'Note',
+                    _detailRow(context, Icons.info_outline, 'Nota',
                         event.subtitle!),
                   if (event.extraDetails != null)
                     ...event.extraDetails!.entries.map((e) => _detailRow(
@@ -1135,14 +1133,14 @@ class _EventDetailsDialog extends StatelessWidget {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Close'),
+                    child: const Text('Cerrar'),
                   ),
                   const SizedBox(width: 8),
                   if (event.route != null)
                     FilledButton.icon(
                       style: FilledButton.styleFrom(backgroundColor: color),
                       icon: const Icon(Icons.open_in_new, size: 16),
-                      label: const Text('View details'),
+                      label: const Text('Ver detalles'),
                       onPressed: () {
                         Navigator.of(context).pop();
                         context.go(event.route!);
@@ -1158,7 +1156,7 @@ class _EventDetailsDialog extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.base, vertical: 6),
               child: Text(
-                'Click "View details" to dive into this ${event.type.label.toLowerCase()}.',
+                'Haz clic en «Ver detalles» para consultar este ${event.type.label.toLowerCase()}.',
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: muted, fontStyle: FontStyle.italic),
               ),
@@ -1247,7 +1245,7 @@ class _EventCard extends StatelessWidget {
     final theme = Theme.of(context);
     final color = event.type.color;
     final muted = theme.colorScheme.onSurface.withValues(alpha: 0.55);
-    final dateStr = DateFormat('MMM d, yyyy').format(event.date);
+    final dateStr = DateFormat('d MMM yyyy').format(event.date);
 
     return Material(
       color: theme.colorScheme.surface,
@@ -1302,7 +1300,7 @@ class _EventCard extends StatelessWidget {
                   ],
                   const Spacer(),
                   if (event.isOverdue)
-                    Text('OVERDUE',
+                    Text('VENCIDO',
                         style: TextStyle(
                             fontSize: 10,
                             color: AppColors.error,
@@ -1537,7 +1535,7 @@ class _GanttTabView extends StatelessWidget {
                     width: labelW,
                     child: Padding(
                       padding: const EdgeInsets.only(left: 16, top: 14),
-                      child: Text('Event',
+                      child: Text('Evento',
                           style: theme.textTheme.labelMedium?.copyWith(
                               fontWeight: FontWeight.w700, color: muted)),
                     ),
@@ -1719,8 +1717,8 @@ class _GanttRow extends StatelessWidget {
                     top: rowH / 2 - 9,
                     child: Tooltip(
                       message:
-                          '${event.title}\n${DateFormat('MMM d').format(start)}'
-                          '${event.endDate != null ? ' – ${DateFormat('MMM d').format(end)}' : ''}',
+                          '${event.title}\n${DateFormat('d MMM').format(start)}'
+                          '${event.endDate != null ? ' – ${DateFormat('d MMM').format(end)}' : ''}',
                       child: Container(
                         width: width,
                         height: 18,
@@ -1782,7 +1780,7 @@ class _EmptyEvents extends StatelessWidget {
               size: 48,
               color: theme.colorScheme.onSurface.withValues(alpha: 0.2)),
           const SizedBox(height: 12),
-          Text('No events to display.',
+          Text('No hay eventos que mostrar.',
               style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurface
                       .withValues(alpha: 0.45))),

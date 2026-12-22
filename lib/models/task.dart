@@ -289,7 +289,7 @@ class Task {
   /// Title for display — falls back to a placeholder for unnamed tasks so
   /// they don't render as a blank card/row.
   String get displayTitle =>
-      title.trim().isEmpty ? '(Untitled task)' : title;
+      title.trim().isEmpty ? '(Tarea sin título)' : title;
 
   bool isOverdue() {
     if (dueDate == null || isComplete) {

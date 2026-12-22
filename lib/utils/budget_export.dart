@@ -18,7 +18,7 @@ import 'pdf_export_io.dart'
 enum BudgetExportFormat { standard, pdf, quickbooks }
 
 class BudgetExport {
-  static final _generatedDateFormat = DateFormat('MMM d, yyyy h:mm a');
+  static final _generatedDateFormat = DateFormat('d MMM yyyy HH:mm');
 
   dynamic get _budgetService => ServiceLocator.budgetService;
 
@@ -125,7 +125,7 @@ class BudgetExport {
     required String projectId,
     required String workspaceId,
     required Project project,
-    String currencyCode = 'USD',
+    String currencyCode = 'EUR',
   }) async {
     try {
       final budgetItems = await _budgetService
@@ -177,7 +177,7 @@ class BudgetExport {
       final pdf = pw.Document();
       pdf.addPage(
         pw.MultiPage(
-          pageFormat: PdfPageFormat.letter.landscape,
+          pageFormat: PdfPageFormat.a4.landscape,
           margin: const pw.EdgeInsets.all(28),
           build: (context) => [
             pw.Header(
@@ -506,7 +506,7 @@ class BudgetExport {
     Project project,
   ) async {
     final List<List<dynamic>> rows = [];
-    final dateFormat = DateFormat('MM/dd/yyyy');
+    final dateFormat = DateFormat('dd/MM/yyyy');
 
     // Header row - Estimate format
     rows.add([

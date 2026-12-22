@@ -736,7 +736,7 @@ class _VehicleListScreenState extends State<VehicleListScreen>
                       label: 'Cost',
                       child: TextField(
                         controller: costController,
-                        decoration: const InputDecoration(prefixText: '\$ '),
+                        decoration: const InputDecoration(prefixText: '€ '),
                         keyboardType: TextInputType.number,
                       ),
                     ),

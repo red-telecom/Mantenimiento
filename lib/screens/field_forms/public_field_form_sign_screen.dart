@@ -78,7 +78,7 @@ class _PublicFieldFormSignScreenState
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       if (response.statusCode != 200) {
         setState(() {
-          _error = _extractError(data, 'Unable to open signing link');
+          _error = _extractError(data, 'No se ha podido abrir el enlace de firma');
           _isLoading = false;
         });
         return;
@@ -98,7 +98,7 @@ class _PublicFieldFormSignScreenState
       });
     } catch (e) {
       setState(() {
-        _error = 'Unable to load form: $e';
+        _error = 'No se ha podido cargar el formulario: $e';
         _isLoading = false;
       });
     }
@@ -109,26 +109,26 @@ class _PublicFieldFormSignScreenState
     final email = _emailController.text.trim();
 
     if (name.isEmpty) {
-      _snack('Enter your full name');
+      _snack('Introduce tu nombre completo');
       return;
     }
     if (email.isEmpty) {
-      _snack('Enter your email address');
+      _snack('Introduce tu dirección de correo');
       return;
     }
     if (!_isValidEmail(email)) {
-      _snack('Enter a valid email address');
+      _snack('Introduce una dirección de correo válida');
       return;
     }
     if (_signatureController.isEmpty) {
-      _snack('Please draw your signature');
+      _snack('Dibuja tu firma');
       return;
     }
 
     final signatureBytes = await _signatureController.toPngBytes();
     if (!mounted) return;
     if (signatureBytes == null) {
-      _snack('Could not read signature');
+      _snack('No se ha podido leer la firma');
       return;
     }
 
@@ -151,14 +151,14 @@ class _PublicFieldFormSignScreenState
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       if (response.statusCode != 200) {
-        throw Exception(_extractError(data, 'Failed to sign form'));
+        throw Exception(_extractError(data, 'No se ha podido firmar el formulario'));
       }
 
       // Reload to show signed state
       await _resolveToken();
-      if (mounted) _snack('Form signed successfully');
+      if (mounted) _snack('Formulario firmado correctamente');
     } catch (e) {
-      if (mounted) _snack('Signing failed: $e');
+      if (mounted) _snack('No se ha podido firmar: $e');
     } finally {
       if (mounted) setState(() => _isSigning = false);
     }
@@ -174,7 +174,7 @@ class _PublicFieldFormSignScreenState
     final isSigned = sub?['customerSignedAt'] != null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sign Form')),
+      appBar: AppBar(title: const Text('Firmar formulario')),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -210,7 +210,7 @@ class _PublicFieldFormSignScreenState
           children: [
             Icon(Icons.error_outline, size: 56, color: AppColors.error),
             const SizedBox(height: 16),
-            Text('Unable to Open Form',
+            Text('No se ha podido abrir el formulario',
                 style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(
@@ -225,7 +225,7 @@ class _PublicFieldFormSignScreenState
   }
 
   Widget _buildHeader(BuildContext context) {
-    final templateName = _submission?['templateName'] as String? ?? 'Form';
+    final templateName = _submission?['templateName'] as String? ?? 'Formulario';
     final templateDesc = _template?['description'] as String?;
     final filledBy = _submission?['filledByName'] as String?;
     final submittedAt = _submission?['submittedAt'] as String?;
@@ -248,12 +248,12 @@ class _PublicFieldFormSignScreenState
             const Divider(),
             const SizedBox(height: 8),
             if (filledBy != null)
-              _infoRow(Icons.person_outline, 'Prepared by', filledBy),
+              _infoRow(Icons.person_outline, 'Preparado por', filledBy),
             if (submittedAt != null)
-              _infoRow(Icons.calendar_today_outlined, 'Submitted',
+              _infoRow(Icons.calendar_today_outlined, 'Enviado',
                   _formatDate(submittedAt)),
             if (expiresAt != null)
-              _infoRow(Icons.timer_outlined, 'Link expires',
+              _infoRow(Icons.timer_outlined, 'El enlace caduca',
                   _formatDate(expiresAt)),
           ],
         ),
@@ -280,7 +280,7 @@ class _PublicFieldFormSignScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Form Responses',
+            Text('Respuestas del formulario',
                 style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 12),
             ...fields.map((field) {
@@ -398,21 +398,21 @@ class _PublicFieldFormSignScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Your Signature',
+            Text('Tu firma',
                 style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 4),
             Text(
-              'Please review the form above and sign below to confirm.',
+              'Revisa el formulario de arriba y firma abajo para confirmarlo.',
               style:
                   TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Full Name *',
+              label: 'Nombre completo *',
               child: TextField(
                 controller: _nameController,
                 decoration: const InputDecoration(
-                  hintText: 'Enter your full name',
+                  hintText: 'Introduce tu nombre completo',
                   border: OutlineInputBorder(),
                 ),
                 textCapitalization: TextCapitalization.words,
@@ -420,18 +420,18 @@ class _PublicFieldFormSignScreenState
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Email Address *',
+              label: 'Dirección de correo *',
               child: TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
-                  hintText: 'Enter your email address',
+                  hintText: 'Introduce tu dirección de correo',
                   border: OutlineInputBorder(),
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            Text('Signature *',
+            Text('Firma *',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     )),
@@ -459,12 +459,12 @@ class _PublicFieldFormSignScreenState
                     ? null
                     : () => setState(() => _signatureController.clear()),
                 icon: const Icon(Icons.refresh, size: 16),
-                label: const Text('Clear'),
+                label: const Text('Borrar'),
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'By signing, you confirm you have reviewed this form and its contents are accurate.',
+              'Al firmar, confirmas que has revisado este formulario y que su contenido es correcto.',
               style: TextStyle(
                   fontSize: 12, color: AppColors.textSecondary),
             ),
@@ -480,7 +480,7 @@ class _PublicFieldFormSignScreenState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.draw),
-                label: Text(_isSigning ? 'Signing…' : 'Sign Form'),
+                label: Text(_isSigning ? 'Firmando…' : 'Firmar formulario'),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
@@ -510,7 +510,7 @@ class _PublicFieldFormSignScreenState
                 size: 48, color: AppColors.success),
             const SizedBox(height: 12),
             Text(
-              'Form Signed',
+              'Formulario firmado',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: AppColors.success,
                     fontWeight: FontWeight.w700,
@@ -518,7 +518,7 @@ class _PublicFieldFormSignScreenState
             ),
             const SizedBox(height: 4),
             if (signedBy.isNotEmpty)
-              Text('Signed by $signedBy',
+              Text('Firmado por $signedBy',
                   style: TextStyle(color: AppColors.textSecondary)),
             if (signedAt != null)
               Text(_formatDate(signedAt),
@@ -558,16 +558,16 @@ class _PublicFieldFormSignScreenState
     if (value == null) return '—';
     switch (field.type) {
       case FormFieldType.checkbox:
-        return (value as bool? ?? false) ? 'Yes' : 'No';
+        return (value as bool? ?? false) ? 'Sí' : 'No';
       case FormFieldType.multiSelect:
         final list = (value as List?)?.cast<String>() ?? [];
         return list.isEmpty ? '—' : list.join(', ');
       case FormFieldType.inspectionItem:
         switch (value as String?) {
           case 'pass':
-            return '✓ Pass';
+            return '✓ Correcto';
           case 'fail':
-            return '✗ Fail';
+            return '✗ Fallo';
           case 'na':
             return 'N/A';
           default:
@@ -578,12 +578,12 @@ class _PublicFieldFormSignScreenState
         return '${'★' * r}${'☆' * (5 - r)} ($r/5)';
       case FormFieldType.file:
       case FormFieldType.photo:
-        if (value is Map) return (value['fileName'] as String?) ?? 'File';
+        if (value is Map) return (value['fileName'] as String?) ?? 'Archivo';
         return value.toString();
       case FormFieldType.section:
         return '';
       case FormFieldType.table:
-        return '(table data)';
+        return '(datos de tabla)';
       default:
         final s = value.toString();
         return s.isEmpty ? '—' : s;
@@ -594,7 +594,7 @@ class _PublicFieldFormSignScreenState
     if (isoDate == null) return '';
     try {
       final date = DateTime.parse(isoDate);
-      return DateFormat('MM/dd/yyyy hh:mm a').format(date.toLocal());
+      return DateFormat('dd/MM/yyyy HH:mm').format(date.toLocal());
     } catch (_) {
       return isoDate;
     }

@@ -20,7 +20,7 @@ class TaskItemWidget extends StatelessWidget {
   });
 
   String _formatDate(DateTime date) {
-    return '${date.month}/${date.day}/${date.year}';
+    return '${date.day}/${date.month}/${date.year}';
   }
 
   @override

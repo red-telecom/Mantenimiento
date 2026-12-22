@@ -68,7 +68,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
   static const List<TableColumnSchema> _desktopFixedHeaderColumns = [
     TableColumnSchema(
       id: 'activity',
-      label: 'Activity',
+      label: 'Actividad',
       defaultWidth: 280,
       minWidth: 150,
       maxWidth: 500,
@@ -77,49 +77,49 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
     ),
     TableColumnSchema(
       id: 'actions',
-      label: 'Actions',
+      label: 'Acciones',
       defaultWidth: 100,
       align: TextAlign.center,
       resizable: false,
     ),
     TableColumnSchema(
       id: 'start',
-      label: 'Start',
+      label: 'Inicio',
       defaultWidth: 80,
       align: TextAlign.center,
       resizable: false,
     ),
     TableColumnSchema(
       id: 'duration',
-      label: 'Duration',
+      label: 'Duración',
       defaultWidth: 70,
       align: TextAlign.center,
       resizable: false,
     ),
     TableColumnSchema(
       id: 'end',
-      label: 'End',
+      label: 'Fin',
       defaultWidth: 120,
       align: TextAlign.center,
       resizable: false,
     ),
     TableColumnSchema(
       id: 'progress',
-      label: 'Progress',
+      label: 'Progreso',
       defaultWidth: 100,
       align: TextAlign.center,
       resizable: false,
     ),
     TableColumnSchema(
       id: 'predecessors',
-      label: 'Predecessors',
+      label: 'Predecesoras',
       defaultWidth: 100,
       align: TextAlign.center,
       resizable: false,
     ),
     TableColumnSchema(
       id: 'successors',
-      label: 'Successors',
+      label: 'Sucesoras',
       defaultWidth: 100,
       align: TextAlign.center,
       resizable: false,
@@ -129,7 +129,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
   static const List<TableColumnSchema> _mobileFixedHeaderColumns = [
     TableColumnSchema(
       id: 'activity',
-      label: 'Activity',
+      label: 'Actividad',
       defaultWidth: 280,
       minWidth: 150,
       maxWidth: 500,
@@ -184,7 +184,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
     );
   }
 
-  String _currentView = 'Day'; // Default to Day view
+  String _currentView = 'Día'; // Default to Day view
   final double _rowHeight = 50.0;
   double _fixedColumnsWidth =
       695.0; // Adjustable width for fixed columns (positioned after End column)
@@ -358,7 +358,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
         workspaceId: widget.workspaceId,
         projectId: project.id,
         tasks: widget.tasks,
-        name: 'Baseline ${DateFormat('MMM d, yyyy').format(DateTime.now())}',
+        name: 'Línea base ${DateFormat('d MMM yyyy').format(DateTime.now())}',
         createdBy: authProvider.currentUserId,
       );
       final dates = await ServiceLocator.scheduleBaselineService
@@ -372,7 +372,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
       _savePref('gantt_show_baseline', true);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Baseline captured (${dates.length} tasks)'),
+          content: Text('Línea base capturada (${dates.length} tareas)'),
         ),
       );
     } catch (e) {
@@ -380,7 +380,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            UserFacingError.uiMessage(e, action: 'capture the baseline'),
+            UserFacingError.uiMessage(e, action: 'capturar la línea base'),
           ),
         ),
       );
@@ -396,14 +396,14 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
     try {
       await TaskIcalExport.exportSchedule(
         tasks: widget.tasks,
-        calendarName: widget.project?.name ?? 'Schedule',
+        calendarName: widget.project?.name ?? 'Planificación',
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            UserFacingError.uiMessage(e, action: 'export the schedule'),
+            UserFacingError.uiMessage(e, action: 'exportar la planificación'),
           ),
         ),
       );
@@ -437,9 +437,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Shifted $shifted dependent task${shifted == 1 ? '' : 's'} by '
-            '${deltaDays.abs()} day${deltaDays.abs() == 1 ? '' : 's'} '
-            '${deltaDays > 0 ? 'later' : 'earlier'}',
+            '$shifted ${shifted == 1 ? 'tarea dependiente desplazada' : 'tareas dependientes desplazadas'} ${deltaDays.abs()} ${deltaDays.abs() == 1 ? 'día' : 'días'} ${deltaDays > 0 ? 'más tarde' : 'antes'}',
           ),
           duration: const Duration(seconds: 2),
         ),
@@ -504,10 +502,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Shifted "${group.title}" — $shifted task'
-            '${shifted == 1 ? '' : 's'} moved '
-            '${deltaDays.abs()} day${deltaDays.abs() == 1 ? '' : 's'} '
-            '${deltaDays > 0 ? 'later' : 'earlier'}',
+            '«${group.title}» desplazada: $shifted ${shifted == 1 ? 'tarea movida' : 'tareas movidas'} ${deltaDays.abs()} ${deltaDays.abs() == 1 ? 'día' : 'días'} ${deltaDays > 0 ? 'más tarde' : 'antes'}',
           ),
           duration: const Duration(seconds: 2),
         ),
@@ -717,7 +712,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
             : 'root';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Moved "${task.title}" under "$parentName"'),
+            content: Text('«${task.title}» movida dentro de «$parentName»'),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -726,7 +721,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to move task: $e'),
+            content: Text('No se ha podido mover la tarea: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -750,8 +745,8 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
           SnackBar(
             content: Text(
               isGroup
-                  ? 'Cloned phase "${task.title}" with all children'
-                  : 'Cloned task "${task.title}"',
+                  ? 'Fase «${task.title}» clonada con todas sus subtareas'
+                  : 'Tarea «${task.title}» clonada',
             ),
             duration: const Duration(seconds: 2),
           ),
@@ -761,7 +756,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to clone: $e'),
+            content: Text('No se ha podido clonar: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -872,8 +867,8 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                 currentView: _currentView,
                 hideCompleted: _hideCompleted,
                 onScrollToToday: scrollToToday,
-                isAtMaxZoom: _currentView == 'Day',
-                isAtMinZoom: _currentView == 'Year',
+                isAtMaxZoom: _currentView == 'Día',
+                isAtMinZoom: _currentView == 'Año',
                 cascadeShifts: _cascadeShifts,
                 onToggleCascadeShifts: _toggleCascadeShifts,
                 hasBaseline: _baseline != null,
@@ -902,24 +897,24 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                   });
                 },
                 onZoomIn: () {
-                  if (_currentView == 'Day') return;
+                  if (_currentView == 'Día') return;
                   final prevOffset = _verticalScrollController.hasClients
                       ? _verticalScrollController.offset
                       : 0.0;
                   setState(() {
                     // Zoom in: Year -> Quarter -> Month -> Week -> Day
                     switch (_currentView) {
-                      case 'Year':
-                        _currentView = 'Quarter';
+                      case 'Año':
+                        _currentView = 'Trimestre';
                         break;
-                      case 'Quarter':
-                        _currentView = 'Month';
+                      case 'Trimestre':
+                        _currentView = 'Mes';
                         break;
-                      case 'Month':
-                        _currentView = 'Week';
+                      case 'Mes':
+                        _currentView = 'Semana';
                         break;
-                      case 'Week':
-                        _currentView = 'Day';
+                      case 'Semana':
+                        _currentView = 'Día';
                         break;
                     }
                     _calculator = _createCalculator(
@@ -937,24 +932,24 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                   });
                 },
                 onZoomOut: () {
-                  if (_currentView == 'Year') return;
+                  if (_currentView == 'Año') return;
                   final prevOffset = _verticalScrollController.hasClients
                       ? _verticalScrollController.offset
                       : 0.0;
                   setState(() {
                     // Zoom out: Day -> Week -> Month -> Quarter -> Year
                     switch (_currentView) {
-                      case 'Day':
-                        _currentView = 'Week';
+                      case 'Día':
+                        _currentView = 'Semana';
                         break;
-                      case 'Week':
-                        _currentView = 'Month';
+                      case 'Semana':
+                        _currentView = 'Mes';
                         break;
-                      case 'Month':
-                        _currentView = 'Quarter';
+                      case 'Mes':
+                        _currentView = 'Trimestre';
                         break;
-                      case 'Quarter':
-                        _currentView = 'Year';
+                      case 'Trimestre':
+                        _currentView = 'Año';
                         break;
                     }
                     _calculator = _createCalculator(
@@ -1330,7 +1325,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                                                                 borderRadius: BorderRadius.circular(AppRadius.sm),
                                                               ),
                                                               child: const Text(
-                                                                'Today',
+                                                                'Hoy',
                                                                 style: TextStyle(
                                                                   color: Colors.white,
                                                                   fontSize: 9,
@@ -1424,7 +1419,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                                                                   ],
                                                                 ),
                                                                 child: const Text(
-                                                                  'Target',
+                                                                  'Objetivo',
                                                                   style: TextStyle(
                                                                     color: Colors
                                                                         .white,
@@ -1765,8 +1760,8 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                         const SizedBox(width: 8),
                         Text(
                           isActive
-                              ? 'Release to move out of phase'
-                              : 'Move out of phase',
+                              ? 'Suelta para sacar de la fase'
+                              : 'Sacar de la fase',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -2213,7 +2208,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                     ),
                   ),
                 ),
-                title: Text('Progress: ${task.progress}%'),
+                title: Text('Progreso: ${task.progress}%'),
                 onTap: () {
                   Navigator.pop(context);
                   _showMobileProgressPicker(context, task);
@@ -2224,8 +2219,8 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                 leading: const Icon(Icons.arrow_forward),
                 title: Text(
                   hasChildren
-                      ? 'Jump to phase on timeline'
-                      : 'Jump to task on timeline',
+                      ? 'Ir a la fase en la cronología'
+                      : 'Ir a la tarea en la cronología',
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -2234,7 +2229,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
               ),
             ListTile(
               leading: const Icon(Icons.edit_outlined),
-              title: Text(hasChildren ? 'Edit phase' : 'Edit task'),
+              title: Text(hasChildren ? 'Editar fase' : 'Editar tarea'),
               onTap: () {
                 Navigator.pop(context);
                 widget.onTaskTap(task);
@@ -2244,7 +2239,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                 task.taskType == TaskType.summary)
               ListTile(
                 leading: const Icon(Icons.add),
-                title: const Text('Add task to phase'),
+                title: const Text('Añadir tarea a la fase'),
                 onTap: () {
                   Navigator.pop(context);
                   widget.onTaskCreated!('', task.id);
@@ -2252,7 +2247,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
               ),
             ListTile(
               leading: const Icon(Icons.copy_outlined),
-              title: const Text('Clone'),
+              title: const Text('Clonar'),
               onTap: () {
                 Navigator.pop(context);
                 _handleTaskClone(task);
@@ -2267,8 +2262,8 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                 ),
                 title: Text(
                   task.taskType == TaskType.summary
-                      ? 'Convert to task'
-                      : 'Convert to phase',
+                      ? 'Convertir en tarea'
+                      : 'Convertir en fase',
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -2284,7 +2279,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
               ListTile(
                 leading: const Icon(Icons.delete_outline, color: AppColors.error),
                 title: const Text(
-                  'Delete',
+                  'Eliminar',
                   style: TextStyle(color: AppColors.error),
                 ),
                 onTap: () {
@@ -2307,7 +2302,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: Text(
-            'Update Progress',
+            'Actualizar progreso',
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -2354,7 +2349,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             FilledButton(
               onPressed: () {
@@ -2364,7 +2359,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                 );
                 widget.onTaskChanged?.call(updated);
               },
-              child: const Text('Save'),
+              child: const Text('Guardar'),
             ),
           ],
         ),
@@ -2532,17 +2527,17 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
     final latestEnd = summary['latestEnd'] as DateTime?;
     final durationDays = summary['durationDays'] as int?;
     final progress = summary['progress'] as int;
-    final projectName = widget.project?.name ?? 'All Tasks';
+    final projectName = widget.project?.name ?? 'Todas las tareas';
     final allAssigneeIds = summary['allAssigneeIds'] as List<String>;
 
     // Format dates to match task row format
     final startStr = earliestStart != null
-        ? DateFormat('MM/dd/yy').format(earliestStart)
+        ? DateFormat('dd/MM/yy').format(earliestStart)
         : '-';
     final endStr = latestEnd != null
-        ? DateFormat('MM/dd/yy').format(latestEnd)
+        ? DateFormat('dd/MM/yy').format(latestEnd)
         : '-';
-    final durationStr = durationDays != null ? '$durationDays days' : '-';
+    final durationStr = durationDays != null ? '$durationDays días' : '-';
 
     return DragTarget<Task>(
       onWillAcceptWithDetails: (details) {
@@ -2634,14 +2629,14 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                         ),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
-                        tooltip: 'Add to $projectTermLower root',
+                        tooltip: 'Añadir a la raíz del $projectTermLower',
                         onSelected: (value) {
                           if (value == 'add_task' &&
                               widget.onTaskCreated != null) {
-                            widget.onTaskCreated!('New Task', null);
+                            widget.onTaskCreated!('Tarea nueva', null);
                           } else if (value == 'add_group' &&
                               widget.onGroupCreated != null) {
-                            widget.onGroupCreated!('New Phase', null);
+                            widget.onGroupCreated!('Nueva fase', null);
                           } else if (value == 'import_template' &&
                               widget.onImportTemplate != null) {
                             widget.onImportTemplate!(null);
@@ -2655,7 +2650,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                                 children: [
                                   Icon(Icons.add, size: 18),
                                   SizedBox(width: 8),
-                                  Text('Add task'),
+                                  Text('Añadir tarea'),
                                 ],
                               ),
                             ),
@@ -2669,7 +2664,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                                     size: 18,
                                   ),
                                   SizedBox(width: 8),
-                                  Text('Add phase'),
+                                  Text('Añadir fase'),
                                 ],
                               ),
                             ),
@@ -2680,7 +2675,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                                 children: [
                                   Icon(Icons.library_add_check, size: 18),
                                   SizedBox(width: 8),
-                                  Text('Import from template'),
+                                  Text('Importar desde plantilla'),
                                 ],
                               ),
                             ),
@@ -2800,7 +2795,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
       context.watch<WorkspaceProvider>().projectTerminology,
     ).toLowerCase();
     final progress = summary['progress'] as int;
-    final projectName = widget.project?.name ?? 'All Tasks';
+    final projectName = widget.project?.name ?? 'Todas las tareas';
     final allAssigneeIds = summary['allAssigneeIds'] as List<String>;
 
     return DragTarget<Task>(
@@ -2886,14 +2881,14 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                           ),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
-                          tooltip: 'Add to $projectTermLower root',
+                          tooltip: 'Añadir a la raíz del $projectTermLower',
                           onSelected: (value) {
                             if (value == 'add_task' &&
                                 widget.onTaskCreated != null) {
-                              widget.onTaskCreated!('New Task', null);
+                              widget.onTaskCreated!('Tarea nueva', null);
                             } else if (value == 'add_group' &&
                                 widget.onGroupCreated != null) {
-                              widget.onGroupCreated!('New Phase', null);
+                              widget.onGroupCreated!('Nueva fase', null);
                             }
                           },
                           itemBuilder: (context) => [
@@ -2904,7 +2899,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                                   children: [
                                     Icon(Icons.add, size: 18),
                                     SizedBox(width: 8),
-                                    Text('Add task'),
+                                    Text('Añadir tarea'),
                                   ],
                                 ),
                               ),
@@ -2918,7 +2913,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                                       size: 18,
                                     ),
                                     SizedBox(width: 8),
-                                    Text('Add phase'),
+                                    Text('Añadir fase'),
                                   ],
                                 ),
                               ),
@@ -3087,7 +3082,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                               if (widget.onTaskCreated != null)
                                 InkWell(
                                   onTap: () {
-                                    widget.onTaskCreated!('New Task', parentId);
+                                    widget.onTaskCreated!('Tarea nueva', parentId);
                                   },
                                   borderRadius: BorderRadius.circular(AppRadius.xs),
                                   child: Padding(
@@ -3105,7 +3100,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                                         ),
                                         const SizedBox(width: 4),
                                         Text(
-                                          'Add task',
+                                          'Añadir tarea',
                                           style: TextStyle(
                                             color: AppColors.textSecondary,
                                           ),
@@ -3120,7 +3115,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                                 InkWell(
                                   onTap: () {
                                     widget.onGroupCreated!(
-                                      'New Phase',
+                                      'Nueva fase',
                                       parentId,
                                     );
                                   },
@@ -3140,7 +3135,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
                                         ),
                                         const SizedBox(width: 4),
                                         Text(
-                                          'Add phase',
+                                          'Añadir fase',
                                           style: TextStyle(
                                             color: AppColors.textSecondary,
                                           ),
@@ -3206,10 +3201,10 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
     final isEnabled = widget.onGroupCreated != null;
     return OutlinedButton.icon(
       onPressed: isEnabled
-          ? () => widget.onGroupCreated!('New Phase', null)
+          ? () => widget.onGroupCreated!('Nueva fase', null)
           : null,
       icon: const Icon(Icons.add, size: 18),
-      label: const Text('Add new phase'),
+      label: const Text('Añadir nueva fase'),
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         side: BorderSide(
@@ -3511,33 +3506,33 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
 
   String _getMonthName(int month) {
     const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'mayo',
+      'jun',
+      'jul',
+      'ago',
+      'sept',
+      'oct',
+      'nov',
+      'dic',
     ];
     return months[month - 1];
   }
 
   TimelineView _getTimelineView(String view) {
     switch (view) {
-      case 'Day':
+      case 'Día':
         return TimelineView.day;
-      case 'Week':
+      case 'Semana':
         return TimelineView.week;
-      case 'Month':
+      case 'Mes':
         return TimelineView.month;
-      case 'Quarter':
+      case 'Trimestre':
         return TimelineView.quarter;
-      case 'Year':
+      case 'Año':
         return TimelineView.year;
       default:
         return TimelineView.month;
@@ -3564,7 +3559,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'saving preference'),
+                UserFacingError.uiMessage(e, action: 'guardar la preferencia'),
               ),
             ),
           );
@@ -3981,7 +3976,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Cloned ${selectedTasks.length} item${selectedTasks.length > 1 ? 's' : ''}',
+              '${selectedTasks.length} ${selectedTasks.length > 1 ? 'elementos clonados' : 'elemento clonado'}',
             ),
             duration: const Duration(seconds: 2),
           ),
@@ -3994,7 +3989,7 @@ class UnifiedGanttWidgetState extends State<UnifiedGanttWidget> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to clone: $e'),
+            content: Text('No se ha podido clonar: $e'),
             backgroundColor: AppColors.error,
           ),
         );

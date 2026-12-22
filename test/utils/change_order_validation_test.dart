@@ -79,7 +79,7 @@ void main() {
     test('asks for at least one line when the CO is empty', () {
       final result = ChangeOrderValidation.messageFor(const []);
       expect(result, isNotNull);
-      expect(result, contains('Add at least one line item from the budget'));
+      expect(result, contains('Añade al menos un concepto del presupuesto'));
     });
 
     test('asks for at least one line when only an empty group is present', () {
@@ -89,7 +89,7 @@ void main() {
         _line(id: 'g', type: DocumentLineItemType.group, budgetItemId: null),
       ]);
       expect(result, isNotNull);
-      expect(result, contains('Add at least one line item from the budget'));
+      expect(result, contains('Añade al menos un concepto del presupuesto'));
     });
 
     test('counts free-form lines in singular form for one violation', () {
@@ -98,9 +98,9 @@ void main() {
         _line(id: 'b', budgetItemId: 'bi-1'),
       ]);
       expect(result, isNotNull);
-      expect(result, contains('1 free-form line'));
+      expect(result, contains('1 línea libre'));
       // Singular pronoun.
-      expect(result, contains('replace it'));
+      expect(result, contains('sustitúyela'));
     });
 
     test('counts free-form lines in plural form for multiple violations', () {
@@ -110,8 +110,8 @@ void main() {
         _line(id: 'c', budgetItemId: 'bi-1'),
       ]);
       expect(result, isNotNull);
-      expect(result, contains('2 free-form lines'));
-      expect(result, contains('replace them'));
+      expect(result, contains('2 líneas libres'));
+      expect(result, contains('sustitúyelas'));
     });
 
     test('explains why a CO needs budget-linked lines', () {
@@ -121,7 +121,7 @@ void main() {
       final result = ChangeOrderValidation.messageFor([
         _line(id: 'a', budgetItemId: null),
       ]);
-      expect(result, contains('"Import from Budget"'));
+      expect(result, contains('«Importar del presupuesto»'));
     });
   });
 }

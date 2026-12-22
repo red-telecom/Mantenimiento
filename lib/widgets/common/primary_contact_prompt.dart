@@ -8,19 +8,18 @@ Future<bool> showPrimaryContactPrompt(
   final shouldMakePrimary = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Make Primary Contact?'),
+      title: const Text('¿Marcar como contacto principal?'),
       content: Text(
-        '$contactName was added successfully.\n\n'
-        'Do you want to make this the primary contact for this $ownerLabel?',
+        '$contactName se ha añadido correctamente.\n\n¿Quieres que sea el contacto principal de este $ownerLabel?',
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Not Now'),
+          child: const Text('Ahora no'),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Make Primary'),
+          child: const Text('Marcar como principal'),
         ),
       ],
     ),

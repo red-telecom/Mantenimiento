@@ -141,15 +141,15 @@ class CalendarAggregatorService {
         final extras = <String, String>{};
         final priority = r['priority'] as String?;
         if (priority != null && priority.isNotEmpty) {
-          extras['Priority'] = priority;
+          extras['Prioridad'] = priority;
         }
         final desc = r['description'] as String?;
         if (desc != null && desc.trim().isNotEmpty) {
-          extras['Description'] = desc;
+          extras['Descripción'] = desc;
         }
         return CalendarEvent(
           id: r['id'] as String? ?? 'task_$dueDate',
-          title: r['title'] as String? ?? 'Task',
+          title: r['title'] as String? ?? 'Tarea',
           subtitle: r['status'] as String?,
           date: dueDate,
           type: CalendarEventType.task,
@@ -180,7 +180,7 @@ class CalendarAggregatorService {
       final events = <CalendarEvent>[];
       final now = DateTime.now();
       for (final r in (rows as List).cast<Map<String, dynamic>>()) {
-        final title = r['name'] as String? ?? 'Project';
+        final title = r['name'] as String? ?? 'Proyecto';
         final status = r['status'] as String?;
         if (status == 'archived') continue;
         final id = r['id'] as String? ?? '';
@@ -190,7 +190,7 @@ class CalendarAggregatorService {
           events.add(CalendarEvent(
             id: '${id}_start',
             title: title,
-            subtitle: 'Project start',
+            subtitle: 'Inicio del proyecto',
             date: DateTime.parse(r['start_date'] as String),
             type: CalendarEventType.project,
             route: '/projects/$id',
@@ -207,7 +207,7 @@ class CalendarAggregatorService {
           events.add(CalendarEvent(
             id: '${id}_end',
             title: title,
-            subtitle: 'Deadline',
+            subtitle: 'Fecha límite',
             date: deadline,
             type: CalendarEventType.project,
             route: '/projects/$id',
@@ -249,12 +249,12 @@ class CalendarAggregatorService {
         final extras = <String, String>{};
         final total = r['total_amount'];
         if (total != null) {
-          extras['Amount'] = '\$${total.toString()}';
+          extras['Importe'] = '${total.toString()} €';
         }
         final invoiceNo = _nz(r['document_number']);
         return CalendarEvent(
           id: r['id'] as String? ?? 'inv_$dueDate',
-          title: invoiceNo != null ? 'Invoice $invoiceNo' : 'Invoice',
+          title: invoiceNo != null ? 'Factura $invoiceNo' : 'Factura',
           subtitle: custName,
           date: dueDate,
           type: CalendarEventType.invoice,
@@ -297,16 +297,16 @@ class CalendarAggregatorService {
         final extras = <String, String>{};
         final total = r['total_amount'];
         if (total != null) {
-          extras['Amount'] = '\$${total.toString()}';
+          extras['Importe'] = '${total.toString()} €';
         }
         if (p.customerName != null) {
-          extras['Project Customer'] = p.customerName!;
+          extras['Cliente del proyecto'] = p.customerName!;
         }
         final billNo = _nz(r['document_number']);
         return CalendarEvent(
           id: r['id'] as String? ?? 'bill_$dueDate',
-          title: billNo != null ? 'Bill $billNo' : 'Bill',
-          subtitle: vendor ?? 'Bill due',
+          title: billNo != null ? 'Factura recibida $billNo' : 'Factura recibida',
+          subtitle: vendor ?? 'Vencimiento de factura recibida',
           date: dueDate,
           type: CalendarEventType.bill,
           route: '/financials',
@@ -340,8 +340,8 @@ class CalendarAggregatorService {
         final p = _extractProject(r['project']);
         return CalendarEvent(
           id: r['id'] as String? ?? 'bid_$dueDate',
-          title: r['name'] as String? ?? 'Bid Package',
-          subtitle: 'Bid deadline',
+          title: r['name'] as String? ?? 'Paquete de ofertas',
+          subtitle: 'Fecha límite de oferta',
           date: dueDate,
           type: CalendarEventType.bidPackage,
           isOverdue: _pastDue(dueDate, now),
@@ -382,7 +382,7 @@ class CalendarAggregatorService {
             extras['Asset'] = tag != null ? '$assetName ($tag)' : assetName;
           }
         }
-        String title = 'Equipment On Site';
+        String title = 'Equipos en el emplazamiento';
         if (r['project'] is Map) {
           final pname = (r['project'] as Map)['name'] as String?;
           if (pname != null && pname.isNotEmpty) title = pname;
@@ -390,7 +390,7 @@ class CalendarAggregatorService {
         return CalendarEvent(
           id: r['id'] as String? ?? 'rental',
           title: title,
-          subtitle: endRaw == null ? 'No return date set' : 'Return scheduled',
+          subtitle: endRaw == null ? 'Sin fecha de devolución' : 'Devolución planificada',
           date: DateTime.parse(r['start_date'] as String),
           endDate: endRaw != null ? DateTime.parse(endRaw) : null,
           type: CalendarEventType.rental,
@@ -430,12 +430,12 @@ class CalendarAggregatorService {
         }
         final extras = <String, String>{};
         if (p.customerName != null) {
-          extras['Project Customer'] = p.customerName!;
+          extras['Cliente del proyecto'] = p.customerName!;
         }
         return CalendarEvent(
           id: r['id'] as String? ?? 'po_$expected',
           title: 'PO ${r['po_number'] ?? ''}'.trim(),
-          subtitle: supplierName ?? 'Expected delivery',
+          subtitle: supplierName ?? 'Entrega prevista',
           date: expected,
           type: CalendarEventType.purchaseOrder,
           route: '/inventory',

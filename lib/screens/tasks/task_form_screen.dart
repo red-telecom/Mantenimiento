@@ -42,7 +42,7 @@ class TaskFormScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(taskId == null ? 'New Task' : 'Edit Task'),
+        title: Text(taskId == null ? 'Tarea nueva' : 'Editar tarea'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
@@ -62,7 +62,7 @@ class TaskFormScreen extends StatelessWidget {
                 context.go('/projects/$projectId');
               }
             },
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
         ],
       ),
@@ -321,7 +321,7 @@ class _TaskFormContentState extends State<TaskFormContent>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(UserFacingError.uiMessage(e, action: 'loading task')),
+            content: Text(UserFacingError.uiMessage(e, action: 'cargar la tarea')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -442,7 +442,7 @@ class _TaskFormContentState extends State<TaskFormContent>
     final currentTaskId = widget.taskId;
     if (currentTaskId != null &&
         _selectedPredecessorIds.contains(currentTaskId)) {
-      return 'A task cannot depend on itself.';
+      return 'Una tarea no puede depender de sí misma.';
     }
 
     if (currentTaskId != null) {
@@ -450,7 +450,7 @@ class _TaskFormContentState extends State<TaskFormContent>
         for (final task in _projectTasks) {
           if (task.id == predecessorId &&
               task.predecessorIds.contains(currentTaskId)) {
-            return 'Circular dependency with "${task.title}".';
+            return 'Dependencia circular con «${task.title}».';
           }
         }
       }
@@ -465,7 +465,7 @@ class _TaskFormContentState extends State<TaskFormContent>
       setState(() => _activeTabIndex = 0);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter a task title'),
+          content: Text('Introduce el título de la tarea'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -479,7 +479,7 @@ class _TaskFormContentState extends State<TaskFormContent>
         setState(() => _activeTabIndex = 1);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Duration must be a positive number'),
+            content: Text('La duración debe ser un número positivo'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -493,7 +493,7 @@ class _TaskFormContentState extends State<TaskFormContent>
       setState(() => _activeTabIndex = 1);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Max occurrences must be a positive number'),
+          content: Text('El máximo de repeticiones debe ser un número positivo'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -519,7 +519,7 @@ class _TaskFormContentState extends State<TaskFormContent>
       final workspaceId = authProvider.appUser?.currentWorkspaceId;
 
       if (workspaceId == null) {
-        throw Exception('No workspace found');
+        throw Exception('No se ha encontrado ningún espacio de trabajo');
       }
 
       // Parse estimated duration
@@ -662,7 +662,7 @@ class _TaskFormContentState extends State<TaskFormContent>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(UserFacingError.uiMessage(e, action: 'saving task')),
+            content: Text(UserFacingError.uiMessage(e, action: 'guardar la tarea')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -675,7 +675,7 @@ class _TaskFormContentState extends State<TaskFormContent>
   }
 
   String _formatDate(DateTime date) {
-    return '${date.month}/${date.day}/${date.year}';
+    return '${date.day}/${date.month}/${date.year}';
   }
 
   // Helper method to build modern input decoration
@@ -690,7 +690,7 @@ class _TaskFormContentState extends State<TaskFormContent>
     final primaryColor = theme.colorScheme.primary;
 
     return InputDecoration(
-      hintText: isRequired || !showOptionalSuffix ? label : '$label (optional)',
+      hintText: isRequired || !showOptionalSuffix ? label : '$label (opcional)',
       helperText: helperText,
       helperStyle: TextStyle(
           color:
@@ -804,7 +804,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        hasDate ? _formatDate(selectedDate) : 'Not set',
+                        hasDate ? _formatDate(selectedDate) : 'Sin definir',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight:
@@ -831,7 +831,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                           .onSurface
                           .withValues(alpha: 0.45),
                     ),
-                    tooltip: 'Clear date',
+                    tooltip: 'Borrar fecha',
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(
                       minWidth: 32,
@@ -867,7 +867,7 @@ class _TaskFormContentState extends State<TaskFormContent>
         children: [
           _AiActionChip(
             icon: Icons.auto_awesome,
-            label: 'Improve',
+            label: 'Mejorar',
             loading: _isImprovingDescription,
             disabled: anyLoading,
             onTap: _improveDescription,
@@ -875,14 +875,14 @@ class _TaskFormContentState extends State<TaskFormContent>
           _AiActionChip(
             icon: Icons.auto_awesome,
             label:
-                'Checklist${_pendingChecklistTitles.isNotEmpty ? ' (${_pendingChecklistTitles.length})' : ''}',
+                'Lista de comprobación${_pendingChecklistTitles.isNotEmpty ? ' (${_pendingChecklistTitles.length})' : ''}',
             loading: _isGeneratingChecklist,
             disabled: anyLoading,
             onTap: _generateChecklist,
           ),
           _AiActionChip(
             icon: Icons.schedule,
-            label: 'Estimate',
+            label: 'Estimar',
             loading: _isEstimatingDuration,
             disabled: anyLoading,
             onTap: _estimateDuration,
@@ -899,9 +899,7 @@ class _TaskFormContentState extends State<TaskFormContent>
     try {
       final desc = _descriptionController.text.trim();
       final prompt =
-          'Rewrite this task description to be clearer and more actionable for a construction crew. '
-          'Task: "$title". Description: "${desc.isNotEmpty ? desc : '(none)'}". '
-          'Return only the improved description text, no extra commentary.';
+          'Reescribe la descripción de esta tarea para que sea más clara y práctica para una cuadrilla. Tarea: «$title». Descripción: «${desc.isNotEmpty ? desc : '(ninguna)'}». Devuelve solo el texto mejorado de la descripción, sin comentarios adicionales.';
       final result = await _aiService.askQuestion(
         question: prompt,
         persona: _persona,
@@ -913,7 +911,7 @@ class _TaskFormContentState extends State<TaskFormContent>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('AI suggestions are unavailable right now.'),
+            content: Text('Las sugerencias de IA no están disponibles en este momento.'),
           ),
         );
       }
@@ -929,9 +927,7 @@ class _TaskFormContentState extends State<TaskFormContent>
     try {
       final desc = _descriptionController.text.trim();
       final prompt =
-          'Generate 4-8 practical checklist steps for this construction task: "$title". '
-          '${desc.isNotEmpty ? 'Description: "$desc". ' : ''}'
-          'Return a JSON array of strings only, e.g. ["Step 1", "Step 2"].';
+          'Genera entre 4 y 8 pasos prácticos de lista de comprobación para esta tarea de obra: «$title». ${desc.isNotEmpty ? 'Descripción: "$desc". ' : ''}Devuelve solo un array JSON de cadenas, p. ej. ["Paso 1", "Paso 2"].';
       final result = await _aiService.askQuestion(
         question: prompt,
         persona: _persona,
@@ -960,7 +956,7 @@ class _TaskFormContentState extends State<TaskFormContent>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('AI suggestions are unavailable right now.'),
+            content: Text('Las sugerencias de IA no están disponibles en este momento.'),
           ),
         );
       }
@@ -976,9 +972,7 @@ class _TaskFormContentState extends State<TaskFormContent>
     try {
       final desc = _descriptionController.text.trim();
       final prompt =
-          'Estimate the labor hours for this construction task: "$title". '
-          '${desc.isNotEmpty ? 'Description: "$desc". ' : ''}'
-          'Return only a number (decimal hours), nothing else.';
+          'Estima las horas de mano de obra para esta tarea de obra: «$title». ${desc.isNotEmpty ? 'Descripción: "$desc". ' : ''}Devuelve solo un número (horas en decimal), nada más.';
       final result = await _aiService.askQuestion(
         question: prompt,
         persona: _persona,
@@ -993,7 +987,7 @@ class _TaskFormContentState extends State<TaskFormContent>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('AI suggestions are unavailable right now.'),
+            content: Text('Las sugerencias de IA no están disponibles en este momento.'),
           ),
         );
       }
@@ -1037,7 +1031,7 @@ class _TaskFormContentState extends State<TaskFormContent>
   Widget _buildAutoAssignButton() {
     final theme = Theme.of(context);
     return Tooltip(
-      message: 'Auto-select based on skills & availability',
+      message: 'Seleccionar automáticamente según competencias y disponibilidad',
       child: InkWell(
         borderRadius: BorderRadius.circular(6),
         onTap: _isAutoAssigning ? null : _autoAssign,
@@ -1068,7 +1062,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                 ),
               const SizedBox(width: 4),
               Text(
-                'Auto',
+                'Automático',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -1111,14 +1105,14 @@ class _TaskFormContentState extends State<TaskFormContent>
       if (!mounted) return;
       if (proposal == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No matching team member found')),
+          const SnackBar(content: Text('No se ha encontrado ningún miembro del equipo adecuado')),
         );
       } else if (_selectedAssignedUserIds
           .contains(proposal.proposedAssigneeId)) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content:
-                Text('${proposal.proposedAssigneeName} is already assigned'),
+                Text('${proposal.proposedAssigneeName} ya tiene la tarea asignada'),
           ),
         );
       } else {
@@ -1127,7 +1121,7 @@ class _TaskFormContentState extends State<TaskFormContent>
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Added ${proposal.proposedAssigneeName}'),
+            content: Text('Se ha añadido a ${proposal.proposedAssigneeName}'),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -1135,7 +1129,7 @@ class _TaskFormContentState extends State<TaskFormContent>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Auto-assign failed: $e')),
+          SnackBar(content: Text('No se ha podido asignar automáticamente: $e')),
         );
       }
     } finally {
@@ -1189,7 +1183,7 @@ class _TaskFormContentState extends State<TaskFormContent>
         TextFormField(
           controller: _titleController,
           decoration: _buildInputDecoration(
-            label: 'Task Title',
+            label: 'Título de la tarea',
             icon: Icons.task_alt_rounded,
             isRequired: true,
           ),
@@ -1199,7 +1193,7 @@ class _TaskFormContentState extends State<TaskFormContent>
         TextFormField(
           controller: _descriptionController,
           decoration: _buildInputDecoration(
-            label: 'Description',
+            label: 'Descripción',
             icon: Icons.notes_rounded,
             showOptionalSuffix: false,
           ),
@@ -1218,7 +1212,7 @@ class _TaskFormContentState extends State<TaskFormContent>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildSectionHeader(
-                  title: 'Checklist',
+                  title: 'Lista de comprobación',
                   icon: Icons.checklist_rounded,
                   trailing: _existingTask!.hasChecklist
                       ? Container(
@@ -1280,7 +1274,7 @@ class _TaskFormContentState extends State<TaskFormContent>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSectionHeader(
-                title: 'Status',
+                title: 'Estado',
                 icon: Icons.table_chart_rounded,
               ),
               Table(
@@ -1294,7 +1288,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         child: Text(
-                          'Status',
+                          'Estado',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -1323,19 +1317,19 @@ class _TaskFormContentState extends State<TaskFormContent>
                             items: const [
                               DropdownMenuItem(
                                 value: 'not_started',
-                                child: Text('Not Started'),
+                                child: Text('Sin empezar'),
                               ),
                               DropdownMenuItem(
                                 value: 'working_on_it',
-                                child: Text('Working on it'),
+                                child: Text('En ello'),
                               ),
                               DropdownMenuItem(
                                 value: 'stuck',
-                                child: Text('Stuck'),
+                                child: Text('Atascada'),
                               ),
                               DropdownMenuItem(
                                 value: 'done',
-                                child: Text('Done'),
+                                child: Text('Terminada'),
                               ),
                             ],
                             onChanged: (value) {
@@ -1353,7 +1347,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         child: Text(
-                          'Priority',
+                          'Prioridad',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -1382,15 +1376,15 @@ class _TaskFormContentState extends State<TaskFormContent>
                             items: const [
                               DropdownMenuItem(
                                 value: 'low',
-                                child: Text('Low'),
+                                child: Text('Baja'),
                               ),
                               DropdownMenuItem(
                                 value: 'medium',
-                                child: Text('Medium'),
+                                child: Text('Media'),
                               ),
                               DropdownMenuItem(
                                 value: 'high',
-                                child: Text('High'),
+                                child: Text('Alta'),
                               ),
                             ],
                             onChanged: (value) {
@@ -1408,7 +1402,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         child: Text(
-                          'Type',
+                          'Tipo',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -1437,15 +1431,15 @@ class _TaskFormContentState extends State<TaskFormContent>
                             items: const [
                               DropdownMenuItem(
                                 value: TaskType.standard,
-                                child: Text('Standard'),
+                                child: Text('Estándar'),
                               ),
                               DropdownMenuItem(
                                 value: TaskType.summary,
-                                child: Text('Summary (group)'),
+                                child: Text('Resumen (grupo)'),
                               ),
                               DropdownMenuItem(
                                 value: TaskType.milestone,
-                                child: Text('Milestone'),
+                                child: Text('Hito'),
                               ),
                             ],
                             onChanged: (value) {
@@ -1483,7 +1477,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                       Padding(
                         padding: const EdgeInsets.only(top: 12),
                         child: Text(
-                          'Progress',
+                          'Progreso',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -1526,7 +1520,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                             ),
                             if (widget.taskId == null)
                               Text(
-                                'Progress is editable after task creation.',
+                                'El progreso se puede editar después de crear la tarea.',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: Theme.of(context)
                                       .colorScheme
@@ -1556,7 +1550,7 @@ class _TaskFormContentState extends State<TaskFormContent>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSectionHeader(
-                title: 'Assigned To',
+                title: 'Asignada a',
                 icon: Icons.group_rounded,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1565,7 +1559,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child:
-                            Text('${_selectedAssignedUserIds.length} selected'),
+                            Text('${_selectedAssignedUserIds.length} seleccionados'),
                       ),
                     _buildAutoAssignButton(),
                   ],
@@ -1580,8 +1574,8 @@ class _TaskFormContentState extends State<TaskFormContent>
                       (u) => u.id == userId,
                       orElse: () => AppUser(
                         id: userId,
-                        email: 'Unknown User',
-                        displayName: 'Unknown User',
+                        email: 'Usuario desconocido',
+                        displayName: 'Usuario desconocido',
                         workspaceId: '',
                         role: UserRole.fieldTechnician,
                         createdAt: DateTime.now(),
@@ -1619,7 +1613,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                     borderRadius: AppRadius.cardRadius,
                     value: null,
                     decoration: InputDecoration(
-                      hintText: 'Add team member...',
+                      hintText: 'Añadir miembro del equipo...',
                       hintStyle: TextStyle(
                           color: Theme.of(context)
                               .colorScheme
@@ -1690,7 +1684,7 @@ class _TaskFormContentState extends State<TaskFormContent>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSectionHeader(
-                title: 'Schedule',
+                title: 'Planificación',
                 icon: Icons.schedule_rounded,
               ),
               const SizedBox(height: 4),
@@ -1710,7 +1704,7 @@ class _TaskFormContentState extends State<TaskFormContent>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSectionHeader(
-                title: 'Parent Task',
+                title: 'Tarea principal',
                 icon: Icons.account_tree_rounded,
               ),
               Container(
@@ -1730,7 +1724,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                         borderRadius: AppRadius.cardRadius,
                         value: _selectedParentId,
                         decoration: InputDecoration(
-                          hintText: 'None (root level task)',
+                          hintText: 'Ninguna (tarea de primer nivel)',
                           hintStyle: TextStyle(
                               color: Theme.of(context)
                                   .colorScheme
@@ -1745,7 +1739,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                         items: [
                           const DropdownMenuItem<String?>(
                             value: null,
-                            child: Text('None (root level task)'),
+                            child: Text('Ninguna (tarea de primer nivel)'),
                           ),
                           ..._projectTasks
                               .where((t) => t.id != widget.taskId)
@@ -1781,11 +1775,11 @@ class _TaskFormContentState extends State<TaskFormContent>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSectionHeader(
-                title: 'Dependencies',
+                title: 'Dependencias',
                 icon: Icons.link_rounded,
               ),
               Text(
-                'Select tasks that must be completed before this task can start.',
+                'Selecciona las tareas que deben terminarse antes de que pueda empezar esta.',
                 style: TextStyle(
                     fontSize: 13,
                     color: Theme.of(context)
@@ -1809,7 +1803,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                         (t) => t.id == predId,
                         orElse: () => Task(
                           id: predId,
-                          title: 'Unknown Task',
+                          title: 'Tarea desconocida',
                           projectId: widget.projectId,
                           workspaceId: '',
                           createdAt: DateTime.now(),
@@ -1844,7 +1838,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                     borderRadius: AppRadius.cardRadius,
                     value: null,
                     decoration: InputDecoration(
-                      hintText: 'Add predecessor task...',
+                      hintText: 'Añadir tarea predecesora...',
                       hintStyle: TextStyle(
                           color: Theme.of(context)
                               .colorScheme
@@ -1918,7 +1912,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      'Recurring Task',
+                      'Tarea periódica',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -1940,7 +1934,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                     border: Border.all(color: AppColors.cardBorder),
                   ),
                   child: StackedField(
-                    label: 'Frequency',
+                    label: 'Frecuencia',
                     child: DropdownButtonFormField<String>(
                       borderRadius: AppRadius.cardRadius,
                       value: _recurrenceFrequency,
@@ -1952,18 +1946,18 @@ class _TaskFormContentState extends State<TaskFormContent>
                         ),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'daily', child: Text('Daily')),
+                        DropdownMenuItem(value: 'daily', child: Text('Diaria')),
                         DropdownMenuItem(
                           value: 'weekly',
-                          child: Text('Weekly'),
+                          child: Text('Semanal'),
                         ),
                         DropdownMenuItem(
                           value: 'biweekly',
-                          child: Text('Bi-weekly'),
+                          child: Text('Quincenal'),
                         ),
                         DropdownMenuItem(
                           value: 'monthly',
-                          child: Text('Monthly'),
+                          child: Text('Mensual'),
                         ),
                       ],
                       onChanged: (value) {
@@ -1976,7 +1970,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                 ),
                 const SizedBox(height: 12),
                 _buildDatePicker(
-                  label: 'End Date (optional)',
+                  label: 'Fecha de fin (opcional)',
                   icon: Icons.event_busy_rounded,
                   selectedDate: _recurrenceEndDate,
                   onTap: () async {
@@ -1999,9 +1993,9 @@ class _TaskFormContentState extends State<TaskFormContent>
                 TextFormField(
                   initialValue: _recurrenceMaxOccurrences?.toString() ?? '',
                   decoration: _buildInputDecoration(
-                    label: 'Max Occurrences',
+                    label: 'Máximo de repeticiones',
                     icon: Icons.pin_rounded,
-                    helperText: 'Leave empty for unlimited',
+                    helperText: 'Déjalo vacío para no poner límite',
                   ),
                   keyboardType: TextInputType.number,
                   onChanged: (value) {
@@ -2034,7 +2028,7 @@ class _TaskFormContentState extends State<TaskFormContent>
             Expanded(
               flex: 5,
               child: _buildDateSegment(
-                label: 'Start',
+                label: 'Inicio',
                 icon: Icons.play_arrow_rounded,
                 date: _selectedStartDate,
                 onTap: _selectStartDate,
@@ -2056,7 +2050,7 @@ class _TaskFormContentState extends State<TaskFormContent>
             Expanded(
               flex: 5,
               child: _buildDateSegment(
-                label: 'Due',
+                label: 'Fecha límite',
                 icon: Icons.flag_rounded,
                 date: _selectedDueDate,
                 onTap: _selectDueDate,
@@ -2072,7 +2066,7 @@ class _TaskFormContentState extends State<TaskFormContent>
             Expanded(
               flex: 5,
               child: _buildDateSegment(
-                label: 'End',
+                label: 'Fin',
                 icon: Icons.stop_circle_rounded,
                 date: _selectedEndDate,
                 onTap: _selectEndDate,
@@ -2206,7 +2200,7 @@ class _TaskFormContentState extends State<TaskFormContent>
               ),
               const SizedBox(width: 3),
               Text(
-                'Duration',
+                'Duración',
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
@@ -2303,7 +2297,7 @@ class _TaskFormContentState extends State<TaskFormContent>
             return SkillMultiSelector(
               workspaceId: workspaceId,
               selectedSkillIds: _selectedRequiredSkillIds,
-              label: 'Required Skills',
+              label: 'Competencias necesarias',
               onChanged: (skillIds) {
                 setState(() {
                   _selectedRequiredSkillIds = skillIds;
@@ -2342,11 +2336,11 @@ class _TaskFormContentState extends State<TaskFormContent>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSectionHeader(
-                title: 'Location',
+                title: 'Ubicación',
                 icon: Icons.location_on_rounded,
               ),
               Text(
-                'Link this task to a property or area (for restoration workflows).',
+                'Vincula esta tarea a un inmueble o zona (para flujos de restauración).',
                 style: TextStyle(
                     fontSize: 13,
                     color: Theme.of(context)
@@ -2408,7 +2402,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'Required Equipment',
+                  'Equipos necesarios',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -2450,8 +2444,8 @@ class _TaskFormContentState extends State<TaskFormContent>
                         Expanded(
                           child: Text(
                             _selectedAssetIds.isEmpty
-                                ? 'Select required equipment...'
-                                : 'Manage selected equipment...',
+                                ? 'Seleccionar equipos necesarios...'
+                                : 'Gestionar equipos seleccionados...',
                             style: TextStyle(
                               color: Theme.of(context)
                                   .colorScheme
@@ -2497,7 +2491,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                     padding:
                         const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                     child: Text(
-                      'No equipment selected',
+                      'No hay equipos seleccionados',
                       style: TextStyle(
                           color: Theme.of(context)
                               .colorScheme
@@ -2568,7 +2562,7 @@ class _TaskFormContentState extends State<TaskFormContent>
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Text(
-            'Save the task first to upload and manage files.',
+            'Guarda primero la tarea para subir y gestionar archivos.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: Theme.of(context)
                   .colorScheme
@@ -2592,7 +2586,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                     .onSurface
                     .withValues(alpha: 0.45)),
             const SizedBox(width: 8),
-            Text('Task Files', style: Theme.of(context).textTheme.titleMedium),
+            Text('Archivos de tareas', style: Theme.of(context).textTheme.titleMedium),
           ],
         ),
         const SizedBox(height: 16),
@@ -2635,7 +2629,7 @@ class _TaskFormContentState extends State<TaskFormContent>
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Text(
-            'Save the task first to add notes and comments.',
+            'Guarda primero la tarea para añadir notas y comentarios.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: Theme.of(context)
                   .colorScheme
@@ -2720,7 +2714,7 @@ class _TaskFormContentState extends State<TaskFormContent>
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        widget.taskId == null ? 'Create Task' : 'Save Changes',
+                        widget.taskId == null ? 'Crear tarea' : 'Guardar cambios',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 16,
@@ -2771,7 +2765,7 @@ class _TaskFormContentState extends State<TaskFormContent>
 
     if (!launched && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to open directions')),
+        const SnackBar(content: Text('No se han podido abrir las indicaciones')),
       );
     }
   }
@@ -2812,7 +2806,7 @@ class _TaskFormContentState extends State<TaskFormContent>
           if (customerName != null && customerName.isNotEmpty)
             _buildMetaChip(
               theme: theme,
-              label: 'Customer',
+              label: 'Cliente',
               value: customerName,
               maxWidth: maxChipWidth,
               onTap: customerId != null && customerId.isNotEmpty
@@ -2822,7 +2816,7 @@ class _TaskFormContentState extends State<TaskFormContent>
           if (address.isNotEmpty)
             _buildMetaChip(
               theme: theme,
-              label: 'Address',
+              label: 'Dirección',
               value: address,
               maxWidth: maxChipWidth,
               onTap: _openDirections,
@@ -2921,31 +2915,31 @@ class _TaskFormContentState extends State<TaskFormContent>
                         _buildTabChip(
                           index: 0,
                           icon: Icons.task_alt_rounded,
-                          label: 'Details',
+                          label: 'Detalles',
                           enabled: true,
                         ),
                         _buildTabChip(
                           index: 1,
                           icon: Icons.schedule_rounded,
-                          label: 'Schedule',
+                          label: 'Planificación',
                           enabled: true,
                         ),
                         _buildTabChip(
                           index: 2,
                           icon: Icons.inventory_2_rounded,
-                          label: 'Resources',
+                          label: 'Recursos',
                           enabled: true,
                         ),
                         _buildTabChip(
                           index: 3,
                           icon: Icons.attach_file_rounded,
-                          label: 'Files',
+                          label: 'Archivos',
                           enabled: true,
                         ),
                         _buildTabChip(
                           index: 4,
                           icon: Icons.comment_rounded,
-                          label: 'Notes',
+                          label: 'Notas',
                           enabled: true,
                         ),
                       ],

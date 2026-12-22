@@ -50,7 +50,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _busy ? null : _createSpecSheet,
         icon: const Icon(Icons.picture_as_pdf_outlined),
-        label: const Text('New specifications sheet'),
+        label: const Text('Nueva hoja de especificaciones'),
       ),
       body: StreamBuilder<List<SpecSheet>>(
         stream: _stream,
@@ -58,7 +58,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
           if (snap.hasError) {
             return Center(
               child: Text(UserFacingError.uiMessage(snap.error,
-                  action: 'load specifications sheets')),
+                  action: 'cargar las hojas de especificaciones')),
             );
           }
           if (!snap.hasData) {
@@ -87,14 +87,13 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
           const Icon(Icons.picture_as_pdf_outlined,
               size: 48, color: Colors.black38),
           const SizedBox(height: 12),
-          const Text('No specifications sheets yet',
+          const Text('Todavía no hay hojas de especificaciones',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
             child: Text(
-              'Pick budget items to include and generate a printable PDF. '
-              'Saved sheets can be downloaded, emailed or sent in a message.',
+              'Elige las partidas del presupuesto que quieras incluir y genera un PDF para imprimir. Las hojas guardadas se pueden descargar, enviar por correo o en un mensaje.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.black54),
             ),
@@ -103,7 +102,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
           FilledButton.icon(
             onPressed: _busy ? null : _createSpecSheet,
             icon: const Icon(Icons.picture_as_pdf_outlined),
-            label: const Text('New specifications sheet'),
+            label: const Text('Nueva hoja de especificaciones'),
           ),
         ],
       ),
@@ -140,8 +139,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
                             fontWeight: FontWeight.w600, fontSize: 15)),
                     const SizedBox(height: 4),
                     Text(
-                      '${sheet.itemCount} item${sheet.itemCount == 1 ? "" : "s"}'
-                      ' • Created ${_dateFmt.format(sheet.createdAt)}',
+                      '${sheet.itemCount} ${sheet.itemCount == 1 ? 'artículo' : 'artículos'} • Creada el ${_dateFmt.format(sheet.createdAt)}',
                       style:
                           const TextStyle(fontSize: 12, color: Colors.black54),
                     ),
@@ -149,7 +147,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
                 ),
               ),
               PopupMenuButton<String>(
-                tooltip: 'Actions',
+                tooltip: 'Acciones',
                 onSelected: (v) => _handleAction(v, sheet),
                 itemBuilder: (_) => [
                   const PopupMenuItem(
@@ -157,7 +155,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
                     child: Row(children: [
                       Icon(Icons.open_in_new, size: 18),
                       SizedBox(width: 10),
-                      Text('Open / Download'),
+                      Text('Abrir / Descargar'),
                     ]),
                   ),
                   const PopupMenuItem(
@@ -165,7 +163,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
                     child: Row(children: [
                       Icon(Icons.mail_outline, size: 18),
                       SizedBox(width: 10),
-                      Text('Email'),
+                      Text('Correo'),
                     ]),
                   ),
                   const PopupMenuItem(
@@ -173,7 +171,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
                     child: Row(children: [
                       Icon(Icons.chat_bubble_outline, size: 18),
                       SizedBox(width: 10),
-                      Text('Send in message'),
+                      Text('Enviar en un mensaje'),
                     ]),
                   ),
                   const PopupMenuDivider(),
@@ -183,7 +181,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
                       Icon(Icons.delete_outline,
                           size: 18, color: Colors.redAccent),
                       SizedBox(width: 10),
-                      Text('Delete', style: TextStyle(color: Colors.redAccent)),
+                      Text('Eliminar', style: TextStyle(color: Colors.redAccent)),
                     ]),
                   ),
                 ],
@@ -219,26 +217,26 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
   Future<void> _openSheet(SpecSheet sheet) async {
     final url = sheet.fileUrl;
     if (url == null || url.isEmpty) {
-      _toast('PDF is unavailable.');
+      _toast('El PDF no está disponible.');
       return;
     }
     final uri = Uri.parse(url);
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok) _toast('Could not open the PDF.');
+    if (!ok) _toast('No se ha podido abrir el PDF.');
   }
 
   Future<void> _deleteSheet(SpecSheet sheet) async {
     final confirm = await confirmDestructive(
       context,
-      title: 'Delete this sheet?',
-      message: 'This will permanently remove "${sheet.title}" and its PDF.',
+      title: '¿Eliminar esta hoja?',
+      message: 'Se eliminarán de forma permanente «${sheet.title}» y su PDF.',
     );
     if (!confirm) return;
     try {
       await ServiceLocator.specificationService.deleteSheet(sheet.id);
     } catch (e) {
       if (!mounted) return;
-      _toast(UserFacingError.uiMessage(e, action: 'delete sheet'));
+      _toast(UserFacingError.uiMessage(e, action: 'eliminar la hoja'));
     }
   }
 
@@ -259,10 +257,10 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
         },
       );
       if (!mounted) return;
-      _toast('Email sent to ${result.email}.');
+      _toast('Correo enviado a ${result.email}.');
     } catch (e) {
       if (!mounted) return;
-      _toast(UserFacingError.uiMessage(e, action: 'send email'));
+      _toast(UserFacingError.uiMessage(e, action: 'enviar el correo'));
     }
   }
 
@@ -271,7 +269,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
     final user = auth.appUser;
     final workspaceId = user?.currentWorkspaceId;
     if (user == null || workspaceId == null) {
-      _toast('You must be signed in to send a message.');
+      _toast('Debes iniciar sesión para enviar un mensaje.');
       return;
     }
 
@@ -314,15 +312,15 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
         conversationId: picked.id,
         workspaceId: workspaceId,
         senderId: user.id,
-        senderName: user.displayName ?? 'Unknown',
-        content: 'Specifications sheet: ${sheet.title}',
+        senderName: user.displayName ?? 'Desconocido',
+        content: 'Hoja de especificaciones: ${sheet.title}',
         attachments: [attachmentJson],
       );
       if (!mounted) return;
-      _toast('Sent to ${picked.subject ?? "conversation"}.');
+      _toast('Enviado a ${picked.subject ?? 'la conversación'}.');
     } catch (e) {
       if (!mounted) return;
-      _toast(UserFacingError.uiMessage(e, action: 'send message'));
+      _toast(UserFacingError.uiMessage(e, action: 'enviar el mensaje'));
     }
   }
 
@@ -343,7 +341,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
           .first;
     } catch (e) {
       if (!mounted) return;
-      _toast(UserFacingError.uiMessage(e, action: 'load budget items'));
+      _toast(UserFacingError.uiMessage(e, action: 'cargar las partidas del presupuesto'));
       return;
     }
 
@@ -351,8 +349,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
     final leafCount =
         items.where((b) => b.itemType == BudgetItemType.item).length;
     if (leafCount == 0) {
-      _toast('This project has no budget items yet. Add budget items first, '
-          'then generate a specifications sheet.');
+      _toast('Este proyecto todavía no tiene partidas de presupuesto. Añádelas primero y después genera la hoja de especificaciones.');
       return;
     }
 
@@ -360,8 +357,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
       context: context,
       builder: (_) => _BudgetItemPickerDialog(
         allItems: items,
-        defaultTitle: 'Specifications — ${widget.project.name} — '
-            '${DateFormat.yMMMd().format(DateTime.now())}',
+        defaultTitle: 'Especificaciones — ${widget.project.name} — ${DateFormat.yMMMd().format(DateTime.now())}',
       ),
     );
     if (result == null || result.selectedIds.isEmpty) return;
@@ -377,7 +373,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
 
       final auth = Provider.of<AuthProvider>(context, listen: false);
       final user = auth.appUser;
-      if (user == null) throw Exception('Not signed in');
+      if (user == null) throw Exception('No has iniciado sesión');
 
       final safeName =
           result.title.replaceAll(RegExp(r'[\\/\r\n]+'), ' ').trim();
@@ -402,9 +398,9 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: const Text('Specifications sheet saved.'),
+        content: const Text('Hoja de especificaciones guardada.'),
         action: SnackBarAction(
-          label: 'Preview',
+          label: 'Vista previa',
           onPressed: () async {
             try {
               await Printing.layoutPdf(
@@ -418,7 +414,7 @@ class _ProjectSpecificationsTabState extends State<ProjectSpecificationsTab> {
     } catch (e) {
       if (!mounted) return;
       _toast(
-          UserFacingError.uiMessage(e, action: 'generate specifications PDF'));
+          UserFacingError.uiMessage(e, action: 'generar el PDF de especificaciones'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -448,7 +444,7 @@ class _EmailSheetDialogState extends State<_EmailSheetDialog> {
   final _formKey = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   late final TextEditingController _subjectCtrl =
-      TextEditingController(text: 'Specifications: ${widget.defaultSubject}');
+      TextEditingController(text: 'Especificaciones: ${widget.defaultSubject}');
   final _messageCtrl = TextEditingController();
 
   @override
@@ -462,7 +458,7 @@ class _EmailSheetDialogState extends State<_EmailSheetDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Email specifications sheet'),
+      title: const Text('Enviar hoja de especificaciones por correo'),
       content: SizedBox(
         width: 460,
         child: Form(
@@ -475,13 +471,13 @@ class _EmailSheetDialogState extends State<_EmailSheetDialog> {
                 autofocus: true,
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
-                    labelText: 'Recipient email *',
+                    labelText: 'Correo del destinatario *',
                     border: OutlineInputBorder()),
                 validator: (v) {
                   final s = (v ?? '').trim();
-                  if (s.isEmpty) return 'Required';
+                  if (s.isEmpty) return 'Obligatorio';
                   if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s)) {
-                    return 'Enter a valid email';
+                    return 'Introduce un correo válido';
                   }
                   return null;
                 },
@@ -490,14 +486,14 @@ class _EmailSheetDialogState extends State<_EmailSheetDialog> {
               TextFormField(
                 controller: _subjectCtrl,
                 decoration: const InputDecoration(
-                    labelText: 'Subject', border: OutlineInputBorder()),
+                    labelText: 'Asunto', border: OutlineInputBorder()),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _messageCtrl,
                 maxLines: 4,
                 decoration: const InputDecoration(
-                    labelText: 'Message (optional)',
+                    labelText: 'Mensaje (opcional)',
                     border: OutlineInputBorder()),
               ),
             ],
@@ -507,10 +503,10 @@ class _EmailSheetDialogState extends State<_EmailSheetDialog> {
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel')),
+            child: const Text('Cancelar')),
         FilledButton.icon(
           icon: const Icon(Icons.send),
-          label: const Text('Send'),
+          label: const Text('Enviar'),
           onPressed: () {
             if (!_formKey.currentState!.validate()) return;
             Navigator.pop(
@@ -542,7 +538,7 @@ class _ConversationPickerDialog extends StatelessWidget {
       context.watch<WorkspaceProvider>().projectTerminology,
     ).toLowerCase();
     return AlertDialog(
-      title: Text('Send to $projectTermLower conversation'),
+      title: Text('Enviar a una conversación del $projectTermLower'),
       content: SizedBox(
         width: 480,
         height: 360,
@@ -551,8 +547,7 @@ class _ConversationPickerDialog extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.base),
                   child: Text(
-                    'No $projectTermLower conversations yet.\n'
-                    'Start one from the Messages tab, then try again.',
+                    'Todavía no hay conversaciones del $projectTermLower.\nInicia una desde la pestaña Mensajes e inténtalo de nuevo.',
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.black54),
                   ),
@@ -565,7 +560,7 @@ class _ConversationPickerDialog extends StatelessWidget {
                   final c = conversations[i];
                   final title = c.displayTitle.isNotEmpty
                       ? c.displayTitle
-                      : (c.subject ?? 'Conversation');
+                      : (c.subject ?? 'Conversación');
                   return ListTile(
                     leading: const Icon(Icons.chat_bubble_outline),
                     title: Text(title),
@@ -581,7 +576,7 @@ class _ConversationPickerDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
       ],
     );
@@ -697,9 +692,9 @@ class _BudgetItemPickerDialogState extends State<_BudgetItemPickerDialog> {
       contentPadding: const EdgeInsets.fromLTRB(0, 12, 0, 0),
       title: Row(
         children: [
-          const Expanded(child: Text('New specifications sheet')),
+          const Expanded(child: Text('Nueva hoja de especificaciones')),
           IconButton(
-            tooltip: 'Close',
+            tooltip: 'Cerrar',
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.close),
           ),
@@ -715,7 +710,7 @@ class _BudgetItemPickerDialogState extends State<_BudgetItemPickerDialog> {
               child: TextField(
                 controller: _titleCtrl,
                 decoration: const InputDecoration(
-                  labelText: 'Sheet title',
+                  labelText: 'Título de la hoja',
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -725,7 +720,7 @@ class _BudgetItemPickerDialogState extends State<_BudgetItemPickerDialog> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: TextField(
                 decoration: InputDecoration(
-                  hintText: 'Search items or descriptions...',
+                  hintText: 'Buscar artículos o descripciones...',
                   prefixIcon: const Icon(Icons.search, size: 20),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -742,7 +737,7 @@ class _BudgetItemPickerDialogState extends State<_BudgetItemPickerDialog> {
               child: Row(
                 children: [
                   Text(
-                    '${_selected.length} selected',
+                    '${_selected.length} seleccionados',
                     style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -753,11 +748,11 @@ class _BudgetItemPickerDialogState extends State<_BudgetItemPickerDialog> {
                     onPressed: visibleLeaves.isEmpty
                         ? null
                         : () => _selectAllVisible(visibleLeaves),
-                    child: const Text('Select all'),
+                    child: const Text('Seleccionar todo'),
                   ),
                   TextButton(
                     onPressed: _selected.isEmpty ? null : _clearAll,
-                    child: const Text('Clear'),
+                    child: const Text('Borrar'),
                   ),
                 ],
               ),
@@ -769,7 +764,7 @@ class _BudgetItemPickerDialogState extends State<_BudgetItemPickerDialog> {
                       child: Padding(
                         padding: EdgeInsets.all(AppSpacing.xl),
                         child: Text(
-                          'No matching budget items.',
+                          'No hay partidas del presupuesto que coincidan.',
                           style: TextStyle(color: Colors.black54),
                         ),
                       ),
@@ -782,11 +777,11 @@ class _BudgetItemPickerDialogState extends State<_BudgetItemPickerDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         FilledButton.icon(
           icon: const Icon(Icons.picture_as_pdf_outlined),
-          label: const Text('Generate & save'),
+          label: const Text('Generar y guardar'),
           onPressed: _selected.isEmpty || _titleCtrl.text.trim().isEmpty
               ? null
               : () => Navigator.pop(

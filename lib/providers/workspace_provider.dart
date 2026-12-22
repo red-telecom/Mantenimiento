@@ -34,7 +34,7 @@ class WorkspaceProvider with ChangeNotifier {
 
   String get projectTerminology {
     if (_workspaces.isEmpty) {
-      return 'Projects'; // Default terminology when no workspace loaded yet
+      return 'Proyectos'; // Default terminology when no workspace loaded yet
     }
 
     // Find the workspace matching the current workspace ID
@@ -42,7 +42,7 @@ class WorkspaceProvider with ChangeNotifier {
       (w) => w.workspaceId == _currentWorkspaceId,
       orElse: () => _workspaces.first,
     );
-    return activeWorkspace.projectTerminology ?? 'Projects';
+    return activeWorkspace.projectTerminology ?? 'Proyectos';
   }
 
   List<String> get enabledNavigationTabs {
@@ -59,7 +59,7 @@ class WorkspaceProvider with ChangeNotifier {
 
   String get currentWorkspaceName {
     if (_workspaces.isEmpty) {
-      return 'Projects';
+      return 'Proyectos';
     }
 
     final activeWorkspace = _workspaces.firstWhere(
@@ -95,7 +95,7 @@ class WorkspaceProvider with ChangeNotifier {
 
   String get currencyCode {
     if (_workspaces.isEmpty) {
-      return 'USD';
+      return 'EUR';
     }
 
     final activeWorkspace = _workspaces.firstWhere(
@@ -138,7 +138,7 @@ class WorkspaceProvider with ChangeNotifier {
   }
 
   String get defaultTaxName {
-    if (_workspaces.isEmpty) return 'Tax';
+    if (_workspaces.isEmpty) return 'Impuesto';
     final activeWorkspace = _workspaces.firstWhere(
       (w) => w.workspaceId == _currentWorkspaceId,
       orElse: () => _workspaces.first,

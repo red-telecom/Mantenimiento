@@ -51,11 +51,11 @@ class TableAddItemGroupRow extends StatelessWidget {
       child: Row(
         children: [
           if (leadingSpacing > 0) SizedBox(width: leadingSpacing),
-          actionButton(icon: Icons.add, label: 'Add Item', onTap: onAddItem),
+          actionButton(icon: Icons.add, label: 'Añadir artículo', onTap: onAddItem),
           const SizedBox(width: 16),
           actionButton(
             icon: Icons.create_new_folder_outlined,
-            label: 'Add Group',
+            label: 'Añadir grupo',
             onTap: onAddGroup,
           ),
         ],

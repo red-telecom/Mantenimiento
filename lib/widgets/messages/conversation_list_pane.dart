@@ -144,8 +144,8 @@ class _ConversationListPaneState extends State<ConversationListPane> {
 
         final hasSearchableConversations = scopedConversations.isNotEmpty;
         final searchHint = MediaQuery.of(context).size.width < AppBreakpoints.mobile
-            ? 'Search messages'
-            : 'Search conversations and messages';
+            ? 'Buscar mensajes'
+            : 'Buscar conversaciones y mensajes';
 
         return Column(
           children: [
@@ -182,7 +182,7 @@ class _ConversationListPaneState extends State<ConversationListPane> {
                       child: SelectableText(
                         UserFacingError.uiMessage(
                           snapshot.error,
-                          action: 'load data',
+                          action: 'cargar los datos',
                         ),
                       ),
                     );
@@ -241,7 +241,7 @@ class _ConversationListPaneState extends State<ConversationListPane> {
                           const SizedBox(height: 16),
                           Text(
                             activeQuery.isNotEmpty
-                                ? 'No results found'
+                                ? 'No se han encontrado resultados'
                                 : _getEmptyMessage(singular),
                             style: TextStyle(
                               color: ChromeColors.of(context)
@@ -294,7 +294,7 @@ class _ConversationListPaneState extends State<ConversationListPane> {
                   child: FilledButton.tonalIcon(
                     onPressed: () => widget.onSelectConversation('new'),
                     icon: const Icon(Icons.edit_outlined, size: 18),
-                    label: const Text('New Message'),
+                    label: const Text('Mensaje nuevo'),
                   ),
                 ),
               ),
@@ -316,7 +316,7 @@ class _ConversationListPaneState extends State<ConversationListPane> {
           opacity: hasSearchableConversations ? 1 : 0.5,
           child: ViewIconButton(
             icon: Icons.search,
-            tooltip: 'Search',
+            tooltip: 'Buscar',
             isSelected: false,
             onTap: _expandSearch,
           ),
@@ -332,13 +332,13 @@ class _ConversationListPaneState extends State<ConversationListPane> {
                 _buildScopeIconButton(
                   context,
                   null,
-                  'All conversations',
+                  'Todas las conversaciones',
                   Icons.all_inbox,
                 ),
                 _buildScopeIconButton(
                   context,
                   'direct',
-                  'Direct messages',
+                  'Mensajes directos',
                   Icons.person,
                 ),
                 _buildScopeIconButton(
@@ -350,13 +350,13 @@ class _ConversationListPaneState extends State<ConversationListPane> {
                 _buildScopeIconButton(
                   context,
                   'vendor',
-                  'Vendors',
+                  'Contratas',
                   Icons.store,
                 ),
                 _buildScopeIconButton(
                   context,
                   'customer',
-                  'Customers',
+                  'Clientes',
                   Icons.people,
                 ),
               ],
@@ -443,24 +443,24 @@ class _ConversationListPaneState extends State<ConversationListPane> {
 
   String _getEmptyMessage(String singular) {
     if (widget.filter == ConversationFilter.unread) {
-      return 'No unread messages';
+      return 'No hay mensajes sin leer';
     }
     if (widget.filter == ConversationFilter.archived) {
-      return 'No archived conversations';
+      return 'No hay conversaciones archivadas';
     }
     if (widget.scopeFilter == 'direct') {
-      return 'No direct messages';
+      return 'No hay mensajes directos';
     }
     if (widget.scopeFilter == 'project') {
-      return 'No ${singular.toLowerCase()} conversations';
+      return 'No hay conversaciones de ${singular.toLowerCase()}';
     }
     if (widget.scopeFilter == 'vendor') {
-      return 'No vendor conversations';
+      return 'No hay conversaciones con contratas';
     }
     if (widget.scopeFilter == 'customer') {
-      return 'No customer conversations';
+      return 'No hay conversaciones con clientes';
     }
-    return 'No messages yet';
+    return 'Todavía no hay mensajes';
   }
 
   Widget _buildScopeIconButton(
@@ -483,23 +483,23 @@ class _ConversationListPaneState extends State<ConversationListPane> {
     final chrome = ChromeColors.of(context);
 
     return PopupMenuButton<ConversationFilter>(
-      tooltip: 'Filters',
+      tooltip: 'Filtros',
       position: PopupMenuPosition.under,
       onSelected: widget.onFilterChanged,
       itemBuilder: (context) => [
         _buildFilterMenuItem(
           ConversationFilter.all,
-          'All',
+          'Todas',
           Icons.all_inbox_outlined,
         ),
         _buildFilterMenuItem(
           ConversationFilter.unread,
-          'Unread',
+          'Sin leer',
           Icons.mark_email_unread_outlined,
         ),
         _buildFilterMenuItem(
           ConversationFilter.archived,
-          'Archived',
+          'Archivado',
           Icons.archive_outlined,
         ),
       ],

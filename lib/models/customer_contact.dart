@@ -96,21 +96,21 @@ class CustomerContact {
   // Validation
   String? validate() {
     if (name.trim().isEmpty) {
-      return 'Name is required';
+      return 'El nombre es obligatorio';
     }
 
     if (email != null && email!.isNotEmpty && !_isValidEmail(email!)) {
-      return 'Invalid email format';
+      return 'Formato de correo no válido';
     }
 
     if (phone != null && phone!.isNotEmpty && !_isValidPhone(phone!)) {
-      return 'Invalid phone format';
+      return 'Formato de teléfono no válido';
     }
 
     if (mobilePhone != null &&
         mobilePhone!.isNotEmpty &&
         !_isValidPhone(mobilePhone!)) {
-      return 'Invalid cell phone format';
+      return 'Formato de móvil no válido';
     }
 
     return null;

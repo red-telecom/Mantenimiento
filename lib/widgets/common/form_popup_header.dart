@@ -65,7 +65,7 @@ class FormPopupHeader extends StatelessWidget {
                 icon: Icon(Icons.arrow_back,
                     color: Colors.white, size: iconSize),
                 onPressed: onBack,
-                tooltip: 'Back',
+                tooltip: 'Atrás',
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
@@ -88,7 +88,7 @@ class FormPopupHeader extends StatelessWidget {
           IconButton(
             icon: Icon(Icons.close, color: Colors.white, size: dense ? 20 : 24),
             onPressed: onClose,
-            tooltip: 'Close',
+            tooltip: 'Cerrar',
           ),
         ],
       ),

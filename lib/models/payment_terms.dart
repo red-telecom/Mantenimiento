@@ -10,19 +10,19 @@ enum PaymentTerms {
   String get displayName {
     switch (this) {
       case PaymentTerms.cod:
-        return 'COD (Cash on Delivery)';
+        return 'Contra reembolso';
       case PaymentTerms.net15:
-        return 'Net 15';
+        return '15 días';
       case PaymentTerms.net30:
-        return 'Net 30';
+        return '30 días';
       case PaymentTerms.net60:
-        return 'Net 60';
+        return '60 días';
       case PaymentTerms.net90:
-        return 'Net 90';
+        return '90 días';
       case PaymentTerms.dueOnReceipt:
-        return 'Due on Receipt';
+        return 'Pago a la recepción';
       case PaymentTerms.custom:
-        return 'Custom Terms';
+        return 'Condiciones personalizadas';
     }
   }
 

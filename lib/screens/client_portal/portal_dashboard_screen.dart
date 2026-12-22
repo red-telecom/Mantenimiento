@@ -92,7 +92,7 @@ class _PortalDashboardScreenState extends State<PortalDashboardScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = UserFacingError.uiMessage(e, action: 'load your dashboard');
+          _error = UserFacingError.uiMessage(e, action: 'cargar tu panel');
           _isLoading = false;
         });
       }
@@ -114,18 +114,18 @@ class _PortalDashboardScreenState extends State<PortalDashboardScreen> {
     final isPreview = PortalPreviewScope.of(context) != null;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Customer Portal'),
+        title: const Text('Portal del cliente'),
         actions: [
           if (!isPreview)
             IconButton(
               icon: const Icon(Icons.logout),
-              tooltip: 'Sign Out',
+              tooltip: 'Cerrar sesión',
               onPressed: _handleSignOut,
             ),
           if (isPreview)
             IconButton(
               icon: const Icon(Icons.close),
-              tooltip: 'Exit preview',
+              tooltip: 'Salir de la vista previa',
               onPressed: () {
                 if (Navigator.of(context).canPop()) {
                   Navigator.of(context).pop();
@@ -157,9 +157,9 @@ class _PortalDashboardScreenState extends State<PortalDashboardScreen> {
           children: [
             const Icon(Icons.error_outline, size: 64, color: AppColors.error),
             const SizedBox(height: 16),
-            Text(_error ?? 'Unable to load your dashboard right now.'),
+            Text(_error ?? 'Ahora mismo no se puede cargar tu panel.'),
             const SizedBox(height: 16),
-            ElevatedButton(onPressed: _loadData, child: const Text('Retry')),
+            ElevatedButton(onPressed: _loadData, child: const Text('Reintentar')),
           ],
         ),
       );
@@ -187,14 +187,14 @@ class _PortalDashboardScreenState extends State<PortalDashboardScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Welcome!',
+                          '¡Te damos la bienvenida!',
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         Text(
-                          _portalEmail ?? 'Portal user',
+                          _portalEmail ?? 'Usuario del portal',
                           style: const TextStyle(
                             color: AppColors.textSecondary,
                           ),
@@ -223,11 +223,11 @@ class _PortalDashboardScreenState extends State<PortalDashboardScreen> {
                 ),
                 title: Text(
                   _pendingActionCount == 1
-                      ? '1 document needs your attention'
-                      : '$_pendingActionCount documents need your attention',
+                      ? '1 documento requiere tu atención'
+                      : '$_pendingActionCount documentos requieren tu atención',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: const Text('Review, approve, or request changes'),
+                subtitle: const Text('Revisa, aprueba o solicita cambios'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
                   if (_pendingDocuments.length == 1) {
@@ -250,7 +250,7 @@ class _PortalDashboardScreenState extends State<PortalDashboardScreen> {
               Expanded(
                 child: _buildStatCard(
                   icon: Icons.folder,
-                  label: 'Projects',
+                  label: 'Proyectos',
                   value: _projects.length.toString(),
                   color: AppColors.success,
                 ),
@@ -259,7 +259,7 @@ class _PortalDashboardScreenState extends State<PortalDashboardScreen> {
               Expanded(
                 child: _buildStatCard(
                   icon: Icons.receipt_long,
-                  label: 'Invoices',
+                  label: 'Facturas',
                   value: _invoiceCount.toString(),
                   color: AppColors.info,
                 ),
@@ -270,9 +270,9 @@ class _PortalDashboardScreenState extends State<PortalDashboardScreen> {
           Card(
             child: ListTile(
               leading: const Icon(Icons.payments, color: AppColors.info),
-              title: const Text('View All Invoices'),
+              title: const Text('Ver todas las facturas'),
               subtitle: const Text(
-                'Open invoice list with due dates and status',
+                'Abrir la lista de facturas con fechas límite y estado',
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.go(
@@ -282,7 +282,7 @@ class _PortalDashboardScreenState extends State<PortalDashboardScreen> {
           ),
           const SizedBox(height: 24),
           const Text(
-            'Your Projects',
+            'Tus proyectos',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
@@ -299,7 +299,7 @@ class _PortalDashboardScreenState extends State<PortalDashboardScreen> {
                     ),
                     SizedBox(height: 12),
                     Text(
-                      'No projects yet',
+                      'Todavía no hay proyectos',
                       style: TextStyle(
                         fontSize: 18,
                         color: AppColors.textSecondary,
@@ -405,7 +405,7 @@ class _PortalDashboardScreenState extends State<PortalDashboardScreen> {
             const Padding(
               padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Text(
-                'Documents Needing Action',
+                'Documentos pendientes de acción',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),

@@ -34,7 +34,7 @@ class AssetDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Equipment Details'),
+        title: const Text('Detalles del equipo'),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
@@ -54,14 +54,14 @@ class AssetDetailScreen extends StatelessWidget {
           if (snapshot.hasError) {
             return Center(
               child: SelectableText(
-                UserFacingError.uiMessage(snapshot.error, action: 'load data'),
+                UserFacingError.uiMessage(snapshot.error, action: 'cargar los datos'),
               ),
             );
           }
 
           final asset = snapshot.data;
           if (asset == null) {
-            return const Center(child: Text('Equipment not found'));
+            return const Center(child: Text('Equipo no encontrado'));
           }
 
           return SingleChildScrollView(
@@ -98,22 +98,22 @@ class AssetDetailScreen extends StatelessWidget {
                   const SizedBox(height: 24),
                 ],
 
-                _buildInfoCard(context, 'Basic Information', [
-                  _InfoRow('Name', asset.name),
+                _buildInfoCard(context, 'Información básica', [
+                  _InfoRow('Nombre', asset.name),
                   if (asset.description != null)
-                    _InfoRow('Description', asset.description!),
+                    _InfoRow('Descripción', asset.description!),
                   if (asset.serialNumber != null)
-                    _InfoRow('Serial Number', asset.serialNumber!),
+                    _InfoRow('Número de serie', asset.serialNumber!),
                   _InfoRow(
-                    'Status',
+                    'Estado',
                     asset.status.isEmpty
-                        ? 'Unknown'
+                        ? 'Desconocido'
                         : asset.status[0].toUpperCase() +
                             asset.status.substring(1),
                   ),
-                  _InfoRow('Category', asset.category),
+                  _InfoRow('Categoría', asset.category),
                   if ((asset.location ?? '').isNotEmpty)
-                    _InfoRow('Location', asset.location!),
+                    _InfoRow('Ubicación', asset.location!),
                 ]),
                 const SizedBox(height: 16),
 
@@ -123,15 +123,15 @@ class AssetDetailScreen extends StatelessWidget {
                 ],
 
                 if (asset.purchaseDate != null || asset.purchasePrice != null)
-                  _buildInfoCard(context, 'Purchase Information', [
+                  _buildInfoCard(context, 'Información de compra', [
                     if (asset.purchaseDate != null)
                       _InfoRow(
-                        'Purchase Date',
+                        'Fecha de compra',
                         '${asset.purchaseDate!.year}-${asset.purchaseDate!.month.toString().padLeft(2, '0')}-${asset.purchaseDate!.day.toString().padLeft(2, '0')}',
                       ),
                     if (asset.purchasePrice != null)
                       _InfoRow(
-                        'Purchase Cost',
+                        'Coste de compra',
                         CurrencyUtils.formatCurrency(
                           asset.purchasePrice!,
                           context.read<WorkspaceProvider>().currencyCode,
@@ -158,7 +158,7 @@ class AssetDetailScreen extends StatelessWidget {
 
                 if (asset.notes != null) ...[
                   const SizedBox(height: 16),
-                  _buildInfoCard(context, 'Notes', [
+                  _buildInfoCard(context, 'Notas', [
                     _InfoRow('', asset.notes!),
                   ]),
                 ],
@@ -178,7 +178,7 @@ class AssetDetailScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Tags',
+              'Etiquetas',
               style: Theme.of(context)
                   .textTheme
                   .titleMedium
@@ -278,7 +278,7 @@ class AssetDetailScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Assignment',
+              'Asignación',
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -302,7 +302,7 @@ class AssetDetailScreen extends StatelessWidget {
                         SizedBox(
                           width: 140,
                           child: Text(
-                            'Assigned to $singular',
+                            'Asignado a $singular',
                             style: const TextStyle(
                               fontWeight: FontWeight.w500,
                             ),
@@ -310,7 +310,7 @@ class AssetDetailScreen extends StatelessWidget {
                         ),
                         Expanded(
                           child: project == null
-                              ? const Text('Unknown')
+                              ? const Text('Desconocido')
                               : InkWell(
                                   onTap: () =>
                                       context.push('/projects/${project.id}'),
@@ -336,7 +336,7 @@ class AssetDetailScreen extends StatelessWidget {
                 builder: (context, snapshot) {
                   final name = snapshot.data?.displayName?.isNotEmpty == true
                       ? snapshot.data!.displayName!
-                      : snapshot.data?.email ?? 'Team member';
+                      : snapshot.data?.email ?? 'Miembro del equipo';
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                     child: Row(
@@ -344,7 +344,7 @@ class AssetDetailScreen extends StatelessWidget {
                         const SizedBox(
                           width: 140,
                           child: Text(
-                            'Assigned to user',
+                            'Asignado a un usuario',
                             style: TextStyle(fontWeight: FontWeight.w500),
                           ),
                         ),
@@ -357,7 +357,7 @@ class AssetDetailScreen extends StatelessWidget {
             if (!hasProject && !hasUser)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Text('Not assigned to any ${singular.toLowerCase()}'),
+                child: Text('No está asignado a ningún ${singular.toLowerCase()}'),
               ),
             const SizedBox(height: 8),
             if (hasProject || hasUser)
@@ -366,12 +366,12 @@ class AssetDetailScreen extends StatelessWidget {
                   await assetService.unassignAsset(asset.id);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Equipment unassigned')),
+                      const SnackBar(content: Text('Equipo desasignado')),
                     );
                   }
                 },
                 icon: const Icon(Icons.close),
-                label: const Text('Unassign'),
+                label: const Text('Desasignar'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.warning,
                   foregroundColor: Colors.white,
@@ -396,14 +396,14 @@ class AssetDetailScreen extends StatelessWidget {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Equipment assigned to ${project.name}'),
+                          content: Text('Equipo asignado a ${project.name}'),
                         ),
                       );
                     }
                   }
                 },
                 icon: const Icon(Icons.add),
-                label: Text('Assign to $singular'),
+                label: Text('Asignar a $singular'),
               ),
           ],
         ),

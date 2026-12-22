@@ -134,7 +134,7 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
     if (scope == null) return;
     final name = await promptSavedViewName(
       context,
-      hintText: 'e.g. Roof inspection PDFs',
+      hintText: 'p. ej., PDF de inspecciones de cubierta',
     );
     if (name == null || name.isEmpty) return;
     final view = _FilesSavedView(
@@ -185,7 +185,7 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
       final file = await ServiceLocator.storageService.getFileWithTags(fileId);
       if (!mounted) return;
       if (file == null) {
-        _showDeepLinkError('This file is no longer available.');
+        _showDeepLinkError('Este archivo ya no está disponible.');
         return;
       }
       setState(() {
@@ -203,8 +203,7 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      _showDeepLinkError('Could not open the shared file. It may have been '
-          'deleted or you may not have access.');
+      _showDeepLinkError('No se ha podido abrir el archivo compartido. Puede que se haya eliminado o que no tengas acceso.');
     }
   }
 
@@ -344,7 +343,7 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
     if (hadFilter) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Filters cleared for the new view'),
+          content: Text('Filtros borrados para la nueva vista'),
           duration: Duration(seconds: 2),
         ),
       );
@@ -367,9 +366,9 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
         children: [
           const ModuleHeader(
             icon: Icons.folder_copy_outlined,
-            title: 'Files',
+            title: 'Archivos',
             description:
-                'All workspace files, organized by project, customer or tag.',
+                'Todos los archivos del espacio de trabajo, organizados por proyecto, cliente o etiqueta.',
           ),
           Expanded(
             child: isDesktop ? _buildDesktopLayout() : _buildMobileLayout(),
@@ -434,7 +433,7 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
     final selected = _scope is AllWorkspaceScope;
     return _ScopeTile(
       icon: Icons.folder_open_outlined,
-      label: 'All Files',
+      label: 'Todos los archivos',
       selected: selected,
       onTap: () => _setScope(const FilesScope.allWorkspace()),
     );
@@ -443,7 +442,7 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
   Widget _buildByCustomerSection() {
     if (_customers.isEmpty) return const SizedBox.shrink();
     return _SidebarSection(
-      title: 'By Customer',
+      title: 'Por cliente',
       children: _customers.map((c) {
         final selected = _scope is ByCustomerScope &&
             (_scope as ByCustomerScope).customerId == c.id;
@@ -461,7 +460,7 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
   Widget _buildByTagSection() {
     if (_tags.isEmpty) return const SizedBox.shrink();
     return _SidebarSection(
-      title: 'By Tag',
+      title: 'Por etiqueta',
       children: _tags.map((t) {
         final selected =
             _scope is ByTagScope && (_scope as ByTagScope).tagId == t.id;
@@ -480,14 +479,14 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
   Widget _buildByProjectSection() {
     final terminology = context.read<WorkspaceProvider>().projectTerminology;
     return _SidebarSection(
-      title: 'By ${singularProjectTerminology(terminology)}',
+      title: 'Por ${singularProjectTerminology(terminology)}',
       initiallyExpanded: true,
       children: [
         if (_projects.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base, vertical: AppSpacing.sm),
             child: Text(
-              'No $terminology.',
+              'No hay $terminology.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
           )
@@ -560,7 +559,7 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
                     ),
                   ),
                   Text(
-                    'Change',
+                    'Cambiar',
                     style: TextStyle(
                       color: AppColors.primary,
                       fontSize: 13,
@@ -591,16 +590,16 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
   String _scopeLabel() {
     final scope = _scope;
     return switch (scope) {
-      AllWorkspaceScope() => 'All Files',
+      AllWorkspaceScope() => 'Todos los archivos',
       ByCustomerScope(:final customerId) =>
         _customers.where((c) => c.id == customerId).firstOrNull?.name ??
-            '(deleted customer)',
+            '(cliente eliminado)',
       ByTagScope(:final tagId) =>
-        _tags.where((t) => t.id == tagId).firstOrNull?.name ?? '(deleted tag)',
+        _tags.where((t) => t.id == tagId).firstOrNull?.name ?? '(etiqueta eliminada)',
       ByProjectScope(:final projectId) =>
         _projects.where((p) => p.id == projectId).firstOrNull?.name ??
-            '(deleted project)',
-      null => 'Select a view',
+            '(proyecto eliminado)',
+      null => 'Selecciona una vista',
     };
   }
 
@@ -654,7 +653,7 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
 
     return switch (scope) {
       ByProjectScope(:final projectId) => _buildProjectPane(projectId),
-      AllWorkspaceScope() => _buildBrowserPane(scope, 'All Files'),
+      AllWorkspaceScope() => _buildBrowserPane(scope, 'Todos los archivos'),
       ByCustomerScope(:final customerId) => () {
           final customer =
               _customers.where((c) => c.id == customerId).firstOrNull;
@@ -739,12 +738,12 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Select a view',
+              'Selecciona una vista',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(
-              'Choose a scope from the sidebar to browse files.',
+              'Elige un ámbito en la barra lateral para explorar los archivos.',
               style: TextStyle(color: AppColors.textSecondary),
               textAlign: TextAlign.center,
             ),
@@ -772,12 +771,12 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              '${_capitalize(entity)} not available',
+              '${_capitalize(entity)} no disponible',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(
-              'This $entity may have been deleted or you no longer have access to it.',
+              'Puede que este $entity se haya eliminado o que ya no tengas acceso.',
               style: TextStyle(color: AppColors.textSecondary),
               textAlign: TextAlign.center,
             ),
@@ -785,7 +784,7 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
             TextButton(
               onPressed: () =>
                   setState(() => _scope = const FilesScope.allWorkspace()),
-              child: const Text('View all files'),
+              child: const Text('Ver todos los archivos'),
             ),
           ],
         ),
@@ -930,7 +929,7 @@ class _FilesSavedView {
     final dateRangeName = map['date_range'] as String?;
     return _FilesSavedView(
       id: map['id'] as String? ?? '',
-      name: map['name'] as String? ?? 'Saved view',
+      name: map['name'] as String? ?? 'Vista guardada',
       scope: scope,
       searchQuery: map['search_query'] as String? ?? '',
       filter: FilesFilter(

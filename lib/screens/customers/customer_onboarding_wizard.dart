@@ -65,7 +65,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
   final _companyNameController = TextEditingController();
   final _businessPhoneController = TextEditingController();
   final _businessEmailController = TextEditingController();
-  String _selectedCustomerType = 'Residential';
+  String _selectedCustomerType = 'Residencial';
   List<CustomerTypeConfig> _customerTypes = [];
   dynamic _customerTypeSubscription;
 
@@ -118,49 +118,49 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
 
   // Edit mode tab labels (5 tabs, no Review step)
   static const List<String> _editTabLabels = [
-    'Basic Info',
-    'Contacts',
-    'Address',
-    'Classification',
-    'Locations',
+    'Información básica',
+    'Contactos',
+    'Dirección',
+    'Clasificación',
+    'Ubicaciones',
   ];
 
   // Step configuration
   static const List<_StepConfig> _steps = [
     _StepConfig(
       number: 1,
-      title: 'Basic Info',
-      subtitle: "Let's start with the company details",
+      title: 'Información básica',
+      subtitle: "Empecemos por los datos de la empresa",
       icon: Icons.business,
     ),
     _StepConfig(
       number: 2,
-      title: 'Contacts',
-      subtitle: "Who should we reach out to?",
+      title: 'Contactos',
+      subtitle: "¿Con quién debemos contactar?",
       icon: Icons.people,
     ),
     _StepConfig(
       number: 3,
-      title: 'Address',
-      subtitle: "Where is this customer located?",
+      title: 'Dirección',
+      subtitle: "¿Dónde se encuentra este cliente?",
       icon: Icons.location_on,
     ),
     _StepConfig(
       number: 4,
-      title: 'Classification',
-      subtitle: 'How should we categorize this customer?',
+      title: 'Clasificación',
+      subtitle: '¿Cómo quieres clasificar a este cliente?',
       icon: Icons.category,
     ),
     _StepConfig(
       number: 5,
-      title: 'Locations',
-      subtitle: 'Add service locations for this customer',
+      title: 'Ubicaciones',
+      subtitle: 'Añade ubicaciones de servicio para este cliente',
       icon: Icons.location_on_outlined,
     ),
     _StepConfig(
       number: 6,
-      title: 'Review & Create',
-      subtitle: "Review the details before creating",
+      title: 'Revisar y crear',
+      subtitle: "Revisa los datos antes de crear",
       icon: Icons.check_circle,
     ),
   ];
@@ -298,7 +298,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'loading customer'),
+              UserFacingError.uiMessage(e, action: 'cargar el cliente'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -435,7 +435,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
         if (email.isNotEmpty && !_isValidEmail(email)) {
           setState(() {
             _showFieldErrors = true;
-            _validationMessage = 'Please enter a valid business email address';
+            _validationMessage = 'Introduce una dirección de correo profesional válida';
           });
           _shakeController.forward(from: 0);
           return false;
@@ -451,7 +451,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
         if (_contacts.isEmpty) {
           setState(() {
             _showFieldErrors = true;
-            _validationMessage = 'Please add at least one contact';
+            _validationMessage = 'Añade al menos un contacto';
           });
           _shakeController.forward(from: 0);
           return false;
@@ -460,7 +460,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
         if (!hasPrimary) {
           setState(() {
             _showFieldErrors = true;
-            _validationMessage = 'Please set one contact as primary';
+            _validationMessage = 'Marca un contacto como principal';
           });
           _shakeController.forward(from: 0);
           return false;
@@ -563,7 +563,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
       final workspaceId = authProvider.appUser?.currentWorkspaceId;
 
       if (workspaceId == null) {
-        throw Exception('No workspace found');
+        throw Exception('No se ha encontrado ningún espacio de trabajo');
       }
 
       final customer = Customer(
@@ -645,8 +645,8 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
 
       if (mounted) {
         final msg = _pendingLocations.isNotEmpty
-            ? 'Customer and ${_pendingLocations.length} location${_pendingLocations.length == 1 ? '' : 's'} created successfully!'
-            : 'Customer created successfully!';
+            ? 'Cliente y ${_pendingLocations.length} ${_pendingLocations.length == 1 ? 'ubicación creados' : 'ubicaciones creados'} correctamente'
+            : 'Cliente creado correctamente';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(msg), backgroundColor: AppColors.success),
         );
@@ -661,7 +661,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'creating customer'),
+              UserFacingError.uiMessage(e, action: 'crear el cliente'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -680,7 +680,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
         .appUser
         ?.currentWorkspaceId;
     if (workspaceId == null) {
-      _showValidationError('No workspace found');
+      _showValidationError('No se ha encontrado ningún espacio de trabajo');
       return;
     }
 
@@ -692,7 +692,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
     if (_contacts.isEmpty) {
       setState(() {
         _showFieldErrors = true;
-        _validationMessage = 'Please add at least one contact';
+        _validationMessage = 'Añade al menos un contacto';
       });
       _shakeController.forward(from: 0);
       return;
@@ -709,7 +709,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
     if (primaryCount == 0) {
       setState(() {
         _showFieldErrors = true;
-        _validationMessage = 'Please set one contact as primary';
+        _validationMessage = 'Marca un contacto como principal';
       });
       _shakeController.forward(from: 0);
       return;
@@ -768,7 +768,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Customer updated successfully'),
+            content: Text('Cliente actualizado correctamente'),
             backgroundColor: AppColors.success,
           ),
         );
@@ -778,7 +778,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
     } catch (e) {
       if (mounted) {
         _showValidationError(
-          UserFacingError.uiMessage(e, action: 'save customer'),
+          UserFacingError.uiMessage(e, action: 'guardar el cliente'),
         );
       }
     } finally {
@@ -801,13 +801,13 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
   Future<bool> _addOrUpdateContact({required bool promptForPrimary}) async {
     final name = _contactNameController.text.trim();
     if (name.isEmpty) {
-      _showValidationError('Contact name is required');
+      _showValidationError('El nombre del contacto es obligatorio');
       return false;
     }
 
     final email = _contactEmailController.text.trim();
     if (email.isNotEmpty && !_isValidEmail(email)) {
-      _showValidationError('Please enter a valid email address');
+      _showValidationError('Introduce un correo válido');
       return false;
     }
 
@@ -1075,7 +1075,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                 widget.onCancel?.call();
                 Navigator.of(context).pop();
               },
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             const Spacer(),
             AnimatedBuilder(
@@ -1098,7 +1098,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                         ),
                       )
                     : const Icon(Icons.check),
-                label: const Text('Save Changes'),
+                label: const Text('Guardar cambios'),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.xl,
@@ -1246,7 +1246,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
             TextButton.icon(
               onPressed: _previousStep,
               icon: const Icon(Icons.chevron_left),
-              label: const Text('Back'),
+              label: const Text('Atrás'),
             )
           else
             TextButton(
@@ -1254,7 +1254,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                 widget.onCancel?.call();
                 Navigator.of(context).pop();
               },
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
           const Spacer(),
           // Next/Create button
@@ -1283,7 +1283,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                           : Icons.arrow_forward,
                     ),
               label: Text(
-                _currentStep == _totalSteps - 1 ? 'Create Customer' : 'Next',
+                _currentStep == _totalSteps - 1 ? 'Crear cliente' : 'Siguiente',
               ),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(
@@ -1307,19 +1307,19 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Company Name
-          _buildFieldLabel('Company Name', required: false),
+          _buildFieldLabel('Nombre de la empresa', required: false),
           const SizedBox(height: 8),
           TextFormField(
             controller: _companyNameController,
             decoration: const InputDecoration(
-              hintText: 'Enter company name',
+              hintText: 'Introduce el nombre de la empresa',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.business),
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            'Leave blank if this is an individual customer',
+            'Déjalo en blanco si es un cliente particular',
             style: TextStyle(
               fontSize: 12,
               color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
@@ -1335,12 +1335,12 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
               final phoneField = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildFieldLabel('Business Phone', required: false),
+                  _buildFieldLabel('Teléfono de la empresa', required: false),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _businessPhoneController,
                     decoration: const InputDecoration(
-                      hintText: 'Main phone number',
+                      hintText: 'Teléfono principal',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.phone),
                     ),
@@ -1351,12 +1351,12 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
               final emailField = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildFieldLabel('Business Email', required: false),
+                  _buildFieldLabel('Correo de la empresa', required: false),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _businessEmailController,
                     decoration: const InputDecoration(
-                      hintText: 'Main email address',
+                      hintText: 'Correo principal',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.email),
                     ),
@@ -1386,7 +1386,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
           const SizedBox(height: 24),
 
           // Customer Type
-          _buildFieldLabel('Customer Type', required: true),
+          _buildFieldLabel('Tipo de cliente', required: true),
           const SizedBox(height: 8),
           Builder(
             builder: (context) {
@@ -1404,7 +1404,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                   if (!hasCurrentType && _selectedCustomerType.isNotEmpty)
                     DropdownMenuItem(
                       value: _selectedCustomerType,
-                      child: Text('$_selectedCustomerType (removed)'),
+                      child: Text('$_selectedCustomerType (eliminado)'),
                     ),
                   ..._customerTypes.map((type) {
                     return DropdownMenuItem(
@@ -1458,9 +1458,8 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                   Expanded(
                     child: Text(
                       _contacts.isEmpty
-                          ? 'Add at least one contact. After saving, mark '
-                                'one as the primary contact to continue.'
-                          : 'Mark one contact as primary to continue.',
+                          ? 'Añade al menos un contacto. Después de guardar, marca uno como contacto principal para continuar.'
+                          : 'Marca un contacto como principal para continuar.',
                       style: TextStyle(
                         color: AppColors.infoDark,
                         fontSize: 13,
@@ -1488,7 +1487,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        _isEditingContact ? 'Edit Contact' : 'Add Contact',
+                        _isEditingContact ? 'Editar contacto' : 'Añadir contacto',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: Theme.of(context).colorScheme.onSurface,
@@ -1506,7 +1505,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                             borderRadius: BorderRadius.circular(AppRadius.xs),
                           ),
                           child: Text(
-                            'Required',
+                            'Obligatorio',
                             style: TextStyle(
                               fontSize: 11,
                               color: AppColors.warningDark,
@@ -1519,11 +1518,11 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Name *',
+                    label: 'Nombre *',
                     child: TextFormField(
                       controller: _contactNameController,
                       decoration: const InputDecoration(
-                        hintText: 'Contact name',
+                        hintText: 'Nombre del contacto',
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.person),
                       ),
@@ -1531,11 +1530,11 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                   ),
                   const SizedBox(height: 12),
                   StackedField(
-                    label: 'Title / Role',
+                    label: 'Cargo / función',
                     child: TextFormField(
                       controller: _contactTitleController,
                       decoration: const InputDecoration(
-                        hintText: 'e.g., Project Manager, Owner',
+                        hintText: 'p. ej., Jefe de proyecto, Propietario',
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.work),
                       ),
@@ -1543,7 +1542,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                   ),
                   const SizedBox(height: 12),
                   StackedField(
-                    label: 'Email',
+                    label: 'Correo',
                     child: TextFormField(
                       controller: _contactEmailController,
                       keyboardType: TextInputType.emailAddress,
@@ -1556,7 +1555,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                   ),
                   const SizedBox(height: 12),
                   StackedField(
-                    label: 'Phone',
+                    label: 'Teléfono',
                     child: TextFormField(
                       controller: _contactPhoneController,
                       keyboardType: TextInputType.phone,
@@ -1569,7 +1568,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                   ),
                   const SizedBox(height: 12),
                   StackedField(
-                    label: 'Cell Phone',
+                    label: 'Móvil',
                     child: TextFormField(
                       controller: _contactMobileController,
                       keyboardType: TextInputType.phone,
@@ -1587,7 +1586,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                       if (_isEditingContact)
                         TextButton(
                           onPressed: _clearContactForm,
-                          child: const Text('Cancel'),
+                          child: const Text('Cancelar'),
                         ),
                       const SizedBox(width: 8),
                       FilledButton.icon(
@@ -1596,7 +1595,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                         },
                         icon: Icon(_isEditingContact ? Icons.save : Icons.add),
                         label: Text(
-                          _isEditingContact ? 'Update Contact' : 'Add Contact',
+                          _isEditingContact ? 'Actualizar contacto' : 'Añadir contacto',
                         ),
                       ),
                     ],
@@ -1612,7 +1611,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
             Row(
               children: [
                 Text(
-                  'Contacts (${_contacts.length})',
+                  'Contactos (${_contacts.length})',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.onSurface,
@@ -1620,7 +1619,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                 ),
                 const Spacer(),
                 Text(
-                  '★ = Primary Contact',
+                  '★ = Contacto principal',
                   style: TextStyle(
                     fontSize: 12,
                     color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
@@ -1663,7 +1662,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                             borderRadius: BorderRadius.circular(AppRadius.xs),
                           ),
                           child: Text(
-                            'Primary',
+                            'Principal',
                             style: TextStyle(
                               fontSize: 10,
                               color: AppColors.warningDark,
@@ -1707,7 +1706,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                             children: [
                               Icon(Icons.star, size: 18),
                               SizedBox(width: 8),
-                              Text('Set as Primary'),
+                              Text('Marcar como principal'),
                             ],
                           ),
                         ),
@@ -1717,7 +1716,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                           children: [
                             Icon(Icons.edit, size: 18),
                             SizedBox(width: 8),
-                            Text('Edit'),
+                            Text('Editar'),
                           ],
                         ),
                       ),
@@ -1728,7 +1727,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                             Icon(Icons.delete, size: 18, color: Colors.red),
                             const SizedBox(width: 8),
                             const Text(
-                              'Delete',
+                              'Eliminar',
                               style: TextStyle(color: Colors.red),
                             ),
                           ],
@@ -1766,12 +1765,12 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildFieldLabel('Street Address', required: false),
+          _buildFieldLabel('Calle y número', required: false),
           const SizedBox(height: 8),
           TextFormField(
             controller: _addressController,
             decoration: const InputDecoration(
-              hintText: 'Start typing to search addresses...',
+              hintText: 'Empieza a escribir para buscar direcciones...',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.location_on),
             ),
@@ -1792,7 +1791,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                   SizedBox(width: 10),
-                  Text('Searching addresses...'),
+                  Text('Buscando direcciones...'),
                 ],
               ),
             ),
@@ -1835,12 +1834,12 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
               final cityField = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildFieldLabel('City', required: false),
+                  _buildFieldLabel('Localidad', required: false),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _cityController,
                     decoration: const InputDecoration(
-                      hintText: 'City',
+                      hintText: 'Localidad',
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -1903,13 +1902,13 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
               final countryField = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildFieldLabel('Country', required: false),
+                  _buildFieldLabel('País', required: false),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     borderRadius: AppRadius.cardRadius,
                     value: _selectedCountry,
                     decoration: const InputDecoration(
-                      hintText: 'Select country',
+                      hintText: 'Seleccionar país',
                       border: OutlineInputBorder(),
                     ),
                     items: CountryList.getCountries().map((country) {
@@ -1964,7 +1963,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Status
-          _buildFieldLabel('Status', required: false),
+          _buildFieldLabel('Estado', required: false),
           const SizedBox(height: 8),
           DropdownButtonFormField<CustomerStatus>(
             borderRadius: AppRadius.cardRadius,
@@ -1989,7 +1988,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
 
           // Source
           _buildFieldLabel(
-            'How did you acquire this customer?',
+            '¿Cómo conseguiste este cliente?',
             required: false,
           ),
           const SizedBox(height: 8),
@@ -1997,14 +1996,14 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
             borderRadius: AppRadius.cardRadius,
             value: _selectedSource,
             decoration: const InputDecoration(
-              hintText: 'Select source',
+              hintText: 'Seleccionar origen',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.source),
             ),
             items: [
               const DropdownMenuItem<CustomerSource?>(
                 value: null,
-                child: Text('Not specified'),
+                child: Text('Sin especificar'),
               ),
               ...CustomerSource.values.map((source) {
                 return DropdownMenuItem(
@@ -2020,11 +2019,11 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
           if (_selectedSource == CustomerSource.referral) ...[
             const SizedBox(height: 16),
             StackedField(
-              label: 'Referrer Name',
+              label: 'Nombre del recomendador',
               child: TextFormField(
                 controller: _referrerNameController,
                 decoration: const InputDecoration(
-                  hintText: 'Who referred this customer?',
+                  hintText: '¿Quién recomendó a este cliente?',
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.person_outline),
                 ),
@@ -2034,20 +2033,20 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
           const SizedBox(height: 20),
 
           // Parent Company
-          _buildFieldLabel('Parent Company', required: false),
+          _buildFieldLabel('Empresa matriz', required: false),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
             borderRadius: AppRadius.cardRadius,
             value: _selectedParentId,
             decoration: const InputDecoration(
-              hintText: 'Optional - for sub-companies',
+              hintText: 'Opcional: para filiales',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.account_tree),
             ),
             items: [
               const DropdownMenuItem<String?>(
                 value: null,
-                child: Text('None (Independent)'),
+                child: Text('Ninguna (independiente)'),
               ),
               ..._availableParents.map((parent) {
                 return DropdownMenuItem<String?>(
@@ -2064,8 +2063,8 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
 
           // Tax Exempt
           CheckboxListTile(
-            title: const Text('Tax Exempt'),
-            subtitle: const Text('Customer is exempt from sales tax'),
+            title: const Text('Exento de impuestos'),
+            subtitle: const Text('El cliente está exento del impuesto sobre las ventas'),
             value: _taxExempt,
             onChanged: (value) {
               setState(() => _taxExempt = value ?? false);
@@ -2076,12 +2075,12 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
           const SizedBox(height: 20),
 
           // Notes
-          _buildFieldLabel('Notes', required: false),
+          _buildFieldLabel('Notas', required: false),
           const SizedBox(height: 8),
           TextFormField(
             controller: _notesController,
             decoration: const InputDecoration(
-              hintText: 'Add any internal notes about this customer...',
+              hintText: 'Añade notas internas sobre este cliente...',
               border: OutlineInputBorder(),
             ),
             maxLines: 3,
@@ -2102,7 +2101,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
             },
           ),
           const SizedBox(height: 20),
-          _buildFieldLabel('Account Owner', required: false),
+          _buildFieldLabel('Responsable de la cuenta', required: false),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             borderRadius: AppRadius.cardRadius,
@@ -2110,15 +2109,15 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                 ? _selectedOwnerId
                 : null,
             decoration: const InputDecoration(
-              hintText: 'Assign to a team member',
+              hintText: 'Asignar a un miembro del equipo',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.manage_accounts),
-              helperText: 'Assign this customer to a team member',
+              helperText: 'Asigna este cliente a un miembro del equipo',
             ),
             items: [
               const DropdownMenuItem<String>(
                 value: null,
-                child: Text('No owner assigned'),
+                child: Text('Sin responsable asignado'),
               ),
               ..._workspaceUsers.map((user) {
                 return DropdownMenuItem<String>(
@@ -2145,7 +2144,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'You can add locations now or later from the customer detail page.',
+            'Puedes añadir ubicaciones ahora o más tarde desde la ficha del cliente.',
             style: TextStyle(
               fontSize: 13,
               color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
@@ -2166,7 +2165,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
             child: OutlinedButton.icon(
               onPressed: () => _showAddLocationDialog(isCreateMode: true),
               icon: const Icon(Icons.add_location_alt_outlined, size: 18),
-              label: const Text('Add Location'),
+              label: const Text('Añadir ubicación'),
             ),
           ),
         ],
@@ -2201,7 +2200,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                 child: OutlinedButton.icon(
                   onPressed: () => _showAddLocationDialog(isCreateMode: false),
                   icon: const Icon(Icons.add_location_alt_outlined, size: 18),
-                  label: const Text('Add Location'),
+                  label: const Text('Añadir ubicación'),
                 ),
               ),
             ],
@@ -2224,7 +2223,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
             ),
             const SizedBox(height: 12),
             Text(
-              'No locations yet',
+              'Todavía no hay ubicaciones',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -2234,8 +2233,8 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
             const SizedBox(height: 4),
             Text(
               isCreateMode
-                  ? 'Add service sites where work is performed.'
-                  : 'Add locations to track multiple service sites.',
+                  ? 'Añade los emplazamientos donde se realizan los trabajos.'
+                  : 'Añade ubicaciones para controlar varios emplazamientos de servicio.',
               style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45)),
             ),
           ],
@@ -2250,7 +2249,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
       onEdit: () => _showEditPendingLocation(index),
       onRemove: () => setState(() => _pendingLocations.removeAt(index)),
       removeIcon: Icons.close,
-      removeTooltip: 'Remove',
+      removeTooltip: 'Quitar',
     );
   }
 
@@ -2260,7 +2259,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
       onEdit: () => _showEditExistingLocation(location),
       onRemove: () => _archiveLocation(location),
       removeIcon: Icons.archive_outlined,
-      removeTooltip: 'Archive',
+      removeTooltip: 'Archivar',
     );
   }
 
@@ -2325,7 +2324,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
             IconButton(
               icon: const Icon(Icons.edit_outlined, size: 18),
               onPressed: onEdit,
-              tooltip: 'Edit',
+              tooltip: 'Editar',
               visualDensity: VisualDensity.compact,
             ),
             IconButton(
@@ -2414,12 +2413,12 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Archive Location'),
-        content: Text('Are you sure you want to archive "${location.name}"?'),
+        title: const Text('Archivar ubicación'),
+        content: Text('¿Seguro que quieres archivar «${location.name}»?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () async {
@@ -2427,7 +2426,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
               await _locationService.deleteLocation(location.id);
             },
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Archive'),
+            child: const Text('Archivar'),
           ),
         ],
       ),
@@ -2481,7 +2480,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                             Text(
                               _companyNameController.text.trim().isNotEmpty
                                   ? _companyNameController.text.trim()
-                                  : primaryContact?.name ?? 'New Customer',
+                                  : primaryContact?.name ?? 'Cliente nuevo',
                               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: Theme.of(context).colorScheme.onSurface,
@@ -2519,9 +2518,9 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                   // Contacts Section
                   _buildReviewSection(
                     icon: Icons.people,
-                    title: 'Contacts (${_contacts.length})',
+                    title: 'Contactos (${_contacts.length})',
                     content: _contacts.isEmpty
-                        ? 'No contacts added'
+                        ? 'No se han añadido contactos'
                         : _contacts
                               .map((c) {
                                 final info = [
@@ -2544,7 +2543,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                       _stateController.text.isNotEmpty)
                     _buildReviewSection(
                       icon: Icons.location_on,
-                      title: 'Address',
+                      title: 'Dirección',
                       content: [
                         _addressController.text,
                         [
@@ -2563,16 +2562,16 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                     const SizedBox(height: 16),
                     _buildReviewSection(
                       icon: Icons.category,
-                      title: 'Classification',
+                      title: 'Clasificación',
                       content: [
                         if (_selectedSource != null)
-                          'Source: ${_selectedSource!.displayName}',
+                          'Origen: ${_selectedSource!.displayName}',
                         if (_selectedSource == CustomerSource.referral &&
                             _referrerNameController.text.isNotEmpty)
-                          'Referrer: ${_referrerNameController.text}',
+                          'Recomendador: ${_referrerNameController.text}',
                         if (_selectedParentId != null)
-                          'Parent: ${_availableParents.firstWhere((p) => p.id == _selectedParentId).displayName}',
-                        if (_taxExempt) 'Tax Exempt: Yes',
+                          'Matriz: ${_availableParents.firstWhere((p) => p.id == _selectedParentId).displayName}',
+                        if (_taxExempt) 'Exento de impuestos: Sí',
                       ].join('\n'),
                     ),
                   ],
@@ -2582,7 +2581,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                     const SizedBox(height: 16),
                     _buildReviewSection(
                       icon: Icons.location_on_outlined,
-                      title: 'Locations (${_pendingLocations.length})',
+                      title: 'Ubicaciones (${_pendingLocations.length})',
                       content: _pendingLocations
                           .map((l) {
                             final addr = l.fullAddress;
@@ -2599,7 +2598,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
                     const SizedBox(height: 16),
                     _buildReviewSection(
                       icon: Icons.notes,
-                      title: 'Notes',
+                      title: 'Notas',
                       content: _notesController.text,
                     ),
                   ],
@@ -2612,7 +2611,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
           // Edit hint
           Center(
             child: Text(
-              'Click "Back" to make any changes before creating',
+              'Pulsa «Atrás» para hacer cambios antes de crear',
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
                 fontStyle: FontStyle.italic,

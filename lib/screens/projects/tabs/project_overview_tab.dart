@@ -172,7 +172,7 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
               onReset: () => showResetDashboardConfirmation(
                 context,
                 _controller,
-                title: 'Reset Overview',
+                title: 'Restablecer resumen',
               ),
             )
           else
@@ -181,7 +181,7 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
             OutlinedButton.icon(
               onPressed: () => _controller.toggleEditMode(),
               icon: const Icon(Icons.tune, size: 16),
-              label: const Text('Customize'),
+              label: const Text('Personalizar'),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(
                     horizontal: 10, vertical: AppSpacing.xs),
@@ -201,19 +201,19 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'All overview widgets are hidden',
+              'Todos los widgets del resumen están ocultos',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: AppSpacing.sm),
             const Text(
-              'Use Customize to show widgets and arrange your overview.',
+              'Usa Personalizar para mostrar widgets y organizar tu resumen.',
               style: TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.base),
             FilledButton.icon(
               onPressed: () => _controller.resetDefaults(),
               icon: const Icon(Icons.restore),
-              label: const Text('Reset Overview'),
+              label: const Text('Restablecer resumen'),
             ),
           ],
         ),
@@ -265,7 +265,7 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
         widget.project.latitude != null && widget.project.longitude != null;
     final formattedAddress = widget.project.address.isNotEmpty
         ? AddressFormatter.condense(widget.project.address)
-        : 'No address set';
+        : 'Sin dirección';
 
     return StreamBuilder<Customer?>(
       stream: widget.project.clientId != null
@@ -289,7 +289,7 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Site Info',
+                    'Información del emplazamiento',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -343,7 +343,7 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
                                     await launchUrl(uri);
                                   }
                                 },
-                                tooltip: 'Call ${primaryContact.phone}',
+                                tooltip: 'Llamar al ${primaryContact.phone}',
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(
                                   minWidth: 32,
@@ -359,13 +359,13 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
                                     scheme: 'mailto',
                                     path: primaryContact.email!,
                                     query:
-                                        'subject=${Uri.encodeComponent('Regarding your ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology).toLowerCase()}')}',
+                                        'subject=${Uri.encodeComponent('Sobre tu ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology).toLowerCase()}')}',
                                   );
                                   if (await canLaunchUrl(uri)) {
                                     await launchUrl(uri);
                                   }
                                 },
-                                tooltip: 'Email ${primaryContact.email}',
+                                tooltip: 'Enviar correo a ${primaryContact.email}',
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(
                                   minWidth: 32,
@@ -449,14 +449,14 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Recent Activity',
+                  'Actividad reciente',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 TextButton(
                   onPressed: () => _showAllActivityDialog(context),
-                  child: const Text('View All'),
+                  child: const Text('Ver todo'),
                 ),
               ],
             ),
@@ -468,7 +468,7 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
                   return const Padding(
                     padding: EdgeInsets.all(AppSpacing.base),
                     child: Text(
-                      'Unable to load activity',
+                      'No se ha podido cargar la actividad',
                       style: TextStyle(color: AppColors.textTertiary),
                     ),
                   );
@@ -493,7 +493,7 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
                     child: Center(
                       child: Text(
-                        'No recent activity for this ${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology).toLowerCase()}',
+                        'No hay actividad reciente en este ${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology).toLowerCase()}',
                         style: const TextStyle(color: AppColors.textSecondary),
                       ),
                     ),
@@ -522,7 +522,7 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Recent Activity'),
+          title: const Text('Actividad reciente'),
           contentPadding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
           content: SizedBox(
             width: dialogWidth,
@@ -534,7 +534,7 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
               ),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return const Center(child: Text('Unable to load activity'));
+                  return const Center(child: Text('No se ha podido cargar la actividad'));
                 }
                 if (!snapshot.hasData) {
                   return const Center(
@@ -545,7 +545,7 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
                     .where(_isProjectActivity)
                     .toList(growable: false);
                 if (items.isEmpty) {
-                  return const Center(child: Text('No recent activity'));
+                  return const Center(child: Text('No hay actividad reciente'));
                 }
                 return ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
@@ -560,7 +560,7 @@ class _ProjectOverviewTabState extends State<ProjectOverviewTab> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Close'),
+              child: const Text('Cerrar'),
             ),
           ],
         );
@@ -672,20 +672,20 @@ class _ActivityPreviewItem extends StatelessWidget {
     final difference = now.difference(timestamp);
 
     if (difference.inMinutes < 1) {
-      return 'just now';
+      return 'ahora mismo';
     }
     if (difference.inMinutes < 60) {
-      return '${difference.inMinutes}m ago';
+      return 'hace ${difference.inMinutes} min';
     }
     if (difference.inHours < 24) {
-      return '${difference.inHours}h ago';
+      return 'hace ${difference.inHours} h';
     }
     if (difference.inDays == 1) {
       return 'yesterday';
     }
     if (difference.inDays < 7) {
-      return '${difference.inDays}d ago';
+      return 'hace ${difference.inDays} d';
     }
-    return DateFormat('MMM d').format(timestamp);
+    return DateFormat('d MMM').format(timestamp);
   }
 }

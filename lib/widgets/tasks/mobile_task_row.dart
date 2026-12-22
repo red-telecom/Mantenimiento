@@ -72,7 +72,7 @@ class MobileTaskRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  task.isComplete ? 'Reopen' : 'Done',
+                  task.isComplete ? 'Reabrir' : 'Terminada',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -117,7 +117,7 @@ class MobileTaskRow extends StatelessWidget {
                 Icon(Icons.schedule, size: 22),
                 SizedBox(height: 4),
                 Text(
-                  'Reschedule',
+                  'Reprogramar',
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                 ),
               ],
@@ -133,7 +133,7 @@ class MobileTaskRow extends StatelessWidget {
                 Icon(Icons.delete_outline, size: 22),
                 SizedBox(height: 4),
                 Text(
-                  'Delete',
+                  'Eliminar',
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                 ),
               ],
@@ -149,10 +149,10 @@ class MobileTaskRow extends StatelessWidget {
 
   String _nextStatusLabel() {
     return switch (task.status) {
-      'not_started' => 'Working',
-      'working_on_it' => 'Stuck',
-      'stuck' => 'Not Started',
-      _ => 'Working',
+      'not_started' => 'Trabajando',
+      'working_on_it' => 'Atascada',
+      'stuck' => 'Sin empezar',
+      _ => 'Trabajando',
     };
   }
 
@@ -165,9 +165,9 @@ class MobileTaskRow extends StatelessWidget {
     };
 
     final (label, _) = switch (nextStatus) {
-      'working_on_it' => ('Working on it', AppColors.info),
-      'stuck' => ('Stuck', AppColors.error),
-      _ => ('Not Started', AppColors.textTertiary),
+      'working_on_it' => ('En ello', AppColors.info),
+      'stuck' => ('Atascada', AppColors.error),
+      _ => ('Sin empezar', AppColors.textTertiary),
     };
 
     HapticFeedback.lightImpact();
@@ -193,7 +193,7 @@ class MobileTaskRow extends StatelessWidget {
       initialDate: task.dueDate ?? today.add(const Duration(days: 1)),
       firstDate: today,
       lastDate: today.add(const Duration(days: 365)),
-      helpText: 'Reschedule "${task.title}"',
+      helpText: 'Reprogramar «${task.title}»',
     );
 
     if (picked != null && context.mounted) {
@@ -203,7 +203,7 @@ class MobileTaskRow extends StatelessWidget {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              '${task.title} rescheduled to ${picked.month}/${picked.day}',
+              '${task.title} reprogramada para el ${picked.day}/${picked.month}',
             ),
             duration: const Duration(seconds: 2),
           ),
@@ -216,17 +216,17 @@ class MobileTaskRow extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete task?'),
-        content: Text('Are you sure you want to delete "${task.title}"?'),
+        title: const Text('¿Eliminar la tarea?'),
+        content: Text('¿Seguro que quieres eliminar «${task.title}»?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -238,7 +238,7 @@ class MobileTaskRow extends StatelessWidget {
         ..clearSnackBars()
         ..showSnackBar(
           SnackBar(
-            content: Text('${task.title} deleted'),
+            content: Text('${task.title} eliminada'),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -487,8 +487,8 @@ class MobileTaskRow extends StatelessWidget {
         SnackBar(
           content: Text(
             wasComplete
-                ? '${task.title} reopened'
-                : '${task.title} marked done',
+                ? '${task.title} reabierta'
+                : '${task.title} marcada como terminada',
           ),
           duration: const Duration(seconds: 2),
         ),
@@ -576,15 +576,15 @@ class _CompactDueDate extends StatelessWidget {
 
     String label;
     if (diff == 0) {
-      label = 'Today';
+      label = 'Hoy';
     } else if (diff == 1) {
-      label = 'Tmrw';
+      label = 'Mañ.';
     } else if (diff == -1) {
-      label = 'Yest';
+      label = 'Ayer';
     } else if (isOverdue) {
       label = '${(-diff)}d';
     } else {
-      label = '${dueDate.month}/${dueDate.day}';
+      label = '${dueDate.day}/${dueDate.month}';
     }
 
     final color = isOverdue ? AppColors.error : AppColors.textTertiary;

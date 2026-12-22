@@ -50,7 +50,7 @@ class _InvitationAcceptanceScreenState
 
       if (invitation == null) {
         setState(() {
-          _errorMessage = 'Invitation not found or invalid';
+          _errorMessage = 'Invitación no encontrada o no válida';
           _isLoading = false;
         });
         return;
@@ -59,8 +59,8 @@ class _InvitationAcceptanceScreenState
       // Prefer context returned by token RPC. Fall back to direct queries for
       // environments that don't yet include the enriched RPC response.
       String workspaceName =
-          _nonEmptyOrNull(invitation.workspaceName) ?? 'Unknown Workspace';
-      if (workspaceName == 'Unknown Workspace') {
+          _nonEmptyOrNull(invitation.workspaceName) ?? 'Espacio de trabajo desconocido';
+      if (workspaceName == 'Espacio de trabajo desconocido') {
         try {
           final workspaceStream = _workspaceService.getWorkspace(
             invitation.workspaceId,
@@ -68,22 +68,22 @@ class _InvitationAcceptanceScreenState
           final workspaceData = await workspaceStream.first;
           workspaceName =
               _nonEmptyOrNull(workspaceData?['name'] as String?) ??
-              'Unknown Workspace';
+              'Espacio de trabajo desconocido';
         } catch (e) {
           AppLogger.error('Failed to fetch workspace name', error: e);
         }
       }
 
       String inviterName =
-          _nonEmptyOrNull(invitation.inviterName) ?? 'A team member';
-      if (inviterName == 'A team member') {
+          _nonEmptyOrNull(invitation.inviterName) ?? 'Un miembro del equipo';
+      if (inviterName == 'Un miembro del equipo') {
         try {
           final inviter = await _userService.getUserById(invitation.invitedBy);
           if (inviter != null) {
             inviterName =
                 _nonEmptyOrNull(inviter.displayName) ??
                 _nonEmptyOrNull(inviter.email) ??
-                'A team member';
+                'Un miembro del equipo';
           }
         } catch (e) {
           AppLogger.error('Failed to fetch inviter name', error: e);
@@ -126,7 +126,7 @@ class _InvitationAcceptanceScreenState
     } catch (e) {
       AppLogger.error('Failed to load invitation', error: e);
       setState(() {
-        _errorMessage = 'Failed to load invitation';
+        _errorMessage = 'No se ha podido cargar la invitación';
         _isLoading = false;
       });
     }
@@ -164,7 +164,7 @@ class _InvitationAcceptanceScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: SelectableText(
-              'Failed to accept invitation: $e',
+              'No se ha podido aceptar la invitación: $e',
               style: const TextStyle(color: Colors.white),
             ),
             backgroundColor: AppColors.error,
@@ -200,11 +200,11 @@ class _InvitationAcceptanceScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Workspace Invitation'),
+        title: const Text('Invitación a un espacio de trabajo'),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () => context.go('/'),
-          tooltip: 'Close',
+          tooltip: 'Cerrar',
         ),
       ),
       body: _isLoading
@@ -234,7 +234,7 @@ class _InvitationAcceptanceScreenState
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () => context.go('/login'),
-              child: const Text('Go to Login'),
+              child: const Text('Ir a iniciar sesión'),
             ),
           ],
         ),
@@ -257,18 +257,18 @@ class _InvitationAcceptanceScreenState
               const Icon(Icons.access_time, size: 64, color: AppColors.warning),
               const SizedBox(height: 16),
               Text(
-                'Invitation Expired',
+                'Invitación caducada',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
               const Text(
-                'This invitation has expired. Please request a new invitation from the workspace admin.',
+                'Esta invitación ha caducado. Pide una nueva al administrador del espacio de trabajo.',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: () => context.go('/login'),
-                child: const Text('Go to Login'),
+                child: const Text('Ir a iniciar sesión'),
               ),
             ],
           ),
@@ -291,18 +291,18 @@ class _InvitationAcceptanceScreenState
               ),
               const SizedBox(height: 16),
               Text(
-                'Already Accepted',
+                'Ya aceptada',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
               const Text(
-                'This invitation has already been accepted.',
+                'Esta invitación ya se ha aceptado.',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: () => context.go('/'),
-                child: const Text('Go to Dashboard'),
+                child: const Text('Ir al panel'),
               ),
             ],
           ),
@@ -329,20 +329,20 @@ class _InvitationAcceptanceScreenState
               ),
               const SizedBox(height: 24),
               Text(
-                'You\'ve been invited!',
+                '¡Tienes una invitación!',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 16),
               Text(
-                '$_inviterName has invited you to join $_workspaceName as a ${_roleName ?? invitation.role.displayName}.',
+                '$_inviterName te ha invitado a unirte a $_workspaceName como ${_roleName ?? invitation.role.displayName}.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: 8),
               Text(
-                'Invitation sent to: ${invitation.email}',
+                'Invitación enviada a: ${invitation.email}',
                 style: Theme.of(
                   context,
                 ).textTheme.bodyMedium?.copyWith(color: AppColors.textTertiary),
@@ -370,7 +370,7 @@ class _InvitationAcceptanceScreenState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'Email mismatch',
+                              'El correo no coincide',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.warningDark,
@@ -378,7 +378,7 @@ class _InvitationAcceptanceScreenState
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'You\'re logged in as ${authProvider.appUser?.email}, but this invitation was sent to ${invitation.email}. Please log in with the correct account.',
+                              'Has iniciado sesión como ${authProvider.appUser?.email}, pero esta invitación se envió a ${invitation.email}. Inicia sesión con la cuenta correcta.',
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: AppColors.warningDark,
@@ -402,7 +402,7 @@ class _InvitationAcceptanceScreenState
                       FilledButton(
                         onPressed: () =>
                             context.go('/login?from=/invite/${widget.token}'),
-                        child: const Text('Log In to Accept'),
+                        child: const Text('Iniciar sesión para aceptar'),
                       ),
                     ] else ...[
                       // New user, show sign up only
@@ -410,14 +410,14 @@ class _InvitationAcceptanceScreenState
                         onPressed: () => context.go(
                           '/signup?email=${Uri.encodeComponent(_invitation!.email)}&from=/invite/${widget.token}',
                         ),
-                        child: const Text('Sign Up to Accept'),
+                        child: const Text('Crear cuenta para aceptar'),
                       ),
                     ],
                   ] else if (emailMismatch) ...[
                     // Email mismatch - show option to switch accounts
                     OutlinedButton(
                       onPressed: () => context.go('/'),
-                      child: const Text('Go to Dashboard'),
+                      child: const Text('Ir al panel'),
                     ),
                     const SizedBox(width: 16),
                     FilledButton(
@@ -428,13 +428,13 @@ class _InvitationAcceptanceScreenState
                           context.go('/login?from=/invite/${widget.token}');
                         }
                       },
-                      child: const Text('Switch Account'),
+                      child: const Text('Cambiar de cuenta'),
                     ),
                   ] else ...[
                     // Email matches - show accept/decline
                     OutlinedButton(
                       onPressed: _isAccepting ? null : _declineInvitation,
-                      child: const Text('Decline'),
+                      child: const Text('Rechazar'),
                     ),
                     const SizedBox(width: 16),
                     FilledButton(
@@ -448,7 +448,7 @@ class _InvitationAcceptanceScreenState
                                 color: Colors.white,
                               ),
                             )
-                          : const Text('Accept Invitation'),
+                          : const Text('Aceptar invitación'),
                     ),
                   ],
                 ],

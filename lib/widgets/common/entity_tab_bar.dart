@@ -94,7 +94,7 @@ class _EntityTabBarState extends State<EntityTabBar> {
     if (index >= 0 && index < widget.tabs.length) {
       return widget.tabs[index].label;
     }
-    return 'More';
+    return 'Más';
   }
 
   String _getTabName(int index) {
@@ -252,7 +252,7 @@ class _EntityTabBarState extends State<EntityTabBar> {
                 if (hasMoreTabs && isMobile) ...[
                   // More button for mobile
                   PopupMenuButton<int>(
-                    tooltip: 'More tabs',
+                    tooltip: 'Más pestañas',
                     onSelected: (index) {
                       _selectTab(index);
                     },
@@ -300,7 +300,7 @@ class _EntityTabBarState extends State<EntityTabBar> {
                           Text(
                             widget.controller.index >= moreTabsStartIndex
                                 ? _getTabName(widget.controller.index)
-                                : 'More',
+                                : 'Más',
                             style: TextStyle(
                               color:
                                   widget.controller.index >= moreTabsStartIndex

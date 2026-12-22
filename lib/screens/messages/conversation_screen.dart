@@ -23,7 +23,7 @@ class ConversationScreen extends StatelessWidget {
         conversationId: conversationId,
         workspaceId: appUser.currentWorkspaceId,
         currentUserId: appUser.id,
-        currentUserName: appUser.displayName ?? 'Unknown',
+        currentUserName: appUser.displayName ?? 'Desconocido',
         showDetailsToggle: false,
         onClose: () => context.pop(),
       ),

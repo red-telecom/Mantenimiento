@@ -67,7 +67,7 @@ class ProjectCompletionWidget extends StatelessWidget {
                     '$completedTasks/$totalTasks',
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.infoDark),
                   ),
-                  Text('Tasks Completed', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text('Tareas terminadas', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ),
             ),
@@ -87,7 +87,7 @@ class ProjectCompletionWidget extends StatelessWidget {
                     '${avgCompletion.toStringAsFixed(1)}%',
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.successDark),
                   ),
-                  Text('Avg Completion', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text('Avance medio', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ),
             ),
@@ -183,7 +183,7 @@ class ProjectCompletionWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology)} Details',
+              'Detalles de ${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology)}',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -217,7 +217,7 @@ class ProjectCompletionWidget extends StatelessWidget {
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       Text(
-                        '${report.completedTasks}/${report.totalTasks} tasks',
+                        '${report.completedTasks}/${report.totalTasks} tareas',
                         style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                       ),
                     ],
@@ -241,9 +241,9 @@ class ProjectCompletionWidget extends StatelessWidget {
           children: [
             Icon(Icons.check_circle_outline, size: 64, color: chrome.scaffoldTextSecondary),
             const SizedBox(height: 16),
-            Text('No completion data available', style: TextStyle(fontSize: 18, color: chrome.scaffoldText)),
+            Text('No hay datos de avance disponibles', style: TextStyle(fontSize: 18, color: chrome.scaffoldText)),
             const SizedBox(height: 8),
-            Text('Create ${context.read<WorkspaceProvider>().projectTerminology.toLowerCase()} and tasks to see completion reports', style: TextStyle(fontSize: 14, color: chrome.scaffoldTextSecondary)),
+            Text('Crea ${context.read<WorkspaceProvider>().projectTerminology.toLowerCase()} y tareas para ver informes de avance', style: TextStyle(fontSize: 14, color: chrome.scaffoldTextSecondary)),
           ],
         ),
       ),

@@ -57,7 +57,7 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter a template name'),
+          content: Text('Introduce un nombre para la plantilla'),
           backgroundColor: AppColors.warning,
         ),
       );
@@ -69,7 +69,7 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
     try {
       final authProvider = context.read<AuthProvider>();
       final userId = authProvider.appUser?.id;
-      if (userId == null) throw Exception('User not authenticated');
+      if (userId == null) throw Exception('Usuario no autenticado');
 
       await ServiceLocator.projectTemplateService.createTemplateFromProject(
         projectId: widget.projectId,
@@ -86,7 +86,7 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
       if (mounted) {
         Navigator.of(context).pop(true);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Template saved successfully')),
+          const SnackBar(content: Text('Plantilla guardada')),
         );
       }
     } catch (e) {
@@ -95,7 +95,7 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'saving template'),
+              UserFacingError.uiMessage(e, action: 'guardar la plantilla'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -115,7 +115,7 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
             color: Theme.of(context).colorScheme.primary,
           ),
           const SizedBox(width: 12),
-          const Text('Save as Template'),
+          const Text('Guardar como plantilla'),
         ],
       ),
       content: SizedBox(
@@ -126,16 +126,16 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Save this project\'s settings as a reusable template for future projects.',
+              'Guarda los ajustes de este proyecto como plantilla reutilizable para futuros proyectos.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 20),
             StackedField(
-              label: 'Template Name',
+              label: 'Nombre de la plantilla',
               child: TextField(
                 controller: _nameController,
                 decoration: const InputDecoration(
-                  hintText: 'e.g., Standard Residential Renovation',
+                  hintText: 'p. ej., Despliegue FTTH estándar',
                 ),
                 autofocus: true,
                 onSubmitted: (_) => _save(),
@@ -143,19 +143,19 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Description (optional)',
+              label: 'Descripción (opcional)',
               child: TextField(
                 controller: _descriptionController,
                 decoration: const InputDecoration(
                   hintText:
-                      'e.g., Template for standard home renovations with typical markups',
+                      'p. ej., Plantilla para despliegues FTTH estándar con los márgenes habituales',
                 ),
                 maxLines: 2,
               ),
             ),
             const SizedBox(height: 20),
             Text(
-              'What to include',
+              'Qué incluir',
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
@@ -164,24 +164,24 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
             ),
             const SizedBox(height: 8),
             _buildCheckbox(
-              label: '$singular settings',
-              subtitle: 'Pricing, markups, job type, budget',
+              label: 'Ajustes del $singular',
+              subtitle: 'Precios, márgenes, tipo de trabajo, presupuesto',
               value: true,
               enabled: false,
               onChanged: null,
               icon: Icons.settings,
             ),
             _buildCheckbox(
-              label: 'Tasks',
-              subtitle: 'Task list with hierarchy and descriptions',
+              label: 'Tareas',
+              subtitle: 'Lista de tareas con jerarquía y descripciones',
               value: _includeTasks,
               enabled: true,
               onChanged: (v) => setState(() => _includeTasks = v ?? true),
               icon: Icons.task_alt,
             ),
             _buildCheckbox(
-              label: 'Budget items',
-              subtitle: 'Budget structure with prices',
+              label: 'Partidas del presupuesto',
+              subtitle: 'Estructura del presupuesto con precios',
               value: _includeBudget,
               enabled: true,
               onChanged: (v) => setState(() => _includeBudget = v ?? true),
@@ -194,7 +194,7 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
       actions: [
         TextButton(
           onPressed: _isSaving ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         ElevatedButton.icon(
           onPressed: _isSaving ? null : _save,
@@ -205,7 +205,7 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.save, size: 18),
-          label: Text(_isSaving ? 'Saving...' : 'Save Template'),
+          label: Text(_isSaving ? 'Guardando...' : 'Guardar plantilla'),
         ),
       ],
     );

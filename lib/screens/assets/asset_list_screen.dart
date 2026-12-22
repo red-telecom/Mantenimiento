@@ -57,9 +57,9 @@ class _AssetListScreenState extends State<AssetListScreen>
   static const String _savedViewsPrefKey = 'saved_asset_views';
 
   static const _statusOptions = <({String id, String label})>[
-    (id: 'available', label: 'Available'),
-    (id: 'assigned', label: 'Assigned'),
-    (id: 'maintenance', label: 'Maintenance'),
+    (id: 'available', label: 'Disponible'),
+    (id: 'assigned', label: 'Asignado'),
+    (id: 'maintenance', label: 'Mantenimiento'),
   ];
 
   late AnimationController _pulseController;
@@ -169,7 +169,7 @@ class _AssetListScreenState extends State<AssetListScreen>
   Future<void> _saveCurrentView() async {
     final name = await promptSavedViewName(
       context,
-      hintText: 'e.g. Active equipment by name',
+      hintText: 'p. ej., Equipos activos por nombre',
     );
     if (name == null || name.isEmpty) return;
     final view = _AssetSavedView(
@@ -295,9 +295,9 @@ class _AssetListScreenState extends State<AssetListScreen>
           if (widget.showModuleHeader)
             const ModuleHeader(
               icon: Icons.inventory_2_outlined,
-              title: 'Equipment',
+              title: 'Equipos',
               description:
-                  'Owned equipment register — tools, machinery and tracked gear.',
+                  'Registro de equipos propios: herramientas, maquinaria y material con seguimiento.',
             ),
           _buildHeader(context),
           if (_selectionMode && _selectedIds.isNotEmpty)
@@ -311,7 +311,7 @@ class _AssetListScreenState extends State<AssetListScreen>
                     child: SelectableText(
                       UserFacingError.uiMessage(
                         snapshot.error,
-                        action: 'load data',
+                        action: 'cargar los datos',
                       ),
                     ),
                   );
@@ -340,7 +340,7 @@ class _AssetListScreenState extends State<AssetListScreen>
                         ),
                         const SizedBox(height: 16),
                         const Text(
-                          'No equipment matches these filters',
+                          'Ningún equipo coincide con estos filtros',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
@@ -348,7 +348,7 @@ class _AssetListScreenState extends State<AssetListScreen>
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'Try clearing the search or status filter',
+                          'Prueba a borrar la búsqueda o el filtro de estado',
                           style: TextStyle(color: AppColors.textSecondary),
                         ),
                         const SizedBox(height: 16),
@@ -362,7 +362,7 @@ class _AssetListScreenState extends State<AssetListScreen>
                             _activeSavedViewId = null;
                           }),
                           icon: const Icon(Icons.clear),
-                          label: const Text('Clear filters'),
+                          label: const Text('Borrar filtros'),
                         ),
                       ],
                     ),
@@ -399,8 +399,8 @@ class _AssetListScreenState extends State<AssetListScreen>
                     );
                   },
                   trailingBuilder: (context, cardWidth) => EntityCreateCard(
-                    title: 'New Equipment',
-                    subtitle: kIsWeb ? 'Click to add new equipment' : 'Tap to add new equipment',
+                    title: 'Nuevo equipo',
+                    subtitle: kIsWeb ? 'Haz clic para añadir un equipo' : 'Toca para añadir un equipo',
                     size: EntityCreateCardSize.regular,
                     minHeight: _getCreateCardHeight(cardWidth),
                     onTap: () => showAssetFormPopup(context),
@@ -416,7 +416,7 @@ class _AssetListScreenState extends State<AssetListScreen>
 
   Widget _buildHeader(BuildContext context) {
     return ViewToolbar(
-      searchHint: 'Search equipment...',
+      searchHint: 'Buscar equipos...',
       searchQuery: _searchQuery,
       onSearch: (query) => setState(() {
         _searchQuery = query;
@@ -446,7 +446,7 @@ class _AssetListScreenState extends State<AssetListScreen>
   Widget _buildRecordToggle() {
     final isRetired = _recordFilter == AssetRecordFilter.retired;
     return Tooltip(
-      message: isRetired ? 'Showing retired' : 'Show retired',
+      message: isRetired ? 'Mostrando retirados' : 'Mostrar retirados',
       child: InkWell(
         onTap: () {
           setState(() {
@@ -483,7 +483,7 @@ class _AssetListScreenState extends State<AssetListScreen>
 
   Widget _buildExportButton() {
     return Tooltip(
-      message: 'Export CSV',
+      message: 'Exportar CSV',
       child: InkWell(
         onTap: () => _exportFilteredToCsv(context),
         borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -506,7 +506,7 @@ class _AssetListScreenState extends State<AssetListScreen>
 
   Widget _buildScanButton() {
     return Tooltip(
-      message: 'Scan QR Code',
+      message: 'Escanear código QR',
       child: InkWell(
         onTap: () => context.push('/qr-scanner'),
         borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -533,7 +533,7 @@ class _AssetListScreenState extends State<AssetListScreen>
       children: [
         ViewIconButton(
           icon: Icons.grid_view,
-          tooltip: 'Cards',
+          tooltip: 'Tarjetas',
           isSelected: _viewType == AssetViewType.card,
           onTap: () {
             setState(() {
@@ -545,7 +545,7 @@ class _AssetListScreenState extends State<AssetListScreen>
         ),
         ViewIconButton(
           icon: Icons.view_list,
-          tooltip: 'Table',
+          tooltip: 'Tabla',
           isSelected: _viewType == AssetViewType.table,
           onTap: () {
             setState(() {
@@ -642,7 +642,7 @@ class _AssetListScreenState extends State<AssetListScreen>
           ),
           const SizedBox(height: 16),
           const Text(
-            'No equipment yet',
+            'Todavía no hay equipos',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -651,13 +651,13 @@ class _AssetListScreenState extends State<AssetListScreen>
           ),
           const SizedBox(height: 4),
           const Text(
-            'Add your first equipment to get started',
+            'Añade tu primer equipo para empezar',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 18),
           AnimatedEmptyStateCta(
             animation: _pulseAnimation,
-            label: 'Add Your First Equipment',
+            label: 'Añadir tu primer equipo',
             onTap: () {
               showAssetFormPopup(context);
             },
@@ -665,8 +665,8 @@ class _AssetListScreenState extends State<AssetListScreen>
           const SizedBox(height: 10),
           Text(
             kIsWeb
-                ? 'Click "Add Your First Equipment" to begin'
-                : 'Tap "Add Your First Equipment" to begin',
+                ? 'Haz clic en «Añadir tu primer equipo» para empezar'
+                : 'Toca «Añadir tu primer equipo» para empezar',
             style: const TextStyle(
               fontSize: 12,
               color: AppColors.textTertiary,
@@ -686,11 +686,11 @@ class _AssetListScreenState extends State<AssetListScreen>
   static const double _colGap = 12;
 
   static const _tableColumns = [
-    TableColumnSchema(id: 'name', label: 'Name', defaultWidth: _colName, minWidth: 100, maxWidth: 400),
-    TableColumnSchema(id: 'serial', label: 'Serial #', defaultWidth: _colSerial, minWidth: 80, maxWidth: 280),
-    TableColumnSchema(id: 'status', label: 'Status', defaultWidth: _colStatus, minWidth: 80, maxWidth: 200),
-    TableColumnSchema(id: 'description', label: 'Description', defaultWidth: _colDescription, minWidth: 100, maxWidth: 400),
-    TableColumnSchema(id: 'price', label: 'Purchase Price', defaultWidth: _colPrice, minWidth: 80, maxWidth: 200),
+    TableColumnSchema(id: 'name', label: 'Nombre', defaultWidth: _colName, minWidth: 100, maxWidth: 400),
+    TableColumnSchema(id: 'serial', label: 'N.º de serie', defaultWidth: _colSerial, minWidth: 80, maxWidth: 280),
+    TableColumnSchema(id: 'status', label: 'Estado', defaultWidth: _colStatus, minWidth: 80, maxWidth: 200),
+    TableColumnSchema(id: 'description', label: 'Descripción', defaultWidth: _colDescription, minWidth: 100, maxWidth: 400),
+    TableColumnSchema(id: 'price', label: 'Precio de compra', defaultWidth: _colPrice, minWidth: 80, maxWidth: 200),
   ];
 
   void _onColumnSortTap(String columnId) {
@@ -809,8 +809,8 @@ class _AssetListScreenState extends State<AssetListScreen>
         PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert, size: 20),
           itemBuilder: (_) => [
-            const PopupMenuItem(value: 'details', child: Text('View details')),
-            const PopupMenuItem(value: 'edit', child: Text('Edit')),
+            const PopupMenuItem(value: 'details', child: Text('Ver detalles')),
+            const PopupMenuItem(value: 'edit', child: Text('Editar')),
           ],
           onSelected: (value) {
             switch (value) {
@@ -949,7 +949,7 @@ class _AssetListScreenState extends State<AssetListScreen>
       final filtered = _applySorting(_filterAssets(allAssets));
       if (filtered.isEmpty) {
         messenger.showSnackBar(
-          const SnackBar(content: Text('No equipment to export')),
+          const SnackBar(content: Text('No hay equipos que exportar')),
         );
         return;
       }
@@ -988,7 +988,7 @@ class _AssetListScreenState extends State<AssetListScreen>
       if (!mounted) return;
       messenger.showSnackBar(
         SnackBar(
-          content: Text(UserFacingError.uiMessage(e, action: 'export equipment')),
+          content: Text(UserFacingError.uiMessage(e, action: 'exportar los equipos')),
         ),
       );
     }
@@ -1035,7 +1035,7 @@ class _AssetListScreenState extends State<AssetListScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            UserFacingError.uiMessage(error, action: 'complete this action'),
+            UserFacingError.uiMessage(error, action: 'completar esta acción'),
           ),
           backgroundColor: AppColors.error,
         ),
@@ -1059,7 +1059,7 @@ class _AssetListScreenState extends State<AssetListScreen>
     final ids = _selectedIds.toList();
     await _runBulkAction(
       () => assetService.bulkAssignToProject(ids, project.id),
-      'Assigned ${ids.length} equipment item${ids.length == 1 ? '' : 's'} to ${project.name}',
+      '${ids.length} ${ids.length == 1 ? 'equipo asignado' : 'equipos asignados'} a ${project.name}',
     );
   }
 
@@ -1071,20 +1071,19 @@ class _AssetListScreenState extends State<AssetListScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete equipment?'),
+        title: const Text('¿Eliminar equipos?'),
         content: Text(
-          'Permanently delete ${ids.length} equipment item${ids.length == 1 ? '' : 's'}? '
-          'This cannot be undone.',
+          '¿Eliminar definitivamente ${ids.length} equipo${ids.length == 1 ? '' : 's'}? No se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -1092,7 +1091,7 @@ class _AssetListScreenState extends State<AssetListScreen>
     if (confirmed != true) return;
     await _runBulkAction(
       () => assetService.bulkDelete(ids),
-      'Deleted ${ids.length} equipment item${ids.length == 1 ? '' : 's'}',
+      '${ids.length} ${ids.length == 1 ? 'equipo eliminado' : 'equipos eliminados'}',
     );
   }
 
@@ -1116,7 +1115,7 @@ class _AssetListScreenState extends State<AssetListScreen>
       child: Row(
         children: [
           Text(
-            '$count selected',
+            'Seleccionados: $count',
             style: TextStyle(
               fontWeight: FontWeight.w600,
               color: Theme.of(context).colorScheme.primary,
@@ -1125,39 +1124,39 @@ class _AssetListScreenState extends State<AssetListScreen>
           const SizedBox(width: 12),
           TextButton(
             onPressed: _exitSelectionMode,
-            child: const Text('Clear'),
+            child: const Text('Borrar'),
           ),
           const Spacer(),
           if (inRetiredView)
             ActionChip(
               avatar: const Icon(Icons.restart_alt, size: 16),
-              label: const Text('Mark active'),
+              label: const Text('Marcar como activos'),
               visualDensity: VisualDensity.compact,
               onPressed: () => _runBulkAction(
                 () => assetService.bulkUpdateStatus(
                   _selectedIds.toList(),
                   'available',
                 ),
-                'Marked $count equipment item${count == 1 ? '' : 's'} active',
+                '$count ${count == 1 ? 'equipo marcado como activo' : 'equipos marcados como activos'}',
               ),
             )
           else
             ActionChip(
               avatar: const Icon(Icons.archive_outlined, size: 16),
-              label: const Text('Retire'),
+              label: const Text('Retirar'),
               visualDensity: VisualDensity.compact,
               onPressed: () => _runBulkAction(
                 () => assetService.bulkUpdateStatus(
                   _selectedIds.toList(),
                   'retired',
                 ),
-                'Retired $count equipment item${count == 1 ? '' : 's'}',
+                '$count ${count == 1 ? 'equipo retirado' : 'equipos retirados'}',
               ),
             ),
           const SizedBox(width: 8),
           ActionChip(
             avatar: const Icon(Icons.assignment_ind_outlined, size: 16),
-            label: const Text('Assign'),
+            label: const Text('Asignar'),
             visualDensity: VisualDensity.compact,
             onPressed: () =>
                 _bulkAssignToProject(context, assetService, workspaceId),
@@ -1165,11 +1164,11 @@ class _AssetListScreenState extends State<AssetListScreen>
           const SizedBox(width: 8),
           ActionChip(
             avatar: const Icon(Icons.link_off, size: 16),
-            label: const Text('Unassign'),
+            label: const Text('Desasignar'),
             visualDensity: VisualDensity.compact,
             onPressed: () => _runBulkAction(
               () => assetService.bulkUnassign(_selectedIds.toList()),
-              'Unassigned $count equipment item${count == 1 ? '' : 's'}',
+              '$count ${count == 1 ? 'equipo desasignado' : 'equipos desasignados'}',
             ),
           ),
           const SizedBox(width: 8),
@@ -1180,7 +1179,7 @@ class _AssetListScreenState extends State<AssetListScreen>
               color: AppColors.error,
             ),
             label: const Text(
-              'Delete',
+              'Eliminar',
               style: TextStyle(color: AppColors.error),
             ),
             visualDensity: VisualDensity.compact,
@@ -1201,13 +1200,13 @@ class _AssetListScreenState extends State<AssetListScreen>
       if (!context.mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Equipment marked retired')));
+      ).showSnackBar(const SnackBar(content: Text('Equipo marcado como retirado')));
     } catch (error) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            UserFacingError.uiMessage(error, action: 'update equipment'),
+            UserFacingError.uiMessage(error, action: 'actualizar el equipo'),
           ),
         ),
       );
@@ -1253,7 +1252,7 @@ class _AssetSavedView {
         : AssetRecordFilter.active;
     return _AssetSavedView(
       id: map['id'] as String? ?? '',
-      name: map['name'] as String? ?? 'Saved view',
+      name: map['name'] as String? ?? 'Vista guardada',
       searchQuery: map['search_query'] as String? ?? '',
       viewType: viewType,
       sortColumn: map['sort_column'] as String?,
@@ -1359,7 +1358,7 @@ class _AssetFilterDialogState extends State<_AssetFilterDialog> {
               child: Row(
                 children: [
                   const Text(
-                    'Filters',
+                    'Filtros',
                     style:
                         TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
@@ -1374,7 +1373,7 @@ class _AssetFilterDialogState extends State<_AssetFilterDialog> {
                           _recordFilter = AssetRecordFilter.active;
                         });
                       },
-                      child: const Text('Clear all'),
+                      child: const Text('Borrar todo'),
                     ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
@@ -1392,7 +1391,7 @@ class _AssetFilterDialogState extends State<_AssetFilterDialog> {
                 children: [
                   _FilterSection(
                     icon: Icons.flag_outlined,
-                    title: 'Status',
+                    title: 'Estado',
                     subtitle: _statusLabel(_status),
                     isActive: _status != null,
                     child: SearchableFilterChips(
@@ -1400,17 +1399,17 @@ class _AssetFilterDialogState extends State<_AssetFilterDialog> {
                           .map((o) => (id: o.id, label: o.label))
                           .toList(),
                       selectedId: _status,
-                      allLabel: 'Any',
+                      allLabel: 'Cualquiera',
                       onAllSelected: () => setState(() => _status = null),
                       onItemSelected: (id) => setState(() => _status = id),
-                      searchHint: 'Search statuses...',
+                      searchHint: 'Buscar estados...',
                     ),
                   ),
                   const SizedBox(height: 12),
                   _FilterSection(
                     icon: Icons.category_outlined,
-                    title: 'Category',
-                    subtitle: _category ?? 'Any',
+                    title: 'Categoría',
+                    subtitle: _category ?? 'Cualquiera',
                     isActive: _category != null,
                     child: SearchableFilterChips(
                       items: widget.availableCategories.isEmpty
@@ -1421,25 +1420,25 @@ class _AssetFilterDialogState extends State<_AssetFilterDialog> {
                               .map((c) => (id: c.name, label: c.name))
                               .toList(),
                       selectedId: _category,
-                      allLabel: 'Any',
+                      allLabel: 'Cualquiera',
                       onAllSelected: () => setState(() => _category = null),
                       onItemSelected: (id) => setState(() => _category = id),
-                      searchHint: 'Search categories...',
+                      searchHint: 'Buscar categorías...',
                     ),
                   ),
                   const SizedBox(height: 12),
                   _FilterSection(
                     icon: Icons.local_offer_outlined,
-                    title: 'Tags',
+                    title: 'Etiquetas',
                     subtitle: _tags.isEmpty
-                        ? 'Any'
-                        : '${_tags.length} selected',
+                        ? 'Cualquiera'
+                        : 'Seleccionadas: ${_tags.length}',
                     isActive: _tags.isNotEmpty,
                     child: widget.availableTags.isEmpty
                         ? const Padding(
                             padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
                             child: Text(
-                              'No tags in this workspace yet.',
+                              'Todavía no hay etiquetas en este espacio de trabajo.',
                               style: TextStyle(
                                 fontSize: 13,
                                 color: AppColors.textSecondary,
@@ -1470,20 +1469,20 @@ class _AssetFilterDialogState extends State<_AssetFilterDialog> {
                   const SizedBox(height: 12),
                   _FilterSection(
                     icon: Icons.archive_outlined,
-                    title: 'Record',
+                    title: 'Registrar',
                     subtitle: _recordFilter == AssetRecordFilter.active
-                        ? 'Active'
-                        : 'Retired',
+                        ? 'Activo'
+                        : 'Retirado',
                     isActive: _recordFilter != AssetRecordFilter.active,
                     child: SegmentedButton<AssetRecordFilter>(
                       segments: const [
                         ButtonSegment(
                           value: AssetRecordFilter.active,
-                          label: Text('Active'),
+                          label: Text('Activo'),
                         ),
                         ButtonSegment(
                           value: AssetRecordFilter.retired,
-                          label: Text('Retired'),
+                          label: Text('Retirado'),
                         ),
                       ],
                       selected: {_recordFilter},
@@ -1505,7 +1504,7 @@ class _AssetFilterDialogState extends State<_AssetFilterDialog> {
                         ),
                         SizedBox(width: 8),
                         Text(
-                          'Saved Views',
+                          'Vistas guardadas',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -1559,12 +1558,12 @@ class _AssetFilterDialogState extends State<_AssetFilterDialog> {
                   TextButton.icon(
                     onPressed: widget.onSaveCurrentView,
                     icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                    label: const Text('Save View'),
+                    label: const Text('Guardar vista'),
                   ),
                   const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
@@ -1574,7 +1573,7 @@ class _AssetFilterDialogState extends State<_AssetFilterDialog> {
                       _tags,
                       _recordFilter,
                     ),
-                    child: const Text('Apply'),
+                    child: const Text('Aplicar'),
                   ),
                 ],
               ),
@@ -1586,7 +1585,7 @@ class _AssetFilterDialogState extends State<_AssetFilterDialog> {
   }
 
   static String _statusLabel(String? id) {
-    if (id == null) return 'Any';
+    if (id == null) return 'Cualquiera';
     final option = _State._statusOptions
         .where((o) => o.id == id)
         .firstOrNull;

@@ -39,7 +39,7 @@ class _ProjectGanttViewState extends State<ProjectGanttView> {
   late TimelineCalculator _calculator;
   late DateTime _rangeStart;
   late DateTime _rangeEnd;
-  String _currentView = 'Month';
+  String _currentView = 'Mes';
   bool _isSidebarCollapsed = false;
 
   static const double _rowHeight = 56.0;
@@ -207,19 +207,19 @@ class _ProjectGanttViewState extends State<ProjectGanttView> {
             bool changed = true;
             setState(() {
               switch (_currentView) {
-                case 'Year':
-                  _currentView = 'Quarter';
+                case 'Año':
+                  _currentView = 'Trimestre';
                   break;
-                case 'Quarter':
-                  _currentView = 'Month';
+                case 'Trimestre':
+                  _currentView = 'Mes';
                   break;
-                case 'Month':
-                  _currentView = 'Week';
+                case 'Mes':
+                  _currentView = 'Semana';
                   break;
-                case 'Week':
-                  _currentView = 'Day';
+                case 'Semana':
+                  _currentView = 'Día';
                   break;
-                case 'Day':
+                case 'Día':
                   changed = false;
                   return;
               }
@@ -233,19 +233,19 @@ class _ProjectGanttViewState extends State<ProjectGanttView> {
             bool changed = true;
             setState(() {
               switch (_currentView) {
-                case 'Day':
-                  _currentView = 'Week';
+                case 'Día':
+                  _currentView = 'Semana';
                   break;
-                case 'Week':
-                  _currentView = 'Month';
+                case 'Semana':
+                  _currentView = 'Mes';
                   break;
-                case 'Month':
-                  _currentView = 'Quarter';
+                case 'Mes':
+                  _currentView = 'Trimestre';
                   break;
-                case 'Quarter':
-                  _currentView = 'Year';
+                case 'Trimestre':
+                  _currentView = 'Año';
                   break;
-                case 'Year':
+                case 'Año':
                   changed = false;
                   return;
               }
@@ -382,7 +382,7 @@ class _ProjectGanttViewState extends State<ProjectGanttView> {
                                                   borderRadius: BorderRadius.circular(AppRadius.sm),
                                                 ),
                                                 child: const Text(
-                                                  'Today',
+                                                  'Hoy',
                                                   style: TextStyle(
                                                     color: Colors.white,
                                                     fontSize: 9,
@@ -441,7 +441,7 @@ class _ProjectGanttViewState extends State<ProjectGanttView> {
           Expanded(
             flex: 3,
             child: Text(
-              'Project',
+              'Proyecto',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -452,7 +452,7 @@ class _ProjectGanttViewState extends State<ProjectGanttView> {
           SizedBox(
             width: _isMobile ? 70 : 90,
             child: Text(
-              'Status',
+              'Estado',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
@@ -591,8 +591,8 @@ class _ProjectGanttViewState extends State<ProjectGanttView> {
 
   // ── Timeline header ──────────────────────────────────────────────────
 
-  static const _kMonthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                                'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  static const _kMonthNames = ['ene', 'feb', 'mar', 'abr', 'mayo', 'jun',
+                                'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
 
   Widget _buildTimelineHeader() {
     final pixelsPerDay = _calculator.pixelsPerDay;
@@ -654,7 +654,7 @@ class _ProjectGanttViewState extends State<ProjectGanttView> {
         // Daily columns
         columns = [];
         var current = _rangeStart;
-        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const dayNames = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
         while (current.isBefore(_rangeEnd)) {
           final isWeekend = current.weekday >= 6;
           columns.add(Container(
@@ -667,7 +667,7 @@ class _ProjectGanttViewState extends State<ProjectGanttView> {
             ),
             child: Center(
               child: Text(
-                '${dayNames[current.weekday - 1]} ${current.month}/${current.day}',
+                '${dayNames[current.weekday - 1]} ${current.day}/${current.month}',
                 style: textStyle.copyWith(
                   color: isWeekend ? textColor.withValues(alpha: 0.57) : textColor,
                 ),
@@ -682,7 +682,7 @@ class _ProjectGanttViewState extends State<ProjectGanttView> {
         // Daily columns — pixelsPerDay (120px) is enough for a short date label
         columns = [];
         var current = _rangeStart;
-        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const dayNames = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
         while (current.isBefore(_rangeEnd)) {
           final isWeekend = current.weekday >= 6;
           columns.add(Container(
@@ -695,7 +695,7 @@ class _ProjectGanttViewState extends State<ProjectGanttView> {
             ),
             child: Center(
               child: Text(
-                '${dayNames[current.weekday - 1]} ${current.month}/${current.day}',
+                '${dayNames[current.weekday - 1]} ${current.day}/${current.month}',
                 style: textStyle.copyWith(
                   color: isWeekend ? textColor.withValues(alpha: 0.57) : textColor,
                 ),

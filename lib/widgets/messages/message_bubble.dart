@@ -86,7 +86,7 @@ class _MessageBubbleState extends State<MessageBubble> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save edit: $e')),
+          SnackBar(content: Text('No se ha podido guardar la edición: $e')),
         );
       }
     }
@@ -119,10 +119,10 @@ class _MessageBubbleState extends State<MessageBubble> {
         .map((id) => widget.participantNames[id] ?? id)
         .toList();
     if (readers.isEmpty) {
-      return const TextSpan(text: 'Sent — not yet read');
+      return const TextSpan(text: 'Enviado, sin leer todavía');
     }
     return TextSpan(
-      text: 'Read by ${readers.join(', ')}',
+      text: 'Leído por ${readers.join(', ')}',
     );
   }
 
@@ -145,7 +145,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                   Uri.parse(url),
                   mode: LaunchMode.externalApplication,
                 ),
-                tooltip: 'Download',
+                tooltip: 'Descargar',
               ),
             ],
           ),
@@ -516,7 +516,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      'Pinned',
+                                      'Fijado',
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: widget.isMe
@@ -574,7 +574,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                                 ),
                               ),
                             Text(
-                              DateFormat('h:mm a').format(widget.message.timestamp),
+                              DateFormat('HH:mm').format(widget.message.timestamp),
                               style: TextStyle(
                                 fontSize: 10,
                                 color: widget.isMe
@@ -701,7 +701,7 @@ class _InlineEdit extends StatelessWidget {
                     ? colorScheme.onPrimary.withValues(alpha: 0.7)
                     : colorScheme.onSurfaceVariant,
               ),
-              child: const Text('Cancel', style: TextStyle(fontSize: 12)),
+              child: const Text('Cancelar', style: TextStyle(fontSize: 12)),
             ),
             const SizedBox(width: 4),
             FilledButton(
@@ -714,7 +714,7 @@ class _InlineEdit extends StatelessWidget {
                     : null,
                 foregroundColor: isMe ? colorScheme.onPrimary : null,
               ),
-              child: const Text('Save', style: TextStyle(fontSize: 12)),
+              child: const Text('Guardar', style: TextStyle(fontSize: 12)),
             ),
           ],
         ),
@@ -766,7 +766,7 @@ class _QuotedMessage extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            message.isDeleted ? 'This message was deleted' : message.content,
+            message.isDeleted ? 'Este mensaje se ha eliminado' : message.content,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -885,7 +885,7 @@ class _DeletedMessagePlaceholder extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'This message was deleted',
+                  'Este mensaje se ha eliminado',
                   style: TextStyle(
                     fontSize: 14,
                     fontStyle: FontStyle.italic,

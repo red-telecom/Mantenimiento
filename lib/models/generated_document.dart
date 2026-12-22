@@ -426,12 +426,12 @@ class GeneratedDocument {
   }
 
   String get formattedCreatedAt {
-    return DateFormat('MM/dd/yyyy').format(createdAt);
+    return DateFormat('dd/MM/yyyy').format(createdAt);
   }
 
   String get formattedSentAt {
     if (sentAt == null) return '';
-    return DateFormat('MM/dd/yyyy').format(sentAt!);
+    return DateFormat('dd/MM/yyyy').format(sentAt!);
   }
 
   GeneratedDocument copyWith({
@@ -670,7 +670,7 @@ class GeneratedDocument {
     }
   }
 
-  static final _dateTimeFormat = DateFormat('MM/dd/yyyy h:mm a');
+  static final _dateTimeFormat = DateFormat('dd/MM/yyyy HH:mm');
 
   String get formattedSignedAt {
     if (signedAt == null) return '';

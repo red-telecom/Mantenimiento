@@ -101,7 +101,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
       if (mounted) {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error loading form: $e')));
+            .showSnackBar(SnackBar(content: Text('Error al cargar el formulario: $e')));
       }
     }
   }
@@ -170,7 +170,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Notify on submit',
+                  const Text('Avisar al enviar',
                       style: TextStyle(
                           fontSize: 16, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 12),
@@ -179,7 +179,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
                       maxHeight: MediaQuery.of(ctx).size.height * 0.55,
                     ),
                     child: candidates.isEmpty
-                        ? const Text('No other teammates found.',
+                        ? const Text('No se han encontrado otros compañeros.',
                             style: TextStyle(color: AppColors.textSecondary))
                         : ListView(
                             shrinkWrap: true,
@@ -214,12 +214,12 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Cancel'),
+                        child: const Text('Cancelar'),
                       ),
                       const SizedBox(width: 8),
                       ElevatedButton(
                         onPressed: () => Navigator.pop(ctx, selected),
-                        child: const Text('Done'),
+                        child: const Text('Terminada'),
                       ),
                     ],
                   ),
@@ -269,7 +269,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(
-              'File is too large (${(file.size / 1024 / 1024).toStringAsFixed(1)} MB). Max 25 MB.'),
+              'El archivo es demasiado grande (${(file.size / 1024 / 1024).toStringAsFixed(1)} MB). Máximo 25 MB.'),
           backgroundColor: AppColors.error,
         ));
         return;
@@ -283,7 +283,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
       FileAttachment attachment;
       if (kIsWeb) {
         final bytes = file.bytes;
-        if (bytes == null) throw Exception('Selected file has no bytes');
+        if (bytes == null) throw Exception('El archivo seleccionado no tiene contenido');
         attachment = await _storageService.uploadFileBytes(
           bytes: bytes,
           fileName: file.name,
@@ -299,7 +299,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
       } else {
         final path = file.path;
         if (path == null || path.isEmpty) {
-          throw Exception('Selected file has no path');
+          throw Exception('El archivo seleccionado no tiene ruta');
         }
         attachment = await _storageService.uploadFile(
           file: File(path),
@@ -329,7 +329,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
         _attachmentProgress = 0;
       });
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Failed to upload: $e'),
+        content: Text('No se ha podido subir: $e'),
         backgroundColor: AppColors.error,
       ));
     }
@@ -384,9 +384,9 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
       if (template.requiresTechSignature && mounted) {
         final signed = await SignatureDialog.show(
           context,
-          title: 'Sign as Technician',
+          title: 'Firmar como técnico',
           disclaimer:
-              'By signing you confirm the information in this form is accurate.',
+              'Al firmar confirmas que la información de este formulario es correcta.',
           initialName: userName,
           initialEmail: auth.appUser?.email ?? '',
           onSign: (name, email, bytes) async {
@@ -420,7 +420,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Form submitted successfully')),
+          const SnackBar(content: Text('Formulario enviado correctamente')),
         );
         if (widget.projectId != null) {
           context.go(
@@ -439,7 +439,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error submitting: $e')));
+            .showSnackBar(SnackBar(content: Text('Error al enviar: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -492,13 +492,13 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Draft saved')),
+          const SnackBar(content: Text('Borrador guardado')),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error saving draft: $e')));
+            .showSnackBar(SnackBar(content: Text('Error al guardar el borrador: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -523,7 +523,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_template?.name ?? 'Fill Form'),
+        title: Text(_template?.name ?? 'Rellenar formulario'),
         actions: [
           if (_template != null)
             TextButton(
@@ -533,14 +533,14 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Save Draft'),
+                  : const Text('Guardar borrador'),
             ),
         ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _template == null
-              ? const Center(child: Text('Form template not found'))
+              ? const Center(child: Text('No se ha encontrado la plantilla de formulario'))
               : _buildBody(context),
     );
   }
@@ -564,8 +564,8 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
             initialData: _buildInitialData(template),
             onSubmit: _isSaving ? null : _submit,
             submitLabel: template.requiresTechSignature
-                ? 'Submit & Sign'
-                : 'Submit Form',
+                ? 'Enviar y firmar'
+                : 'Enviar formulario',
             workspaceId: context
                 .read<AuthProvider>()
                 .appUser
@@ -610,7 +610,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
           ),
           if (template.requiresAnySignature)
             const Tooltip(
-              message: 'Signature required',
+              message: 'Se necesita firma',
               child: Icon(Icons.draw_outlined,
                   size: 16, color: AppColors.textSecondary),
             ),
@@ -639,7 +639,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
               const Icon(Icons.attach_file,
                   size: 16, color: AppColors.textSecondary),
               const SizedBox(width: 6),
-              Text('Attachments (${_attachedIds.length})',
+              Text('Adjuntos (${_attachedIds.length})',
                   style: const TextStyle(
                       fontSize: 13, fontWeight: FontWeight.w600)),
             ],
@@ -654,14 +654,14 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
                     ? null
                     : () => _pickAndUploadAttachment(photoOnly: true),
                 icon: const Icon(Icons.photo_camera, size: 16),
-                label: const Text('Add Photo'),
+                label: const Text('Añadir foto'),
               ),
               OutlinedButton.icon(
                 onPressed: (!canUpload || _attachmentUploading)
                     ? null
                     : () => _pickAndUploadAttachment(photoOnly: false),
                 icon: const Icon(Icons.upload_file, size: 16),
-                label: const Text('Add File'),
+                label: const Text('Añadir archivo'),
               ),
             ],
           ),
@@ -693,7 +693,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
                       icon: const Icon(Icons.close, size: 14),
                       visualDensity: VisualDensity.compact,
                       onPressed: () => _removeAttachment(f.id),
-                      tooltip: 'Remove',
+                      tooltip: 'Quitar',
                     ),
                   ],
                 ),
@@ -701,14 +701,14 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
           ] else if (_attachedIds.isNotEmpty) ...[
             // Ids exist but metadata hasn't resolved yet (still loading).
             const SizedBox(height: 10),
-            const Text('Loading attachments…',
+            const Text('Cargando adjuntos…',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           ],
           if (!canUpload)
             const Padding(
               padding: EdgeInsets.only(top: 6),
               child: Text(
-                'Attachments require a workspace context.',
+                'Los adjuntos requieren un espacio de trabajo.',
                 style: TextStyle(fontSize: 11, color: AppColors.textTertiary),
               ),
             ),
@@ -740,19 +740,19 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
                   size: 16, color: AppColors.textSecondary),
               const SizedBox(width: 6),
               const Expanded(
-                child: Text('Notify on submit',
+                child: Text('Avisar al enviar',
                     style: TextStyle(
                         fontSize: 13, fontWeight: FontWeight.w600)),
               ),
               TextButton(
                 onPressed: _usersLoaded ? _openNotifyPicker : null,
-                child: Text(selected.isEmpty ? 'Choose' : 'Edit'),
+                child: Text(selected.isEmpty ? 'Elegir' : 'Editar'),
               ),
             ],
           ),
           if (selected.isEmpty)
             const Text(
-              'No teammates selected. They will be notified in-app once you submit.',
+              'No has seleccionado compañeros. Recibirán un aviso en la app cuando envíes el formulario.',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             )
           else

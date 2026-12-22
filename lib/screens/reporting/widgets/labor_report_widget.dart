@@ -60,7 +60,7 @@ class LaborReportWidget extends StatelessWidget {
                   Icon(Icons.access_time, color: AppColors.warning),
                   const SizedBox(height: 8),
                   Text(
-                    '${totalHours.toStringAsFixed(1)} hrs',
+                    '${totalHours.toStringAsFixed(1)} h',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -68,7 +68,7 @@ class LaborReportWidget extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Total Hours',
+                    'Horas totales',
                     style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
                 ],
@@ -88,7 +88,7 @@ class LaborReportWidget extends StatelessWidget {
                   Icon(Icons.attach_money, color: AppColors.infoDark),
                   const SizedBox(height: 8),
                   Text(
-                    NumberFormat.currency(symbol: '\$', decimalDigits: 0).format(totalCost),
+                    NumberFormat.currency(symbol: '€', decimalDigits: 0).format(totalCost),
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -96,7 +96,7 @@ class LaborReportWidget extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Total Cost',
+                    'Coste total',
                     style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
                 ],
@@ -119,7 +119,7 @@ class LaborReportWidget extends StatelessWidget {
             getTooltipItem: (group, groupIndex, rod, rodIndex) {
               final report = reports[groupIndex];
               return BarTooltipItem(
-                '${report.userName}\n${report.totalHours.toStringAsFixed(1)} hrs\n${NumberFormat.currency(symbol: '\$').format(report.totalCost)}',
+                '${report.userName}\n${report.totalHours.toStringAsFixed(1)} h\n${NumberFormat.currency(symbol: '€').format(report.totalCost)}',
                 const TextStyle(color: Colors.white, fontSize: 12),
               );
             },
@@ -188,7 +188,7 @@ class LaborReportWidget extends StatelessWidget {
   }
 
   Widget _buildWorkerList(BuildContext context) {
-    final currencyFormat = NumberFormat.currency(symbol: '\$');
+    final currencyFormat = NumberFormat.currency(symbol: '€');
 
     return Card(
       child: Padding(
@@ -197,7 +197,7 @@ class LaborReportWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Detailed Breakdown',
+              'Desglose detallado',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -225,13 +225,13 @@ class LaborReportWidget extends StatelessWidget {
                     ),
                   ),
                   title: Text(report.userName),
-                  subtitle: Text('${currencyFormat.format(hourlyRate)}/hr average'),
+                  subtitle: Text('${currencyFormat.format(hourlyRate)}/h de media'),
                   trailing: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '${report.totalHours.toStringAsFixed(1)} hrs',
+                        '${report.totalHours.toStringAsFixed(1)} h',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -265,9 +265,9 @@ class LaborReportWidget extends StatelessWidget {
           children: [
             Icon(Icons.access_time, size: 64, color: chrome.scaffoldTextSecondary),
             const SizedBox(height: 16),
-            Text('No labor data available', style: TextStyle(fontSize: 18, color: chrome.scaffoldText)),
+            Text('No hay datos de mano de obra', style: TextStyle(fontSize: 18, color: chrome.scaffoldText)),
             const SizedBox(height: 8),
-            Text('Track time entries to see labor reports', style: TextStyle(fontSize: 14, color: chrome.scaffoldTextSecondary)),
+            Text('Registra horas para ver los informes de mano de obra', style: TextStyle(fontSize: 14, color: chrome.scaffoldTextSecondary)),
           ],
         ),
       ),

@@ -53,7 +53,7 @@ class _ProjectPhaseTimelineState extends State<ProjectPhaseTimeline> {
     final singular = singularProjectTerminology(
       context.watch<WorkspaceProvider>().projectTerminology,
     );
-    final phasesTitle = '$singular Phases';
+    final phasesTitle = 'Fases del $singular';
     return StreamBuilder<List<Task>>(
       stream: _tasksStream,
       builder: (context, snapshot) {
@@ -149,7 +149,7 @@ class _ProjectPhaseTimelineState extends State<ProjectPhaseTimeline> {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                'No phases defined yet',
+                                'Aún no hay fases definidas',
                                 style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontSize: 14,
@@ -158,7 +158,7 @@ class _ProjectPhaseTimelineState extends State<ProjectPhaseTimeline> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Click to create a phase',
+                                'Haz clic para crear una fase',
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.primary,
                                   fontSize: 13,
@@ -167,7 +167,7 @@ class _ProjectPhaseTimelineState extends State<ProjectPhaseTimeline> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Create task groups to define ${singular.toLowerCase()} phases',
+                                'Crea grupos de tareas para definir las fases del ${singular.toLowerCase()}',
                                 style: TextStyle(
                                   color: AppColors.textTertiary,
                                   fontSize: 12,
@@ -352,7 +352,7 @@ class _PhaseCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Progress',
+                            'Progreso',
                             style: TextStyle(
                               fontSize: 11,
                               color: AppColors.textSecondary,
@@ -496,13 +496,13 @@ class _PhaseCard extends StatelessWidget {
   Widget _buildCompactStatusBadge(String status, Color color) {
     IconData icon;
     switch (status) {
-      case 'Complete':
+      case 'Terminado':
         icon = Icons.check;
         break;
-      case 'In Progress':
+      case 'En curso':
         icon = Icons.play_arrow;
         break;
-      case 'Blocked':
+      case 'Bloqueada':
         icon = Icons.block;
         break;
       default:
@@ -522,13 +522,13 @@ class _PhaseCard extends StatelessWidget {
   Widget _buildStatusBadge(String status, Color color) {
     IconData icon;
     switch (status) {
-      case 'Complete':
+      case 'Terminado':
         icon = Icons.check;
         break;
-      case 'In Progress':
+      case 'En curso':
         icon = Icons.play_arrow;
         break;
-      case 'Blocked':
+      case 'Bloqueada':
         icon = Icons.block;
         break;
       default:
@@ -608,40 +608,40 @@ class _PhaseCard extends StatelessWidget {
   }
 
   String _getStatus(double progress) {
-    if (progress >= 100) return 'Complete';
-    if (progress > 0) return 'In Progress';
-    return 'Not Started';
+    if (progress >= 100) return 'Terminado';
+    if (progress > 0) return 'En curso';
+    return 'Sin empezar';
   }
 
   String _getDisplayStatus(double aggregateProgress, double displayProgress) {
     final explicitStatus = _getStatusFromTask();
     final aggregateStatus = _getStatus(aggregateProgress);
 
-    if (aggregateStatus == 'Complete') return aggregateStatus;
-    if (explicitStatus != 'Not Started') return explicitStatus;
+    if (aggregateStatus == 'Terminado') return aggregateStatus;
+    if (explicitStatus != 'Sin empezar') return explicitStatus;
     return _getStatus(displayProgress);
   }
 
   String _getStatusFromTask() {
     switch (phase.status) {
       case 'done':
-        return 'Complete';
+        return 'Terminado';
       case 'working_on_it':
-        return 'In Progress';
+        return 'En curso';
       case 'stuck':
-        return 'Blocked';
+        return 'Bloqueada';
       default:
-        return 'Not Started';
+        return 'Sin empezar';
     }
   }
 
   Color _getStatusColor(String status) {
     switch (status) {
-      case 'Complete':
+      case 'Terminado':
         return AppColors.success;
-      case 'In Progress':
+      case 'En curso':
         return AppColors.info;
-      case 'Blocked':
+      case 'Bloqueada':
         return AppColors.warning;
       default:
         return AppColors.textTertiary;

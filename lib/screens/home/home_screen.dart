@@ -71,8 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              "You don't have access to $denied. Ask a workspace admin "
-              "if you need permissions changed.",
+              "No tienes acceso a $denied. Pide a un administrador del espacio de trabajo que cambie tus permisos si lo necesitas.",
             ),
             duration: const Duration(seconds: 5),
             backgroundColor: AppColors.warning,
@@ -136,12 +135,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 const CircularProgressIndicator(),
                 const SizedBox(height: 16),
                 const SelectableText(
-                  'Loading your workspace...',
+                  'Cargando tu espacio de trabajo...',
                   style: TextStyle(fontSize: 16),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'This should only take a moment',
+                  'Solo tardará un momento',
                   style: const TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondary,
@@ -149,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 32),
                 const SelectableText(
-                  'If this screen persists for more than 10 seconds,\nthere may be a connection issue.',
+                  'Si esta pantalla sigue más de 10 segundos,\npuede haber un problema de conexión.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
                 ),
@@ -158,7 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: () {
                     authProvider.signOut();
                   },
-                  child: const Text('Sign Out'),
+                  child: const Text('Cerrar sesión'),
                 ),
               ],
             ),
@@ -179,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Press back again to exit'),
+                content: Text('Pulsa atrás otra vez para salir'),
                 duration: Duration(seconds: 2),
               ),
             );
@@ -217,8 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Finish setting up your workspace to unlock '
-                          'the sidebar and create records.',
+                          'Termina de configurar tu espacio de trabajo para desbloquear la barra lateral y crear registros.',
                           style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
@@ -227,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       SizedBox(width: 8),
                       Text(
-                        'Continue setup →',
+                        'Continuar la configuración →',
                         style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
@@ -557,19 +555,19 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'All dashboard widgets are hidden',
+              'Todos los widgets del panel están ocultos',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: AppSpacing.sm),
             const Text(
-              'Use Customize to show widgets and arrange your dashboard.',
+              'Usa Personalizar para mostrar widgets y organizar tu panel.',
               style: TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.base),
             FilledButton.icon(
               onPressed: controller.resetDefaults,
               icon: const Icon(Icons.restore),
-              label: const Text('Reset Dashboard'),
+              label: const Text('Restablecer panel'),
             ),
           ],
         ),
@@ -589,14 +587,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final hour = now.hour;
     String greeting;
     if (hour < 12) {
-      greeting = 'Good morning';
+      greeting = 'Buenos días';
     } else if (hour < 17) {
-      greeting = 'Good afternoon';
+      greeting = 'Buenas tardes';
     } else {
-      greeting = 'Good evening';
+      greeting = 'Buenas noches';
     }
 
-    final dateStr = DateFormat('EEEE, MMMM d').format(now);
+    final dateStr = DateFormat("EEEE, d 'de' MMMM").format(now);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -642,7 +640,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   return OutlinedButton.icon(
                     onPressed: dashboardController.toggleEditMode,
                     icon: const Icon(Icons.tune, size: 18),
-                    label: const Text('Customize'),
+                    label: const Text('Personalizar'),
                   );
                 }
                 final saving = dashboardController.saving;
@@ -660,7 +658,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         )
                       : const Icon(Icons.check, size: 18),
-                  label: Text(saving ? 'Saving…' : 'Done'),
+                  label: Text(saving ? 'Guardando…' : 'Terminada'),
                 );
               },
             ),

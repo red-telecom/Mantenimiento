@@ -94,7 +94,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
 
       if (viewUserId == null) {
         setState(() {
-          _error = 'User not found';
+          _error = 'Usuario no encontrado';
           _isLoading = false;
         });
         return;
@@ -153,7 +153,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = UserFacingError.uiMessage(e, action: 'load profile');
+          _error = UserFacingError.uiMessage(e, action: 'cargar el perfil');
           _isLoading = false;
         });
       }
@@ -169,7 +169,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
       final userId = authProvider.appUser?.id;
 
-      if (userId == null) throw Exception('No user logged in');
+      if (userId == null) throw Exception('No hay ningún usuario con la sesión iniciada');
 
       final updates = <String, dynamic>{
         'displayName': _displayNameController.text.trim().isEmpty
@@ -195,7 +195,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profile updated successfully')),
+          const SnackBar(content: Text('Perfil actualizado')),
         );
         await _loadProfile();
       }
@@ -204,7 +204,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'updating profile'),
+              UserFacingError.uiMessage(e, action: 'actualizar el perfil'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -267,7 +267,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
   String _formatDate(DateTime date, {String? timezone}) {
     return AppTimeFormatter.formatDate(
       date,
-      pattern: 'MMM d, yyyy',
+      pattern: 'd MMM yyyy',
       timezone: timezone,
     );
   }
@@ -289,9 +289,9 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
       final conversation = await _messageService.getOrCreateDirectConversation(
         workspaceId: workspaceId,
         currentUserId: currentUser.id,
-        currentUserName: currentUser.displayName ?? 'Unknown',
+        currentUserName: currentUser.displayName ?? 'Desconocido',
         otherUserId: otherUser.id,
-        otherUserName: otherUser.displayName ?? 'Unknown',
+        otherUserName: otherUser.displayName ?? 'Desconocido',
       );
 
       await Future.delayed(const Duration(milliseconds: 300));
@@ -305,7 +305,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to start conversation: $e'),
+            content: Text('No se ha podido iniciar la conversación: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -338,7 +338,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
       setState(() => _isUploadingImage = true);
 
       if (userId == null || workspaceId == null) {
-        throw Exception('User not authenticated');
+        throw Exception('Usuario no autenticado');
       }
 
       final bytes = await image.readAsBytes();
@@ -355,7 +355,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
       if (mounted) {
         setState(() => _isUploadingImage = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profile picture updated')),
+          const SnackBar(content: Text('Foto de perfil actualizada')),
         );
         await _loadProfile();
       }
@@ -365,7 +365,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'uploading image'),
+              UserFacingError.uiMessage(e, action: 'subir la imagen'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -391,7 +391,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
       final userId = authProvider.appUser?.id;
 
-      if (userId == null) throw Exception('User not authenticated');
+      if (userId == null) throw Exception('Usuario no autenticado');
 
       if (_user?.profilePictureUrl != null) {
         await _userService.deleteProfilePicture(
@@ -404,7 +404,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
       if (mounted) {
         setState(() => _isUploadingImage = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profile picture removed')),
+          const SnackBar(content: Text('Foto de perfil eliminada')),
         );
         await _loadProfile();
       }
@@ -414,7 +414,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'removing image'),
+              UserFacingError.uiMessage(e, action: 'quitar la imagen'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -439,7 +439,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
     }
 
     if (_user == null) {
-      return const Scaffold(body: Center(child: Text('User not found')));
+      return const Scaffold(body: Center(child: Text('Usuario no encontrado')));
     }
 
     if (isOwnProfile) {
@@ -532,7 +532,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : const Icon(Icons.save),
-        label: const Text('Save Changes'),
+        label: const Text('Guardar cambios'),
         style: FilledButton.styleFrom(
           minimumSize: const Size(double.infinity, 48),
         ),
@@ -548,14 +548,14 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Personal Information',
+              'Información personal',
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
             StackedField(
-              label: 'Display Name',
+              label: 'Nombre visible',
               child: TextFormField(
                 controller: _displayNameController,
                 decoration: const InputDecoration(
@@ -566,23 +566,23 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Email',
+              label: 'Correo',
               child: Text(user.email, style: const TextStyle(fontSize: 16)),
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Phone Number',
+              label: 'Número de teléfono',
               child: TextFormField(
                 controller: _phoneNumberController,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.phone),
-                  helperText: 'Optional',
+                  helperText: 'Opcional',
                 ),
                 keyboardType: TextInputType.phone,
                 validator: (value) {
                   if (!_userService.isValidPhoneNumber(value)) {
-                    return 'Please enter a valid phone number';
+                    return 'Introduce un número de teléfono válido';
                   }
                   return null;
                 },
@@ -602,25 +602,25 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Professional',
+              'Profesional',
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
             StackedField(
-              label: 'Job Title',
+              label: 'Cargo',
               child: TextFormField(
                 controller: _jobTitleController,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.work),
-                  helperText: 'Optional (max 100 characters)',
+                  helperText: 'Opcional (máx. 100 caracteres)',
                 ),
                 maxLength: 100,
                 validator: (value) {
                   if (!_userService.isValidJobTitle(value)) {
-                    return 'Job title must be 100 characters or less';
+                    return 'El cargo no puede superar los 100 caracteres';
                   }
                   return null;
                 },
@@ -628,18 +628,18 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Company Name',
+              label: 'Nombre de la empresa',
               child: TextFormField(
                 controller: _companyNameController,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.business),
-                  helperText: 'Optional (max 100 characters)',
+                  helperText: 'Opcional (máx. 100 caracteres)',
                 ),
                 maxLength: 100,
                 validator: (value) {
                   if (!_userService.isValidCompanyName(value)) {
-                    return 'Company name must be 100 characters or less';
+                    return 'El nombre de la empresa no puede superar los 100 caracteres';
                   }
                   return null;
                 },
@@ -659,26 +659,26 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'About',
+              'Acerca de',
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
             StackedField(
-              label: 'Bio',
+              label: 'Biografía',
               child: TextFormField(
                 controller: _bioController,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
-                  helperText: 'Optional (max 500 characters)',
+                  helperText: 'Opcional (máx. 500 caracteres)',
                   alignLabelWithHint: true,
                 ),
                 maxLines: 4,
                 maxLength: 500,
                 validator: (value) {
                   if (!_userService.isValidBio(value)) {
-                    return 'Bio must be 500 characters or less';
+                    return 'La biografía no puede superar los 500 caracteres';
                   }
                   return null;
                 },
@@ -698,14 +698,14 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Preferences',
+              'Preferencias',
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
             StackedField(
-              label: 'Timezone',
+              label: 'Zona horaria',
               child: DropdownButtonFormField<String>(
                 borderRadius: AppRadius.cardRadius,
                 key: ValueKey(_selectedTimezone),
@@ -713,10 +713,10 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.access_time),
-                  helperText: 'Optional',
+                  helperText: 'Opcional',
                 ),
                 items: [
-                  const DropdownMenuItem(value: null, child: Text('Not set')),
+                  const DropdownMenuItem(value: null, child: Text('Sin definir')),
                   ...TimezoneOptions.common.map((tz) {
                     return DropdownMenuItem<String>(
                       value: tz.id,
@@ -1008,7 +1008,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Quick Actions',
+              'Acciones rápidas',
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -1018,14 +1018,14 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
               FilledButton.icon(
                 onPressed: () => _sendMessage(user),
                 icon: const Icon(Icons.message),
-                label: const Text('Send Message'),
+                label: const Text('Enviar mensaje'),
               ),
             if (user.phoneNumber != null) ...[
               if (!isOwnProfile) const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: () => _launchPhone(user.phoneNumber!),
                 icon: const Icon(Icons.phone),
-                label: const Text('Call'),
+                label: const Text('Llamada'),
               ),
             ],
           ],
@@ -1044,7 +1044,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Details',
+              'Detalles',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1053,7 +1053,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
             _buildStatRow(
               context,
               Icons.circle,
-              'Role',
+              'Rol',
               _displayRoleName(user),
               _displayRoleColor(user),
             ),
@@ -1061,7 +1061,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
             _buildStatRow(
               context,
               Icons.calendar_today,
-              'Joined',
+              'Alta',
               _formatDate(user.createdAt, timezone: user.timezone),
               theme.colorScheme.primary,
             ),
@@ -1116,19 +1116,19 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Contact Information',
+              'Información de contacto',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 20),
-            _buildContactRow(context, Icons.email, 'Email', user.email),
+            _buildContactRow(context, Icons.email, 'Correo', user.email),
             if (user.phoneNumber != null) ...[
               const Divider(height: 24),
               _buildContactRow(
                 context,
                 Icons.phone,
-                'Phone',
+                'Teléfono',
                 user.phoneNumber!,
               ),
             ],
@@ -1197,7 +1197,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'About',
+              'Acerca de',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1231,7 +1231,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Preferences',
+              'Preferencias',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1240,7 +1240,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
             _buildContactRow(
               context,
               Icons.access_time,
-              'Timezone',
+              'Zona horaria',
               user.timezone!,
             ),
           ],
@@ -1293,14 +1293,14 @@ class _MemberVehiclesCardState extends State<_MemberVehiclesCard> {
             Row(
               children: [
                 Text(
-                  'Vehicles',
+                  'Vehículos',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const Spacer(),
                 IconButton(
-                  tooltip: 'Refresh',
+                  tooltip: 'Actualizar',
                   icon: const Icon(Icons.refresh, size: 18),
                   onPressed: () => setState(() {
                     _future = _load(workspaceId);
@@ -1322,14 +1322,14 @@ class _MemberVehiclesCardState extends State<_MemberVehiclesCard> {
                   return SelectableText(
                     UserFacingError.uiMessage(
                       snapshot.error,
-                      action: 'load vehicles',
+                      action: 'cargar los vehículos',
                     ),
                   );
                 }
                 final vehicles = snapshot.data ?? [];
                 if (vehicles.isEmpty) {
                   return Text(
-                    'No vehicles assigned',
+                    'No hay vehículos asignados',
                     style: TextStyle(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -1423,12 +1423,12 @@ class _MemberVehicleRow extends StatelessWidget {
                     children: [
                       if (isPrimary)
                         _RoleChip(
-                          label: 'Primary',
+                          label: 'Principal',
                           color: theme.colorScheme.primary,
                         ),
                       if (isCurrent)
                         _RoleChip(
-                          label: 'Currently driving',
+                          label: 'Conduciendo ahora',
                           color: AppColors.success,
                         ),
                     ],

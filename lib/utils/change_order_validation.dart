@@ -37,15 +37,10 @@ class ChangeOrderValidation {
   static String? messageFor(Iterable<DocumentLineItem> items) {
     final unlinked = unlinkedVisibleLeaves(items);
     if (unlinked.isEmpty && !hasAnyItemLine(items)) {
-      return 'Add at least one line item from the budget. Change orders '
-          'can only amend existing approved budget items.';
+      return 'Añade al menos un concepto del presupuesto. Las modificaciones de contrato solo pueden cambiar partidas ya aprobadas en el presupuesto.';
     }
     if (unlinked.isNotEmpty) {
-      return 'Every line on a change order must be picked from the '
-          'existing approved budget. Remove the ${unlinked.length} '
-          'free-form line${unlinked.length == 1 ? '' : 's'} or '
-          'replace ${unlinked.length == 1 ? 'it' : 'them'} via '
-          '"Import from Budget".';
+      return 'Cada línea de una modificación de contrato debe elegirse del presupuesto aprobado. Quita ${unlinked.length == 1 ? 'la' : 'las'} ${unlinked.length} ${unlinked.length == 1 ? 'línea libre' : 'líneas libres'} o sustitúye${unlinked.length == 1 ? 'la' : 'las'} mediante «Importar del presupuesto».';
     }
     return null;
   }

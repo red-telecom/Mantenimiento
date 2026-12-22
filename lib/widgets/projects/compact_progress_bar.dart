@@ -66,7 +66,7 @@ class CompactProgressBar extends StatelessWidget {
                   ),
                   Center(
                     child: Text(
-                      '$completedTasks/$totalTasks tasks ($progressPercent%)',
+                      '$completedTasks/$totalTasks tareas ($progressPercent%)',
                       style: TextStyle(
                         color: chrome.textActive,
                         fontSize: 10,

@@ -35,7 +35,7 @@ class _PublicFormScreenState extends State<PublicFormScreen> {
           _form = form;
           _isLoading = false;
           if (form == null) {
-            _error = 'Form not found or is no longer public';
+            _error = 'No se ha encontrado el formulario o ya no es público';
           }
         });
       }
@@ -43,7 +43,7 @@ class _PublicFormScreenState extends State<PublicFormScreen> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _error = UserFacingError.uiMessage(e, action: 'load form');
+          _error = UserFacingError.uiMessage(e, action: 'cargar el formulario');
         });
       }
     }
@@ -71,7 +71,7 @@ class _PublicFormScreenState extends State<PublicFormScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'submitting form'),
+              UserFacingError.uiMessage(e, action: 'enviar el formulario'),
             ),
           ),
         );
@@ -189,14 +189,14 @@ class _PublicFormScreenState extends State<PublicFormScreen> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Thank You!',
+                    'Gracias',
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Your response has been submitted successfully.',
+                    'Tu respuesta se ha enviado correctamente.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.textSecondary,
@@ -210,7 +210,7 @@ class _PublicFormScreenState extends State<PublicFormScreen> {
                       });
                     },
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Submit Another Response'),
+                    label: const Text('Enviar otra respuesta'),
                   ),
                 ],
               ),

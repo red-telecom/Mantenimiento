@@ -72,7 +72,7 @@ class _TeamOnSiteTodayWidgetState extends State<TeamOnSiteTodayWidget> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '$singular Team',
+                  'Equipo del $singular',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -101,7 +101,7 @@ class _TeamOnSiteTodayWidgetState extends State<TeamOnSiteTodayWidget> {
                           const Icon(Icons.error_outline, size: 48, color: AppColors.textTertiary),
                           const SizedBox(height: 8),
                           const Text(
-                            'Error loading team data',
+                            'No se han podido cargar los datos del equipo',
                             style: TextStyle(color: AppColors.textSecondary),
                           ),
                         ],
@@ -121,7 +121,7 @@ class _TeamOnSiteTodayWidgetState extends State<TeamOnSiteTodayWidget> {
                           const Icon(Icons.group_off, size: 48, color: AppColors.textTertiary),
                           const SizedBox(height: 8),
                           const Text(
-                            'No team members assigned',
+                            'No hay miembros del equipo asignados',
                             style: TextStyle(color: AppColors.textSecondary),
                           ),
                         ],
@@ -153,7 +153,7 @@ class _TeamOnSiteTodayWidgetState extends State<TeamOnSiteTodayWidget> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                '$onSiteCount ${onSiteCount == 1 ? 'person' : 'people'} on site today',
+                                '$onSiteCount ${onSiteCount == 1 ? 'persona' : 'personas'} hoy en el emplazamiento',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
@@ -163,7 +163,7 @@ class _TeamOnSiteTodayWidgetState extends State<TeamOnSiteTodayWidget> {
                             ],
                           ),
                           Text(
-                            DateFormat('MMM d').format(DateTime.now()),
+                            DateFormat('d MMM').format(DateTime.now()),
                             style: TextStyle(
                               fontSize: 12,
                               color: Theme.of(context).colorScheme.onPrimaryContainer,
@@ -203,13 +203,13 @@ class _TeamOnSiteTodayWidgetState extends State<TeamOnSiteTodayWidget> {
     final memberSingular = singularProjectTerminology(
       context.read<WorkspaceProvider>().projectTerminology,
     );
-    String roleText = 'Team Member';
+    String roleText = 'Miembro del equipo';
     if (member.user.id == widget.project.projectManagerId) {
-      roleText = '$memberSingular Manager';
+      roleText = 'Jefe de $memberSingular';
     } else if (member.user.id == widget.project.supervisorId) {
       roleText = 'Supervisor';
     } else if (member.user.id == widget.project.salespersonId) {
-      roleText = 'Sales';
+      roleText = 'Ventas';
     }
 
     return Container(
@@ -301,8 +301,8 @@ class _TeamOnSiteTodayWidgetState extends State<TeamOnSiteTodayWidget> {
                     const SizedBox(width: 4),
                     Text(
                       isActive
-                          ? 'On site'
-                          : (hasEntry ? 'Clocked out' : 'Off site'),
+                          ? 'En el emplazamiento'
+                          : (hasEntry ? 'Salida fichada' : 'Fuera del emplazamiento'),
                       style: TextStyle(
                         fontSize: 12,
                         color: isActive
@@ -330,7 +330,7 @@ class _TeamOnSiteTodayWidgetState extends State<TeamOnSiteTodayWidget> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'In: ${DateFormat('h:mm a').format(member.timeEntry!.clockIn)}',
+                  'Entrada: ${DateFormat('H:mm').format(member.timeEntry!.clockIn)}',
                   style: const TextStyle(
                     fontSize: 11,
                     color: AppColors.textSecondary,

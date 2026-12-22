@@ -296,7 +296,7 @@ class FieldFormService {
       if (ids.isEmpty) return;
 
       final workspaceId = row['workspace_id'] as String;
-      final templateName = row['template_name'] as String? ?? 'a form';
+      final templateName = row['template_name'] as String? ?? 'un formulario';
       final filledByName = row['filled_by_name'] as String? ?? 'A teammate';
       final filledById = row['filled_by_id'] as String?;
       final projectId = row['project_id'] as String?;
@@ -308,8 +308,8 @@ class FieldFormService {
           userId: userId,
           workspaceId: workspaceId,
           type: AppNotificationTypes.formSubmission,
-          title: '$filledByName submitted $templateName',
-          body: 'Tap to review the submitted form.',
+          title: '$filledByName ha enviado $templateName',
+          body: 'Toca para revisar el formulario enviado.',
           metadata: {
             'submissionId': submissionId,
             if (projectId != null) 'projectId': projectId,

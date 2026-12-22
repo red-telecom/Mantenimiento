@@ -20,13 +20,13 @@ enum StockMovementType {
   String get displayName {
     switch (this) {
       case StockMovementType.receive:
-        return 'Received';
+        return 'Recibido';
       case StockMovementType.issue:
-        return 'Issued to Job';
+        return 'Entregado al proyecto';
       case StockMovementType.returned:
-        return 'Returned';
+        return 'Devuelto';
       case StockMovementType.adjust:
-        return 'Adjustment';
+        return 'Ajuste';
     }
   }
 

@@ -9,6 +9,7 @@ import '../../../theme/theme.dart';
 import '../../../widgets/common/list_skeleton.dart';
 import '../../../widgets/forms/stacked_field.dart';
 import '../../../utils/numeric_input.dart';
+import '../../../utils/currency_utils.dart';
 
 class VehicleMaintenanceTab extends StatefulWidget {
   final Vehicle vehicle;
@@ -92,7 +93,7 @@ class _VehicleMaintenanceTabState extends State<VehicleMaintenanceTab> {
                 ),
                 if (logs.isNotEmpty)
                   Text(
-                    'Total: \$${totalCost.toStringAsFixed(2)}',
+                    'Total: ${importe(totalCost)}',
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -327,7 +328,7 @@ class _MaintenanceCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '\$${log.cost.toStringAsFixed(2)}',
+                '${importe(log.cost)}',
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 15,
@@ -437,7 +438,7 @@ class _MaintenanceCard extends StatelessWidget {
     final parts = <String>[];
     if (log.nextMaintenanceDate != null) {
       final d = log.nextMaintenanceDate!;
-      parts.add('Next service: ${d.month}/${d.day}/${d.year}');
+      parts.add('Next service: ${d.day}/${d.month}/${d.year}');
     }
     if (log.nextMaintenanceMileage != null) {
       parts.add('at ${log.nextMaintenanceMileage} mi');
@@ -445,7 +446,7 @@ class _MaintenanceCard extends StatelessWidget {
     return parts.join(' ');
   }
 
-  String _formatDate(DateTime d) => '${d.month}/${d.day}/${d.year}';
+  String _formatDate(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
   static String _typeLabel(String type) {
     switch (type) {
@@ -652,13 +653,13 @@ class _MaintenanceFormDialogState extends State<_MaintenanceFormDialog> {
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: StackedField(
-                              label: 'Cost (\$)',
+                              label: 'Cost (€)',
                               child: TextFormField(
                                 controller: _costController,
                                 keyboardType: NumericInput.keyboard,
                                 inputFormatters: NumericInput.currency,
                                 decoration: const InputDecoration(
-                                    prefixText: '\$ '),
+                                    prefixText: '€ '),
                               ),
                             ),
                           ),
@@ -857,5 +858,5 @@ class _MaintenanceFormDialogState extends State<_MaintenanceFormDialog> {
   }
 
   String _formatDate(DateTime d) =>
-      '${d.month}/${d.day}/${d.year}';
+      '${d.day}/${d.month}/${d.year}';
 }

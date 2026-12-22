@@ -9,6 +9,7 @@ import '../../services/supabase/opportunity_service.dart';
 import '../../theme/theme.dart';
 import '../../widgets/common/list_skeleton.dart';
 import 'opportunity_card.dart';
+import '../../utils/currency_utils.dart';
 
 class OpportunitiesScreen extends StatefulWidget {
   const OpportunitiesScreen({super.key});
@@ -194,9 +195,9 @@ class _ForecastHeader extends StatelessWidget {
   }
 
   static String _money(double v) {
-    if (v >= 1000000) return '\$${(v / 1000000).toStringAsFixed(1)}M';
-    if (v >= 1000) return '\$${(v / 1000).toStringAsFixed(1)}k';
-    return '\$${v.toStringAsFixed(0)}';
+    if (v >= 1000000) return '${importe((v / 1000000), 1)}M';
+    if (v >= 1000) return '${importe((v / 1000), 1)}k';
+    return '${importe(v, 0)}';
   }
 }
 
@@ -434,8 +435,8 @@ class _ColumnState extends State<_Column> {
   }
 
   static String _money(double v) {
-    if (v >= 1000000) return '\$${(v / 1000000).toStringAsFixed(1)}M';
-    if (v >= 1000) return '\$${(v / 1000).toStringAsFixed(1)}k';
-    return '\$${v.toStringAsFixed(0)}';
+    if (v >= 1000000) return '${importe((v / 1000000), 1)}M';
+    if (v >= 1000) return '${importe((v / 1000), 1)}k';
+    return '${importe(v, 0)}';
   }
 }

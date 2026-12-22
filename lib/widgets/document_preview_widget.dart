@@ -62,7 +62,7 @@ class DocumentPreviewWidget extends StatelessWidget {
     this.documentNumber,
     this.documentDate,
     this.expiryDate,
-    this.expiryDateLabel = 'Expires',
+    this.expiryDateLabel = 'Caduca',
     this.preparedBy,
     this.preparedFor,
     required this.renderedContent,
@@ -73,7 +73,7 @@ class DocumentPreviewWidget extends StatelessWidget {
     this.footerContent,
     this.showSignaturePlaceholder = false,
     this.collectTax = false,
-    this.taxName = 'Tax',
+    this.taxName = 'Impuesto',
     this.taxRate = 0,
     this.depositAmount = 0,
     this.depositLabel,
@@ -398,7 +398,7 @@ class DocumentPreviewWidget extends StatelessWidget {
                 onTap: onDocumentDateTap,
                 icon: Icons.edit,
                 child: Text(
-                  'Date Issued: ${DateFormat('MMMM dd, yyyy').format(documentDate ?? DateTime.now())}',
+                  'Fecha de emisión: ${DateFormat("d 'de' MMMM 'de' yyyy").format(documentDate ?? DateTime.now())}',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
               ),
@@ -409,7 +409,7 @@ class DocumentPreviewWidget extends StatelessWidget {
                   onTap: onExpiryDateTap,
                   icon: Icons.edit,
                   child: Text(
-                    '$expiryDateLabel: ${DateFormat('MMMM dd, yyyy').format(expiryDate!)}',
+                    '$expiryDateLabel: ${DateFormat("d 'de' MMMM 'de' yyyy").format(expiryDate!)}',
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,
@@ -432,7 +432,7 @@ class DocumentPreviewWidget extends StatelessWidget {
           Expanded(
             child: _buildContactColumn(
               context,
-              'FROM',
+              'DE',
               preparedBy!,
               onTap: onPreparedByTap,
             ),
@@ -528,7 +528,7 @@ class DocumentPreviewWidget extends StatelessWidget {
         Row(
           children: [
             const Text(
-              'Scope',
+              'Alcance',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             if (onContentTap != null) ...[
@@ -577,19 +577,19 @@ class DocumentPreviewWidget extends StatelessWidget {
   String _columnLabel(LineItemColumn col) {
     switch (col) {
       case LineItemColumn.description:
-        return 'Description';
+        return 'Descripción';
       case LineItemColumn.quantity:
-        return 'Qty';
+        return 'Cant.';
       case LineItemColumn.unit:
-        return 'Unit';
+        return 'Unidad';
       case LineItemColumn.unitPrice:
-        return 'Price';
+        return 'Precio';
       case LineItemColumn.total:
         return 'Total';
       case LineItemColumn.bidPrice:
-        return 'Bid Price';
+        return 'Precio de la oferta';
       case LineItemColumn.bidTotal:
-        return 'Bid Total';
+        return 'Total de la oferta';
     }
   }
 
@@ -635,7 +635,7 @@ class DocumentPreviewWidget extends StatelessWidget {
         Row(
           children: [
             const Text(
-              'Line Items',
+              'Conceptos',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             if (onLineItemsTap != null) ...[
@@ -716,7 +716,7 @@ class DocumentPreviewWidget extends StatelessWidget {
                           const SizedBox(height: 4),
                           _totalRow(
                             context,
-                            'Discount',
+                            'Descuento',
                             -discountAmount,
                             color: AppColors.primaryDark,
                           ),
@@ -935,7 +935,7 @@ class DocumentPreviewWidget extends StatelessWidget {
     return [
       _totalRow(
         context,
-        hasTax ? 'Grand Total' : 'Total',
+        hasTax ? 'Total general' : 'Total',
         grandTotal,
         bold: true,
         fontSize: showBalanceBlock ? 13 : 16,
@@ -945,7 +945,7 @@ class DocumentPreviewWidget extends StatelessWidget {
         const SizedBox(height: 4),
         _totalRow(
           context,
-          depositLabel ?? 'Less Deposit',
+          depositLabel ?? 'Menos anticipo',
           -depositAmount,
           color: AppColors.textSecondary,
         ),
@@ -954,7 +954,7 @@ class DocumentPreviewWidget extends StatelessWidget {
         const SizedBox(height: 4),
         _totalRow(
           context,
-          'Less Holdback (${retainagePercent.toStringAsFixed(1)}%)',
+          'Menos retención (${retainagePercent.toStringAsFixed(1)} %)',
           -retainageAmount,
           color: AppColors.warningDark,
         ),
@@ -966,7 +966,7 @@ class DocumentPreviewWidget extends StatelessWidget {
         ),
         _totalRow(
           context,
-          'Balance Due',
+          'Saldo pendiente',
           balanceDue,
           bold: true,
           fontSize: 16,
@@ -996,7 +996,7 @@ class DocumentPreviewWidget extends StatelessWidget {
         Row(
           children: [
             const Text(
-              'Attached Files',
+              'Archivos adjuntos',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             if (onPhotosTap != null) ...[
@@ -1090,7 +1090,7 @@ class DocumentPreviewWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'SIGNATURE',
+            'FIRMA',
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 12,
@@ -1107,7 +1107,7 @@ class DocumentPreviewWidget extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Date: _________________',
+            'Fecha: _________________',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
         ],

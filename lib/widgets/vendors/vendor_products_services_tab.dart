@@ -32,43 +32,43 @@ class VendorProductsServicesTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Service Profile',
+                  'Perfil de servicio',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 12),
                 _InfoRow(
                   icon: Icons.category_outlined,
-                  label: 'Category',
+                  label: 'Categoría',
                   value: vendor.category,
                 ),
                 _InfoRow(
                   icon: Icons.construction_outlined,
-                  label: 'Vendor Type',
+                  label: 'Tipo de contrata',
                   value: vendor.vendorType,
                 ),
                 if (vendor.paymentTerms != null)
                   _InfoRow(
                     icon: Icons.schedule_outlined,
-                    label: 'Payment Terms',
+                    label: 'Condiciones de pago',
                     value: vendor.paymentTerms!.displayName,
                   ),
                 if (vendor.discountRate != null)
                   _InfoRow(
                     icon: Icons.percent_outlined,
-                    label: 'Discount Rate',
+                    label: 'Porcentaje de descuento',
                     value:
                         '${(vendor.discountRate! * 100).toStringAsFixed(1)}%',
                   ),
                 if (vendor.accountNumber?.trim().isNotEmpty == true)
                   _InfoRow(
                     icon: Icons.badge_outlined,
-                    label: 'Account Number',
+                    label: 'Número de cuenta',
                     value: vendor.accountNumber!,
                   ),
                 if (vendor.taxId?.trim().isNotEmpty == true)
                   _InfoRow(
                     icon: Icons.numbers_outlined,
-                    label: 'Tax ID',
+                    label: 'NIF',
                     value: vendor.taxId!,
                   ),
               ],
@@ -83,7 +83,7 @@ class VendorProductsServicesTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Capabilities',
+                  'Capacidades',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 12),
@@ -110,7 +110,7 @@ class VendorProductsServicesTab extends StatelessWidget {
                 if (vendor.tags.isEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'No additional product or service tags have been added for this vendor yet.',
+                    'Aún no se han añadido más etiquetas de productos o servicios a esta contrata.',
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ],
@@ -126,7 +126,7 @@ class VendorProductsServicesTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Relationship Snapshot',
+                  'Resumen de la relación',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 12),
@@ -136,8 +136,8 @@ class VendorProductsServicesTab extends StatelessWidget {
                   children: [
                     _MetricChip(
                       label: vendor.isPreferred
-                          ? 'Preferred Vendor'
-                          : 'Standard Vendor',
+                          ? 'Contrata preferente'
+                          : 'Contrata estándar',
                       color: vendor.isPreferred
                           ? AppColors.success
                           : AppColors.textTertiary,
@@ -147,14 +147,14 @@ class VendorProductsServicesTab extends StatelessWidget {
                     ),
                     _MetricChip(
                       label:
-                          '${activeContacts.length} active contact${activeContacts.length == 1 ? '' : 's'}',
+                          '${activeContacts.length} ${activeContacts.length == 1 ? 'contacto activo' : 'contactos activos'}',
                       color: AppColors.info,
                       icon: Icons.people_outline,
                     ),
                     _MetricChip(
                       label: vendor.hasValidInsurance
-                          ? 'Insurance on file'
-                          : 'Insurance missing/expired',
+                          ? 'Seguro registrado'
+                          : 'Seguro ausente o caducado',
                       color: vendor.hasValidInsurance
                           ? AppColors.success
                           : AppColors.warning,
@@ -162,8 +162,8 @@ class VendorProductsServicesTab extends StatelessWidget {
                     ),
                     _MetricChip(
                       label: expiredLicenses > 0
-                          ? '$expiredLicenses expired license${expiredLicenses == 1 ? '' : 's'}'
-                          : '${activeLicenses.length} active license${activeLicenses.length == 1 ? '' : 's'}',
+                          ? '$expiredLicenses ${expiredLicenses == 1 ? 'licencia caducada' : 'licencias caducadas'}'
+                          : '${activeLicenses.length} ${activeLicenses.length == 1 ? 'licencia activa' : 'licencias activas'}',
                       color: expiredLicenses > 0
                           ? AppColors.error
                           : AppColors.info,
@@ -171,7 +171,7 @@ class VendorProductsServicesTab extends StatelessWidget {
                     ),
                     if (expiringLicenses > 0)
                       _MetricChip(
-                        label: '$expiringLicenses expiring soon',
+                        label: '$expiringLicenses a punto de caducar',
                         color: AppColors.warning,
                         icon: Icons.schedule_outlined,
                       ),
@@ -191,7 +191,7 @@ class VendorProductsServicesTab extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Primary Contact',
+                    'Contacto principal',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 12),

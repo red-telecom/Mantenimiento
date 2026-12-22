@@ -25,8 +25,8 @@ class _FinancialsScreenState extends State<FinancialsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final _documentService = ServiceLocator.documentService;
-  static final _currencyFormatter = NumberFormat.currency(symbol: '\$');
-  static final _dueDateFormatter = DateFormat('MM/dd/yyyy');
+  static final _currencyFormatter = NumberFormat.currency(symbol: '€');
+  static final _dueDateFormatter = DateFormat('dd/MM/yyyy');
 
   // Cache one document stream per type so rebuilds (e.g. from provider
   // notifications) reuse the existing subscription instead of recreating it.

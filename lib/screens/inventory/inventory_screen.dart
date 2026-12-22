@@ -53,7 +53,7 @@ class _InventoryScreenState extends State<InventoryScreen>
 
     if (workspaceId.isEmpty) {
       return const Scaffold(
-        body: Center(child: Text('No active workspace.')),
+        body: Center(child: Text('No hay ningún espacio de trabajo activo.')),
       );
     }
 
@@ -63,23 +63,22 @@ class _InventoryScreenState extends State<InventoryScreen>
         children: [
           ModuleHeader(
             icon: Icons.warehouse,
-            title: 'Inventory',
-            description: 'Track consumables, suppliers, equipment rentals, and '
-                'your owned-asset register all in one place.',
+            title: 'Inventario',
+            description: 'Controla consumibles, proveedores, alquileres de equipos y tu registro de activos propios en un solo sitio.',
             bottom: TabBar(
               controller: _tabController,
               isScrollable: true,
               tabAlignment: TabAlignment.start,
               tabs: const [
-                Tab(icon: Icon(Icons.inventory), text: 'Consumables'),
-                Tab(icon: Icon(Icons.store), text: 'Suppliers'),
+                Tab(icon: Icon(Icons.inventory), text: 'Consumibles'),
+                Tab(icon: Icon(Icons.store), text: 'Proveedores'),
                 Tab(
                   icon: Icon(Icons.air),
-                  text: 'Equipment Rentals',
+                  text: 'Alquileres de equipos',
                 ),
                 Tab(
                   icon: Icon(Icons.inventory_2),
-                  text: 'Equipment',
+                  text: 'Equipos',
                 ),
               ],
             ),

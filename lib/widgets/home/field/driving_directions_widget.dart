@@ -99,7 +99,7 @@ class DrivingDirectionsWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Next $singularTerminology',
+                  'Siguiente $singularTerminology',
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -160,7 +160,7 @@ class DrivingDirectionsWidget extends StatelessWidget {
           child: FilledButton.icon(
             onPressed: () => _openMaps(project.address),
             icon: const Icon(Icons.navigation, size: 18),
-            label: const Text('Open in Maps'),
+            label: const Text('Abrir en Maps'),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF0891B2),
             ),
@@ -196,7 +196,7 @@ class DrivingDirectionsWidget extends StatelessWidget {
         const SizedBox(width: AppSpacing.iconGap),
         const Expanded(
           child: Text(
-            'Driving Directions',
+            'Indicaciones para llegar',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -224,7 +224,7 @@ class DrivingDirectionsWidget extends StatelessWidget {
             const Icon(Icons.near_me_disabled, size: 48, color: AppColors.cardBorder),
             const SizedBox(height: AppSpacing.iconGap),
             Text(
-              'No upcoming ${singularTerminology.toLowerCase()} sites',
+              'No hay próximos emplazamientos de ${singularTerminology.toLowerCase()}',
               style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 14,
@@ -232,7 +232,7 @@ class DrivingDirectionsWidget extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Your next ${singularTerminology.toLowerCase()} will appear here',
+              'Tu próximo ${singularTerminology.toLowerCase()} aparecerá aquí',
               style: const TextStyle(
                 color: AppColors.textTertiary,
                 fontSize: 12,

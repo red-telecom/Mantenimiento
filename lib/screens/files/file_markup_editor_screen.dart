@@ -187,7 +187,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
       setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not load markup: $e'),
+          content: Text('No se han podido cargar las anotaciones: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -344,7 +344,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
         });
         if (anchor == null || tail == null) return;
         if ((anchor - tail).distanceSquared < 1e-6) return;
-        final text = await _promptForText(title: 'Callout text');
+        final text = await _promptForText(title: 'Texto del globo');
         if (text == null || text.trim().isEmpty) return;
         _pushState([
           ..._shapes,
@@ -575,7 +575,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
     setState(() => _addingTailFor = id);
   }
 
-  Future<String?> _promptForText({String title = 'Text label'}) async {
+  Future<String?> _promptForText({String title = 'Etiqueta de texto'}) async {
     final controller = TextEditingController();
     return showDialog<String?>(
       context: context,
@@ -585,16 +585,16 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
           controller: controller,
           autofocus: true,
           maxLines: 3,
-          decoration: const InputDecoration(hintText: 'Say something'),
+          decoration: const InputDecoration(hintText: 'Escribe algo'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(controller.text),
-            child: const Text('Add'),
+            child: const Text('Añadir'),
           ),
         ],
       ),
@@ -630,7 +630,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not save: $e'),
+          content: Text('No se ha podido guardar: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -666,7 +666,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Saved "${uploaded.fileName}"'),
+          content: Text('Se ha guardado «${uploaded.fileName}»'),
           backgroundColor: AppColors.success,
         ),
       );
@@ -674,7 +674,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not save: $e'),
+          content: Text('No se ha podido guardar: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -688,7 +688,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
   String _exportedFileName(String original) {
     final dot = original.lastIndexOf('.');
     final stem = dot > 0 ? original.substring(0, dot) : original;
-    return '$stem (marked up).png';
+    return '$stem (anotado).png';
   }
 
   /// Composite image + markup with the current transform pipeline
@@ -773,7 +773,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
       final byteData =
           await outImage.toByteData(format: ui.ImageByteFormat.png);
       outImage.dispose();
-      if (byteData == null) throw StateError('Failed to encode PNG');
+      if (byteData == null) throw StateError('No se ha podido codificar el PNG');
       return byteData.buffer.asUint8List();
     } finally {
       image.dispose();
@@ -808,20 +808,19 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Revert to original?'),
+        title: const Text('¿Volver al original?'),
         content: const Text(
-          'This removes every markup layer on this file. The original image '
-          'is unchanged. Markup cannot be recovered after reverting.',
+          'Se quitarán todas las capas de anotación de este archivo. La imagen original no cambia. Las anotaciones no se pueden recuperar después.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Revert'),
+            child: const Text('Revertir'),
           ),
         ],
       ),
@@ -835,7 +834,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Revert failed: $e'),
+          content: Text('No se ha podido revertir: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -877,7 +876,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
         foregroundColor: Colors.white,
         iconTheme: const IconThemeData(color: Colors.white),
         actionsIconTheme: const IconThemeData(color: Colors.white),
-        title: const Text('Markup'),
+        title: const Text('Anotaciones'),
         actions: [
           TooltipTheme(
             data: tooltipOverride,
@@ -886,18 +885,18 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
               children: [
                 IconButton(
                   icon: const Icon(Icons.undo),
-                  tooltip: 'Undo',
+                  tooltip: 'Deshacer',
                   onPressed: _historyIndex == 0 ? null : _undo,
                 ),
                 IconButton(
                   icon: const Icon(Icons.redo),
-                  tooltip: 'Redo',
+                  tooltip: 'Rehacer',
                   onPressed:
                       _historyIndex >= _history.length - 1 ? null : _redo,
                 ),
                 IconButton(
                   icon: const Icon(Icons.rotate_90_degrees_ccw),
-                  tooltip: 'Rotate 90° left',
+                  tooltip: 'Girar 90° a la izquierda',
                   onPressed: () => setState(() {
                     _rotation = (_rotation + 270) % 360;
                     _dirty = true;
@@ -905,7 +904,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.rotate_90_degrees_cw),
-                  tooltip: 'Rotate 90° right',
+                  tooltip: 'Girar 90° a la derecha',
                   onPressed: () => setState(() {
                     _rotation = (_rotation + 90) % 360;
                     _dirty = true;
@@ -913,7 +912,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.flip),
-                  tooltip: 'Flip horizontal',
+                  tooltip: 'Voltear en horizontal',
                   onPressed: () => setState(() {
                     _flipH = !_flipH;
                     _dirty = true;
@@ -924,7 +923,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
                     angle: 1.5708, // 90° so Icons.flip shows vertical mirror
                     child: const Icon(Icons.flip),
                   ),
-                  tooltip: 'Flip vertical',
+                  tooltip: 'Voltear en vertical',
                   onPressed: () => setState(() {
                     _flipV = !_flipV;
                     _dirty = true;
@@ -933,7 +932,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
                 if (_cropRect.width < 1 || _cropRect.height < 1)
                   IconButton(
                     icon: const Icon(Icons.crop_free),
-                    tooltip: 'Reset crop',
+                    tooltip: 'Restablecer recorte',
                     onPressed: _resetCrop,
                   ),
                 IconButton(
@@ -947,7 +946,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
                           ),
                         )
                       : const Icon(Icons.save_alt),
-                  tooltip: 'Save as new file (flattened)',
+                  tooltip: 'Guardar como archivo nuevo (acoplado)',
                   onPressed: _exporting ? null : _saveAsNewFile,
                 ),
               ],
@@ -961,7 +960,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
               size: 18,
             ),
             label: const Text(
-              'Revert',
+              'Revertir',
               style: TextStyle(color: Colors.white),
             ),
           ),
@@ -976,7 +975,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
                         CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.check, size: 16),
-            label: const Text('Save'),
+            label: const Text('Guardar'),
           ),
           const SizedBox(width: 8),
         ],
@@ -1144,7 +1143,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            kIsWeb ? 'Click anywhere on the image to drop the next callout tail' : 'Tap anywhere on the image to drop the next callout tail',
+                            kIsWeb ? 'Haz clic en cualquier punto de la imagen para colocar la siguiente punta del globo' : 'Toca en cualquier punto de la imagen para colocar la siguiente punta del globo',
                             style: const TextStyle(color: Colors.white, fontSize: 12),
                           ),
                         ),
@@ -1152,7 +1151,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
                           onPressed: () =>
                               setState(() => _addingTailFor = null),
                           child: const Text(
-                            'Cancel',
+                            'Cancelar',
                             style: TextStyle(color: Colors.white),
                           ),
                         ),
@@ -1231,7 +1230,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
               onPressed: _beginAddingTail,
               icon: const Icon(Icons.add, color: Colors.white, size: 16),
               label: const Text(
-                'Add tail',
+                'Añadir punta',
                 style: TextStyle(color: Colors.white),
               ),
             ),
@@ -1243,7 +1242,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
               size: 16,
             ),
             label: const Text(
-              'Delete',
+              'Eliminar',
               style: TextStyle(color: Colors.white),
             ),
           ),
@@ -1255,14 +1254,14 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
   String _viewTransformLabel() {
     final parts = <String>[];
     if (_rotation != 0) parts.add('$_rotation°');
-    if (_flipH) parts.add('flipped H');
-    if (_flipV) parts.add('flipped V');
+    if (_flipH) parts.add('volteada H');
+    if (_flipV) parts.add('volteada V');
     if (_cropRect.width < 1 || _cropRect.height < 1) {
       final wp = (_cropRect.width * 100).round();
       final hp = (_cropRect.height * 100).round();
       parts.add('cropped $wp%×$hp%');
     }
-    return 'Viewed as ${parts.join(' · ')}';
+    return 'Visto como ${parts.join(' · ')}';
   }
 
   // ─── Crop helpers ──────────────────────────────────────────────────────
@@ -1345,7 +1344,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Polyline: $count point${count == 1 ? '' : 's'}',
+            'Polilínea: $count ${count == 1 ? 'punto' : 'puntos'}',
             style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
           const SizedBox(width: 12),
@@ -1353,7 +1352,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
             onPressed: count >= 2 ? _finishPolyline : null,
             icon: const Icon(Icons.check, color: Colors.white, size: 16),
             label: const Text(
-              'Finish',
+              'Terminar',
               style: TextStyle(color: Colors.white),
             ),
           ),
@@ -1362,7 +1361,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
             icon:
                 const Icon(Icons.close, color: Colors.white70, size: 16),
             label: const Text(
-              'Cancel',
+              'Cancelar',
               style: TextStyle(color: Colors.white70),
             ),
           ),
@@ -1374,19 +1373,19 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
   String _shapeLabel(MarkupShape shape) {
     switch (shape) {
       case FreeDrawShape():
-        return 'Drawing';
+        return 'Dibujo';
       case ArrowShape():
-        return 'Arrow';
+        return 'Flecha';
       case PolylineShape():
-        return 'Polyline';
+        return 'Polilínea';
       case CalloutShape():
         return shape.isMultiArrow
-            ? 'Callout (${shape.tails.length} arrows)'
-            : 'Callout';
+            ? 'Globo (${shape.tails.length} flechas)'
+            : 'Globo';
       case TextShape():
-        return 'Text';
+        return 'Texto';
       case TimestampShape():
-        return 'Timestamp';
+        return 'Marca de tiempo';
     }
   }
 
@@ -1399,55 +1398,55 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
           children: [
             _ToolButton(
               icon: Icons.draw,
-              label: 'Draw',
+              label: 'Dibujar',
               active: _tool == _Tool.freeDraw,
               onTap: () => _selectTool(_Tool.freeDraw),
             ),
             _ToolButton(
               icon: Icons.arrow_upward,
-              label: 'Arrow',
+              label: 'Flecha',
               active: _tool == _Tool.arrow,
               onTap: () => _selectTool(_Tool.arrow),
             ),
             _ToolButton(
               icon: Icons.title,
-              label: 'Text',
+              label: 'Texto',
               active: _tool == _Tool.text,
               onTap: () => _selectTool(_Tool.text),
             ),
             _ToolButton(
               icon: Icons.comment,
-              label: 'Callout',
+              label: 'Globo',
               active: _tool == _Tool.callout,
               onTap: () => _selectTool(_Tool.callout),
             ),
             _ToolButton(
               icon: Icons.timeline,
-              label: 'Polyline',
+              label: 'Polilínea',
               active: _tool == _Tool.polyline,
               onTap: () => _selectTool(_Tool.polyline),
             ),
             _ToolButton(
               icon: Icons.schedule,
-              label: 'Stamp',
+              label: 'Sello',
               active: _tool == _Tool.timestamp,
               onTap: () => _selectTool(_Tool.timestamp),
             ),
             _ToolButton(
               icon: Icons.crop,
-              label: 'Crop',
+              label: 'Recortar',
               active: _tool == _Tool.crop,
               onTap: () => _selectTool(_Tool.crop),
             ),
             _ToolButton(
               icon: Icons.pan_tool_alt,
-              label: 'Select',
+              label: 'Seleccionar',
               active: _tool == _Tool.select,
               onTap: () => _selectTool(_Tool.select),
             ),
             _ToolButton(
               icon: Icons.open_with,
-              label: 'Pan',
+              label: 'Desplazar',
               active: _tool == _Tool.pan,
               onTap: () => _selectTool(_Tool.pan),
             ),
@@ -1473,7 +1472,7 @@ class _FileMarkupEditorScreenState extends State<FileMarkupEditorScreen> {
             }),
             const Spacer(),
             Text(
-              'Width',
+              'Grosor',
               style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11),
             ),
             SizedBox(

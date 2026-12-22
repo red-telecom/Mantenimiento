@@ -51,13 +51,13 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
           return ZeroItemsActionEmptyState(
             icon: Icons.folder_open_outlined,
             title:
-                'No vendor-linked ${singularTerminology.toLowerCase()} files yet',
+                'Aún no hay archivos de ${singularTerminology.toLowerCase()} vinculados a la contrata',
             subtitle:
-                'Once this vendor is tied to purchase orders, bills, or bid requests, related ${singularTerminology.toLowerCase()} files can be surfaced here.',
+                'Cuando esta contrata esté asociada a pedidos de compra, facturas recibidas o solicitudes de oferta, aquí se podrán mostrar los archivos de ${singularTerminology.toLowerCase()} relacionados.',
             ctaLabel: '',
             onTap: null,
             hintText:
-                'Files will appear automatically once vendor-linked ${pluralTerminology.toLowerCase()} exist',
+                'Los archivos aparecerán automáticamente cuando haya ${pluralTerminology.toLowerCase()} vinculados a la contrata',
           );
         }
 
@@ -86,13 +86,13 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
               return ZeroItemsActionEmptyState(
                 icon: Icons.insert_drive_file_outlined,
                 title:
-                    'No files on related ${pluralTerminology.toLowerCase()} yet',
+                    'Aún no hay archivos en los ${pluralTerminology.toLowerCase()} relacionados',
                 subtitle:
-                    '$singularTerminology file uploads for work involving this vendor will appear here.',
+                    'Aquí aparecerán los archivos subidos a cada $singularTerminology en los que participe esta contrata.',
                 ctaLabel: '',
                 onTap: null,
                 hintText:
-                    'Upload files on a related ${singularTerminology.toLowerCase()} to see them here',
+                    'Sube archivos a un ${singularTerminology.toLowerCase()} relacionado para verlos aquí',
               );
             }
 
@@ -117,7 +117,7 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '$totalFileCount file${totalFileCount == 1 ? '' : 's'} across ${populated.length} ${projectTerminologyForCount(populated.length, pluralTerminology).toLowerCase()}',
+                                '$totalFileCount ${totalFileCount == 1 ? 'archivo' : 'archivos'} en ${populated.length} ${projectTerminologyForCount(populated.length, pluralTerminology).toLowerCase()}',
                                 style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
@@ -125,7 +125,7 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Recent uploads from this vendor\'s related ${pluralTerminology.toLowerCase()}',
+                                'Subidas recientes de los ${pluralTerminology.toLowerCase()} relacionados con esta contrata',
                                 style: TextStyle(
                                   color: AppColors.textSecondary,
                                 ),
@@ -176,7 +176,7 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${summary.files.length} file${summary.files.length == 1 ? '' : 's'}',
+                        '${summary.files.length} ${summary.files.length == 1 ? 'archivo' : 'archivos'}',
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
@@ -186,7 +186,7 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
                   onPressed: () =>
                       context.go('/projects/${summary.project.id}?tab=files'),
                   icon: const Icon(Icons.open_in_new),
-                  label: Text('Open $singularTerminology'),
+                  label: Text('$singularTerminology abiertos'),
                 ),
               ],
             ),
@@ -211,7 +211,7 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
       ),
       trailing: IconButton(
         icon: const Icon(Icons.open_in_new),
-        tooltip: 'Open file',
+        tooltip: 'Abrir archivo',
         onPressed: () => _openFile(file),
       ),
       onTap: () => _openFile(file),

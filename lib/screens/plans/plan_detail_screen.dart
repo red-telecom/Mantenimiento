@@ -394,7 +394,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
               if (plan.drawingDate != null)
                 _buildInfoRow(
                   'Drawing Date',
-                  DateFormat('MMM d, yyyy').format(plan.drawingDate!),
+                  DateFormat('d MMM yyyy').format(plan.drawingDate!),
                 ),
             ],
           ),
@@ -409,7 +409,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
               _buildInfoRow('File Size', plan.fileSizeFormatted),
               _buildInfoRow(
                 'Uploaded',
-                DateFormat('MMM d, yyyy h:mm a').format(plan.uploadedAt),
+                DateFormat('d MMM yyyy HH:mm').format(plan.uploadedAt),
               ),
             ],
           ),
@@ -552,7 +552,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                           ),
                         ),
                         subtitle: Text(
-                          DateFormat('MMM d, yyyy').format(version.uploadedAt),
+                          DateFormat('d MMM yyyy').format(version.uploadedAt),
                           style: const TextStyle(fontSize: 12),
                         ),
                         dense: true,

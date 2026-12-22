@@ -6,9 +6,11 @@ class TimezoneOption {
 }
 
 class TimezoneOptions {
-  static const String defaultTimezone = 'UTC';
+  static const String defaultTimezone = 'Europe/Madrid';
 
   static const List<TimezoneOption> common = [
+    TimezoneOption('Europe/Madrid', 'Península y Baleares (CET/CEST)'),
+    TimezoneOption('Atlantic/Canary', 'Canarias (WET/WEST)'),
     TimezoneOption('UTC', 'UTC'),
     TimezoneOption('America/New_York', 'America/New York (EST/EDT)'),
     TimezoneOption('America/Chicago', 'America/Chicago (CST/CDT)'),
@@ -56,8 +58,8 @@ class TimezoneOptions {
       'AKDT': 'America/Anchorage',
       'HST': 'Pacific/Honolulu',
       'JST': 'Asia/Tokyo',
-      'CET': 'Europe/Paris',
-      'CEST': 'Europe/Paris',
+      'CET': 'Europe/Madrid',
+      'CEST': 'Europe/Madrid',
       'AEST': 'Australia/Sydney',
       'AEDT': 'Australia/Sydney',
     };

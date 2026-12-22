@@ -66,7 +66,7 @@ class _TasksMapPanelState extends State<TasksMapPanel> {
                 const SizedBox(width: 6),
                 const Expanded(
                   child: Text(
-                    'Task Map',
+                    'Mapa de tareas',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -76,7 +76,7 @@ class _TasksMapPanelState extends State<TasksMapPanel> {
                 if (widget.onClose != null)
                   IconButton(
                     icon: const Icon(Icons.close, size: 16),
-                    tooltip: 'Hide map',
+                    tooltip: 'Ocultar mapa',
                     visualDensity: VisualDensity.compact,
                     constraints: const BoxConstraints(),
                     padding: const EdgeInsets.all(AppSpacing.xs),
@@ -130,7 +130,7 @@ class _TasksMapPanelState extends State<TasksMapPanel> {
             ),
             const SizedBox(height: 8),
             Text(
-              'No task locations yet.\nAdd an address to a job to see it here.',
+              'Aún no hay ubicaciones de tareas.\nAñade una dirección a un trabajo para verla aquí.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,

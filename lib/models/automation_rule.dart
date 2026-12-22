@@ -24,7 +24,7 @@ enum AutomationTriggerType {
     for (final item in AutomationTriggerType.values) {
       if (item.dbValue == value) return item;
     }
-    throw AutomationParseException('Invalid trigger type: $value');
+    throw AutomationParseException('Tipo de desencadenante no válido: $value');
   }
 }
 
@@ -42,7 +42,7 @@ enum AutomationActionType {
     for (final item in AutomationActionType.values) {
       if (item.dbValue == value) return item;
     }
-    throw AutomationParseException('Invalid action type: $value');
+    throw AutomationParseException('Tipo de acción no válido: $value');
   }
 }
 
@@ -58,7 +58,7 @@ enum AutomationExecutionStatus {
     for (final item in AutomationExecutionStatus.values) {
       if (item.dbValue == value) return item;
     }
-    throw AutomationParseException('Invalid execution status: $value');
+    throw AutomationParseException('Estado de ejecución no válido: $value');
   }
 }
 

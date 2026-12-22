@@ -161,7 +161,7 @@ class _VendorListScreenState extends State<VendorListScreen>
     final workspaceId = authProvider.appUser?.currentWorkspaceId ?? '';
 
     if (workspaceId.isEmpty) {
-      return const Center(child: Text('No workspace selected'));
+      return const Center(child: Text('No hay ningún espacio de trabajo seleccionado'));
     }
 
     _maybeRebuildStream(workspaceId);
@@ -180,7 +180,7 @@ class _VendorListScreenState extends State<VendorListScreen>
                     child: SelectableText(
                       UserFacingError.uiMessage(
                         snapshot.error,
-                        action: 'load data',
+                        action: 'cargar los datos',
                       ),
                     ),
                   );
@@ -227,8 +227,8 @@ class _VendorListScreenState extends State<VendorListScreen>
                             _recordFilter == VendorRecordFilter.archived
                             ? null
                             : (context, cardWidth) => EntityCreateCard(
-                                title: 'Create New Vendor',
-                                subtitle: kIsWeb ? 'Click to add a new vendor' : 'Tap to add a new vendor',
+                                title: 'Crear contrata',
+                                subtitle: kIsWeb ? 'Haz clic para añadir una contrata' : 'Toca para añadir una contrata',
                                 size: EntityCreateCardSize.regular,
                                 minHeight: _getGridCardMinHeight(cardWidth),
                                 onTap: () => showVendorFormPopup(context),
@@ -255,11 +255,11 @@ class _VendorListScreenState extends State<VendorListScreen>
         children: [
           const ModuleHeader(
             icon: Icons.store_outlined,
-            title: 'Vendors',
-            description: 'Manage suppliers, subcontractors and service providers.',
+            title: 'Contratas',
+            description: 'Gestiona proveedores, subcontratas y prestadores de servicios.',
           ),
           ViewToolbar(
-            searchHint: 'Search vendors...',
+            searchHint: 'Buscar contratas...',
             searchQuery: _searchQuery,
             onSearch: (query) => setState(() {
               _searchQuery = query;
@@ -281,7 +281,7 @@ class _VendorListScreenState extends State<VendorListScreen>
       children: [
         ViewIconButton(
           icon: Icons.grid_view,
-          tooltip: 'Cards',
+          tooltip: 'Tarjetas',
           isSelected: _viewType == VendorViewType.card,
           onTap: () {
             setState(() {
@@ -293,7 +293,7 @@ class _VendorListScreenState extends State<VendorListScreen>
         ),
         ViewIconButton(
           icon: Icons.view_list,
-          tooltip: 'Table',
+          tooltip: 'Tabla',
           isSelected: _viewType == VendorViewType.table,
           onTap: () {
             setState(() {
@@ -311,7 +311,7 @@ class _VendorListScreenState extends State<VendorListScreen>
     final isArchived = _recordFilter == VendorRecordFilter.archived;
     return _ToggleIconButton(
       icon: Icons.inventory_2_outlined,
-      tooltip: isArchived ? 'Showing Archived' : 'Show Archived',
+      tooltip: isArchived ? 'Mostrando archivados' : 'Mostrar archivados',
       isActive: isArchived,
       onTap: () {
         setState(() {
@@ -327,7 +327,7 @@ class _VendorListScreenState extends State<VendorListScreen>
   Widget _buildTypesButton() {
     return _ToggleIconButton(
       icon: Icons.settings_outlined,
-      tooltip: 'Vendor Types & Categories',
+      tooltip: 'Tipos y categorías de contrata',
       isActive: false,
       onTap: () => context.go('/settings/vendor-types'),
     );
@@ -411,12 +411,12 @@ class _VendorListScreenState extends State<VendorListScreen>
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Save current view'),
+        title: const Text('Guardar vista actual'),
         content: TextField(
           controller: controller,
           autofocus: true,
           decoration: const InputDecoration(
-            hintText: 'e.g. Preferred archived vendors',
+            hintText: 'p. ej., Preferentes archivadas',
           ),
           onSubmitted: (value) {
             final trimmed = value.trim();
@@ -428,7 +428,7 @@ class _VendorListScreenState extends State<VendorListScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () {
@@ -436,7 +436,7 @@ class _VendorListScreenState extends State<VendorListScreen>
               if (trimmed.isEmpty) return;
               Navigator.of(context).pop(trimmed);
             },
-            child: const Text('Save'),
+            child: const Text('Guardar'),
           ),
         ],
       ),
@@ -563,49 +563,49 @@ class _VendorListScreenState extends State<VendorListScreen>
   static const _tableColumns = [
     TableColumnSchema(
       id: 'company',
-      label: 'Company',
+      label: 'Empresa',
       defaultWidth: _colCompany,
       minWidth: 100,
       maxWidth: 400,
     ),
     TableColumnSchema(
       id: 'category',
-      label: 'Category',
+      label: 'Categoría',
       defaultWidth: _colCategory,
       minWidth: 80,
       maxWidth: 300,
     ),
     TableColumnSchema(
       id: 'type',
-      label: 'Type',
+      label: 'Tipo',
       defaultWidth: _colType,
       minWidth: 80,
       maxWidth: 250,
     ),
     TableColumnSchema(
       id: 'phone',
-      label: 'Phone',
+      label: 'Teléfono',
       defaultWidth: _colContact,
       minWidth: 100,
       maxWidth: 300,
     ),
     TableColumnSchema(
       id: 'email',
-      label: 'Email',
+      label: 'Correo',
       defaultWidth: _colPhone,
       minWidth: 100,
       maxWidth: 300,
     ),
     TableColumnSchema(
       id: 'preferred',
-      label: 'Preferred',
+      label: 'Preferida',
       defaultWidth: _colPreferred,
       minWidth: 60,
       maxWidth: 150,
     ),
     TableColumnSchema(
       id: 'updated',
-      label: 'Updated',
+      label: 'Actualizado',
       defaultWidth: _colUpdated,
       minWidth: 80,
       maxWidth: 200,
@@ -711,11 +711,11 @@ class _VendorListScreenState extends State<VendorListScreen>
         PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert, size: 20),
           itemBuilder: (_) => [
-            const PopupMenuItem(value: 'details', child: Text('View details')),
-            const PopupMenuItem(value: 'edit', child: Text('Edit')),
+            const PopupMenuItem(value: 'details', child: Text('Ver detalles')),
+            const PopupMenuItem(value: 'edit', child: Text('Editar')),
             PopupMenuItem(
               value: 'archive',
-              child: Text(vendor.isActive ? 'Archive' : 'Restore'),
+              child: Text(vendor.isActive ? 'Archivar' : 'Restaurar'),
             ),
           ],
           onSelected: (value) {
@@ -837,20 +837,20 @@ class _VendorListScreenState extends State<VendorListScreen>
 
   String _formatDate(DateTime date) {
     const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'mayo',
+      'jun',
+      'jul',
+      'ago',
+      'sept',
+      'oct',
+      'nov',
+      'dic',
     ];
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
   Future<void> _toggleVendorArchive(Vendor vendor) async {
@@ -910,7 +910,7 @@ class _VendorSavedView {
 
     return _VendorSavedView(
       id: map['id'] as String? ?? '',
-      name: map['name'] as String? ?? 'Saved view',
+      name: map['name'] as String? ?? 'Vista guardada',
       searchQuery: map['search_query'] as String? ?? '',
       viewType: viewType,
       recordFilter: recordFilter,
@@ -1064,7 +1064,7 @@ class _VendorFilterDialogState extends State<_VendorFilterDialog> {
               child: Row(
                 children: [
                   const Text(
-                    'Filters',
+                    'Filtros',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                   const Spacer(),
@@ -1077,7 +1077,7 @@ class _VendorFilterDialogState extends State<_VendorFilterDialog> {
                           _preferred = false;
                         });
                       },
-                      child: const Text('Clear all'),
+                      child: const Text('Borrar todo'),
                     ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
@@ -1098,18 +1098,18 @@ class _VendorFilterDialogState extends State<_VendorFilterDialog> {
                   // ── Category ──
                   _buildSection(
                     icon: Icons.category_outlined,
-                    title: 'Category',
-                    subtitle: _category ?? 'Any',
+                    title: 'Categoría',
+                    subtitle: _category ?? 'Cualquiera',
                     isActive: _category != null,
                     child: SearchableFilterChips(
                       items: widget.vendorCategories
                           .map((c) => (id: c.name, label: c.name))
                           .toList(),
                       selectedId: _category,
-                      allLabel: 'Any',
+                      allLabel: 'Cualquiera',
                       onAllSelected: () => setState(() => _category = null),
                       onItemSelected: (id) => setState(() => _category = id),
-                      searchHint: 'Search categories...',
+                      searchHint: 'Buscar categorías...',
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1117,18 +1117,18 @@ class _VendorFilterDialogState extends State<_VendorFilterDialog> {
                   // ── Type ──
                   _buildSection(
                     icon: Icons.type_specimen_outlined,
-                    title: 'Vendor Type',
-                    subtitle: _type ?? 'Any',
+                    title: 'Tipo de contrata',
+                    subtitle: _type ?? 'Cualquiera',
                     isActive: _type != null,
                     child: SearchableFilterChips(
                       items: widget.vendorTypes
                           .map((t) => (id: t.name, label: t.name))
                           .toList(),
                       selectedId: _type,
-                      allLabel: 'Any',
+                      allLabel: 'Cualquiera',
                       onAllSelected: () => setState(() => _type = null),
                       onItemSelected: (id) => setState(() => _type = id),
-                      searchHint: 'Search vendor types...',
+                      searchHint: 'Buscar tipos de contrata...',
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1136,14 +1136,14 @@ class _VendorFilterDialogState extends State<_VendorFilterDialog> {
                   // ── Preferred ──
                   _buildSection(
                     icon: Icons.star_outline,
-                    title: 'Preferred',
-                    subtitle: _preferred ? 'Preferred only' : 'All vendors',
+                    title: 'Preferida',
+                    subtitle: _preferred ? 'Solo preferentes' : 'Todas las contratas',
                     isActive: _preferred,
                     child: SwitchListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       title: const Text(
-                        'Preferred vendors only',
+                        'Solo contratas preferentes',
                         style: TextStyle(fontSize: 14),
                       ),
                       value: _preferred,
@@ -1155,20 +1155,20 @@ class _VendorFilterDialogState extends State<_VendorFilterDialog> {
                   // ── Record type ──
                   _buildSection(
                     icon: Icons.inventory_outlined,
-                    title: 'Record Type',
+                    title: 'Tipo de registro',
                     subtitle: _recordFilter == VendorRecordFilter.active
-                        ? 'Active'
-                        : 'Archived',
+                        ? 'Activo'
+                        : 'Archivado',
                     isActive: _recordFilter == VendorRecordFilter.archived,
                     child: SegmentedButton<VendorRecordFilter>(
                       segments: const [
                         ButtonSegment(
                           value: VendorRecordFilter.active,
-                          label: Text('Active'),
+                          label: Text('Activo'),
                         ),
                         ButtonSegment(
                           value: VendorRecordFilter.archived,
-                          label: Text('Archived'),
+                          label: Text('Archivado'),
                         ),
                       ],
                       selected: {_recordFilter},
@@ -1190,7 +1190,7 @@ class _VendorFilterDialogState extends State<_VendorFilterDialog> {
                         ),
                         const SizedBox(width: 8),
                         const Text(
-                          'Saved Views',
+                          'Vistas guardadas',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -1251,12 +1251,12 @@ class _VendorFilterDialogState extends State<_VendorFilterDialog> {
                       _recordFilter,
                     ),
                     icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                    label: const Text('Save View'),
+                    label: const Text('Guardar vista'),
                   ),
                   const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
@@ -1266,7 +1266,7 @@ class _VendorFilterDialogState extends State<_VendorFilterDialog> {
                       _preferred,
                       _recordFilter,
                     ),
-                    child: const Text('Apply'),
+                    child: const Text('Aplicar'),
                   ),
                 ],
               ),

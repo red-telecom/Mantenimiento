@@ -9,6 +9,7 @@ import '../../config/supabase_config.dart';
 import '../../theme/theme.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
+import '../../utils/currency_utils.dart';
 
 class PublicDocumentSignScreen extends StatefulWidget {
   final String token;
@@ -87,7 +88,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
       final data = jsonDecode(response.body);
       if (response.statusCode != 200) {
         setState(() {
-          _error = _extractErrorMessage(data, 'Unable to open signing link');
+          _error = _extractErrorMessage(data, 'No se ha podido abrir el enlace de firma');
           _isLoading = false;
         });
         return;
@@ -95,7 +96,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
 
       if (data is! Map<String, dynamic>) {
         setState(() {
-          _error = 'Unexpected response while opening signing link';
+          _error = 'Respuesta inesperada al abrir el enlace de firma';
           _isLoading = false;
         });
         return;
@@ -114,7 +115,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = 'Unable to load document: $e';
+        _error = 'No se ha podido cargar el documento: $e';
         _isLoading = false;
       });
     }
@@ -124,25 +125,25 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
     if (_nameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Enter your full name')));
+      ).showSnackBar(const SnackBar(content: Text('Introduce tu nombre completo')));
       return;
     }
     final email = _emailController.text.trim();
     if (email.isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Enter your email')));
+      ).showSnackBar(const SnackBar(content: Text('Introduce tu correo')));
       return;
     }
     if (!_isValidEmail(email)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid email address')),
+        const SnackBar(content: Text('Introduce una dirección de correo válida')),
       );
       return;
     }
     if (_signatureController.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please add your signature')),
+        const SnackBar(content: Text('Añade tu firma')),
       );
       return;
     }
@@ -152,7 +153,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
     if (signatureBytes == null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Could not read signature')));
+      ).showSnackBar(const SnackBar(content: Text('No se ha podido leer la firma')));
       return;
     }
 
@@ -176,21 +177,21 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
 
       final data = jsonDecode(response.body);
       if (response.statusCode != 200) {
-        throw Exception(_extractErrorMessage(data, 'Failed to sign document'));
+        throw Exception(_extractErrorMessage(data, 'No se ha podido firmar el documento'));
       }
 
       await _resolveToken();
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Document signed successfully')),
+          const SnackBar(content: Text('Documento firmado correctamente')),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Signing failed: $e')));
+        ).showSnackBar(SnackBar(content: Text('No se ha podido firmar: $e')));
       }
     } finally {
       if (mounted) {
@@ -237,7 +238,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
 
     final collectTax = document['collectTax'] as bool? ?? false;
     final taxRate = (document['taxRate'] as num?)?.toDouble() ?? 0.0;
-    final taxName = document['taxName'] as String? ?? 'Tax';
+    final taxName = document['taxName'] as String? ?? 'Impuesto';
     final taxAmount = collectTax ? taxableSubtotal * (taxRate / 100) : 0.0;
     final total = subtotal + taxAmount;
 
@@ -250,7 +251,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Line Items',
+                'Conceptos',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 12),
@@ -270,9 +271,9 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
                 children: [
                   TableRow(
                     children: [
-                      _tableHeader('Description'),
-                      _tableHeader('Qty'),
-                      _tableHeader('Price'),
+                      _tableHeader('Descripción'),
+                      _tableHeader('Cant.'),
+                      _tableHeader('Precio'),
                       _tableHeader('Total'),
                     ],
                   ),
@@ -289,8 +290,8 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
                               ? qty.toInt().toString()
                               : qty.toStringAsFixed(2),
                         ),
-                        _tableCell('\$${price.toStringAsFixed(2)}'),
-                        _tableCell('\$${lineTotal.toStringAsFixed(2)}'),
+                        _tableCell('${importe(price)}'),
+                        _tableCell('${importe(lineTotal)}'),
                       ],
                     );
                   }),
@@ -302,14 +303,14 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('Subtotal: \$${subtotal.toStringAsFixed(2)}'),
+                    Text('Subtotal: ${importe(subtotal)}'),
                     if (collectTax && taxRate > 0)
                       Text(
-                        '$taxName (${taxRate.toStringAsFixed(1)}%): \$${taxAmount.toStringAsFixed(2)}',
+                        '$taxName (${taxRate.toStringAsFixed(1)}%): ${importe(taxAmount)}',
                       ),
                     const SizedBox(height: 4),
                     Text(
-                      'Total: \$${total.toStringAsFixed(2)}',
+                      'Total: ${importe(total)}',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -339,7 +340,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
     if (isoDate == null) return '';
     try {
       final date = DateTime.parse(isoDate);
-      return '${date.month}/${date.day}/${date.year}';
+      return '${date.day}/${date.month}/${date.year}';
     } catch (_) {
       return isoDate;
     }
@@ -358,7 +359,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
     final isSigned = status == 'signed';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Document Signing')),
+      appBar: AppBar(title: const Text('Firma de documentos')),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -378,14 +379,14 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
                     const SizedBox(height: 16),
                     OutlinedButton(
                       onPressed: _resolveToken,
-                      child: const Text('Retry'),
+                      child: const Text('Reintentar'),
                     ),
                   ],
                 ),
               ),
             )
           : document == null
-          ? const Center(child: Text('Document not found'))
+          ? const Center(child: Text('No se ha encontrado el documento'))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.base),
               child: Center(
@@ -402,13 +403,13 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
                             children: [
                               Text(
                                 (document['templateName'] as String?) ??
-                                    'Document',
+                                    'Documento',
                                 style: Theme.of(context).textTheme.titleLarge,
                               ),
                               const SizedBox(height: 8),
                               if (_link?['expiresAt'] != null)
                                 Text(
-                                  'Link expires: ${_formatDate(_link!['expiresAt'])}',
+                                  'El enlace caduca: ${_formatDate(_link!['expiresAt'])}',
                                   style: TextStyle(
                                     color: AppColors.textSecondary,
                                   ),
@@ -416,7 +417,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
                               const SizedBox(height: 8),
                               Chip(
                                 label: Text(
-                                  isSigned ? 'Signed' : 'Pending Signature',
+                                  isSigned ? 'Firmado' : 'Pendiente de firma',
                                 ),
                                 backgroundColor: isSigned
                                     ? AppColors.success.withAlpha(40)
@@ -448,17 +449,17 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Text(
-                                  'This document is already signed.',
+                                  'Este documento ya está firmado.',
                                   style: TextStyle(fontWeight: FontWeight.w600),
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'Signed by: ${document['signedByName'] ?? 'Unknown'}',
+                                  'Firmado por: ${document['signedByName'] ?? 'Desconocido'}',
                                 ),
                                 if (document['signedByEmail'] != null)
-                                  Text('Email: ${document['signedByEmail']}'),
+                                  Text('Correo: ${document['signedByEmail']}'),
                                 if (document['signedAt'] != null)
-                                  Text('Signed at: ${document['signedAt']}'),
+                                  Text('Firmado el: ${document['signedAt']}'),
                                 if (document['signatureUrl'] != null) ...[
                                   const SizedBox(height: 12),
                                   Container(
@@ -491,7 +492,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 StackedField(
-                                  label: 'Full Name',
+                                  label: 'Nombre completo',
                                   child: TextField(
                                     controller: _nameController,
                                     decoration: const InputDecoration(
@@ -501,7 +502,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
                                 ),
                                 const SizedBox(height: 12),
                                 StackedField(
-                                  label: 'Email',
+                                  label: 'Correo',
                                   child: TextField(
                                     controller: _emailController,
                                     readOnly: _linkedRecipientEmail != null,
@@ -509,14 +510,14 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
                                     decoration: InputDecoration(
                                       border: const OutlineInputBorder(),
                                       helperText: _linkedRecipientEmail != null
-                                          ? 'This signing link is tied to $_linkedRecipientEmail'
+                                          ? 'Este enlace de firma está asociado a $_linkedRecipientEmail'
                                           : null,
                                     ),
                                   ),
                                 ),
                                 const SizedBox(height: 16),
                                 Text(
-                                  'Signature',
+                                  'Firma',
                                   style: Theme.of(context).textTheme.titleSmall,
                                 ),
                                 const SizedBox(height: 8),
@@ -542,7 +543,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
                                   alignment: Alignment.centerRight,
                                   child: TextButton(
                                     onPressed: _signatureController.clear,
-                                    child: const Text('Clear signature'),
+                                    child: const Text('Borrar firma'),
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -563,8 +564,8 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
                                         : const Icon(Icons.check_circle),
                                     label: Text(
                                       _isSigning
-                                          ? 'Signing...'
-                                          : 'Sign Document',
+                                          ? 'Firmando...'
+                                          : 'Firmar documento',
                                     ),
                                   ),
                                 ),

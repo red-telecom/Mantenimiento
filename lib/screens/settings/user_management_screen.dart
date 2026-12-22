@@ -104,7 +104,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     return AppBar(
       leading: IconButton(
         icon: const Icon(Icons.close),
-        tooltip: 'Exit selection',
+        tooltip: 'Salir de la selección',
         onPressed: _bulkBusy
             ? null
             : () => setState(() {
@@ -113,8 +113,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                 }),
       ),
       title: Text(count == 0
-          ? 'Select members'
-          : '$count selected'),
+          ? 'Seleccionar miembros'
+          : 'Seleccionados: $count'),
     );
   }
 
@@ -152,7 +152,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                     : Icons.select_all,
                 size: 18,
               ),
-              label: Text(allSelected ? 'Deselect all' : 'Select all visible'),
+              label: Text(allSelected ? 'Deseleccionar todo' : 'Seleccionar todos los visibles'),
             ),
             const Spacer(),
             OutlinedButton.icon(
@@ -161,7 +161,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       ? null
                       : _bulkAssignRole,
               icon: const Icon(Icons.swap_horiz, size: 18),
-              label: const Text('Change role'),
+              label: const Text('Cambiar rol'),
             ),
             const SizedBox(width: 8),
             FilledButton.icon(
@@ -177,7 +177,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                       ),
                     )
                   : const Icon(Icons.person_remove, size: 18),
-              label: const Text('Remove'),
+              label: const Text('Quitar'),
             ),
           ],
         ),
@@ -196,8 +196,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           title: Text(
-            'Change role for ${_selectedUserIds.length} member'
-            '${_selectedUserIds.length == 1 ? '' : 's'}',
+            'Cambiar el rol de ${_selectedUserIds.length} ${_selectedUserIds.length == 1 ? 'miembro' : 'miembros'}',
           ),
           content: SizedBox(
             width: 400,
@@ -206,7 +205,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Select the role to assign to the selected members.',
+                  'Selecciona el rol que quieres asignar a los miembros seleccionados.',
                   style: TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
@@ -257,11 +256,11 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, null),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, selectedId),
-              child: const Text('Apply'),
+              child: const Text('Aplicar'),
             ),
           ],
         ),
@@ -280,7 +279,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           roleTemplateId: confirmed,
         );
       } catch (e) {
-        failed.add(UserFacingError.uiMessage(e, action: 'update the role'));
+        failed.add(UserFacingError.uiMessage(e, action: 'actualizar el rol'));
       }
     }
     if (!mounted) return;
@@ -293,9 +292,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       SnackBar(
         content: Text(
           failed.isEmpty
-              ? 'Role updated for all selected members.'
-              : '${failed.length} update${failed.length == 1 ? '' : 's'} failed. '
-                  'First error: ${failed.first}',
+              ? 'Rol actualizado para todos los miembros seleccionados.'
+              : '${failed.length} ${failed.length == 1 ? 'actualización fallida' : 'actualizaciones fallidas'}. Primer error: ${failed.first}',
         ),
         backgroundColor:
             failed.isEmpty ? AppColors.success : AppColors.error,
@@ -313,22 +311,20 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          'Remove ${_selectedUserIds.length} member'
-          '${_selectedUserIds.length == 1 ? '' : 's'}?',
+          '¿Quitar ${_selectedUserIds.length} ${_selectedUserIds.length == 1 ? 'miembro' : 'miembros'}?',
         ),
         content: const Text(
-          'They will lose access to this workspace immediately. This '
-          'cannot be undone from this screen.',
+          'Perderán el acceso a este espacio de trabajo de inmediato. No se puede deshacer desde esta pantalla.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remove'),
+            child: const Text('Quitar'),
           ),
         ],
       ),
@@ -344,7 +340,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           userId: userId,
         );
       } catch (e) {
-        failed.add(UserFacingError.uiMessage(e, action: 'remove the member'));
+        failed.add(UserFacingError.uiMessage(e, action: 'quitar al miembro'));
       }
     }
     if (!mounted) return;
@@ -357,9 +353,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       SnackBar(
         content: Text(
           failed.isEmpty
-              ? 'Members removed.'
-              : '${failed.length} removal${failed.length == 1 ? '' : 's'} failed. '
-                  'First error: ${failed.first}',
+              ? 'Miembros quitados.'
+              : '${failed.length} ${failed.length == 1 ? 'baja fallida' : 'bajas fallidas'}. Primer error: ${failed.first}',
         ),
         backgroundColor:
             failed.isEmpty ? AppColors.success : AppColors.error,
@@ -381,7 +376,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                 child: TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: 'Search by name or email',
+                    hintText: 'Buscar por nombre o correo',
                     prefixIcon: const Icon(Icons.search, size: 20),
                     isDense: true,
                     border: const OutlineInputBorder(),
@@ -409,12 +404,12 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                     decoration: const InputDecoration(
                       isDense: true,
                       border: OutlineInputBorder(),
-                      labelText: 'Role',
+                      labelText: 'Rol',
                     ),
                     items: [
                       const DropdownMenuItem<String?>(
                         value: null,
-                        child: Text('All roles'),
+                        child: Text('Todos los roles'),
                       ),
                       DropdownMenuItem<String?>(
                         value: _adminFilterId,
@@ -426,7 +421,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                               color: AppColors.messageAccent,
                             ),
                             const SizedBox(width: 6),
-                            const Text('Admin access'),
+                            const Text('Acceso de administrador'),
                           ],
                         ),
                       ),
@@ -450,7 +445,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 8, left: 4),
               child: Text(
-                'Showing $visible of $total members',
+                'Mostrando $visible de $total miembros',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.textTertiary,
@@ -469,7 +464,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
 
     if (currentUser == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('User Management')),
+        appBar: AppBar(title: const Text('Gestión de usuarios')),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -480,12 +475,12 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       appBar: _selectionMode
           ? _buildSelectionAppBar(currentUser.id)
           : AppBar(
-              title: const Text('User Management'),
+              title: const Text('Gestión de usuarios'),
               actions: [
                 if (canManageUsers)
                   IconButton(
                     icon: const Icon(Icons.checklist),
-                    tooltip: 'Select multiple',
+                    tooltip: 'Selección múltiple',
                     onPressed: () {
                       setState(() {
                         _selectionMode = true;
@@ -501,7 +496,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                         '/settings/invite?workspaceId=${currentUser.currentWorkspaceId}',
                       );
                     },
-                    tooltip: 'Invite User',
+                    tooltip: 'Invitar usuario',
                   ),
               ],
             ),
@@ -517,7 +512,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                 child: SelectableText(
                   UserFacingError.uiMessage(
                     snapshot.error,
-                    action: 'load members',
+                    action: 'cargar los miembros',
                   ),
                 ),
               ),
@@ -531,7 +526,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           final members = snapshot.data ?? [];
 
           if (members.isEmpty) {
-            return const Center(child: Text('No members found'));
+            return const Center(child: Text('No se han encontrado miembros'));
           }
 
           return FutureBuilder<Map<String, AppUser>>(
@@ -558,7 +553,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(AppSpacing.xl),
                               child: Text(
-                                'No members match your filters.',
+                                'Ningún miembro coincide con los filtros.',
                                 style: TextStyle(
                                   color: AppColors.textTertiary,
                                 ),

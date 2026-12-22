@@ -117,8 +117,8 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
 
   Widget _buildMobileLayout(String workspaceId, String currentUserId) {
     final searchHint = MediaQuery.of(context).size.width < AppBreakpoints.mobile
-        ? 'Search messages'
-        : 'Search conversations and messages';
+        ? 'Buscar mensajes'
+        : 'Buscar conversaciones y mensajes';
 
     return Scaffold(
       appBar: AppBar(
@@ -139,7 +139,7 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
                   MessagingStyles.iconBadge(context, Icons.forum_rounded),
                   const SizedBox(width: 10),
                   const Text(
-                    'Inbox',
+                    'Bandeja de entrada',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.3,
@@ -151,13 +151,13 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
           if (_searchExpanded)
             IconButton(
               icon: const Icon(Icons.close),
-              tooltip: 'Close search',
+              tooltip: 'Cerrar búsqueda',
               onPressed: _collapseSearch,
             )
           else
             IconButton(
               icon: const Icon(Icons.search),
-              tooltip: 'Search',
+              tooltip: 'Buscar',
               onPressed: _expandSearch,
             ),
           PopupMenuButton<ConversationFilter>(
@@ -181,7 +181,7 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      'All',
+                      'Todas',
                       style: TextStyle(
                         fontWeight: _filter == ConversationFilter.all
                             ? FontWeight.bold
@@ -204,7 +204,7 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      'Unread',
+                      'Sin leer',
                       style: TextStyle(
                         fontWeight: _filter == ConversationFilter.unread
                             ? FontWeight.bold
@@ -227,7 +227,7 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      'Archived',
+                      'Archivado',
                       style: TextStyle(
                         fontWeight: _filter == ConversationFilter.archived
                             ? FontWeight.bold
@@ -250,7 +250,7 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
           if (snapshot.hasError) {
             return Center(
               child: SelectableText(
-                UserFacingError.uiMessage(snapshot.error, action: 'load data'),
+                UserFacingError.uiMessage(snapshot.error, action: 'cargar los datos'),
               ),
             );
           }
@@ -312,7 +312,7 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'No results found',
+                      'No se han encontrado resultados',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
                   ],
@@ -331,10 +331,10 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
                   const SizedBox(height: 20),
                   Text(
                     _filter == ConversationFilter.unread
-                        ? 'All caught up'
+                        ? 'Estás al día'
                         : _filter == ConversationFilter.archived
-                        ? 'No archived conversations'
-                        : 'No messages yet',
+                        ? 'No hay conversaciones archivadas'
+                        : 'Todavía no hay mensajes',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -342,12 +342,12 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
                   const SizedBox(height: 8),
                   if (_filter == ConversationFilter.all)
                     Text(
-                      'Start a conversation with a team member',
+                      'Inicia una conversación con un miembro del equipo',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
                   if (_filter == ConversationFilter.unread)
                     Text(
-                      'No unread messages',
+                      'No hay mensajes sin leer',
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 13,
@@ -360,7 +360,7 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
                         context.push('/messages/new');
                       },
                       icon: const Icon(Icons.edit_outlined, size: 18),
-                      label: const Text('New Message'),
+                      label: const Text('Mensaje nuevo'),
                     ),
                   ],
                 ],
@@ -392,7 +392,7 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
                 onPressed: () {
                   context.push('/messages/new');
                 },
-                tooltip: 'New Message',
+                tooltip: 'Mensaje nuevo',
                 backgroundColor: Theme.of(context).colorScheme.primary,
                 foregroundColor: Colors.white,
                 child: const Icon(Icons.edit_outlined),

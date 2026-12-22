@@ -52,8 +52,8 @@ class _FormSubmissionsScreenState extends State<FormSubmissionsScreen> {
 
     if (_form == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Form Not Found')),
-        body: const Center(child: Text('Form not found')),
+        appBar: AppBar(title: const Text('Formulario no encontrado')),
+        body: const Center(child: Text('Formulario no encontrado')),
       );
     }
 
@@ -69,7 +69,7 @@ class _FormSubmissionsScreenState extends State<FormSubmissionsScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.download),
-            tooltip: 'Export to CSV',
+            tooltip: 'Exportar a CSV',
             onPressed: () => _exportToCSV(context),
           ),
         ],
@@ -84,7 +84,7 @@ class _FormSubmissionsScreenState extends State<FormSubmissionsScreen> {
           if (snapshot.hasError) {
             return Center(
               child: SelectableText(
-                UserFacingError.uiMessage(snapshot.error, action: 'load data'),
+                UserFacingError.uiMessage(snapshot.error, action: 'cargar los datos'),
               ),
             );
           }
@@ -120,7 +120,7 @@ class _FormSubmissionsScreenState extends State<FormSubmissionsScreen> {
             title: Text(
               submission.submittedByName ??
                   submission.submittedByEmail ??
-                  'Anonymous',
+                  'Anónimo',
             ),
             subtitle: Text(submission.formattedSubmittedAt),
             trailing: Row(
@@ -128,7 +128,7 @@ class _FormSubmissionsScreenState extends State<FormSubmissionsScreen> {
               children: [
                 IconButton(
                   icon: const Icon(Icons.delete_outline),
-                  tooltip: 'Delete',
+                  tooltip: 'Eliminar',
                   onPressed: () => _deleteSubmission(context, submission),
                 ),
               ],
@@ -180,17 +180,17 @@ class _FormSubmissionsScreenState extends State<FormSubmissionsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Submission'),
-        content: const Text('Are you sure you want to delete this submission?'),
+        title: const Text('Eliminar envío'),
+        content: const Text('¿Seguro que quieres eliminar este envío?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -202,14 +202,14 @@ class _FormSubmissionsScreenState extends State<FormSubmissionsScreen> {
         if (context.mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(const SnackBar(content: Text('Submission deleted')));
+          ).showSnackBar(const SnackBar(content: Text('Envío eliminado')));
         }
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'complete this action'),
+                UserFacingError.uiMessage(e, action: 'completar esta acción'),
               ),
             ),
           );
@@ -232,7 +232,7 @@ class _FormSubmissionsScreenState extends State<FormSubmissionsScreen> {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Export CSV'),
+            title: const Text('Exportar CSV'),
             content: SizedBox(
               width: 600,
               height: 400,
@@ -246,7 +246,7 @@ class _FormSubmissionsScreenState extends State<FormSubmissionsScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Close'),
+                child: const Text('Cerrar'),
               ),
             ],
           ),
@@ -271,12 +271,12 @@ class _FormSubmissionsScreenState extends State<FormSubmissionsScreen> {
           Icon(Icons.inbox, size: 64, color: AppColors.textTertiary),
           const SizedBox(height: 16),
           Text(
-            'No submissions yet',
+            'Todavía no hay envíos',
             style: TextStyle(fontSize: 18, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 8),
           Text(
-            'Share your form to start collecting responses',
+            'Comparte el formulario para empezar a recibir respuestas',
             style: TextStyle(fontSize: 14, color: AppColors.textTertiary),
           ),
         ],

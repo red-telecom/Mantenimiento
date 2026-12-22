@@ -19,7 +19,7 @@ enum UnitSystem {
 
 /// Team size options for onboarding
 enum TeamSize {
-  solo(1, '1 (Just me)'),
+  solo(1, '1 (solo yo)'),
   small(2, '2-5'),
   medium(3, '6-10'),
   large(4, '11-25'),
@@ -87,7 +87,7 @@ class Workspace {
   final String? companyCountry;
   final String? website;
 
-  // Currency (ISO 4217 code, defaults to 'USD' for backward compatibility)
+  // Currency (ISO 4217 code, defaults to 'EUR' for backward compatibility)
   final String currencyCode;
   final String timezone;
   final UnitSystem unitSystem;
@@ -158,7 +158,7 @@ class Workspace {
     this.companyZipCode,
     this.companyCountry,
     this.website,
-    this.currencyCode = 'USD',
+    this.currencyCode = 'EUR',
     this.timezone = 'UTC',
     this.unitSystem = UnitSystem.imperial,
     this.teamSize,
@@ -167,7 +167,7 @@ class Workspace {
     this.hourlyRate,
     this.weeklyWage,
     this.defaultTaxEnabled = true,
-    this.defaultTaxName = 'Tax',
+    this.defaultTaxName = 'Impuesto',
     this.defaultTaxRate = 0,
     this.aiPersonaName,
     this.aiPersonaAvatar,
@@ -201,7 +201,7 @@ class Workspace {
       companyZipCode: json['companyZipCode'] as String?,
       companyCountry: json['companyCountry'] as String?,
       website: json['website'] as String?,
-      currencyCode: json['currencyCode'] as String? ?? 'USD',
+      currencyCode: json['currencyCode'] as String? ?? 'EUR',
       timezone: json['timezone'] as String? ?? 'UTC',
       unitSystem: UnitSystem.fromValue(
         json['unitSystem'] as String? ?? json['unit_system'] as String?,
@@ -220,7 +220,7 @@ class Workspace {
           true,
       defaultTaxName: json['defaultTaxName'] as String? ??
           json['default_tax_name'] as String? ??
-          'Tax',
+          'Impuesto',
       defaultTaxRate:
           (json['defaultTaxRate'] ?? json['default_tax_rate'] as num?)
                   ?.toDouble() ??

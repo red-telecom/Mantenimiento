@@ -15,9 +15,9 @@ class CashFlowProjectionWidget extends StatelessWidget {
 
   const CashFlowProjectionWidget({super.key, required this.entries});
 
-  static final _currency = NumberFormat.compactCurrency(symbol: r'$');
+  static final _currency = NumberFormat.compactCurrency(symbol: '€');
   static final _fullCurrency =
-      NumberFormat.currency(symbol: r'$', decimalDigits: 0);
+      NumberFormat.currency(symbol: '€', decimalDigits: 0);
 
   static const int _weekCount = 8;
 
@@ -29,8 +29,7 @@ class CashFlowProjectionWidget extends StatelessWidget {
           padding: EdgeInsets.all(AppSpacing.xxl),
           child: Center(
             child: Text(
-              'No open invoices or bills — nothing to project. '
-              'Documents in draft are not counted.',
+              'No hay facturas ni facturas recibidas abiertas: nada que proyectar. Los documentos en borrador no cuentan.',
             ),
           ),
         ),
@@ -50,7 +49,7 @@ class CashFlowProjectionWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Cash Flow Projection',
+              'Proyección del flujo de caja',
               style: Theme.of(context)
                   .textTheme
                   .titleMedium
@@ -58,8 +57,7 @@ class CashFlowProjectionWidget extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Open invoice balances (in) vs open bills (out) by due date. '
-              'Documents without a due date are assumed net-30.',
+              'Saldos de facturas abiertas (cobros) frente a facturas recibidas abiertas (pagos) por fecha límite. Los documentos sin fecha límite se consideran a 30 días.',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 16),
@@ -157,11 +155,11 @@ class CashFlowProjectionWidget extends StatelessWidget {
                 dataRowMaxHeight: 40,
                 columnSpacing: 28,
                 columns: const [
-                  DataColumn(label: Text('Period')),
-                  DataColumn(label: Text('Expected In'), numeric: true),
-                  DataColumn(label: Text('Expected Out'), numeric: true),
-                  DataColumn(label: Text('Net'), numeric: true),
-                  DataColumn(label: Text('Cumulative'), numeric: true),
+                  DataColumn(label: Text('Periodo')),
+                  DataColumn(label: Text('Cobros previstos'), numeric: true),
+                  DataColumn(label: Text('Pagos previstos'), numeric: true),
+                  DataColumn(label: Text('Neto'), numeric: true),
+                  DataColumn(label: Text('Acumulado'), numeric: true),
                 ],
                 rows: _bucketRows(buckets),
               ),
@@ -177,13 +175,13 @@ class CashFlowProjectionWidget extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     // Weeks start today so "Wk of <date>" buckets read naturally.
     final buckets = <_CashFlowBucket>[
-      _CashFlowBucket('Overdue', null),
+      _CashFlowBucket('Vencido', null),
       for (var week = 0; week < _weekCount; week++)
         _CashFlowBucket(
-          'Wk ${DateFormat('M/d').format(today.add(Duration(days: week * 7)))}',
+          'Sem. ${DateFormat('d/M').format(today.add(Duration(days: week * 7)))}',
           today.add(Duration(days: week * 7)),
         ),
-      _CashFlowBucket('Later', null),
+      _CashFlowBucket('Más adelante', null),
     ];
 
     final horizon = today.add(const Duration(days: _weekCount * 7));

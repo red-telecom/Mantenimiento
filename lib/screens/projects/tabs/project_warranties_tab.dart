@@ -8,6 +8,7 @@ import '../../../services/service_locator.dart';
 import '../../../utils/confirm_dialog.dart';
 import '_project_modules_common.dart';
 import '../../../theme/theme.dart';
+import '../../../utils/currency_utils.dart';
 
 class ProjectWarrantiesTab extends StatelessWidget {
   final Project project;
@@ -18,7 +19,7 @@ class ProjectWarrantiesTab extends StatelessWidget {
     final wsId = context.read<AuthProvider>().appUser?.currentWorkspaceId;
     if (wsId == null) {
       return const PmEmptyState(icon: Icons.warning_amber,
-        title: 'Workspace not loaded');
+        title: 'El espacio de trabajo no está cargado');
     }
     final svc = ServiceLocator.projectWarrantyServiceFor(
       workspaceId: wsId, projectId: project.id);
@@ -40,10 +41,10 @@ class _WarrantiesView extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
         child: Row(children: [
           const Expanded(child: Text(
-            'Track warranties given on this job for liability and follow-up',
+            'Controla las garantías dadas en este proyecto para responsabilidades y seguimiento',
             style: TextStyle(color: Colors.black54))),
           FilledButton.icon(onPressed: () => _add(context),
-            icon: const Icon(Icons.add), label: const Text('Add warranty')),
+            icon: const Icon(Icons.add), label: const Text('Añadir garantía')),
         ]),
       ),
       Expanded(child: StreamBuilder<List<ProjectWarranty>>(
@@ -55,9 +56,9 @@ class _WarrantiesView extends StatelessWidget {
           final list = snap.data ?? const [];
           if (list.isEmpty) {
             return PmEmptyState(icon: Icons.verified_outlined,
-              title: 'No warranties yet',
-              subtitle: 'Add warranties for labor, materials, equipment or workmanship.',
-              actionLabel: 'Add warranty', onAction: () => _add(context));
+              title: 'Todavía no hay garantías',
+              subtitle: 'Añade garantías de mano de obra, materiales, equipos o ejecución.',
+              actionLabel: 'Añadir garantía', onAction: () => _add(context));
           }
           return ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.base),
@@ -88,7 +89,7 @@ class _WarrantiesView extends StatelessWidget {
           '${days != null ? "  (${days >= 0 ? "$days days left" : "expired"})" : ""}'),
         trailing: Wrap(spacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           if (w.claimCount > 0)
-            PmStatusChip(label: '${w.claimCount} claim${w.claimCount == 1 ? "" : "s"}',
+            PmStatusChip(label: '${w.claimCount} ${w.claimCount == 1 ? 'reclamación' : 'reclamaciones'}',
               color: pmStatusColor('claimed')),
           PmStatusChip(label: labelize(statusForChip), color: pmStatusColor(statusForChip)),
           PopupMenuButton<String>(
@@ -100,37 +101,37 @@ class _WarrantiesView extends StatelessWidget {
               if (v == 'delete') return _confirmDelete(context, w);
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'edit', child: Text('Edit')),
-              const PopupMenuItem(value: 'claim', child: Text('Log claim')),
+              const PopupMenuItem(value: 'edit', child: Text('Editar')),
+              const PopupMenuItem(value: 'claim', child: Text('Registrar reclamación')),
               if (w.status != 'void')
-                const PopupMenuItem(value: 'void', child: Text('Mark void'))
+                const PopupMenuItem(value: 'void', child: Text('Anular'))
               else
-                const PopupMenuItem(value: 'reactivate', child: Text('Reactivate')),
+                const PopupMenuItem(value: 'reactivate', child: Text('Reactivar')),
               const PopupMenuDivider(),
-              const PopupMenuItem(value: 'delete', child: Text('Delete')),
+              const PopupMenuItem(value: 'delete', child: Text('Eliminar')),
             ],
           ),
         ]),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
-          if (w.beneficiary != null) _kv('Beneficiary', w.beneficiary!),
-          if (w.referenceNo != null) _kv('Reference #', w.referenceNo!),
+          if (w.beneficiary != null) _kv('Beneficiario', w.beneficiary!),
+          if (w.referenceNo != null) _kv('N.º de referencia', w.referenceNo!),
           if (w.coverageAmount != null)
-            _kv('Coverage', '${w.currency} \$${w.coverageAmount!.toStringAsFixed(2)}'),
+            _kv('Cobertura', '${w.currency} ${importe(w.coverageAmount!)}'),
           if (w.description != null && w.description!.isNotEmpty)
-            _kv('Description', w.description!),
-          if (w.terms != null && w.terms!.isNotEmpty) _kv('Terms', w.terms!),
-          if (w.notes != null && w.notes!.isNotEmpty) _kv('Notes', w.notes!),
+            _kv('Descripción', w.description!),
+          if (w.terms != null && w.terms!.isNotEmpty) _kv('Condiciones', w.terms!),
+          if (w.notes != null && w.notes!.isNotEmpty) _kv('Notas', w.notes!),
           const SizedBox(height: 8),
           Align(alignment: Alignment.centerLeft,
-            child: Text('Claims', style: Theme.of(context).textTheme.titleSmall)),
+            child: Text('Reclamaciones', style: Theme.of(context).textTheme.titleSmall)),
           StreamBuilder<List<ProjectWarrantyClaim>>(
             stream: svc.watchClaims(w.id),
             builder: (_, s) {
               final claims = s.data ?? const [];
               if (claims.isEmpty) {
                 return const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  child: Text('No claims logged.', style: TextStyle(color: Colors.black54)));
+                  child: Text('No hay reclamaciones registradas.', style: TextStyle(color: Colors.black54)));
               }
               return Column(children: claims.map((c) => ListTile(
                 dense: true,
@@ -139,18 +140,18 @@ class _WarrantiesView extends StatelessWidget {
                   color: pmStatusColor(c.status), size: 20),
                 title: Text(c.description),
                 subtitle: Text('${fmtPmDate(c.claimDate)}'
-                  '${c.cost != null ? "  •  \$${c.cost!.toStringAsFixed(2)}" : ""}'
+                  '${c.cost != null ? "  •  ${importe(c.cost!)}" : ""}'
                   '${c.resolution != null ? "\n${c.resolution}" : ""}'),
                 isThreeLine: c.resolution != null,
                 trailing: Wrap(spacing: 4, children: [
                   PmStatusChip(label: labelize(c.status), color: pmStatusColor(c.status)),
                   IconButton(
                     icon: const Icon(Icons.edit_outlined, size: 18),
-                    tooltip: 'Update',
+                    tooltip: 'Actualizar',
                     onPressed: () => _editClaim(context, c)),
                   IconButton(
                     icon: const Icon(Icons.delete_outline, size: 18),
-                    tooltip: 'Delete',
+                    tooltip: 'Eliminar',
                     onPressed: () => svc.deleteClaim(c.id)),
                 ]),
               )).toList());
@@ -172,8 +173,8 @@ class _WarrantiesView extends StatelessWidget {
 
   Future<void> _confirmDelete(BuildContext context, ProjectWarranty w) async {
     final ok = await confirmDestructive(context,
-      title: 'Delete warranty?',
-      message: 'Permanently delete "${w.title}" and all its claims?');
+      title: '¿Eliminar la garantía?',
+      message: '¿Eliminar de forma permanente «${w.title}» y todas sus reclamaciones?');
     if (ok) await svc.deleteWarranty(w.id);
   }
 
@@ -193,48 +194,48 @@ class _WarrantiesView extends StatelessWidget {
       DateTime.now().add(const Duration(days: 365));
 
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(existing == null ? 'Add warranty' : 'Edit warranty'),
+      title: Text(existing == null ? 'Añadir garantía' : 'Editar garantía'),
       content: StatefulBuilder(builder: (ctx, setSt) => SizedBox(width: 480,
         child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: titleCtrl,
-            decoration: const InputDecoration(labelText: 'Title *')),
+            decoration: const InputDecoration(labelText: 'Título *')),
           DropdownButtonFormField<String>(
             initialValue: wType,
-            decoration: const InputDecoration(labelText: 'Type'),
+            decoration: const InputDecoration(labelText: 'Tipo'),
             items: const ['workmanship', 'labor', 'materials', 'equipment',
               'manufacturer', 'extended', 'other']
               .map((t) => DropdownMenuItem(value: t, child: Text(labelize(t))))
               .toList(),
             onChanged: (v) => setSt(() => wType = v ?? wType)),
           TextField(controller: providerCtrl,
-            decoration: const InputDecoration(labelText: 'Provider (vendor / contractor)')),
+            decoration: const InputDecoration(labelText: 'Proveedor (contrata o empresa)')),
           TextField(controller: beneficiaryCtrl,
-            decoration: const InputDecoration(labelText: 'Beneficiary (client/owner)')),
+            decoration: const InputDecoration(labelText: 'Beneficiario (cliente o propietario)')),
           Row(children: [
             Expanded(child: OutlinedButton(onPressed: () async {
               final d = await pickPmDate(ctx, initial: startsOn);
               if (d != null) setSt(() => startsOn = d);
-            }, child: Text('Starts: ${fmtPmDate(startsOn)}'))),
+            }, child: Text('Inicio: ${fmtPmDate(startsOn)}'))),
             const SizedBox(width: 8),
             Expanded(child: OutlinedButton(onPressed: () async {
               final d = await pickPmDate(ctx, initial: endsOn);
               if (d != null) setSt(() => endsOn = d);
-            }, child: Text('Ends: ${fmtPmDate(endsOn)}'))),
+            }, child: Text('Fin: ${fmtPmDate(endsOn)}'))),
           ]),
           TextField(controller: amountCtrl,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Coverage amount (optional)')),
+            decoration: const InputDecoration(labelText: 'Importe cubierto (opcional)')),
           TextField(controller: refCtrl,
-            decoration: const InputDecoration(labelText: 'Reference / certificate #')),
+            decoration: const InputDecoration(labelText: 'N.º de referencia o certificado')),
           TextField(controller: descCtrl, maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Description')),
+            decoration: const InputDecoration(labelText: 'Descripción')),
           TextField(controller: termsCtrl, maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Terms / conditions')),
+            decoration: const InputDecoration(labelText: 'Términos y condiciones')),
           TextField(controller: notesCtrl, maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Internal notes')),
+            decoration: const InputDecoration(labelText: 'Notas internas')),
         ])))),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
         FilledButton(onPressed: () async {
           if (titleCtrl.text.trim().isEmpty) return;
           final amount = double.tryParse(amountCtrl.text.trim());
@@ -268,7 +269,7 @@ class _WarrantiesView extends StatelessWidget {
             });
           }
           if (ctx.mounted) Navigator.pop(ctx);
-        }, child: const Text('Save')),
+        }, child: const Text('Guardar')),
       ],
     ));
   }
@@ -278,21 +279,21 @@ class _WarrantiesView extends StatelessWidget {
     final costCtrl = TextEditingController();
     DateTime claimDate = DateTime.now();
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-      title: Text('Log claim — ${w.title}'),
+      title: Text('Registrar reclamación: ${w.title}'),
       content: StatefulBuilder(builder: (ctx, setSt) => SizedBox(width: 420,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           OutlinedButton(onPressed: () async {
             final d = await pickPmDate(ctx, initial: claimDate);
             if (d != null) setSt(() => claimDate = d);
-          }, child: Text('Claim date: ${fmtPmDate(claimDate)}')),
+          }, child: Text('Fecha de la reclamación: ${fmtPmDate(claimDate)}')),
           TextField(controller: descCtrl, maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Description *')),
+            decoration: const InputDecoration(labelText: 'Descripción *')),
           TextField(controller: costCtrl,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Cost (optional)')),
+            decoration: const InputDecoration(labelText: 'Coste (opcional)')),
         ]))),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
         FilledButton(onPressed: () async {
           if (descCtrl.text.trim().isEmpty) return;
           await svc.createClaim(ProjectWarrantyClaim(
@@ -301,7 +302,7 @@ class _WarrantiesView extends StatelessWidget {
             cost: double.tryParse(costCtrl.text.trim())));
           await svc.updateWarranty(w.id, {'status': 'claimed'});
           if (ctx.mounted) Navigator.pop(ctx);
-        }, child: const Text('Save')),
+        }, child: const Text('Guardar')),
       ],
     ));
   }
@@ -311,25 +312,25 @@ class _WarrantiesView extends StatelessWidget {
     String status = c.status;
     DateTime? resolvedAt = c.resolvedAt;
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('Update claim'),
+      title: const Text('Actualizar reclamación'),
       content: StatefulBuilder(builder: (ctx, setSt) => SizedBox(width: 420,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           DropdownButtonFormField<String>(
             initialValue: status,
-            decoration: const InputDecoration(labelText: 'Status'),
+            decoration: const InputDecoration(labelText: 'Estado'),
             items: const ['open', 'in_progress', 'resolved', 'denied']
               .map((s) => DropdownMenuItem(value: s, child: Text(labelize(s)))).toList(),
             onChanged: (v) => setSt(() => status = v ?? status)),
           TextField(controller: resolutionCtrl, maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Resolution')),
+            decoration: const InputDecoration(labelText: 'Resolución')),
           if (status == 'resolved' || status == 'denied')
             OutlinedButton(onPressed: () async {
               final d = await pickPmDate(ctx, initial: resolvedAt ?? DateTime.now());
               if (d != null) setSt(() => resolvedAt = d);
-            }, child: Text('Resolved: ${fmtPmDate(resolvedAt)}')),
+            }, child: Text('Resuelta: ${fmtPmDate(resolvedAt)}')),
         ]))),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
         FilledButton(onPressed: () async {
           await svc.updateClaim(c.id, {
             'status': status,
@@ -337,7 +338,7 @@ class _WarrantiesView extends StatelessWidget {
             'resolved_at': resolvedAt?.toIso8601String().substring(0, 10),
           });
           if (ctx.mounted) Navigator.pop(ctx);
-        }, child: const Text('Save')),
+        }, child: const Text('Guardar')),
       ],
     ));
   }

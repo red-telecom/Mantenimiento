@@ -495,7 +495,7 @@ class _PlanUploadScreenState extends State<PlanUploadScreen> {
                   label: Text(
                     _drawingDate == null
                         ? 'Set Drawing Date (optional)'
-                        : 'Drawing Date: ${_drawingDate!.month}/${_drawingDate!.day}/${_drawingDate!.year}',
+                        : 'Drawing Date: ${_drawingDate!.day}/${_drawingDate!.month}/${_drawingDate!.year}',
                   ),
                 ),
                 if (_drawingDate != null) ...[

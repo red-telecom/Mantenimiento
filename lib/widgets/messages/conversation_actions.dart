@@ -31,9 +31,9 @@ class ConversationActions {
               userId: userId,
             ),
       successMessage: isArchived
-          ? 'Conversation unarchived'
-          : 'Conversation archived',
-      errorAction: 'update conversation',
+          ? 'Conversación desarchivada'
+          : 'Conversación archivada',
+      errorAction: 'actualizar la conversación',
       onSuccess: onChanged,
     );
   }
@@ -57,9 +57,9 @@ class ConversationActions {
               userId: userId,
             ),
       successMessage: isPinned
-          ? 'Conversation unpinned'
-          : 'Conversation pinned',
-      errorAction: 'update conversation',
+          ? 'Conversación desfijada'
+          : 'Conversación fijada',
+      errorAction: 'actualizar la conversación',
     );
   }
 
@@ -81,8 +81,8 @@ class ConversationActions {
               conversationId: conversationId,
               userId: userId,
             ),
-      successMessage: isMuted ? 'Conversation unmuted' : 'Conversation muted',
-      errorAction: 'update conversation',
+      successMessage: isMuted ? 'Sonido de la conversación activado' : 'Conversación silenciada',
+      errorAction: 'actualizar la conversación',
     );
   }
 
@@ -94,19 +94,19 @@ class ConversationActions {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete conversation?'),
+        title: const Text('¿Eliminar la conversación?'),
         content: const Text(
-          'Are you sure you want to delete this conversation? This cannot be undone.',
+          '¿Seguro que quieres eliminar esta conversación? No se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -119,8 +119,8 @@ class ConversationActions {
       context: context,
       action: () =>
           ServiceLocator.messageService.deleteConversation(conversationId),
-      successMessage: 'Conversation deleted',
-      errorAction: 'delete conversation',
+      successMessage: 'Conversación eliminada',
+      errorAction: 'eliminar la conversación',
       onSuccess: onDeleted,
     );
   }

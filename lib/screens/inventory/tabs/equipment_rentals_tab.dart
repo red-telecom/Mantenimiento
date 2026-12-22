@@ -5,6 +5,7 @@ import '../../../services/service_locator.dart';
 import '../../../theme/theme.dart';
 import '../../../widgets/common/list_skeleton.dart';
 import '../forms/equipment_rental_form.dart';
+import '../../../utils/currency_utils.dart';
 
 class EquipmentRentalsTab extends StatelessWidget {
   final String workspaceId;
@@ -29,9 +30,7 @@ class EquipmentRentalsTab extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.all(AppSpacing.xxl),
                   child: Text(
-                    'No equipment rentals yet. When you deploy a leasable '
-                    'asset (air mover, dehu, scrubber) to a job, start a '
-                    'rental here so the daily rate is billed back.',
+                    'Todavía no hay alquileres de equipos. Cuando lleves a un proyecto un equipo alquilable (medidor OTDR, fusionadora, generador), inicia aquí un alquiler para que se facture la tarifa diaria.',
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -41,7 +40,7 @@ class EquipmentRentalsTab extends StatelessWidget {
                 padding: const EdgeInsets.all(AppSpacing.base),
                 children: [
                   if (open.isNotEmpty) ...[
-                    Text('Open rentals',
+                    Text('Alquileres abiertos',
                         style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     for (final r in open)
@@ -49,7 +48,7 @@ class EquipmentRentalsTab extends StatelessWidget {
                     const SizedBox(height: 24),
                   ],
                   if (closed.isNotEmpty) ...[
-                    Text('Closed rentals',
+                    Text('Alquileres cerrados',
                         style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     for (final r in closed)
@@ -63,7 +62,7 @@ class EquipmentRentalsTab extends StatelessWidget {
               child: FloatingActionButton.extended(
                 heroTag: 'equipment_rentals_fab',
                 icon: const Icon(Icons.add),
-                label: const Text('Start rental'),
+                label: const Text('Iniciar alquiler'),
                 onPressed: () => _openForm(context, workspaceId, null),
               ),
             ),
@@ -95,14 +94,14 @@ class _RentalRow extends StatelessWidget {
             color: rental.isOpen ? AppColors.info : AppColors.success,
           ),
         ),
-        title: Text('Rental ${rental.id.substring(0, 6)}'),
+        title: Text('Alquiler ${rental.id.substring(0, 6)}'),
         subtitle: Text(
           [
-            'Started ${_d(rental.startDate)}',
-            if (rental.endDate != null) 'Ended ${_d(rental.endDate!)}',
-            '$days day${days == 1 ? '' : 's'}',
-            if (billed > 0) '\$${billed.toStringAsFixed(2)}',
-            if (rental.isBillable) 'Billable' else 'Non-billable',
+            'Iniciado el ${_d(rental.startDate)}',
+            if (rental.endDate != null) 'Finalizado el ${_d(rental.endDate!)}',
+            '$days día${days == 1 ? '' : 's'}',
+            if (billed > 0) '${importe(billed)}',
+            if (rental.isBillable) 'Facturable' else 'No facturable',
           ].join(' · '),
         ),
         trailing: PopupMenuButton<String>(
@@ -118,9 +117,9 @@ class _RentalRow extends StatelessWidget {
           },
           itemBuilder: (_) => [
             if (rental.isOpen)
-              const PopupMenuItem(value: 'close', child: Text('Close rental')),
-            const PopupMenuItem(value: 'edit', child: Text('Edit')),
-            const PopupMenuItem(value: 'delete', child: Text('Delete')),
+              const PopupMenuItem(value: 'close', child: Text('Cerrar alquiler')),
+            const PopupMenuItem(value: 'edit', child: Text('Editar')),
+            const PopupMenuItem(value: 'delete', child: Text('Eliminar')),
           ],
         ),
       ),

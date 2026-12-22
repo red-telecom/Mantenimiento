@@ -29,7 +29,7 @@ class AssetFormScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(assetId == null ? 'New Equipment' : 'Edit Equipment')),
+      appBar: AppBar(title: Text(assetId == null ? 'Nuevo equipo' : 'Editar equipo')),
       body: AssetFormContent(assetId: assetId, isPopup: false),
     );
   }
@@ -69,7 +69,7 @@ class _AssetFormContentState extends State<AssetFormContent>
   bool _isLeasable = false;
   DateTime? _purchaseDate;
   String _status = 'available';
-  String _categoryName = 'Other';
+  String _categoryName = 'Otros';
   List<AssetCategoryConfig> _availableCategories = const [];
   bool _isLoading = false;
   bool _isUploadingPhoto = false;
@@ -214,12 +214,12 @@ class _AssetFormContentState extends State<AssetFormContent>
         // (e.g. it was deleted), fall back to 'Other'.
         if (!categories.any((c) => c.name == _categoryName)) {
           final fallback = categories.firstWhere(
-            (c) => c.name == 'Other',
+            (c) => c.name == 'Otros',
             orElse: () => categories.isEmpty
                 ? AssetCategoryConfig(
                     id: '',
                     workspaceId: workspaceId,
-                    name: 'Other',
+                    name: 'Otros',
                     color: '#9E9E9E',
                     iconName: 'category_outlined',
                     sortOrder: 0,
@@ -262,7 +262,7 @@ class _AssetFormContentState extends State<AssetFormContent>
         _purchaseCostController.text = loaded.purchasePrice?.toString() ?? '';
         _notesController.text = loaded.notes ?? '';
         _status = loaded.status;
-        _categoryName = loaded.category.isEmpty ? 'Other' : loaded.category;
+        _categoryName = loaded.category.isEmpty ? 'Otros' : loaded.category;
         _locationController.text = loaded.location ?? '';
         _purchaseDate = loaded.purchaseDate;
         _photoUrls = List<String>.from(loaded.photoUrls);
@@ -282,7 +282,7 @@ class _AssetFormContentState extends State<AssetFormContent>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'loading equipment'),
+              UserFacingError.uiMessage(e, action: 'cargar el equipo'),
             ),
           ),
         );
@@ -348,14 +348,14 @@ class _AssetFormContentState extends State<AssetFormContent>
         await assetService.addAsset(asset);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Equipment created successfully')),
+            const SnackBar(content: Text('Equipo creado')),
           );
         }
       } else {
         await assetService.updateAsset(asset);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Equipment updated successfully')),
+            const SnackBar(content: Text('Equipo actualizado')),
           );
         }
       }
@@ -371,7 +371,7 @@ class _AssetFormContentState extends State<AssetFormContent>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(UserFacingError.uiMessage(e, action: 'saving equipment')),
+            content: Text(UserFacingError.uiMessage(e, action: 'guardar el equipo')),
           ),
         );
       }
@@ -397,11 +397,11 @@ class _AssetFormContentState extends State<AssetFormContent>
       final file = result.files.first;
       final bytes = file.bytes;
       if (bytes == null) {
-        throw Exception('Selected file has no readable bytes');
+        throw Exception('El archivo seleccionado no tiene datos legibles');
       }
       const maxPhotoSizeBytes = 10 * 1024 * 1024;
       if (bytes.length > maxPhotoSizeBytes) {
-        throw Exception('Photo size must be less than 10MB');
+        throw Exception('La foto debe ocupar menos de 10MB');
       }
 
       if (!mounted) return;
@@ -440,7 +440,7 @@ class _AssetFormContentState extends State<AssetFormContent>
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Photo added'),
+          content: Text('Foto añadida'),
           backgroundColor: AppColors.success,
         ),
       );
@@ -449,7 +449,7 @@ class _AssetFormContentState extends State<AssetFormContent>
       setState(() => _isUploadingPhoto = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(UserFacingError.uiMessage(e, action: 'uploading photo')),
+          content: Text(UserFacingError.uiMessage(e, action: 'subir la foto')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -473,7 +473,7 @@ class _AssetFormContentState extends State<AssetFormContent>
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(UserFacingError.uiMessage(e, action: 'removing photo')),
+            content: Text(UserFacingError.uiMessage(e, action: 'quitar la foto')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -524,7 +524,7 @@ class _AssetFormContentState extends State<AssetFormContent>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   StackedField(
-                    label: 'Equipment Name *',
+                    label: 'Nombre del equipo *',
                     child: TextFormField(
                       controller: _nameController,
                       decoration: const InputDecoration(
@@ -532,7 +532,7 @@ class _AssetFormContentState extends State<AssetFormContent>
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Please enter an equipment name';
+                          return 'Introduce el nombre del equipo';
                         }
                         return null;
                       },
@@ -542,7 +542,7 @@ class _AssetFormContentState extends State<AssetFormContent>
                   _buildPhotoSection(),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Description',
+                    label: 'Descripción',
                     child: TextFormField(
                       controller: _descriptionController,
                       decoration: const InputDecoration(
@@ -553,7 +553,7 @@ class _AssetFormContentState extends State<AssetFormContent>
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Serial Number',
+                    label: 'Número de serie',
                     child: TextFormField(
                       controller: _serialNumberController,
                       decoration: const InputDecoration(
@@ -563,19 +563,19 @@ class _AssetFormContentState extends State<AssetFormContent>
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'QR Code',
+                    label: 'Código QR',
                     child: TextFormField(
                       controller: _qrCodeController,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
-                        helperText: 'Auto-generated or scan existing',
+                        helperText: 'Generado automáticamente o escanea uno existente',
                       ),
                       readOnly: true,
                     ),
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Status',
+                    label: 'Estado',
                     child: DropdownButtonFormField<String>(
                       borderRadius: AppRadius.cardRadius,
                       initialValue: _status,
@@ -600,26 +600,26 @@ class _AssetFormContentState extends State<AssetFormContent>
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Category',
+                    label: 'Categoría',
                     child: _buildCategoryDropdown(),
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Location',
+                    label: 'Ubicación',
                     child: TextFormField(
                       controller: _locationController,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
-                        hintText: 'e.g. Truck #3, Yard, Site B - tool crib',
+                        hintText: 'p. ej., Furgoneta n.º 3, almacén, emplazamiento B',
                       ),
                     ),
                   ),
                   const SizedBox(height: 16),
                   ListTile(
-                    title: const Text('Purchase Date'),
+                    title: const Text('Fecha de compra'),
                     subtitle: Text(
                       _purchaseDate == null
-                          ? 'Not set'
+                          ? 'Sin definir'
                           : '${_purchaseDate!.year}-${_purchaseDate!.month.toString().padLeft(2, '0')}-${_purchaseDate!.day.toString().padLeft(2, '0')}',
                     ),
                     trailing: const Icon(Icons.calendar_today),
@@ -642,7 +642,7 @@ class _AssetFormContentState extends State<AssetFormContent>
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Purchase Cost',
+                    label: 'Coste de compra',
                     child: TextFormField(
                       controller: _purchaseCostController,
                       decoration: InputDecoration(
@@ -655,13 +655,13 @@ class _AssetFormContentState extends State<AssetFormContent>
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Replacement Cost',
+                    label: 'Coste de reposición',
                     child: TextFormField(
                       controller: _replacementCostController,
                       decoration: InputDecoration(
                         border: const OutlineInputBorder(),
                         helperText:
-                            'What it would cost to replace if lost on a job',
+                            'Lo que costaría reponerlo si se pierde en un proyecto',
                         prefixText:
                             '${CurrencyUtils.getSymbol(context.read<WorkspaceProvider>().currencyCode)} ',
                       ),
@@ -672,7 +672,7 @@ class _AssetFormContentState extends State<AssetFormContent>
                   _buildLeasingSection(),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Notes',
+                    label: 'Notas',
                     child: TextFormField(
                       controller: _notesController,
                       decoration: const InputDecoration(
@@ -698,7 +698,7 @@ class _AssetFormContentState extends State<AssetFormContent>
         FormPopupFooter(
           onSubmit: _isLoading ? null : _saveAsset,
           submitLabel:
-              widget.assetId == null ? 'Create Equipment' : 'Update Equipment',
+              widget.assetId == null ? 'Crear equipo' : 'Actualizar equipo',
           busy: _isLoading,
         ),
       ],
@@ -722,12 +722,11 @@ class _AssetFormContentState extends State<AssetFormContent>
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: const Text(
-              'Available for rental',
+              'Disponible para alquiler',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             subtitle: const Text(
-              'Bill this equipment to jobs at a daily / weekly / monthly rate '
-              '(e.g. air movers, dehumidifiers, scrubbers)',
+              'Factura este equipo a los proyectos con una tarifa diaria, semanal o mensual (p. ej., fusionadoras, reflectómetros, generadores)',
             ),
             value: _isLeasable,
             onChanged: (v) {
@@ -741,7 +740,7 @@ class _AssetFormContentState extends State<AssetFormContent>
               children: [
                 Expanded(
                   child: StackedField(
-                    label: 'Daily Rate',
+                    label: 'Tarifa diaria',
                     child: TextFormField(
                       controller: _dailyRentalController,
                       decoration: InputDecoration(
@@ -755,7 +754,7 @@ class _AssetFormContentState extends State<AssetFormContent>
                 const SizedBox(width: 8),
                 Expanded(
                   child: StackedField(
-                    label: 'Weekly Rate',
+                    label: 'Tarifa semanal',
                     child: TextFormField(
                       controller: _weeklyRentalController,
                       decoration: InputDecoration(
@@ -769,7 +768,7 @@ class _AssetFormContentState extends State<AssetFormContent>
                 const SizedBox(width: 8),
                 Expanded(
                   child: StackedField(
-                    label: 'Monthly Rate',
+                    label: 'Tarifa mensual',
                     child: TextFormField(
                       controller: _monthlyRentalController,
                       decoration: InputDecoration(
@@ -793,7 +792,7 @@ class _AssetFormContentState extends State<AssetFormContent>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Photos',
+          'Fotos',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: 8),
@@ -807,7 +806,7 @@ class _AssetFormContentState extends State<AssetFormContent>
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.add_photo_alternate_outlined),
-            label: Text(_isUploadingPhoto ? 'Uploading...' : 'Add photo'),
+            label: Text(_isUploadingPhoto ? 'Subiendo...' : 'Añadir foto'),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
               side: const BorderSide(color: AppColors.cardBorder),

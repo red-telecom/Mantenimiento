@@ -402,7 +402,7 @@ class _CatalogViewRowState extends State<CatalogViewRow>
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                widget.item.name.isEmpty ? 'Untitled group' : widget.item.name,
+                widget.item.name.isEmpty ? 'Grupo sin título' : widget.item.name,
                 style: const TextStyle(fontWeight: FontWeight.w600),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -527,7 +527,7 @@ class _CatalogViewRowState extends State<CatalogViewRow>
                                                     softWrap: true,
                                                   )
                                                 : Text(
-                                                    '+ Add description',
+                                                    '+ Añadir descripción',
                                                     style: TextStyle(
                                                       fontSize: 11,
                                                       color: AppColors
@@ -559,7 +559,7 @@ class _CatalogViewRowState extends State<CatalogViewRow>
                                 minWidth: 28,
                                 minHeight: 28,
                               ),
-                              tooltip: 'Edit details',
+                              tooltip: 'Editar detalles',
                               color: AppColors.textSecondary,
                               visualDensity: VisualDensity.compact,
                             ),
@@ -603,7 +603,7 @@ class _CatalogViewRowState extends State<CatalogViewRow>
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Move down',
+                  'Bajar',
                   style: widget.canMoveDown
                       ? null
                       : TextStyle(color: AppColors.textTertiary),
@@ -621,7 +621,7 @@ class _CatalogViewRowState extends State<CatalogViewRow>
               children: [
                 Icon(Icons.copy_outlined, size: 16),
                 SizedBox(width: 8),
-                Text('Duplicate'),
+                Text('Duplicar'),
               ],
             ),
           ),
@@ -632,7 +632,7 @@ class _CatalogViewRowState extends State<CatalogViewRow>
               children: [
                 Icon(Icons.add, size: 16),
                 SizedBox(width: 8),
-                Text('Add Item'),
+                Text('Añadir artículo'),
               ],
             ),
           ),
@@ -642,7 +642,7 @@ class _CatalogViewRowState extends State<CatalogViewRow>
               children: [
                 Icon(Icons.create_new_folder_outlined, size: 16),
                 SizedBox(width: 8),
-                Text('Add Group'),
+                Text('Añadir grupo'),
               ],
             ),
           ),
@@ -655,7 +655,7 @@ class _CatalogViewRowState extends State<CatalogViewRow>
               children: [
                 Icon(Icons.delete_outline, size: 16, color: AppColors.error),
                 const SizedBox(width: 8),
-                Text('Delete', style: TextStyle(color: AppColors.error)),
+                Text('Eliminar', style: TextStyle(color: AppColors.error)),
               ],
             ),
           ),
@@ -700,9 +700,9 @@ class _CatalogViewRowState extends State<CatalogViewRow>
   Widget _buildNameDisplay(bool isGroup) {
     final rawName = widget.item.name.trim();
     final name = rawName.isEmpty && isGroup
-        ? 'Untitled group'
+        ? 'Grupo sin título'
         : widget.item.name;
-    final effectiveName = name.trim().isEmpty ? 'Untitled item' : name;
+    final effectiveName = name.trim().isEmpty ? 'Artículo sin título' : name;
     final style = TextStyle(
       fontWeight: isGroup ? FontWeight.w700 : FontWeight.normal,
       fontSize: isGroup ? 15 : 14,
@@ -766,8 +766,8 @@ class _CatalogViewRowState extends State<CatalogViewRow>
 
     if (isGroup) {
       final label = _descendantLeafCount == 0
-          ? 'Empty group'
-          : '$_descendantLeafCount item${_descendantLeafCount == 1 ? '' : 's'}';
+          ? 'Grupo vacío'
+          : '$_descendantLeafCount ${_descendantLeafCount == 1 ? 'artículo' : 'artículos'}';
       badges.add(
         _CatalogBadge(
           label: label,
@@ -837,7 +837,7 @@ class _CatalogViewRowState extends State<CatalogViewRow>
           maxLines: 6,
           style: const TextStyle(fontSize: 12, height: 1.4),
           decoration: InputDecoration(
-            hintText: 'Add a description...',
+            hintText: 'Añade una descripción...',
             hintStyle: TextStyle(color: AppColors.textTertiary),
             border: InputBorder.none,
             isDense: true,
@@ -916,7 +916,7 @@ class _CatalogViewRowState extends State<CatalogViewRow>
               border: InputBorder.none,
               isDense: true,
               contentPadding: EdgeInsets.zero,
-              hintText: 'Unit',
+              hintText: 'Unidad',
             ),
             onSubmitted: (_) => _saveUnitEdit(),
             onTapOutside: (_) => _cancelUnitEdit(),
@@ -945,7 +945,7 @@ class _CatalogViewRowState extends State<CatalogViewRow>
             );
           }
         },
-        tooltip: 'Select unit',
+        tooltip: 'Seleccionar unidad',
         offset: const Offset(0, 36),
         itemBuilder: (context) => [
           ..._standardUnits.map(
@@ -970,7 +970,7 @@ class _CatalogViewRowState extends State<CatalogViewRow>
               children: [
                 Icon(Icons.edit, size: 16, color: AppColors.textTertiary),
                 SizedBox(width: 8),
-                Text('Custom...'),
+                Text('Personalizado...'),
               ],
             ),
           ),

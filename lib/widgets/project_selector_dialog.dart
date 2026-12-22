@@ -60,7 +60,7 @@ class _ProjectSelectorDialogState extends State<ProjectSelectorDialog> {
             children: [
               FormPopupHeader(
                 icon: Icons.search,
-                title: 'Select $singularTerminology',
+                title: 'Seleccionar $singularTerminology',
                 onClose: () => Navigator.pop(context),
               ),
               Expanded(
@@ -70,12 +70,12 @@ class _ProjectSelectorDialogState extends State<ProjectSelectorDialog> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
             StackedField(
-              label: 'Search ${projectTerminology.toLowerCase()}',
+              label: 'Buscar ${projectTerminology.toLowerCase()}',
               child: TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
-                  hintText: 'Name, serial, address, customer, contact, or PO',
+                  hintText: 'Nombre, n.º de serie, dirección, cliente, contacto o pedido de compra',
                   border: const OutlineInputBorder(),
                 ),
                 onChanged: (value) {
@@ -85,7 +85,7 @@ class _ProjectSelectorDialogState extends State<ProjectSelectorDialog> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Search by name, serial number, address, customer, primary contact, or PO.',
+              'Busca por nombre, número de serie, dirección, cliente, contacto principal o pedido de compra.',
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
@@ -104,7 +104,7 @@ class _ProjectSelectorDialogState extends State<ProjectSelectorDialog> {
                       child: SelectableText(
                         UserFacingError.uiMessage(
                           snapshot.error,
-                          action: 'load data',
+                          action: 'cargar los datos',
                         ),
                       ),
                     );
@@ -126,14 +126,12 @@ class _ProjectSelectorDialogState extends State<ProjectSelectorDialog> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'No ${projectTerminology.toLowerCase()} yet',
+                            'Aún no hay ${projectTerminology.toLowerCase()}',
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'You need to create a '
-                            '${_getSingularTerminology(projectTerminology).toLowerCase()} '
-                            'first.',
+                            'Primero tienes que crear un ${_getSingularTerminology(projectTerminology).toLowerCase()}.',
                             style: TextStyle(
                               fontSize: 13,
                               color: AppColors.textSecondary,
@@ -143,8 +141,7 @@ class _ProjectSelectorDialogState extends State<ProjectSelectorDialog> {
                           FilledButton.icon(
                             icon: const Icon(Icons.add),
                             label: Text(
-                              'Create '
-                              '${_getSingularTerminology(projectTerminology)}',
+                              'Crear ${_getSingularTerminology(projectTerminology)}',
                             ),
                             onPressed: () {
                               Navigator.pop(context);
@@ -163,7 +160,7 @@ class _ProjectSelectorDialogState extends State<ProjectSelectorDialog> {
                   if (projects.isEmpty) {
                     return Center(
                       child: Text(
-                        'No matching ${projectTerminology.toLowerCase()}',
+                        'No hay ${projectTerminology.toLowerCase()} que coincidan',
                       ),
                     );
                   }
@@ -352,12 +349,12 @@ class _ProjectSelectorDialogState extends State<ProjectSelectorDialog> {
                               ),
                             if (teamCount > 0)
                               _buildMetaChip(
-                                label: '$teamCount team',
+                                label: '$teamCount en el equipo',
                                 icon: Icons.group_outlined,
                               ),
                             if (poNumber != null && poNumber.isNotEmpty)
                               _buildMetaChip(
-                                label: 'PO ${_truncate(poNumber, max: 18)}',
+                                label: 'Pedido ${_truncate(poNumber, max: 18)}',
                                 icon: Icons.confirmation_number_outlined,
                               ),
                           ],

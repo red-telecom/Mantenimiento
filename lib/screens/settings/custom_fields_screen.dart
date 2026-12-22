@@ -59,25 +59,25 @@ class _CustomFieldsScreenState extends State<CustomFieldsScreen> {
           appBar: AppBar(
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
-              tooltip: 'Back to workspace settings',
+              tooltip: 'Volver a los ajustes del espacio de trabajo',
               onPressed: () => context.pop(),
             ),
-            title: const Text('Custom Fields'),
+            title: const Text('Campos personalizados'),
             bottom: TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
               tabs: [
                 Tab(text: plural),
                 const Tab(
-                  text: 'Customers',
+                  text: 'Clientes',
                   icon: Icon(Icons.lock_outline, size: 14),
                 ),
                 const Tab(
-                  text: 'Cost Items',
+                  text: 'Artículos de coste',
                   icon: Icon(Icons.lock_outline, size: 14),
                 ),
                 const Tab(
-                  text: 'Vendors',
+                  text: 'Contratas',
                   icon: Icon(Icons.lock_outline, size: 14),
                 ),
               ],
@@ -86,9 +86,9 @@ class _CustomFieldsScreenState extends State<CustomFieldsScreen> {
           body: TabBarView(
             children: [
               _buildProjectsTab(),
-              _buildComingSoon('Customers'),
-              _buildComingSoon('Cost Items'),
-              _buildComingSoon('Vendors'),
+              _buildComingSoon('Clientes'),
+              _buildComingSoon('Artículos de coste'),
+              _buildComingSoon('Contratas'),
             ],
           ),
         ),
@@ -106,7 +106,7 @@ class _CustomFieldsScreenState extends State<CustomFieldsScreen> {
             const Icon(Icons.schedule, size: 48, color: AppColors.textTertiary),
             const SizedBox(height: 12),
             Text(
-              'Custom fields on $entity — coming soon',
+              'Campos personalizados en $entity: próximamente',
               style: const TextStyle(color: AppColors.textSecondary),
             ),
           ],
@@ -127,7 +127,7 @@ class _CustomFieldsScreenState extends State<CustomFieldsScreen> {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Text('Failed to load: ${provider.error}'),
+              child: Text('No se ha podido cargar: ${provider.error}'),
             ),
           );
         }
@@ -193,13 +193,13 @@ class _CustomFieldsScreenState extends State<CustomFieldsScreen> {
 
     if (filtered.isEmpty) {
       return _SectionFrame(
-        title: 'Active fields',
+        title: 'Campos activos',
         count: 0,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xxl),
           child: Center(
             child: Text(
-              'No fields match the selected type.',
+              'Ningún campo coincide con el tipo seleccionado.',
               style: TextStyle(color: AppColors.textSecondary),
             ),
           ),
@@ -213,7 +213,7 @@ class _CustomFieldsScreenState extends State<CustomFieldsScreen> {
     final canReorder = _typeFilter == null;
 
     return _SectionFrame(
-      title: 'Active fields',
+      title: 'Campos activos',
       count: active.length,
       child: ReorderableListView.builder(
         shrinkWrap: true,
@@ -248,7 +248,7 @@ class _CustomFieldsScreenState extends State<CustomFieldsScreen> {
     List<CustomFieldDefinition> archived,
   ) {
     return _SectionFrame(
-      title: 'Archived',
+      title: 'Archivado',
       count: archived.length,
       dimmed: true,
       child: Column(
@@ -294,15 +294,14 @@ class _CustomFieldsScreenState extends State<CustomFieldsScreen> {
           ),
           const SizedBox(height: 20),
           const Text(
-            'No custom fields yet',
+            'Todavía no hay campos personalizados',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           SizedBox(
             width: 420,
             child: Text(
-              'Capture data your ${pluralTerminology.toLowerCase()} need beyond the built-ins — '
-              'Permit Number, HOA Contact, Lot Size, and anything else.',
+              'Recoge los datos que tus ${pluralTerminology.toLowerCase()} necesitan además de los incluidos: número de licencia, contacto de la comunidad, tamaño de la parcela y cualquier otro.',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.textSecondary,
@@ -314,7 +313,7 @@ class _CustomFieldsScreenState extends State<CustomFieldsScreen> {
           FilledButton.icon(
             onPressed: _openAddDialog,
             icon: const Icon(Icons.add),
-            label: const Text('Add your first field'),
+            label: const Text('Añade tu primer campo'),
           ),
         ],
       ),
@@ -401,7 +400,7 @@ class _HeroHeader extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    '$singularTerminology Custom Fields',
+                    'Campos personalizados de $singularTerminology',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -412,8 +411,7 @@ class _HeroHeader extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'Extend the ${singularTerminology.toLowerCase()} schema with ad-hoc fields — permits, '
-                'HOA info, lot size, anything your workflow needs.',
+                'Amplía el esquema de ${singularTerminology.toLowerCase()} con campos a medida: licencias, datos de la comunidad, tamaño de la parcela o lo que necesite tu flujo de trabajo.',
                 style: const TextStyle(
                   color: AppColors.textSecondary,
                   height: 1.4,
@@ -426,18 +424,18 @@ class _HeroHeader extends StatelessWidget {
                 children: [
                   _StatPill(
                     icon: Icons.check_circle_outline,
-                    label: '$activeCount active',
+                    label: '$activeCount activos',
                     color: AppColors.success,
                   ),
                   if (archivedCount > 0)
                     _StatPill(
                       icon: Icons.inventory_2_outlined,
-                      label: '$archivedCount archived',
+                      label: '$archivedCount archivados',
                       color: AppColors.textTertiary,
                     ),
                   _StatPill(
                     icon: Icons.speed_outlined,
-                    label: 'Limit: 50',
+                    label: 'Límite: 50',
                     color: AppColors.info,
                   ),
                 ],
@@ -447,7 +445,7 @@ class _HeroHeader extends StatelessWidget {
           final cta = FilledButton.icon(
             onPressed: onAdd,
             icon: const Icon(Icons.add),
-            label: const Text('Add field'),
+            label: const Text('Añadir campo'),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(
                 horizontal: 18,
@@ -556,7 +554,7 @@ class _Toolbar extends StatelessWidget {
               child: Row(
                 children: [
                   _filterChip(
-                    'All types',
+                    'Todos los tipos',
                     typeFilter == null,
                     () => onTypeFilterChanged(null),
                   ),
@@ -578,8 +576,8 @@ class _Toolbar extends StatelessWidget {
           FilterChip(
             label: Text(
               archivedCount > 0
-                  ? 'Archived ($archivedCount)'
-                  : 'Archived',
+                  ? 'Archivados ($archivedCount)'
+                  : 'Archivado',
             ),
             avatar: Icon(
               showArchived ? Icons.visibility : Icons.visibility_off_outlined,
@@ -653,8 +651,7 @@ class _NearLimitBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '$activeCount of 50 fields used. The workspace cap is enforced '
-              'server-side — archive fields you no longer need.',
+              '$activeCount de 50 campos usados. El límite del espacio de trabajo se aplica en el servidor: archiva los campos que ya no necesites.',
               style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textPrimary,
@@ -850,24 +847,24 @@ class _DefinitionRow extends StatelessWidget {
               const SizedBox(width: 8),
               if (!isArchived) ...[
                 if (definition.isRequired)
-                  _badge('Required', AppColors.error),
+                  _badge('Obligatorio', AppColors.error),
                 if (definition.groupable) ...[
                   const SizedBox(width: 6),
-                  _badge('Groupable', AppColors.info),
+                  _badge('Agrupable', AppColors.info),
                 ],
               ] else
-                _badge('Archived', AppColors.textTertiary),
+                _badge('Archivado', AppColors.textTertiary),
               const SizedBox(width: 8),
               if (isArchived && onRestore != null)
                 IconButton(
                   icon: const Icon(Icons.restore_from_trash, size: 18),
-                  tooltip: 'Restore',
+                  tooltip: 'Restaurar',
                   onPressed: onRestore,
                 )
               else if (onArchive != null)
                 IconButton(
                   icon: const Icon(Icons.archive_outlined, size: 18),
-                  tooltip: 'Archive',
+                  tooltip: 'Archivar',
                   onPressed: onArchive,
                 ),
             ],
@@ -1051,15 +1048,14 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _isEdit ? 'Edit Custom Field' : 'Add Custom Field',
+                  _isEdit ? 'Editar campo personalizado' : 'Añadir campo personalizado',
                   style: const TextStyle(
                       fontSize: 18, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
                 if (_isEdit)
                   Text(
-                    'Type cannot be changed. To change a field\'s type, '
-                    'archive it and create a new one.',
+                    'El tipo no se puede cambiar. Para cambiar el tipo de un campo, archívalo y crea uno nuevo.',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -1091,12 +1087,12 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
                   children: [
                     TextButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Cancel'),
+                      child: const Text('Cancelar'),
                     ),
                     const SizedBox(width: 8),
                     FilledButton(
                       onPressed: _save,
-                      child: Text(_isEdit ? 'Save' : 'Add Field'),
+                      child: Text(_isEdit ? 'Guardar' : 'Añadir campo'),
                     ),
                   ],
                 ),
@@ -1115,12 +1111,12 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
         TextFormField(
           controller: _labelCtrl,
           decoration: const InputDecoration(
-            labelText: 'Label',
+            labelText: 'Etiqueta',
             border: OutlineInputBorder(),
             isDense: true,
           ),
           validator: (v) =>
-              (v == null || v.trim().isEmpty) ? 'Required' : null,
+              (v == null || v.trim().isEmpty) ? 'Obligatorio' : null,
           autofocus: !_isEdit,
           onChanged: (_) => setState(() {}),
         ),
@@ -1146,8 +1142,8 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
               controller: controller,
               focusNode: focusNode,
               decoration: const InputDecoration(
-                labelText: 'Group (optional)',
-                hintText: 'e.g. Permits, HOA',
+                labelText: 'Grupo (opcional)',
+                hintText: 'p. ej., Licencias, Comunidad',
                 border: OutlineInputBorder(),
                 isDense: true,
               ),
@@ -1161,7 +1157,7 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
         DropdownButtonFormField<CustomFieldType>(
           initialValue: _type,
           decoration: const InputDecoration(
-            labelText: 'Type',
+            labelText: 'Tipo',
             border: OutlineInputBorder(),
             isDense: true,
           ),
@@ -1179,7 +1175,7 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
           TextFormField(
             controller: _optionsCtrl,
             decoration: const InputDecoration(
-              labelText: 'Options (one per line)',
+              labelText: 'Opciones (una por línea)',
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -1187,7 +1183,7 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
             minLines: 3,
             validator: (_) {
               final opts = _parseOptions();
-              if (opts.isEmpty) return 'Add at least one option';
+              if (opts.isEmpty) return 'Añade al menos una opción';
               return null;
             },
             onChanged: (_) => setState(() {}),
@@ -1202,9 +1198,9 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
           },
           dense: true,
           contentPadding: EdgeInsets.zero,
-          title: const Text('Required'),
+          title: const Text('Obligatorio'),
           subtitle: Text(
-            'Field users must enter a value to save the $singular',
+            'Los usuarios deben introducir un valor para guardar el $singular',
             style: const TextStyle(fontSize: 11),
           ),
         ),
@@ -1213,10 +1209,9 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
           onChanged: (v) => setState(() => _showInForm = v),
           dense: true,
           contentPadding: EdgeInsets.zero,
-          title: const Text('Show in form'),
+          title: const Text('Mostrar en el formulario'),
           subtitle: Text(
-            'Render in $singular create/edit form. Off = data-only field '
-            'populated by automation or import.',
+            'Mostrar en el formulario de creación o edición de $singular. Desactivado = campo solo de datos que rellenan las automatizaciones o las importaciones.',
             style: const TextStyle(fontSize: 11),
           ),
         ),
@@ -1225,9 +1220,9 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
           onChanged: (v) => setState(() => _groupable = v),
           dense: true,
           contentPadding: EdgeInsets.zero,
-          title: const Text('Groupable'),
+          title: const Text('Agrupable'),
           subtitle: const Text(
-            'Mirror values to an indexed table for reporting / group-by',
+            'Replicar los valores en una tabla indexada para informes y agrupaciones',
             style: TextStyle(fontSize: 11),
           ),
         ),
@@ -1241,7 +1236,7 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
       workspaceId: '',
       entityType: 'project',
       key: 'preview',
-      label: _labelCtrl.text.trim().isEmpty ? 'Field label' : _labelCtrl.text,
+      label: _labelCtrl.text.trim().isEmpty ? 'Etiqueta del campo' : _labelCtrl.text,
       type: _type,
       options: _type.hasOptions
           ? <String, dynamic>{'items': _parseOptions()}
@@ -1261,7 +1256,7 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'PREVIEW',
+            'VISTA PREVIA',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -1293,8 +1288,7 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
       SnackBar(
         duration: const Duration(seconds: 4),
         content: Text(
-          'Heads-up: existing $plural without a value for this field will '
-          'fail to save until a value is provided.',
+          'Atención: los $plural existentes sin valor en este campo no se podrán guardar hasta que se indique uno.',
         ),
       ),
     );
@@ -1336,7 +1330,7 @@ class _CustomFieldDialogState extends State<_CustomFieldDialog> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Save failed: $e')),
+          SnackBar(content: Text('No se ha podido guardar: $e')),
         );
       }
     }

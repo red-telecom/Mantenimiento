@@ -66,7 +66,7 @@ class _WorkspaceSettingsProfilesScreenState
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to load profiles: $e'),
+          content: Text('No se han podido cargar los perfiles: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -80,9 +80,9 @@ class _WorkspaceSettingsProfilesScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Save Current Settings Profile'),
+        title: const Text('Guardar perfil con los ajustes actuales'),
         content: StackedField(
-          label: 'Profile Name',
+          label: 'Nombre del perfil',
           child: TextField(
             controller: controller,
             decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -92,11 +92,11 @@ class _WorkspaceSettingsProfilesScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
+            child: const Text('Guardar'),
           ),
         ],
       ),
@@ -115,7 +115,7 @@ class _WorkspaceSettingsProfilesScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to save profile: $e'),
+          content: Text('No se ha podido guardar el perfil: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -131,9 +131,9 @@ class _WorkspaceSettingsProfilesScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Rename Profile'),
+        title: const Text('Cambiar nombre del perfil'),
         content: StackedField(
-          label: 'Profile Name',
+          label: 'Nombre del perfil',
           child: TextField(
             controller: controller,
             decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -143,11 +143,11 @@ class _WorkspaceSettingsProfilesScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
+            child: const Text('Guardar'),
           ),
         ],
       ),
@@ -166,7 +166,7 @@ class _WorkspaceSettingsProfilesScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to rename profile: $e'),
+          content: Text('No se ha podido cambiar el nombre del perfil: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -183,18 +183,18 @@ class _WorkspaceSettingsProfilesScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Apply Settings Profile?'),
+        title: const Text('¿Aplicar perfil de ajustes?'),
         content: Text(
-          'Apply "${profile.name}" to this workspace now? This updates workspace settings immediately.',
+          '¿Aplicar «${profile.name}» a este espacio de trabajo ahora? Los ajustes del espacio de trabajo se actualizan de inmediato.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Apply'),
+            child: const Text('Aplicar'),
           ),
         ],
       ),
@@ -210,14 +210,14 @@ class _WorkspaceSettingsProfilesScreenState
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Applied profile: ${profile.name}')),
+        SnackBar(content: Text('Perfil aplicado: ${profile.name}')),
       );
       await _loadProfiles();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to apply profile: $e'),
+          content: Text('No se ha podido aplicar el perfil: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -232,17 +232,17 @@ class _WorkspaceSettingsProfilesScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Profile?'),
-        content: Text('Delete "${profile.name}" permanently?'),
+        title: const Text('¿Eliminar perfil?'),
+        content: Text('¿Eliminar «${profile.name}» definitivamente?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -258,7 +258,7 @@ class _WorkspaceSettingsProfilesScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to delete profile: $e'),
+          content: Text('No se ha podido eliminar el perfil: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -270,7 +270,7 @@ class _WorkspaceSettingsProfilesScreenState
   }
 
   String _summarize(WorkspaceSettingsProfile profile) {
-    return '${profile.currencyCode} • ${profile.timezone} • Business days: ${profile.showBusinessDaysOnly ? 'On' : 'Off'}';
+    return '${profile.currencyCode} • ${profile.timezone} • Días laborables: ${profile.showBusinessDaysOnly ? 'Sí' : 'No'}';
   }
 
   @override
@@ -281,7 +281,7 @@ class _WorkspaceSettingsProfilesScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings Profiles'),
+        title: const Text('Perfiles de ajustes'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
@@ -291,7 +291,7 @@ class _WorkspaceSettingsProfilesScreenState
           ? FloatingActionButton.extended(
               onPressed: _isSaving ? null : _saveCurrentAsProfile,
               icon: const Icon(Icons.save_as_outlined),
-              label: const Text('Save Current'),
+              label: const Text('Guardar actual'),
             )
           : null,
       body: _isLoading
@@ -301,7 +301,7 @@ class _WorkspaceSettingsProfilesScreenState
               child: Padding(
                 padding: EdgeInsets.all(AppSpacing.xl),
                 child: Text(
-                  'Only workspace admins can manage settings profiles.',
+                  'Solo los administradores del espacio de trabajo pueden gestionar los perfiles de ajustes.',
                 ),
               ),
             )
@@ -313,7 +313,7 @@ class _WorkspaceSettingsProfilesScreenState
                         SizedBox(height: 120),
                         Center(
                           child: Text(
-                            'No saved profiles yet. Save current workspace settings to create one.',
+                            'Todavía no hay perfiles guardados. Guarda los ajustes actuales del espacio de trabajo para crear uno.',
                           ),
                         ),
                       ],
@@ -333,21 +333,21 @@ class _WorkspaceSettingsProfilesScreenState
                               children: [
                                 IconButton(
                                   icon: const Icon(Icons.play_circle_outline),
-                                  tooltip: 'Apply',
+                                  tooltip: 'Aplicar',
                                   onPressed: _isSaving
                                       ? null
                                       : () => _applyProfile(profile),
                                 ),
                                 IconButton(
                                   icon: const Icon(Icons.edit_outlined),
-                                  tooltip: 'Rename',
+                                  tooltip: 'Cambiar nombre',
                                   onPressed: _isSaving
                                       ? null
                                       : () => _renameProfile(profile),
                                 ),
                                 IconButton(
                                   icon: const Icon(Icons.delete_outline),
-                                  tooltip: 'Delete',
+                                  tooltip: 'Eliminar',
                                   onPressed: _isSaving
                                       ? null
                                       : () => _deleteProfile(profile),

@@ -6,19 +6,19 @@ Future<bool> confirmDiscardChanges(BuildContext context) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Discard changes?'),
+      title: const Text('¿Descartar los cambios?'),
       content: const Text(
-        'You have unsaved changes. Are you sure you want to leave?',
+        'Tienes cambios sin guardar. ¿Seguro que quieres salir?',
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Keep editing'),
+          child: const Text('Seguir editando'),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
           style: TextButton.styleFrom(foregroundColor: Colors.red),
-          child: const Text('Discard'),
+          child: const Text('Descartar'),
         ),
       ],
     ),

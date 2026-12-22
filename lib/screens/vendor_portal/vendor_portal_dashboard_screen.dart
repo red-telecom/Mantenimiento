@@ -58,7 +58,7 @@ class _VendorPortalDashboardScreenState
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = 'Unable to load your dashboard. Please try again.';
+        _error = 'No se ha podido cargar tu panel. Inténtalo de nuevo.';
         _loading = false;
       });
     }
@@ -76,7 +76,7 @@ class _VendorPortalDashboardScreenState
         .length;
 
     return VendorPortalShell(
-      title: 'Vendor Portal',
+      title: 'Portal de contratas',
       child: RefreshIndicator(
         onRefresh: _load,
         child: _loading
@@ -93,24 +93,24 @@ class _VendorPortalDashboardScreenState
                         const SizedBox(height: 20),
                         _KpiRow(items: [
                           _Kpi(
-                              label: 'Open Bids',
+                              label: 'Ofertas abiertas',
                               value: '$pendingBids',
                               color: AppColors.warning,
                               onTap: () => context.go('/vendor-portal/bids')),
                           _Kpi(
-                              label: 'Awaiting Acceptance',
+                              label: 'Pendientes de aceptación',
                               value: '$pendingWos',
                               color: AppColors.info,
                               onTap: () =>
                                   context.go('/vendor-portal/work-orders')),
                           _Kpi(
-                              label: 'Active WOs',
+                              label: 'OT activas',
                               value: '$activeWos',
                               color: AppColors.success,
                               onTap: () =>
                                   context.go('/vendor-portal/work-orders')),
                           _Kpi(
-                              label: 'Bills Submitted',
+                              label: 'Facturas enviadas',
                               value: '${_bills.length}',
                               color: const Color(0xFF6366F1),
                               onTap: () => context.go('/vendor-portal/bills')),
@@ -146,7 +146,7 @@ class _VendorHeader extends StatelessWidget {
                           fontSize: 18, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   Text(
-                    'Signed in to ${vendors.length} vendor record${vendors.length == 1 ? "" : "s"}',
+                    'Sesión iniciada en ${vendors.length} ${vendors.length == 1 ? 'ficha de contrata' : 'fichas de contrata'}',
                     style: const TextStyle(
                         fontSize: 13, color: AppColors.textTertiary),
                   ),
@@ -229,13 +229,11 @@ class _NoAccessCard extends StatelessWidget {
         child: Column(children: [
           const Icon(Icons.info_outline, size: 40, color: AppColors.warning),
           const SizedBox(height: 12),
-          const Text('No vendor records linked to your email',
+          const Text('No hay fichas de contrata vinculadas a tu correo',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Text(
-            'You are signed in as $email, but no active vendor contact exists '
-            'for that address. Ask the project team to add you as a vendor '
-            'contact in their workspace, then try again.',
+            'Has iniciado sesión como $email, pero no hay ningún contacto de contrata activo con esa dirección. Pide al equipo del proyecto que te añada como contacto de contrata en su espacio de trabajo e inténtalo de nuevo.',
             textAlign: TextAlign.center,
             style: const TextStyle(color: AppColors.textTertiary),
           ),
@@ -259,7 +257,7 @@ class _ErrorView extends StatelessWidget {
           const SizedBox(height: 12),
           Text(message),
           const SizedBox(height: 12),
-          OutlinedButton(onPressed: onRetry, child: const Text('Retry')),
+          OutlinedButton(onPressed: onRetry, child: const Text('Reintentar')),
         ],
       ),
     );

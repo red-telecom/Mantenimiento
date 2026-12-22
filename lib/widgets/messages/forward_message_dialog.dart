@@ -53,7 +53,7 @@ class _ForwardMessageDialogState extends State<ForwardMessageDialog> {
         Navigator.of(context).pop(true);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Message forwarded'),
+            content: Text('Mensaje reenviado'),
             duration: Duration(seconds: 2),
           ),
         );
@@ -62,7 +62,7 @@ class _ForwardMessageDialogState extends State<ForwardMessageDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to forward: $e'),
+            content: Text('No se ha podido reenviar: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -85,7 +85,7 @@ class _ForwardMessageDialogState extends State<ForwardMessageDialog> {
               child: Row(
                 children: [
                   const Text(
-                    'Forward message',
+                    'Reenviar mensaje',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   const Spacer(),
@@ -101,7 +101,7 @@ class _ForwardMessageDialogState extends State<ForwardMessageDialog> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base, vertical: AppSpacing.xs),
               child: TextField(
                 decoration: const InputDecoration(
-                  hintText: 'Search conversations...',
+                  hintText: 'Buscar conversaciones...',
                   prefixIcon: Icon(Icons.search, size: 20),
                   isDense: true,
                 ),

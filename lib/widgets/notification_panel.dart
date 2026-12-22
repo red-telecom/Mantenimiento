@@ -80,7 +80,7 @@ class _NotificationContent extends StatelessWidget {
     final currentUser = authProvider.appUser;
 
     if (currentUser == null) {
-      return const Center(child: Text('Not signed in'));
+      return const Center(child: Text('No has iniciado sesión'));
     }
 
     final notificationService = ServiceLocator.notificationService;
@@ -93,7 +93,7 @@ class _NotificationContent extends StatelessWidget {
           child: Row(
             children: [
               const Text(
-                'Notifications',
+                'Notificaciones',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -108,7 +108,7 @@ class _NotificationContent extends StatelessWidget {
                     workspaceId: currentUser.currentWorkspaceId,
                   );
                 },
-                child: const Text('Mark all read'),
+                child: const Text('Marcar todo como leído'),
               ),
               IconButton(
                 icon: const Icon(Icons.close, size: 20),
@@ -146,7 +146,7 @@ class _NotificationContent extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       const Text(
-                        'No notifications yet',
+                        'Aún no hay notificaciones',
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 15,
@@ -339,11 +339,11 @@ class _NotificationTile extends StatelessWidget {
     final now = DateTime.now();
     final diff = now.difference(dateTime);
 
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
-    if (diff.inDays < 30) return '${(diff.inDays / 7).floor()}w ago';
-    return '${(diff.inDays / 30).floor()}mo ago';
+    if (diff.inMinutes < 1) return 'Ahora mismo';
+    if (diff.inMinutes < 60) return 'hace ${diff.inMinutes} min';
+    if (diff.inHours < 24) return 'hace ${diff.inHours} h';
+    if (diff.inDays < 7) return 'hace ${diff.inDays} d';
+    if (diff.inDays < 30) return 'hace ${(diff.inDays / 7).floor()} sem.';
+    return 'hace ${(diff.inDays / 30).floor()} meses';
   }
 }

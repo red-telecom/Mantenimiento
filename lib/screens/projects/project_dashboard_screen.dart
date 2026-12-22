@@ -60,12 +60,12 @@ class _ProjectDashboardScreenState extends State<ProjectDashboardScreen>
                 const CircularProgressIndicator(),
                 const SizedBox(height: 16),
                 const SelectableText(
-                  'Loading your workspace...',
+                  'Cargando tu espacio de trabajo...',
                   style: TextStyle(fontSize: 16),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'This should only take a moment',
+                  'Solo tardará un momento',
                   style: const TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondary,
@@ -73,7 +73,7 @@ class _ProjectDashboardScreenState extends State<ProjectDashboardScreen>
                 ),
                 const SizedBox(height: 32),
                 const SelectableText(
-                  'If this screen persists for more than 10 seconds,\nthere may be a connection issue.',
+                  'Si esta pantalla sigue más de 10 segundos,\npuede haber un problema de conexión.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
                 ),
@@ -82,7 +82,7 @@ class _ProjectDashboardScreenState extends State<ProjectDashboardScreen>
                   onPressed: () {
                     authProvider.signOut();
                   },
-                  child: const Text('Sign Out'),
+                  child: const Text('Cerrar sesión'),
                 ),
               ],
             ),
@@ -101,8 +101,8 @@ class _ProjectDashboardScreenState extends State<ProjectDashboardScreen>
             padding: EdgeInsets.zero,
             tabAlignment: TabAlignment.start,
             tabs: [
-              projectSubTab(icon: Icons.history, label: 'Activity'),
-              projectSubTab(icon: Icons.dashboard_outlined, label: 'Overview'),
+              projectSubTab(icon: Icons.history, label: 'Actividad'),
+              projectSubTab(icon: Icons.dashboard_outlined, label: 'Resumen'),
             ],
           ),
         ),
@@ -165,7 +165,7 @@ class _ProjectDashboardScreenState extends State<ProjectDashboardScreen>
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Recent Activity',
+                  'Actividad reciente',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -187,7 +187,7 @@ class _ProjectDashboardScreenState extends State<ProjectDashboardScreen>
         if (snapshot.hasError) {
           return Center(
             child: SelectableText(
-              UserFacingError.uiMessage(snapshot.error, action: 'load data'),
+              UserFacingError.uiMessage(snapshot.error, action: 'cargar los datos'),
             ),
           );
         }
@@ -217,7 +217,7 @@ class _ProjectDashboardScreenState extends State<ProjectDashboardScreen>
                   ),
                   const SizedBox(height: AppSpacing.base),
                   const Text(
-                    'No recent activity',
+                    'No hay actividad reciente',
                     style: TextStyle(
                       fontSize: 16,
                       color: AppColors.textSecondary,
@@ -225,7 +225,7 @@ class _ProjectDashboardScreenState extends State<ProjectDashboardScreen>
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   const Text(
-                    'Activity will appear here as you work',
+                    'La actividad aparecerá aquí a medida que trabajes',
                     style: TextStyle(
                       fontSize: 14,
                       color: AppColors.textTertiary,
@@ -526,18 +526,18 @@ class _ActivityCard extends StatelessWidget {
     final difference = now.difference(timestamp);
 
     if (difference.inSeconds < 60) {
-      return 'just now';
+      return 'ahora mismo';
     } else if (difference.inMinutes < 60) {
-      return '${difference.inMinutes}m ago';
+      return 'hace ${difference.inMinutes} min';
     } else if (difference.inHours < 24) {
-      return '${difference.inHours}h ago';
+      return 'hace ${difference.inHours} h';
     } else if (difference.inDays < 7) {
-      return '${difference.inDays}d ago';
+      return 'hace ${difference.inDays} d';
     } else if (difference.inDays < 30) {
       final weeks = (difference.inDays / 7).floor();
-      return '${weeks}w ago';
+      return 'hace ${weeks} sem.';
     } else {
-      return DateFormat('MMM d').format(timestamp);
+      return DateFormat('d MMM').format(timestamp);
     }
   }
 }

@@ -67,7 +67,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('That template no longer exists.'),
+            content: Text('Esa plantilla ya no existe.'),
           ),
         );
         context.go('/documents/templates');
@@ -89,7 +89,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'loading template'),
+              UserFacingError.uiMessage(e, action: 'cargar la plantilla'),
             ),
           ),
         );
@@ -100,7 +100,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   Future<void> _saveTemplate() async {
     if (_nameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a template name')),
+        const SnackBar(content: Text('Introduce un nombre para la plantilla')),
       );
       return;
     }
@@ -135,7 +135,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Template saved')));
+        ).showSnackBar(const SnackBar(content: Text('Plantilla guardada')));
         context.go('/documents/templates');
       }
     } catch (e) {
@@ -143,7 +143,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'saving template'),
+              UserFacingError.uiMessage(e, action: 'guardar la plantilla'),
             ),
           ),
         );
@@ -183,7 +183,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.templateId != null ? 'Edit Template' : 'Create Template',
+          widget.templateId != null ? 'Editar plantilla' : 'Crear plantilla',
         ),
         leading: IconButton(
           icon: const Icon(Icons.close),
@@ -199,7 +199,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.check),
-            label: const Text('Save'),
+            label: const Text('Guardar'),
           ),
         ],
       ),
@@ -232,7 +232,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 StackedField(
-                  label: 'Template Name',
+                  label: 'Nombre de la plantilla',
                   child: TextField(
                     controller: _nameController,
                     decoration: const InputDecoration(
@@ -247,7 +247,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 const SizedBox(height: 16),
                 if (widget.templateId == null) ...[
                   StackedField(
-                    label: 'Document Type',
+                    label: 'Tipo de documento',
                     child: DropdownButtonFormField<DocumentType>(
                       borderRadius: AppRadius.cardRadius,
                       value: _selectedType,
@@ -288,11 +288,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 ],
                 SwitchListTile(
                   title: const Text(
-                    'Set as Default',
+                    'Establecer como predeterminada',
                     style: TextStyle(fontSize: 14),
                   ),
                   subtitle: Text(
-                    'Use this template by default for ${_selectedType.displayName}',
+                    'Usar esta plantilla por defecto para ${_selectedType.displayName}',
                     style: const TextStyle(fontSize: 12),
                   ),
                   value: _isDefault,
@@ -311,7 +311,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           Padding(
             padding: const EdgeInsets.all(AppSpacing.base),
             child: Text(
-              'PLACEHOLDERS',
+              'MARCADORES',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -382,7 +382,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           child: Row(
             children: [
               Text(
-                'MARKDOWN EDITOR',
+                'EDITOR MARKDOWN',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -393,22 +393,22 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
               const Spacer(),
               IconButton(
                 icon: const Icon(Icons.format_bold, size: 20),
-                tooltip: 'Bold',
+                tooltip: 'Negrita',
                 onPressed: () => _insertMarkdown('**', '**'),
               ),
               IconButton(
                 icon: const Icon(Icons.format_italic, size: 20),
-                tooltip: 'Italic',
+                tooltip: 'Cursiva',
                 onPressed: () => _insertMarkdown('*', '*'),
               ),
               IconButton(
                 icon: const Icon(Icons.format_list_bulleted, size: 20),
-                tooltip: 'List',
+                tooltip: 'Lista',
                 onPressed: () => _insertMarkdown('\n- ', ''),
               ),
               IconButton(
                 icon: const Icon(Icons.table_chart, size: 20),
-                tooltip: 'Table',
+                tooltip: 'Tabla',
                 onPressed: () => _insertTable(),
               ),
             ],
@@ -438,22 +438,22 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     // Create sample context data for preview
     final sampleContext = {
       'workspace': {
-        'name': 'Sample Company',
-        'address': '123 Main Street, City, ST 12345',
+        'name': 'Empresa de ejemplo',
+        'address': 'Calle Mayor, 1, 00000 Villaejemplo',
         'phone': '(555) 123-4567',
         'email': 'info@samplecompany.com',
       },
       'customer': {
-        'name': 'John Doe',
+        'name': 'Juan Ejemplo',
         'email': 'john@example.com',
         'phone': '(555) 987-6543',
-        'address': '456 Oak Avenue, Town, ST 67890',
-        'company': 'Customer Corp',
+        'address': 'Avenida de la Fibra, 2, 00000 Villaejemplo',
+        'company': 'Cliente Ejemplo, S. L.',
       },
       'project': {
-        'name': 'Sample Project',
-        'description': 'This is a sample project description.',
-        'status': 'In Progress',
+        'name': 'Proyecto de ejemplo',
+        'description': 'Esta es una descripción de proyecto de ejemplo.',
+        'status': 'En curso',
         'purchaseOrderNumber': 'PO-230930',
       },
       'invoice': {
@@ -471,25 +471,25 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         'year': DateTime.now().year.toString(),
       },
       'user': {
-        'name': 'Current User',
+        'name': 'Usuario actual',
         'email': 'user@example.com',
         'phone': '(555) 555-5555',
       },
       'lineItems': [
         {
-          'description': 'Item 1',
+          'description': 'Artículo 1',
           'quantity': '2',
           'rate': '100.00',
           'amount': '200.00',
         },
         {
-          'description': 'Item 2',
+          'description': 'Artículo 2',
           'quantity': '1',
           'rate': '500.00',
           'amount': '500.00',
         },
         {
-          'description': 'Item 3',
+          'description': 'Artículo 3',
           'quantity': '3',
           'rate': '100.00',
           'amount': '300.00',
@@ -515,7 +515,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             child: Row(
               children: [
                 Text(
-                  'PREVIEW',
+                  'VISTA PREVIA',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -525,7 +525,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 ),
                 const Spacer(),
                 Text(
-                  'Sample data',
+                  'Datos de ejemplo',
                   style: TextStyle(fontSize: 11, color: AppColors.textTertiary),
                 ),
               ],
@@ -571,9 +571,9 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
 
   void _insertTable() {
     const table = '''
-| Column 1 | Column 2 | Column 3 |
+| Columna 1 | Columna 2 | Columna 3 |
 |----------|----------|----------|
-| Cell 1   | Cell 2   | Cell 3   |
+| Celda 1  | Celda 2  | Celda 3  |
 ''';
     final text = _contentController.text;
     final selection = _contentController.selection;

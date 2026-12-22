@@ -61,7 +61,7 @@ class JobSiteWeatherWidget extends StatelessWidget {
         const SizedBox(width: AppSpacing.iconGap),
         Expanded(
           child: Text(
-            '$singularTerminology Site Weather',
+            'Tiempo en el emplazamiento del $singularTerminology',
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -94,7 +94,7 @@ class JobSiteWeatherWidget extends StatelessWidget {
               const Icon(Icons.cloud_off, size: 48, color: AppColors.cardBorder),
               const SizedBox(height: AppSpacing.iconGap),
               Text(
-                'No ${singularTerminology.toLowerCase()} sites with addresses',
+                'No hay emplazamientos de ${singularTerminology.toLowerCase()} con dirección',
                 style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 14,
@@ -102,7 +102,7 @@ class JobSiteWeatherWidget extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Add addresses to your ${pluralTerminology.toLowerCase()} to see weather',
+                'Añade direcciones a tus ${pluralTerminology.toLowerCase()} para ver el tiempo',
                 style: const TextStyle(
                   color: AppColors.textTertiary,
                   fontSize: 12,

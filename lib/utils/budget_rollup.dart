@@ -41,9 +41,9 @@ class BudgetRollup {
   /// the `SupabaseDocumentService` reconciler does delete them
   /// belt-and-suspenders.
   static const approvedCoStatuses = <String>{
-    'Approved',
-    'Signed',
-    'Completed',
+    'Aprobado',
+    'Firmado',
+    'Terminado',
   };
 
   /// Compute approved + projected totals over a flat list of budget

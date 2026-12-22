@@ -14,6 +14,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/workspace_provider.dart';
 import '../../utils/project_terminology.dart';
 import 'widgets/time_tracking_view_bar.dart';
+import '../../utils/currency_utils.dart';
 
 class WeeklyTimesheetScreen extends StatefulWidget {
   final String? projectId;
@@ -171,14 +172,14 @@ class _WeeklyTimesheetScreenState extends State<WeeklyTimesheetScreen> {
             child: Column(
               children: [
                 Text(
-                  'Week of ${DateFormat('MMM d').format(_selectedWeekStart)}',
+                  'Week of ${DateFormat('d MMM').format(_selectedWeekStart)}',
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
-                  '${DateFormat('MMM d').format(_selectedWeekStart)} - ${DateFormat('MMM d, yyyy').format(_selectedWeekEnd)}',
+                  '${DateFormat('d MMM').format(_selectedWeekStart)} - ${DateFormat('d MMM yyyy').format(_selectedWeekEnd)}',
                   style: TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondary,
@@ -256,7 +257,7 @@ class _WeeklyTimesheetScreenState extends State<WeeklyTimesheetScreen> {
                 ),
                 _buildSummaryItem(
                   'Total Cost',
-                  '\$${totalCost.toStringAsFixed(2)}',
+                  '${importe(totalCost)}',
                   Icons.attach_money,
                   AppColors.success,
                 ),
@@ -399,7 +400,7 @@ class _WeeklyTimesheetScreenState extends State<WeeklyTimesheetScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          DateFormat('EEEE, MMM d').format(date),
+                          DateFormat('EEEE, d MMM').format(date),
                           style: const TextStyle(fontWeight: FontWeight.w500),
                         ),
                         Text(
@@ -423,7 +424,7 @@ class _WeeklyTimesheetScreenState extends State<WeeklyTimesheetScreen> {
                           ),
                         ),
                         Text(
-                          '\$${dayCost.toStringAsFixed(2)}',
+                          '${importe(dayCost)}',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,
@@ -513,7 +514,7 @@ class _WeeklyTimesheetScreenState extends State<WeeklyTimesheetScreen> {
                               ),
                             ),
                             Text(
-                              '\$${projectCost.toStringAsFixed(2)}',
+                              '${importe(projectCost)}',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: AppColors.textSecondary,
@@ -615,7 +616,7 @@ class _WeeklyTimesheetScreenState extends State<WeeklyTimesheetScreen> {
 
       pdf.addPage(
         pw.MultiPage(
-          pageFormat: PdfPageFormat.letter,
+          pageFormat: PdfPageFormat.a4,
           margin: const pw.EdgeInsets.all(AppSpacing.xxl),
           build: (pw.Context context) {
             return [
@@ -635,7 +636,7 @@ class _WeeklyTimesheetScreenState extends State<WeeklyTimesheetScreen> {
                     pw.SizedBox(height: 8),
                     pw.Text(userName, style: const pw.TextStyle(fontSize: 16)),
                     pw.Text(
-                      '${DateFormat('MMM d, yyyy').format(_selectedWeekStart)} - ${DateFormat('MMM d, yyyy').format(_selectedWeekEnd)}',
+                      '${DateFormat('d MMM yyyy').format(_selectedWeekStart)} - ${DateFormat('d MMM yyyy').format(_selectedWeekEnd)}',
                       style: pw.TextStyle(
                         fontSize: 14,
                         color: PdfColors.grey700,
@@ -643,7 +644,7 @@ class _WeeklyTimesheetScreenState extends State<WeeklyTimesheetScreen> {
                     ),
                     pw.SizedBox(height: 4),
                     pw.Text(
-                      'Generated: ${DateFormat('MMM d, yyyy h:mm a').format(DateTime.now())}',
+                      'Generated: ${DateFormat('d MMM yyyy HH:mm').format(DateTime.now())}',
                       style: pw.TextStyle(
                         fontSize: 10,
                         color: PdfColors.grey600,
@@ -699,7 +700,7 @@ class _WeeklyTimesheetScreenState extends State<WeeklyTimesheetScreen> {
                           crossAxisAlignment: pw.CrossAxisAlignment.end,
                           children: [
                             pw.Text(
-                              'Total Cost: \$${totalCost.toStringAsFixed(2)}',
+                              'Total Cost: ${importe(totalCost)}',
                               style: pw.TextStyle(
                                 fontSize: 14,
                                 fontWeight: pw.FontWeight.bold,
@@ -750,13 +751,13 @@ class _WeeklyTimesheetScreenState extends State<WeeklyTimesheetScreen> {
                         entry.doubleTimeHours;
                     return pw.TableRow(
                       children: [
-                        _buildTableCell(DateFormat('MMM d').format(entry.date)),
+                        _buildTableCell(DateFormat('d MMM').format(entry.date)),
                         _buildTableCell(
                           projectNames[entry.projectId] ?? 'Unknown',
                         ),
                         _buildTableCell(hours.toStringAsFixed(2)),
                         _buildTableCell(
-                          '\$${entry.totalCost.toStringAsFixed(2)}',
+                          '${importe(entry.totalCost)}',
                         ),
                         _buildTableCell(entry.status.displayName),
                       ],

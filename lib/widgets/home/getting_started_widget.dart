@@ -343,7 +343,7 @@ class _GettingStartedWidgetState extends State<GettingStartedWidget>
         const SizedBox(width: AppSpacing.iconGap),
         Expanded(
           child: Text(
-            'Getting Started',
+            'Primeros pasos',
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -352,7 +352,7 @@ class _GettingStartedWidgetState extends State<GettingStartedWidget>
         IconButton(
           onPressed: _dismiss,
           icon: const Icon(Icons.close, size: 18),
-          tooltip: 'Dismiss',
+          tooltip: 'Cerrar',
           style: IconButton.styleFrom(
             foregroundColor: AppColors.textTertiary,
             padding: EdgeInsets.zero,
@@ -378,8 +378,8 @@ class _GettingStartedWidgetState extends State<GettingStartedWidget>
               padding: const EdgeInsets.only(left: 42),
               child: Text(
                 _isFieldMode
-                    ? 'Complete these steps to get ready for field work'
-                    : 'Complete these steps to set up your workspace',
+                    ? 'Completa estos pasos para prepararte para el trabajo de campo'
+                    : 'Completa estos pasos para configurar tu espacio de trabajo',
                 style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
             ),
@@ -393,7 +393,7 @@ class _GettingStartedWidgetState extends State<GettingStartedWidget>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '$completedCount of ${_steps.length} complete',
+                        '$completedCount de ${_steps.length} completados',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -535,7 +535,7 @@ class _GettingStartedWidgetState extends State<GettingStartedWidget>
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              _isFieldMode ? 'You are ready for the field' : "You're all set!",
+              _isFieldMode ? 'Ya puedes salir a campo' : "Todo listo",
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -543,15 +543,15 @@ class _GettingStartedWidgetState extends State<GettingStartedWidget>
             const SizedBox(height: 4),
             Text(
               _isFieldMode
-                  ? 'Your field dashboard is ready to go.'
-                  : 'Your workspace is ready to go.',
+                  ? 'Tu panel de campo está listo.'
+                  : 'Tu espacio de trabajo está listo.',
               style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.base),
             FilledButton(
               onPressed: _dismiss,
               style: FilledButton.styleFrom(backgroundColor: _accentColor),
-              child: const Text('Dismiss'),
+              child: const Text('Cerrar'),
             ),
           ],
         ),
@@ -564,15 +564,15 @@ class _GettingStartedWidgetState extends State<GettingStartedWidget>
       return const [
         _ChecklistStep(
           id: 'review_tasks',
-          title: 'Review your assigned tasks',
-          subtitle: 'See what work has been assigned to you',
+          title: 'Revisa las tareas que tienes asignadas',
+          subtitle: 'Consulta qué trabajo se te ha asignado',
           icon: Icons.assignment_outlined,
           route: '/tasks',
         ),
         _ChecklistStep(
           id: 'update_task',
-          title: 'Update an assigned task',
-          subtitle: 'Mark progress so the team can see field activity',
+          title: 'Actualiza una tarea asignada',
+          subtitle: 'Marca el progreso para que el equipo vea la actividad de campo',
           icon: Icons.task_alt,
           route: '/tasks',
         ),
@@ -586,36 +586,36 @@ class _GettingStartedWidgetState extends State<GettingStartedWidget>
     return [
       _ChecklistStep(
         id: 'create_project',
-        title: 'Create your first ${singularTerminology.toLowerCase()}',
-        subtitle: 'Start organizing your work',
+        title: 'Crea tu primer ${singularTerminology.toLowerCase()}',
+        subtitle: 'Empieza a organizar tu trabajo',
         icon: Icons.folder_open,
         route: '/projects',
       ),
       const _ChecklistStep(
         id: 'add_customer',
-        title: 'Add a customer',
-        subtitle: 'Track your customers and contacts',
+        title: 'Añadir un cliente',
+        subtitle: 'Haz seguimiento de tus clientes y contactos',
         icon: Icons.people_outline,
         route: '/customers',
       ),
       _ChecklistStep(
         id: 'invite_member',
-        title: 'Invite a team member',
-        subtitle: 'Collaborate with your team',
+        title: 'Invitar a un miembro del equipo',
+        subtitle: 'Colabora con tu equipo',
         icon: Icons.person_add_outlined,
         route: '/settings/invite',
       ),
       const _ChecklistStep(
         id: 'create_task',
-        title: 'Create a task',
-        subtitle: 'Break work into actionable items',
+        title: 'Crear una tarea',
+        subtitle: 'Divide el trabajo en acciones concretas',
         icon: Icons.check_circle_outline,
         route: '/tasks',
       ),
       const _ChecklistStep(
         id: 'create_document',
-        title: 'Create a document',
-        subtitle: 'Generate estimates, invoices, and more',
+        title: 'Crear un documento',
+        subtitle: 'Genera presupuestos, facturas y más',
         icon: Icons.description_outlined,
         route: '/files',
       ),

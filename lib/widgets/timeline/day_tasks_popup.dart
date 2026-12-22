@@ -5,6 +5,7 @@ import '../../models/user.dart';
 import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
 import 'task_calendar_color_resolver.dart';
+import '../../utils/etiquetas.dart';
 
 /// Shows a popup dialog with all tasks for a specific day
 void showDayTasksPopup(
@@ -140,7 +141,7 @@ class _DayTasksBottomSheet extends StatelessWidget {
                 Navigator.of(context).pop();
                 onAddTask?.call();
               },
-              tooltip: 'Add Task',
+              tooltip: 'Añadir tarea',
             ),
           IconButton(
             icon: const Icon(Icons.close),
@@ -163,7 +164,7 @@ class _DayTasksBottomSheet extends StatelessWidget {
             Icon(Icons.task_outlined, size: 48, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45)),
             const SizedBox(height: 12),
             Text(
-              'No tasks for this day',
+              'No hay tareas para este día',
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65)),
             ),
             if (onAddTask != null) ...[
@@ -174,7 +175,7 @@ class _DayTasksBottomSheet extends StatelessWidget {
                   onAddTask?.call();
                 },
                 icon: const Icon(Icons.add),
-                label: const Text('Add Task'),
+                label: const Text('Añadir tarea'),
               ),
             ],
           ],
@@ -379,29 +380,29 @@ class _DayTasksBottomSheet extends StatelessWidget {
 
   String _formatDate(DateTime date) {
     const monthNames = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'mayo',
+      'jun',
+      'jul',
+      'ago',
+      'sept',
+      'oct',
+      'nov',
+      'dic',
     ];
     const dayNames = [
-      'Sunday',
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
+      'domingo',
+      'lunes',
+      'martes',
+      'miércoles',
+      'jueves',
+      'viernes',
+      'sábado',
     ];
-    return '${dayNames[date.weekday % 7]}, ${monthNames[date.month - 1]} ${date.day}';
+    return '${dayNames[date.weekday % 7]}, ${date.day} ${monthNames[date.month - 1]}';
   }
 
   String _statusLabel(String status) {
@@ -410,19 +411,19 @@ class _DayTasksBottomSheet extends StatelessWidget {
       case 'working on it':
       case 'in_progress':
       case 'in progress':
-        return 'Working on it';
+        return 'En ello';
       case 'not_started':
       case 'not started':
-        return 'Not started';
+        return 'Sin empezar';
       case 'done':
       case 'complete':
       case 'completed':
-        return 'Done';
+        return 'Terminada';
       case 'stuck':
       case 'blocked':
-        return 'Stuck';
+        return 'Atascada';
       default:
-        return status.replaceAll('_', ' ');
+        return etiqueta(status);
     }
   }
 }
@@ -480,30 +481,30 @@ class _DayTasksDialog extends StatelessWidget {
 
   Widget _buildHeader(BuildContext context) {
     const monthNames = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'mayo',
+      'jun',
+      'jul',
+      'ago',
+      'sept',
+      'oct',
+      'nov',
+      'dic',
     ];
     const dayNames = [
-      'Sunday',
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
+      'domingo',
+      'lunes',
+      'martes',
+      'miércoles',
+      'jueves',
+      'viernes',
+      'sábado',
     ];
     final dateStr =
-        '${dayNames[date.weekday % 7]}, ${monthNames[date.month - 1]} ${date.day}';
+        '${dayNames[date.weekday % 7]}, ${date.day} ${monthNames[date.month - 1]}';
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
@@ -550,7 +551,7 @@ class _DayTasksDialog extends StatelessWidget {
                 Navigator.of(context).pop();
                 onAddTask?.call();
               },
-              tooltip: 'Add Task',
+              tooltip: 'Añadir tarea',
             ),
           IconButton(
             icon: const Icon(Icons.close),

@@ -344,7 +344,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
       return Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Text(
-          'Open this section from inside a project to see its content.',
+          'Abre esta sección desde dentro de un proyecto para ver su contenido.',
           style: TextStyle(color: AppColors.textSecondary),
         ),
       );
@@ -467,7 +467,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     if (mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Folder "$name" created')));
+      ).showSnackBar(SnackBar(content: Text('Carpeta «$name» creada')));
     }
   }
 
@@ -477,18 +477,18 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     final name = await showDialog<String?>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('New folder'),
+        title: const Text('Carpeta nueva'),
         content: Form(
           key: formKey,
           child: TextFormField(
             controller: controller,
             autofocus: true,
             decoration: const InputDecoration(
-              hintText: 'Folder name (e.g. Zone 1)',
+              hintText: 'Nombre de la carpeta (p. ej., Zona 1)',
             ),
             validator: (v) {
               final trimmed = v?.trim() ?? '';
-              if (trimmed.isEmpty) return 'Please enter a folder name.';
+              if (trimmed.isEmpty) return 'Introduce un nombre de carpeta.';
               return null;
             },
             onFieldSubmitted: (_) {
@@ -501,7 +501,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () {
@@ -509,7 +509,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                 Navigator.of(ctx).pop(controller.text);
               }
             },
-            child: const Text('Create'),
+            child: const Text('Crear'),
           ),
         ],
       ),
@@ -534,7 +534,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     if (mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Folder deleted')));
+      ).showSnackBar(const SnackBar(content: Text('Carpeta eliminada')));
     }
   }
 
@@ -544,7 +544,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     if (mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Folder renamed to "$newName"')));
+      ).showSnackBar(SnackBar(content: Text('Carpeta renombrada a «$newName»')));
     }
   }
 
@@ -557,8 +557,8 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
         children: [
           Text(
             _selectedFolder != null
-                ? 'Upload to "${_selectedFolder!.displayName}"'
-                : 'Upload Files',
+                ? 'Subir a «${_selectedFolder!.displayName}»'
+                : 'Subir archivos',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 16),
@@ -572,7 +572,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                   _pickFileAndShowTagDialog();
                 },
                 icon: const Icon(Icons.attach_file),
-                label: const Text('Choose Files'),
+                label: const Text('Elegir archivos'),
               ),
               if (!kIsWeb)
                 ElevatedButton.icon(
@@ -581,13 +581,13 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                     _pickCameraAndShowTagDialog();
                   },
                   icon: const Icon(Icons.camera_alt),
-                  label: const Text('Camera'),
+                  label: const Text('Cámara'),
                 ),
             ],
           ),
           const SizedBox(height: 16),
           Text(
-            'Max size: 10MB. Supported: JPG, PNG, PDF, DOC, XLS',
+            'Tamaño máximo: 10 MB. Formatos admitidos: JPG, PNG, PDF, DOC, XLS',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
@@ -659,8 +659,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Unsupported file type${rejected.length == 1 ? '' : 's'}: '
-              '${rejected.join(', ')}',
+              '${rejected.length == 1 ? 'Tipo de archivo no admitido' : 'Tipos de archivo no admitidos'}: ${rejected.join(', ')}',
             ),
             backgroundColor: AppColors.error,
           ),
@@ -680,7 +679,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(UserFacingError.uiMessage(e, action: 'picking file')),
+            content: Text(UserFacingError.uiMessage(e, action: 'seleccionar el archivo')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -711,7 +710,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(UserFacingError.uiMessage(e, action: 'taking photo')),
+            content: Text(UserFacingError.uiMessage(e, action: 'hacer la foto')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -732,7 +731,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
-            title: const Text('Add Tags'),
+            title: const Text('Añadir etiquetas'),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -765,7 +764,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                               Text(
                                 files.length == 1
                                     ? files.first.name
-                                    : '${files.length} files selected',
+                                    : '${files.length} archivos seleccionados',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -794,7 +793,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                                     ),
                                 if (files.length > 3)
                                   Text(
-                                    '+${files.length - 3} more',
+                                    '+${files.length - 3} más',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: AppColors.textSecondary,
@@ -828,12 +827,12 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: const Text('Cancelar'),
               ),
               ElevatedButton.icon(
                 onPressed: () => Navigator.pop(context, true),
                 icon: const Icon(Icons.upload),
-                label: const Text('Upload'),
+                label: const Text('Subir'),
               ),
             ],
           );
@@ -890,8 +889,8 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
         SnackBar(
           content: Text(
             successfulUploads == 1
-                ? 'File uploaded successfully'
-                : '$successfulUploads files uploaded successfully',
+                ? 'Archivo subido correctamente'
+                : '$successfulUploads archivos subidos correctamente',
           ),
           backgroundColor: AppColors.success,
         ),
@@ -901,8 +900,8 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
         SnackBar(
           content: Text(
             successfulUploads == 0
-                ? 'All ${files.length} uploads failed'
-                : 'Uploaded $successfulUploads of ${files.length} files',
+                ? 'Han fallado las ${files.length} subidas'
+                : 'Se han subido $successfulUploads de ${files.length} archivos',
           ),
           backgroundColor:
               successfulUploads == 0 ? AppColors.error : AppColors.warning,
@@ -923,7 +922,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     try {
       if (kIsWeb) {
         if (platformFile.bytes == null) {
-          throw Exception('File bytes are null');
+          throw Exception('El contenido del archivo es nulo');
         }
 
         await _storageService.uploadFileBytes(
@@ -938,7 +937,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
         );
       } else {
         if (platformFile.path == null) {
-          throw Exception('File path is null');
+          throw Exception('La ruta del archivo es nula');
         }
 
         final file = File(platformFile.path!);
@@ -1072,7 +1071,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            _selectedFolder?.displayName ?? 'All Files',
+                            _selectedFolder?.displayName ?? 'Todos los archivos',
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -1087,7 +1086,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                         children: [
                           Icon(Icons.home, size: 20),
                           SizedBox(width: 8),
-                          Text('All Files'),
+                          Text('Todos los archivos'),
                         ],
                       ),
                     ),
@@ -1136,7 +1135,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
             IconButton(
               onPressed: _showUploadDialog,
               icon: const Icon(Icons.add),
-              tooltip: 'Upload file',
+              tooltip: 'Subir archivo',
             ),
         ],
       ),
@@ -1151,7 +1150,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
           _isSidebarCollapsed ? Icons.chevron_right : Icons.chevron_left,
           size: 20,
         ),
-        tooltip: _isSidebarCollapsed ? 'Expand folders' : 'Collapse folders',
+        tooltip: _isSidebarCollapsed ? 'Desplegar carpetas' : 'Contraer carpetas',
         onPressed: () =>
             setState(() => _isSidebarCollapsed = !_isSidebarCollapsed),
         padding: EdgeInsets.zero,
@@ -1358,13 +1357,13 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
             _buildBreadcrumbs(),
             _buildMultiZoneNudge(files),
             ViewToolbar(
-              searchHint: 'Search files...',
+              searchHint: 'Buscar archivos...',
               searchQuery: _fileSearchQuery,
               onSearch: (q) => setState(() => _fileSearchQuery = q),
               quickToggles: [
                 ViewIconButton(
                   icon: Icons.grid_view,
-                  tooltip: 'Grid view',
+                  tooltip: 'Vista de cuadrícula',
                   isSelected: !_isListView,
                   onTap: () {
                     if (_isListView) {
@@ -1375,7 +1374,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                 ),
                 ViewIconButton(
                   icon: Icons.view_list,
-                  tooltip: 'List view',
+                  tooltip: 'Vista de lista',
                   isSelected: _isListView,
                   onTap: () {
                     if (!_isListView) {
@@ -1392,8 +1391,8 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                         ? Icons.checklist
                         : Icons.checklist_rtl,
                     tooltip: _selectedIds.isEmpty
-                        ? 'Select files'
-                        : 'Clear selection',
+                        ? 'Seleccionar archivos'
+                        : 'Borrar selección',
                     isSelected: _selectedIds.isNotEmpty,
                     onTap: () {
                       setState(() {
@@ -1413,7 +1412,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                 if (isDesktop && _selectedFolder?.isVirtual != true)
                   ViewIconButton(
                     icon: Icons.upload,
-                    tooltip: 'Upload',
+                    tooltip: 'Subir',
                     isSelected: false,
                     onTap: _showUploadDialog,
                   ),
@@ -1481,7 +1480,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
               Row(
                 children: [
                   Text(
-                    'Filter by tag',
+                    'Filtrar por etiqueta',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const Spacer(),
@@ -1491,7 +1490,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                         setState(() => _selectedTagFilter = null);
                         Navigator.pop(context);
                       },
-                      child: const Text('Clear'),
+                      child: const Text('Borrar'),
                     ),
                 ],
               ),
@@ -1550,7 +1549,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
               Icon(Icons.search_off, size: 64, color: AppColors.textTertiary),
               const SizedBox(height: 16),
               Text(
-                'No files matching "$_fileSearchQuery"',
+                'Ningún archivo coincide con «$_fileSearchQuery»',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
                 textAlign: TextAlign.center,
               ),
@@ -1573,7 +1572,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'No files with tag "$_selectedTagFilter"',
+                'No hay archivos con la etiqueta «$_selectedTagFilter»',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
                 textAlign: TextAlign.center,
               ),
@@ -1584,7 +1583,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                     _selectedTagFilter = null;
                   });
                 },
-                child: const Text('Clear filter'),
+                child: const Text('Borrar filtro'),
               ),
             ],
           ),
@@ -1605,7 +1604,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'No files ${_selectedFolder?.virtualType == VirtualFolderType.tasks ? 'attached to tasks' : 'attached to messages'} yet',
+                'Todavía no hay archivos ${_selectedFolder?.virtualType == VirtualFolderType.tasks ? 'adjuntos a tareas' : 'adjuntos a mensajes'}',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
                 textAlign: TextAlign.center,
               ),
@@ -1616,9 +1615,9 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     }
     return ZeroItemsActionEmptyState(
       icon: Icons.folder_open,
-      title: 'No files in this folder',
-      subtitle: 'Upload files to get started',
-      ctaLabel: 'Upload File',
+      title: 'No hay archivos en esta carpeta',
+      subtitle: 'Sube archivos para empezar',
+      ctaLabel: 'Subir archivo',
       onTap: _showUploadDialog,
     );
   }
@@ -1653,13 +1652,12 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'No form submissions yet',
+                    'Todavía no hay envíos de formularios',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Form submissions linked to this project will appear here. '
-                    'Fill a form from a task or the Templates screen to get started.',
+                    'Los envíos de formularios vinculados a este proyecto aparecerán aquí. Rellena un formulario desde una tarea o desde la pantalla Plantillas para empezar.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
@@ -1667,7 +1665,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                   FilledButton.icon(
                     onPressed: _showFieldFormTemplatePicker,
                     icon: const Icon(Icons.add, size: 18),
-                    label: const Text('Fill a Form'),
+                    label: const Text('Rellenar un formulario'),
                   ),
                 ],
               ),
@@ -1682,7 +1680,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
               child: Row(
                 children: [
                   Text(
-                    '${submissions.length} submission${submissions.length == 1 ? '' : 's'}',
+                    '${submissions.length} ${submissions.length == 1 ? 'envío' : 'envíos'}',
                     style: TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
@@ -1692,7 +1690,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                   TextButton.icon(
                     onPressed: _showFieldFormTemplatePicker,
                     icon: const Icon(Icons.add, size: 16),
-                    label: const Text('Fill Form'),
+                    label: const Text('Rellenar formulario'),
                   ),
                 ],
               ),
@@ -1726,7 +1724,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     final selected = await showDialog<FieldFormTemplate>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text('Select a Form'),
+        title: const Text('Seleccionar un formulario'),
         children: templates.isEmpty
             ? [
                 Padding(
@@ -1741,12 +1739,12 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                       ),
                       const SizedBox(height: 12),
                       const Text(
-                        'No form templates yet',
+                        'Todavía no hay plantillas de formulario',
                         style: TextStyle(fontWeight: FontWeight.w500),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Create a form template under Templates to get started.',
+                        'Crea una plantilla de formulario en Plantillas para empezar.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
@@ -1867,19 +1865,19 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete File'),
+        title: const Text('Eliminar archivo'),
         content: Text(
-          'Are you sure you want to delete "${file.fileName}"? This action cannot be undone.',
+          '¿Seguro que quieres eliminar «${file.fileName}»? Esta acción no se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -1897,7 +1895,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('File deleted'),
+            content: Text('Archivo eliminado'),
             backgroundColor: AppColors.success,
           ),
         );
@@ -1906,7 +1904,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Delete failed: $e'),
+            content: Text('No se ha podido eliminar: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1955,18 +1953,17 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'This project has lots of photos — organize them into folders '
-                '(one per zone/area) to keep things scannable.',
+                'Este proyecto tiene muchas fotos: organízalas en carpetas (una por zona o área) para que sea fácil revisarlas.',
                 style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
               ),
             ),
             TextButton(
               onPressed: _openCreateFolderDialog,
-              child: const Text('Create folder'),
+              child: const Text('Crear carpeta'),
             ),
             IconButton(
               icon: const Icon(Icons.close, size: 18),
-              tooltip: 'Dismiss',
+              tooltip: 'Cerrar',
               onPressed: _dismissMultiZoneNudge,
             ),
           ],
@@ -2015,7 +2012,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
 
     final crumbs = <Widget>[
       _BreadcrumbTile(
-        label: 'Files',
+        label: 'Archivos',
         onTap: () => setState(() {
           _selectedFolder = null;
           _updateFilesStream();
@@ -2059,8 +2056,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
           if (hierarchyTruncated) ...[
             const SizedBox(width: 8),
             Tooltip(
-              message: 'Folder path is too deep or contains a cycle — '
-                  'some parents are hidden.',
+              message: 'La ruta de la carpeta es demasiado profunda o contiene un ciclo; algunas carpetas superiores están ocultas.',
               child: Icon(
                 Icons.warning_amber_rounded,
                 size: 16,
@@ -2091,15 +2087,15 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
       builder: (ctx) {
         String? picked;
         return AlertDialog(
-          title: Text('Move ${_selectedIds.length} file(s)'),
+          title: Text('Mover ${_selectedIds.length} archivo(s)'),
           content: StatefulBuilder(
             builder: (ctx, setSB) => DropdownButtonFormField<String?>(
               initialValue: picked,
-              decoration: const InputDecoration(labelText: 'Destination'),
+              decoration: const InputDecoration(labelText: 'Destino'),
               items: [
                 const DropdownMenuItem<String?>(
                   value: null,
-                  child: Text('— Unfiled —'),
+                  child: Text('— Sin carpeta —'),
                 ),
                 ...real.map(
                   (f) => DropdownMenuItem<String?>(
@@ -2114,11 +2110,11 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(_kCancelSentinel),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(ctx).pop(picked),
-              child: const Text('Move'),
+              child: const Text('Mover'),
             ),
           ],
         );
@@ -2127,7 +2123,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     if (targetId == _kCancelSentinel) return;
 
     await _runBulk(
-      label: 'Moving',
+      label: 'Moviendo',
       task: (file) => _storageService.updateFileMetadata(
         fileId: file.id,
         folderId: targetId,
@@ -2137,14 +2133,14 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
   }
 
   Future<void> _bulkAddTag() async {
-    final name = await _promptForTagName('Add tag');
+    final name = await _promptForTagName('Añadir etiqueta');
     if (name == null || name.trim().isEmpty) return;
     final tag = await ServiceLocator.fileTagService.ensureTag(
       workspaceId: widget.workspaceId,
       name: name.trim(),
     );
     await _runBulk(
-      label: 'Tagging',
+      label: 'Etiquetando',
       task: (file) async {
         final current =
             await ServiceLocator.fileTagService.getTagsForFile(file.id);
@@ -2158,11 +2154,11 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
   }
 
   Future<void> _bulkRemoveTag() async {
-    final name = await _promptForTagName('Remove tag (case-insensitive)');
+    final name = await _promptForTagName('Quitar etiqueta (sin distinguir mayúsculas)');
     if (name == null || name.trim().isEmpty) return;
     final target = name.trim().toLowerCase();
     await _runBulk(
-      label: 'Untagging',
+      label: 'Quitando la etiqueta de',
       task: (file) async {
         final current =
             await ServiceLocator.fileTagService.getTagsForFile(file.id);
@@ -2183,17 +2179,17 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Delete ${_selectedIds.length} file(s)?'),
-        content: const Text('This cannot be undone.'),
+        title: Text('¿Eliminar ${_selectedIds.length} archivo(s)?'),
+        content: const Text('No se puede deshacer.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -2201,7 +2197,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     if (confirm != true) return;
 
     await _runBulk(
-      label: 'Deleting',
+      label: 'Eliminando',
       task: (file) => _storageService.deleteFile(file),
     );
   }
@@ -2215,13 +2211,13 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'Tag name'),
+          decoration: const InputDecoration(hintText: 'Nombre de la etiqueta'),
           onSubmitted: (v) => Navigator.of(ctx).pop(v),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(null),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(controller.text),
@@ -2243,7 +2239,7 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     setState(() => _selectedIds.clear());
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(
-      SnackBar(content: Text('$label $total file(s)…')),
+      SnackBar(content: Text('$label $total archivo(s)…')),
     );
 
     var ok = 0;
@@ -2263,8 +2259,8 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
       SnackBar(
         content: Text(
           failed == 0
-              ? '$label done ($ok)'
-              : '$label done: $ok succeeded, $failed failed',
+              ? '$label: terminado ($ok)'
+              : '$label: terminado; $ok correctos, $failed con error',
         ),
         backgroundColor: failed == 0 ? AppColors.success : AppColors.warning,
       ),

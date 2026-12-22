@@ -61,7 +61,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
 
   void _expandContentFolder() {
     for (final folder in widget.folders) {
-      if (folder.name == 'Content') {
+      if (folder.name == 'Contenido') {
         _expandedFolders.add(folder.id);
         _initialExpansionDone = true;
         break;
@@ -164,7 +164,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
           return AppColors.info;
       }
     }
-    if (folder.name == 'Content') {
+    if (folder.name == 'Contenido') {
       return AppColors.messageAccent;
     }
     return Theme.of(context).colorScheme.primary;
@@ -176,7 +176,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Root/All Files option
-        _buildFolderTile(context, null, 'All Files', Icons.home, 0),
+        _buildFolderTile(context, null, 'Todos los archivos', Icons.home, 0),
         const Divider(height: 1),
         // Folder tree
         Expanded(
@@ -193,7 +193,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
             child: TextButton.icon(
               onPressed: () => _showCreateFolderDialog(context, null),
               icon: const Icon(Icons.create_new_folder, size: 20),
-              label: const Text('New Folder'),
+              label: const Text('Carpeta nueva'),
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md,
@@ -313,7 +313,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
               // Virtual folder indicator
               if (folder?.isVirtual == true)
                 Tooltip(
-                  message: 'Auto-populated folder',
+                  message: 'Carpeta rellenada automáticamente',
                   child: Icon(
                     Icons.auto_awesome,
                     size: 16,
@@ -332,7 +332,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
                     size: 18,
                     color: AppColors.textSecondary,
                   ),
-                  tooltip: 'Folder options',
+                  tooltip: 'Opciones de carpeta',
                   padding: EdgeInsets.zero,
                   itemBuilder: (context) => [
                     if (widget.onCreateFolder != null)
@@ -342,7 +342,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
                           children: [
                             Icon(Icons.create_new_folder, size: 18),
                             SizedBox(width: 8),
-                            Text('New Subfolder'),
+                            Text('Subcarpeta nueva'),
                           ],
                         ),
                       ),
@@ -353,7 +353,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
                           children: [
                             Icon(Icons.edit, size: 18),
                             SizedBox(width: 8),
-                            Text('Rename'),
+                            Text('Cambiar nombre'),
                           ],
                         ),
                       ),
@@ -369,7 +369,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'Delete',
+                              'Eliminar',
                               style: TextStyle(color: AppColors.errorDark),
                             ),
                           ],
@@ -402,9 +402,9 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(parentId != null ? 'New Subfolder' : 'New Folder'),
+        title: Text(parentId != null ? 'Subcarpeta nueva' : 'Carpeta nueva'),
         content: StackedField(
-          label: 'Folder name',
+          label: 'Nombre de la carpeta',
           child: TextField(
             controller: controller,
             autofocus: true,
@@ -420,7 +420,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -429,7 +429,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
                 Navigator.pop(context);
               }
             },
-            child: const Text('Create'),
+            child: const Text('Crear'),
           ),
         ],
       ),
@@ -441,9 +441,9 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Rename Folder'),
+        title: const Text('Cambiar nombre de la carpeta'),
         content: StackedField(
-          label: 'Folder name',
+          label: 'Nombre de la carpeta',
           child: TextField(
             controller: controller,
             autofocus: true,
@@ -459,7 +459,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -468,7 +468,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
                 Navigator.pop(context);
               }
             },
-            child: const Text('Rename'),
+            child: const Text('Cambiar nombre'),
           ),
         ],
       ),
@@ -479,15 +479,14 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Folder'),
+        title: const Text('Eliminar carpeta'),
         content: Text(
-          'Are you sure you want to delete "${folder.name}"? '
-          'Files in this folder will be moved to the root.',
+          '¿Seguro que quieres eliminar «${folder.name}»? Los archivos de esta carpeta se moverán a la raíz.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -498,7 +497,7 @@ class _FolderTreeWidgetState extends State<FolderTreeWidget> {
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),

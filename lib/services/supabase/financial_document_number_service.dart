@@ -44,19 +44,19 @@ class SupabaseFinancialDocumentNumberService {
 
   /// Human-readable labels for each document type.
   static const Map<String, String> documentTypeLabels = {
-    bidRequest: 'Bid Request',
-    changeOrder: 'Change Order',
-    purchaseOrder: 'Purchase Order',
-    bill: 'Bill',
-    refund: 'Refund',
-    invoice: 'Invoice',
-    progressInvoice: 'Progress Invoice',
-    quotation: 'Quotation',
-    credit: 'Credit',
-    deposit: 'Deposit',
-    vendorCredit: 'Vendor Credit',
-    expense: 'Expense',
-    vendorRefund: 'Vendor Refund',
+    bidRequest: 'Petición de oferta',
+    changeOrder: 'Modificación de contrato',
+    purchaseOrder: 'Pedido de compra',
+    bill: 'Factura recibida',
+    refund: 'Reembolso',
+    invoice: 'Factura',
+    progressInvoice: 'Certificación parcial',
+    quotation: 'Oferta',
+    credit: 'Abono',
+    deposit: 'Anticipo',
+    vendorCredit: 'Abono de contrata',
+    expense: 'Gasto',
+    vendorRefund: 'Reembolso de contrata',
   };
 
   /// Generate next document number for a specific type and workspace.

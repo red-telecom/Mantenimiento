@@ -852,7 +852,7 @@ class _PropertyTasksTabState extends State<PropertyTasksTab> {
   }
 
   String _formatDate(DateTime date) {
-    return '${date.month}/${date.day}/${date.year}';
+    return '${date.day}/${date.month}/${date.year}';
   }
 
   void _openTaskDetail(BuildContext context, Task task) {

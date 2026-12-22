@@ -202,7 +202,7 @@ class TaskHoverTooltip extends StatelessWidget {
         _buildInfoChip(
           icon: Icons.calendar_today,
           iconColor: isOverdue ? AppColors.error : theme.colorScheme.primary,
-          label: DateFormat('MMM d, yyyy').format(task.dueDate!),
+          label: DateFormat('d MMM yyyy').format(task.dueDate!),
           labelColor: isOverdue ? AppColors.error : null,
         ),
       );
@@ -276,7 +276,7 @@ class TaskHoverTooltip extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'Checklist ($completed/$total)',
+                'Lista de comprobación ($completed/$total)',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -342,7 +342,7 @@ class TaskHoverTooltip extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
-                  '+${task.checklistItems.length - 3} more items',
+                  '+${task.checklistItems.length - 3} elementos más',
                   style: TextStyle(
                     fontSize: 10,
                     fontStyle: FontStyle.italic,
@@ -368,7 +368,7 @@ class TaskHoverTooltip extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          '${task.assignedToIds.length} assignee${task.assignedToIds.length > 1 ? 's' : ''}',
+          '${task.assignedToIds.length} ${task.assignedToIds.length > 1 ? 'responsables' : 'responsable'}',
           style: const TextStyle(
             fontSize: 11,
             color: AppColors.textSecondary,
@@ -381,7 +381,7 @@ class TaskHoverTooltip extends StatelessWidget {
             child: Text(
               task.assignedToIds
                   .take(3)
-                  .map((id) => usersMap![id]?.displayName ?? 'Unknown')
+                  .map((id) => usersMap![id]?.displayName ?? 'Desconocido')
                   .join(', ') +
                   (task.assignedToIds.length > 3 
                       ? ' +${task.assignedToIds.length - 3}' 
@@ -404,19 +404,19 @@ class TaskHoverTooltip extends StatelessWidget {
       case 'done':
       case 'complete':
       case 'completed':
-        return 'Done';
+        return 'Terminada';
       case 'working_on_it':
       case 'working on it':
       case 'in_progress':
       case 'in progress':
-        return 'Working on it';
+        return 'En ello';
       case 'stuck':
       case 'blocked':
-        return 'Stuck';
+        return 'Atascada';
       case 'not_started':
       case 'not started':
       default:
-        return 'Not started';
+        return 'Sin empezar';
     }
   }
 

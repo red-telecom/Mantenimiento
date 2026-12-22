@@ -102,11 +102,11 @@ class _TaskRequiredFormsWidgetState extends State<TaskRequiredFormsWidget> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Required Forms',
+              Text('Formularios obligatorios',
                   style: Theme.of(context).textTheme.titleSmall),
               if (forms.isNotEmpty)
                 Text(
-                  '$completed of ${forms.length} complete',
+                  '$completed de ${forms.length} completados',
                   style: TextStyle(
                       fontSize: 12, color: AppColors.textSecondary),
                 ),
@@ -117,7 +117,7 @@ class _TaskRequiredFormsWidgetState extends State<TaskRequiredFormsWidget> {
           TextButton.icon(
             onPressed: () => _showAddFormDialog(context),
             icon: const Icon(Icons.add, size: 16),
-            label: const Text('Add Form'),
+            label: const Text('Añadir formulario'),
           ),
       ],
     );
@@ -127,14 +127,14 @@ class _TaskRequiredFormsWidgetState extends State<TaskRequiredFormsWidget> {
     if (widget.readOnly) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        child: Text('No forms required for this task.',
+        child: Text('Esta tarea no requiere formularios.',
             style: TextStyle(
                 fontSize: 13, color: AppColors.textSecondary)),
       );
     }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Text('No forms required for this task.',
+      child: Text('Esta tarea no requiere formularios.',
           style: TextStyle(
               fontSize: 13, color: AppColors.textSecondary)),
     );
@@ -165,17 +165,17 @@ class _TaskRequiredFormsWidgetState extends State<TaskRequiredFormsWidget> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Remove Required Form'),
+        title: const Text('Quitar formulario obligatorio'),
         content: const Text(
-            'Remove this form requirement? Any existing submission will be kept.'),
+            '¿Quitar este formulario obligatorio? Se conservará cualquier envío existente.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+              child: const Text('Cancelar')),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
+            child: const Text('Quitar'),
           ),
         ],
       ),
@@ -221,7 +221,7 @@ class _RequiredFormTile extends StatelessWidget {
           .getTemplate(requiredForm.templateId),
       builder: (context, snap) {
         final template = snap.data;
-        final name = template?.name ?? 'Loading…';
+        final name = template?.name ?? 'Cargando…';
 
         // If there's a linked submission, check if it's still a draft.
         return FutureBuilder<FieldFormSubmission?>(
@@ -278,12 +278,12 @@ class _RequiredFormTile extends StatelessWidget {
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500)),
                         if (isDraft)
-                          Text('Draft — tap Continue to finish',
+                          Text('Borrador: toca Continuar para terminarlo',
                               style: TextStyle(
                                   fontSize: 11, color: AppColors.warning))
                         else if (requiredForm.blocksCompletion)
                           Text(
-                            'Required to complete task',
+                            'Obligatorio para terminar la tarea',
                             style: TextStyle(
                                 fontSize: 11, color: AppColors.warning),
                           ),
@@ -305,7 +305,7 @@ class _RequiredFormTile extends StatelessWidget {
                         );
                         onReturn?.call();
                       },
-                      child: const Text('Continue'),
+                      child: const Text('Continuar'),
                     )
                   else if (isCompleted)
                     TextButton(
@@ -319,7 +319,7 @@ class _RequiredFormTile extends StatelessWidget {
                         );
                         onReturn?.call();
                       },
-                      child: const Text('View'),
+                      child: const Text('Ver'),
                     )
                   else
                     FilledButton(
@@ -335,13 +335,13 @@ class _RequiredFormTile extends StatelessWidget {
                         );
                         onReturn?.call();
                       },
-                      child: const Text('Fill'),
+                      child: const Text('Rellenar'),
                     ),
               if (onRemove != null)
                 IconButton(
                   onPressed: onRemove,
                   icon: const Icon(Icons.close, size: 16),
-                  tooltip: 'Remove',
+                  tooltip: 'Quitar',
                   visualDensity: VisualDensity.compact,
                   color: AppColors.textTertiary,
                 ),
@@ -378,7 +378,7 @@ class _AddFormDialogState extends State<_AddFormDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Add Required Form'),
+      title: const Text('Añadir formulario obligatorio'),
       content: SizedBox(
         width: 400,
         child: Column(
@@ -387,10 +387,10 @@ class _AddFormDialogState extends State<_AddFormDialog> {
           children: [
             if (widget.templates.isEmpty)
               const Text(
-                  'No form templates found. Create a template first.')
+                  'No se han encontrado plantillas de formulario. Crea una primero.')
             else
               DropdownButtonFormField<FieldFormTemplate>(
-                hint: const Text('Select a template'),
+                hint: const Text('Selecciona una plantilla'),
                 borderRadius: BorderRadius.circular(AppRadius.sm),
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
@@ -409,7 +409,7 @@ class _AddFormDialogState extends State<_AddFormDialog> {
               value: _blocksCompletion,
               onChanged: (v) =>
                   setState(() => _blocksCompletion = v ?? false),
-              title: const Text('Block task completion until filled'),
+              title: const Text('Impedir terminar la tarea hasta que se rellene'),
               contentPadding: EdgeInsets.zero,
               dense: true,
             ),
@@ -419,7 +419,7 @@ class _AddFormDialogState extends State<_AddFormDialog> {
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel')),
+            child: const Text('Cancelar')),
         ElevatedButton(
           onPressed:
               (_selected == null || _saving) ? null : () => _add(context),
@@ -428,7 +428,7 @@ class _AddFormDialogState extends State<_AddFormDialog> {
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Add'),
+              : const Text('Añadir'),
         ),
       ],
     );

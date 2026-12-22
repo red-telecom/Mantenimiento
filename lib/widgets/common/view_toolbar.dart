@@ -217,7 +217,7 @@ class _ViewToolbarState extends State<ViewToolbar> {
             if (widget.showSearch) ...[
               ViewIconButton(
                 icon: Icons.search,
-                tooltip: 'Search',
+                tooltip: 'Buscar',
                 isSelected: false,
                 onTap: _expandSearch,
               ),
@@ -270,7 +270,7 @@ class _FilterIconButton extends StatelessWidget {
             opacity: onTap == null ? 0.5 : 1,
             child: ViewIconButton(
               icon: hasActive ? Icons.filter_alt : Icons.filter_alt_outlined,
-              tooltip: 'Filters',
+              tooltip: 'Filtros',
               isSelected: hasActive,
               onTap: () => onTap?.call(),
             ),

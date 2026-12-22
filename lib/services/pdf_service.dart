@@ -16,6 +16,7 @@ import '../models/project_note.dart';
 import '../utils/currency_utils.dart';
 import '../utils/pdf_export_io.dart'
     if (dart.library.html) '../utils/pdf_export_web.dart' as pdf_export;
+import '../utils/etiquetas.dart';
 
 class PDFService {
   // Generate invoice PDF
@@ -24,14 +25,14 @@ class PDFService {
     required Workspace workspace,
     String? clientName,
     String? projectName,
-    String projectLabel = 'Project',
+    String projectLabel = 'Proyecto',
   }) async {
     final pdf = pw.Document();
     final currencyFormat = CurrencyUtils.getFormatter(workspace.currencyCode);
 
     pdf.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.letter,
+        pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(40),
         build: (pw.Context context) {
           return [
@@ -64,7 +65,7 @@ class PDFService {
                 mainAxisAlignment: pw.MainAxisAlignment.end,
                 children: [
                   pw.Text(
-                    'Page ${context.pageNumber} of ${context.pagesCount}',
+                    'Página ${context.pageNumber} de ${context.pagesCount}',
                     style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey500),
                   ),
                 ],
@@ -109,7 +110,7 @@ class PDFService {
           crossAxisAlignment: pw.CrossAxisAlignment.end,
           children: [
             pw.Text(
-              'INVOICE',
+              'FACTURA',
               style: pw.TextStyle(
                 fontSize: 24,
                 fontWeight: pw.FontWeight.bold,
@@ -122,12 +123,12 @@ class PDFService {
             ),
             pw.SizedBox(height: 8),
             pw.Text(
-              'Date: ${DateFormat('MM/dd/yyyy').format(invoice.createdAt)}',
+              'Fecha: ${DateFormat('dd/MM/yyyy').format(invoice.createdAt)}',
               style: const pw.TextStyle(fontSize: 10),
             ),
             if (invoice.dueDate != null)
               pw.Text(
-                'Due: ${DateFormat('MM/dd/yyyy').format(invoice.dueDate!)}',
+                'Vence: ${DateFormat('dd/MM/yyyy').format(invoice.dueDate!)}',
                 style: const pw.TextStyle(fontSize: 10),
               ),
           ],
@@ -155,7 +156,7 @@ class PDFService {
           ),
           pw.SizedBox(height: 4),
           pw.Text(
-            clientName ?? 'Customer',
+            clientName ?? 'Cliente',
             style: const pw.TextStyle(fontSize: 11),
           ),
           if (projectName != null) ...[
@@ -179,9 +180,9 @@ class PDFService {
         pw.TableRow(
           decoration: const pw.BoxDecoration(color: PdfColors.grey200),
           children: [
-            _buildTableCell('Description', isHeader: true),
-            _buildTableCell('Quantity', isHeader: true, align: pw.TextAlign.right),
-            _buildTableCell('Unit Price', isHeader: true, align: pw.TextAlign.right),
+            _buildTableCell('Descripción', isHeader: true),
+            _buildTableCell('Cantidad', isHeader: true, align: pw.TextAlign.right),
+            _buildTableCell('Precio unitario', isHeader: true, align: pw.TextAlign.right),
             _buildTableCell('Total', isHeader: true, align: pw.TextAlign.right),
           ],
         ),
@@ -236,12 +237,12 @@ class PDFService {
             _buildTotalRow('Subtotal:', currencyFormat.format(subtotal)),
             if (discount > 0) ...[
               pw.SizedBox(height: 4),
-              _buildTotalRow('Discount:', '-${currencyFormat.format(discount)}'),
+              _buildTotalRow('Descuento:', '-${currencyFormat.format(discount)}'),
             ],
             if (invoice.collectTax && invoice.taxRate > 0) ...[
               pw.SizedBox(height: 4),
               _buildTotalRow(
-                'Tax (${invoice.taxRate.toStringAsFixed(1)}%):',
+                'Impuesto (${invoice.taxRate.toStringAsFixed(1)} %):',
                 currencyFormat.format(taxAmount),
               ),
             ],
@@ -290,7 +291,7 @@ class PDFService {
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Text(
-            'Payment Terms',
+            'Condiciones de pago',
             style: pw.TextStyle(
               fontSize: 11,
               fontWeight: pw.FontWeight.bold,
@@ -299,13 +300,13 @@ class PDFService {
           pw.SizedBox(height: 4),
           if (invoice.dueDate != null)
             pw.Text(
-              'Due Date: ${DateFormat('MM/dd/yyyy').format(invoice.dueDate!)}',
+              'Fecha límite: ${DateFormat('dd/MM/yyyy').format(invoice.dueDate!)}',
               style: const pw.TextStyle(fontSize: 10),
             ),
           if (invoice.renderedContent.isNotEmpty) ...[
             pw.SizedBox(height: 8),
             pw.Text(
-              'Notes:',
+              'Notas:',
               style: pw.TextStyle(
                 fontSize: 10,
                 fontWeight: pw.FontWeight.bold,
@@ -331,7 +332,7 @@ class PDFService {
       ),
       child: pw.Center(
         child: pw.Text(
-          'Thank you for your business!',
+          'Gracias por confiar en nosotros',
           style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
         ),
       ),
@@ -400,7 +401,7 @@ class PDFService {
 
     pdf.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.letter,
+        pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(40),
         build: (pw.Context context) {
           return [
@@ -432,7 +433,7 @@ class PDFService {
             if (photoImages.isNotEmpty || nonImageFiles.isNotEmpty) ...[
               pw.SizedBox(height: 20),
               pw.Text(
-                'Attached Files',
+                'Archivos adjuntos',
                 style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
               ),
               pw.SizedBox(height: 10),
@@ -497,7 +498,7 @@ class PDFService {
               ],
               pw.SizedBox(height: 4),
               pw.Text(
-                DateFormat('MMMM dd, yyyy').format(document.createdAt),
+                DateFormat("d 'de' MMMM 'de' yyyy").format(document.createdAt),
                 style: const pw.TextStyle(
                   fontSize: 11,
                   color: PdfColors.grey700,
@@ -506,7 +507,7 @@ class PDFService {
               if (document.dueDate != null && document.documentType.hasExpiryDate) ...[
                 pw.SizedBox(height: 2),
                 pw.Text(
-                  '${document.documentType.expiryDateLabel}: ${DateFormat('MMMM dd, yyyy').format(document.dueDate!)}',
+                  '${document.documentType.expiryDateLabel}: ${DateFormat("d 'de' MMMM 'de' yyyy").format(document.dueDate!)}',
                   style: const pw.TextStyle(
                     fontSize: 11,
                     color: PdfColors.grey700,
@@ -526,7 +527,7 @@ class PDFService {
       children: [
         if (document.preparedBy != null && !document.preparedBy!.isEmpty)
           pw.Expanded(
-            child: _buildDocContactColumn('FROM', document.preparedBy!),
+            child: _buildDocContactColumn('DE', document.preparedBy!),
           ),
         if (document.preparedFor != null && !document.preparedFor!.isEmpty)
           pw.Expanded(
@@ -601,7 +602,7 @@ class PDFService {
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Text(
-          'Line Items',
+          'Conceptos',
           style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
         ),
         pw.SizedBox(height: 10),
@@ -618,9 +619,9 @@ class PDFService {
             pw.TableRow(
               decoration: const pw.BoxDecoration(color: PdfColors.grey200),
               children: [
-                _buildTableCell('Description', isHeader: true),
-                _buildTableCell('Qty', isHeader: true, align: pw.TextAlign.right),
-                _buildTableCell('Price', isHeader: true, align: pw.TextAlign.right),
+                _buildTableCell('Descripción', isHeader: true),
+                _buildTableCell('Cant.', isHeader: true, align: pw.TextAlign.right),
+                _buildTableCell('Precio', isHeader: true, align: pw.TextAlign.right),
                 _buildTableCell('Total', isHeader: true, align: pw.TextAlign.right),
               ],
             ),
@@ -640,7 +641,7 @@ class PDFService {
             if (discount > 0)
               pw.TableRow(
                 children: [
-                  _buildTableCell('Discount', isHeader: false),
+                  _buildTableCell('Descuento', isHeader: false),
                   _buildTableCell('', isHeader: false),
                   _buildTableCell('', isHeader: false),
                   _buildTableCell(
@@ -677,7 +678,7 @@ class PDFService {
             if (hasDeposit)
               pw.TableRow(
                 children: [
-                  _buildTableCell('Less Deposit', isHeader: false),
+                  _buildTableCell('Menos anticipo', isHeader: false),
                   _buildTableCell('', isHeader: false),
                   _buildTableCell('', isHeader: false),
                   _buildTableCell(
@@ -691,7 +692,7 @@ class PDFService {
               pw.TableRow(
                 children: [
                   _buildTableCell(
-                    'Less Holdback (${retainagePercent.toStringAsFixed(1)}%)',
+                    'Menos retención (${retainagePercent.toStringAsFixed(1)} %)',
                     isHeader: false,
                   ),
                   _buildTableCell('', isHeader: false),
@@ -707,7 +708,7 @@ class PDFService {
               pw.TableRow(
                 decoration: const pw.BoxDecoration(color: PdfColors.grey100),
                 children: [
-                  _buildTableCell('Balance Due', isHeader: true),
+                  _buildTableCell('Saldo pendiente', isHeader: true),
                   _buildTableCell('', isHeader: false),
                   _buildTableCell('', isHeader: false),
                   _buildTableCell(
@@ -899,7 +900,7 @@ class PDFService {
               ),
               pw.SizedBox(width: 8),
               pw.Text(
-                'Document Signed',
+                'Documento firmado',
                 style: pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 12,
@@ -917,11 +918,11 @@ class PDFService {
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
                     pw.Text(
-                      'Signed by:',
+                      'Firmado por:',
                       style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
                     ),
                     pw.Text(
-                      document.signedByName ?? 'Unknown',
+                      document.signedByName ?? 'Desconocido',
                       style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10),
                     ),
                     if (document.signedByEmail != null)
@@ -931,7 +932,7 @@ class PDFService {
                       ),
                     pw.SizedBox(height: 4),
                     pw.Text(
-                      'Date: ${document.formattedSignedAt}',
+                      'Fecha: ${document.formattedSignedAt}',
                       style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
                     ),
                   ],
@@ -984,7 +985,7 @@ class PDFService {
               style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey500),
             ),
             pw.Text(
-              'Page ${context.pageNumber} of ${context.pagesCount}',
+              'Página ${context.pageNumber} de ${context.pagesCount}',
               style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey500),
             ),
           ],
@@ -1013,13 +1014,13 @@ class PDFService {
     }
 
     final entityLabel = entityType.isEmpty
-        ? 'Notes'
-        : '${entityType[0].toUpperCase()}${entityType.substring(1)} Notes';
+        ? 'Notas'
+        : 'Notas: ${etiqueta(entityType).toLowerCase()}';
     final generatedAt = DateTime.now();
 
     pdf.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.letter,
+        pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(40),
         build: (ctx) => [
           _buildNotesHeader(workspace, entityLabel, entityTitle, logoImage),
@@ -1031,7 +1032,7 @@ class PDFService {
           ),
           pw.SizedBox(height: 16),
           if (notes.isEmpty)
-            pw.Text('No notes to display.',
+            pw.Text('No hay notas que mostrar.',
                 style: const pw.TextStyle(
                     fontSize: 11, color: PdfColors.grey600))
           else
@@ -1043,7 +1044,7 @@ class PDFService {
             pw.Text(workspace.name,
                 style: const pw.TextStyle(
                     fontSize: 8, color: PdfColors.grey500)),
-            pw.Text('Page ${ctx.pageNumber} of ${ctx.pagesCount}',
+            pw.Text('Página ${ctx.pageNumber} de ${ctx.pagesCount}',
                 style: const pw.TextStyle(
                     fontSize: 8, color: PdfColors.grey500)),
           ],
@@ -1104,11 +1105,11 @@ class PDFService {
     String? filterTag,
   }) {
     final rows = <List<String>>[
-      ['Generated', DateFormat('MM/dd/yyyy hh:mm a').format(generatedAt)],
-      ['Notes', '$count'],
+      ['Generado', DateFormat('dd/MM/yyyy HH:mm').format(generatedAt)],
+      ['Notas', '$count'],
     ];
     if (filterTag != null && filterTag.isNotEmpty) {
-      rows.add(['Filter', filterTag]);
+      rows.add(['Filtro', filterTag]);
     }
     return pw.Container(
       padding: const pw.EdgeInsets.all(10),
@@ -1141,7 +1142,7 @@ class PDFService {
   }
 
   List<pw.Widget> _buildNotesList(List<ProjectNote> notes) {
-    final dateFormat = DateFormat('MMM d, y · h:mm a');
+    final dateFormat = DateFormat('d MMM y · HH:mm');
     final widgets = <pw.Widget>[];
     for (var i = 0; i < notes.length; i++) {
       final note = notes[i];
@@ -1257,7 +1258,7 @@ class PDFService {
 
     pdf.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.letter,
+        pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(40),
         build: (ctx) => [
           _buildFieldFormHeader(workspace, template, submission, logoImage),
@@ -1274,7 +1275,7 @@ class PDFService {
           ),
           if (submission.notes != null && submission.notes!.isNotEmpty) ...[
             pw.SizedBox(height: 16),
-            pw.Text('Notes',
+            pw.Text('Notas',
                 style: pw.TextStyle(
                     fontSize: 12, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 4),
@@ -1287,7 +1288,7 @@ class PDFService {
             pw.Text(workspace.name,
                 style: const pw.TextStyle(
                     fontSize: 8, color: PdfColors.grey500)),
-            pw.Text('Page ${ctx.pageNumber} of ${ctx.pagesCount}',
+            pw.Text('Página ${ctx.pageNumber} de ${ctx.pagesCount}',
                 style: const pw.TextStyle(
                     fontSize: 8, color: PdfColors.grey500)),
           ],
@@ -1335,7 +1336,7 @@ class PDFService {
                 style: const pw.TextStyle(
                     fontSize: 10, color: PdfColors.grey600)),
             pw.SizedBox(height: 4),
-            pw.Text('Status: ${submission.status.displayName}',
+            pw.Text('Estado: ${submission.status.displayName}',
                 style: const pw.TextStyle(fontSize: 10)),
           ],
         ),
@@ -1350,19 +1351,19 @@ class PDFService {
   ) {
     final rows = <List<String>>[];
     if (submission.filledByName != null) {
-      rows.add(['Filled by', submission.filledByName!]);
+      rows.add(['Rellenado por', submission.filledByName!]);
     }
     if (submission.submittedAt != null) {
       rows.add([
-        'Submitted',
-        DateFormat('MM/dd/yyyy hh:mm a').format(submission.submittedAt!),
+        'Enviado',
+        DateFormat('dd/MM/yyyy HH:mm').format(submission.submittedAt!),
       ]);
     }
     if (projectName != null && projectName.isNotEmpty) {
-      rows.add(['Project', projectName]);
+      rows.add(['Proyecto', projectName]);
     }
     if (taskTitle != null && taskTitle.isNotEmpty) {
-      rows.add(['Task', taskTitle]);
+      rows.add(['Tarea', taskTitle]);
     }
     if (rows.isEmpty) return pw.SizedBox.shrink();
     return pw.Container(
@@ -1403,7 +1404,7 @@ class PDFService {
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.Text('Responses',
+        pw.Text('Respuestas',
             style: pw.TextStyle(
                 fontSize: 13, fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 8),
@@ -1537,15 +1538,15 @@ class PDFService {
     if (value == null) return '';
     switch (field.type) {
       case FormFieldType.checkbox:
-        return (value as bool? ?? false) ? 'Yes' : 'No';
+        return (value as bool? ?? false) ? 'Sí' : 'No';
       case FormFieldType.multiSelect:
         return ((value as List?)?.cast<String>() ?? []).join(', ');
       case FormFieldType.inspectionItem:
         switch (value as String?) {
           case 'pass':
-            return 'Pass';
+            return 'Correcto';
           case 'fail':
-            return 'Fail';
+            return 'Fallo';
           case 'na':
             return 'N/A';
           default:
@@ -1556,7 +1557,7 @@ class PDFService {
         return '$r / 5';
       case FormFieldType.file:
       case FormFieldType.photo:
-        if (value is Map) return (value['fileName'] as String?) ?? 'File';
+        if (value is Map) return (value['fileName'] as String?) ?? 'Archivo';
         return value.toString();
       default:
         return value.toString();
@@ -1600,7 +1601,7 @@ class PDFService {
               pw.Container(
                   height: 50,
                   alignment: pw.Alignment.center,
-                  child: pw.Text('Not signed',
+                  child: pw.Text('Sin firmar',
                       style: const pw.TextStyle(
                           fontSize: 9, color: PdfColors.grey500))),
             pw.SizedBox(height: 4),
@@ -1617,19 +1618,19 @@ class PDFService {
     }
 
     if (sub.techSignature.isSigned) {
-      slots.add(slot('Technician', sub.techSignature, techBytes));
+      slots.add(slot('Técnico', sub.techSignature, techBytes));
     }
     if (sub.supervisorSignature.isSigned) {
       slots.add(slot('Supervisor', sub.supervisorSignature, supBytes));
     }
     if (sub.customerSignature.isSigned) {
-      slots.add(slot('Customer', sub.customerSignature, custBytes));
+      slots.add(slot('Cliente', sub.customerSignature, custBytes));
     }
     if (slots.isEmpty) return pw.SizedBox.shrink();
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.Text('Signatures',
+        pw.Text('Firmas',
             style: pw.TextStyle(
                 fontSize: 13, fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 8),

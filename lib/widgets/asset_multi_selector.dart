@@ -57,7 +57,7 @@ class _AssetMultiSelectorState extends State<AssetMultiSelector> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Select Required Equipment',
+                  'Seleccionar equipos necesarios',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 IconButton(
@@ -68,7 +68,7 @@ class _AssetMultiSelectorState extends State<AssetMultiSelector> {
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Search equipment',
+              label: 'Buscar equipos',
               child: TextField(
                 controller: _searchController,
                 decoration: const InputDecoration(
@@ -94,14 +94,14 @@ class _AssetMultiSelectorState extends State<AssetMultiSelector> {
                       child: SelectableText(
                         UserFacingError.uiMessage(
                           snapshot.error,
-                          action: 'load data',
+                          action: 'cargar los datos',
                         ),
                       ),
                     );
                   }
 
                   if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                    return const Center(child: Text('No equipment found'));
+                    return const Center(child: Text('No se han encontrado equipos'));
                   }
 
                   final assets = snapshot.data!
@@ -117,7 +117,7 @@ class _AssetMultiSelectorState extends State<AssetMultiSelector> {
                       .toList();
 
                   if (assets.isEmpty) {
-                    return const Center(child: Text('No matching equipment'));
+                    return const Center(child: Text('No hay equipos que coincidan'));
                   }
 
                   return ListView.builder(
@@ -156,7 +156,7 @@ class _AssetMultiSelectorState extends State<AssetMultiSelector> {
                                   Padding(
                                     padding: const EdgeInsets.only(left: 8),
                                     child: Chip(
-                                      label: const Text('Assigned elsewhere'),
+                                      label: const Text('Asignado en otro sitio'),
                                       backgroundColor: AppColors.warning,
                                       padding: EdgeInsets.zero,
                                       visualDensity: VisualDensity.compact,
@@ -182,7 +182,7 @@ class _AssetMultiSelectorState extends State<AssetMultiSelector> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -191,7 +191,7 @@ class _AssetMultiSelectorState extends State<AssetMultiSelector> {
                     onPressed: () {
                       Navigator.pop(context, _selectedIds.toList());
                     },
-                    child: Text('Select (${_selectedIds.length})'),
+                    child: Text('Seleccionar (${_selectedIds.length})'),
                   ),
                 ),
               ],

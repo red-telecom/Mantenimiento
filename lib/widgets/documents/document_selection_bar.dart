@@ -68,7 +68,7 @@ class DocumentSelectionBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.r12),
             ),
             child: Text(
-              '$selectedCount selected',
+              '$selectedCount seleccionados',
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -80,7 +80,7 @@ class DocumentSelectionBar extends StatelessWidget {
           // Approve button
           IconButton(
             icon: const Icon(Icons.verified_outlined),
-            tooltip: 'Approve selected',
+            tooltip: 'Aprobar seleccionados',
             onPressed: onApprove,
             iconSize: 20,
             visualDensity: VisualDensity.compact,
@@ -89,7 +89,7 @@ class DocumentSelectionBar extends StatelessWidget {
           // Delete button
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Delete selected',
+            tooltip: 'Eliminar seleccionados',
             onPressed: onDelete,
             iconSize: 20,
             visualDensity: VisualDensity.compact,
@@ -98,7 +98,7 @@ class DocumentSelectionBar extends StatelessWidget {
           // Close button
           IconButton(
             icon: const Icon(Icons.close),
-            tooltip: 'Clear selection',
+            tooltip: 'Borrar selección',
             onPressed: onClearSelection,
             iconSize: 20,
             visualDensity: VisualDensity.compact,

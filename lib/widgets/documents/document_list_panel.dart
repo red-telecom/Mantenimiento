@@ -64,7 +64,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
   /// Quick filter: only show documents awaiting a signer/approver response
   /// (status ∈ {sent, viewed}). Orthogonal to [_filterStatus] so it stacks.
   bool _filterNeedsApproval = false;
-  String _selectedTypeTab = 'All';
+  String _selectedTypeTab = 'Todas';
   Set<String> _selectedDocumentIds = {};
   List<GeneratedDocument> _currentDocuments = [];
   List<_SavedDocumentView> _savedViews = [];
@@ -163,19 +163,19 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Documents'),
+        title: const Text('Eliminar documentos'),
         content: Text(
-          'Are you sure you want to delete $count document${count == 1 ? '' : 's'}? This cannot be undone.',
+          '¿Seguro que quieres eliminar $count ${count == 1 ? 'documento' : 'documentos'}? No se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -198,7 +198,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Deleted $count document${count == 1 ? '' : 's'}'),
+          content: Text('${count == 1 ? 'Eliminado' : 'Eliminados'} $count ${count == 1 ? 'documento' : 'documentos'}'),
         ),
       );
     }
@@ -223,7 +223,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Approved $count document${count == 1 ? '' : 's'}'),
+          content: Text('${count == 1 ? 'Aprobado' : 'Aprobados'} $count ${count == 1 ? 'documento' : 'documentos'}'),
         ),
       );
     }
@@ -299,11 +299,11 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Save current view'),
+        title: const Text('Guardar vista actual'),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'e.g. Pending estimates'),
+          decoration: const InputDecoration(hintText: 'p. ej., Presupuestos pendientes'),
           onSubmitted: (value) {
             final trimmed = value.trim();
             if (trimmed.isNotEmpty) {
@@ -314,7 +314,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () {
@@ -322,7 +322,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
               if (trimmed.isEmpty) return;
               Navigator.of(context).pop(trimmed);
             },
-            child: const Text('Save'),
+            child: const Text('Guardar'),
           ),
         ],
       ),
@@ -489,7 +489,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
                 _actionTile(
                   ctx,
                   icon: Icons.send,
-                  label: 'Send',
+                  label: 'Enviar',
                   onTap: () {
                     Navigator.pop(ctx);
                     widget.onNavigateToDocument?.call(document.id);
@@ -498,7 +498,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
               _actionTile(
                 ctx,
                 icon: Icons.search,
-                label: 'Preview',
+                label: 'Vista previa',
                 onTap: () {
                   Navigator.pop(ctx);
                   widget.onNavigateToDocument?.call(document.id);
@@ -507,7 +507,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
               _actionTile(
                 ctx,
                 icon: Icons.download,
-                label: 'Download',
+                label: 'Descargar',
                 onTap: () {
                   Navigator.pop(ctx);
                   widget.onNavigateToDocument?.call(document.id);
@@ -516,7 +516,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
               _actionTile(
                 ctx,
                 icon: Icons.edit,
-                label: 'Edit',
+                label: 'Editar',
                 onTap: () {
                   Navigator.pop(ctx);
                   widget.onNavigateToDocument?.call(document.id);
@@ -525,7 +525,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
               _actionTile(
                 ctx,
                 icon: Icons.link,
-                label: 'Share Link',
+                label: 'Compartir enlace',
                 onTap: () async {
                   Navigator.pop(ctx);
                   final link =
@@ -534,7 +534,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Link copied to clipboard'),
+                        content: Text('Enlace copiado al portapapeles'),
                       ),
                     );
                   }
@@ -543,28 +543,28 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
               _actionTile(
                 ctx,
                 icon: Icons.delete_outline,
-                label: 'Delete',
+                label: 'Eliminar',
                 isDestructive: true,
                 onTap: () async {
                   Navigator.pop(ctx);
                   final confirmed = await showDialog<bool>(
                     context: context,
                     builder: (dCtx) => AlertDialog(
-                      title: const Text('Delete Document'),
+                      title: const Text('Eliminar documento'),
                       content: const Text(
-                        'Are you sure you want to delete this document? This cannot be undone.',
+                        '¿Seguro que quieres eliminar este documento? No se puede deshacer.',
                       ),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(dCtx, false),
-                          child: const Text('Cancel'),
+                          child: const Text('Cancelar'),
                         ),
                         FilledButton(
                           onPressed: () => Navigator.pop(dCtx, true),
                           style: FilledButton.styleFrom(
                             backgroundColor: AppColors.error,
                           ),
-                          child: const Text('Delete'),
+                          child: const Text('Eliminar'),
                         ),
                       ],
                     ),
@@ -577,7 +577,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
                       if (mounted) {
                         setState(() => _pendingDeleteIds.add(document.id));
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Document deleted')),
+                          const SnackBar(content: Text('Documento eliminado')),
                         );
                       }
                     } catch (_) {}
@@ -622,7 +622,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
     return Column(
       children: [
         ViewToolbar(
-          searchHint: 'Search documents...',
+          searchHint: 'Buscar documentos...',
           searchQuery: _searchQuery,
           onSearch: (query) => setState(() {
             _searchQuery = query.toLowerCase();
@@ -635,14 +635,14 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
                 icon: Icons.grid_view,
                 isSelected: _currentView == DocumentViewType.card,
                 onTap: () => _setView(DocumentViewType.card),
-                tooltip: 'Card view',
+                tooltip: 'Vista de tarjetas',
               ),
               const SizedBox(width: 4),
               ViewIconButton(
                 icon: Icons.view_list,
                 isSelected: _currentView == DocumentViewType.table,
                 onTap: () => _setView(DocumentViewType.table),
-                tooltip: 'Table view',
+                tooltip: 'Vista de tabla',
               ),
             ],
           ),
@@ -655,14 +655,14 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
                 // Clear status filter so the two don't silently conflict
                 if (_filterNeedsApproval) _filterStatus = null;
               }),
-              tooltip: 'Awaiting approval',
+              tooltip: 'Pendiente de aprobación',
             ),
             if (widget.onCreateTap != null)
               ViewIconButton(
                 icon: Icons.note_add_outlined,
                 isSelected: false,
                 onTap: widget.onCreateTap!,
-                tooltip: 'Create Document',
+                tooltip: 'Crear documento',
               ),
             ...widget.extraQuickToggles,
           ],
@@ -703,7 +703,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Failed to load documents',
+                          'No se han podido cargar los documentos',
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w600,
@@ -715,7 +715,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
                         // actually diagnose. Previously just the title with
                         // no details — looked like an indefinite blank state.
                         SelectableText(
-                          'Details: $clipped',
+                          'Detalles: $clipped',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
@@ -941,7 +941,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
     final personRole = document.preparedFor?.organization;
     final isSelected = _selectedDocumentIds.contains(document.id);
     final isHighlighted = _selectedDocumentId == document.id;
-    final dateFormat = DateFormat('MMM dd, yyyy');
+    final dateFormat = DateFormat('d MMM yyyy');
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -1108,30 +1108,30 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
                         if (document.sentAt != null)
                           _buildDateRow(
                             Icons.send,
-                            'Sent ${dateFormat.format(document.sentAt!)}',
+                            'Enviado el ${dateFormat.format(document.sentAt!)}',
                           ),
                         if (document.approvedAt != null)
                           _buildDateRow(
                             Icons.verified,
-                            'Approved ${dateFormat.format(document.approvedAt!)}',
+                            'Aprobado el ${dateFormat.format(document.approvedAt!)}',
                             color: AppColors.success,
                           ),
                         if (document.signedAt != null)
                           _buildDateRow(
                             Icons.draw,
-                            'Signed ${dateFormat.format(document.signedAt!)}',
+                            'Firmado el ${dateFormat.format(document.signedAt!)}',
                             color: AppColors.success,
                           ),
                         if (document.paidDate != null)
                           _buildDateRow(
                             Icons.payments,
-                            'Paid ${dateFormat.format(document.paidDate!)}',
+                            'Pagado el ${dateFormat.format(document.paidDate!)}',
                             color: AppColors.success,
                           ),
                         if (document.deniedAt != null)
                           _buildDateRow(
                             Icons.cancel,
-                            'Denied ${dateFormat.format(document.deniedAt!)}',
+                            'Rechazado el ${dateFormat.format(document.deniedAt!)}',
                             color: AppColors.error,
                           ),
                         if (document.sentAt == null &&
@@ -1141,7 +1141,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
                             document.deniedAt == null)
                           _buildDateRow(
                             Icons.calendar_today,
-                            'Created ${dateFormat.format(document.createdAt)}',
+                            'Creado el ${dateFormat.format(document.createdAt)}',
                           ),
                       ],
                     ),
@@ -1151,14 +1151,14 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
                     children: [
                       _CardActionButton(
                         icon: Icons.search,
-                        tooltip: 'Preview',
+                        tooltip: 'Vista previa',
                         onTap: () =>
                             _onDocumentTap(document, isDesktop),
                       ),
                       const SizedBox(width: 4),
                       _CardActionButton(
                         icon: Icons.download,
-                        tooltip: 'Download',
+                        tooltip: 'Descargar',
                         onTap: () =>
                             _onDocumentTap(document, isDesktop),
                       ),
@@ -1196,12 +1196,12 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
   // ── Table view ──
 
   static const _tableColumns = [
-    TableColumnSchema(id: 'type', label: 'Type', defaultWidth: kDocTableColType, minWidth: 100, maxWidth: 300),
-    TableColumnSchema(id: 'recipient', label: 'Recipient', defaultWidth: kDocTableColRecipient, minWidth: 100, maxWidth: 350),
-    TableColumnSchema(id: 'status', label: 'Status', defaultWidth: kDocTableColStatus, minWidth: 80, maxWidth: 200),
-    TableColumnSchema(id: 'amount', label: 'Amount', defaultWidth: kDocTableColAmount, minWidth: 80, maxWidth: 200),
-    TableColumnSchema(id: 'date', label: 'Date', defaultWidth: kDocTableColDate, minWidth: 90, maxWidth: 220),
-    TableColumnSchema(id: 'dueDate', label: 'Due', defaultWidth: kDocTableColDueDate, minWidth: 80, maxWidth: 200),
+    TableColumnSchema(id: 'type', label: 'Tipo', defaultWidth: kDocTableColType, minWidth: 100, maxWidth: 300),
+    TableColumnSchema(id: 'recipient', label: 'Destinatario', defaultWidth: kDocTableColRecipient, minWidth: 100, maxWidth: 350),
+    TableColumnSchema(id: 'status', label: 'Estado', defaultWidth: kDocTableColStatus, minWidth: 80, maxWidth: 200),
+    TableColumnSchema(id: 'amount', label: 'Importe', defaultWidth: kDocTableColAmount, minWidth: 80, maxWidth: 200),
+    TableColumnSchema(id: 'date', label: 'Fecha', defaultWidth: kDocTableColDate, minWidth: 90, maxWidth: 220),
+    TableColumnSchema(id: 'dueDate', label: 'Fecha límite', defaultWidth: kDocTableColDueDate, minWidth: 80, maxWidth: 200),
   ];
 
   Widget _buildTableView(List<GeneratedDocument> documents, bool isDesktop) {
@@ -1288,17 +1288,17 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
   // ── Type tab pills ──
 
   static const _typeTabs = [
-    'All',
-    'Quotations',
-    'Invoices',
-    'Contracts',
-    'Purchase Orders',
-    'Expenses',
+    'Todas',
+    'Ofertas',
+    'Facturas',
+    'Contratos',
+    'Pedidos de compra',
+    'Gastos',
   ];
 
   List<GeneratedDocument> _applyTypeTabFilter(List<GeneratedDocument> docs) {
     switch (_selectedTypeTab) {
-      case 'Quotations':
+      case 'Ofertas':
         return docs
             .where(
               (d) =>
@@ -1306,14 +1306,14 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
                   d.documentType == DocumentType.requestForBid,
             )
             .toList();
-      case 'Invoices':
+      case 'Facturas':
         return docs
             .where(
               (d) =>
                   d.documentType.category == TemplateCategory.customerInvoice,
             )
             .toList();
-      case 'Contracts':
+      case 'Contratos':
         return docs
             .where(
               (d) =>
@@ -1327,7 +1327,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
                   d.documentType == DocumentType.workAuthServices,
             )
             .toList();
-      case 'Purchase Orders':
+      case 'Pedidos de compra':
         return docs
             .where(
               (d) =>
@@ -1336,7 +1336,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
                       d.documentType != DocumentType.expense),
             )
             .toList();
-      case 'Expenses':
+      case 'Gastos':
         return docs
             .where((d) => d.documentType == DocumentType.expense)
             .toList();
@@ -1392,7 +1392,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
     if (_searchQuery.isNotEmpty ||
         _filterStatus != null ||
         _filterType != null ||
-        _selectedTypeTab != 'All') {
+        _selectedTypeTab != 'Todas') {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1400,7 +1400,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
             Icon(Icons.search_off, size: 48, color: AppColors.textTertiary),
             const SizedBox(height: 12),
             Text(
-              'No documents match your filters',
+              'Ningún documento coincide con los filtros',
               style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
             ),
           ],
@@ -1415,12 +1415,12 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
           Icon(Icons.description, size: 48, color: AppColors.textTertiary),
           const SizedBox(height: 12),
           Text(
-            'No documents yet',
+            'Todavía no hay documentos',
             style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 4),
           Text(
-            'Create a document from a template',
+            'Crea un documento a partir de una plantilla',
             style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
           ),
           if (widget.onCreateTap != null) ...[
@@ -1428,7 +1428,7 @@ class _DocumentListPanelState extends State<DocumentListPanel> {
             FilledButton.icon(
               onPressed: widget.onCreateTap,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Create Document'),
+              label: const Text('Crear documento'),
             ),
           ],
         ],
@@ -1490,7 +1490,7 @@ class _SavedDocumentView {
 
     return _SavedDocumentView(
       id: map['id'] as String? ?? '',
-      name: map['name'] as String? ?? 'Saved view',
+      name: map['name'] as String? ?? 'Vista guardada',
       searchQuery: map['search_query'] as String? ?? '',
       viewType: viewType,
       status: parsedStatus,

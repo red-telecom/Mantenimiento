@@ -34,8 +34,7 @@ class StorageQuotaExceededException implements Exception {
 
   @override
   String toString() =>
-      'Storage limit reached ($usedFormatted of $limitFormatted used). '
-      'Upgrade your plan for more storage.';
+      'Has alcanzado el límite de almacenamiento ($usedFormatted de $limitFormatted usados). Mejora tu plan para tener más almacenamiento.';
 }
 
 /// Supabase implementation of StorageService
@@ -101,7 +100,7 @@ class SupabaseStorageService {
     // Check file size
     final fileSize = file.lengthSync();
     if (fileSize > maxFileSizeBytes) {
-      return (isValid: false, error: 'File size must be less than 10MB');
+      return (isValid: false, error: 'El archivo debe ocupar menos de 10MB');
     }
 
     // Check file type
@@ -110,7 +109,7 @@ class SupabaseStorageService {
       return (
         isValid: false,
         error:
-            'File type not allowed. Supported: JPG, PNG, HEIC, PDF, DOC, XLS',
+            'Tipo de archivo no permitido. Admitidos: JPG, PNG, HEIC, PDF, DOC, XLS',
       );
     }
 
@@ -123,7 +122,7 @@ class SupabaseStorageService {
     String fileName,
   ) {
     if (bytes.length > maxFileSizeBytes) {
-      return (isValid: false, error: 'File size must be less than 10MB');
+      return (isValid: false, error: 'El archivo debe ocupar menos de 10MB');
     }
 
     final mimeType = lookupMimeType(fileName) ?? 'application/octet-stream';
@@ -131,7 +130,7 @@ class SupabaseStorageService {
       return (
         isValid: false,
         error:
-            'File type not allowed. Supported: JPG, PNG, HEIC, PDF, DOC, XLS',
+            'Tipo de archivo no permitido. Admitidos: JPG, PNG, HEIC, PDF, DOC, XLS',
       );
     }
 
@@ -410,7 +409,7 @@ class SupabaseStorageService {
           'taskId': taskId,
         },
       );
-      throw Exception('Failed to upload file: $e');
+      throw Exception('No se ha podido subir el archivo: $e');
     }
   }
 
@@ -551,7 +550,7 @@ class SupabaseStorageService {
           'taskId': taskId,
         },
       );
-      throw Exception('Failed to upload file: $e');
+      throw Exception('No se ha podido subir el archivo: $e');
     }
   }
 

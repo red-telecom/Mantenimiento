@@ -36,7 +36,7 @@ class EntityCardActionsMenu extends StatelessWidget {
       color: fill,
       borderRadius: AppRadius.badgeRadius,
       child: PopupMenuButton<String>(
-        tooltip: 'Actions',
+        tooltip: 'Acciones',
         padding: EdgeInsets.zero,
         iconSize: compact ? 18 : 20,
         icon: Icon(Icons.more_horiz, color: foreground),

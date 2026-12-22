@@ -20,9 +20,9 @@ class SearchableFilterChips extends StatefulWidget {
     required this.selectedId,
     required this.onAllSelected,
     required this.onItemSelected,
-    this.searchHint = 'Search...',
+    this.searchHint = 'Buscar...',
     this.searchThreshold = 5,
-    this.allLabel = 'All',
+    this.allLabel = 'Todas',
   });
 
   @override
@@ -115,7 +115,7 @@ class _SearchableFilterChipsState extends State<SearchableFilterChips> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              'No matches',
+              'No hay coincidencias',
               style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
             ),
           ),

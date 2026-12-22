@@ -78,7 +78,7 @@ class _QuickTagEditorDialogState extends State<_QuickTagEditorDialog> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      _showError('Could not load tags: $e');
+      _showError('No se han podido cargar las etiquetas: $e');
     }
   }
 
@@ -101,7 +101,7 @@ class _QuickTagEditorDialogState extends State<_QuickTagEditorDialog> {
         _attached = previous;
         _busy = false;
       });
-      _showError('Could not save tags: $e');
+      _showError('No se han podido guardar las etiquetas: $e');
     }
   }
 
@@ -140,7 +140,7 @@ class _QuickTagEditorDialogState extends State<_QuickTagEditorDialog> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      _showError('Could not create tag: $e');
+      _showError('No se ha podido crear la etiqueta: $e');
     }
   }
 
@@ -179,7 +179,7 @@ class _QuickTagEditorDialogState extends State<_QuickTagEditorDialog> {
                 children: [
                   const Expanded(
                     child: Text(
-                      'Edit tags',
+                      'Editar etiquetas',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 16,
@@ -195,7 +195,7 @@ class _QuickTagEditorDialogState extends State<_QuickTagEditorDialog> {
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close, size: 20),
-                    tooltip: 'Close',
+                    tooltip: 'Cerrar',
                     visualDensity: VisualDensity.compact,
                   ),
                 ],
@@ -225,7 +225,7 @@ class _QuickTagEditorDialogState extends State<_QuickTagEditorDialog> {
               else ...[
                 if (_attached.isEmpty)
                   Text(
-                    'No tags yet',
+                    'Todavía no hay etiquetas',
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,
@@ -247,7 +247,7 @@ class _QuickTagEditorDialogState extends State<_QuickTagEditorDialog> {
                   controller: _searchController,
                   autofocus: true,
                   decoration: const InputDecoration(
-                    hintText: 'Search or create…',
+                    hintText: 'Buscar o crear…',
                     prefixIcon: Icon(Icons.label_outline, size: 18),
                     isDense: true,
                   ),
@@ -283,7 +283,7 @@ class _QuickTagEditorDialogState extends State<_QuickTagEditorDialog> {
                         ListTile(
                           dense: true,
                           leading: const Icon(Icons.add, size: 18),
-                          title: Text('Create "$query"'),
+                          title: Text('Crear «$query»'),
                           onTap: _busy ? null : () => _createAndAttach(query),
                         ),
                       ...suggestions.map(
@@ -298,7 +298,7 @@ class _QuickTagEditorDialogState extends State<_QuickTagEditorDialog> {
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                           child: Text(
-                            'No more workspace tags to add. Type to create a new one.',
+                            'No quedan más etiquetas del espacio de trabajo por añadir. Escribe para crear una nueva.',
                             style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 12,

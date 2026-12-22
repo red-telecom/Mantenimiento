@@ -194,7 +194,7 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
     if (project == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Unable to load project for photo upload'),
+          content: Text('No se ha podido cargar el proyecto para subir la foto'),
         ),
       );
       return;
@@ -247,7 +247,7 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
                   IconButton(
                     icon: const Icon(Icons.edit_outlined),
                     onPressed: () => _openEdit(context),
-                    tooltip: 'Edit task',
+                    tooltip: 'Editar tarea',
                   ),
                 IconButton(
                   icon: const Icon(Icons.close),
@@ -279,7 +279,7 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
 
                 // Priority picker (admin/PM only)
                 if (isManager) ...[
-                  _SectionLabel('Priority'),
+                  _SectionLabel('Prioridad'),
                   const SizedBox(height: 8),
                   _PriorityPicker(
                     currentPriority: _task.priority,
@@ -289,7 +289,7 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
                 ],
 
                 // Status picker
-                _SectionLabel('Status'),
+                _SectionLabel('Estado'),
                 const SizedBox(height: 8),
                 _StatusPicker(
                   currentStatus: _task.status,
@@ -298,10 +298,10 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
                 const SizedBox(height: 20),
 
                 // Dates section
-                _SectionLabel('Schedule'),
+                _SectionLabel('Planificación'),
                 const SizedBox(height: 8),
                 _DateRow(
-                  label: 'Due',
+                  label: 'Fecha límite',
                   icon: Icons.event_outlined,
                   date: _task.dueDate,
                   editable: isManager,
@@ -311,7 +311,7 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
                 if (isManager) ...[
                   const SizedBox(height: 6),
                   _DateRow(
-                    label: 'Start',
+                    label: 'Inicio',
                     icon: Icons.play_arrow_outlined,
                     date: _task.startDate,
                     editable: true,
@@ -327,7 +327,7 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
                       Expanded(
                         child: _ActionButton(
                           icon: Icons.timer_outlined,
-                          label: 'Clock In',
+                          label: 'Fichar entrada',
                           color: AppColors.success,
                           onTap: () => _clockIn(context),
                         ),
@@ -337,7 +337,7 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
                         Expanded(
                           child: _ActionButton(
                             icon: Icons.directions_outlined,
-                            label: 'Directions',
+                            label: 'Cómo llegar',
                             color: AppColors.info,
                             onTap: _getDirections,
                           ),
@@ -350,7 +350,7 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
                 if (kIsWeb && hasAddress) ...[
                   _ActionButton(
                     icon: Icons.directions_outlined,
-                    label: 'Get Directions',
+                    label: 'Cómo llegar',
                     color: AppColors.info,
                     onTap: _getDirections,
                   ),
@@ -358,7 +358,7 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
                 ],
 
                 // Assignees
-                _SectionLabel('Assigned To'),
+                _SectionLabel('Asignada a'),
                 const SizedBox(height: 8),
                 TaskAssigneeAvatars(
                   task: _task,
@@ -372,7 +372,7 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
 
                 // Checklist
                 if (_task.checklistItems.isNotEmpty) ...[
-                  _SectionLabel('Checklist'),
+                  _SectionLabel('Lista de comprobación'),
                   const SizedBox(height: 8),
                   ..._task.checklistItems.map(
                     (item) => _ChecklistRow(
@@ -392,7 +392,7 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
                 const SizedBox(height: 20),
 
                 // Progress
-                _SectionLabel('Progress'),
+                _SectionLabel('Progreso'),
                 const SizedBox(height: 8),
                 _ProgressSlider(
                   progress: _task.progress,
@@ -402,7 +402,7 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
 
                 // Photos
                 if (workspaceId.isNotEmpty) ...[
-                  _SectionLabel('Photos'),
+                  _SectionLabel('Fotos'),
                   const SizedBox(height: 8),
                   _PhotosSection(
                     workspaceId: workspaceId,
@@ -415,7 +415,7 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
 
                 // Notes / Comments
                 if (workspaceId.isNotEmpty && _task.id.isNotEmpty) ...[
-                  _SectionLabel('Notes'),
+                  _SectionLabel('Notas'),
                   const SizedBox(height: 8),
                   TaskCommentsWidget(
                     taskId: _task.id,
@@ -475,10 +475,10 @@ class _StatusPicker extends StatelessWidget {
   const _StatusPicker({required this.currentStatus, required this.onChanged});
 
   static const _statuses = [
-    ('not_started', 'Not Started', AppColors.textTertiary),
-    ('working_on_it', 'In Progress', AppColors.info),
-    ('stuck', 'Stuck', AppColors.error),
-    ('done', 'Done', AppColors.success),
+    ('not_started', 'Sin empezar', AppColors.textTertiary),
+    ('working_on_it', 'En curso', AppColors.info),
+    ('stuck', 'Atascada', AppColors.error),
+    ('done', 'Terminada', AppColors.success),
   ];
 
   @override
@@ -531,9 +531,9 @@ class _PriorityPicker extends StatelessWidget {
   });
 
   static const _priorities = [
-    ('low', 'Low', AppColors.textTertiary),
-    ('medium', 'Medium', AppColors.warning),
-    ('high', 'High', AppColors.error),
+    ('low', 'Baja', AppColors.textTertiary),
+    ('medium', 'Media', AppColors.warning),
+    ('high', 'Alta', AppColors.error),
   ];
 
   @override
@@ -599,17 +599,17 @@ class _DateRow extends StatelessWidget {
     final target = DateTime(d.year, d.month, d.day);
     final diff = target.difference(today).inDays;
 
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Tomorrow';
-    if (diff == -1) return 'Yesterday';
-    if (diff < -1) return '${-diff}d overdue';
-    return '${d.month}/${d.day}/${d.year}';
+    if (diff == 0) return 'Hoy';
+    if (diff == 1) return 'Mañana';
+    if (diff == -1) return 'Ayer';
+    if (diff < -1) return 'Vencida hace ${-diff} d';
+    return '${d.day}/${d.month}/${d.year}';
   }
 
   @override
   Widget build(BuildContext context) {
     final isOverdue =
-        date != null && date!.isBefore(DateTime.now()) && label == 'Due';
+        date != null && date!.isBefore(DateTime.now()) && label == 'Fecha límite';
 
     return InkWell(
       onTap: editable ? onTap : null,
@@ -634,7 +634,7 @@ class _DateRow extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                date != null ? _formatDate(date!) : 'Not set',
+                date != null ? _formatDate(date!) : 'Sin definir',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: date != null ? FontWeight.w600 : FontWeight.w400,
@@ -876,7 +876,7 @@ class _PhotosSection extends StatelessWidget {
 
         if (!canUpload && photos.isEmpty) {
           return Text(
-            'No photos',
+            'No hay fotos',
             style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45)),
           );
         }
@@ -956,7 +956,7 @@ class _AddPhotoTile extends StatelessWidget {
               ),
             const SizedBox(height: 10),
             Text(
-              hasPhotos ? 'Add photo' : 'Add first photo',
+              hasPhotos ? 'Añadir foto' : 'Añadir la primera foto',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.secondary,
@@ -1032,7 +1032,7 @@ class _PhotoThumbnail extends StatelessWidget {
             actions: [
               IconButton(
                 icon: const Icon(Icons.edit, color: Colors.white),
-                tooltip: 'Edit image',
+                tooltip: 'Editar imagen',
                 onPressed: () => Navigator.of(routeContext).pushReplacement(
                   MaterialPageRoute(
                     builder: (_) => FileMarkupEditorScreen(file: file),

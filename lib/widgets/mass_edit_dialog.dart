@@ -96,12 +96,12 @@ class _MassEditDialogState extends State<_MassEditDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Mass Edit ${widget.tasks.length} Task${widget.tasks.length > 1 ? 's' : ''}',
+                          'Edición masiva de ${widget.tasks.length} ${widget.tasks.length > 1 ? 'tareas' : 'tarea'}',
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         Text(
-                          'Select fields to update',
+                          'Selecciona los campos que quieres actualizar',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: AppColors.textSecondary),
                         ),
@@ -127,7 +127,7 @@ class _MassEditDialogState extends State<_MassEditDialog> {
                   children: [
                     // Progress section
                     _buildEditSection(
-                      title: 'Progress',
+                      title: 'Progreso',
                       isEnabled: _updateProgress,
                       onChanged: (value) {
                         setState(() {
@@ -199,7 +199,7 @@ class _MassEditDialogState extends State<_MassEditDialog> {
 
                     // Start Date section
                     _buildEditSection(
-                      title: 'Start Date',
+                      title: 'Fecha de inicio',
                       isEnabled: _updateStartDate,
                       onChanged: (value) {
                         setState(() {
@@ -243,8 +243,8 @@ class _MassEditDialogState extends State<_MassEditDialog> {
                               const SizedBox(width: 8),
                               Text(
                                 _startDate != null
-                                    ? DateFormat('MM/dd/yy').format(_startDate!)
-                                    : 'Select date',
+                                    ? DateFormat('dd/MM/yy').format(_startDate!)
+                                    : 'Seleccionar fecha',
                                 style: TextStyle(
                                   color: _updateStartDate
                                       ? AppColors.infoDark
@@ -261,7 +261,7 @@ class _MassEditDialogState extends State<_MassEditDialog> {
 
                     // End Date section
                     _buildEditSection(
-                      title: 'End Date',
+                      title: 'Fecha de fin',
                       isEnabled: _updateEndDate,
                       onChanged: (value) {
                         setState(() {
@@ -305,8 +305,8 @@ class _MassEditDialogState extends State<_MassEditDialog> {
                               const SizedBox(width: 8),
                               Text(
                                 _endDate != null
-                                    ? DateFormat('MM/dd/yy').format(_endDate!)
-                                    : 'Select date',
+                                    ? DateFormat('dd/MM/yy').format(_endDate!)
+                                    : 'Seleccionar fecha',
                                 style: TextStyle(
                                   color: _updateEndDate
                                       ? AppColors.infoDark
@@ -323,7 +323,7 @@ class _MassEditDialogState extends State<_MassEditDialog> {
 
                     // Assignments section
                     _buildEditSection(
-                      title: 'Assignments',
+                      title: 'Asignaciones',
                       isEnabled: _updateAssignments,
                       onChanged: (value) {
                         setState(() {
@@ -369,7 +369,7 @@ class _MassEditDialogState extends State<_MassEditDialog> {
                                       ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      'Auto-assign each task by skills & availability',
+                                      'Asignar automáticamente cada tarea según habilidades y disponibilidad',
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
@@ -451,7 +451,7 @@ class _MassEditDialogState extends State<_MassEditDialog> {
                           },
                           icon: const Icon(Icons.copy_outlined),
                           label: Text(
-                            'Clone ${widget.tasks.length} Item${widget.tasks.length > 1 ? 's' : ''}',
+                            'Clonar ${widget.tasks.length} ${widget.tasks.length > 1 ? 'elementos' : 'elemento'}',
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.infoDark,
@@ -466,14 +466,14 @@ class _MassEditDialogState extends State<_MassEditDialog> {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('Cancel'),
+                          child: const Text('Cancelar'),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: ElevatedButton(
                           onPressed: _canSave() ? _handleSave : null,
-                          child: const Text('Update Tasks'),
+                          child: const Text('Actualizar tareas'),
                         ),
                       ),
                     ],
@@ -532,14 +532,14 @@ class _MassEditDialogState extends State<_MassEditDialog> {
 
   Widget _buildStatusSection() {
     const statusOptions = [
-      ('not_started', 'Not Started', AppColors.textTertiary),
-      ('working_on_it', 'Working On It', AppColors.info),
-      ('stuck', 'Stuck', AppColors.warning),
-      ('done', 'Done', AppColors.success),
+      ('not_started', 'Sin empezar', AppColors.textTertiary),
+      ('working_on_it', 'En ello', AppColors.info),
+      ('stuck', 'Atascada', AppColors.warning),
+      ('done', 'Terminada', AppColors.success),
     ];
 
     return _buildEditSection(
-      title: 'Status',
+      title: 'Estado',
       isEnabled: _updateStatus,
       onChanged: (value) {
         setState(() {
@@ -635,9 +635,8 @@ class _MassEditDialogState extends State<_MassEditDialog> {
           SnackBar(
             content: Text(
               matched > 0
-                  ? 'Found $matched match${matched == 1 ? '' : 'es'} — '
-                    '${assigneeIds.length} team member${assigneeIds.length == 1 ? '' : 's'} selected'
-                  : 'No matches found for the selected tasks',
+                  ? '$matched ${matched == 1 ? 'coincidencia encontrada' : 'coincidencias encontradas'}: ${assigneeIds.length} ${assigneeIds.length == 1 ? 'miembro del equipo seleccionado' : 'miembros del equipo seleccionados'}'
+                  : 'No se han encontrado coincidencias para las tareas seleccionadas',
             ),
           ),
         );
@@ -646,7 +645,7 @@ class _MassEditDialogState extends State<_MassEditDialog> {
       if (mounted) {
         setState(() => _isAutoAssigning = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Auto-assign failed: $e')),
+          SnackBar(content: Text('No se ha podido asignar automáticamente: $e')),
         );
       }
     }

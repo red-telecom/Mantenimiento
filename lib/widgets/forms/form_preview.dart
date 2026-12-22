@@ -28,7 +28,7 @@ class FormPreview extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Drag fields here to build your form',
+              'Arrastra campos aquí para crear tu formulario',
               style: TextStyle(
                 color: AppColors.textTertiary,
                 fontSize: 14,

@@ -65,7 +65,7 @@ class _FileCommentThreadState extends State<FileCommentThread> {
       stream: _commentService.streamComments(widget.file.id),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _errorBox('Could not load comments: ${snapshot.error}');
+          return _errorBox('No se han podido cargar los comentarios: ${snapshot.error}');
         }
         final comments = snapshot.data ?? const <FileComment>[];
         final topLevel =
@@ -100,8 +100,8 @@ class _FileCommentThreadState extends State<FileCommentThread> {
                 const SizedBox(width: 6),
                 Text(
                   comments.isEmpty
-                      ? 'Comments'
-                      : 'Comments (${comments.length})',
+                      ? 'Comentarios'
+                      : 'Comentarios (${comments.length})',
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
@@ -116,7 +116,7 @@ class _FileCommentThreadState extends State<FileCommentThread> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 child: Text(
-                  'No comments yet. Start the conversation below.',
+                  'Todavía no hay comentarios. Inicia la conversación abajo.',
                   style: TextStyle(
                     color: AppColors.textTertiary,
                     fontSize: 12,
@@ -252,7 +252,7 @@ class _CommentTile extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      author?.displayName ?? 'Unknown',
+                      author?.displayName ?? 'Desconocido',
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
@@ -287,11 +287,11 @@ class _CommentTile extends StatelessWidget {
                 Row(
                   children: [
                     if (canReply)
-                      _MiniAction(label: 'Reply', onTap: onReply),
+                      _MiniAction(label: 'Responder', onTap: onReply),
                     if (canDelete) ...[
                       const SizedBox(width: 12),
                       _MiniAction(
-                        label: 'Delete',
+                        label: 'Eliminar',
                         color: AppColors.error,
                         onTap: () => onDelete(comment.id),
                       ),
@@ -312,10 +312,10 @@ class _CommentTile extends StatelessWidget {
   String _formatTime(DateTime dt) {
     final now = DateTime.now();
     final diff = now.difference(dt);
-    if (diff.inMinutes < 1) return 'just now';
-    if (diff.inHours < 1) return '${diff.inMinutes}m ago';
-    if (diff.inDays < 1) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
+    if (diff.inMinutes < 1) return 'ahora mismo';
+    if (diff.inHours < 1) return 'hace ${diff.inMinutes} min';
+    if (diff.inDays < 1) return 'hace ${diff.inHours} h';
+    if (diff.inDays < 7) return 'hace ${diff.inDays} d';
     final local = dt.toLocal();
     final y = local.year.toString().padLeft(4, '0');
     final m = local.month.toString().padLeft(2, '0');
@@ -404,7 +404,7 @@ class _ComposerState extends State<_Composer> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not send: $e'),
+          content: Text('No se ha podido enviar: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -431,7 +431,7 @@ class _ComposerState extends State<_Composer> {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'Replying',
+                  'Respondiendo',
                   style: TextStyle(
                     fontSize: 11,
                     color: AppColors.textSecondary,
@@ -441,7 +441,7 @@ class _ComposerState extends State<_Composer> {
                 InkWell(
                   onTap: widget.onCancelReply,
                   child: Text(
-                    'Cancel',
+                    'Cancelar',
                     style: TextStyle(
                       fontSize: 11,
                       color: AppColors.primary,
@@ -456,8 +456,8 @@ class _ComposerState extends State<_Composer> {
           controller: _controller,
           members: widget.members,
           hintText: widget.replyingToId == null
-              ? 'Add a comment — type @ to mention'
-              : 'Reply — type @ to mention',
+              ? 'Añade un comentario; escribe @ para mencionar'
+              : 'Responde; escribe @ para mencionar',
           minLines: 2,
           maxLines: 6,
           onMentionsChanged: (ids) => _mentioned = ids,
@@ -467,7 +467,7 @@ class _ComposerState extends State<_Composer> {
         Row(
           children: [
             _SendChip(
-              label: widget.replyingToId == null ? 'Send' : 'Reply',
+              label: widget.replyingToId == null ? 'Enviar' : 'Responder',
               busy: _sending,
               onTap: _send,
             ),

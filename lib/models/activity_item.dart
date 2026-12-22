@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../utils/currency_utils.dart';
+import '../utils/etiquetas.dart';
 
 enum ActivityType {
   projectCreated,
@@ -58,7 +60,7 @@ class ActivityItem {
             createdAt.isAtSameMomentAs(updatedAt);
         type = isNew ? ActivityType.projectCreated : ActivityType.projectUpdated;
         entityName = data['name'] as String?;
-        title = isNew ? 'New project created' : 'Project updated';
+        title = isNew ? 'Nuevo proyecto creado' : 'Proyecto actualizado';
         
         // Build rich description with project details
         final descriptionParts = <String>[];
@@ -66,7 +68,7 @@ class ActivityItem {
         // Prepend job number
         final purchaseOrderNumber = data['purchaseOrderNumber'] as String?;
         if (purchaseOrderNumber != null && purchaseOrderNumber.isNotEmpty) {
-          descriptionParts.add('Job #$purchaseOrderNumber');
+          descriptionParts.add('Proyecto n.º $purchaseOrderNumber');
         }
 
         // Add project name
@@ -77,19 +79,19 @@ class ActivityItem {
         // Add customer name
         final customerName = data['customerName'] as String?;
         if (customerName != null && customerName.isNotEmpty) {
-          descriptionParts.add('Customer: $customerName');
+          descriptionParts.add('Cliente: $customerName');
         }
         
         // Add contract amount
         final contractAmount = data['contractAmount'] as double?;
         if (contractAmount != null && contractAmount > 0) {
-          descriptionParts.add('Amount: \$${contractAmount.toStringAsFixed(2)}');
+          descriptionParts.add('Importe: ${importe(contractAmount)}');
         }
         
         // Add status
         final status = data['status'] as String?;
         if (status != null && status.isNotEmpty) {
-          descriptionParts.add('Status: ${status[0].toUpperCase()}${status.substring(1)}');
+          descriptionParts.add('Estado: ${etiqueta(status)}');
         }
         
         // Add location
@@ -97,9 +99,9 @@ class ActivityItem {
         final state = data['state'] as String?;
         if (city != null && city.isNotEmpty) {
           if (state != null && state.isNotEmpty) {
-            descriptionParts.add('Location: $city, $state');
+            descriptionParts.add('Ubicación: $city, $state');
           } else {
-            descriptionParts.add('Location: $city');
+            descriptionParts.add('Ubicación: $city');
           }
         } else {
           final address = data['address'] as String?;
@@ -116,12 +118,12 @@ class ActivityItem {
         final projectName = data['projectName'] as String?;
         if (isComplete) {
           type = ActivityType.taskCompleted;
-          title = 'Task completed';
+          title = 'Tarea terminada';
         } else {
           final isNew = createdAt != null && updatedAt != null &&
               createdAt.isAtSameMomentAs(updatedAt);
           type = isNew ? ActivityType.taskCreated : ActivityType.taskUpdated;
-          title = isNew ? 'New task created' : 'Task updated';
+          title = isNew ? 'Nueva tarea creada' : 'Tarea actualizada';
         }
         entityName = taskName;
         final taskDescParts = <String>[
@@ -133,14 +135,14 @@ class ActivityItem {
       case 'customers':
         type = ActivityType.customerCreated;
         entityName = data['name'] as String?;
-        title = 'New customer added';
+        title = 'Nuevo cliente añadido';
         description = entityName;
         break;
       case 'invoices':
         type = ActivityType.invoiceCreated;
         entityName = data['invoiceNumber'] as String?;
-        title = 'Invoice created';
-        description = 'Invoice #$entityName';
+        title = 'Factura creada';
+        description = 'Factura n.º $entityName';
         break;
       case 'plans':
         type = ActivityType.planUploaded;
@@ -152,12 +154,12 @@ class ActivityItem {
         entityName = (fileName != null && fileName.isNotEmpty)
             ? fileName
             : planName;
-        title = 'Construction plan uploaded';
+        title = 'Plano de obra subido';
         description = entityName;
         break;
       default:
         type = ActivityType.projectUpdated;
-        title = 'Activity';
+        title = 'Actividad';
         description = null;
     }
 

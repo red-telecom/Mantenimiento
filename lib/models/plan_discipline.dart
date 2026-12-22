@@ -13,38 +13,38 @@ enum PlanDiscipline {
   String get displayName {
     switch (this) {
       case PlanDiscipline.architectural:
-        return 'Architectural';
+        return 'Arquitectura';
       case PlanDiscipline.structural:
-        return 'Structural';
+        return 'Estructura';
       case PlanDiscipline.electrical:
-        return 'Electrical';
+        return 'Electricidad';
       case PlanDiscipline.plumbing:
-        return 'Plumbing';
+        return 'Fontanería';
       case PlanDiscipline.hvac:
-        return 'HVAC';
+        return 'Climatización';
       case PlanDiscipline.siteCivil:
         return 'Site/Civil';
       case PlanDiscipline.other:
-        return 'Other';
+        return 'Otros';
     }
   }
 
   String get description {
     switch (this) {
       case PlanDiscipline.architectural:
-        return 'Floor plans, elevations, sections, details';
+        return 'Plantas, alzados, secciones, detalles';
       case PlanDiscipline.structural:
-        return 'Foundation plans, framing plans, structural details';
+        return 'Planos de cimentación, de estructura y detalles estructurales';
       case PlanDiscipline.electrical:
-        return 'Electrical plans, lighting, power distribution';
+        return 'Planos de electricidad, iluminación y distribución de energía';
       case PlanDiscipline.plumbing:
-        return 'Plumbing plans, drainage, water supply';
+        return 'Planos de fontanería, saneamiento y suministro de agua';
       case PlanDiscipline.hvac:
-        return 'Mechanical plans, ductwork, HVAC systems';
+        return 'Planos de instalaciones mecánicas, conductos y climatización';
       case PlanDiscipline.siteCivil:
-        return 'Site plans, grading, utilities, landscaping';
+        return 'Planos de emplazamiento, explanación, redes de servicios y paisajismo';
       case PlanDiscipline.other:
-        return 'Specifications, details, other documents';
+        return 'Especificaciones, detalles y otros documentos';
     }
   }
 

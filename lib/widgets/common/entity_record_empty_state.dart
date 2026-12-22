@@ -34,17 +34,17 @@ class EntityRecordEmptyState extends StatelessWidget {
       filteredIcon: Icons.search_off,
       defaultIcon: defaultIcon,
       filteredTitle: isArchivedView
-          ? 'No archived $entityPluralLabel found'
-          : 'No $entityPluralLabel found',
-      defaultTitle: 'No $entityPluralLabel yet',
+          ? 'No se han encontrado $entityPluralLabel en el archivo'
+          : 'No se han encontrado $entityPluralLabel',
+      defaultTitle: 'Aún no hay $entityPluralLabel',
       filteredSubtitle: isArchivedView
-          ? 'Try adjusting your filters or switch back to active $entityPluralLabel'
-          : 'Try adjusting your filters or search query',
-      defaultSubtitle: 'Add your first $entitySingularLabel to get started',
+          ? 'Prueba a cambiar los filtros o vuelve a $entityPluralLabel en activo'
+          : 'Prueba a cambiar los filtros o la búsqueda',
+      defaultSubtitle: 'Añade tu primer registro de $entitySingularLabel para empezar',
       onClearFilters: onClearFilters,
       createLabel: isArchivedView
-          ? 'Show Active ${_capitalize(entityPluralLabel)}'
-          : 'Create Your First ${_capitalize(entitySingularLabel)}',
+          ? 'Mostrar ${_capitalize(entityPluralLabel)} en activo'
+          : 'Crear tu primer registro de ${_capitalize(entitySingularLabel)}',
       onCreate: isArchivedView ? onShowActive : onCreate,
     );
   }

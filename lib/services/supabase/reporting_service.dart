@@ -103,7 +103,7 @@ class SupabaseReportingService {
         if (projectId == null || projectId.isEmpty) {
           continue;
         }
-        final projectName = project['name']?.toString() ?? 'Untitled Project';
+        final projectName = project['name']?.toString() ?? 'Proyecto sin título';
 
         // Get total invoiced for this project. "Billed out" matches
         // isStatusBilled (sent/viewed/signed/approved) — the old
@@ -410,8 +410,8 @@ class SupabaseReportingService {
           final userName = userResponse != null
               ? (userResponse['display_name'] as String? ??
                     userResponse['email'] as String? ??
-                    'Unknown User')
-              : 'Unknown User';
+                    'Usuario desconocido')
+              : 'Usuario desconocido';
 
           userStats[timeEntry.workerId] = {
             'userName': userName,
@@ -484,7 +484,7 @@ class SupabaseReportingService {
         if (projectId == null || projectId.isEmpty) {
           continue;
         }
-        final projectName = project['name']?.toString() ?? 'Untitled Project';
+        final projectName = project['name']?.toString() ?? 'Proyecto sin título';
 
         // Get all tasks for this project
         final tasksResponse = await _supabase

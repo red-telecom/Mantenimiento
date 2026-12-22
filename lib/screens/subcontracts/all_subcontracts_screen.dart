@@ -21,7 +21,7 @@ class AllSubcontractsScreen extends StatefulWidget {
 }
 
 class _AllSubcontractsScreenState extends State<AllSubcontractsScreen> {
-  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'USD');
+  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
   SubcontractStatus? _statusFilter;
 
   @override

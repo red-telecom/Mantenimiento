@@ -62,35 +62,35 @@ class _CatalogScreenState extends State<CatalogScreen> {
   static const List<TableColumnSchema> _catalogHeaderColumns = [
     TableColumnSchema(
       id: 'unit',
-      label: 'Unit',
+      label: 'Unidad',
       defaultWidth: 80,
       minWidth: 60,
       maxWidth: 150,
     ),
     TableColumnSchema(
       id: 'unitCost',
-      label: 'Unit cost',
+      label: 'Coste unitario',
       defaultWidth: 120,
       minWidth: 80,
       maxWidth: 200,
     ),
     TableColumnSchema(
       id: 'unitPrice',
-      label: 'Unit price',
+      label: 'Precio unitario',
       defaultWidth: 120,
       minWidth: 80,
       maxWidth: 200,
     ),
     TableColumnSchema(
       id: 'markup',
-      label: 'Markup %',
+      label: '% de recargo',
       defaultWidth: 100,
       minWidth: 70,
       maxWidth: 180,
     ),
     TableColumnSchema(
       id: 'margin',
-      label: 'Margin %',
+      label: '% de margen',
       defaultWidth: 100,
       minWidth: 70,
       maxWidth: 180,
@@ -98,7 +98,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     ),
     TableColumnSchema(
       id: 'taxable',
-      label: 'Taxable',
+      label: 'Sujeto a impuestos',
       defaultWidth: 80,
       minWidth: 60,
       maxWidth: 130,
@@ -112,7 +112,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     ),
     TableColumnSchema(
       id: 'category',
-      label: 'Category',
+      label: 'Categoría',
       defaultWidth: 160,
       minWidth: 80,
       maxWidth: 300,
@@ -140,14 +140,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
   ];
 
   static const Map<String, String> _columnNames = {
-    'unit': 'Unit',
-    'unitCost': 'Unit cost',
-    'unitPrice': 'Unit price',
-    'markup': 'Markup %',
-    'margin': 'Margin %',
-    'taxable': 'Taxable',
+    'unit': 'Unidad',
+    'unitCost': 'Coste unitario',
+    'unitPrice': 'Precio unitario',
+    'markup': '% de recargo',
+    'margin': '% de margen',
+    'taxable': 'Sujeto a impuestos',
     'sku': 'SKU',
-    'category': 'Category',
+    'category': 'Categoría',
   };
 
   static const _columnPrefsKey = 'catalog_visible_columns';
@@ -470,25 +470,25 @@ class _CatalogScreenState extends State<CatalogScreen> {
       children: [
         _headerStatChip(
           icon: Icons.list_alt_outlined,
-          label: 'Items',
+          label: 'Artículos',
           value: '$total',
           tone: AppColors.info,
         ),
         _headerStatChip(
           icon: Icons.check_circle_outline,
-          label: 'Active',
+          label: 'Activo',
           value: '$active',
           tone: AppColors.success,
         ),
         _headerStatChip(
           icon: Icons.trending_up_outlined,
-          label: 'In use',
+          label: 'En uso',
           value: '$used',
           tone: AppColors.primary,
         ),
         _headerStatChip(
           icon: Icons.inventory_outlined,
-          label: 'Tracked',
+          label: 'Con seguimiento',
           value: '$inventoryTracked',
           tone: AppColors.warning,
         ),
@@ -508,15 +508,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Catalog',
+                'Catálogo',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       color: ChromeColors.of(context).textActive,
                     ),
               ),
               const SizedBox(height: 2),
               Text(
-                'Canonical product & service registry — feeds quotes, '
-                'invoices, bills, expenses, vendors and inventory.',
+                'Registro central de productos y servicios: alimenta ofertas, facturas, facturas recibidas, gastos, contratas e inventario.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: ChromeColors.of(context).text,
                     ),
@@ -627,7 +626,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   child: SelectableText(
                     UserFacingError.uiMessage(
                       snapshot.error,
-                      action: 'load catalog',
+                      action: 'cargar el catálogo',
                     ),
                   ),
                 );
@@ -689,7 +688,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               borderRadius: BorderRadius.circular(AppRadius.r12),
             ),
             child: Text(
-              '$count selected',
+              'Seleccionados: $count',
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
@@ -700,7 +699,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           if (editableCount > 0 && editableCount != count) ...[
             const SizedBox(width: 6),
             Text(
-              '($editableCount editable)',
+              '($editableCount editables)',
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
@@ -730,7 +729,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             child: FilledButton.icon(
               onPressed: editableCount == 0 ? null : () => _handleMassEdit(),
               icon: const Icon(Icons.edit_outlined, size: 14),
-              label: const Text('Edit', style: TextStyle(fontSize: 12)),
+              label: const Text('Editar', style: TextStyle(fontSize: 12)),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                 minimumSize: Size.zero,
@@ -743,7 +742,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             width: 22,
             child: PopupMenuButton<CatalogMassEditPreset>(
               enabled: editableCount > 0,
-              tooltip: 'Quick edit',
+              tooltip: 'Edición rápida',
               padding: EdgeInsets.zero,
               iconSize: 18,
               offset: const Offset(0, 28),
@@ -752,15 +751,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
               itemBuilder: (_) => const [
                 PopupMenuItem(
                   value: CatalogMassEditPreset.pricing,
-                  child: Text('Pricing'),
+                  child: Text('Precios'),
                 ),
                 PopupMenuItem(
                   value: CatalogMassEditPreset.category,
-                  child: Text('Category'),
+                  child: Text('Categoría'),
                 ),
                 PopupMenuItem(
                   value: CatalogMassEditPreset.unit,
-                  child: Text('Unit'),
+                  child: Text('Unidad'),
                 ),
                 PopupMenuItem(
                   value: CatalogMassEditPreset.sku,
@@ -768,7 +767,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 ),
                 PopupMenuItem(
                   value: CatalogMassEditPreset.costType,
-                  child: Text('Cost Type'),
+                  child: Text('Tipo de coste'),
                 ),
               ],
             ),
@@ -779,7 +778,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             child: FilledButton.icon(
               onPressed: editableCount == 0 ? null : _showMoveToGroupDialog,
               icon: const Icon(Icons.drive_file_move_outlined, size: 14),
-              label: const Text('Move', style: TextStyle(fontSize: 12)),
+              label: const Text('Mover', style: TextStyle(fontSize: 12)),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.infoDark,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
@@ -794,7 +793,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             child: FilledButton.icon(
               onPressed: _handleMassDelete,
               icon: const Icon(Icons.delete_outline, size: 14),
-              label: const Text('Delete', style: TextStyle(fontSize: 12)),
+              label: const Text('Eliminar', style: TextStyle(fontSize: 12)),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.error,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
@@ -812,7 +811,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               icon: const Icon(Icons.close, size: 14),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
-              tooltip: 'Clear selection',
+              tooltip: 'Borrar selección',
               color: AppColors.info,
             ),
           ),
@@ -841,7 +840,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         Column(
           children: [
             ViewToolbar(
-              searchHint: 'Search catalog items...',
+              searchHint: 'Buscar artículos del catálogo...',
               searchQuery: _searchQuery,
               onSearch: _onSearchChanged,
               quickToggles: [
@@ -951,7 +950,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     String workspaceId,
   ) {
     return ViewToolbar(
-      searchHint: 'Search catalog items...',
+      searchHint: 'Buscar artículos del catálogo...',
       searchQuery: _searchQuery,
       onSearch: _onSearchChanged,
       quickToggles: _isNarrowScreen
@@ -987,14 +986,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            'No catalog items yet',
+            'Todavía no hay artículos en el catálogo',
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           const Text(
-            'Add groups and items to build a catalog that is easier to review on mobile.',
+            'Añade grupos y artículos para crear un catálogo más fácil de revisar en el móvil.',
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.textSecondary),
           ),
@@ -1011,7 +1010,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           Icon(Icons.search_off, size: 44, color: AppColors.textTertiary),
           const SizedBox(height: 10),
           const Text(
-            'No catalog items match your search',
+            'Ningún artículo del catálogo coincide con tu búsqueda',
             style: TextStyle(
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
@@ -1021,7 +1020,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           const SizedBox(height: 6),
           TextButton(
             onPressed: () => _onSearchChanged(''),
-            child: const Text('Clear search'),
+            child: const Text('Borrar búsqueda'),
           ),
         ],
       ),
@@ -1091,7 +1090,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               : Icons.keyboard_arrow_right,
                         ),
                         visualDensity: VisualDensity.compact,
-                        tooltip: isExpanded ? 'Collapse' : 'Expand',
+                        tooltip: isExpanded ? 'Contraer' : 'Expandir',
                       ),
                     Expanded(
                       child: Column(
@@ -1139,7 +1138,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       ),
                     ),
                     PopupMenuButton<String>(
-                      tooltip: 'Actions',
+                      tooltip: 'Acciones',
                       onSelected: (value) async {
                         switch (value) {
                           case 'move_up':
@@ -1184,7 +1183,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               color: canMoveUp ? null : AppColors.textTertiary,
                             ),
                             title: Text(
-                              'Move up',
+                              'Subir',
                               style: canMoveUp
                                   ? null
                                   : TextStyle(color: AppColors.textTertiary),
@@ -1204,7 +1203,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                   : AppColors.textTertiary,
                             ),
                             title: Text(
-                              'Move down',
+                              'Bajar',
                               style: canMoveDown
                                   ? null
                                   : TextStyle(color: AppColors.textTertiary),
@@ -1217,7 +1216,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           child: ListTile(
                             dense: true,
                             leading: Icon(Icons.edit_outlined),
-                            title: Text('Edit'),
+                            title: Text('Editar'),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
@@ -1226,7 +1225,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           child: ListTile(
                             dense: true,
                             leading: Icon(Icons.copy_outlined),
-                            title: Text('Duplicate'),
+                            title: Text('Duplicar'),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
@@ -1236,7 +1235,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             child: ListTile(
                               dense: true,
                               leading: Icon(Icons.add),
-                              title: Text('Add Item'),
+                              title: Text('Añadir artículo'),
                               contentPadding: EdgeInsets.zero,
                             ),
                           ),
@@ -1245,7 +1244,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             child: ListTile(
                               dense: true,
                               leading: Icon(Icons.create_new_folder_outlined),
-                              title: Text('Add Group'),
+                              title: Text('Añadir grupo'),
                               contentPadding: EdgeInsets.zero,
                             ),
                           ),
@@ -1259,7 +1258,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               color: AppColors.error,
                             ),
                             title: Text(
-                              'Delete',
+                              'Eliminar',
                               style: TextStyle(color: AppColors.error),
                             ),
                             contentPadding: EdgeInsets.zero,
@@ -1287,7 +1286,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   const SizedBox(height: 8),
                   _buildMobileMetricChip(
                     _MobileCatalogMetric(
-                      label: 'Unit',
+                      label: 'Unidad',
                       value: item.unit!,
                     ),
                   ),
@@ -1316,9 +1315,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final background = color.withValues(alpha: 0.12);
     final label = isGroup
         ? descendantLeafCount > 0
-              ? '$descendantLeafCount items'
-              : 'Group'
-        : 'Item';
+              ? '$descendantLeafCount artículos'
+              : 'Grupo'
+        : 'Elemento';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
@@ -1362,16 +1361,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
       return [
         _MobileCatalogMetric(
-          label: 'Avg Cost',
+          label: 'Coste medio',
           value: _formatCurrency(totalCost / leafItems.length),
         ),
         _MobileCatalogMetric(
-          label: 'Avg Price',
+          label: 'Precio medio',
           value: _formatCurrency(totalPrice / leafItems.length),
           color: Theme.of(context).colorScheme.primary,
         ),
         _MobileCatalogMetric(
-          label: 'Avg Markup',
+          label: 'Margen medio s/coste',
           value: '${avgMarkup.toStringAsFixed(1)}%',
         ),
       ];
@@ -1380,16 +1379,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
     // Leaf item metrics
     return [
       _MobileCatalogMetric(
-        label: 'Unit Cost',
+        label: 'Coste unitario',
         value: _formatCurrency(item.unitCost),
       ),
       _MobileCatalogMetric(
-        label: 'Unit Price',
+        label: 'Precio unitario',
         value: _formatCurrency(item.unitPrice),
         color: Theme.of(context).colorScheme.primary,
       ),
       _MobileCatalogMetric(
-        label: 'Markup',
+        label: 'Anotaciones',
         value: '${item.markup.toStringAsFixed(1)}%',
         color: item.markup > 0 ? AppColors.success : null,
       ),
@@ -1442,7 +1441,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         color: chrome.text,
       ),
       onPressed: hasExpanded ? _collapseAll : _expandAll,
-      tooltip: hasExpanded ? 'Collapse all' : 'Expand all',
+      tooltip: hasExpanded ? 'Contraer todo' : 'Expandir todo',
       visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -1462,7 +1461,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         setState(() => _fitToScreen = newFit);
         _saveFitToScreenPreference(newFit);
       },
-      tooltip: _fitToScreen ? 'Expand table (scrollable)' : 'Fit to screen',
+      tooltip: _fitToScreen ? 'Ampliar tabla (con desplazamiento)' : 'Ajustar a la pantalla',
       visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -1475,7 +1474,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       children: [
         ViewIconButton(
           icon: Icons.grid_view,
-          tooltip: 'Cards',
+          tooltip: 'Tarjetas',
           isSelected: _isCardLayout,
           onTap: () {
             setState(() => _isCardLayout = true);
@@ -1484,7 +1483,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ),
         ViewIconButton(
           icon: Icons.table_rows,
-          tooltip: 'List',
+          tooltip: 'Lista',
           isSelected: !_isCardLayout,
           onTap: () {
             setState(() => _isCardLayout = false);
@@ -1499,7 +1498,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final chrome = ChromeColors.of(context);
     final hasActive = _activeSavedViewId != null;
     return PopupMenuButton<String>(
-      tooltip: 'Saved views',
+      tooltip: 'Vistas guardadas',
       onSelected: (value) {
         if (value == '_save') {
           _showSaveViewDialog();
@@ -1522,7 +1521,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           return const [
             PopupMenuItem<String>(
               enabled: false,
-              child: Text('No saved views yet'),
+              child: Text('Todavía no hay vistas guardadas'),
             ),
           ];
         }
@@ -1561,7 +1560,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               children: [
                 Icon(Icons.bookmark_add_outlined, size: 18),
                 SizedBox(width: 8),
-                Text('Save current view'),
+                Text('Guardar vista actual'),
               ],
             ),
           ),
@@ -1573,7 +1572,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 children: [
                   Icon(Icons.delete_outline, size: 18),
                   SizedBox(width: 8),
-                  Text('Delete active view'),
+                  Text('Eliminar vista activa'),
                 ],
               ),
             ),
@@ -1585,7 +1584,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
   Widget _buildCatalogActionsMenu() {
     final chrome = ChromeColors.of(context);
     return PopupMenuButton<String>(
-      tooltip: 'More actions',
+      tooltip: 'Más acciones',
       onSelected: (value) {
         switch (value) {
           case 'new_item':
@@ -1612,7 +1611,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             children: [
               Icon(Icons.add, size: 18),
               SizedBox(width: 10),
-              Text('New Item'),
+              Text('Artículo nuevo'),
             ],
           ),
         ),
@@ -1623,7 +1622,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             children: [
               Icon(Icons.create_new_folder_outlined, size: 18),
               SizedBox(width: 10),
-              Text('New Group'),
+              Text('Grupo nuevo'),
             ],
           ),
         ),
@@ -1635,7 +1634,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             children: [
               Icon(Icons.table_view_outlined, size: 18),
               SizedBox(width: 10),
-              Text('CSV Tools'),
+              Text('Herramientas CSV'),
             ],
           ),
         ),
@@ -1652,7 +1651,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     showDialog(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('Import & Export'),
+        title: const Text('Importar y exportar'),
         children: [
           SimpleDialogOption(
             onPressed: () {
@@ -1662,9 +1661,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
             child: const ListTile(
               dense: true,
               leading: Icon(Icons.travel_explore),
-              title: Text('Import from Web (AI)'),
+              title: Text('Importar desde la web (IA)'),
               subtitle: Text(
-                'Paste a supplier product URL',
+                'Pega la URL de un producto de un proveedor',
                 style: TextStyle(fontSize: 11),
               ),
               contentPadding: EdgeInsets.zero,
@@ -1678,7 +1677,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             child: const ListTile(
               dense: true,
               leading: Icon(Icons.download_outlined),
-              title: Text('Import Catalog CSV'),
+              title: Text('Importar CSV del catálogo'),
               contentPadding: EdgeInsets.zero,
             ),
           ),
@@ -1690,7 +1689,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             child: const ListTile(
               dense: true,
               leading: Icon(Icons.upload_outlined),
-              title: Text('Export Catalog CSV'),
+              title: Text('Exportar CSV del catálogo'),
               contentPadding: EdgeInsets.zero,
             ),
           ),
@@ -1702,7 +1701,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             child: const ListTile(
               dense: true,
               leading: Icon(Icons.file_download_outlined),
-              title: Text('Download Import Template'),
+              title: Text('Descargar plantilla de importación'),
               contentPadding: EdgeInsets.zero,
             ),
           ),
@@ -1714,7 +1713,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             child: const ListTile(
               dense: true,
               leading: Icon(Icons.rule_folder_outlined),
-              title: Text('CSV Column Guide'),
+              title: Text('Guía de columnas CSV'),
               contentPadding: EdgeInsets.zero,
             ),
           ),
@@ -1807,7 +1806,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             children: [
               const SizedBox(width: _nameHeaderInset),
               _CatalogSortableLabel(
-                label: 'Name',
+                label: 'Nombre',
                 textStyle: headerStyle,
                 isSorted: _sortState.column == 'name',
                 ascending: _sortState.column == 'name' ? _sortState.ascending : true,
@@ -1864,7 +1863,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         const SizedBox(width: _afterCheckboxGap),
         TableSummaryLabel(
           text:
-              '${leafItems.length} items • $groupCount groups • ${health.readyCount} ready',
+              '${leafItems.length} artículos • $groupCount grupos • ${health.readyCount} listos',
           inset: _nameHeaderInset,
         ),
         if (_isColumnVisible('unit'))
@@ -1874,7 +1873,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 ? null
                 : units.length == 1
                 ? units.first
-                : '${units.length} types',
+                : '${units.length} tipos',
             color: Theme.of(context).colorScheme.onSurfaceVariant,
             isBold: true,
           ),
@@ -1911,14 +1910,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
         if (_isColumnVisible('sku'))
           TableSummaryCell(
             width: 140,
-            text: '$skuCount/${leafItems.length} filled',
+            text: '$skuCount/${leafItems.length} rellenados',
             isBold: true,
           ),
         if (_isColumnVisible('category'))
           TableSummaryCell(
             width: 160,
             text:
-                '${leafItems.length - health.missingCategoryCount}/${leafItems.length} filled',
+                '${leafItems.length - health.missingCategoryCount}/${leafItems.length} rellenados',
             isBold: true,
           ),
       ],
@@ -2208,12 +2207,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Save current view'),
+          title: const Text('Guardar vista actual'),
           content: TextField(
             controller: controller,
             autofocus: true,
             decoration: const InputDecoration(
-              hintText: 'e.g. Missing SKU Cleanup',
+              hintText: 'p. ej., Completar SKU que faltan',
               border: OutlineInputBorder(),
             ),
             onSubmitted: (value) {
@@ -2226,7 +2225,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             FilledButton(
               onPressed: () {
@@ -2234,7 +2233,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 if (trimmed.isEmpty) return;
                 Navigator.of(context).pop(trimmed);
               },
-              child: const Text('Save'),
+              child: const Text('Guardar'),
             ),
           ],
         );
@@ -2479,7 +2478,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Duplicated "${item.name.trim().isEmpty ? 'item' : item.name}"',
+            'Duplicado: «${item.name.trim().isEmpty ? 'artículo' : item.name}»',
           ),
         ),
       );
@@ -2487,7 +2486,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Failed to duplicate item: $e')));
+      ).showSnackBar(SnackBar(content: Text('No se ha podido duplicar el artículo: $e')));
     }
   }
 
@@ -2528,9 +2527,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   String _duplicatedCatalogItemName(String name) {
     final trimmed = name.trim();
-    if (trimmed.isEmpty) return 'Untitled Copy';
+    if (trimmed.isEmpty) return 'Copia sin título';
     if (trimmed.endsWith(' Copy')) return '$trimmed 2';
-    return '$trimmed Copy';
+    return 'Copia de $trimmed';
   }
 
   Future<void> _handleDeleteItem(CatalogItem item) async {
@@ -2538,19 +2537,19 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Item'),
+        title: const Text('Eliminar artículo'),
         content: Text(
-          'Are you sure you want to delete "${item.name}"?${descendantCount > 0 ? ' This will also delete $descendantCount nested item${descendantCount == 1 ? '' : 's'}.' : ''}',
+          '¿Seguro que quieres eliminar «${item.name}»?${descendantCount > 0 ? ' También se ${descendantCount == 1 ? 'eliminará' : 'eliminarán'} $descendantCount ${descendantCount == 1 ? 'elemento anidado' : 'elementos anidados'}.' : ''}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -2695,19 +2694,19 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Selected Items'),
+        title: const Text('Eliminar artículos seleccionados'),
         content: Text(
-          'Delete ${_selectedItemIds.length} selected item(s)?${descendantCount > 0 ? ' This also removes $descendantCount nested item${descendantCount == 1 ? '' : 's'}.' : ''}',
+          '¿Eliminar los artículos seleccionados (${_selectedItemIds.length})?${descendantCount > 0 ? ' También se ${descendantCount == 1 ? 'quitará' : 'quitarán'} $descendantCount ${descendantCount == 1 ? 'elemento anidado' : 'elementos anidados'}.' : ''}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -2747,7 +2746,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Updated ${updatedItems.length} catalog item${updatedItems.length == 1 ? '' : 's'}',
+              '${updatedItems.length} ${updatedItems.length == 1 ? 'artículo del catálogo actualizado' : 'artículos del catálogo actualizados'}',
             ),
           ),
         );
@@ -2783,7 +2782,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
-          'Move ${selectedLeafs.length} item${selectedLeafs.length == 1 ? '' : 's'} to',
+          'Mover ${selectedLeafs.length} ${selectedLeafs.length == 1 ? 'artículo' : 'artículos'} a',
         ),
         contentPadding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
         content: SizedBox(
@@ -2794,7 +2793,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ListTile(
                 leading: const Icon(Icons.folder_open_outlined, size: 18),
                 title: const Text(
-                  'Root (no group)',
+                  'Raíz (sin grupo)',
                   style: TextStyle(fontStyle: FontStyle.italic),
                 ),
                 onTap: () => Navigator.of(context).pop('__root__'),
@@ -2827,7 +2826,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
         ],
       ),
@@ -2875,8 +2874,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Moved ${updates.length} item${updates.length == 1 ? '' : 's'} to '
-          '${targetGroup?.name ?? 'root'}',
+          '${updates.length} ${updates.length == 1 ? 'artículo movido' : 'artículos movidos'} a ${targetGroup?.name ?? 'raíz'}',
         ),
       ),
     );
@@ -2896,12 +2894,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Catalog CSV export started')),
+        const SnackBar(content: Text('Exportación CSV del catálogo iniciada')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to export catalog CSV: $e')),
+        SnackBar(content: Text('No se ha podido exportar el CSV del catálogo: $e')),
       );
     } finally {
       if (mounted) {
@@ -2927,13 +2925,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Catalog import template download started'),
+          content: Text('Descarga de la plantilla de importación del catálogo iniciada'),
         ),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to download catalog template: $e')),
+        SnackBar(content: Text('No se ha podido descargar la plantilla del catálogo: $e')),
       );
     } finally {
       if (mounted) {
@@ -2952,7 +2950,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           RawDataExportType.catalog,
         );
         return AlertDialog(
-          title: const Text('Catalog CSV Column Guide'),
+          title: const Text('Guía de columnas del CSV del catálogo'),
           content: SizedBox(
             width: 720,
             child: SingleChildScrollView(
@@ -2960,7 +2958,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'These are the columns included in the catalog export and template files.',
+                    'Estas son las columnas incluidas en los archivos de exportación y de plantilla del catálogo.',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -3003,7 +3001,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'),
+              child: const Text('Cerrar'),
             ),
           ],
         );
@@ -3130,7 +3128,7 @@ class _CatalogSavedView {
   factory _CatalogSavedView.fromMap(Map<String, dynamic> map) {
     return _CatalogSavedView(
       id: map['id'] as String? ?? '',
-      name: map['name'] as String? ?? 'Saved View',
+      name: map['name'] as String? ?? 'Vista guardada',
       searchQuery: map['searchQuery'] as String? ?? '',
       quickFilter:
           map['quickFilter'] as String? ?? _CatalogQuickFilter.all.name,
@@ -3198,17 +3196,17 @@ class _CatalogFilterDialogState extends State<_CatalogFilterDialog> {
   }
 
   static const _filterLabels = <_CatalogQuickFilter, String>{
-    _CatalogQuickFilter.all: 'All',
-    _CatalogQuickFilter.items: 'Items only',
-    _CatalogQuickFilter.groups: 'Groups only',
-    _CatalogQuickFilter.ready: 'Ready',
-    _CatalogQuickFilter.missingSku: 'Missing SKU',
-    _CatalogQuickFilter.missingCategory: 'Missing Category',
-    _CatalogQuickFilter.missingUnit: 'Missing Unit',
-    _CatalogQuickFilter.missingPricing: 'Pricing Gaps',
-    _CatalogQuickFilter.missingCostType: 'Missing Cost Type',
-    _CatalogQuickFilter.taxable: 'Taxable',
-    _CatalogQuickFilter.recentlyUpdated: 'Updated 30d',
+    _CatalogQuickFilter.all: 'Todas',
+    _CatalogQuickFilter.items: 'Solo artículos',
+    _CatalogQuickFilter.groups: 'Solo grupos',
+    _CatalogQuickFilter.ready: 'Listos',
+    _CatalogQuickFilter.missingSku: 'Sin SKU',
+    _CatalogQuickFilter.missingCategory: 'Sin categoría',
+    _CatalogQuickFilter.missingUnit: 'Sin unidad',
+    _CatalogQuickFilter.missingPricing: 'Huecos de precios',
+    _CatalogQuickFilter.missingCostType: 'Sin tipo de coste',
+    _CatalogQuickFilter.taxable: 'Sujeto a impuestos',
+    _CatalogQuickFilter.recentlyUpdated: 'Actualizados 30 d',
   };
 
   @override
@@ -3225,7 +3223,7 @@ class _CatalogFilterDialogState extends State<_CatalogFilterDialog> {
               padding: const EdgeInsets.fromLTRB(20, 16, 12, 0),
               child: Row(
                 children: [
-                  const Text('Filters',
+                  const Text('Filtros',
                       style:
                           TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                   const Spacer(),
@@ -3233,7 +3231,7 @@ class _CatalogFilterDialogState extends State<_CatalogFilterDialog> {
                     TextButton(
                       onPressed: () =>
                           setState(() => _filter = _CatalogQuickFilter.all),
-                      child: const Text('Clear all'),
+                      child: const Text('Borrar todo'),
                     ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
@@ -3269,11 +3267,11 @@ class _CatalogFilterDialogState extends State<_CatalogFilterDialog> {
                             color: _filter != _CatalogQuickFilter.all
                                 ? AppColors.primary
                                 : AppColors.textSecondary),
-                        title: const Text('Quick Filter',
+                        title: const Text('Filtro rápido',
                             style: TextStyle(
                                 fontWeight: FontWeight.w600, fontSize: 14)),
                         subtitle: Text(
-                          _filterLabels[_filter] ?? 'All',
+                          _filterLabels[_filter] ?? 'Todas',
                           style: const TextStyle(
                               fontSize: 12, color: AppColors.textSecondary),
                         ),
@@ -3292,13 +3290,13 @@ class _CatalogFilterDialogState extends State<_CatalogFilterDialog> {
                               selectedId: _filter == _CatalogQuickFilter.all
                                   ? null
                                   : _filter.name,
-                              allLabel: 'All',
+                              allLabel: 'Todas',
                               onAllSelected: () => setState(
                                   () => _filter = _CatalogQuickFilter.all),
                               onItemSelected: (id) => setState(() =>
                                   _filter = _CatalogQuickFilter.values
                                       .firstWhere((f) => f.name == id)),
-                              searchHint: 'Search filters...',
+                              searchHint: 'Buscar filtros...',
                             ),
                           ),
                         ],
@@ -3317,12 +3315,12 @@ class _CatalogFilterDialogState extends State<_CatalogFilterDialog> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
                     onPressed: () => widget.onApply(_filter),
-                    child: const Text('Apply'),
+                    child: const Text('Aplicar'),
                   ),
                 ],
               ),

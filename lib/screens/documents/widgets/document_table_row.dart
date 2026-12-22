@@ -140,7 +140,7 @@ class DocumentTableRow extends StatelessWidget {
     return PopupMenuButton<String>(
       icon: const Icon(Icons.more_vert, size: 20),
       itemBuilder: (context) => [
-        const PopupMenuItem(value: 'view', child: Text('View')),
+        const PopupMenuItem(value: 'view', child: Text('Ver')),
       ],
       onSelected: (value) {
         if (value == 'view') onTap?.call();
@@ -227,7 +227,7 @@ class DocumentTableRow extends StatelessWidget {
       return const Text('—', style: TextStyle(fontSize: 13, color: AppColors.textTertiary));
     }
     return Text(
-      DateFormat('MM/dd/yyyy').format(document.dueDate!),
+      DateFormat('dd/MM/yyyy').format(document.dueDate!),
       style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
     );
   }

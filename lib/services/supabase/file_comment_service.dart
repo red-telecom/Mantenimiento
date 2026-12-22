@@ -132,7 +132,7 @@ class SupabaseFileCommentService {
 
       final displayFile = fileTitle?.trim().isNotEmpty == true
           ? fileTitle!.trim()
-          : 'a file';
+          : 'un archivo';
       final url =
           '${SupabaseConfig.url}/functions/v1/send-file-mention-notification';
 
@@ -188,7 +188,7 @@ class SupabaseFileCommentService {
         body.length > 200 ? '${body.substring(0, 200)}…' : body;
     final displayFile = fileTitle?.trim().isNotEmpty == true
         ? fileTitle!.trim()
-        : 'a file';
+        : 'un archivo';
     final deeplink = '/files?fileId=$fileAttachmentId&commentId=$commentId';
     final notificationService = SupabaseNotificationService();
 
@@ -198,7 +198,7 @@ class SupabaseFileCommentService {
         userId: userId,
         workspaceId: workspaceId,
         type: 'mention',
-        title: '$senderName mentioned you in "$displayFile"',
+        title: '$senderName te ha mencionado en «$displayFile»',
         body: excerpt,
         metadata: {
           'target_type': 'file',

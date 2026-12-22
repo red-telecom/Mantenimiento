@@ -176,7 +176,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 16),
-            Text('Loading workspace…'),
+            Text('Cargando espacio de trabajo…'),
           ],
         ),
       );
@@ -220,12 +220,12 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
               children: [
                 const ModuleHeader(
                   icon: Icons.task_alt_outlined,
-                  title: 'Tasks',
+                  title: 'Tareas',
                   description:
-                      'Assign work, track checklists and completion across every job.',
+                      'Asigna trabajo y haz seguimiento de las listas de comprobación y el avance en todos los trabajos.',
                 ),
                 ViewToolbar(
-                  searchHint: 'Search tasks...',
+                  searchHint: 'Buscar tareas...',
                   searchQuery: _searchQuery,
                   onSearch: (value) {
                     setState(() {
@@ -259,12 +259,12 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
   }
 
   static const List<(String, IconData, String)> _viewOptions = [
-    ('cards', Icons.grid_view, 'Cards'),
-    ('list', Icons.view_list, 'List'),
-    ('month', Icons.calendar_month, 'Calendar'),
+    ('cards', Icons.grid_view, 'Tarjetas'),
+    ('list', Icons.view_list, 'Lista'),
+    ('month', Icons.calendar_month, 'Calendario'),
     ('gantt', Icons.view_timeline, 'Gantt'),
-    ('board', Icons.view_kanban, 'Board'),
-    ('availability', Icons.groups, 'Team'),
+    ('board', Icons.view_kanban, 'Tablero'),
+    ('availability', Icons.groups, 'Equipo'),
   ];
 
   Widget _buildViewIcons(BuildContext context) {
@@ -291,7 +291,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
           const SizedBox(width: 4),
           ViewIconButton(
             icon: _showMapPanel ? Icons.map : Icons.map_outlined,
-            tooltip: _showMapPanel ? 'Hide map' : 'Show map',
+            tooltip: _showMapPanel ? 'Ocultar mapa' : 'Mostrar mapa',
             isSelected: _showMapPanel,
             onTap: () => setState(() => _showMapPanel = !_showMapPanel),
           ),
@@ -416,7 +416,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
     final customerMap = <String, String>{};
     for (final p in sortedProjects) {
       if (p.clientId != null && p.clientId!.isNotEmpty) {
-        customerMap[p.clientId!] = p.customerName ?? 'Unknown';
+        customerMap[p.clientId!] = p.customerName ?? 'Desconocido';
       }
     }
 
@@ -506,12 +506,12 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Save current view'),
+          title: const Text('Guardar vista actual'),
           content: TextField(
             controller: controller,
             autofocus: true,
             decoration: const InputDecoration(
-              hintText: 'e.g. My overdue high priority',
+              hintText: 'p. ej., Mis vencidas de prioridad alta',
             ),
             onSubmitted: (value) {
               final trimmed = value.trim();
@@ -523,7 +523,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             FilledButton(
               onPressed: () {
@@ -531,7 +531,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
                 if (trimmed.isEmpty) return;
                 Navigator.of(context).pop(trimmed);
               },
-              child: const Text('Save'),
+              child: const Text('Guardar'),
             ),
           ],
         );
@@ -657,7 +657,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
               children: [
                 CircularProgressIndicator(),
                 SizedBox(height: 16),
-                Text('Loading tasks…'),
+                Text('Cargando tareas…'),
               ],
             ),
           );
@@ -756,7 +756,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          UserFacingError.uiMessage(e, action: 'updating task'),
+                          UserFacingError.uiMessage(e, action: 'actualizar la tarea'),
                         ),
                         backgroundColor: AppColors.error,
                       ),
@@ -787,7 +787,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
               children: [
                 CircularProgressIndicator(),
                 SizedBox(height: 16),
-                Text('Loading tasks…'),
+                Text('Cargando tareas…'),
               ],
             ),
           );
@@ -888,7 +888,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          UserFacingError.uiMessage(e, action: 'updating task'),
+                          UserFacingError.uiMessage(e, action: 'actualizar la tarea'),
                         ),
                         backgroundColor: AppColors.error,
                       ),
@@ -920,7 +920,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Create a ${singular.toLowerCase()} first to add tasks',
+              'Crea primero un ${singular.toLowerCase()} para añadir tareas',
             ),
           ),
         );
@@ -945,7 +945,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
       final selectedProject = await showDialog<Project>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text('Select $singular'),
+          title: Text('Seleccionar $singular'),
           content: SizedBox(
             width: 300,
             child: ListView.builder(
@@ -1061,7 +1061,7 @@ class _SavedTaskView {
 
     return _SavedTaskView(
       id: map['id'] as String? ?? '',
-      name: map['name'] as String? ?? 'Saved view',
+      name: map['name'] as String? ?? 'Vista guardada',
       viewType: viewType,
       searchQuery: map['search_query'] as String? ?? '',
       myTasksOnly: map['my_tasks_only'] as bool? ?? false,
@@ -1273,7 +1273,7 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
               child: Row(
                 children: [
                   const Text(
-                    'Filters',
+                    'Filtros',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                   const Spacer(),
@@ -1293,7 +1293,7 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                           _hideDone = true;
                         });
                       },
-                      child: const Text('Clear all'),
+                      child: const Text('Borrar todo'),
                     ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
@@ -1324,7 +1324,7 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                           : AppColors.textSecondary,
                     ),
                     title: Text(
-                      'My tasks only',
+                      'Solo mis tareas',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -1349,7 +1349,7 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                           : AppColors.textSecondary,
                     ),
                     title: Text(
-                      'Hide done tasks',
+                      'Ocultar tareas terminadas',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -1375,7 +1375,7 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                           : AppColors.textSecondary,
                     ),
                     title: Text(
-                      'Overdue only',
+                      'Solo vencidos',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -1398,9 +1398,9 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                   // ── Job section ──
                   _buildFilterSection(
                     icon: Icons.work_outline,
-                    title: 'Job',
+                    title: 'Proyecto',
                     subtitle: _projectId == null
-                        ? 'All Jobs'
+                        ? 'Todos los trabajos'
                         : _getSelectedProjectLabel(),
                     isActive: _projectId != null,
                     initiallyExpanded: true,
@@ -1416,7 +1416,7 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                             return (id: p.id, label: label);
                           }).toList(),
                           selectedId: _projectId,
-                          allLabel: 'All Jobs',
+                          allLabel: 'Todos los trabajos',
                           onAllSelected: () {
                             setState(() {
                               final changed = _projectId != null;
@@ -1431,7 +1431,7 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                               if (changed) _propertyId = null;
                             });
                           },
-                          searchHint: 'Search jobs...',
+                          searchHint: 'Buscar trabajos...',
                         ),
                       ),
                     ],
@@ -1441,9 +1441,9 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                     const SizedBox(height: 12),
                     _buildFilterSection(
                       icon: Icons.people_outline,
-                      title: 'Customer',
+                      title: 'Cliente',
                       subtitle: _customerId == null
-                          ? 'All Customers'
+                          ? 'Todos los clientes'
                           : widget.customers[_customerId] ?? '',
                       isActive: _customerId != null,
                       initiallyExpanded: _customerId != null,
@@ -1455,12 +1455,12 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                                 .map((e) => (id: e.key, label: e.value))
                                 .toList(),
                             selectedId: _customerId,
-                            allLabel: 'All Customers',
+                            allLabel: 'Todos los clientes',
                             onAllSelected: () =>
                                 setState(() => _customerId = null),
                             onItemSelected: (id) =>
                                 setState(() => _customerId = id),
-                            searchHint: 'Search customers...',
+                            searchHint: 'Buscar clientes...',
                           ),
                         ),
                       ],
@@ -1471,9 +1471,9 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                   if (_scopedProperties.isNotEmpty)
                     _buildFilterSection(
                       icon: Icons.location_on_outlined,
-                      title: 'Location',
+                      title: 'Ubicación',
                       subtitle: _propertyId == null
-                          ? 'All Locations'
+                          ? 'Todas las ubicaciones'
                           : _getSelectedPropertyLabel(),
                       isActive: _propertyId != null,
                       initiallyExpanded: true,
@@ -1490,12 +1490,12 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                               return (id: p.id, label: label);
                             }).toList(),
                             selectedId: _propertyId,
-                            allLabel: 'All Locations',
+                            allLabel: 'Todas las ubicaciones',
                             onAllSelected: () =>
                                 setState(() => _propertyId = null),
                             onItemSelected: (id) =>
                                 setState(() => _propertyId = id),
-                            searchHint: 'Search locations...',
+                            searchHint: 'Buscar ubicaciones...',
                           ),
                         ),
                       ],
@@ -1505,9 +1505,9 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                     const SizedBox(height: 12),
                     _buildFilterSection(
                       icon: Icons.person_outline,
-                      title: 'Assignee',
+                      title: 'Responsable',
                       subtitle: _assigneeId == null
-                          ? 'Anyone'
+                          ? 'Cualquiera'
                           : widget.users[_assigneeId]?.displayName ??
                                 widget.users[_assigneeId]?.email ??
                                 '',
@@ -1526,12 +1526,12 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                                 )
                                 .toList(),
                             selectedId: _assigneeId,
-                            allLabel: 'Anyone',
+                            allLabel: 'Cualquiera',
                             onAllSelected: () =>
                                 setState(() => _assigneeId = null),
                             onItemSelected: (id) =>
                                 setState(() => _assigneeId = id),
-                            searchHint: 'Search team members...',
+                            searchHint: 'Buscar miembros del equipo...',
                           ),
                         ),
                       ],
@@ -1550,7 +1550,7 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                         ),
                         const SizedBox(width: 8),
                         const Text(
-                          'Saved Views',
+                          'Vistas guardadas',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -1605,17 +1605,17 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
                   TextButton.icon(
                     onPressed: () => widget.onSaveView(_currentFilters()),
                     icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                    label: const Text('Save View'),
+                    label: const Text('Guardar vista'),
                   ),
                   const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
                     onPressed: () => widget.onApply(_currentFilters()),
-                    child: const Text('Apply'),
+                    child: const Text('Aplicar'),
                   ),
                 ],
               ),
@@ -1629,9 +1629,9 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
   // ── Priority section (inline chips) ──
   Widget _buildPrioritySection() {
     const priorities = [
-      ('high', 'High', Icons.keyboard_arrow_up, AppColors.error),
-      ('medium', 'Medium', Icons.remove, AppColors.warning),
-      ('low', 'Low', Icons.keyboard_arrow_down, AppColors.info),
+      ('high', 'Alta', Icons.keyboard_arrow_up, AppColors.error),
+      ('medium', 'Media', Icons.remove, AppColors.warning),
+      ('low', 'Baja', Icons.keyboard_arrow_down, AppColors.info),
     ];
     return Container(
       decoration: BoxDecoration(
@@ -1660,7 +1660,7 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
               ),
               const SizedBox(width: 12),
               Text(
-                'Priority',
+                'Prioridad',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -1733,7 +1733,7 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
               ),
               const SizedBox(width: 12),
               Text(
-                'Due Date',
+                'Fecha límite',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -1762,7 +1762,7 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
             children: [
               Expanded(
                 child: _buildDateButton(
-                  label: 'From',
+                  label: 'De',
                   date: _dueDateStart,
                   onTap: () => _pickDate(true),
                 ),
@@ -1777,7 +1777,7 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
               ),
               Expanded(
                 child: _buildDateButton(
-                  label: 'To',
+                  label: 'Hasta',
                   date: _dueDateEnd,
                   onTap: () => _pickDate(false),
                 ),

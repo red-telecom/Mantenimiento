@@ -7,6 +7,7 @@ import '../services/service_locator.dart';
 import '../theme/theme.dart';
 import '../utils/project_terminology.dart';
 import 'ai_persona_picker.dart';
+import '../utils/currency_utils.dart';
 
 /// A simple AI chat widget with a text input bar
 class AiChatWidget extends StatefulWidget {
@@ -104,8 +105,8 @@ class _AiChatWidgetState extends State<AiChatWidget> {
       setState(() {
         _projectContext = '$singular: $projectName ($projectStatus)\n'
             'Tasks: ${tasks.length} total, $open open, $overdue overdue\n'
-            'Budget: \$${estimated.toStringAsFixed(0)} estimated, '
-            '\$${actual.toStringAsFixed(0)} actual ($pct%), '
+            'Budget: ${importe(estimated, 0)} estimated, '
+            '${importe(actual, 0)} actual ($pct%), '
             'margin ${margin.toStringAsFixed(1)}%';
       });
     } catch (_) {

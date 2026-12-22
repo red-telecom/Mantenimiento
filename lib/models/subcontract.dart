@@ -29,13 +29,13 @@ enum SubcontractStatus {
       };
 
   String get label => switch (this) {
-        SubcontractStatus.draft      => 'Draft',
-        SubcontractStatus.sent       => 'Sent',
-        SubcontractStatus.signed     => 'Signed',
-        SubcontractStatus.active     => 'Active',
-        SubcontractStatus.completed  => 'Completed',
-        SubcontractStatus.terminated => 'Terminated',
-        SubcontractStatus.cancelled  => 'Cancelled',
+        SubcontractStatus.draft      => 'Borrador',
+        SubcontractStatus.sent       => 'Enviado',
+        SubcontractStatus.signed     => 'Firmado',
+        SubcontractStatus.active     => 'Activo',
+        SubcontractStatus.completed  => 'Terminado',
+        SubcontractStatus.terminated => 'Rescindido',
+        SubcontractStatus.cancelled  => 'Cancelada',
       };
 
   Color get color => switch (this) {
@@ -131,10 +131,10 @@ class SubcontractSignature {
       );
 
   String get roleLabel => switch (role) {
-        'contractor' => 'Contractor',
-        'vendor'     => 'Vendor',
-        'client'     => 'Client',
-        'witness'    => 'Witness',
+        'contractor' => 'Contrata',
+        'vendor'     => 'Contrata',
+        'client'     => 'Cliente',
+        'witness'    => 'Testigo',
         _ => role,
       };
 }

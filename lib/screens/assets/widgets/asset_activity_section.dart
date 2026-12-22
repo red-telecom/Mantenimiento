@@ -6,6 +6,7 @@ import '../../../services/supabase/asset_event_service.dart';
 import '../../../services/supabase/user_service.dart';
 import '../../../theme/theme.dart';
 import '../../../utils/user_facing_error.dart';
+import '../../../utils/etiquetas.dart';
 
 /// Activity timeline for an asset — read-only feed of events from the
 /// `asset_events` audit log. Resolves actor names from the users table
@@ -40,7 +41,7 @@ class _AssetActivitySectionState extends State<AssetActivitySection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Activity',
+              'Actividad',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -55,7 +56,7 @@ class _AssetActivitySectionState extends State<AssetActivitySection> {
                     child: SelectableText(
                       UserFacingError.uiMessage(
                         snapshot.error,
-                        action: 'load activity',
+                        action: 'cargar la actividad',
                       ),
                     ),
                   );
@@ -77,7 +78,7 @@ class _AssetActivitySectionState extends State<AssetActivitySection> {
                   return const Padding(
                     padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
                     child: Text(
-                      'No activity yet.',
+                      'Todavía no hay actividad.',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
                   );
@@ -173,12 +174,12 @@ class _EventRow extends StatelessWidget {
   }
 
   String _actorLabel(AppUser? user) {
-    if (user == null) return 'Someone';
+    if (user == null) return 'Alguien';
     if (user.displayName != null && user.displayName!.isNotEmpty) {
       return user.displayName!;
     }
     if (user.email.isNotEmpty) return user.email;
-    return 'Someone';
+    return 'Alguien';
   }
 
   String _describeAction(AssetEvent event) {
@@ -186,61 +187,61 @@ class _EventRow extends StatelessWidget {
     switch (event.action) {
       case 'created':
         final name = p['name'] as String?;
-        return name == null ? 'created this equipment' : 'created "$name"';
+        return name == null ? 'creó este equipo' : 'created "$name"';
       case 'renamed':
         final from = p['from'] as String?;
         final to = p['to'] as String?;
         if (from != null && to != null) {
-          return 'renamed it from "$from" to "$to"';
+          return 'cambió su nombre de «$from» a «$to»';
         }
-        return 'renamed this equipment';
+        return 'cambió el nombre de este equipo';
       case 'status_changed':
         final from = p['from'] as String?;
         final to = p['to'] as String?;
         if (from != null && to != null) {
-          return 'changed status from $from to $to';
+          return 'cambió el estado de $from a $to';
         }
-        if (to != null) return 'changed status to $to';
-        return 'changed the status';
+        if (to != null) return 'cambió el estado a $to';
+        return 'cambió el estado';
       case 'category_changed':
         final to = p['to'] as String?;
         return to == null
-            ? 'changed the category'
-            : 'changed category to $to';
+            ? 'cambió la categoría'
+            : 'cambió la categoría a $to';
       case 'location_changed':
         final to = p['to'] as String?;
         return to == null || to.isEmpty
-            ? 'cleared the location'
-            : 'set location to "$to"';
+            ? 'borró la ubicación'
+            : 'cambió la ubicación a «$to»';
       case 'assigned_project':
-        return 'assigned to a project';
+        return 'lo asignó a un proyecto';
       case 'assigned_user':
-        return 'assigned to a team member';
+        return 'lo asignó a un miembro del equipo';
       case 'unassigned':
-        return 'unassigned this equipment';
+        return 'desasignó este equipo';
       case 'photo_added':
         final n = (p['count'] as num?)?.toInt() ?? 1;
-        return n == 1 ? 'added a photo' : 'added $n photos';
+        return n == 1 ? 'añadió una foto' : 'añadió $n fotos';
       case 'photo_removed':
         final n = (p['count'] as num?)?.toInt() ?? 1;
-        return n == 1 ? 'removed a photo' : 'removed $n photos';
+        return n == 1 ? 'quitó una foto' : 'quitó $n fotos';
       case 'tag_added':
         final tag = p['tag'] as String?;
-        return tag == null ? 'added a tag' : 'added tag "$tag"';
+        return tag == null ? 'añadió una etiqueta' : 'añadió la etiqueta «$tag»';
       case 'tag_removed':
         final tag = p['tag'] as String?;
-        return tag == null ? 'removed a tag' : 'removed tag "$tag"';
+        return tag == null ? 'quitó una etiqueta' : 'quitó la etiqueta «$tag»';
       case 'retired':
-        return 'marked this equipment retired';
+        return 'marcó este equipo como retirado';
       case 'restored':
         final to = p['status'] as String?;
-        return to == null ? 'restored this equipment' : 'restored it to $to';
+        return to == null ? 'restauró este equipo' : 'lo restauró a $to';
       case 'deleted':
-        return 'deleted this equipment';
+        return 'eliminó este equipo';
       case 'updated':
-        return 'updated the equipment';
+        return 'actualizó el equipo';
       default:
-        return event.action.replaceAll('_', ' ');
+        return etiqueta(event.action);
     }
   }
 
@@ -303,10 +304,10 @@ class _EventRow extends StatelessWidget {
   String _formatRelative(DateTime when) {
     final now = DateTime.now();
     final diff = now.difference(when);
-    if (diff.inSeconds < 60) return 'just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
-    return DateFormat('MMM d, y').format(when);
+    if (diff.inSeconds < 60) return 'ahora mismo';
+    if (diff.inMinutes < 60) return 'hace ${diff.inMinutes} min';
+    if (diff.inHours < 24) return 'hace ${diff.inHours} h';
+    if (diff.inDays < 7) return 'hace ${diff.inDays} d';
+    return DateFormat('d MMM y').format(when);
   }
 }

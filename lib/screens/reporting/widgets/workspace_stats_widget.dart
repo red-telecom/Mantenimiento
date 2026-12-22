@@ -25,34 +25,34 @@ class WorkspaceStatsWidget extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final currencyFormat = NumberFormat.currency(symbol: '\$', decimalDigits: 0);
+    final currencyFormat = NumberFormat.currency(symbol: '€', decimalDigits: 0);
 
     final cards = [
       _buildStatCard(
         context,
-        'Total Projects',
+        'Proyectos totales',
         stats!['totalProjects'].toString(),
         Icons.folder,
         AppColors.info,
       ),
       _buildStatCard(
         context,
-        'Active Projects',
+        'Proyectos activos',
         stats!['activeProjects'].toString(),
         Icons.folder_open,
         AppColors.success,
       ),
       _buildStatCard(
         context,
-        'Monthly Revenue',
+        'Ingresos mensuales',
         currencyFormat.format(stats!['monthlyRevenue']),
         Icons.attach_money,
         AppColors.messageAccent,
       ),
       _buildStatCard(
         context,
-        'Monthly Hours',
-        '${stats!['monthlyLaborHours'].toStringAsFixed(1)} hrs',
+        'Horas mensuales',
+        '${stats!['monthlyLaborHours'].toStringAsFixed(1)} h',
         Icons.access_time,
         AppColors.warning,
       ),

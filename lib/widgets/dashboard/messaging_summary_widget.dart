@@ -66,7 +66,7 @@ class MessagingSummaryWidget extends StatelessWidget {
                           const SizedBox(width: AppSpacing.iconGap),
                           const Expanded(
                             child: Text(
-                              'Inbox',
+                              'Bandeja de entrada',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -84,7 +84,7 @@ class MessagingSummaryWidget extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(AppRadius.full),
                                 ),
                                 child: Text(
-                                  '$totalUnread unread',
+                                  '$totalUnread sin leer',
                                   style: const TextStyle(
                                     color: AppColors.textOnPrimary,
                                     fontWeight: FontWeight.bold,
@@ -101,7 +101,7 @@ class MessagingSummaryWidget extends StatelessWidget {
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
                             onPressed: () => showMessagingPopup(context),
-                            child: const Text('View All'),
+                            child: const Text('Ver todo'),
                           ),
                         ],
                       ),
@@ -133,7 +133,7 @@ class MessagingSummaryWidget extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.all(AppSpacing.base),
         child: const Text(
-          'Unable to load messages',
+          'No se han podido cargar los mensajes',
           style: TextStyle(color: AppColors.textSecondary),
         ),
       );
@@ -162,7 +162,7 @@ class MessagingSummaryWidget extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               const Text(
-                'No messages yet',
+                'Todavía no hay mensajes',
                 style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 14,

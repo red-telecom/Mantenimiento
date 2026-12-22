@@ -11,7 +11,7 @@ import 'dashboard_widget_catalog.dart';
 class FieldTechnicianCatalog implements WidgetCatalogProvider {
   String projectTerminology;
 
-  FieldTechnicianCatalog({this.projectTerminology = 'Projects'});
+  FieldTechnicianCatalog({this.projectTerminology = 'Proyectos'});
 
   static const List<String> _defaultOrder = [
     'getting_started',
@@ -35,37 +35,37 @@ class FieldTechnicianCatalog implements WidgetCatalogProvider {
   ];
 
   static const Map<String, String> _labels = {
-    'getting_started': 'Getting Started',
-    'todays_schedule': "Today's Schedule",
-    'driving_directions': 'Driving Directions',
-    'safety_checklist': 'Safety Checklist',
-    'pending_forms': 'Pending Forms',
-    'job_site_weather': 'Job Site Weather',
-    'photo_upload_queue': 'Photo Upload Queue',
-    'material_usage': 'Material Usage',
-    'my_tasks': 'My Tasks',
-    'active_projects': 'Active Projects',
-    'messaging_summary': 'Messaging Summary',
-    'recent_activity': 'Recent Activity',
+    'getting_started': 'Primeros pasos',
+    'todays_schedule': "Planificación de hoy",
+    'driving_directions': 'Indicaciones para llegar',
+    'safety_checklist': 'Lista de seguridad',
+    'pending_forms': 'Formularios pendientes',
+    'job_site_weather': 'Tiempo en el emplazamiento',
+    'photo_upload_queue': 'Cola de subida de fotos',
+    'material_usage': 'Uso de material',
+    'my_tasks': 'Mis tareas',
+    'active_projects': 'Proyectos activos',
+    'messaging_summary': 'Resumen de mensajes',
+    'recent_activity': 'Actividad reciente',
   };
 
   static final Map<String, DashboardWidgetMeta> _widgets = {
     'getting_started': const DashboardWidgetMeta(
       id: 'getting_started',
-      label: 'Getting Started',
+      label: 'Primeros pasos',
       icon: Icons.rocket_launch,
       accentColor: AppColors.success,
-      description: 'Setup checklist to get your workspace ready',
+      description: 'Lista de configuración para preparar tu espacio de trabajo',
       defaultSize: 'full',
       defaultH: 3,
       autoHeight: true,
     ),
     'todays_schedule': const DashboardWidgetMeta(
       id: 'todays_schedule',
-      label: "Today's Schedule",
+      label: "Planificación de hoy",
       icon: Icons.calendar_today,
       accentColor: Color(0xFF2563EB),
-      description: 'Your jobs and tasks scheduled for today',
+      description: 'Tus trabajos y tareas planificados para hoy',
       defaultSize: 'full',
       defaultH: 3,
       needsProjectData: true,
@@ -74,10 +74,10 @@ class FieldTechnicianCatalog implements WidgetCatalogProvider {
     ),
     'driving_directions': const DashboardWidgetMeta(
       id: 'driving_directions',
-      label: 'Driving Directions',
+      label: 'Indicaciones para llegar',
       icon: Icons.directions_car,
       accentColor: Color(0xFF0891B2),
-      description: "Directions to today's job sites",
+      description: "Cómo llegar a los emplazamientos de hoy",
       needsProjectData: true,
       needsTaskData: true,
       defaultSize: 'full',
@@ -85,49 +85,49 @@ class FieldTechnicianCatalog implements WidgetCatalogProvider {
     ),
     'safety_checklist': const DashboardWidgetMeta(
       id: 'safety_checklist',
-      label: 'Safety Checklist',
+      label: 'Lista de seguridad',
       icon: Icons.health_and_safety,
       accentColor: AppColors.error,
-      description: 'Daily safety checks before work starts',
+      description: 'Comprobaciones de seguridad diarias antes de empezar a trabajar',
       defaultH: 3,
       autoHeight: true,
     ),
     'pending_forms': const DashboardWidgetMeta(
       id: 'pending_forms',
-      label: 'Pending Forms',
+      label: 'Formularios pendientes',
       icon: Icons.assignment,
       accentColor: AppColors.warningDark,
-      description: 'Field forms waiting to be filled out',
+      description: 'Formularios de campo pendientes de rellenar',
       needsProjectData: true,
       defaultH: 3,
       autoHeight: true,
     ),
     'job_site_weather': const DashboardWidgetMeta(
       id: 'job_site_weather',
-      label: 'Job Site Weather',
+      label: 'Tiempo en el emplazamiento',
       icon: Icons.wb_sunny,
       accentColor: Color(0xFFE8973A),
-      description: 'Weather at your assigned job sites',
+      description: 'El tiempo en los emplazamientos que tienes asignados',
       needsProjectData: true,
       defaultH: 2,
       minH: 2,
     ),
     'photo_upload_queue': const DashboardWidgetMeta(
       id: 'photo_upload_queue',
-      label: 'Photo Upload Queue',
+      label: 'Cola de subida de fotos',
       icon: Icons.camera_alt,
       accentColor: Color(0xFF4F46E5),
-      description: 'Photos waiting to upload from the field',
+      description: 'Fotos de campo pendientes de subir',
       needsProjectData: true,
       defaultH: 3,
       autoHeight: true,
     ),
     'material_usage': const DashboardWidgetMeta(
       id: 'material_usage',
-      label: 'Material Usage',
+      label: 'Uso de material',
       icon: Icons.inventory,
       accentColor: Color(0xFFE8973A),
-      description: 'Log materials used on the job',
+      description: 'Registra los materiales usados en el trabajo',
       defaultSize: 'full',
       defaultH: 3,
       needsProjectData: true,
@@ -135,10 +135,10 @@ class FieldTechnicianCatalog implements WidgetCatalogProvider {
     // Shared widgets from manager catalog.
     'my_tasks': const DashboardWidgetMeta(
       id: 'my_tasks',
-      label: 'My Tasks',
+      label: 'Mis tareas',
       icon: Icons.check_circle_outline,
       accentColor: AppColors.warningDark,
-      description: 'Tasks assigned to you, overdue first',
+      description: 'Tareas asignadas a ti, las vencidas primero',
       defaultSize: 'full',
       defaultH: 3,
       needsProjectData: true,
@@ -147,29 +147,29 @@ class FieldTechnicianCatalog implements WidgetCatalogProvider {
     ),
     'active_projects': const DashboardWidgetMeta(
       id: 'active_projects',
-      label: 'Active Projects',
+      label: 'Proyectos activos',
       icon: Icons.folder_open,
       accentColor: Color(0xFF0891B2),
-      description: 'Your in-progress Projects at a glance',
+      description: 'Tus proyectos en curso de un vistazo',
       needsProjectData: true,
       defaultH: 3,
       autoHeight: true,
     ),
     'messaging_summary': const DashboardWidgetMeta(
       id: 'messaging_summary',
-      label: 'Messaging Summary',
+      label: 'Resumen de mensajes',
       icon: Icons.chat_bubble_outline,
       accentColor: Color(0xFFDB2777),
-      description: 'Unread conversations and recent messages',
+      description: 'Conversaciones sin leer y mensajes recientes',
       defaultH: 2,
       autoHeight: true,
     ),
     'recent_activity': const DashboardWidgetMeta(
       id: 'recent_activity',
-      label: 'Recent Activity',
+      label: 'Actividad reciente',
       icon: Icons.timeline,
       accentColor: Color(0xFF4F46E5),
-      description: 'Latest changes across your workspace',
+      description: 'Últimos cambios en tu espacio de trabajo',
       defaultH: 3,
       autoHeight: true,
     ),
@@ -185,7 +185,7 @@ class FieldTechnicianCatalog implements WidgetCatalogProvider {
   Map<String, String> get labels => {
         for (final entry in _labels.entries)
           entry.key: entry.key == 'active_projects'
-              ? 'Active $projectTerminology'
+              ? '$projectTerminology activos'
               : entry.value,
       };
 
@@ -195,7 +195,7 @@ class FieldTechnicianCatalog implements WidgetCatalogProvider {
     if (id == 'active_projects' && base != null) {
       return DashboardWidgetMeta(
         id: base.id,
-        label: 'Active $projectTerminology',
+        label: '$projectTerminology activos',
         icon: base.icon,
         accentColor: base.accentColor,
         defaultSize: base.defaultSize,

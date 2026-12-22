@@ -120,7 +120,7 @@ class _TaskListToolbarState extends State<TaskListToolbar> {
             child: TableSearchField(
               controller: _searchController,
               onChanged: widget.onSearchChanged,
-              hintText: 'Search tasks...',
+              hintText: 'Buscar tareas...',
               height: TaskListToolbar.controlHeight,
             ),
           ),
@@ -128,7 +128,7 @@ class _TaskListToolbarState extends State<TaskListToolbar> {
         if (!widget.hideMyTasksFilter)
           ChoiceChip(
             label: Text(
-              widget.showMyTasks ? 'My Tasks' : 'All Tasks',
+              widget.showMyTasks ? 'Mis tareas' : 'Todas las tareas',
               style: TextStyle(
                 fontSize: 12,
                 color: widget.showMyTasks ? AppColors.secondary : chrome.text,
@@ -157,8 +157,8 @@ class _TaskListToolbarState extends State<TaskListToolbar> {
             ),
             onPressed: () => widget.onHideDoneToggled(!widget.hideDone),
             tooltip: widget.hideDone
-                ? 'Done tasks hidden'
-                : 'Showing done tasks',
+                ? 'Tareas terminadas ocultas'
+                : 'Mostrando tareas terminadas',
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -181,8 +181,8 @@ class _TaskListToolbarState extends State<TaskListToolbar> {
             ),
             onPressed: widget.onFitToScreenToggle,
             tooltip: widget.fitToScreen
-                ? 'Expand table (scrollable)'
-                : 'Fit to screen',
+                ? 'Ampliar tabla (con desplazamiento)'
+                : 'Ajustar a la pantalla',
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -191,7 +191,7 @@ class _TaskListToolbarState extends State<TaskListToolbar> {
         if (!widget.hideExpandCollapse)
           ViewIconButton(
             icon: widget.allExpanded ? Icons.unfold_less : Icons.unfold_more,
-            tooltip: widget.allExpanded ? 'Collapse all' : 'Expand all',
+            tooltip: widget.allExpanded ? 'Contraer todo' : 'Expandir todo',
             isSelected: false,
             onTap: widget.onToggleAllExpanded,
           ),
@@ -200,7 +200,7 @@ class _TaskListToolbarState extends State<TaskListToolbar> {
           IconButton(
             icon: Icon(Icons.download, size: 18, color: chrome.text),
             onPressed: widget.onExport,
-            tooltip: 'Export to CSV',
+            tooltip: 'Exportar a CSV',
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -221,7 +221,7 @@ class _TaskListToolbarState extends State<TaskListToolbar> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            '${widget.selectedCount} selected',
+            '${widget.selectedCount} seleccionadas',
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -234,7 +234,7 @@ class _TaskListToolbarState extends State<TaskListToolbar> {
             child: FilledButton.icon(
               onPressed: widget.onMassEdit,
               icon: const Icon(Icons.edit_outlined, size: 14),
-              label: const Text('Edit', style: TextStyle(fontSize: 12)),
+              label: const Text('Editar', style: TextStyle(fontSize: 12)),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                 minimumSize: Size.zero,
@@ -249,7 +249,7 @@ class _TaskListToolbarState extends State<TaskListToolbar> {
               child: FilledButton.icon(
                 onPressed: widget.onMassDelete,
                 icon: const Icon(Icons.delete_outline, size: 14),
-                label: const Text('Delete', style: TextStyle(fontSize: 12)),
+                label: const Text('Eliminar', style: TextStyle(fontSize: 12)),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.error,
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
@@ -268,7 +268,7 @@ class _TaskListToolbarState extends State<TaskListToolbar> {
               icon: const Icon(Icons.close, size: 14),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
-              tooltip: 'Clear selection',
+              tooltip: 'Borrar selección',
               color: AppColors.secondary,
             ),
           ),
@@ -288,7 +288,7 @@ class _TaskListToolbarState extends State<TaskListToolbar> {
             ? chrome.text
             : AppColors.secondary,
       ),
-      tooltip: 'Toggle columns',
+      tooltip: 'Mostrar u ocultar columnas',
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
       position: PopupMenuPosition.under,
@@ -330,21 +330,21 @@ class _TaskListToolbarState extends State<TaskListToolbar> {
       width: 200,
       height: TaskListToolbar.controlHeight,
       items: const [
-        DropdownMenuItem(value: GroupBy.phase, child: Text('Group by Phase')),
-        DropdownMenuItem(value: GroupBy.status, child: Text('Group by Status')),
+        DropdownMenuItem(value: GroupBy.phase, child: Text('Agrupar por fase')),
+        DropdownMenuItem(value: GroupBy.status, child: Text('Agrupar por estado')),
         DropdownMenuItem(
           value: GroupBy.priority,
-          child: Text('Group by Priority'),
+          child: Text('Agrupar por prioridad'),
         ),
         DropdownMenuItem(
           value: GroupBy.assignee,
-          child: Text('Group by Assignee'),
+          child: Text('Agrupar por responsable'),
         ),
         DropdownMenuItem(
           value: GroupBy.property,
-          child: Text('Group by Property'),
+          child: Text('Agrupar por inmueble'),
         ),
-        DropdownMenuItem(value: GroupBy.none, child: Text('No Grouping')),
+        DropdownMenuItem(value: GroupBy.none, child: Text('Sin agrupar')),
       ],
       onChanged: (value) {
         if (value != null) widget.onGroupByChanged(value);

@@ -123,22 +123,22 @@ class InventoryItem {
 /// so users can extend at any time via free entry.
 class InventoryItemCategory {
   static const all = <String, String>{
-    'antimicrobial': 'Antimicrobial / Biocide',
-    'ppe': 'PPE & Safety',
-    'plastic_sheeting': 'Plastic Sheeting & Containment',
-    'drywall': 'Drywall & Joint Compound',
-    'lumber': 'Lumber & Framing',
-    'fasteners': 'Fasteners & Hardware',
-    'cleaning': 'Cleaning Supplies',
-    'paint': 'Paint & Finishes',
-    'flooring': 'Flooring Materials',
-    'electrical': 'Electrical Supplies',
-    'plumbing': 'Plumbing Supplies',
-    'tools_consumable': 'Consumable Tools (blades, bits)',
-    'water_damage': 'Water Damage Supplies',
-    'mold_remediation': 'Mold Remediation',
-    'fire_smoke': 'Fire & Smoke Restoration',
-    'other': 'Other',
+    'antimicrobial': 'Antimicrobianos / biocidas',
+    'ppe': 'EPI y seguridad',
+    'plastic_sheeting': 'Láminas de plástico y confinamiento',
+    'drywall': 'Pladur y pasta de juntas',
+    'lumber': 'Madera y estructura',
+    'fasteners': 'Tornillería y herrajes',
+    'cleaning': 'Productos de limpieza',
+    'paint': 'Pintura y acabados',
+    'flooring': 'Materiales para suelos',
+    'electrical': 'Material eléctrico',
+    'plumbing': 'Material de fontanería',
+    'tools_consumable': 'Herramientas consumibles (hojas, brocas)',
+    'water_damage': 'Material para daños por agua',
+    'mold_remediation': 'Eliminación de moho',
+    'fire_smoke': 'Restauración tras incendio y humo',
+    'other': 'Otros',
   };
 
   static String displayNameFor(String key) =>

@@ -153,7 +153,7 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
       id: _uuid.v4(),
       type: DocumentLineItemType.group,
       sortOrder: _topLevelItems.length,
-      name: 'New Group',
+      name: 'Grupo nuevo',
     );
     setState(() {
       _items.add(newGroup);
@@ -170,7 +170,7 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
       type: DocumentLineItemType.item,
       parentId: parentId,
       sortOrder: siblings.length,
-      name: 'New Item',
+      name: 'Artículo nuevo',
       quantity: 1.0,
       unitPrice: 0.0,
     );
@@ -282,7 +282,7 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Please select a ${_projectTerminologySingular.toLowerCase()} first',
+            'Selecciona primero un ${_projectTerminologySingular.toLowerCase()}',
           ),
         ),
       );
@@ -415,9 +415,7 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Prices entered here are for your internal estimate and '
-                    'are not sent to the vendor. The vendor will fill in '
-                    'their bid prices per line.',
+                    'Los precios introducidos aquí son para tu estimación interna y no se envían a la contrata. La contrata indicará sus precios de oferta en cada línea.',
                     style: TextStyle(
                       fontSize: 12,
                       color: colorScheme.onSurface,
@@ -511,7 +509,7 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
                       _ToolbarButton(
                         onPressed: _importFromBudget,
                         icon: Icons.download_rounded,
-                        label: 'Budget',
+                        label: 'Presupuesto',
                         isPrimary: true,
                         colorScheme: colorScheme,
                       ),
@@ -533,7 +531,7 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
                       _ToolbarButton(
                         onPressed: _addGroup,
                         icon: Icons.create_new_folder_outlined,
-                        label: 'Group',
+                        label: 'Grupo',
                         colorScheme: colorScheme,
                       ),
                       SizedBox(
@@ -547,7 +545,7 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
                       _ToolbarButton(
                         onPressed: () => _addItem(),
                         icon: Icons.add,
-                        label: 'Item',
+                        label: 'Elemento',
                         colorScheme: colorScheme,
                       ),
                     ],
@@ -572,12 +570,12 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'No line items yet',
+                    'Todavía no hay conceptos',
                     style: TextStyle(color: colorScheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Add items manually or import from the ${_projectTerminologySingular.toLowerCase()} budget',
+                    'Añade artículos manualmente o impórtalos del presupuesto del ${_projectTerminologySingular.toLowerCase()}',
                     style: TextStyle(
                       fontSize: 12,
                       color: colorScheme.onSurfaceVariant.withValues(
@@ -619,14 +617,14 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${_items.where((i) => i.isItem && i.isVisible).length} items',
+                '${_items.where((i) => i.isItem && i.isVisible).length} artículos',
                 style: TextStyle(color: colorScheme.onSurfaceVariant),
               ),
               if (!isBidRequest)
                 Row(
                   children: [
                     const Text(
-                      'Total: ',
+                      'Total:',
                       style: TextStyle(fontWeight: FontWeight.w500),
                     ),
                     Text(
@@ -641,7 +639,7 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
                 )
               else
                 Text(
-                  'Internal estimate: ${_formatCurrency(total)}',
+                  'Estimación interna: ${_formatCurrency(total)}',
                   style: TextStyle(
                     fontSize: 12,
                     fontStyle: FontStyle.italic,
@@ -747,8 +745,8 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
                         onTap: () => _toggleTaxable(item.id),
                         child: Tooltip(
                           message: item.isTaxable
-                              ? 'Taxable — tap to exempt'
-                              : 'Non-taxable — tap to tax',
+                              ? 'Sujeto a impuestos: toca para eximir'
+                              : 'Exento de impuestos: toca para gravar',
                           child: Icon(
                             item.isTaxable ? Icons.percent : Icons.money_off,
                             size: 16,
@@ -849,7 +847,7 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
                         child: IconButton(
                           padding: EdgeInsets.zero,
                           icon: const Icon(Icons.add, size: 18),
-                          tooltip: 'Add item to group',
+                          tooltip: 'Añadir artículo al grupo',
                           onPressed: () => _addItem(parentId: item.id),
                           visualDensity: VisualDensity.compact,
                         ),
@@ -866,7 +864,7 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
                           size: 18,
                           color: colorScheme.error,
                         ),
-                        tooltip: 'Remove',
+                        tooltip: 'Quitar',
                         onPressed: () => _deleteItem(item.id),
                         visualDensity: VisualDensity.compact,
                       ),
@@ -933,7 +931,7 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
                                 borderRadius: BorderRadius.circular(AppRadius.r12),
                               ),
                               child: Text(
-                                'Customized',
+                                'Personalizado',
                                 style: TextStyle(
                                   fontSize: isNarrow ? 10 : 11,
                                   color: colorScheme.onTertiaryContainer,
@@ -953,8 +951,8 @@ class _DocumentLineItemEditorState extends State<DocumentLineItemEditor> {
                                   )
                                 : null,
                             tooltip: budgetReference == null
-                                ? 'Budget source unavailable'
-                                : 'Reset to budget values',
+                                ? 'Origen del presupuesto no disponible'
+                                : 'Restablecer los valores del presupuesto',
                             onPressed: budgetReference == null
                                 ? null
                                 : () => _resetToBudgetValues(item),
@@ -1265,10 +1263,9 @@ class _BudgetImportDialogState extends State<_BudgetImportDialog> {
     // in the budget is approved yet, so a CO has nothing to amend. Tell
     // the user instead of leaving them at a blank "all imported" screen.
     if (widget.requireApproved && _totalCandidateCount == 0) {
-      return 'No approved budget items yet. A change order can only amend '
-          'items already contracted via a signed / approved document.';
+      return 'Todavía no hay partidas de presupuesto aprobadas. Una modificación de contrato solo puede cambiar partidas ya contratadas mediante un documento firmado o aprobado.';
     }
-    return 'All budget items already imported';
+    return 'Ya se han importado todas las partidas del presupuesto';
   }
 
   @override
@@ -1302,8 +1299,8 @@ class _BudgetImportDialogState extends State<_BudgetImportDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(widget.requireApproved
-          ? 'Pick an approved budget item to amend'
-          : 'Import from Budget'),
+          ? 'Elige una partida aprobada del presupuesto para modificarla'
+          : 'Importar del presupuesto'),
       content: SizedBox(
         width: 500,
         height: 400,
@@ -1359,7 +1356,7 @@ class _BudgetImportDialogState extends State<_BudgetImportDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         ElevatedButton(
           onPressed: _selectedIds.isEmpty
@@ -1386,7 +1383,7 @@ class _BudgetImportDialogState extends State<_BudgetImportDialog> {
                   Navigator.pop(context, selectedItems);
                 },
           child: Text(
-            'Import ${_selectedIds.isEmpty ? '' : '(${_selectedIds.length})'}',
+            'Importar ${_selectedIds.isEmpty ? '' : '(${_selectedIds.length})'}',
           ),
         ),
       ],

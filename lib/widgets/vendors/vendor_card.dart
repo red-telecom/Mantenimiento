@@ -106,7 +106,7 @@ class VendorCard extends StatelessWidget {
                                   ),
                                   SizedBox(width: 4),
                                   Text(
-                                    'Alert',
+                                    'Alerta',
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: AppColors.errorDark,
@@ -287,7 +287,7 @@ class VendorCard extends StatelessWidget {
                                   ),
                                 ),
                                 child: const Text(
-                                  'Preferred',
+                                  'Preferida',
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: AppColors.warningDark,
@@ -321,7 +321,7 @@ class VendorCard extends StatelessWidget {
       items.add(
         const EntityCardActionItem(
           value: 'edit',
-          label: 'Edit',
+          label: 'Editar',
           icon: Icons.edit,
         ),
       );
@@ -330,7 +330,7 @@ class VendorCard extends StatelessWidget {
     items.add(
       const EntityCardActionItem(
         value: 'details',
-        label: 'View details',
+        label: 'Ver detalles',
         icon: Icons.open_in_new,
       ),
     );
@@ -339,7 +339,7 @@ class VendorCard extends StatelessWidget {
       items.add(
         EntityCardActionItem(
           value: 'archive',
-          label: vendor.isActive ? 'Archive' : 'Restore',
+          label: vendor.isActive ? 'Archivar' : 'Restaurar',
           icon: vendor.isActive ? Icons.archive_outlined : Icons.unarchive,
           isDestructive: vendor.isActive,
         ),

@@ -68,7 +68,7 @@ class MessageContextMenu extends StatelessWidget {
           if (!_isDeleted) ...[
             _MenuItem(
               icon: Icons.reply,
-              label: 'Reply',
+              label: 'Responder',
               onTap: () {
                 Navigator.of(context).pop();
                 onAction?.call(MessageAction.reply);
@@ -76,7 +76,7 @@ class MessageContextMenu extends StatelessWidget {
             ),
             _MenuItem(
               icon: Icons.emoji_emotions_outlined,
-              label: 'React',
+              label: 'Reaccionar',
               onTap: () async {
                 Navigator.of(context).pop();
                 final emoji = await showReactionPicker(context);
@@ -85,7 +85,7 @@ class MessageContextMenu extends StatelessWidget {
             ),
             _MenuItem(
               icon: Icons.copy_outlined,
-              label: 'Copy',
+              label: 'Copiar',
               onTap: () {
                 Navigator.of(context).pop();
                 Clipboard.setData(ClipboardData(text: message.content));
@@ -94,7 +94,7 @@ class MessageContextMenu extends StatelessWidget {
             ),
             _MenuItem(
               icon: Icons.forward,
-              label: 'Forward',
+              label: 'Adelante',
               onTap: () {
                 Navigator.of(context).pop();
                 onAction?.call(MessageAction.forward);
@@ -104,7 +104,7 @@ class MessageContextMenu extends StatelessWidget {
               icon: message.isPinned
                   ? Icons.push_pin
                   : Icons.push_pin_outlined,
-              label: message.isPinned ? 'Unpin from conversation' : 'Pin to conversation',
+              label: message.isPinned ? 'Desfijar de la conversación' : 'Fijar en la conversación',
               onTap: () {
                 Navigator.of(context).pop();
                 onAction?.call(message.isPinned
@@ -114,7 +114,7 @@ class MessageContextMenu extends StatelessWidget {
             ),
             _MenuItem(
               icon: isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-              label: isBookmarked ? 'Remove from saved' : 'Save for later',
+              label: isBookmarked ? 'Quitar de guardados' : 'Guardar para más tarde',
               onTap: () {
                 Navigator.of(context).pop();
                 onAction?.call(isBookmarked
@@ -127,7 +127,7 @@ class MessageContextMenu extends StatelessWidget {
             const Divider(height: 1),
             _MenuItem(
               icon: Icons.edit_outlined,
-              label: 'Edit',
+              label: 'Editar',
               onTap: () {
                 Navigator.of(context).pop();
                 onAction?.call(MessageAction.edit);
@@ -135,7 +135,7 @@ class MessageContextMenu extends StatelessWidget {
             ),
             _MenuItem(
               icon: Icons.delete_outline,
-              label: 'Delete',
+              label: 'Eliminar',
               iconColor: AppColors.error,
               labelColor: AppColors.error,
               onTap: () {
@@ -273,17 +273,17 @@ Future<void> handleMessageAction({
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Delete message'),
-          content: const Text('This message will be shown as deleted to everyone.'),
+          title: const Text('Eliminar mensaje'),
+          content: const Text('Todos verán este mensaje como eliminado.'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             TextButton(
               style: TextButton.styleFrom(foregroundColor: AppColors.error),
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Delete'),
+              child: const Text('Eliminar'),
             ),
           ],
         ),
@@ -298,7 +298,7 @@ Future<void> handleMessageAction({
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Copied to clipboard'),
+            content: Text('Copiado al portapapeles'),
             duration: Duration(seconds: 1),
           ),
         );
@@ -314,7 +314,7 @@ Future<void> handleMessageAction({
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Message pinned'),
+              content: Text('Mensaje fijado'),
               duration: Duration(seconds: 1),
             ),
           );
@@ -322,7 +322,7 @@ Future<void> handleMessageAction({
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not pin: $e')),
+            SnackBar(content: Text('No se ha podido fijar: $e')),
           );
         }
       }
@@ -334,7 +334,7 @@ Future<void> handleMessageAction({
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Message unpinned'),
+              content: Text('Mensaje desfijado'),
               duration: Duration(seconds: 1),
             ),
           );
@@ -342,7 +342,7 @@ Future<void> handleMessageAction({
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not unpin: $e')),
+            SnackBar(content: Text('No se ha podido desfijar: $e')),
           );
         }
       }
@@ -359,7 +359,7 @@ Future<void> handleMessageAction({
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Saved'),
+              content: Text('Guardado'),
               duration: Duration(seconds: 1),
             ),
           );
@@ -367,7 +367,7 @@ Future<void> handleMessageAction({
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not save: $e')),
+            SnackBar(content: Text('No se ha podido guardar: $e')),
           );
         }
       }
@@ -382,7 +382,7 @@ Future<void> handleMessageAction({
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Removed from saved'),
+              content: Text('Quitado de guardados'),
               duration: Duration(seconds: 1),
             ),
           );
@@ -390,7 +390,7 @@ Future<void> handleMessageAction({
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not remove: $e')),
+            SnackBar(content: Text('No se ha podido quitar: $e')),
           );
         }
       }

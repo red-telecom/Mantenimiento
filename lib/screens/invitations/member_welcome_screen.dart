@@ -85,7 +85,7 @@ class _MemberWelcomeScreenState extends State<MemberWelcomeScreen> {
         setState(() => _isUploadingImage = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to upload photo: $e'),
+            content: Text('No se ha podido subir la foto: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -119,7 +119,7 @@ class _MemberWelcomeScreenState extends State<MemberWelcomeScreen> {
         setState(() => _isSaving = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Something went wrong: $e'),
+            content: Text('Algo ha fallado: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -167,7 +167,7 @@ class _MemberWelcomeScreenState extends State<MemberWelcomeScreen> {
                     const SizedBox(height: 24),
 
                     Text(
-                      'Welcome to ${widget.workspaceName}!',
+                      '¡Te damos la bienvenida a ${widget.workspaceName}!',
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -175,7 +175,7 @@ class _MemberWelcomeScreenState extends State<MemberWelcomeScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Set up your profile so your team knows who you are.',
+                      'Configura tu perfil para que tu equipo sepa quién eres.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -235,7 +235,7 @@ class _MemberWelcomeScreenState extends State<MemberWelcomeScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Add a photo',
+                      'Añadir una foto',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.textTertiary,
                       ),
@@ -247,7 +247,7 @@ class _MemberWelcomeScreenState extends State<MemberWelcomeScreen> {
                       controller: _nameController,
                       textCapitalization: TextCapitalization.words,
                       decoration: const InputDecoration(
-                        labelText: 'Your Name',
+                        labelText: 'Tu nombre',
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.person_outline),
                       ),
@@ -262,7 +262,7 @@ class _MemberWelcomeScreenState extends State<MemberWelcomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Appearance',
+                              'Apariencia',
                               style: Theme.of(context).textTheme.labelLarge
                                   ?.copyWith(fontWeight: FontWeight.w600),
                             ),
@@ -274,12 +274,12 @@ class _MemberWelcomeScreenState extends State<MemberWelcomeScreen> {
                               segments: const [
                                 ButtonSegment(
                                   value: true,
-                                  label: Text('Dark'),
+                                  label: Text('Oscuro'),
                                   icon: Icon(Icons.dark_mode_outlined),
                                 ),
                                 ButtonSegment(
                                   value: false,
-                                  label: Text('Light'),
+                                  label: Text('Claro'),
                                   icon: Icon(Icons.light_mode_outlined),
                                 ),
                               ],
@@ -315,7 +315,7 @@ class _MemberWelcomeScreenState extends State<MemberWelcomeScreen> {
                                 ),
                               )
                             : const Text(
-                                'Get Started',
+                                'Empezar',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,

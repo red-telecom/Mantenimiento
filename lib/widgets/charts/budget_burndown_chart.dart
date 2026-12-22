@@ -95,7 +95,7 @@ class _BudgetBurndownChartState extends State<BudgetBurndownChart> {
               const Icon(Icons.trending_down, size: 20, color: AppColors.textSecondary),
               const SizedBox(width: 8),
               Text(
-                'Budget Burn-down',
+                'Consumo del presupuesto',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -124,7 +124,7 @@ class _BudgetBurndownChartState extends State<BudgetBurndownChart> {
                   const Icon(Icons.trending_down, size: 20, color: AppColors.textSecondary),
                   const SizedBox(width: 8),
                   Text(
-                    'Budget Burn-down',
+                    'Consumo del presupuesto',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -133,8 +133,7 @@ class _BudgetBurndownChartState extends State<BudgetBurndownChart> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'No costs logged yet. The burn-down charts actual spend '
-                'against your budget once time or expenses are recorded.',
+                'Aún no se han registrado costes. El gráfico de consumo compara el gasto real con tu presupuesto cuando se registren horas o gastos.',
                 style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 14,
@@ -163,7 +162,7 @@ class _BudgetBurndownChartState extends State<BudgetBurndownChart> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Budget Burn-down',
+                  'Consumo del presupuesto',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -174,9 +173,9 @@ class _BudgetBurndownChartState extends State<BudgetBurndownChart> {
             // Legend
             Row(
               children: [
-                _legendItem('Budget Baseline', AppColors.textTertiary),
+                _legendItem('Línea base del presupuesto', AppColors.textTertiary),
                 const SizedBox(width: 16),
-                _legendItem('Actual Labor Spend', AppColors.info),
+                _legendItem('Gasto real en mano de obra', AppColors.info),
               ],
             ),
             const SizedBox(height: 16),
@@ -281,7 +280,7 @@ class _BudgetBurndownChartState extends State<BudgetBurndownChart> {
                 return Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
-                    DateFormat('MMM d').format(date),
+                    DateFormat('d MMM').format(date),
                     style: TextStyle(
                       fontSize: 10,
                       color: AppColors.textTertiary,

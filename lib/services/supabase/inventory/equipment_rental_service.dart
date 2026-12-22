@@ -75,13 +75,13 @@ class SupabaseEquipmentRentalService {
   Future<EquipmentRental> closeRental(
     EquipmentRental rental, {
     DateTime? endDate,
-    String assetName = 'Equipment rental',
+    String assetName = 'Alquiler de equipos',
   }) async {
     final close = endDate ?? DateTime.now();
     final closed = rental.copyWith(endDate: close);
     final days = closed.daysBilled();
     final description =
-        '$assetName rental ($days day${days == 1 ? '' : 's'})';
+        'Alquiler de $assetName ($days ${days == 1 ? 'día' : 'días'})';
     final endDateStr =
         '${close.year.toString().padLeft(4, '0')}-${close.month.toString().padLeft(2, '0')}-${close.day.toString().padLeft(2, '0')}';
 

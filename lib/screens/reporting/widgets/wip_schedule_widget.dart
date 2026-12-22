@@ -18,7 +18,7 @@ class WipScheduleWidget extends StatefulWidget {
 }
 
 class _WipScheduleWidgetState extends State<WipScheduleWidget> {
-  static final _currency = NumberFormat.currency(symbol: r'$', decimalDigits: 0);
+  static final _currency = NumberFormat.currency(symbol: '€', decimalDigits: 0);
 
   bool _activeOnly = true;
 
@@ -40,7 +40,7 @@ class _WipScheduleWidgetState extends State<WipScheduleWidget> {
       return const Card(
         child: Padding(
           padding: EdgeInsets.all(AppSpacing.xxl),
-          child: Center(child: Text('No projects to report on yet.')),
+          child: Center(child: Text('Todavía no hay proyectos sobre los que informar.')),
         ),
       );
     }
@@ -61,7 +61,7 @@ class _WipScheduleWidgetState extends State<WipScheduleWidget> {
               children: [
                 Expanded(
                   child: Text(
-                    'WIP Schedule',
+                    'Informe de obra en curso',
                     style: Theme.of(context)
                         .textTheme
                         .titleMedium
@@ -69,7 +69,7 @@ class _WipScheduleWidgetState extends State<WipScheduleWidget> {
                   ),
                 ),
                 FilterChip(
-                  label: const Text('Active projects only'),
+                  label: const Text('Solo proyectos activos'),
                   selected: _activeOnly,
                   onSelected: (v) => setState(() => _activeOnly = v),
                 ),
@@ -77,9 +77,7 @@ class _WipScheduleWidgetState extends State<WipScheduleWidget> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Percent complete is cost-basis (cost to date ÷ estimated '
-              'cost). Positive over/under = overbilled (billings ahead of '
-              'work); negative = underbilled (work ahead of billings).',
+              'El porcentaje terminado se calcula por costes (coste a la fecha ÷ coste estimado). Exceso/defecto positivo = sobrefacturado (la facturación va por delante del trabajo); negativo = infrafacturado (el trabajo va por delante de la facturación).',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 12),
@@ -91,16 +89,16 @@ class _WipScheduleWidgetState extends State<WipScheduleWidget> {
                 dataRowMaxHeight: 48,
                 columnSpacing: 24,
                 columns: const [
-                  DataColumn(label: Text('Project')),
-                  DataColumn(label: Text('Contract'), numeric: true),
-                  DataColumn(label: Text('Est. Cost'), numeric: true),
-                  DataColumn(label: Text('Cost to Date'), numeric: true),
-                  DataColumn(label: Text('Committed'), numeric: true),
-                  DataColumn(label: Text('% Compl.'), numeric: true),
-                  DataColumn(label: Text('Earned'), numeric: true),
-                  DataColumn(label: Text('Billed'), numeric: true),
-                  DataColumn(label: Text('Collected'), numeric: true),
-                  DataColumn(label: Text('Over/(Under)'), numeric: true),
+                  DataColumn(label: Text('Proyecto')),
+                  DataColumn(label: Text('Contrato'), numeric: true),
+                  DataColumn(label: Text('Coste est.'), numeric: true),
+                  DataColumn(label: Text('Coste a la fecha'), numeric: true),
+                  DataColumn(label: Text('Comprometido'), numeric: true),
+                  DataColumn(label: Text('% term.'), numeric: true),
+                  DataColumn(label: Text('Devengado'), numeric: true),
+                  DataColumn(label: Text('Facturado'), numeric: true),
+                  DataColumn(label: Text('Cobrado'), numeric: true),
+                  DataColumn(label: Text('Exceso/(Defecto)'), numeric: true),
                 ],
                 rows: [
                   for (final row in rows) _dataRow(row),

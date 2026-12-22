@@ -84,7 +84,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to load automations: $e'),
+          content: Text('No se han podido cargar las automatizaciones: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -106,7 +106,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to update rule: $e'),
+          content: Text('No se ha podido actualizar la regla: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -117,17 +117,17 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Rule?'),
-        content: Text('Delete "${rule.name}" permanently?'),
+        title: const Text('¿Eliminar regla?'),
+        content: Text('¿Eliminar «${rule.name}» definitivamente?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -143,7 +143,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to delete rule: $e'),
+          content: Text('No se ha podido eliminar la regla: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -194,12 +194,12 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
     final notificationTitleController = TextEditingController(
       text:
           (firstAction?.payload['title'] as String?) ??
-          'Task needs attention: {task_title}',
+          'La tarea requiere atención: {task_title}',
     );
     final notificationBodyController = TextEditingController(
       text:
           (firstAction?.payload['body'] as String?) ??
-          'Status changed from {from_status} to {to_status}',
+          'El estado ha cambiado de {from_status} a {to_status}',
     );
     var notificationUsersCsv = _csvFromDynamicList(
       firstAction?.payload['target_user_ids'],
@@ -208,12 +208,12 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
     final createTaskTitleController = TextEditingController(
       text:
           (firstAction?.payload['title'] as String?) ??
-          'Follow up on {task_title}',
+          'Hacer seguimiento de {task_title}',
     );
     final createTaskDescriptionController = TextEditingController(
       text:
           (firstAction?.payload['description'] as String?) ??
-          'Created by automation rule.',
+          'Creada por una regla de automatización.',
     );
     var createTaskDueInDays =
         (firstAction?.payload['due_in_days'] as num?)?.toInt() ?? 1;
@@ -243,50 +243,49 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
     void applyTemplate(String key) {
       switch (key) {
         case 'blocked_task_alert':
-          nameController.text = 'Blocked Task Alert';
+          nameController.text = 'Aviso de tarea bloqueada';
           descriptionController.text =
-              'Notify assigned users when a task becomes blocked.';
+              'Avisar a los usuarios asignados cuando una tarea se bloquee.';
           triggerType = AutomationTriggerType.taskStatusChanged;
           actionType = AutomationActionType.createNotification;
           conditionFromStatus = '';
           conditionToStatus = 'stuck';
           notificationTarget = 'assigned_users';
-          notificationTitleController.text = 'Task blocked: {task_title}';
+          notificationTitleController.text = 'Tarea bloqueada: {task_title}';
           notificationBodyController.text =
-              'Task changed to blocked status and may need attention.';
+              'La tarea ha pasado a estar bloqueada y puede requerir atención.';
           break;
         case 'new_assignment_alert':
-          nameController.text = 'New Assignment Alert';
+          nameController.text = 'Aviso de nueva asignación';
           descriptionController.text =
-              'Notify users whenever they are assigned to a task.';
+              'Avisar a los usuarios cuando se les asigne una tarea.';
           triggerType = AutomationTriggerType.taskAssigned;
           actionType = AutomationActionType.createNotification;
           conditionFromStatus = '';
           conditionToStatus = '';
           notificationTarget = 'assigned_users';
-          notificationTitleController.text = 'You were assigned: {task_title}';
+          notificationTitleController.text = 'Te han asignado: {task_title}';
           notificationBodyController.text =
-              'Open the task to review scope and due date.';
+              'Abre la tarea para revisar el alcance y la fecha límite.';
           break;
         case 'invoice_overdue_alert':
-          nameController.text = 'Invoice Overdue Alert';
+          nameController.text = 'Aviso de factura vencida';
           descriptionController.text =
-              'Alert workspace admins when invoices become overdue.';
+              'Avisar a los administradores del espacio de trabajo cuando venzan facturas.';
           triggerType = AutomationTriggerType.invoiceStatusChanged;
           actionType = AutomationActionType.createNotification;
           conditionFromStatus = '';
           conditionToStatus = 'overdue';
           notificationTarget = 'workspace_admins';
           notificationTitleController.text =
-              'Invoice overdue: {invoice_number}';
+              'Factura vencida: {invoice_number}';
           notificationBodyController.text =
-              'Invoice moved to overdue status and needs follow-up.';
+              'La factura ha pasado a vencida y requiere seguimiento.';
           break;
         case 'new_job_schedule_template':
-          nameController.text = 'Preload Schedule on New Job';
+          nameController.text = 'Precargar planificación en proyectos nuevos';
           descriptionController.text =
-              'Apply a task group template automatically when a job is '
-              'created.';
+              'Aplicar automáticamente una plantilla de grupo de tareas al crear un proyecto.';
           triggerType = AutomationTriggerType.projectCreated;
           actionType = AutomationActionType.applyTaskTemplate;
           conditionFromStatus = '';
@@ -294,18 +293,17 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           applyTemplateIdController.text = '';
           break;
         case 'clockout_daily_log_reminder':
-          nameController.text = 'Daily Log Reminder';
+          nameController.text = 'Recordatorio de parte diario';
           descriptionController.text =
-              'Remind crew members to file a daily log when they clock out.';
+              'Recordar a los miembros de la cuadrilla que rellenen el parte diario al fichar la salida.';
           triggerType = AutomationTriggerType.timeEntryClockedOut;
           actionType = AutomationActionType.createNotification;
           conditionFromStatus = '';
           conditionToStatus = '';
           notificationTarget = 'actor';
-          notificationTitleController.text = 'Time to file your daily log';
+          notificationTitleController.text = 'Es hora de rellenar tu parte diario';
           notificationBodyController.text =
-              'You just clocked out. Take a minute to record today\'s '
-              'progress, photos, and any issues.';
+              'Acabas de fichar la salida. Dedica un minuto a anotar el avance de hoy, las fotos y cualquier incidencia.';
           break;
       }
 
@@ -345,7 +343,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(rule == null ? 'New Automation Rule' : 'Edit Rule'),
+          title: Text(rule == null ? 'Nueva regla de automatización' : 'Editar regla'),
           content: SizedBox(
             width: 680,
             child: SingleChildScrollView(
@@ -354,7 +352,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   StackedField(
-                    label: 'Rule Name',
+                    label: 'Nombre de la regla',
                     child: TextField(
                       controller: nameController,
                       autofocus: rule == null,
@@ -365,7 +363,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                   ),
                   const SizedBox(height: 12),
                   StackedField(
-                    label: 'Description (Optional)',
+                    label: 'Descripción (opcional)',
                     child: TextField(
                       controller: descriptionController,
                       decoration: const InputDecoration(
@@ -375,7 +373,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                   ),
                   const SizedBox(height: 12),
                   StackedField(
-                    label: 'Quick Template',
+                    label: 'Plantilla rápida',
                     child: DropdownButtonFormField<String>(
                       borderRadius: AppRadius.cardRadius,
                       initialValue: selectedTemplate,
@@ -383,26 +381,26 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                         border: OutlineInputBorder(),
                       ),
                       items: const [
-                        DropdownMenuItem(value: '', child: Text('None')),
+                        DropdownMenuItem(value: '', child: Text('Ninguno')),
                         DropdownMenuItem(
                           value: 'blocked_task_alert',
-                          child: Text('Blocked Task Alert'),
+                          child: Text('Aviso de tarea bloqueada'),
                         ),
                         DropdownMenuItem(
                           value: 'new_assignment_alert',
-                          child: Text('New Assignment Alert'),
+                          child: Text('Aviso de nueva asignación'),
                         ),
                         DropdownMenuItem(
                           value: 'invoice_overdue_alert',
-                          child: Text('Invoice Overdue Alert'),
+                          child: Text('Aviso de factura vencida'),
                         ),
                         DropdownMenuItem(
                           value: 'new_job_schedule_template',
-                          child: Text('Preload Schedule on New Job'),
+                          child: Text('Precargar planificación en proyectos nuevos'),
                         ),
                         DropdownMenuItem(
                           value: 'clockout_daily_log_reminder',
-                          child: Text('Daily Log Reminder on Clock-Out'),
+                          child: Text('Recordatorio de parte diario al fichar la salida'),
                         ),
                       ],
                       onChanged: (value) {
@@ -419,7 +417,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                   ),
                   const SizedBox(height: 12),
                   StackedField(
-                    label: 'Trigger',
+                    label: 'Desencadenante',
                     child: DropdownButtonFormField<AutomationTriggerType>(
                       borderRadius: AppRadius.cardRadius,
                       initialValue: triggerType,
@@ -442,7 +440,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                   ),
                   const SizedBox(height: 12),
                   StackedField(
-                    label: 'Action',
+                    label: 'Acción',
                     child: DropdownButtonFormField<AutomationActionType>(
                       borderRadius: AppRadius.cardRadius,
                       initialValue: actionType,
@@ -472,9 +470,9 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                   const SizedBox(height: 12),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Advanced JSON Mode'),
+                    title: const Text('Modo JSON avanzado'),
                     subtitle: const Text(
-                      'Use raw JSON for custom/edge-case conditions and payloads',
+                      'Usar JSON sin formato para condiciones y datos personalizados o poco habituales',
                     ),
                     value: advancedMode,
                     onChanged: (value) {
@@ -572,21 +570,21 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                     ),
                   ] else ...[
                     StackedField(
-                      label: 'Conditions JSON',
+                      label: 'JSON de condiciones',
                       child: TextField(
                         controller: conditionsController,
                         minLines: 4,
                         maxLines: 10,
                         decoration: const InputDecoration(
                           helperText:
-                              'Example: {"project_id":"...","from_status":"not_started","to_status":"stuck"}',
+                              'Ejemplo: {"project_id":"...","from_status":"not_started","to_status":"stuck"}',
                           border: OutlineInputBorder(),
                         ),
                       ),
                     ),
                     const SizedBox(height: 12),
                     StackedField(
-                      label: 'Action Payload JSON',
+                      label: 'JSON con los datos de la acción',
                       child: TextField(
                         controller: payloadController,
                         minLines: 5,
@@ -604,19 +602,19 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             FilledButton(
               onPressed: () {
                 if (nameController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Rule name is required')),
+                    const SnackBar(content: Text('El nombre de la regla es obligatorio')),
                   );
                   return;
                 }
                 Navigator.pop(context, true);
               },
-              child: const Text('Save'),
+              child: const Text('Guardar'),
             ),
           ],
         ),
@@ -632,11 +630,11 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
       if (advancedMode) {
         conditions = _parseJsonMap(
           conditionsController.text,
-          field: 'Conditions',
+          field: 'Condiciones',
         );
         payload = _parseJsonMap(
           payloadController.text,
-          field: 'Action payload',
+          field: 'Datos de la acción',
         );
       } else {
         conditions = _buildConditionsFromGuided(
@@ -710,7 +708,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to save rule: $e'),
+          content: Text('No se ha podido guardar la regla: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -733,10 +731,10 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Conditions', style: Theme.of(context).textTheme.titleSmall),
+        Text('Condiciones', style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 8),
         StackedField(
-          label: '${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)} ID (optional)',
+          label: 'ID de ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)} (opcional)',
           child: TextFormField(
             initialValue: conditionProjectId,
             onChanged: onProjectChanged,
@@ -747,7 +745,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
             triggerType == AutomationTriggerType.invoiceStatusChanged) ...[
           const SizedBox(height: 8),
           StackedField(
-            label: 'From Status (optional)',
+            label: 'Estado de origen (opcional)',
             child: DropdownButtonFormField<String>(
               borderRadius: AppRadius.cardRadius,
               initialValue: conditionFromStatus.isEmpty
@@ -755,7 +753,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                   : conditionFromStatus,
               decoration: const InputDecoration(border: OutlineInputBorder()),
               items: [
-                const DropdownMenuItem(value: '', child: Text('Any')),
+                const DropdownMenuItem(value: '', child: Text('Cualquiera')),
                 ..._statusOptionsForTrigger(triggerType).map(
                   (status) => DropdownMenuItem(
                     value: status,
@@ -768,13 +766,13 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ),
           const SizedBox(height: 8),
           StackedField(
-            label: 'To Status (optional)',
+            label: 'Estado de destino (opcional)',
             child: DropdownButtonFormField<String>(
               borderRadius: AppRadius.cardRadius,
               initialValue: conditionToStatus.isEmpty ? '' : conditionToStatus,
               decoration: const InputDecoration(border: OutlineInputBorder()),
               items: [
-                const DropdownMenuItem(value: '', child: Text('Any')),
+                const DropdownMenuItem(value: '', child: Text('Cualquiera')),
                 ..._statusOptionsForTrigger(triggerType).map(
                   (status) => DropdownMenuItem(
                     value: status,
@@ -789,7 +787,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
         if (triggerType == AutomationTriggerType.taskAssigned) ...[
           const SizedBox(height: 8),
           StackedField(
-            label: 'Assigned User IDs (comma-separated, optional)',
+            label: 'ID de usuarios asignados (separados por comas, opcional)',
             child: TextFormField(
               initialValue: conditionAssignedUserAny,
               onChanged: onAssignedAnyChanged,
@@ -830,11 +828,11 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Action', style: Theme.of(context).textTheme.titleSmall),
+        Text('Acción', style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 8),
         if (actionType == AutomationActionType.createNotification) ...[
           StackedField(
-            label: 'Notify',
+            label: 'Avisar a',
             child: DropdownButtonFormField<String>(
               borderRadius: AppRadius.cardRadius,
               initialValue: notificationTarget,
@@ -842,16 +840,16 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
               items: const [
                 DropdownMenuItem(
                   value: 'assigned_users',
-                  child: Text('Assigned Users'),
+                  child: Text('Usuarios asignados'),
                 ),
                 DropdownMenuItem(
                   value: 'workspace_admins',
-                  child: Text('Workspace Admins'),
+                  child: Text('Administradores del espacio de trabajo'),
                 ),
-                DropdownMenuItem(value: 'actor', child: Text('Actor')),
+                DropdownMenuItem(value: 'actor', child: Text('Autor de la acción')),
                 DropdownMenuItem(
                   value: 'target_user_ids',
-                  child: Text('Specific Users'),
+                  child: Text('Usuarios concretos'),
                 ),
               ],
               onChanged: (value) =>
@@ -861,7 +859,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           if (notificationTarget == 'target_user_ids') ...[
             const SizedBox(height: 8),
             StackedField(
-              label: 'Target User IDs (comma-separated)',
+              label: 'ID de usuarios destinatarios (separados por comas)',
               child: TextFormField(
                 initialValue: notificationUsersCsv,
                 onChanged: onNotificationUsersChanged,
@@ -871,7 +869,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ],
           const SizedBox(height: 8),
           StackedField(
-            label: 'Notification Title',
+            label: 'Título de la notificación',
             child: TextField(
               controller: notificationTitleController,
               decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -879,7 +877,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ),
           const SizedBox(height: 8),
           StackedField(
-            label: 'Notification Body (optional)',
+            label: 'Texto de la notificación (opcional)',
             child: TextField(
               controller: notificationBodyController,
               decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -887,7 +885,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ),
         ] else if (actionType == AutomationActionType.createTask) ...[
           StackedField(
-            label: 'Task Title',
+            label: 'Título de la tarea',
             child: TextField(
               controller: createTaskTitleController,
               decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -895,7 +893,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ),
           const SizedBox(height: 8),
           StackedField(
-            label: 'Task Description (optional)',
+            label: 'Descripción de la tarea (opcional)',
             child: TextField(
               controller: createTaskDescriptionController,
               decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -903,13 +901,13 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ),
           const SizedBox(height: 8),
           StackedField(
-            label: 'Due In',
+            label: 'Vence en',
             child: DropdownButtonFormField<int>(
               borderRadius: AppRadius.cardRadius,
               initialValue: createTaskDueInDays,
               decoration: const InputDecoration(border: OutlineInputBorder()),
               items: const [
-                DropdownMenuItem(value: 0, child: Text('Today')),
+                DropdownMenuItem(value: 0, child: Text('Hoy')),
                 DropdownMenuItem(value: 1, child: Text('1 day')),
                 DropdownMenuItem(value: 2, child: Text('2 days')),
                 DropdownMenuItem(value: 3, child: Text('3 days')),
@@ -920,7 +918,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ),
           const SizedBox(height: 8),
           StackedField(
-            label: 'Initial Status',
+            label: 'Estado inicial',
             child: DropdownButtonFormField<String>(
               borderRadius: AppRadius.cardRadius,
               initialValue: createTaskStatus,
@@ -939,15 +937,15 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ),
           const SizedBox(height: 8),
           StackedField(
-            label: 'Initial Priority',
+            label: 'Prioridad inicial',
             child: DropdownButtonFormField<String>(
               borderRadius: AppRadius.cardRadius,
               initialValue: createTaskPriority,
               decoration: const InputDecoration(border: OutlineInputBorder()),
               items: const [
-                DropdownMenuItem(value: 'low', child: Text('Low')),
-                DropdownMenuItem(value: 'medium', child: Text('Medium')),
-                DropdownMenuItem(value: 'high', child: Text('High')),
+                DropdownMenuItem(value: 'low', child: Text('Baja')),
+                DropdownMenuItem(value: 'medium', child: Text('Media')),
+                DropdownMenuItem(value: 'high', child: Text('Alta')),
               ],
               onChanged: (value) =>
                   onCreateTaskPriorityChanged(value ?? 'medium'),
@@ -955,21 +953,21 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ),
         ] else if (actionType == AutomationActionType.updateField) ...[
           StackedField(
-            label: 'Entity',
+            label: 'Entidad',
             child: DropdownButtonFormField<String>(
               borderRadius: AppRadius.cardRadius,
               initialValue: updateFieldEntity,
               decoration: const InputDecoration(border: OutlineInputBorder()),
               items: const [
-                DropdownMenuItem(value: 'task', child: Text('Task')),
-                DropdownMenuItem(value: 'invoice', child: Text('Invoice')),
+                DropdownMenuItem(value: 'task', child: Text('Tarea')),
+                DropdownMenuItem(value: 'invoice', child: Text('Factura')),
               ],
               onChanged: (value) => onUpdateFieldEntityChanged(value ?? 'task'),
             ),
           ),
           const SizedBox(height: 8),
           StackedField(
-            label: 'Field Name',
+            label: 'Nombre del campo',
             child: TextField(
               controller: updateFieldNameController,
               decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -977,7 +975,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ),
           const SizedBox(height: 8),
           StackedField(
-            label: 'Field Value',
+            label: 'Valor del campo',
             child: TextField(
               controller: updateFieldValueController,
               decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -985,7 +983,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ),
         ] else if (actionType == AutomationActionType.applyTaskTemplate) ...[
           StackedField(
-            label: 'Task Group Template ID',
+            label: 'ID de la plantilla de grupo de tareas',
             child: TextField(
               controller: applyTemplateIdController,
               decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -993,14 +991,12 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Applies the saved task group template (tasks, phases, relative '
-            'dates, dependencies) to the project from the trigger. Copy the '
-            'template ID from the task template manager.',
+            'Aplica la plantilla de grupo de tareas guardada (tareas, fases, fechas relativas, dependencias) al proyecto del desencadenante. Copia el ID de la plantilla desde el gestor de plantillas de tareas.',
             style: TextStyle(fontSize: 12),
           ),
         ] else ...[
           StackedField(
-            label: 'Tag',
+            label: 'Etiqueta',
             child: TextField(
               controller: addTagController,
               decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -1008,7 +1004,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Note: Add tag execution is currently marked as skipped by backend.',
+            'Nota: el servidor marca actualmente como omitida la ejecución de «Añadir etiqueta».',
             style: TextStyle(fontSize: 12),
           ),
         ],
@@ -1026,9 +1022,9 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
   String _statusLabel(String value) {
     switch (value) {
       case 'not_started':
-        return 'Not Started';
+        return 'Sin empezar';
       case 'working_on_it':
-        return 'Working On It';
+        return 'En ello';
       default:
         return value[0].toUpperCase() + value.substring(1);
     }
@@ -1090,7 +1086,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           'target': notificationTarget,
           'title': notificationTitle.isNotEmpty
               ? notificationTitle
-              : 'Automation alert',
+              : 'Alerta de automatización',
         };
         if (notificationBody.isNotEmpty) {
           payload['body'] = notificationBody;
@@ -1103,7 +1099,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
         return {
           'title': createTaskTitle.isNotEmpty
               ? createTaskTitle
-              : 'Follow up on {task_title}',
+              : 'Hacer seguimiento de {task_title}',
           'description': createTaskDescription,
           'due_in_days': createTaskDueInDays,
           'status': createTaskStatus,
@@ -1144,7 +1140,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
   Map<String, dynamic> _parseJsonMap(String raw, {required String field}) {
     final decoded = jsonDecode(raw);
     if (decoded is! Map) {
-      throw FormatException('$field must be a JSON object.');
+      throw FormatException('$field debe ser un objeto JSON.');
     }
     return Map<String, dynamic>.from(decoded);
   }
@@ -1156,13 +1152,13 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
       case AutomationActionType.createNotification:
         return {
           'target': 'assigned_users',
-          'title': 'Task needs attention: {task_title}',
-          'body': 'Status changed from {from_status} to {to_status}',
+          'title': 'La tarea requiere atención: {task_title}',
+          'body': 'El estado ha cambiado de {from_status} a {to_status}',
         };
       case AutomationActionType.createTask:
         return {
-          'title': 'Follow up on {task_title}',
-          'description': 'Created by automation rule.',
+          'title': 'Hacer seguimiento de {task_title}',
+          'description': 'Creada por una regla de automatización.',
           'due_in_days': 1,
           'status': 'not_started',
           'priority': 'medium',
@@ -1179,36 +1175,36 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
   String _triggerLabel(AutomationTriggerType type) {
     switch (type) {
       case AutomationTriggerType.taskStatusChanged:
-        return 'Task Status Changed';
+        return 'Cambio de estado de tarea';
       case AutomationTriggerType.taskAssigned:
-        return 'Task Assigned';
+        return 'Tarea asignada';
       case AutomationTriggerType.taskDueOverdue:
-        return 'Task Overdue';
+        return 'Tarea vencida';
       case AutomationTriggerType.invoiceStatusChanged:
-        return 'Invoice Status Changed';
+        return 'Cambio de estado de factura';
       case AutomationTriggerType.opportunityCreated:
-        return 'Opportunity Created';
+        return 'Oportunidad creada';
       case AutomationTriggerType.projectCreated:
-        return 'Job Created';
+        return 'Proyecto creado';
       case AutomationTriggerType.documentSigned:
-        return 'Document Signed';
+        return 'Documento firmado';
       case AutomationTriggerType.timeEntryClockedOut:
-        return 'Clocked Out';
+        return 'Salida fichada';
     }
   }
 
   String _actionLabel(AutomationActionType type) {
     switch (type) {
       case AutomationActionType.createNotification:
-        return 'Create Notification';
+        return 'Crear notificación';
       case AutomationActionType.createTask:
-        return 'Create Task';
+        return 'Crear tarea';
       case AutomationActionType.updateField:
-        return 'Update Field';
+        return 'Actualizar campo';
       case AutomationActionType.addTag:
-        return 'Add Tag';
+        return 'Añadir etiqueta';
       case AutomationActionType.applyTaskTemplate:
-        return 'Apply Task Template';
+        return 'Aplicar plantilla de tareas';
     }
   }
 
@@ -1216,11 +1212,11 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
     final count = execution.executedActions.length;
     switch (execution.status) {
       case AutomationExecutionStatus.success:
-        return 'Executed $count action${count == 1 ? '' : 's'}';
+        return '$count ${count == 1 ? 'acción ejecutada' : 'acciones ejecutadas'}';
       case AutomationExecutionStatus.failed:
-        return execution.errorMessage ?? 'Execution failed';
+        return execution.errorMessage ?? 'La ejecución ha fallado';
       case AutomationExecutionStatus.skipped:
-        return (execution.metadata['reason'] as String?) ?? 'Skipped';
+        return (execution.metadata['reason'] as String?) ?? 'Omitidas';
     }
   }
 
@@ -1234,7 +1230,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Automation Rules'),
+        title: const Text('Reglas de automatización'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
@@ -1244,13 +1240,13 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
           ? FloatingActionButton.extended(
               onPressed: _isSaving ? null : () => _showRuleDialog(),
               icon: const Icon(Icons.add),
-              label: const Text('New Rule'),
+              label: const Text('Nueva regla'),
             )
           : null,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _workspaceId == null
-          ? const Center(child: Text('No active workspace selected.'))
+          ? const Center(child: Text('No hay ningún espacio de trabajo activo seleccionado.'))
           : RefreshIndicator(
               onRefresh: _loadData,
               child: ListView(
@@ -1259,9 +1255,9 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                   Card(
                     child: ListTile(
                       leading: const Icon(Icons.auto_awesome_outlined),
-                      title: const Text('Automation Engine'),
+                      title: const Text('Motor de automatización'),
                       subtitle: Text(
-                        'Rules: ${_rules.length} • Enabled: ${_rules.where((r) => r.isEnabled).length}',
+                        'Reglas: ${_rules.length} • Activadas: ${_rules.where((r) => r.isEnabled).length}',
                       ),
                     ),
                   ),
@@ -1272,8 +1268,8 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                         padding: const EdgeInsets.all(AppSpacing.base),
                         child: Text(
                           canManageRules
-                              ? 'No rules yet. Create your first workflow automation.'
-                              : 'No automation rules configured.',
+                              ? 'Todavía no hay reglas. Crea tu primera automatización de flujo de trabajo.'
+                              : 'No hay reglas de automatización configuradas.',
                         ),
                       ),
                     )
@@ -1283,7 +1279,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                         child: ListTile(
                           title: Text(rule.name),
                           subtitle: Text(
-                            '${_triggerLabel(rule.triggerType)} • ${rule.actions.length} action${rule.actions.length == 1 ? '' : 's'}',
+                            '${_triggerLabel(rule.triggerType)} • ${rule.actions.length} ${rule.actions.length == 1 ? 'acción' : 'acciones'}',
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1306,11 +1302,11 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                                   itemBuilder: (context) => const [
                                     PopupMenuItem(
                                       value: 'edit',
-                                      child: Text('Edit'),
+                                      child: Text('Editar'),
                                     ),
                                     PopupMenuItem(
                                       value: 'delete',
-                                      child: Text('Delete'),
+                                      child: Text('Eliminar'),
                                     ),
                                   ],
                                 ),
@@ -1321,7 +1317,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                     ),
                   const SizedBox(height: 20),
                   Text(
-                    'Recent Executions',
+                    'Ejecuciones recientes',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
@@ -1329,7 +1325,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                     const Card(
                       child: Padding(
                         padding: EdgeInsets.all(AppSpacing.base),
-                        child: Text('No automation executions yet.'),
+                        child: Text('Todavía no hay ejecuciones de automatizaciones.'),
                       ),
                     )
                   else
@@ -1358,7 +1354,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
                               title: Text(_triggerLabel(execution.triggerType)),
                               subtitle: Text(_executionSummary(execution)),
                               trailing: Text(
-                                '${execution.createdAt.month.toString().padLeft(2, '0')}/${execution.createdAt.day.toString().padLeft(2, '0')} ${execution.createdAt.hour.toString().padLeft(2, '0')}:${execution.createdAt.minute.toString().padLeft(2, '0')}',
+                                '${execution.createdAt.day.toString().padLeft(2, '0')}/${execution.createdAt.month.toString().padLeft(2, '0')} ${execution.createdAt.hour.toString().padLeft(2, '0')}:${execution.createdAt.minute.toString().padLeft(2, '0')}',
                               ),
                             ),
                           ),

@@ -6,8 +6,8 @@ Future<void> showImageUploadOptionsDialog({
   required BuildContext context,
   required VoidCallback onChooseFromGallery,
   VoidCallback? onRemovePhoto,
-  String galleryLabel = 'Choose from gallery',
-  String removeLabel = 'Remove photo',
+  String galleryLabel = 'Elegir de la galería',
+  String removeLabel = 'Quitar foto',
 }) async {
   await showDialog<void>(
     context: context,

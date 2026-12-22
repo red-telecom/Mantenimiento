@@ -6,6 +6,7 @@ import '../models/catalog_item.dart';
 import '../services/service_locator.dart';
 import '../theme/theme.dart';
 import 'table/inline_add_row_mixin.dart';
+import '../utils/currency_utils.dart';
 
 class BudgetInlineAddRow extends StatefulWidget {
   final String projectId;
@@ -157,7 +158,7 @@ class _BudgetInlineAddRowState extends State<BudgetInlineAddRow>
                                 )
                               : null,
                           trailing: Text(
-                            '\$${item.unitPrice.toStringAsFixed(2)}',
+                            '${importe(item.unitPrice)}',
                             style: TextStyle(
                               color: AppColors.success,
                               fontWeight: FontWeight.w700,
@@ -395,7 +396,7 @@ class _BudgetInlineAddRowState extends State<BudgetInlineAddRow>
                                   ),
                               decoration: _fieldDecoration(
                                 hintText: 'Unit cost',
-                                prefixText: '\$ ',
+                                prefixText: '€ ',
                               ),
                               onSubmitted: (_) =>
                                   unitPriceFocus.requestFocus(),
@@ -414,7 +415,7 @@ class _BudgetInlineAddRowState extends State<BudgetInlineAddRow>
                                   ),
                               decoration: _fieldDecoration(
                                 hintText: 'Unit price',
-                                prefixText: '\$ ',
+                                prefixText: '€ ',
                               ),
                               onSubmitted: (_) => _trySave(),
                               onTapOutside: (_) {},

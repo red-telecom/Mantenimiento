@@ -202,7 +202,7 @@ class _FileCard extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 2),
                             child: Text(
-                              '+${file.displayLegacyTags.length - 3} more',
+                              '+${file.displayLegacyTags.length - 3} más',
                               style: TextStyle(
                                 fontSize: 9,
                                 color: AppColors.textTertiary,

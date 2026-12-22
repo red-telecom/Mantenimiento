@@ -104,7 +104,7 @@ class _ContentHeaderState extends State<ContentHeader> {
           key: 'project',
           icon: Icons.folder_outlined,
           label: singularTerm,
-          description: 'Create a new ${singularTerm.toLowerCase()}',
+          description: 'Crear un nuevo ${singularTerm.toLowerCase()}',
           color: AppColors.info,
           onTap: () => showProjectFormPopup(context),
         ),
@@ -120,8 +120,8 @@ class _ContentHeaderState extends State<ContentHeader> {
           _QuickActionData(
             key: 'task',
             icon: Icons.add_task_outlined,
-            label: 'Task',
-            description: 'Add task to this project',
+            label: 'Tarea',
+            description: 'Añadir una tarea a este proyecto',
             color: AppColors.info,
             onTap: () => showTaskFormPopup(context, projectId: projectId),
           ),
@@ -130,8 +130,8 @@ class _ContentHeaderState extends State<ContentHeader> {
           _QuickActionData(
             key: 'message',
             icon: Icons.message_outlined,
-            label: 'Message',
-            description: 'Message project team',
+            label: 'Mensaje',
+            description: 'Enviar mensaje al equipo del proyecto',
             color: AppColors.success,
             onTap: () => showMessagingPopup(context),
           ),
@@ -140,8 +140,8 @@ class _ContentHeaderState extends State<ContentHeader> {
           _QuickActionData(
             key: 'uploadFile',
             icon: Icons.upload_file_outlined,
-            label: 'Upload File',
-            description: 'Add files to project',
+            label: 'Subir archivo',
+            description: 'Añadir archivos al proyecto',
             color: AppColors.messageAccent,
             onTap: () => context.go('/projects/$projectId?tab=files'),
           ),
@@ -154,8 +154,8 @@ class _ContentHeaderState extends State<ContentHeader> {
         _QuickActionData(
           key: 'customer',
           icon: Icons.person_add_outlined,
-          label: 'Customer',
-          description: 'Add a new customer',
+          label: 'Cliente',
+          description: 'Añadir un cliente',
           color: AppColors.info,
           onTap: () => showCustomerFormPopup(context),
         ),
@@ -167,8 +167,8 @@ class _ContentHeaderState extends State<ContentHeader> {
         _QuickActionData(
           key: 'vendor',
           icon: Icons.store_outlined,
-          label: 'Vendor',
-          description: 'Add a new vendor',
+          label: 'Contrata',
+          description: 'Añadir una contrata',
           color: AppColors.info,
           onTap: () => showVendorFormPopup(context),
         ),
@@ -180,8 +180,8 @@ class _ContentHeaderState extends State<ContentHeader> {
         _QuickActionData(
           key: 'asset',
           icon: Icons.inventory_2_outlined,
-          label: 'Equipment',
-          description: 'Add new equipment',
+          label: 'Equipos',
+          description: 'Añadir un equipo',
           color: AppColors.info,
           onTap: () => showAssetFormPopup(context),
         ),
@@ -197,8 +197,8 @@ class _ContentHeaderState extends State<ContentHeader> {
           _QuickActionData(
             key: 'inviteMember',
             icon: Icons.group_add_outlined,
-            label: 'Invite Member',
-            description: 'Invite a new team member',
+            label: 'Invitar miembro',
+            description: 'Invitar a un nuevo miembro del equipo',
             color: AppColors.info,
             onTap: () {
               final workspaceId =
@@ -215,8 +215,8 @@ class _ContentHeaderState extends State<ContentHeader> {
         _QuickActionData(
           key: 'task',
           icon: Icons.add_task_outlined,
-          label: 'Task',
-          description: 'Create a new task',
+          label: 'Tarea',
+          description: 'Crear una tarea',
           color: AppColors.info,
           onTap: () => _showWithProjectSelector(
             context,
@@ -233,15 +233,15 @@ class _ContentHeaderState extends State<ContentHeader> {
         key: 'project',
         icon: Icons.folder_outlined,
         label: singularTerm,
-        description: 'Create a new ${singularTerm.toLowerCase()}',
+        description: 'Crear un nuevo ${singularTerm.toLowerCase()}',
         color: AppColors.info,
         onTap: () => showProjectFormPopup(context),
       ),
       _QuickActionData(
         key: 'task',
         icon: Icons.add_task_outlined,
-        label: 'Task',
-        description: 'Create a new task',
+        label: 'Tarea',
+        description: 'Crear una tarea',
         color: AppColors.success,
         onTap: () => _showWithProjectSelector(
           context,
@@ -251,24 +251,24 @@ class _ContentHeaderState extends State<ContentHeader> {
       _QuickActionData(
         key: 'customer',
         icon: Icons.person_add_outlined,
-        label: 'Customer',
-        description: 'Add a new customer',
+        label: 'Cliente',
+        description: 'Añadir un cliente',
         color: AppColors.warning,
         onTap: () => showCustomerFormPopup(context),
       ),
       _QuickActionData(
         key: 'message',
         icon: Icons.message_outlined,
-        label: 'Message',
-        description: 'Start a conversation',
+        label: 'Mensaje',
+        description: 'Iniciar una conversación',
         color: AppColors.messageAccent,
         onTap: () => showMessagingPopup(context),
       ),
       _QuickActionData(
         key: 'document',
         icon: Icons.receipt_outlined,
-        label: 'Document',
-        description: 'Create a new document',
+        label: 'Documento',
+        description: 'Crear un documento',
         color: AppColors.error,
         onTap: () => _showWithProjectSelector(
           context,
@@ -278,8 +278,8 @@ class _ContentHeaderState extends State<ContentHeader> {
       _QuickActionData(
         key: 'vendor',
         icon: Icons.store_outlined,
-        label: 'Vendor',
-        description: 'Add a new vendor',
+        label: 'Contrata',
+        description: 'Añadir una contrata',
         color: AppColors.financialAccent,
         onTap: () => showVendorFormPopup(context),
       ),
@@ -296,7 +296,7 @@ class _ContentHeaderState extends State<ContentHeader> {
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
           child: Text(
-            'Add new',
+            'Añadir',
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 18,
@@ -391,7 +391,7 @@ class _ContentHeaderState extends State<ContentHeader> {
                 const Spacer(),
             IconButton(
               icon: const Icon(Icons.feedback_outlined),
-              tooltip: 'Send feedback',
+              tooltip: 'Enviar comentarios',
               iconSize: 21,
               style: IconButton.styleFrom(
                 foregroundColor: chrome.text,
@@ -409,8 +409,8 @@ class _ContentHeaderState extends State<ContentHeader> {
                       : Icons.dark_mode,
                 ),
                 tooltip: chromeProvider.isDarkChrome
-                    ? 'Switch to light mode'
-                    : 'Switch to dark mode',
+                    ? 'Cambiar a modo claro'
+                    : 'Cambiar a modo oscuro',
                 iconSize: 21,
                 style: IconButton.styleFrom(
                   foregroundColor: chrome.textActive,
@@ -442,7 +442,7 @@ class _ContentHeaderState extends State<ContentHeader> {
                     style: IconButton.styleFrom(
                       foregroundColor: chrome.text,
                     ),
-                    tooltip: 'Inbox',
+                    tooltip: 'Bandeja de entrada',
                     onPressed: () => showMessagingPopup(context),
                   );
                 },
@@ -469,7 +469,7 @@ class _ContentHeaderState extends State<ContentHeader> {
                     style: IconButton.styleFrom(
                       foregroundColor: chrome.text,
                     ),
-                    tooltip: 'Notifications',
+                    tooltip: 'Notificaciones',
                     onPressed: () => showNotificationPanel(context),
                   );
                 },
@@ -498,7 +498,7 @@ class _ContentHeaderState extends State<ContentHeader> {
                     ),
                     SizedBox(width: 4),
                     Text(
-                      'New',
+                      'Nueva',
                       style: TextStyle(
                         color: AppColors.textOnPrimary,
                         fontWeight: FontWeight.w600,

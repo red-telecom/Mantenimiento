@@ -194,7 +194,7 @@ class _KanbanProjectColumnState extends State<_KanbanProjectColumn> {
                         child: Padding(
                           padding: const EdgeInsets.all(AppSpacing.xl),
                           child: Text(
-                            'No ${context.watch<WorkspaceProvider>().projectTerminology}',
+                            'No hay ${context.watch<WorkspaceProvider>().projectTerminology}',
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColors.textTertiary,

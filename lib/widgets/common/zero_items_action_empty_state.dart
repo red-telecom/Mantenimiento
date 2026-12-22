@@ -152,11 +152,11 @@ class _ZeroItemsActionEmptyStateState extends State<ZeroItemsActionEmptyState>
                       // "+" button — the button is labelled with the action
                       // (e.g. "Upload File", "Add Structure").
                       ? (kIsWeb
-                          ? 'Click "${widget.ctaLabel}" to begin'
-                          : 'Tap "${widget.ctaLabel}" to begin')
+                          ? 'Haz clic en «${widget.ctaLabel}» para empezar'
+                          : 'Toca «${widget.ctaLabel}» para empezar')
                       : (kIsWeb
-                          ? 'Click the + button to begin'
-                          : 'Tap the + button to begin')),
+                          ? 'Haz clic en el botón + para empezar'
+                          : 'Toca el botón + para empezar')),
               style: TextStyle(
                 fontSize: 12,
                 color: chrome.scaffoldTextSecondary,

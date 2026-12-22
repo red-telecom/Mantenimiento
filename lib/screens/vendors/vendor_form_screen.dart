@@ -28,7 +28,7 @@ class VendorFormScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(vendorId == null ? 'Add Vendor' : 'Edit Vendor'),
+        title: Text(vendorId == null ? 'Añadir contrata' : 'Editar contrata'),
       ),
       body: VendorFormContent(vendorId: vendorId, isPopup: false),
     );
@@ -81,8 +81,8 @@ class _VendorFormContentState extends State<VendorFormContent>
   bool _isSettingAddressFromSuggestion = false;
   String? _workspaceCountryCode;
 
-  String _selectedCategory = 'Other';
-  String _selectedType = 'Material Supplier';
+  String _selectedCategory = 'Otros';
+  String _selectedType = 'Proveedor de materiales';
   PaymentTerms? _selectedPaymentTerms;
   bool _isPreferred = false;
   List<VendorContact> _contacts = [];
@@ -177,7 +177,7 @@ class _VendorFormContentState extends State<VendorFormContent>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'loading vendor'),
+              UserFacingError.uiMessage(e, action: 'cargar la contrata'),
             ),
           ),
         );
@@ -358,17 +358,17 @@ class _VendorFormContentState extends State<VendorFormContent>
 
   Widget _buildCompanySection() {
     return FormSection(
-      title: 'Company Information',
+      title: 'Información de la empresa',
       child: Column(
         children: [
           StackedField(
-            label: 'Company Name *',
+            label: 'Nombre de la empresa *',
             child: TextFormField(
               controller: _companyNameController,
               decoration: const InputDecoration(border: OutlineInputBorder()),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Company name is required';
+                  return 'El nombre de la empresa es obligatorio';
                 }
                 return null;
               },
@@ -376,7 +376,7 @@ class _VendorFormContentState extends State<VendorFormContent>
           ),
           const SizedBox(height: 16),
           StackedField(
-            label: 'DBA (Doing Business As)',
+            label: 'Nombre comercial',
             child: TextFormField(
               controller: _dbaController,
               decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -387,7 +387,7 @@ class _VendorFormContentState extends State<VendorFormContent>
             children: [
               Expanded(
                 child: StackedField(
-                  label: 'Business Phone',
+                  label: 'Teléfono de la empresa',
                   child: TextFormField(
                     controller: _businessPhoneController,
                     decoration: const InputDecoration(
@@ -401,7 +401,7 @@ class _VendorFormContentState extends State<VendorFormContent>
               const SizedBox(width: 16),
               Expanded(
                 child: StackedField(
-                  label: 'Business Email',
+                  label: 'Correo de la empresa',
                   child: TextFormField(
                     controller: _businessEmailController,
                     decoration: const InputDecoration(
@@ -416,7 +416,7 @@ class _VendorFormContentState extends State<VendorFormContent>
           ),
           const SizedBox(height: 16),
           StackedField(
-            label: 'Website',
+            label: 'Sitio web',
             child: TextFormField(
               controller: _websiteController,
               decoration: const InputDecoration(
@@ -432,11 +432,11 @@ class _VendorFormContentState extends State<VendorFormContent>
 
   Widget _buildClassificationSection() {
     return FormSection(
-      title: 'Classification',
+      title: 'Clasificación',
       child: Column(
         children: [
           StackedField(
-            label: 'Category *',
+            label: 'Categoría *',
             child: Builder(
               builder: (context) {
                 final hasCat = _vendorCategories.any(
@@ -452,7 +452,7 @@ class _VendorFormContentState extends State<VendorFormContent>
                     if (!hasCat && _selectedCategory.isNotEmpty)
                       DropdownMenuItem(
                         value: _selectedCategory,
-                        child: Text('$_selectedCategory (removed)'),
+                        child: Text('$_selectedCategory (eliminada)'),
                       ),
                     ..._vendorCategories.map(
                       (c) =>
@@ -470,7 +470,7 @@ class _VendorFormContentState extends State<VendorFormContent>
           ),
           const SizedBox(height: 16),
           StackedField(
-            label: 'Vendor Type *',
+            label: 'Tipo de contrata *',
             child: Builder(
               builder: (context) {
                 final hasType = _vendorTypes.any(
@@ -486,7 +486,7 @@ class _VendorFormContentState extends State<VendorFormContent>
                     if (!hasType && _selectedType.isNotEmpty)
                       DropdownMenuItem(
                         value: _selectedType,
-                        child: Text('$_selectedType (removed)'),
+                        child: Text('$_selectedType (eliminado)'),
                       ),
                     ..._vendorTypes.map(
                       (t) =>
@@ -504,8 +504,8 @@ class _VendorFormContentState extends State<VendorFormContent>
           ),
           const SizedBox(height: 16),
           SwitchListTile(
-            title: const Text('Preferred Vendor'),
-            subtitle: const Text('Mark this vendor as preferred'),
+            title: const Text('Contrata preferente'),
+            subtitle: const Text('Marcar esta contrata como preferente'),
             value: _isPreferred,
             onChanged: (value) {
               setState(() => _isPreferred = value);
@@ -517,8 +517,8 @@ class _VendorFormContentState extends State<VendorFormContent>
             keyboardType:
                 const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
-              labelText: 'Default discount rate',
-              hintText: 'e.g. 5 for 5% off list',
+              labelText: 'Descuento predeterminado',
+              hintText: 'p. ej., 5 para un 5% sobre tarifa',
               suffixText: '%',
               border: OutlineInputBorder(),
               isDense: true,
@@ -526,8 +526,8 @@ class _VendorFormContentState extends State<VendorFormContent>
             validator: (v) {
               if (v == null || v.trim().isEmpty) return null;
               final n = double.tryParse(v.trim());
-              if (n == null) return 'Enter a number';
-              if (n < 0 || n > 100) return 'Must be between 0 and 100';
+              if (n == null) return 'Introduce un número';
+              if (n < 0 || n > 100) return 'Debe estar entre 0 y 100';
               return null;
             },
           ),
@@ -544,7 +544,7 @@ class _VendorFormContentState extends State<VendorFormContent>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Contacts',
+              'Contactos',
               style: Theme.of(
                 context,
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
@@ -552,7 +552,7 @@ class _VendorFormContentState extends State<VendorFormContent>
             TextButton.icon(
               onPressed: _addContact,
               icon: const Icon(Icons.add),
-              label: const Text('Add Contact'),
+              label: const Text('Añadir contacto'),
             ),
           ],
         ),
@@ -563,7 +563,7 @@ class _VendorFormContentState extends State<VendorFormContent>
               padding: const EdgeInsets.all(AppSpacing.base),
               child: Center(
                 child: Text(
-                  'At least one contact is required',
+                  'Se necesita al menos un contacto',
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
@@ -591,7 +591,7 @@ class _VendorFormContentState extends State<VendorFormContent>
               children: [
                 Expanded(
                   child: Text(
-                    'Contact ${index + 1}',
+                    'Contacto ${index + 1}',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -606,13 +606,13 @@ class _VendorFormContentState extends State<VendorFormContent>
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Name *',
+              label: 'Nombre *',
               child: TextFormField(
                 initialValue: contact.name,
                 decoration: const InputDecoration(border: OutlineInputBorder()),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Contact name is required';
+                    return 'El nombre del contacto es obligatorio';
                   }
                   return null;
                 },
@@ -623,7 +623,7 @@ class _VendorFormContentState extends State<VendorFormContent>
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Title',
+              label: 'Título',
               child: TextFormField(
                 initialValue: contact.title,
                 decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -636,7 +636,7 @@ class _VendorFormContentState extends State<VendorFormContent>
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Email',
+              label: 'Correo',
               child: TextFormField(
                 initialValue: contact.email,
                 decoration: const InputDecoration(
@@ -653,7 +653,7 @@ class _VendorFormContentState extends State<VendorFormContent>
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Phone',
+              label: 'Teléfono',
               child: TextFormField(
                 initialValue: contact.phone,
                 decoration: const InputDecoration(
@@ -670,7 +670,7 @@ class _VendorFormContentState extends State<VendorFormContent>
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Cell Phone',
+              label: 'Móvil',
               child: TextFormField(
                 initialValue: contact.mobilePhone,
                 decoration: const InputDecoration(
@@ -687,7 +687,7 @@ class _VendorFormContentState extends State<VendorFormContent>
             ),
             const SizedBox(height: 16),
             CheckboxListTile(
-              title: const Text('Primary Contact'),
+              title: const Text('Contacto principal'),
               value: contact.isPrimary,
               onChanged: (value) {
                 if (value == true) {
@@ -710,11 +710,11 @@ class _VendorFormContentState extends State<VendorFormContent>
 
   Widget _buildBusinessDetailsSection() {
     return FormSection(
-      title: 'Business Details',
+      title: 'Datos del negocio',
       child: Column(
         children: [
           StackedField(
-            label: 'Tax ID',
+            label: 'NIF',
             child: TextFormField(
               controller: _taxIdController,
               decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -722,18 +722,18 @@ class _VendorFormContentState extends State<VendorFormContent>
           ),
           const SizedBox(height: 16),
           StackedField(
-            label: 'Account Number',
+            label: 'Número de cuenta',
             child: TextFormField(
               controller: _accountNumberController,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
-                helperText: 'Your account number with this vendor',
+                helperText: 'Tu número de cuenta con esta contrata',
               ),
             ),
           ),
           const SizedBox(height: 16),
           StackedField(
-            label: 'Payment Terms',
+            label: 'Condiciones de pago',
             child: DropdownButtonFormField<PaymentTerms>(
               borderRadius: AppRadius.cardRadius,
               initialValue: _selectedPaymentTerms,
@@ -741,7 +741,7 @@ class _VendorFormContentState extends State<VendorFormContent>
               items: [
                 const DropdownMenuItem<PaymentTerms>(
                   value: null,
-                  child: Text('Not specified'),
+                  child: Text('Sin especificar'),
                 ),
                 ...PaymentTerms.values.map((terms) {
                   return DropdownMenuItem(
@@ -757,14 +757,14 @@ class _VendorFormContentState extends State<VendorFormContent>
           ),
           const SizedBox(height: 16),
           StackedField(
-            label: 'Address',
+            label: 'Dirección',
             child: Column(
               children: [
                 TextFormField(
                   controller: _addressController,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
-                    hintText: 'Start typing to search addresses...',
+                    hintText: 'Empieza a escribir para buscar direcciones...',
                     prefixIcon: Icon(Icons.location_on),
                   ),
                 ),
@@ -784,7 +784,7 @@ class _VendorFormContentState extends State<VendorFormContent>
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                         SizedBox(width: 10),
-                        Text('Searching addresses...'),
+                        Text('Buscando direcciones...'),
                       ],
                     ),
                   ),
@@ -832,7 +832,7 @@ class _VendorFormContentState extends State<VendorFormContent>
               Expanded(
                 flex: 2,
                 child: StackedField(
-                  label: 'City',
+                  label: 'Localidad',
                   child: TextFormField(
                     controller: _cityController,
                     decoration: const InputDecoration(
@@ -844,7 +844,7 @@ class _VendorFormContentState extends State<VendorFormContent>
               const SizedBox(width: 16),
               Expanded(
                 child: StackedField(
-                  label: 'State',
+                  label: 'Provincia',
                   child: TextFormField(
                     controller: _stateController,
                     decoration: const InputDecoration(
@@ -869,13 +869,13 @@ class _VendorFormContentState extends State<VendorFormContent>
           ),
           const SizedBox(height: 16),
           StackedField(
-            label: 'Country',
+            label: 'País',
             child: DropdownButtonFormField<String>(
               borderRadius: AppRadius.cardRadius,
               initialValue: _selectedCountry,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
-                hintText: 'Select a country',
+                hintText: 'Selecciona un país',
               ),
               items: CountryList.getCountries().map((country) {
                 return DropdownMenuItem<String>(
@@ -903,14 +903,14 @@ class _VendorFormContentState extends State<VendorFormContent>
 
   Widget _buildNotesSection() {
     return FormSection(
-      title: 'Notes',
+      title: 'Notas',
       child: StackedField(
-        label: 'Notes',
+        label: 'Notas',
         child: TextFormField(
           controller: _notesController,
           decoration: const InputDecoration(
             border: OutlineInputBorder(),
-            hintText: 'Add any additional notes about this vendor...',
+            hintText: 'Añade notas sobre esta contrata...',
           ),
           maxLines: 5,
           maxLength: 2000,
@@ -935,7 +935,7 @@ class _VendorFormContentState extends State<VendorFormContent>
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.base),
             child: Text(
-              widget.vendorId == null ? 'Create Vendor' : 'Update Vendor',
+              widget.vendorId == null ? 'Crear contrata' : 'Actualizar contrata',
               style: const TextStyle(fontSize: 16),
             ),
           ),
@@ -988,7 +988,7 @@ class _VendorFormContentState extends State<VendorFormContent>
     if (_contacts.isEmpty) {
       setState(() {
         _showFieldErrors = true;
-        _validationMessage = 'At least one contact is required';
+        _validationMessage = 'Se necesita al menos un contacto';
       });
       _shakeController.forward(from: 0);
       return;
@@ -998,7 +998,7 @@ class _VendorFormContentState extends State<VendorFormContent>
     if (primaryCount != 1) {
       setState(() {
         _showFieldErrors = true;
-        _validationMessage = 'Exactly one contact must be marked as primary';
+        _validationMessage = 'Debe haber exactamente un contacto marcado como principal';
       });
       _shakeController.forward(from: 0);
       return;
@@ -1007,7 +1007,7 @@ class _VendorFormContentState extends State<VendorFormContent>
     if (!formValid) {
       setState(() {
         _showFieldErrors = true;
-        _validationMessage = 'Please fix the errors above';
+        _validationMessage = 'Corrige los errores anteriores';
       });
       _shakeController.forward(from: 0);
       return;
@@ -1099,15 +1099,15 @@ class _VendorFormContentState extends State<VendorFormContent>
           SnackBar(
             content: Text(
               createdVendorId != null
-                  ? 'Vendor created successfully'
-                  : 'Vendor updated successfully',
+                  ? 'Contrata creada'
+                  : 'Contrata actualizada',
             ),
             duration: createdVendorId != null
                 ? const Duration(seconds: 5)
                 : const Duration(seconds: 4),
             action: createdVendorId != null
                 ? SnackBarAction(
-                    label: 'Add Subdivisions',
+                    label: 'Añadir subdivisiones',
                     onPressed: () => context.go('/vendors/$createdVendorId'),
                   )
                 : null,
@@ -1119,7 +1119,7 @@ class _VendorFormContentState extends State<VendorFormContent>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'saving vendor'),
+              UserFacingError.uiMessage(e, action: 'guardar la contrata'),
             ),
           ),
         );

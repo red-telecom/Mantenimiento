@@ -27,8 +27,7 @@ class InventorySuppliersTab extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.all(AppSpacing.xxl),
                   child: Text(
-                    'No suppliers yet. Add the vendors you order materials '
-                    'and rentals from (Home Depot, Sherwin-Williams, etc.).',
+                    'Todavía no hay proveedores. Añade los proveedores a los que pides materiales y alquileres.',
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -60,8 +59,8 @@ class InventorySuppliersTab extends StatelessWidget {
                           }
                         },
                         itemBuilder: (_) => const [
-                          PopupMenuItem(value: 'edit', child: Text('Edit')),
-                          PopupMenuItem(value: 'delete', child: Text('Delete')),
+                          PopupMenuItem(value: 'edit', child: Text('Editar')),
+                          PopupMenuItem(value: 'delete', child: Text('Eliminar')),
                         ],
                       ),
                     ),
@@ -74,7 +73,7 @@ class InventorySuppliersTab extends StatelessWidget {
               child: FloatingActionButton.extended(
                 heroTag: 'inventory_suppliers_fab',
                 icon: const Icon(Icons.add),
-                label: const Text('New supplier'),
+                label: const Text('Nuevo proveedor'),
                 onPressed: () => _openForm(context, workspaceId, null),
               ),
             ),

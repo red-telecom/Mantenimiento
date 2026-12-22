@@ -102,9 +102,9 @@ class _FieldFormSubmissionDetailScreenState
     try {
       final signed = await SignatureDialog.show(
         context,
-        title: 'Sign as Supervisor',
+        title: 'Firmar como supervisor',
         disclaimer:
-            'By signing you confirm you have reviewed this form.',
+            'Al firmar confirmas que has revisado este formulario.',
         initialName: auth.appUser?.displayName ?? '',
         initialEmail: auth.appUser?.email ?? '',
         onSign: (name, email, bytes) async {
@@ -131,7 +131,7 @@ class _FieldFormSubmissionDetailScreenState
       await _service.approveSubmission(sub.id);
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Form approved')));
+            .showSnackBar(const SnackBar(content: Text('Formulario aprobado')));
         await _load();
       }
     } catch (e) {
@@ -152,16 +152,16 @@ class _FieldFormSubmissionDetailScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Reject Form'),
+        title: const Text('Rechazar formulario'),
         content: SizedBox(
           width: 400,
           child: StackedField(
-            label: 'Reason (optional)',
+            label: 'Motivo (opcional)',
             child: TextField(
               controller: reasonController,
               maxLines: 3,
               decoration: const InputDecoration(
-                hintText: 'Explain why this form is being rejected…',
+                hintText: 'Explica por qué se rechaza este formulario…',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -170,11 +170,11 @@ class _FieldFormSubmissionDetailScreenState
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+              child: const Text('Cancelar')),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Reject'),
+            child: const Text('Rechazar'),
           ),
         ],
       ),
@@ -189,7 +189,7 @@ class _FieldFormSubmissionDetailScreenState
               : reasonController.text.trim());
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Form rejected')));
+            .showSnackBar(const SnackBar(content: Text('Formulario rechazado')));
         await _load();
       }
     } catch (e) {
@@ -215,11 +215,11 @@ class _FieldFormSubmissionDetailScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Request Customer Signature'),
+        title: const Text('Solicitar firma del cliente'),
         content: SizedBox(
           width: 400,
           child: StackedField(
-            label: "Customer's Email",
+            label: "Correo del cliente",
             child: TextField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
@@ -233,10 +233,10 @@ class _FieldFormSubmissionDetailScreenState
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+              child: const Text('Cancelar')),
           ElevatedButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Send Link')),
+              child: const Text('Enviar enlace')),
         ],
       ),
     );
@@ -256,19 +256,19 @@ class _FieldFormSubmissionDetailScreenState
         await Clipboard.setData(ClipboardData(text: token));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Customer sign link copied to clipboard'),
+            content: const Text('Enlace de firma del cliente copiado al portapapeles'),
             action: SnackBarAction(
-              label: 'View',
+              label: 'Ver',
               onPressed: () {
                 showDialog<void>(
                   context: context,
                   builder: (_) => AlertDialog(
-                    title: const Text('Customer Sign Link'),
+                    title: const Text('Enlace de firma del cliente'),
                     content: SelectableText(token),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('Close'),
+                        child: const Text('Cerrar'),
                       ),
                     ],
                   ),
@@ -296,13 +296,13 @@ class _FieldFormSubmissionDetailScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_submission?.templateName ?? 'Form Submission'),
+        title: Text(_submission?.templateName ?? 'Envío de formulario'),
         actions: _buildAppBarActions(),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _submission == null
-              ? const Center(child: Text('Submission not found'))
+              ? const Center(child: Text('No se ha encontrado el envío'))
               : _buildBody(context),
       bottomNavigationBar: _buildActionBar(context),
     );
@@ -316,11 +316,11 @@ class _FieldFormSubmissionDetailScreenState
       actions.add(TextButton(
         onPressed: () => context.push(
             '/field-forms/${sub.templateId}/fill?submissionId=${sub.id}'),
-        child: const Text('Edit'),
+        child: const Text('Editar'),
       ));
     }
     actions.add(IconButton(
-      tooltip: 'Download PDF',
+      tooltip: 'Descargar PDF',
       icon: _isExportingPdf
           ? const SizedBox(
               width: 18,
@@ -373,13 +373,13 @@ class _FieldFormSubmissionDetailScreenState
               ],
             ),
             const SizedBox(height: 12),
-            _buildInfoRow(Icons.person_outline, 'Filled by',
+            _buildInfoRow(Icons.person_outline, 'Rellenado por',
                 sub.filledByName ?? '—'),
             if (sub.submittedAt != null)
               _buildInfoRow(
                 Icons.check_circle_outline,
-                'Submitted',
-                DateFormat('MM/dd/yyyy hh:mm a').format(sub.submittedAt!),
+                'Enviado',
+                DateFormat('dd/MM/yyyy HH:mm').format(sub.submittedAt!),
               ),
             if (sub.taskId != null)
               _buildTaskRow(context, sub.taskId!),
@@ -417,7 +417,7 @@ class _FieldFormSubmissionDetailScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Responses',
+            Text('Respuestas',
                 style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 12),
             ...fields.map((field) {
@@ -528,16 +528,16 @@ class _FieldFormSubmissionDetailScreenState
     if (value == null) return '';
     switch (field.type) {
       case FormFieldType.checkbox:
-        return (value as bool? ?? false) ? 'Yes' : 'No';
+        return (value as bool? ?? false) ? 'Sí' : 'No';
       case FormFieldType.multiSelect:
         final list = (value as List?)?.cast<String>() ?? [];
         return list.join(', ');
       case FormFieldType.inspectionItem:
         switch (value as String?) {
           case 'pass':
-            return '✓ Pass';
+            return '✓ Correcto';
           case 'fail':
-            return '✗ Fail';
+            return '✗ Fallo';
           case 'na':
             return 'N/A';
           default:
@@ -549,7 +549,7 @@ class _FieldFormSubmissionDetailScreenState
       case FormFieldType.file:
       case FormFieldType.photo:
         if (value is Map) {
-          return (value['fileName'] as String?) ?? 'File';
+          return (value['fileName'] as String?) ?? 'Archivo';
         }
         return value.toString();
       default:
@@ -566,7 +566,7 @@ class _FieldFormSubmissionDetailScreenState
         value is Map) {
       final url = value['fileUrl'] as String?;
       final mimeType = (value['mimeType'] as String?) ?? '';
-      final fileName = (value['fileName'] as String?) ?? 'File';
+      final fileName = (value['fileName'] as String?) ?? 'Archivo';
       final isImage = mimeType.startsWith('image/') ||
           _looksLikeImage(fileName) ||
           field.type == FormFieldType.photo;
@@ -630,7 +630,7 @@ class _FieldFormSubmissionDetailScreenState
           const Icon(Icons.task_outlined,
               size: 15, color: AppColors.textSecondary),
           const SizedBox(width: 6),
-          const Text('Task: ',
+          const Text('Tarea:',
               style: TextStyle(
                   fontSize: 13, color: AppColors.textSecondary)),
           Expanded(
@@ -662,7 +662,7 @@ class _FieldFormSubmissionDetailScreenState
     final workspace = _workspace;
     if (sub == null || template == null || workspace == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Submission not ready for export')),
+        const SnackBar(content: Text('El envío no está listo para exportar')),
       );
       return;
     }
@@ -725,7 +725,7 @@ class _FieldFormSubmissionDetailScreenState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error exporting PDF: $e')),
+          SnackBar(content: Text('Error al exportar el PDF: $e')),
         );
       }
     } finally {
@@ -740,7 +740,7 @@ class _FieldFormSubmissionDetailScreenState
     final slots = <Widget>[];
     if (t?.requiresTechSignature == true || sub.techSignature.isSigned) {
       slots.add(_SignatureSlotTile(
-        role: 'Technician',
+        role: 'Técnico',
         icon: Icons.construction_outlined,
         slot: sub.techSignature,
       ));
@@ -756,7 +756,7 @@ class _FieldFormSubmissionDetailScreenState
     if (t?.requiresCustomerSignature == true ||
         sub.customerSignature.isSigned) {
       slots.add(_SignatureSlotTile(
-        role: 'Customer',
+        role: 'Cliente',
         icon: Icons.person_outline,
         slot: sub.customerSignature,
       ));
@@ -769,7 +769,7 @@ class _FieldFormSubmissionDetailScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Signatures',
+            Text('Firmas',
                 style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 12),
             for (var i = 0; i < slots.length; i++) ...[
@@ -789,7 +789,7 @@ class _FieldFormSubmissionDetailScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Notes', style: Theme.of(context).textTheme.titleSmall),
+            Text('Notas', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             Text(notes),
           ],
@@ -810,7 +810,7 @@ class _FieldFormSubmissionDetailScreenState
         actions.add(OutlinedButton.icon(
           onPressed: _isActing ? null : _signAsSupervisor,
           icon: const Icon(Icons.draw_outlined, size: 18),
-          label: const Text('Sign as Supervisor'),
+          label: const Text('Firmar como supervisor'),
         ));
       }
       if (_template?.requiresCustomerSignature == true &&
@@ -818,7 +818,7 @@ class _FieldFormSubmissionDetailScreenState
         actions.add(OutlinedButton.icon(
           onPressed: _isActing ? null : _requestCustomerSignature,
           icon: const Icon(Icons.send_outlined, size: 18),
-          label: const Text('Request Customer Sig'),
+          label: const Text('Pedir firma del cliente'),
         ));
       }
       actions.add(ElevatedButton.icon(
@@ -829,7 +829,7 @@ class _FieldFormSubmissionDetailScreenState
                 height: 16,
                 child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.check, size: 18),
-        label: const Text('Approve'),
+        label: const Text('Aprobar'),
         style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.success,
             foregroundColor: Colors.white),
@@ -837,7 +837,7 @@ class _FieldFormSubmissionDetailScreenState
       actions.add(OutlinedButton.icon(
         onPressed: _isActing ? null : _reject,
         icon: const Icon(Icons.close, size: 18),
-        label: const Text('Reject'),
+        label: const Text('Rechazar'),
         style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
       ));
     }
@@ -925,7 +925,7 @@ class _SignatureSlotTile extends StatelessWidget {
                         fontSize: 12, color: AppColors.textSecondary),
                   )
                 else
-                  Text('Not yet signed',
+                  Text('Todavía sin firmar',
                       style: const TextStyle(
                           fontSize: 12, color: AppColors.textTertiary)),
               ],

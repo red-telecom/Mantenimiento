@@ -90,13 +90,13 @@ class Skill {
 
   /// Default skills to seed when a workspace is created
   static List<Map<String, dynamic>> get defaultSkills => [
-    {'name': 'Electrical', 'color': AppColors.warning.toARGB32()},
-    {'name': 'Plumbing', 'color': AppColors.info.toARGB32()},
-    {'name': 'HVAC', 'color': AppColors.financialAccent.toARGB32()},
-    {'name': 'Carpentry', 'color': AppColors.textSecondary.toARGB32()},
-    {'name': 'Drywall', 'color': AppColors.textTertiary.toARGB32()},
-    {'name': 'Painting', 'color': AppColors.messageAccent.toARGB32()},
-    {'name': 'Roofing', 'color': AppColors.secondary.toARGB32()},
-    {'name': 'Concrete', 'color': AppColors.textSecondary.toARGB32()},
+    {'name': 'Electricidad', 'color': AppColors.warning.toARGB32()},
+    {'name': 'Fontanería', 'color': AppColors.info.toARGB32()},
+    {'name': 'Climatización', 'color': AppColors.financialAccent.toARGB32()},
+    {'name': 'Carpintería', 'color': AppColors.textSecondary.toARGB32()},
+    {'name': 'Pladur', 'color': AppColors.textTertiary.toARGB32()},
+    {'name': 'Pintura', 'color': AppColors.messageAccent.toARGB32()},
+    {'name': 'Cubiertas', 'color': AppColors.secondary.toARGB32()},
+    {'name': 'Hormigón', 'color': AppColors.textSecondary.toARGB32()},
   ];
 }

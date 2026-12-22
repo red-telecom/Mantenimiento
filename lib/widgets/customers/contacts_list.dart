@@ -48,7 +48,7 @@ class _ContactsListState extends State<ContactsList> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Contacts',
+              'Contactos',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -59,7 +59,7 @@ class _ContactsListState extends State<ContactsList> {
               ElevatedButton.icon(
                 onPressed: _addContact,
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('Add Contact'),
+                label: const Text('Añadir contacto'),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.md,
@@ -87,7 +87,7 @@ class _ContactsListState extends State<ContactsList> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Show inactive contacts ($inactiveCount)',
+                  'Mostrar contactos inactivos ($inactiveCount)',
                   style: const TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondary,
@@ -112,8 +112,8 @@ class _ContactsListState extends State<ContactsList> {
                   const SizedBox(height: 16),
                   Text(
                     widget.contacts.isEmpty
-                        ? 'No contacts yet'
-                        : 'No active contacts',
+                        ? 'Aún no hay contactos'
+                        : 'No hay contactos activos',
                     style: const TextStyle(
                       fontSize: 16,
                       color: AppColors.textSecondary,
@@ -122,7 +122,7 @@ class _ContactsListState extends State<ContactsList> {
                   if (widget.contacts.isEmpty && !widget.readOnly) ...[
                     const SizedBox(height: 8),
                     Text(
-                      'Add a contact to get started',
+                      'Añade un contacto para empezar',
                       style: const TextStyle(
                         fontSize: 14,
                         color: AppColors.textTertiary,
@@ -235,9 +235,8 @@ class _ContactsListState extends State<ContactsList> {
 
     final confirmed = await confirmDestructive(
       context,
-      title: 'Delete Contact',
-      message: 'Are you sure you want to delete ${contact.name}?\n\n'
-          'This will mark the contact as inactive.',
+      title: 'Eliminar contacto',
+      message: '¿Seguro que quieres eliminar a ${contact.name}?\n\nEl contacto se marcará como inactivo.',
     );
 
     if (confirmed) {

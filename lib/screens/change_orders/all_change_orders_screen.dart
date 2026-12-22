@@ -28,7 +28,7 @@ class AllChangeOrdersScreen extends StatefulWidget {
 }
 
 class _AllChangeOrdersScreenState extends State<AllChangeOrdersScreen> {
-  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'USD');
+  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
   final _dateFmt = DateFormat.yMMMd();
   ChangeOrderStage? _stageFilter;
 

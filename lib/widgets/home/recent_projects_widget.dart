@@ -95,7 +95,7 @@ class _RecentProjectsWidgetState extends State<RecentProjectsWidget> {
                 ),
                 const SizedBox(width: 8),
                 const Text(
-                  'Recently Viewed',
+                  'Vistos recientemente',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,

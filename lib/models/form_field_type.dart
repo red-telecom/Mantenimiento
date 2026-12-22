@@ -25,41 +25,41 @@ extension FormFieldTypeExtension on FormFieldType {
   String get displayName {
     switch (this) {
       case FormFieldType.text:
-        return 'Text';
+        return 'Texto';
       case FormFieldType.email:
-        return 'Email';
+        return 'Correo';
       case FormFieldType.phone:
-        return 'Phone';
+        return 'Teléfono';
       case FormFieldType.textarea:
-        return 'Long Text';
+        return 'Texto largo';
       case FormFieldType.number:
-        return 'Number';
+        return 'Número';
       case FormFieldType.date:
-        return 'Date';
+        return 'Fecha';
       case FormFieldType.select:
-        return 'Dropdown';
+        return 'Lista desplegable';
       case FormFieldType.multiSelect:
-        return 'Multi-Select';
+        return 'Selección múltiple';
       case FormFieldType.checkbox:
-        return 'Checkbox';
+        return 'Casilla de verificación';
       case FormFieldType.file:
-        return 'File Upload';
+        return 'Subida de archivo';
       case FormFieldType.address:
-        return 'Address';
+        return 'Dirección';
       case FormFieldType.photo:
-        return 'Photo';
+        return 'Foto';
       case FormFieldType.inspectionItem:
-        return 'Inspection Item';
+        return 'Elemento de inspección';
       case FormFieldType.rating:
-        return 'Rating';
+        return 'Valoración';
       case FormFieldType.datetime:
-        return 'Date & Time';
+        return 'Fecha y hora';
       case FormFieldType.section:
-        return 'Section Header';
+        return 'Encabezado de sección';
       case FormFieldType.table:
-        return 'Table';
+        return 'Tabla';
       case FormFieldType.time:
-        return 'Time';
+        return 'Hora';
     }
   }
 

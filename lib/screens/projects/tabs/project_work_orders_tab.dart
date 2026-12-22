@@ -47,7 +47,7 @@ class _ProjectWorkOrdersTabState extends State<ProjectWorkOrdersTab> {
   late final Stream<List<WorkOrder>> _stream = ServiceLocator.workOrderService
       .watchByProject(widget.project.id, kind: widget.kind);
 
-  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'USD');
+  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
   final _dateFmt = DateFormat.MMMd();
 
   static const _columns = <WorkOrderStatus>[

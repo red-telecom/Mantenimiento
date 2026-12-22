@@ -7,26 +7,26 @@ enum PriceType {
   String get displayName {
     switch (this) {
       case PriceType.fixedPrice:
-        return 'Fixed Price';
+        return 'Precio cerrado';
       case PriceType.timeAndMaterial:
-        return 'Time & Material';
+        return 'Tiempo y materiales';
       case PriceType.costPlus:
-        return 'Cost Plus';
+        return 'Coste más margen';
       case PriceType.unitPrice:
-        return 'Unit Price';
+        return 'Precio unitario';
     }
   }
 
   String get description {
     switch (this) {
       case PriceType.fixedPrice:
-        return 'Total project price agreed upfront. Profit = contract amount - actual costs.';
+        return 'Precio total del proyecto acordado de antemano. Beneficio = importe del contrato - costes reales.';
       case PriceType.timeAndMaterial:
-        return 'Customer billed for actual hours + materials + markup. Common for uncertain scope.';
+        return 'Se factura al cliente las horas reales + materiales + margen. Habitual cuando el alcance es incierto.';
       case PriceType.costPlus:
-        return 'Customer billed for all costs + agreed percentage or fixed fee. Transparent pricing.';
+        return 'Se factura al cliente todos los costes + un porcentaje o cuota fija acordados. Precios transparentes.';
       case PriceType.unitPrice:
-        return 'Pricing based on units of work (e.g., per square foot, per room).';
+        return 'Precio según unidades de obra (p. ej., por metro cuadrado o por estancia).';
     }
   }
 

@@ -87,13 +87,13 @@ class _ProjectMessagesTabState extends State<ProjectMessagesTab> {
           return _buildDesktopLayout(
             workspaceId,
             appUser.id,
-            appUser.displayName ?? 'Unknown',
+            appUser.displayName ?? 'Desconocido',
           );
         }
         return _buildMobileLayout(
           workspaceId,
           appUser.id,
-          appUser.displayName ?? 'Unknown',
+          appUser.displayName ?? 'Desconocido',
         );
       },
     );
@@ -196,10 +196,10 @@ class _ProjectMessagesTabState extends State<ProjectMessagesTab> {
                     color: ChromeColors.of(context).scaffoldText,
                   ),
                   onPressed: _clearSelection,
-                  tooltip: 'Back to inbox',
+                  tooltip: 'Volver a la bandeja de entrada',
                 ),
                 Text(
-                  'Back to inbox',
+                  'Volver a la bandeja de entrada',
                   style: TextStyle(
                     fontSize: 14,
                     color: ChromeColors.of(context).scaffoldText,
@@ -288,7 +288,7 @@ class _ProjectMessagesTabState extends State<ProjectMessagesTab> {
           ),
           const SizedBox(height: 20),
           const Text(
-            'Select a conversation',
+            'Selecciona una conversación',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
@@ -297,7 +297,7 @@ class _ProjectMessagesTabState extends State<ProjectMessagesTab> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Choose from the list or start a new message',
+            'Elige de la lista o empieza un mensaje nuevo',
             style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
           ),
         ],

@@ -27,6 +27,7 @@ import '../settings/skills_management_screen.dart';
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
 import '../../widgets/common/zero_items_action_empty_state.dart';
 import '../../widgets/adaptive_navigation.dart';
+import '../../utils/currency_utils.dart';
 
 class TeamScreen extends StatefulWidget {
   final String? initialTab;
@@ -73,11 +74,11 @@ class _TeamScreenState extends State<TeamScreen> {
     'joined',
   ];
   static const _columnNames = <String, String>{
-    'email': 'Email',
-    'role': 'Role',
-    'hourly': 'Hourly Wage',
-    'weekly': 'Weekly Wage',
-    'joined': 'Joined',
+    'email': 'Correo',
+    'role': 'Rol',
+    'hourly': 'Salario por hora',
+    'weekly': 'Salario semanal',
+    'joined': 'Alta',
   };
   static const _columnPrefsKey = 'team_visible_columns';
 
@@ -185,7 +186,7 @@ class _TeamScreenState extends State<TeamScreen> {
     if (!isCurrentUserAdmin) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Only admins can change member roles'),
+          content: Text('Solo los administradores pueden cambiar el rol de los miembros'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -206,21 +207,19 @@ class _TeamScreenState extends State<TeamScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Change your own role?'),
+          title: const Text('¿Cambiar tu propio rol?'),
           content: Text(
-            'You are about to change your own role from '
-            '"${currentTemplate?.name ?? 'current'}" to "${newTemplate.name}". '
-            'You will immediately lose admin-only access. Continue?',
+            'Vas a cambiar tu propio rol de «${currentTemplate?.name ?? 'actual'}» a «${newTemplate.name}». Perderás de inmediato el acceso exclusivo de administrador. ¿Continuar?',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppColors.warning),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Change role'),
+              child: const Text('Cambiar rol'),
             ),
           ],
         ),
@@ -237,7 +236,7 @@ class _TeamScreenState extends State<TeamScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Role updated to ${newTemplate.name}')),
+          SnackBar(content: Text('Rol actualizado a ${newTemplate.name}')),
         );
       }
     } catch (e) {
@@ -245,7 +244,7 @@ class _TeamScreenState extends State<TeamScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to update role: $e'),
+            content: Text('No se ha podido actualizar el rol: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -262,7 +261,7 @@ class _TeamScreenState extends State<TeamScreen> {
     if (!isCurrentUserAdmin) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Only admins can remove members'),
+          content: Text('Solo los administradores pueden quitar miembros'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -273,19 +272,19 @@ class _TeamScreenState extends State<TeamScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove Member?'),
+        title: const Text('¿Quitar miembro?'),
         content: Text(
-          'Are you sure you want to remove $memberName from this workspace? This action cannot be undone.',
+          '¿Seguro que quieres quitar a $memberName de este espacio de trabajo? Esta acción no se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Remove'),
+            child: const Text('Quitar'),
           ),
         ],
       ),
@@ -301,7 +300,7 @@ class _TeamScreenState extends State<TeamScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$memberName removed from workspace')),
+          SnackBar(content: Text('$memberName ya no está en el espacio de trabajo')),
         );
       }
     } catch (e) {
@@ -309,7 +308,7 @@ class _TeamScreenState extends State<TeamScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to remove member: $e'),
+            content: Text('No se ha podido quitar al miembro: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -349,7 +348,7 @@ class _TeamScreenState extends State<TeamScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Member settings updated')),
+          const SnackBar(content: Text('Ajustes del miembro actualizados')),
         );
       }
     } catch (e) {
@@ -357,7 +356,7 @@ class _TeamScreenState extends State<TeamScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to update: $e'),
+            content: Text('No se ha podido actualizar: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -410,17 +409,17 @@ class _TeamScreenState extends State<TeamScreen> {
     final difference = now.difference(date);
 
     if (difference.inDays == 0) {
-      return 'Today';
+      return 'Hoy';
     } else if (difference.inDays == 1) {
-      return 'Yesterday';
+      return 'Ayer';
     } else if (difference.inDays < 30) {
-      return '${difference.inDays} days ago';
+      return 'hace ${difference.inDays} días';
     } else if (difference.inDays < 365) {
       final months = (difference.inDays / 30).floor();
-      return '$months month${months > 1 ? 's' : ''} ago';
+      return 'hace $months ${months > 1 ? 'meses' : 'mes'}';
     } else {
       final years = (difference.inDays / 365).floor();
-      return '$years year${years > 1 ? 's' : ''} ago';
+      return 'hace $years año${years > 1 ? 's' : ''}';
     }
   }
 
@@ -508,10 +507,10 @@ class _TeamScreenState extends State<TeamScreen> {
       }
     }
 
-    if (none == 0 && read == 0) return 'Full access';
-    if (write == 0 && read == 0) return 'No access';
-    if (write == 0) return 'Read-only access';
-    return '$write write · $read read · $none blocked';
+    if (none == 0 && read == 0) return 'Acceso total';
+    if (write == 0 && read == 0) return 'Sin acceso';
+    if (write == 0) return 'Acceso de solo lectura';
+    return '$write escritura · $read lectura · $none bloqueados';
   }
 
   @override
@@ -526,7 +525,7 @@ class _TeamScreenState extends State<TeamScreen> {
         workspaceProvider.activeWorkspace?.defaultWeeklyWage;
 
     if (currentUser == null || workspaceId == null) {
-      return const Scaffold(body: Center(child: Text('No workspace selected')));
+      return const Scaffold(body: Center(child: Text('No hay ningún espacio de trabajo seleccionado')));
     }
 
     if (_roleTemplatesWorkspaceId != workspaceId) {
@@ -550,9 +549,9 @@ class _TeamScreenState extends State<TeamScreen> {
           children: [
             const ModuleHeader(
               icon: Icons.groups_outlined,
-              title: 'Team',
+              title: 'Equipo',
               description:
-                  'Members, roles and permissions across the workspace.',
+                  'Miembros, roles y permisos en todo el espacio de trabajo.',
             ),
             Container(
               color: Theme.of(context).scaffoldBackgroundColor,
@@ -568,9 +567,9 @@ class _TeamScreenState extends State<TeamScreen> {
                               ? TabAlignment.start
                               : TabAlignment.fill,
                           tabs: const [
-                            Tab(icon: Icon(Icons.person_outline), text: 'Members'),
-                            Tab(icon: Icon(Icons.bar_chart_outlined), text: 'Capacity'),
-                            Tab(icon: Icon(Icons.psychology_outlined), text: 'Skills'),
+                            Tab(icon: Icon(Icons.person_outline), text: 'Miembros'),
+                            Tab(icon: Icon(Icons.bar_chart_outlined), text: 'Capacidad'),
+                            Tab(icon: Icon(Icons.psychology_outlined), text: 'Competencias'),
                           ],
                         ),
                       ),
@@ -592,7 +591,7 @@ class _TeamScreenState extends State<TeamScreen> {
                                   );
                                 },
                                 icon: const Icon(Icons.person_add, size: 18),
-                                label: const Text('Invite Team Member'),
+                                label: const Text('Invitar a un miembro del equipo'),
                               ),
                             );
                           },
@@ -646,7 +645,7 @@ class _TeamScreenState extends State<TeamScreen> {
                   children: [
                     Expanded(
                       child: AppSearchBar(
-                        hintText: 'Search team members...',
+                        hintText: 'Buscar miembros del equipo...',
                         height: 36,
                         onChanged: (value) {
                           setState(() => _searchQuery = value.toLowerCase());
@@ -676,7 +675,7 @@ class _TeamScreenState extends State<TeamScreen> {
                         size: 22,
                         color: ChromeColors.of(context).text,
                       ),
-                      tooltip: 'Search team members',
+                      tooltip: 'Buscar miembros del equipo',
                       onPressed: () => setState(() => _searchExpanded = true),
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
@@ -708,7 +707,7 @@ class _TeamScreenState extends State<TeamScreen> {
                     child: Text(
                       UserFacingError.uiMessage(
                         snapshot.error,
-                        action: 'load team members',
+                        action: 'cargar los miembros del equipo',
                       ),
                       style: const TextStyle(color: AppColors.errorDark),
                     ),
@@ -721,10 +720,10 @@ class _TeamScreenState extends State<TeamScreen> {
               if (members.isEmpty) {
                 return ZeroItemsActionEmptyState(
                   icon: Icons.group_outlined,
-                  title: 'No team members yet',
+                  title: 'Todavía no hay miembros del equipo',
                   subtitle:
-                      'Invite your team to start collaborating on ${context.read<WorkspaceProvider>().projectTerminology.toLowerCase()}',
-                  ctaLabel: 'Invite Team Member',
+                      'Invita a tu equipo para empezar a colaborar en ${context.read<WorkspaceProvider>().projectTerminology.toLowerCase()}',
+                  ctaLabel: 'Invitar a un miembro del equipo',
                   onTap: () =>
                       context.push('/settings/invite?workspaceId=$workspaceId'),
                 );
@@ -818,7 +817,7 @@ class _TeamScreenState extends State<TeamScreen> {
                       const Expanded(
                         flex: 3,
                         child: Text(
-                          'Name',
+                          'Nombre',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -826,7 +825,7 @@ class _TeamScreenState extends State<TeamScreen> {
                         const Expanded(
                           flex: 3,
                           child: Text(
-                            'Email',
+                            'Correo',
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -834,7 +833,7 @@ class _TeamScreenState extends State<TeamScreen> {
                         const Expanded(
                           flex: 2,
                           child: Text(
-                            'Role',
+                            'Rol',
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -842,7 +841,7 @@ class _TeamScreenState extends State<TeamScreen> {
                         const Expanded(
                           flex: 2,
                           child: Text(
-                            'Hourly Wage',
+                            'Salario por hora',
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -850,7 +849,7 @@ class _TeamScreenState extends State<TeamScreen> {
                         const Expanded(
                           flex: 2,
                           child: Text(
-                            'Weekly Wage',
+                            'Salario semanal',
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -858,7 +857,7 @@ class _TeamScreenState extends State<TeamScreen> {
                         const Expanded(
                           flex: 2,
                           child: Text(
-                            'Joined',
+                            'Alta',
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -866,7 +865,7 @@ class _TeamScreenState extends State<TeamScreen> {
                         const Expanded(
                           flex: 3,
                           child: Text(
-                            'Vehicles',
+                            'Vehículos',
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -917,20 +916,20 @@ class _TeamScreenState extends State<TeamScreen> {
       builder: (context, userSnapshot) {
         final user = userSnapshot.data;
         final isCurrentUser = member.userId == currentUserId;
-        final displayName = user?.displayName ?? user?.email ?? 'Loading...';
-        final email = user?.email ?? 'Loading...';
+        final displayName = user?.displayName ?? user?.email ?? 'Cargando...';
+        final email = user?.email ?? 'Cargando...';
         final selectedTemplate = _templateForMember(member);
         final displayRoleName = _displayRoleNameForMember(member);
         final isAdminMember = _isAdminMember(member);
         final hourlyDisplay = _formatWage(
           member.hourlyRate,
           defaultHourlyRate,
-          fallbackLabel: 'Set wage',
+          fallbackLabel: 'Fijar salario',
         );
         final weeklyDisplay = _formatWage(
           member.weeklyWage,
           defaultWeeklyWage,
-          fallbackLabel: 'Set wage',
+          fallbackLabel: 'Fijar salario',
         );
         final hourlyIsDefault =
             member.hourlyRate == null && defaultHourlyRate != null;
@@ -991,7 +990,7 @@ class _TeamScreenState extends State<TeamScreen> {
                                 borderRadius: BorderRadius.circular(AppRadius.xs),
                               ),
                               child: const Text(
-                                'You',
+                                'Tú',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: AppColors.info,
@@ -1185,13 +1184,13 @@ class _TeamScreenState extends State<TeamScreen> {
                                 Icons.security_outlined,
                                 size: 20,
                               ),
-                              tooltip: 'Module Permissions',
+                              tooltip: 'Permisos por módulo',
                               onPressed: () =>
                                   _showPermissionsDialog(context, member),
                             ),
                             IconButton(
                               icon: const Icon(Icons.delete_outline, size: 20),
-                              tooltip: 'Remove member',
+                              tooltip: 'Quitar miembro',
                               onPressed: () => _removeMember(
                                 context,
                                 member,
@@ -1249,8 +1248,8 @@ class _TeamScreenState extends State<TeamScreen> {
       builder: (context, userSnapshot) {
         final user = userSnapshot.data;
         final isCurrentUser = member.userId == currentUserId;
-        final displayName = user?.displayName ?? user?.email ?? 'Loading...';
-        final email = user?.email ?? 'Loading...';
+        final displayName = user?.displayName ?? user?.email ?? 'Cargando...';
+        final email = user?.email ?? 'Cargando...';
 
         // Filter based on search query
         if (_searchQuery.isNotEmpty &&
@@ -1309,7 +1308,7 @@ class _TeamScreenState extends State<TeamScreen> {
                                       borderRadius: BorderRadius.circular(AppRadius.xs),
                                     ),
                                     child: const Text(
-                                      'You',
+                                      'Tú',
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: AppColors.info,
@@ -1362,9 +1361,9 @@ class _TeamScreenState extends State<TeamScreen> {
                           label: _formatWage(
                             member.hourlyRate,
                             defaultHourlyRate,
-                            fallbackLabel: 'No hourly wage',
+                            fallbackLabel: 'Sin salario por hora',
                             includeLabel: true,
-                            labelPrefix: 'Hourly',
+                            labelPrefix: 'Por hora',
                           ),
                           color: AppColors.info,
                           onTap: isCurrentUserAdmin
@@ -1377,9 +1376,9 @@ class _TeamScreenState extends State<TeamScreen> {
                           label: _formatWage(
                             member.weeklyWage,
                             defaultWeeklyWage,
-                            fallbackLabel: 'No weekly wage',
+                            fallbackLabel: 'Sin salario semanal',
                             includeLabel: true,
-                            labelPrefix: 'Weekly',
+                            labelPrefix: 'Semanal',
                           ),
                           color: AppColors.financialAccent,
                           onTap: isCurrentUserAdmin
@@ -1455,12 +1454,12 @@ class _TeamScreenState extends State<TeamScreen> {
     bool includeLabel = false,
     String labelPrefix = '',
   }) {
-    final format = (double value) => '\$${value.toStringAsFixed(2)}';
+    final format = (double value) => '${importe(value)}';
     String value;
     if (memberValue != null) {
       value = format(memberValue);
     } else if (defaultValue != null) {
-      value = 'Default ${format(defaultValue)}';
+      value = 'Predeterminado: ${format(defaultValue)}';
     } else {
       value = fallbackLabel;
     }
@@ -1482,7 +1481,7 @@ class _TeamScreenState extends State<TeamScreen> {
         children: [
           ListTile(
             leading: const Icon(Icons.admin_panel_settings),
-            title: const Text('Change Role'),
+            title: const Text('Cambiar rol'),
             onTap: () {
               Navigator.pop(context);
               _showRoleChangeDialog(context, member, isCurrentUserAdmin);
@@ -1490,7 +1489,7 @@ class _TeamScreenState extends State<TeamScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.security),
-            title: const Text('Module Permissions'),
+            title: const Text('Permisos por módulo'),
             onTap: () {
               Navigator.pop(context);
               _showPermissionsDialog(context, member);
@@ -1499,7 +1498,7 @@ class _TeamScreenState extends State<TeamScreen> {
           ListTile(
             leading: const Icon(Icons.delete, color: AppColors.error),
             title: const Text(
-              'Remove from Workspace',
+              'Quitar del espacio de trabajo',
               style: TextStyle(color: AppColors.error),
             ),
             onTap: () {
@@ -1520,7 +1519,7 @@ class _TeamScreenState extends State<TeamScreen> {
     if (_roleTemplates.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Role templates are still loading'),
+          content: Text('Las plantillas de rol todavía se están cargando'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -1530,7 +1529,7 @@ class _TeamScreenState extends State<TeamScreen> {
     final selectedTemplate = await showDialog<WorkspaceRoleTemplate>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Change Role'),
+        title: const Text('Cambiar rol'),
         content: SizedBox(
           width: 420,
           child: SingleChildScrollView(
@@ -1559,7 +1558,7 @@ class _TeamScreenState extends State<TeamScreen> {
                   subtitle: template.description?.trim().isNotEmpty == true
                       ? Text(template.description!)
                       : const Text(
-                          'Custom role — no description provided.',
+                          'Rol personalizado: sin descripción.',
                           style: TextStyle(fontStyle: FontStyle.italic),
                         ),
                   value: template.id,
@@ -1576,7 +1575,7 @@ class _TeamScreenState extends State<TeamScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
         ],
       ),
@@ -1605,16 +1604,16 @@ class _TeamScreenState extends State<TeamScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Update Wages'),
+        title: const Text('Actualizar salarios'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             StackedField(
-              label: 'Hourly Wage (\$)',
+              label: 'Salario por hora (€)',
               child: TextField(
                 controller: hourlyController,
                 decoration: const InputDecoration(
-                  prefixText: '\$ ',
+                  prefixText: '€ ',
                   hintText: '0.00',
                 ),
                 keyboardType: const TextInputType.numberWithOptions(
@@ -1625,11 +1624,11 @@ class _TeamScreenState extends State<TeamScreen> {
             ),
             const SizedBox(height: 12),
             StackedField(
-              label: 'Weekly Wage (\$)',
+              label: 'Salario semanal (€)',
               child: TextField(
                 controller: weeklyController,
                 decoration: const InputDecoration(
-                  prefixText: '\$ ',
+                  prefixText: '€ ',
                   hintText: '0.00',
                 ),
                 keyboardType: const TextInputType.numberWithOptions(
@@ -1642,11 +1641,11 @@ class _TeamScreenState extends State<TeamScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
+            child: const Text('Guardar'),
           ),
         ],
       ),
@@ -1698,7 +1697,7 @@ class _TeamScreenState extends State<TeamScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'No other $sourceLabel members to update.',
+              'No hay otros miembros $sourceLabel que actualizar.',
             ),
           ),
         );
@@ -1724,7 +1723,7 @@ class _TeamScreenState extends State<TeamScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Applied permissions to ${targets.length} $sourceLabel member(s)',
+              'Permisos aplicados a ${targets.length} miembros $sourceLabel',
             ),
           ),
         );
@@ -1733,7 +1732,7 @@ class _TeamScreenState extends State<TeamScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed bulk apply: $e'),
+            content: Text('No se ha podido aplicar en bloque: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1751,20 +1750,19 @@ class _TeamScreenState extends State<TeamScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Apply to $count other $sourceLabel $plural?'),
+        title: Text('¿Aplicar a otros $count $sourceLabel $plural?'),
         content: Text(
-          'This overwrites the module permissions for every $sourceLabel '
-          '$plural in this workspace (except yourself). Continue?',
+          'Se sobrescribirán los permisos por módulo de todos los $sourceLabel $plural de este espacio de trabajo (excepto los tuyos). ¿Continuar?',
           style: const TextStyle(fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Apply to $count'),
+            child: Text('Aplicar a $count'),
           ),
         ],
       ),
@@ -1786,7 +1784,7 @@ class _TeamScreenState extends State<TeamScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to load role templates: $e'),
+            content: Text('No se han podido cargar las plantillas de rol: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1798,7 +1796,7 @@ class _TeamScreenState extends State<TeamScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('No role templates available for this workspace'),
+            content: Text('No hay plantillas de rol disponibles para este espacio de trabajo'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1816,14 +1814,14 @@ class _TeamScreenState extends State<TeamScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Permissions Matrix'),
+          title: const Text('Matriz de permisos'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 StackedField(
-                  label: 'Role Template',
+                  label: 'Plantilla de rol',
                   child: DropdownButtonFormField<String>(
                     borderRadius: AppRadius.cardRadius,
                     initialValue: selectedTemplate.id,
@@ -1877,7 +1875,7 @@ class _TeamScreenState extends State<TeamScreen> {
                         });
                       },
                       icon: const Icon(Icons.restart_alt, size: 18),
-                      label: const Text('Reset to Template Defaults'),
+                      label: const Text('Restablecer valores de la plantilla'),
                     ),
                     TextButton.icon(
                       onPressed: () {
@@ -1885,7 +1883,7 @@ class _TeamScreenState extends State<TeamScreen> {
                         context.push('/settings/role-templates');
                       },
                       icon: const Icon(Icons.settings_outlined, size: 18),
-                      label: const Text('Manage Templates'),
+                      label: const Text('Gestionar plantillas'),
                     ),
                   ],
                 ),
@@ -1927,7 +1925,7 @@ class _TeamScreenState extends State<TeamScreen> {
                 }),
                 const SizedBox(height: 8),
                 Text(
-                  'Effective Access: ${_permissionSummary(permissions)}',
+                  'Acceso efectivo: ${_permissionSummary(permissions)}',
                   style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
@@ -1938,10 +1936,10 @@ class _TeamScreenState extends State<TeamScreen> {
                   value: applyToRole,
                   contentPadding: EdgeInsets.zero,
                   title: Text(
-                    'Apply to all ${_displayRoleNameForMember(member)} members',
+                    'Aplicar a todos los miembros ${_displayRoleNameForMember(member)}',
                   ),
                   subtitle: const Text(
-                    'Updates everyone else with the same role in this workspace.',
+                    'Actualiza a todos los demás con el mismo rol en este espacio de trabajo.',
                   ),
                   onChanged: (value) {
                     setDialogState(() {
@@ -1955,7 +1953,7 @@ class _TeamScreenState extends State<TeamScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             FilledButton(
               onPressed: () async {
@@ -1975,7 +1973,7 @@ class _TeamScreenState extends State<TeamScreen> {
                   );
                 }
               },
-              child: const Text('Save'),
+              child: const Text('Guardar'),
             ),
           ],
         ),
@@ -2015,7 +2013,7 @@ class _VehiclesCell extends StatelessWidget {
           _VehicleChip(
             label: v.name.isNotEmpty
                 ? v.name
-                : (v.licensePlate.isNotEmpty ? v.licensePlate : 'Vehicle'),
+                : (v.licensePlate.isNotEmpty ? v.licensePlate : 'Vehículo'),
             onTap: () => context.push('/vehicles/${v.id}'),
           ),
         if (overflow > 0)

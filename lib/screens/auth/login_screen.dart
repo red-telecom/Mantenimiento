@@ -57,7 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final authProvider = context.read<AuthProvider>();
     try {
       await authProvider.signInWithGoogle();
-      if (authProvider.errorMessage == 'Google sign-in was cancelled') {
+      if (authProvider.errorMessage == 'Se ha cancelado el inicio de sesión con Google') {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(

@@ -176,12 +176,12 @@ class WorkspaceInvitation {
       r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
     );
     if (!emailRegex.hasMatch(email)) {
-      return 'Invalid email format';
+      return 'Formato de correo no válido';
     }
 
     // Token should be at least 32 characters
     if (token.length < 32) {
-      return 'Invalid token length';
+      return 'Longitud del token no válida';
     }
 
     return null;

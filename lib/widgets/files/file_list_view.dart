@@ -238,17 +238,17 @@ class _FileListViewState extends State<FileListView> {
                     ),
                   ),
                 DataColumn(
-                  label: const Text('Name'),
+                  label: const Text('Nombre'),
                   onSort: (_, __) => _toggleSort(_SortBy.name),
                 ),
                 if (showType)
                   DataColumn(
-                    label: const Text('Type'),
+                    label: const Text('Tipo'),
                     onSort: (_, __) => _toggleSort(_SortBy.type),
                   ),
                 if (showFolder)
                   DataColumn(
-                    label: const Text('Folder'),
+                    label: const Text('Carpeta'),
                     onSort: (_, __) => _toggleSort(_SortBy.folder),
                   ),
                 if (showJob)
@@ -256,15 +256,15 @@ class _FileListViewState extends State<FileListView> {
                     label: Text(projectLabel),
                     onSort: (_, __) => _toggleSort(_SortBy.job),
                   ),
-                if (showTags) const DataColumn(label: Text('Tags')),
+                if (showTags) const DataColumn(label: Text('Etiquetas')),
                 if (showUploader)
                   DataColumn(
-                    label: const Text('Uploaded By'),
+                    label: const Text('Subido por'),
                     onSort: (_, __) => _toggleSort(_SortBy.uploadedBy),
                   ),
                 if (showDate)
                   DataColumn(
-                    label: const Text('Uploaded At'),
+                    label: const Text('Subido el'),
                     onSort: (_, __) => _toggleSort(_SortBy.uploadedAt),
                   ),
               ],
@@ -273,7 +273,7 @@ class _FileListViewState extends State<FileListView> {
                 final jobName =
                     widget.projectNames[file.projectId] ?? file.projectId;
                 final uploader = widget.userNames[file.uploadedBy] ??
-                    (widget.userNames.isEmpty ? file.uploadedBy : 'Unknown');
+                    (widget.userNames.isEmpty ? file.uploadedBy : 'Desconocido');
                 final isSelected =
                     widget.selectedIds?.contains(file.id) ?? false;
                 return DataRow(
@@ -417,7 +417,7 @@ class _FileListViewState extends State<FileListView> {
                     children: chips,
                   )
                 : Text(
-                    showEdit ? 'Add tags' : '—',
+                    showEdit ? 'Añadir etiquetas' : '—',
                     style: TextStyle(
                       fontSize: 13,
                       color: showEdit ? AppColors.textSecondary : null,

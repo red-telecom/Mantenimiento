@@ -506,7 +506,7 @@ class VehicleCard extends StatelessWidget {
     }
     if (latestLog!.nextMaintenanceDate != null) {
       final date = latestLog!.nextMaintenanceDate!;
-      return 'Maintenance due ${date.month}/${date.day}/${date.year}';
+      return 'Maintenance due ${date.day}/${date.month}/${date.year}';
     }
     return 'Maintenance due';
   }
@@ -534,13 +534,13 @@ class VehicleCard extends StatelessWidget {
     }
     if (latestLog!.nextMaintenanceDate != null) {
       final date = latestLog!.nextMaintenanceDate!;
-      return 'Next service ${date.month}/${date.day}/${date.year}';
+      return 'Next service ${date.day}/${date.month}/${date.year}';
     }
-    return 'Last service ${latestLog!.date.month}/${latestLog!.date.day}/${latestLog!.date.year}';
+    return 'Last service ${latestLog!.date.day}/${latestLog!.date.month}/${latestLog!.date.year}';
   }
 
   String _formatDate(DateTime date) {
-    return '${date.month}/${date.day}/${date.year}';
+    return '${date.day}/${date.month}/${date.year}';
   }
 }
 

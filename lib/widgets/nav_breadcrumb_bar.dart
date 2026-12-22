@@ -81,32 +81,32 @@ class NavHistoryController extends ChangeNotifier {
 /// Static lookup of top-level path segments → human display label so we don't
 /// surface raw URL slugs in the breadcrumb trail.
 const Map<String, String> _crumbLabels = {
-  '': 'Dashboard',
-  'projects': 'Projects',
-  'tasks': 'Tasks',
-  'customers': 'Customers',
-  'financials': 'Financials',
-  'vendors': 'Vendors',
-  'team': 'Team',
-  'assets': 'Assets',
-  'vehicles': 'Vehicles',
-  'reports': 'Reports',
-  'catalog': 'Catalog',
-  'templates': 'Templates',
-  'files': 'Files',
-  'inventory': 'Inventory',
-  'documents': 'Financials',
-  'calendar': 'Calendar',
-  'messages': 'Messages',
-  'settings': 'Settings',
-  'profile': 'Profile',
-  'help': 'Help',
-  'workspaces': 'Workspaces',
-  'time-tracking': 'Time Tracking',
-  'notifications': 'Notifications',
-  'onboarding': 'Onboarding',
-  'new': 'New',
-  'create': 'Create',
+  '': 'Panel',
+  'projects': 'Proyectos',
+  'tasks': 'Tareas',
+  'customers': 'Clientes',
+  'financials': 'Finanzas',
+  'vendors': 'Contratas',
+  'team': 'Equipo',
+  'assets': 'Equipos',
+  'vehicles': 'Vehículos',
+  'reports': 'Informes',
+  'catalog': 'Catálogo',
+  'templates': 'Plantillas',
+  'files': 'Archivos',
+  'inventory': 'Inventario',
+  'documents': 'Finanzas',
+  'calendar': 'Calendario',
+  'messages': 'Mensajes',
+  'settings': 'Ajustes',
+  'profile': 'Perfil',
+  'help': 'Ayuda',
+  'workspaces': 'Espacios de trabajo',
+  'time-tracking': 'Control horario',
+  'notifications': 'Notificaciones',
+  'onboarding': 'Primeros pasos',
+  'new': 'Nueva',
+  'create': 'Crear',
 };
 
 String _labelFor(String segment, {String? projectTerminology}) {
@@ -122,7 +122,7 @@ String _labelFor(String segment, {String? projectTerminology}) {
   if (l != null) return l;
   // Fallback: don't display long opaque IDs (UUIDs, numeric IDs).
   if (segment.length > 12 || RegExp(r'^[0-9a-f-]{8,}$').hasMatch(segment)) {
-    return 'Detail';
+    return 'Detalle';
   }
   // Title-case kebab/snake
   final cleaned = segment.replaceAll(RegExp(r'[-_]'), ' ');
@@ -181,7 +181,7 @@ class NavBreadcrumbBar extends StatelessWidget {
         // Always start with a Home crumb so the user has a single click home
         // even when the trail is rendered.
         crumbs.add(_Crumb(
-          label: 'Home',
+          label: 'Inicio',
           isLast: atHome,
           onTap: atHome ? null : () => ctrl.goHome(),
         ));
@@ -209,13 +209,13 @@ class NavBreadcrumbBar extends StatelessWidget {
             children: [
               btn(
                 icon: Icons.arrow_back_rounded,
-                tooltip: 'Back',
+                tooltip: 'Atrás',
                 enabled: ctrl.canBack,
                 onTap: ctrl.goBack,
               ),
               btn(
                 icon: Icons.arrow_forward_rounded,
-                tooltip: 'Forward',
+                tooltip: 'Adelante',
                 enabled: ctrl.canForward,
                 onTap: ctrl.goForward,
               ),
@@ -224,7 +224,7 @@ class NavBreadcrumbBar extends StatelessWidget {
               if (compact)
                 btn(
                   icon: Icons.home_rounded,
-                  tooltip: 'Dashboard',
+                  tooltip: 'Panel',
                   enabled: !atHome,
                   onTap: ctrl.goHome,
                 ),

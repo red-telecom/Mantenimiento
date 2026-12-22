@@ -135,7 +135,7 @@ class LocationService {
         workerLatitude: workerPosition.latitude,
         workerLongitude: workerPosition.longitude,
         locationAccuracy: workerPosition.accuracy,
-        message: 'Project location not set - geofence validation skipped',
+        message: 'Ubicación del proyecto sin definir: se omite la validación de la geovalla',
       );
     }
 
@@ -151,10 +151,10 @@ class LocationService {
     String message;
     if (isWithinGeofence) {
       message =
-          'Within geofence (${distance.toStringAsFixed(0)}m from project)';
+          'Dentro de la geovalla (a ${distance.toStringAsFixed(0)}m del proyecto)';
     } else {
       message =
-          'Outside geofence (${distance.toStringAsFixed(0)}m from project, limit: ${project.geofenceRadiusMeters}m)';
+          'Fuera de la geovalla (a ${distance.toStringAsFixed(0)}m del proyecto, límite: ${project.geofenceRadiusMeters}m)';
     }
 
     return GeofenceValidationResult(
@@ -190,7 +190,7 @@ class LocationService {
         requiresValidation: true,
         validationResult: null,
         warningMessage:
-            'Project has no geofence pin set. ${project.allowClockInOutsideGeofence ? "Clock-in will be recorded without distance validation." : "Ask a supervisor to set the project pin before clocking in."}',
+            'El proyecto no tiene fijado el punto de la geovalla. ${project.allowClockInOutsideGeofence ? 'El fichaje se registrará sin validar la distancia.' : 'Pide a un responsable que fije el punto del proyecto antes de fichar.'}',
       );
     }
 
@@ -204,7 +204,7 @@ class LocationService {
         requiresValidation: true,
         validationResult: null,
         warningMessage:
-            'Unable to get GPS location. ${project.allowClockInOutsideGeofence ? "You can still clock in, but location will not be recorded." : "Location is required to clock in."}',
+            'No se ha podido obtener la ubicación GPS. ${project.allowClockInOutsideGeofence ? 'Puedes fichar igualmente, pero no se registrará la ubicación.' : 'La ubicación es obligatoria para fichar.'}',
       );
     }
 
@@ -252,7 +252,7 @@ class LocationService {
 
   /// Format distance for display
   static String formatDistance(double? distanceMeters) {
-    if (distanceMeters == null) return 'Unknown';
+    if (distanceMeters == null) return 'Desconocido';
 
     if (distanceMeters < 1000) {
       return '${distanceMeters.toStringAsFixed(0)}m';
@@ -263,7 +263,7 @@ class LocationService {
 
   /// Format accuracy for display
   static String formatAccuracy(double? accuracyMeters) {
-    if (accuracyMeters == null) return 'Unknown';
+    if (accuracyMeters == null) return 'Desconocido';
     return '±${accuracyMeters.toStringAsFixed(0)}m';
   }
 }

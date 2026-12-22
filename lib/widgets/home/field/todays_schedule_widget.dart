@@ -60,7 +60,7 @@ class TodaysScheduleWidget extends StatelessWidget {
           task: task,
           projectName:
               projectNamesById[task.projectId] ??
-              'Unknown $singularTerminology',
+              '$singularTerminology desconocido',
           address: _addressForProject(task.projectId),
         );
       }).toList(),
@@ -95,7 +95,7 @@ class TodaysScheduleWidget extends StatelessWidget {
         const SizedBox(width: AppSpacing.iconGap),
         const Expanded(
           child: Text(
-            "Today's Schedule",
+            "Planificación de hoy",
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -108,7 +108,7 @@ class TodaysScheduleWidget extends StatelessWidget {
           // (see router.dart). Land on the calendar view so "Full Schedule"
           // actually shows a schedule, not the default grouped list.
           onPressed: () => context.go('/tasks?view=month'),
-          child: const Text('Full Schedule'),
+          child: const Text('Planificación completa'),
         ),
       ],
     );
@@ -130,7 +130,7 @@ class TodaysScheduleWidget extends StatelessWidget {
             const Icon(Icons.event_available, size: 48, color: AppColors.cardBorder),
             const SizedBox(height: AppSpacing.iconGap),
             Text(
-              'No ${singularTerminology.toLowerCase()}s scheduled for today',
+              'No hay ${singularTerminology.toLowerCase()}s planificados para hoy',
               style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 14,
@@ -138,7 +138,7 @@ class TodaysScheduleWidget extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             const Text(
-              'Check the full schedule for upcoming work',
+              'Consulta la planificación completa para ver los próximos trabajos',
               style: TextStyle(color: AppColors.textTertiary, fontSize: 12),
             ),
           ],
@@ -193,7 +193,7 @@ class _ScheduleRow extends StatelessWidget {
                   children: [
                     if (time != null)
                       Text(
-                        DateFormat.jm().format(time),
+                        DateFormat.Hm().format(time),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -204,7 +204,7 @@ class _ScheduleRow extends StatelessWidget {
                       )
                     else
                       const Text(
-                        'TBD',
+                        'Por definir',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -213,7 +213,7 @@ class _ScheduleRow extends StatelessWidget {
                       ),
                     if (isOverdue)
                       const Text(
-                        'OVERDUE',
+                        'VENCIDO',
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w700,

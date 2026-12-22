@@ -99,9 +99,9 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
 
     if (workspaceId == null) {
       if (widget.showAppBar) {
-        return const Scaffold(body: Center(child: Text('No workspace found')));
+        return const Scaffold(body: Center(child: Text('No se ha encontrado ningún espacio de trabajo')));
       }
-      return const Center(child: Text('No workspace found'));
+      return const Center(child: Text('No se ha encontrado ningún espacio de trabajo'));
     }
 
     final mainContent = _buildMainContent(workspaceId);
@@ -114,14 +114,14 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
     // Wrap in Scaffold with AppBar
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Schedule'),
+        title: const Text('Planificación'),
         actions: [
           // My Tasks filter toggle
           if (widget.externalMyTasksOnly == null)
             Tooltip(
               message: _effectiveMyTasksOnly
-                  ? 'Showing My Tasks'
-                  : 'Show My Tasks Only',
+                  ? 'Mostrando mis tareas'
+                  : 'Mostrar solo mis tareas',
               child: IconButton(
                 icon: Icon(
                   _effectiveMyTasksOnly ? Icons.assignment_ind : Icons.assignment,
@@ -139,7 +139,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
           IconButton(
             icon: const Icon(Icons.today),
             onPressed: () => _ganttKey.currentState?.scrollToToday(),
-            tooltip: 'Jump to Today',
+            tooltip: 'Ir a hoy',
           ),
         ],
       ),
@@ -177,7 +177,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
             return Text(
               UserFacingError.uiMessage(
                 snapshot.error,
-                action: 'load projects',
+                action: 'cargar los proyectos',
               ),
             );
           }
@@ -190,7 +190,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
 
           if (projects.isEmpty) {
             final ptLower = context.read<WorkspaceProvider>().projectTerminology.toLowerCase();
-            return Text('No $ptLower available');
+            return Text('No hay $ptLower disponibles');
           }
 
           if (!_hasInitialized &&
@@ -212,7 +212,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
               const Icon(Icons.filter_list, size: 20),
               const SizedBox(width: 12),
               const Text(
-                'Project:',
+                'Proyecto:',
                 style: TextStyle(fontWeight: FontWeight.w500),
               ),
               const SizedBox(width: 12),
@@ -221,11 +221,11 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
                   borderRadius: AppRadius.cardRadius,
                   value: _selectedProjectId,
                   isExpanded: true,
-                  hint: Text('Select a ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology).toLowerCase()}'),
+                  hint: Text('Selecciona un ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology).toLowerCase()}'),
                   items: [
                     DropdownMenuItem<String>(
                       value: null,
-                      child: Text('All ${context.read<WorkspaceProvider>().projectTerminology}'),
+                      child: Text('Todos los ${context.read<WorkspaceProvider>().projectTerminology}'),
                     ),
                     ...projects.map((project) {
                       final taskCount = _taskCounts[project.id];
@@ -268,7 +268,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
             child: Text(
               UserFacingError.uiMessage(
                 projectSnapshot.error,
-                action: 'load this project',
+                action: 'cargar este proyecto',
               ),
             ),
           );
@@ -280,7 +280,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
 
         final project = projectSnapshot.data;
         if (project == null) {
-          return Center(child: Text('${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)} not found'));
+          return Center(child: Text('${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)} no encontrado'));
         }
 
         return StreamBuilder<List<Property>>(
@@ -304,7 +304,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
                     child: Text(
                       UserFacingError.uiMessage(
                         tasksSnapshot.error,
-                        action: 'load tasks',
+                        action: 'cargar las tareas',
                       ),
                     ),
                   );
@@ -355,8 +355,8 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
                         const SizedBox(height: 16),
                         Text(
                           _effectiveMyTasksOnly
-                              ? 'No tasks assigned to you'
-                              : 'No tasks scheduled yet',
+                              ? 'No tienes tareas asignadas'
+                              : 'Aún no hay tareas planificadas',
                           style: TextStyle(
                             fontSize: 18,
                             color: AppColors.textSecondary,
@@ -365,8 +365,8 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
                         const SizedBox(height: 8),
                         Text(
                           _effectiveMyTasksOnly
-                              ? 'Tasks assigned to you will appear here'
-                              : 'Add tasks with dates to see them here',
+                              ? 'Aquí aparecerán las tareas que tengas asignadas'
+                              : 'Añade tareas con fechas para verlas aquí',
                           style: TextStyle(color: AppColors.textTertiary),
                         ),
                         const SizedBox(height: 24),
@@ -376,7 +376,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
                               showTaskFormPopup(context, projectId: projectId);
                             },
                             icon: const Icon(Icons.add),
-                            label: const Text('Add Task'),
+                            label: const Text('Añadir tarea'),
                           ),
                       ],
                     ),
@@ -410,7 +410,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
             child: Text(
               UserFacingError.uiMessage(
                 projectSnapshot.error,
-                action: 'load projects',
+                action: 'cargar los proyectos',
               ),
             ),
           );
@@ -444,7 +444,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
                     child: Text(
                       UserFacingError.uiMessage(
                         tasksSnapshot.error,
-                        action: 'load tasks',
+                        action: 'cargar las tareas',
                       ),
                     ),
                   );
@@ -479,8 +479,8 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
                   return Center(
                     child: Text(
                       _effectiveMyTasksOnly
-                          ? 'No tasks assigned to you'
-                          : 'No tasks match current filters',
+                          ? 'No tienes tareas asignadas'
+                          : 'Ninguna tarea coincide con los filtros actuales',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
                   );
@@ -507,7 +507,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
             child: Text(
               UserFacingError.uiMessage(
                 snapshot.error,
-                action: 'load projects',
+                action: 'cargar los proyectos',
               ),
             ),
           );
@@ -531,7 +531,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'No ${context.read<WorkspaceProvider>().projectTerminology} yet',
+                  'Aún no hay ${context.read<WorkspaceProvider>().projectTerminology}',
                   style: TextStyle(
                     fontSize: 18,
                     color: AppColors.textSecondary,
@@ -539,7 +539,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Create a ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)} to get started',
+                  'Crea un ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)} para empezar',
                   style: TextStyle(color: AppColors.textTertiary),
                 ),
                 const SizedBox(height: 24),
@@ -548,7 +548,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
                     context.go('/projects/new');
                   },
                   icon: const Icon(Icons.add),
-                  label: Text('Create ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)}'),
+                  label: Text('Crear ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)}'),
                 ),
               ],
             ),
@@ -610,7 +610,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              '${project.startDate != null ? "${project.startDate!.month}/${project.startDate!.day}/${project.startDate!.year}" : "TBD"} - ${project.targetCompletionDate != null ? "${project.targetCompletionDate!.month}/${project.targetCompletionDate!.day}/${project.targetCompletionDate!.year}" : "TBD"}',
+                              '${project.startDate != null ? "${project.startDate!.day}/${project.startDate!.month}/${project.startDate!.year}" : "Por definir"} - ${project.targetCompletionDate != null ? "${project.targetCompletionDate!.day}/${project.targetCompletionDate!.month}/${project.targetCompletionDate!.year}" : "Por definir"}',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColors.textSecondary,
@@ -671,7 +671,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
           await ServiceLocator.taskService.createTask(
             workspaceId: project.workspaceId,
             projectId: project.id,
-            title: 'New Task',
+            title: 'Tarea nueva',
             taskType: TaskType.standard,
           );
         } catch (_) {}
@@ -681,7 +681,7 @@ class _ScheduleDashboardScreenState extends State<ScheduleDashboardScreen> {
           await ServiceLocator.taskService.createGroup(
             workspaceId: project.workspaceId,
             projectId: project.id,
-            title: 'New Group',
+            title: 'Grupo nuevo',
           );
         } catch (_) {}
       },

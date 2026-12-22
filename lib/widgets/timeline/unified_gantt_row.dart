@@ -136,7 +136,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
     if (widget.autoEditOnMount) {
       _isEditingName = true;
       // Clear the empty title for new tasks
-      if (widget.task.title == 'New Subtask' || widget.task.title.isEmpty) {
+      if (widget.task.title == 'Nueva subtarea' || widget.task.title.isEmpty) {
         _nameController.text = '';
       }
       // Schedule callback to clear the auto-edit flag after mount
@@ -157,7 +157,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
       setState(() {
         _isEditingName = true;
         // Clear the empty title for new tasks
-        if (widget.task.title == 'New Subtask' || widget.task.title.isEmpty) {
+        if (widget.task.title == 'Nueva subtarea' || widget.task.title.isEmpty) {
           _nameController.text = '';
         }
       });
@@ -597,8 +597,8 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
                 tooltip: widget.task.taskType == TaskType.summary
-                    ? 'Jump to phase on timeline'
-                    : 'Jump to task on timeline',
+                    ? 'Ir a la fase en la cronología'
+                    : 'Ir a la tarea en la cronología',
                 color: AppColors.infoDark,
               )
             else
@@ -625,8 +625,8 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
               tooltip: widget.task.taskType == TaskType.summary
-                  ? 'Edit phase'
-                  : 'Edit task',
+                  ? 'Editar fase'
+                  : 'Editar tarea',
               color: AppColors.textPrimary,
             ),
 
@@ -639,7 +639,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
               ),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
-              tooltip: 'More options',
+              tooltip: 'Más opciones',
               onSelected: (value) {
                 switch (value) {
                   case 'delete':
@@ -684,8 +684,8 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                         const SizedBox(width: 8),
                         Text(
                           widget.task.taskType == TaskType.summary
-                              ? 'Save Phase as Template'
-                              : 'Save as Template',
+                              ? 'Guardar fase como plantilla'
+                              : 'Guardar como plantilla',
                         ),
                       ],
                     ),
@@ -704,8 +704,8 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                         const SizedBox(width: 8),
                         Text(
                           widget.task.taskType == TaskType.summary
-                              ? 'Clone Phase'
-                              : 'Clone Task',
+                              ? 'Clonar fase'
+                              : 'Clonar tarea',
                         ),
                       ],
                     ),
@@ -719,7 +719,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                       children: [
                         Icon(Icons.folder_outlined, size: 18),
                         SizedBox(width: 8),
-                        Text('Convert to Phase'),
+                        Text('Convertir en fase'),
                       ],
                     ),
                   ),
@@ -731,7 +731,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                       children: [
                         Icon(Icons.task_outlined, size: 18),
                         SizedBox(width: 8),
-                        Text('Convert to Task'),
+                        Text('Convertir en tarea'),
                       ],
                     ),
                   ),
@@ -748,7 +748,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'Delete',
+                          'Eliminar',
                           style: TextStyle(color: AppColors.error),
                         ),
                       ],
@@ -840,16 +840,16 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                 ),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
-                tooltip: 'Add to phase',
+                tooltip: 'Añadir a la fase',
                 onSelected: (value) {
                   if (!widget.isExpanded) {
                     widget.onExpandToggle(widget.task, true);
                   }
                   if (value == 'add_task' && widget.onTaskCreated != null) {
-                    widget.onTaskCreated!('New Task', widget.task.id);
+                    widget.onTaskCreated!('Tarea nueva', widget.task.id);
                   } else if (value == 'add_group' &&
                       widget.onGroupCreated != null) {
-                    widget.onGroupCreated!('New Phase', widget.task.id);
+                    widget.onGroupCreated!('Nueva fase', widget.task.id);
                   } else if (value == 'import_template' &&
                       widget.onImportTemplate != null) {
                     widget.onImportTemplate!(widget.task.id);
@@ -863,7 +863,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                         children: [
                           Icon(Icons.add, size: 18),
                           SizedBox(width: 8),
-                          Text('Add task'),
+                          Text('Añadir tarea'),
                         ],
                       ),
                     ),
@@ -874,7 +874,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                         children: [
                           Icon(Icons.create_new_folder_outlined, size: 18),
                           SizedBox(width: 8),
-                          Text('Add phase'),
+                          Text('Añadir fase'),
                         ],
                       ),
                     ),
@@ -885,7 +885,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                         children: [
                           Icon(Icons.library_add_check, size: 18),
                           SizedBox(width: 8),
-                          Text('Import from template'),
+                          Text('Importar desde plantilla'),
                         ],
                       ),
                     ),
@@ -1071,7 +1071,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
         child: Center(
           child: Text(
             effectiveStartDate != null
-                ? DateFormat('MM/dd/yy').format(effectiveStartDate)
+                ? DateFormat('dd/MM/yy').format(effectiveStartDate)
                 : '-',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: isGroup ? AppColors.textSecondary : AppColors.infoDark,
@@ -1094,11 +1094,11 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
       final effectiveEnd = widget.task.getEffectiveEndDate(widget.allTasks);
       if (effectiveStart != null && effectiveEnd != null) {
         final days = effectiveEnd.difference(effectiveStart).inDays;
-        durationText = '$days days';
+        durationText = '$days días';
       }
     } else if (widget.task.estimatedDuration != null) {
       durationText =
-          '${(widget.task.estimatedDuration! / 8).toStringAsFixed(0)} days';
+          '${(widget.task.estimatedDuration! / 8).toStringAsFixed(0)} días';
     }
 
     return SizedBox(
@@ -1122,7 +1122,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
         child: Center(
           child: Text(
             effectiveEndDate != null
-                ? DateFormat('MM/dd/yy').format(effectiveEndDate)
+                ? DateFormat('dd/MM/yy').format(effectiveEndDate)
                 : '-',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: isGroup ? AppColors.textSecondary : AppColors.infoDark,
@@ -1304,7 +1304,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                       !_isResizingStart &&
                       !_isResizingEnd)
                     Tooltip(
-                      message: 'Drag to link predecessor',
+                      message: 'Arrastra para enlazar una predecesora',
                       child: GestureDetector(
                         onPanStart: (details) {
                           // Start dependency dragging from start anchor
@@ -1370,7 +1370,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                       !_isResizingStart &&
                       !_isResizingEnd)
                     Tooltip(
-                      message: 'Drag to link successor',
+                      message: 'Arrastra para enlazar una sucesora',
                       child: GestureDetector(
                         onPanStart: (details) {
                           // Start dependency dragging from end anchor
@@ -1441,7 +1441,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
       null,
     );
 
-    String slipText = 'On baseline';
+    String slipText = 'Según la línea base';
     Color barColor = AppColors.textTertiary;
     if (currentEndDate != null) {
       final slipDays = DateTime(
@@ -1452,11 +1452,11 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
         DateTime(baselineEnd.year, baselineEnd.month, baselineEnd.day),
       ).inDays;
       if (slipDays > 0) {
-        slipText = '$slipDays day${slipDays == 1 ? '' : 's'} behind baseline';
+        slipText = '$slipDays ${slipDays == 1 ? 'día' : 'días'} por detrás de la línea base';
         barColor = AppColors.error;
       } else if (slipDays < 0) {
         slipText =
-            '${-slipDays} day${slipDays == -1 ? '' : 's'} ahead of baseline';
+            '${-slipDays} ${slipDays == -1 ? 'día' : 'días'} por delante de la línea base';
         barColor = AppColors.success;
       }
     }
@@ -1467,8 +1467,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
       top: widget.rowHeight - 9,
       child: Tooltip(
         message:
-            'Baseline: ${DateFormat('MMM d').format(baselineStart)} – '
-            '${DateFormat('MMM d').format(baselineEnd)} · $slipText',
+            'Línea base: ${DateFormat('d MMM').format(baselineStart)} – ${DateFormat('d MMM').format(baselineEnd)} · $slipText',
         child: Container(
           width: width.clamp(2.0, double.infinity),
           height: 5,
@@ -1734,7 +1733,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Update Progress: ${widget.task.title}',
+                              'Actualizar progreso: ${widget.task.title}',
                               style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(fontWeight: FontWeight.w600),
                               maxLines: 1,
@@ -1848,7 +1847,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                         children: [
                           TextButton(
                             onPressed: () => Navigator.of(dialogContext).pop(),
-                            child: const Text('Cancel'),
+                            child: const Text('Cancelar'),
                           ),
                           const SizedBox(width: 12),
                           ElevatedButton.icon(
@@ -1871,7 +1870,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                                         .addComment(
                                           taskId: widget.task.id,
                                           content:
-                                              '📊 Progress updated to ${currentProgress.toInt()}%',
+                                              '📊 Progreso actualizado al ${currentProgress.toInt()}%',
                                           senderId: currentUser.id,
                                           senderName:
                                               currentUser.displayName ??
@@ -1886,7 +1885,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
                               Navigator.of(dialogContext).pop();
                             },
                             icon: const Icon(Icons.save, size: 18),
-                            label: const Text('Save Progress'),
+                            label: const Text('Guardar progreso'),
                           ),
                         ],
                       ),

@@ -209,7 +209,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to update subject: $e'),
+            content: Text('No se ha podido actualizar el asunto: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -256,7 +256,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                   style: const TextStyle(fontSize: 13),
                 ),
                 trailing: Text(
-                  'You',
+                  'Tú',
                   style: TextStyle(
                     fontSize: 11,
                     color: AppColors.textTertiary,
@@ -299,7 +299,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
+            child: const Text('Cerrar'),
           ),
         ],
       ),
@@ -357,7 +357,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Failed to upload ${file.name}: $e'),
+                  content: Text('No se ha podido subir ${file.name}: $e'),
                   backgroundColor: AppColors.error,
                 ),
               );
@@ -409,13 +409,13 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                  content: Text('Channel topic updated'),
+                  content: Text('Tema del canal actualizado'),
                   duration: Duration(seconds: 1)),
             );
           }
           break;
         case 'rename':
-          if (parsed.argument.trim().isEmpty) throw 'Provide a new channel name';
+          if (parsed.argument.trim().isEmpty) throw 'Indica un nombre nuevo para el canal';
           await svc.renameChannel(
             conversationId: widget.conversationId,
             newName: parsed.argument,
@@ -424,7 +424,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                  content: Text('Channel renamed'),
+                  content: Text('Canal renombrado'),
                   duration: Duration(seconds: 1)),
             );
           }
@@ -438,7 +438,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                  content: Text('You left the channel'),
+                  content: Text('Has salido del canal'),
                   duration: Duration(seconds: 1)),
             );
             Navigator.of(context).maybePop();
@@ -449,7 +449,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Slash command failed: $e'),
+            content: Text('El comando ha fallado: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -519,7 +519,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to send: $e'),
+            content: Text('No se ha podido enviar: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -612,13 +612,13 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                                     IconButton(
                                       icon: const Icon(Icons.check, size: 16),
                                       padding: EdgeInsets.zero,
-                                      tooltip: 'Save',
+                                      tooltip: 'Guardar',
                                       onPressed: () => _saveSubject(),
                                     ),
                                     IconButton(
                                       icon: const Icon(Icons.close, size: 16),
                                       padding: EdgeInsets.zero,
-                                      tooltip: 'Cancel',
+                                      tooltip: 'Cancelar',
                                       onPressed: () => setState(
                                         () => _isEditingSubject = false,
                                       ),
@@ -650,7 +650,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                                         conversation?.getOtherParticipantName(
                                           widget.currentUserId,
                                         ) ??
-                                        'Conversation',
+                                        'Conversación',
                                     style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w600,
@@ -674,7 +674,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                             final parts = <String>[];
                             if (isGroup) {
                               parts.add(
-                                '${conversation.participantIds.length} participants',
+                                '${conversation.participantIds.length} participantes',
                               );
                             } else if (conversation.subject != null) {
                               final other =
@@ -734,7 +734,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.push_pin_outlined, size: 20),
-                    tooltip: 'Pinned messages',
+                    tooltip: 'Mensajes fijados',
                     onPressed: () {
                       showModalBottomSheet(
                         context: context,
@@ -757,7 +757,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                                     const Icon(Icons.push_pin, size: 20),
                                     const SizedBox(width: 8),
                                     Text(
-                                      'Pinned messages',
+                                      'Mensajes fijados',
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleMedium,
@@ -799,8 +799,8 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                       if (!_isSearchingMessages) _messageSearchQuery = '';
                     }),
                     tooltip: _isSearchingMessages
-                        ? 'Close search'
-                        : 'Search in conversation',
+                        ? 'Cerrar búsqueda'
+                        : 'Buscar en la conversación',
                     style: IconButton.styleFrom(
                       foregroundColor: _isSearchingMessages
                           ? Theme.of(context).colorScheme.primary
@@ -815,7 +815,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                       ),
                       onPressed: () =>
                           setState(() => _showDetailsPanel = !_showDetailsPanel),
-                      tooltip: 'Conversation info',
+                      tooltip: 'Información de la conversación',
                       style: IconButton.styleFrom(
                         foregroundColor: _showDetailsPanel
                             ? Theme.of(context).colorScheme.primary
@@ -831,7 +831,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                         size: 18,
                       ),
                       onPressed: widget.onExpand,
-                      tooltip: widget.isExpanded ? 'Collapse' : 'Expand',
+                      tooltip: widget.isExpanded ? 'Contraer' : 'Expandir',
                       style: IconButton.styleFrom(
                         foregroundColor: AppColors.textSecondary,
                       ),
@@ -840,7 +840,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                     IconButton(
                       icon: const Icon(Icons.close, size: 20),
                       onPressed: widget.onClose,
-                      tooltip: 'Close',
+                      tooltip: 'Cerrar',
                       style: IconButton.styleFrom(
                         foregroundColor: AppColors.textSecondary,
                       ),
@@ -864,7 +864,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
               autofocus: true,
               scrollPadding: EdgeInsets.zero,
               decoration: InputDecoration(
-                hintText: 'Search messages...',
+                hintText: 'Buscar mensajes...',
                 prefixIcon: const Icon(Icons.search, size: 20),
                 suffixIcon: _messageSearchQuery.isNotEmpty
                     ? IconButton(
@@ -907,7 +907,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                             child: SelectableText(
                               UserFacingError.uiMessage(
                                 snapshot.error,
-                                action: 'load data',
+                                action: 'cargar los datos',
                               ),
                             ),
                           );
@@ -996,7 +996,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
-                                  'No messages yet',
+                                  'Todavía no hay mensajes',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w500,
@@ -1005,7 +1005,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Start the conversation below',
+                                  'Empieza la conversación abajo',
                                   style: TextStyle(
                                     fontSize: 13,
                                     color: AppColors.textTertiary,
@@ -1036,7 +1036,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                                     size: 18,
                                   ),
                                   label: Text(
-                                    'Load $remaining earlier message${remaining == 1 ? '' : 's'}',
+                                    'Cargar $remaining ${remaining == 1 ? 'mensaje anterior' : 'mensajes anteriores'}',
                                   ),
                                 ),
                               ),
@@ -1149,8 +1149,8 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                               );
                             },
                             tooltip: _newMessagesWhileScrolledUp > 0
-                                ? '$_newMessagesWhileScrolledUp new message${_newMessagesWhileScrolledUp == 1 ? '' : 's'}'
-                                : 'Jump to latest',
+                                ? '$_newMessagesWhileScrolledUp ${_newMessagesWhileScrolledUp == 1 ? 'mensaje nuevo' : 'mensajes nuevos'}'
+                                : 'Ir a lo más reciente',
                             child: const Icon(Icons.keyboard_arrow_down),
                           ),
                         ),
@@ -1278,7 +1278,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                           )
                         : const Icon(Icons.attach_file, size: 20),
                     onPressed: (_isSending || _isUploading) ? null : _pickFiles,
-                    tooltip: 'Attach files',
+                    tooltip: 'Adjuntar archivos',
                     style: IconButton.styleFrom(
                       foregroundColor: AppColors.textSecondary,
                     ),
@@ -1289,7 +1289,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                       onPressed: (_isSending || _isUploading)
                           ? null
                           : _pickProjectPhotos,
-                      tooltip: 'Attach ${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology).toLowerCase()} photos',
+                      tooltip: 'Adjuntar fotos del ${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology).toLowerCase()}',
                       style: IconButton.styleFrom(
                         foregroundColor: AppColors.textSecondary,
                       ),
@@ -1301,7 +1301,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                       scrollPadding: EdgeInsets.zero,
                       decoration: MessagingStyles.roundedComposeDecoration(
                         context,
-                        hintText: 'Write a reply...',
+                        hintText: 'Escribe una respuesta...',
                         hintStyle: TextStyle(color: AppColors.textTertiary),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.lg,
@@ -1330,7 +1330,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                           )
                         : const Icon(Icons.send, size: 18),
                     onPressed: (_isSending || _isUploading) ? null : _sendReply,
-                    tooltip: 'Send',
+                    tooltip: 'Enviar',
                     style: IconButton.styleFrom(
                       minimumSize: const Size(40, 40),
                     ),
@@ -1355,11 +1355,11 @@ class _DateSeparator extends StatelessWidget {
     final messageDay = DateTime(date.year, date.month, date.day);
     final diff = today.difference(messageDay).inDays;
 
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Yesterday';
+    if (diff == 0) return 'Hoy';
+    if (diff == 1) return 'Ayer';
     if (diff < 7) return DateFormat('EEEE').format(date);
-    if (date.year == now.year) return DateFormat('MMM d').format(date);
-    return DateFormat('MMM d, yyyy').format(date);
+    if (date.year == now.year) return DateFormat('d MMM').format(date);
+    return DateFormat('d MMM yyyy').format(date);
   }
 
   @override

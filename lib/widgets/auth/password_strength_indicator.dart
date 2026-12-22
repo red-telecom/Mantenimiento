@@ -28,11 +28,11 @@ class PasswordStrengthIndicator extends StatelessWidget {
   }
 
   static String labelFor(double score) {
-    if (score <= 0.2) return 'Weak';
-    if (score <= 0.4) return 'Fair';
-    if (score <= 0.6) return 'Good';
-    if (score <= 0.8) return 'Strong';
-    return 'Very Strong';
+    if (score <= 0.2) return 'Débil';
+    if (score <= 0.4) return 'Aceptable';
+    if (score <= 0.6) return 'Buena';
+    if (score <= 0.8) return 'Segura';
+    return 'Muy segura';
   }
 
   @override

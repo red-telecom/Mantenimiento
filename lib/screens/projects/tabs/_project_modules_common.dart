@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../theme/theme.dart';
+import '../../../utils/etiquetas.dart';
 
 class PmEmptyState extends StatelessWidget {
   final IconData icon;
@@ -91,8 +92,7 @@ Future<DateTime?> pickPmDate(BuildContext context, {DateTime? initial}) {
 
 String fmtPmDate(DateTime? d) {
   if (d == null) return '—';
-  return '${d.year}-${d.month.toString().padLeft(2, '0')}-'
-    '${d.day.toString().padLeft(2, '0')}';
+  return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 }
 
 String fmtPmDateTime(DateTime? d) {
@@ -101,8 +101,4 @@ String fmtPmDateTime(DateTime? d) {
   return '${fmtPmDate(d)} $t';
 }
 
-String labelize(String s) {
-  if (s.isEmpty) return s;
-  return s.split('_').map((w) =>
-    w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}').join(' ');
-}
+String labelize(String s) => etiqueta(s);

@@ -35,7 +35,7 @@ class _ProjectSubcontractsTabState extends State<ProjectSubcontractsTab> {
   late final Stream<List<Subcontract>> _stream =
       ServiceLocator.subcontractService.watchByProject(widget.project.id);
 
-  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'USD');
+  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
   final _dateFmt = DateFormat.MMMd();
 
   Map<String, Vendor> _vendorsById = {};

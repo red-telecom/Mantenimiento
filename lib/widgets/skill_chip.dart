@@ -135,7 +135,7 @@ class SkillMatchBadge extends StatelessWidget {
           ),
           const SizedBox(width: 3),
           Text(
-            '$matchingSkills/$totalRequired skills',
+            '$matchingSkills/$totalRequired competencias',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,

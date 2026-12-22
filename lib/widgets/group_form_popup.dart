@@ -83,7 +83,7 @@ class _GroupFormBottomSheetState extends State<_GroupFormBottomSheet> {
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(20)),
                   icon: Icons.folder_outlined,
-                  title: 'Edit Phase',
+                  title: 'Editar fase',
                   onClose: () =>
                       maybeCloseForm(context, isDirty: _dirty.value),
                 ),
@@ -152,7 +152,7 @@ class _GroupFormDialogState extends State<_GroupFormDialog> {
                 borderRadius:
                     const BorderRadius.vertical(top: Radius.circular(16)),
                 icon: Icons.folder_outlined,
-                title: 'Edit Phase',
+                title: 'Editar fase',
                 onClose: () =>
                     maybeCloseForm(context, isDirty: _dirty.value),
               ),
@@ -245,7 +245,7 @@ class _GroupFormContentState extends State<_GroupFormContent> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'loading phase'),
+              UserFacingError.uiMessage(e, action: 'cargar la fase'),
             ),
           ),
         );
@@ -277,7 +277,7 @@ class _GroupFormContentState extends State<_GroupFormContent> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(UserFacingError.uiMessage(e, action: 'saving phase')),
+            content: Text(UserFacingError.uiMessage(e, action: 'guardar la fase')),
           ),
         );
       }
@@ -353,13 +353,13 @@ class _GroupFormContentState extends State<_GroupFormContent> {
                 children: [
             // Title
             StackedField(
-              label: 'Phase Name',
+              label: 'Nombre de la fase',
               child: TextFormField(
                 controller: _titleController,
                 decoration: const InputDecoration(border: OutlineInputBorder()),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter a phase name';
+                    return 'Introduce el nombre de la fase';
                   }
                   return null;
                 },
@@ -369,7 +369,7 @@ class _GroupFormContentState extends State<_GroupFormContent> {
 
             // Description
             StackedField(
-              label: 'Description (optional)',
+              label: 'Descripción (opcional)',
               child: TextFormField(
                 controller: _descriptionController,
                 decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -379,7 +379,7 @@ class _GroupFormContentState extends State<_GroupFormContent> {
             const SizedBox(height: 24),
 
             // Group Color
-            Text('Phase Color', style: Theme.of(context).textTheme.titleSmall),
+            Text('Color de la fase', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -414,7 +414,7 @@ class _GroupFormContentState extends State<_GroupFormContent> {
 
             // Status
             StackedField(
-              label: 'Status',
+              label: 'Estado',
               child: DropdownButtonFormField<String>(
                 borderRadius: AppRadius.cardRadius,
                 initialValue: _selectedStatus,
@@ -434,7 +434,7 @@ class _GroupFormContentState extends State<_GroupFormContent> {
 
             // Priority
             StackedField(
-              label: 'Priority',
+              label: 'Prioridad',
               child: DropdownButtonFormField<String>(
                 borderRadius: AppRadius.cardRadius,
                 initialValue: _selectedPriority,
@@ -469,7 +469,7 @@ class _GroupFormContentState extends State<_GroupFormContent> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Dates and progress are automatically calculated from child tasks.',
+                      'Las fechas y el progreso se calculan automáticamente a partir de las subtareas.',
                       style: TextStyle(color: Colors.blue[700], fontSize: 13),
                     ),
                   ),
@@ -482,7 +482,7 @@ class _GroupFormContentState extends State<_GroupFormContent> {
           ),
           FormPopupFooter(
             onSubmit: _isSaving ? null : _saveGroup,
-            submitLabel: 'Save Phase',
+            submitLabel: 'Guardar fase',
             busy: _isSaving,
           ),
         ],

@@ -14,6 +14,7 @@ import '../../widgets/common/list_skeleton.dart';
 import '../../widgets/user_avatar.dart';
 import 'widgets/time_tracking_view_bar.dart';
 import 'widgets/time_entry_gps_pin.dart';
+import '../../utils/currency_utils.dart';
 
 class TimeApprovalScreen extends StatefulWidget {
   final String? projectId;
@@ -154,7 +155,7 @@ class _TimeApprovalScreenState extends State<TimeApprovalScreen> {
           ),
           _buildSummaryItem(
             'Total Cost',
-            '\$${totalCost.toStringAsFixed(2)}',
+            '${importe(totalCost)}',
             Icons.attach_money,
             AppColors.success,
           ),
@@ -243,7 +244,7 @@ class _TimeApprovalScreenState extends State<TimeApprovalScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  DateFormat('MMM d').format(entry.date),
+                  DateFormat('d MMM').format(entry.date),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -435,7 +436,7 @@ class _TimeApprovalScreenState extends State<TimeApprovalScreen> {
   }
 
   String _formatTime(DateTime time) {
-    return DateFormat('h:mm a').format(time);
+    return DateFormat('HH:mm').format(time);
   }
 
   Future<void> _approveEntry(String entryId, String managerId) async {

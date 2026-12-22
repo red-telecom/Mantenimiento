@@ -60,29 +60,29 @@ IconData _iconForFieldType(FormFieldType type) {
 
 // Groups used by the field palette.
 const _paletteGroups = [
-  ('Layout', [FormFieldType.section]),
-  ('Basic', [
+  ('Diseño', [FormFieldType.section]),
+  ('Básico', [
     FormFieldType.text,
     FormFieldType.email,
     FormFieldType.phone,
     FormFieldType.number,
   ]),
-  ('Long text', [
+  ('Texto largo', [
     FormFieldType.textarea,
     FormFieldType.address,
   ]),
-  ('Date', [FormFieldType.date, FormFieldType.datetime, FormFieldType.time]),
-  ('Choice', [
+  ('Fecha', [FormFieldType.date, FormFieldType.datetime, FormFieldType.time]),
+  ('Elección', [
     FormFieldType.select,
     FormFieldType.multiSelect,
     FormFieldType.checkbox,
   ]),
-  ('Field', [
+  ('Campo', [
     FormFieldType.inspectionItem,
     FormFieldType.rating,
     FormFieldType.photo,
   ]),
-  ('Other', [FormFieldType.file, FormFieldType.table]),
+  ('Otros', [FormFieldType.file, FormFieldType.table]),
 ];
 
 class FormBuilderScreen extends StatefulWidget {
@@ -251,7 +251,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('That form no longer exists.'),
+            content: Text('Ese formulario ya no existe.'),
           ),
         );
         context.go('/forms');
@@ -270,7 +270,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
       if (mounted) {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(UserFacingError.uiMessage(e, action: 'loading form')),
+          content: Text(UserFacingError.uiMessage(e, action: 'cargar el formulario')),
         ));
       }
     }
@@ -280,18 +280,18 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Discard changes?'),
+        title: const Text('¿Descartar los cambios?'),
         content: const Text(
-          'You have unsaved changes. Leave without saving?',
+          'Tienes cambios sin guardar. ¿Salir sin guardar?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep editing'),
+            child: const Text('Seguir editando'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Discard'),
+            child: const Text('Descartar'),
           ),
         ],
       ),
@@ -324,7 +324,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
     if (_nameController.text.trim().isEmpty) {
       setState(() {
         _showFieldErrors = true;
-        _validationMessage = 'Please enter a form name';
+        _validationMessage = 'Escribe un nombre para el formulario';
       });
       _shakeController.forward(from: 0);
       return;
@@ -337,7 +337,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
       setState(() {
         _showFieldErrors = true;
         _validationMessage =
-            'All fields must have a label — check field ${emptyLabelIndex + 1}';
+            'Todos los campos deben tener una etiqueta: revisa el campo ${emptyLabelIndex + 1}';
         _selectedField = bad;
         _fieldLabelController.value = const TextEditingValue(text: '');
         _fieldDescriptionController.value =
@@ -359,16 +359,16 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
 
       if (!authProvider.canCreateProjects) {
         throw const UserFacingException(
-          'You do not have permission to create or edit forms in this workspace.',
+          'No tienes permiso para crear ni editar formularios en este espacio de trabajo.',
         );
       }
       if (workspaceId.isEmpty) {
         throw const UserFacingException(
-            'Select a workspace before saving this form.');
+            'Selecciona un espacio de trabajo antes de guardar este formulario.');
       }
       if (widget.formId == null && userId.isEmpty) {
         throw const UserFacingException(
-            'Your account is still loading. Wait a moment and try saving again.');
+            'Tu cuenta todavía se está cargando. Espera un momento e intenta guardar de nuevo.');
       }
 
       if (widget.formId != null) {
@@ -395,7 +395,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
       if (mounted) {
         setState(() => _isDirty = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Form saved successfully')),
+          const SnackBar(content: Text('Formulario guardado')),
         );
         if (widget.embedded && widget.onFormCreated != null) {
           widget.onFormCreated!();
@@ -407,7 +407,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content:
-              Text(UserFacingError.uiMessage(e, action: 'save this form')),
+              Text(UserFacingError.uiMessage(e, action: 'guardar este formulario')),
         ));
       }
     } finally {
@@ -477,7 +477,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
     if (index == -1) return;
     final duplicate = _fields[index].copyWith(
       id: _uuid.v4(),
-      label: '${_fields[index].label} (copy)',
+      label: '${_fields[index].label} (copia)',
       order: _fields.length,
     );
     setState(() => _fields.add(duplicate));
@@ -534,7 +534,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Add a field',
+                  'Añadir un campo',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
@@ -591,12 +591,12 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : const Icon(Icons.check),
-        label: const Text('Save'),
+        label: const Text('Guardar'),
       ),
     );
 
     final appBar = AppBar(
-      title: Text(widget.formId != null ? 'Edit Form' : 'Create Form'),
+      title: Text(widget.formId != null ? 'Editar formulario' : 'Crear formulario'),
       leading: IconButton(
         icon: const Icon(Icons.close),
         onPressed: _navigateBack,
@@ -655,7 +655,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
                             size: 32, color: AppColors.textTertiary),
                         const SizedBox(height: 12),
                         Text(
-                          'Select a field in the Fields tab to edit it',
+                          'Selecciona un campo en la pestaña Campos para editarlo',
                           style:
                               TextStyle(color: AppColors.textTertiary),
                           textAlign: TextAlign.center,
@@ -684,17 +684,17 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
                 NavigationDestination(
                   icon: Icon(Icons.settings_outlined),
                   selectedIcon: Icon(Icons.settings),
-                  label: 'Setup',
+                  label: 'Configuración',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.list_outlined),
                   selectedIcon: Icon(Icons.list),
-                  label: 'Fields',
+                  label: 'Campos',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.tune_outlined),
                   selectedIcon: Icon(Icons.tune),
-                  label: 'Edit',
+                  label: 'Editar',
                 ),
               ],
             ),
@@ -712,17 +712,17 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
             NavigationDestination(
               icon: Icon(Icons.settings_outlined),
               selectedIcon: Icon(Icons.settings),
-              label: 'Setup',
+              label: 'Configuración',
             ),
             NavigationDestination(
               icon: Icon(Icons.list_outlined),
               selectedIcon: Icon(Icons.list),
-              label: 'Fields',
+              label: 'Campos',
             ),
             NavigationDestination(
               icon: Icon(Icons.tune_outlined),
               selectedIcon: Icon(Icons.tune),
-              label: 'Edit',
+              label: 'Editar',
             ),
           ],
         ),
@@ -779,12 +779,12 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
         children: [
           IconButton(
             icon: const Icon(Icons.arrow_back),
-            tooltip: 'Back',
+            tooltip: 'Atrás',
             onPressed: _navigateBack,
           ),
           Expanded(
             child: Text(
-              widget.formId != null ? 'Edit Form' : 'Create Form',
+              widget.formId != null ? 'Editar formulario' : 'Crear formulario',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -823,7 +823,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
               child: Text(
-                'ADD FIELD',
+                'AÑADIR CAMPO',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -900,7 +900,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
         children: [
           _buildValidationBanner(),
           StackedField(
-            label: 'Form Name',
+            label: 'Nombre del formulario',
             child: TextField(
               controller: _nameController,
               onChanged: (_) {
@@ -913,14 +913,14 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
                     horizontal: AppSpacing.md, vertical: AppSpacing.md),
                 errorText: _showFieldErrors &&
                         _nameController.text.trim().isEmpty
-                    ? 'Form name is required'
+                    ? 'El nombre del formulario es obligatorio'
                     : null,
               ),
             ),
           ),
           const SizedBox(height: 12),
           StackedField(
-            label: 'Description',
+            label: 'Descripción',
             child: TextField(
               controller: _descriptionController,
               maxLines: 3,
@@ -933,7 +933,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
           ),
           const SizedBox(height: 12),
           StackedField(
-            label: '$singular (optional)',
+            label: '$singular (opcional)',
             child: DropdownButtonFormField<String?>(
               borderRadius: AppRadius.cardRadius,
               initialValue: _selectedProjectId,
@@ -947,7 +947,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
                 DropdownMenuItem<String?>(
                   value: null,
                   child: Text(
-                    'No ${singular.toLowerCase()}',
+                    'Sin ${singular.toLowerCase()}',
                     style:
                         const TextStyle(color: AppColors.textTertiary),
                   ),
@@ -970,8 +970,8 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
           const SizedBox(height: 12),
           SwitchListTile(
             title:
-                const Text('Public Form', style: TextStyle(fontSize: 14)),
-            subtitle: const Text('Allow anyone to submit',
+                const Text('Formulario público', style: TextStyle(fontSize: 14)),
+            subtitle: const Text('Permitir que cualquiera haga envíos',
                 style: TextStyle(fontSize: 12)),
             value: _isPublic,
             onChanged: (value) =>
@@ -1042,7 +1042,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
                   OutlinedButton.icon(
                     onPressed: _showAddFieldSheet,
                     icon: const Icon(Icons.add),
-                    label: const Text('Add a field'),
+                    label: const Text('Añadir un campo'),
                   ),
                 ],
               ],
@@ -1076,7 +1076,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
                   fontWeight: FontWeight.bold,
                 ),
             decoration: InputDecoration(
-              hintText: 'Form title',
+              hintText: 'Título del formulario',
               hintStyle: Theme.of(context)
                   .textTheme
                   .headlineSmall
@@ -1098,7 +1098,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
                   color: AppColors.textSecondary,
                 ),
             decoration: InputDecoration(
-              hintText: 'Add a description (optional)',
+              hintText: 'Añade una descripción (opcional)',
               hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     color: AppColors.textTertiary,
                   ),
@@ -1129,8 +1129,8 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
           const SizedBox(height: 12),
           Text(
             _isMobile
-                ? 'Tap "Add a field" below to get started'
-                : 'Click a field type on the left to add it',
+                ? 'Toca «Añadir un campo» abajo para empezar'
+                : 'Haz clic en un tipo de campo a la izquierda para añadirlo',
             style:
                 TextStyle(fontSize: 14, color: AppColors.textSecondary),
             textAlign: TextAlign.center,
@@ -1167,7 +1167,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
                         size: 28, color: AppColors.textTertiary),
                     const SizedBox(height: 10),
                     Text(
-                      'Click a field to edit its settings',
+                      'Haz clic en un campo para editar sus ajustes',
                       style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textTertiary),
@@ -1218,7 +1218,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
           const SizedBox(height: 20),
 
           StackedField(
-            label: 'Label',
+            label: 'Etiqueta',
             child: TextField(
               controller: _fieldLabelController,
               decoration:
@@ -1230,7 +1230,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
           const SizedBox(height: 14),
 
           StackedField(
-            label: 'Description (optional)',
+            label: 'Descripción (opcional)',
             child: TextField(
               controller: _fieldDescriptionController,
               decoration:
@@ -1243,7 +1243,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
 
           if (_supportsDefaultValue(field.type)) ...[
             StackedField(
-              label: 'Default value (optional)',
+              label: 'Valor predeterminado (opcional)',
               child: TextField(
                 controller: _fieldDefaultValueController,
                 decoration:
@@ -1256,8 +1256,8 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
           ],
 
           SwitchListTile(
-            title: const Text('Required'),
-            subtitle: const Text('Users must fill this field'),
+            title: const Text('Obligatorio'),
+            subtitle: const Text('Los usuarios deben rellenar este campo'),
             value: field.isRequired,
             onChanged: (value) =>
                 _updateField(field.copyWith(isRequired: value)),
@@ -1270,7 +1270,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
             const Divider(),
             const SizedBox(height: 14),
             Text(
-              'Options',
+              'Opciones',
               style: TextStyle(
                   fontWeight: FontWeight.w500,
                   color: AppColors.textPrimary),
@@ -1286,7 +1286,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
             child: TextButton.icon(
               onPressed: () => _selectField(null),
               icon: const Icon(Icons.close, size: 16),
-              label: const Text('Done'),
+              label: const Text('Terminada'),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
                 textStyle: const TextStyle(fontSize: 13),
@@ -1315,7 +1315,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
                   size: 13, color: AppColors.textSecondary),
               const SizedBox(width: 6),
               Text(
-                'FORM SETTINGS',
+                'AJUSTES DEL FORMULARIO',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -1327,7 +1327,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
           ),
           const SizedBox(height: 14),
           StackedField(
-            label: '$singular (optional)',
+            label: '$singular (opcional)',
             child: DropdownButtonFormField<String?>(
               borderRadius: AppRadius.cardRadius,
               initialValue: _selectedProjectId,
@@ -1341,7 +1341,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
                 DropdownMenuItem<String?>(
                   value: null,
                   child: Text(
-                    'No ${singular.toLowerCase()}',
+                    'Sin ${singular.toLowerCase()}',
                     style:
                         const TextStyle(color: AppColors.textTertiary),
                   ),
@@ -1363,9 +1363,9 @@ class _FormBuilderScreenState extends State<FormBuilderScreen>
           ),
           const SizedBox(height: 10),
           SwitchListTile(
-            title: const Text('Public form',
+            title: const Text('Formulario público',
                 style: TextStyle(fontSize: 14)),
-            subtitle: const Text('Allow anyone to submit',
+            subtitle: const Text('Permitir que cualquiera haga envíos',
                 style: TextStyle(fontSize: 12)),
             value: _isPublic,
             onChanged: (value) {
@@ -1463,13 +1463,13 @@ class _WysiwygFieldCard extends StatelessWidget {
                       children: [
                         _actionButton(
                           Icons.content_copy_outlined,
-                          'Duplicate',
+                          'Duplicar',
                           onDuplicate,
                           Colors.white,
                         ),
                         _actionButton(
                           Icons.delete_outline,
-                          'Delete',
+                          'Eliminar',
                           onDelete,
                           Colors.white,
                         ),
@@ -1658,7 +1658,7 @@ class _OptionsEditorState extends State<_OptionsEditor> {
 
   void _addOption() {
     final options = List<String>.from(widget.field.options ?? []);
-    final label = 'Option ${options.length + 1}';
+    final label = 'Opción ${options.length + 1}';
     options.add(label);
     setState(() => _controllers.add(TextEditingController(text: label)));
     widget.onChanged(widget.field.copyWith(options: options));
@@ -1696,7 +1696,7 @@ class _OptionsEditorState extends State<_OptionsEditor> {
                   child: TextField(
                     controller: _controllers[i],
                     decoration: InputDecoration(
-                      hintText: 'Option ${i + 1}',
+                      hintText: 'Opción ${i + 1}',
                       border: const OutlineInputBorder(),
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.md, vertical: AppSpacing.sm),
@@ -1716,7 +1716,7 @@ class _OptionsEditorState extends State<_OptionsEditor> {
         TextButton.icon(
           onPressed: _addOption,
           icon: const Icon(Icons.add),
-          label: const Text('Add Option'),
+          label: const Text('Añadir opción'),
         ),
       ],
     );

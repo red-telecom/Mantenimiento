@@ -20,7 +20,7 @@ class ProjectDailyLogsTab extends StatelessWidget {
     final userId = auth.appUser?.id;
     if (wsId == null || userId == null) {
       return const PmEmptyState(icon: Icons.warning_amber,
-        title: 'Workspace not loaded');
+        title: 'El espacio de trabajo no está cargado');
     }
     final svc = ServiceLocator.projectDailyLogServiceFor(
       workspaceId: wsId, projectId: project.id);
@@ -44,10 +44,10 @@ class _DailyLogsView extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
         child: Row(children: [
           const Expanded(child: Text(
-            'Track and report important daily events on this project site',
+            'Registra y comunica los sucesos diarios importantes de este emplazamiento',
             style: TextStyle(color: Colors.black54))),
           FilledButton.icon(onPressed: () => _add(context),
-            icon: const Icon(Icons.add), label: const Text('New daily log')),
+            icon: const Icon(Icons.add), label: const Text('Nuevo parte diario')),
         ]),
       ),
       Expanded(child: StreamBuilder<List<ProjectDailyLog>>(
@@ -59,9 +59,9 @@ class _DailyLogsView extends StatelessWidget {
           final list = snap.data ?? const [];
           if (list.isEmpty) {
             return PmEmptyState(icon: Icons.event_note_outlined,
-              title: 'No daily logs yet',
-              subtitle: 'Log weather, crew, work performed, materials and incidents.',
-              actionLabel: 'New daily log', onAction: () => _add(context));
+              title: 'Todavía no hay partes diarios',
+              subtitle: 'Anota el tiempo, la cuadrilla, los trabajos realizados, los materiales y los incidentes.',
+              actionLabel: 'Nuevo parte diario', onAction: () => _add(context));
           }
           return ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.base),
@@ -90,8 +90,8 @@ class _DailyLogsView extends StatelessWidget {
           [
             if (l.weatherConditions != null) l.weatherConditions!,
             if (temp != null) temp,
-            if (l.crewCount > 0) '${l.crewCount} crew',
-            if (l.hoursWorked != null) '${l.hoursWorked!.toStringAsFixed(1)} hrs',
+            if (l.crewCount > 0) 'Cuadrilla: ${l.crewCount}',
+            if (l.hoursWorked != null) '${l.hoursWorked!.toStringAsFixed(1)} h',
           ].join('  •  ')),
         trailing: Wrap(spacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           PmStatusChip(label: labelize(l.status), color: pmStatusColor(l.status)),
@@ -105,33 +105,33 @@ class _DailyLogsView extends StatelessWidget {
               if (v == 'delete') return _confirmDelete(context, l);
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'edit', child: Text('Edit')),
+              const PopupMenuItem(value: 'edit', child: Text('Editar')),
               if (l.status == 'draft')
-                const PopupMenuItem(value: 'submit', child: Text('Submit')),
+                const PopupMenuItem(value: 'submit', child: Text('Enviar')),
               if (l.status == 'submitted')
-                const PopupMenuItem(value: 'approve', child: Text('Approve')),
+                const PopupMenuItem(value: 'approve', child: Text('Aprobar')),
               if (l.status != 'draft')
-                const PopupMenuItem(value: 'reopen', child: Text('Reopen as draft')),
+                const PopupMenuItem(value: 'reopen', child: Text('Reabrir como borrador')),
               const PopupMenuDivider(),
-              const PopupMenuItem(value: 'delete', child: Text('Delete')),
+              const PopupMenuItem(value: 'delete', child: Text('Eliminar')),
             ],
           ),
         ]),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
-          if (l.workPerformed != null) _kv('Work performed', l.workPerformed!),
-          if (l.materialsDelivered != null) _kv('Materials delivered', l.materialsDelivered!),
-          if (l.equipmentOnSite != null) _kv('Equipment on-site', l.equipmentOnSite!),
-          if (l.subcontractors != null) _kv('Subcontractors', l.subcontractors!),
-          if (l.visitors != null) _kv('Visitors', l.visitors!),
-          if (l.delays != null) _kv('Delays', l.delays!),
-          if (l.safetyNotes != null) _kv('Safety notes', l.safetyNotes!),
-          if (l.incidents != null) _kv('Incidents', l.incidents!),
-          if (l.notes != null) _kv('Notes', l.notes!),
+          if (l.workPerformed != null) _kv('Trabajos realizados', l.workPerformed!),
+          if (l.materialsDelivered != null) _kv('Materiales entregados', l.materialsDelivered!),
+          if (l.equipmentOnSite != null) _kv('Equipos en el emplazamiento', l.equipmentOnSite!),
+          if (l.subcontractors != null) _kv('Subcontratas', l.subcontractors!),
+          if (l.visitors != null) _kv('Visitantes', l.visitors!),
+          if (l.delays != null) _kv('Retrasos', l.delays!),
+          if (l.safetyNotes != null) _kv('Notas de seguridad', l.safetyNotes!),
+          if (l.incidents != null) _kv('Incidentes', l.incidents!),
+          if (l.notes != null) _kv('Notas', l.notes!),
           if (l.photos.isNotEmpty) ...[
             const SizedBox(height: 8),
             Align(alignment: Alignment.centerLeft,
-              child: Text('${l.photos.length} photo${l.photos.length == 1 ? "" : "s"} attached',
+              child: Text('${l.photos.length} ${l.photos.length == 1 ? 'foto adjunta' : 'fotos adjuntas'}',
                 style: const TextStyle(color: Colors.black54, fontSize: 12))),
           ],
         ],
@@ -150,8 +150,8 @@ class _DailyLogsView extends StatelessWidget {
 
   Future<void> _confirmDelete(BuildContext context, ProjectDailyLog l) async {
     final ok = await confirmDestructive(context,
-      title: 'Delete daily log?',
-      message: 'Permanently delete the log for ${fmtPmDate(l.logDate)}?');
+      title: '¿Eliminar el parte diario?',
+      message: '¿Eliminar de forma permanente el parte del ${fmtPmDate(l.logDate)}?');
     if (ok) await svc.deleteLog(l.id);
   }
 
@@ -174,59 +174,59 @@ class _DailyLogsView extends StatelessWidget {
     DateTime logDate = existing?.logDate ?? DateTime.now();
 
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(existing == null ? 'New daily log' : 'Edit daily log'),
+      title: Text(existing == null ? 'Nuevo parte diario' : 'Editar parte diario'),
       content: StatefulBuilder(builder: (ctx, setSt) => SizedBox(width: 540,
         child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           OutlinedButton(onPressed: () async {
             final d = await pickPmDate(ctx, initial: logDate);
             if (d != null) setSt(() => logDate = d);
-          }, child: Text('Date: ${fmtPmDate(logDate)}')),
+          }, child: Text('Fecha: ${fmtPmDate(logDate)}')),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: TextField(controller: weatherCtrl,
-              decoration: const InputDecoration(labelText: 'Weather conditions',
-                hintText: 'Sunny / Cloudy / Rain'))),
+              decoration: const InputDecoration(labelText: 'Condiciones meteorológicas',
+                hintText: 'Soleado / Nublado / Lluvia'))),
             const SizedBox(width: 8),
             SizedBox(width: 100, child: TextField(controller: tHighCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'High °F'))),
+              decoration: const InputDecoration(labelText: 'Máx. °F'))),
             const SizedBox(width: 8),
             SizedBox(width: 100, child: TextField(controller: tLowCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Low °F'))),
+              decoration: const InputDecoration(labelText: 'Mín. °F'))),
           ]),
           TextField(controller: windCtrl,
-            decoration: const InputDecoration(labelText: 'Wind / other')),
+            decoration: const InputDecoration(labelText: 'Viento / otros')),
           Row(children: [
             Expanded(child: TextField(controller: crewCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Crew count'))),
+              decoration: const InputDecoration(labelText: 'Personas en la cuadrilla'))),
             const SizedBox(width: 8),
             Expanded(child: TextField(controller: hoursCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Hours worked'))),
+              decoration: const InputDecoration(labelText: 'Horas trabajadas'))),
           ]),
           TextField(controller: workCtrl, maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Work performed today')),
+            decoration: const InputDecoration(labelText: 'Trabajos realizados hoy')),
           TextField(controller: matCtrl, maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Materials delivered')),
+            decoration: const InputDecoration(labelText: 'Materiales entregados')),
           TextField(controller: equipCtrl, maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Equipment on-site')),
+            decoration: const InputDecoration(labelText: 'Equipos en el emplazamiento')),
           TextField(controller: subCtrl, maxLines: 1,
-            decoration: const InputDecoration(labelText: 'Subcontractors on-site')),
+            decoration: const InputDecoration(labelText: 'Subcontratas en el emplazamiento')),
           TextField(controller: visitCtrl, maxLines: 1,
-            decoration: const InputDecoration(labelText: 'Visitors')),
+            decoration: const InputDecoration(labelText: 'Visitantes')),
           TextField(controller: delayCtrl, maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Delays / impacts')),
+            decoration: const InputDecoration(labelText: 'Retrasos / repercusiones')),
           TextField(controller: safetyCtrl, maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Safety notes / talks')),
+            decoration: const InputDecoration(labelText: 'Notas y charlas de seguridad')),
           TextField(controller: incidentCtrl, maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Incidents')),
+            decoration: const InputDecoration(labelText: 'Incidentes')),
           TextField(controller: notesCtrl, maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Other notes')),
+            decoration: const InputDecoration(labelText: 'Otras notas')),
         ])))),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
         FilledButton(onPressed: () async {
           final patch = <String, dynamic>{
             'log_date': logDate.toIso8601String().substring(0, 10),
@@ -270,7 +270,7 @@ class _DailyLogsView extends StatelessWidget {
             await svc.updateLog(existing.id, patch);
           }
           if (ctx.mounted) Navigator.pop(ctx);
-        }, child: const Text('Save')),
+        }, child: const Text('Guardar')),
       ],
     ));
   }

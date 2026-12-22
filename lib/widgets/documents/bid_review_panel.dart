@@ -84,7 +84,7 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
     // Workspace currency code isn't threaded into this panel today; fall
     // back to the USD default via CurrencyUtils. Acceptable while the rest
     // of the document preview uses the same default.
-    return CurrencyUtils.formatCurrency(amount, 'USD');
+    return CurrencyUtils.formatCurrency(amount, 'EUR');
   }
 
   Future<void> _applyToBudget() async {
@@ -93,20 +93,18 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
       final proceed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Vendor bid is over estimate'),
+          title: const Text('La oferta de la contrata supera la estimación'),
           content: Text(
-            'The vendor bid of ${_formatCurrency(_bidTotal)} is '
-            '${(variance * 100).toStringAsFixed(1)}% above your internal '
-            'estimate of ${_formatCurrency(_internalTotal)}. Apply anyway?',
+            'La oferta de la contrata, de ${_formatCurrency(_bidTotal)}, supera en un ${(variance * 100).toStringAsFixed(1)} % tu estimación interna de ${_formatCurrency(_internalTotal)}. ¿Aplicarla igualmente?',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Apply anyway'),
+              child: const Text('Aplicar igualmente'),
             ),
           ],
         ),
@@ -129,7 +127,7 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
         _busy = false;
         _error = UserFacingError.uiMessage(
           e,
-          action: 'apply the bid to the budget',
+          action: 'aplicar la oferta al presupuesto',
         );
       });
     }
@@ -139,19 +137,18 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reject this bid?'),
+        title: const Text('¿Rechazar esta oferta?'),
         content: const Text(
-          'The document will return to "sent" so the vendor can resubmit. '
-          'Their submitted prices will be preserved for reference.',
+          'El documento volverá al estado «enviado» para que la contrata pueda presentarla de nuevo. Los precios enviados se conservarán como referencia.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton.tonal(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Reject bid'),
+            child: const Text('Rechazar oferta'),
           ),
         ],
       ),
@@ -172,7 +169,7 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = UserFacingError.uiMessage(e, action: 'reject the bid');
+        _error = UserFacingError.uiMessage(e, action: 'rechazar la oferta');
       });
     }
   }
@@ -211,7 +208,7 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
 
   Widget _header() {
     final status = widget.document.status;
-    final label = _isApplied ? 'Bid applied' : 'Bid received';
+    final label = _isApplied ? 'Oferta aplicada' : 'Oferta recibida';
     final color = _isApplied ? AppColors.success : AppColors.info;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
@@ -236,8 +233,8 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
                 ),
                 Text(
                   _isApplied
-                      ? 'These prices have been pushed into the project budget.'
-                      : 'Review the vendor\'s submitted prices and apply to the project budget.',
+                      ? 'Estos precios se han trasladado al presupuesto del proyecto.'
+                      : 'Revisa los precios enviados por la contrata y aplícalos al presupuesto del proyecto.',
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -266,11 +263,11 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
       color: AppColors.surfaceAlt,
       child: Row(
         children: const [
-          Expanded(flex: 4, child: Text('Description', style: style)),
+          Expanded(flex: 4, child: Text('Descripción', style: style)),
           SizedBox(
             width: 80,
             child: Text(
-              'Estimate',
+              'Estimar',
               textAlign: TextAlign.right,
               style: style,
             ),
@@ -278,7 +275,7 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
           SizedBox(
             width: 80,
             child: Text(
-              'Vendor bid',
+              'Oferta de la contrata',
               textAlign: TextAlign.right,
               style: style,
             ),
@@ -321,8 +318,7 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
                       style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
                     Text(
-                      'Qty ${item.formattedQuantity}'
-                      '${item.unit != null ? ' ${item.unit}' : ''}',
+                      'Cant. ${item.formattedQuantity}${item.unit != null ? ' ${item.unit}' : ''}',
                       style: TextStyle(
                         fontSize: 11,
                         color: AppColors.textTertiary,
@@ -409,7 +405,7 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
           const Expanded(
             flex: 4,
             child: Text(
-              'Totals',
+              'Totales',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -461,8 +457,7 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Bid has been applied to the budget. To revise, issue a new '
-                'RFB.',
+                'La oferta se ha aplicado al presupuesto. Para revisarla, emite una nueva solicitud de oferta.',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
@@ -480,7 +475,7 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
         children: [
           TextButton(
             onPressed: _busy ? null : _rejectBid,
-            child: const Text('Reject bid'),
+            child: const Text('Rechazar oferta'),
           ),
           const SizedBox(width: 8),
           FilledButton.icon(
@@ -492,7 +487,7 @@ class _BidReviewPanelState extends State<BidReviewPanel> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.download_done, size: 16),
-            label: const Text('Apply to Budget Estimate'),
+            label: const Text('Aplicar al presupuesto estimado'),
           ),
         ],
       ),

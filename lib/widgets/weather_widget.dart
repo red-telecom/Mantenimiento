@@ -42,7 +42,7 @@ class _WeatherWidgetState extends State<WeatherWidget> {
     // Use provided query or fallback to a default (e.g., New York)
     final query = (widget.locationQuery?.isNotEmpty ?? false) 
         ? widget.locationQuery! 
-        : 'New York';
+        : 'Madrid';
         
     setState(() {
       _weatherFuture = _weatherService.getForecast(query);
@@ -82,7 +82,7 @@ class _WeatherWidgetState extends State<WeatherWidget> {
                       Icon(Icons.cloud_off, size: 48, color: AppColors.textTertiary),
                       const SizedBox(height: 8),
                       Text(
-                        'Weather unavailable',
+                        'Tiempo no disponible',
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
@@ -209,7 +209,7 @@ class _WeatherWidgetState extends State<WeatherWidget> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            isToday ? 'Today' : DateFormat('EEE').format(day.date),
+                            isToday ? 'Hoy' : DateFormat('EEE').format(day.date),
                             style: TextStyle(
                               fontWeight: isToday ? FontWeight.bold : FontWeight.w500,
                               color: isToday ? AppColors.info : AppColors.textSecondary,

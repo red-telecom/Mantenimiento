@@ -1,5 +1,12 @@
 import 'package:intl/intl.dart';
 
+/// Importe en euros con formato español: 1234.5 → «1234,50 €».
+String importe(num valor, [int decimales = 2]) => NumberFormat.currency(
+  locale: 'es_ES',
+  symbol: '€',
+  decimalDigits: decimales,
+).format(valor);
+
 /// Represents a currency option for dropdown selection
 class CurrencyOption {
   final String code;   // ISO 4217 code: USD, CAD, EUR, GBP, AUD
@@ -19,109 +26,109 @@ class CurrencyUtils {
   static List<CurrencyOption> getCurrencies() {
     return const [
       // Priority currencies at the top
-      CurrencyOption(code: 'USD', name: 'US Dollar', symbol: '\$'),
-      CurrencyOption(code: 'CAD', name: 'Canadian Dollar', symbol: '\$'),
-      CurrencyOption(code: 'GBP', name: 'British Pound', symbol: '£'),
       CurrencyOption(code: 'EUR', name: 'Euro', symbol: '€'),
-      CurrencyOption(code: 'AUD', name: 'Australian Dollar', symbol: 'A\$'),
+      CurrencyOption(code: 'USD', name: 'Dólar estadounidense', symbol: '\$'),
+      CurrencyOption(code: 'CAD', name: 'Dólar canadiense', symbol: '\$'),
+      CurrencyOption(code: 'GBP', name: 'Libra esterlina', symbol: '£'),
+      CurrencyOption(code: 'AUD', name: 'Dólar australiano', symbol: 'A\$'),
 
       // Other currencies alphabetically by code
-      CurrencyOption(code: 'CHF', name: 'Swiss Franc', symbol: 'CHF'),
-      CurrencyOption(code: 'CNY', name: 'Chinese Yuan', symbol: '¥'),
-      CurrencyOption(code: 'DKK', name: 'Danish Krone', symbol: 'kr'),
-      CurrencyOption(code: 'HKD', name: 'Hong Kong Dollar', symbol: 'HK\$'),
-      CurrencyOption(code: 'INR', name: 'Indian Rupee', symbol: '₹'),
-      CurrencyOption(code: 'JPY', name: 'Japanese Yen', symbol: '¥'),
-      CurrencyOption(code: 'MXN', name: 'Mexican Peso', symbol: 'MX\$'),
-      CurrencyOption(code: 'NOK', name: 'Norwegian Krone', symbol: 'kr'),
-      CurrencyOption(code: 'NZD', name: 'New Zealand Dollar', symbol: 'NZ\$'),
-      CurrencyOption(code: 'SEK', name: 'Swedish Krona', symbol: 'kr'),
-      CurrencyOption(code: 'SGD', name: 'Singapore Dollar', symbol: 'S\$'),
-      CurrencyOption(code: 'ZAR', name: 'South African Rand', symbol: 'R'),
+      CurrencyOption(code: 'CHF', name: 'Franco suizo', symbol: 'CHF'),
+      CurrencyOption(code: 'CNY', name: 'Yuan chino', symbol: '¥'),
+      CurrencyOption(code: 'DKK', name: 'Corona danesa', symbol: 'kr'),
+      CurrencyOption(code: 'HKD', name: 'Dólar de Hong Kong', symbol: 'HK\$'),
+      CurrencyOption(code: 'INR', name: 'Rupia india', symbol: '₹'),
+      CurrencyOption(code: 'JPY', name: 'Yen japonés', symbol: '¥'),
+      CurrencyOption(code: 'MXN', name: 'Peso mexicano', symbol: 'MX\$'),
+      CurrencyOption(code: 'NOK', name: 'Corona noruega', symbol: 'kr'),
+      CurrencyOption(code: 'NZD', name: 'Dólar neozelandés', symbol: 'NZ\$'),
+      CurrencyOption(code: 'SEK', name: 'Corona sueca', symbol: 'kr'),
+      CurrencyOption(code: 'SGD', name: 'Dólar de Singapur', symbol: 'S\$'),
+      CurrencyOption(code: 'ZAR', name: 'Rand sudafricano', symbol: 'R'),
     ];
   }
 
   /// Get the default currency code for a given country name
   static String getDefaultCurrencyForCountry(String? country) {
     if (country == null || country.isEmpty) {
-      return 'USD';
+      return 'EUR';
     }
 
     // Map country names to currency codes
     const countryToCurrency = {
       // North America
-      'United States': 'USD',
-      'Canada': 'CAD',
-      'Mexico': 'MXN',
+      'Estados Unidos': 'USD',
+      'Canadá': 'CAD',
+      'México': 'MXN',
 
       // Europe - GBP
-      'United Kingdom': 'GBP',
+      'Reino Unido': 'GBP',
 
       // Europe - EUR
-      'Germany': 'EUR',
-      'France': 'EUR',
-      'Italy': 'EUR',
-      'Spain': 'EUR',
-      'Netherlands': 'EUR',
-      'Belgium': 'EUR',
+      'Alemania': 'EUR',
+      'Francia': 'EUR',
+      'Italia': 'EUR',
+      'España': 'EUR',
+      'Países Bajos': 'EUR',
+      'Bélgica': 'EUR',
       'Austria': 'EUR',
-      'Ireland': 'EUR',
+      'Irlanda': 'EUR',
       'Portugal': 'EUR',
-      'Finland': 'EUR',
-      'Greece': 'EUR',
+      'Finlandia': 'EUR',
+      'Grecia': 'EUR',
 
       // Europe - Other
-      'Switzerland': 'CHF',
-      'Norway': 'NOK',
-      'Sweden': 'SEK',
-      'Denmark': 'DKK',
-      'Poland': 'PLN',
-      'Czech Republic': 'CZK',
-      'Hungary': 'HUF',
-      'Romania': 'RON',
+      'Suiza': 'CHF',
+      'Noruega': 'NOK',
+      'Suecia': 'SEK',
+      'Dinamarca': 'DKK',
+      'Polonia': 'PLN',
+      'Chequia': 'CZK',
+      'Hungría': 'HUF',
+      'Rumanía': 'RON',
       'Bulgaria': 'BGN',
-      'Croatia': 'EUR',
-      'Iceland': 'ISK',
+      'Croacia': 'EUR',
+      'Islandia': 'ISK',
 
       // Asia-Pacific
       'Australia': 'AUD',
-      'New Zealand': 'NZD',
-      'Japan': 'JPY',
+      'Nueva Zelanda': 'NZD',
+      'Japón': 'JPY',
       'China': 'CNY',
       'Hong Kong': 'HKD',
-      'Singapore': 'SGD',
-      'South Korea': 'KRW',
+      'Singapur': 'SGD',
+      'Corea del Sur': 'KRW',
       'India': 'INR',
-      'Thailand': 'THB',
-      'Malaysia': 'MYR',
+      'Tailandia': 'THB',
+      'Malasia': 'MYR',
       'Indonesia': 'IDR',
-      'Philippines': 'PHP',
+      'Filipinas': 'PHP',
       'Vietnam': 'VND',
-      'Taiwan': 'TWD',
-      'Pakistan': 'PKR',
+      'Taiwán': 'TWD',
+      'Pakistán': 'PKR',
 
       // Middle East
-      'United Arab Emirates': 'AED',
-      'Saudi Arabia': 'SAR',
+      'Emiratos Árabes Unidos': 'AED',
+      'Arabia Saudí': 'SAR',
       'Israel': 'ILS',
-      'Turkey': 'TRY',
+      'Turquía': 'TRY',
 
       // Africa
-      'South Africa': 'ZAR',
-      'Egypt': 'EGP',
+      'Sudáfrica': 'ZAR',
+      'Egipto': 'EGP',
 
       // South America
-      'Brazil': 'BRL',
+      'Brasil': 'BRL',
       'Argentina': 'ARS',
       'Chile': 'CLP',
       'Colombia': 'COP',
 
       // Other
-      'Russia': 'RUB',
-      'Ukraine': 'UAH',
+      'Rusia': 'RUB',
+      'Ucrania': 'UAH',
     };
 
-    return countryToCurrency[country] ?? 'USD';
+    return countryToCurrency[country] ?? 'EUR';
   }
 
   /// Get the currency symbol for a given currency code
@@ -129,7 +136,7 @@ class CurrencyUtils {
     final currencies = getCurrencies();
     final currency = currencies.firstWhere(
       (c) => c.code == currencyCode,
-      orElse: () => const CurrencyOption(code: 'USD', name: 'US Dollar', symbol: '\$'),
+      orElse: () => const CurrencyOption(code: 'EUR', name: 'Euro', symbol: '€'),
     );
     return currency.symbol;
   }
@@ -171,11 +178,11 @@ class CurrencyUtils {
     final symbol = getSymbol(currencyCode);
 
     if (amount >= 1000000) {
-      return '$symbol${(amount / 1000000).toStringAsFixed(1)}M';
+      return '${(amount / 1000000).toStringAsFixed(1).replaceAll('.', ',')} M$symbol';
     } else if (amount >= 1000) {
-      return '$symbol${(amount / 1000).toStringAsFixed(1)}K';
+      return '${(amount / 1000).toStringAsFixed(1).replaceAll('.', ',')} mil $symbol';
     }
 
-    return '$symbol${amount.toStringAsFixed(0)}';
+    return '${amount.toStringAsFixed(0)} $symbol';
   }
 }

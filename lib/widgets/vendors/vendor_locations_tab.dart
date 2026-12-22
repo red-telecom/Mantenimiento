@@ -165,7 +165,7 @@ class _VendorLocationsTabState extends State<VendorLocationsTab> {
           _MapEntry(
             id: sub.id,
             title: sub.name,
-            subtitle: 'Subdivision',
+            subtitle: 'Subdivisión',
             address: addr,
             icon: Icons.business_outlined,
             latitude: sub.latitude,
@@ -181,7 +181,7 @@ class _VendorLocationsTabState extends State<VendorLocationsTab> {
       addEntry(
         _MapEntry(
           title: widget.vendor.companyName,
-          subtitle: 'Vendor address',
+          subtitle: 'Dirección de la contrata',
           address: vendorAddr,
           icon: Icons.store_outlined,
         ),
@@ -194,8 +194,8 @@ class _VendorLocationsTabState extends State<VendorLocationsTab> {
         if (project.address.trim().isEmpty) continue;
         final locationSubtitle =
             project.locationDetails?.trim().isNotEmpty == true
-            ? '$singularTerminology site \u2022 ${project.locationDetails!.trim()}'
-            : '$singularTerminology site';
+            ? 'Emplazamiento del $singularTerminology \u2022 ${project.locationDetails!.trim()}'
+            : 'Emplazamiento del $singularTerminology';
         addEntry(
           _MapEntry(
             title: project.name,
@@ -265,7 +265,7 @@ class _VendorLocationsTabState extends State<VendorLocationsTab> {
       padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
       children: [
         Text(
-          '$count subdivision${count == 1 ? '' : 's'}',
+          '$count ${count == 1 ? 'subdivisión' : 'subdivisiones'}',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w500,
@@ -280,7 +280,7 @@ class _VendorLocationsTabState extends State<VendorLocationsTab> {
               size: 20,
               color: _showMap ? activeControlColor : chrome.text,
             ),
-            tooltip: _showMap ? 'List view' : 'Map view',
+            tooltip: _showMap ? 'Vista de lista' : 'Vista de mapa',
             onPressed: () => setState(() => _showMap = !_showMap),
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
@@ -288,7 +288,7 @@ class _VendorLocationsTabState extends State<VendorLocationsTab> {
           ),
         IconButton(
           icon: Icon(Icons.add, size: 20, color: chrome.text),
-          tooltip: 'Create Subdivision',
+          tooltip: 'Crear subdivisión',
           onPressed: () => _showSubdivisionForm(workspaceId),
           visualDensity: VisualDensity.compact,
           padding: EdgeInsets.zero,
@@ -356,12 +356,12 @@ class _VendorLocationsTabState extends State<VendorLocationsTab> {
             ),
             const SizedBox(height: 16),
             Text(
-              'No subdivisions yet',
+              'Aún no hay delegaciones',
               style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 8),
             Text(
-              'Add subdivisions to track departments or units for this vendor.',
+              'Añade subdivisiones para hacer seguimiento de los departamentos o unidades de esta contrata.',
               style: TextStyle(color: AppColors.textTertiary),
               textAlign: TextAlign.center,
             ),
@@ -369,7 +369,7 @@ class _VendorLocationsTabState extends State<VendorLocationsTab> {
             FilledButton.icon(
               onPressed: () => _showSubdivisionForm(workspaceId),
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Create Subdivision'),
+              label: const Text('Crear subdivisión'),
             ),
           ],
         ),
@@ -414,15 +414,14 @@ class _VendorLocationsTabState extends State<VendorLocationsTab> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Archive Subdivision'),
+        title: const Text('Archivar delegación'),
         content: Text(
-          'Are you sure you want to archive "${subdivision.name}"? '
-          'Existing jobs linked to this subdivision will not be affected.',
+          '¿Seguro que quieres archivar «${subdivision.name}»? Los trabajos vinculados a esta subdivisión no se verán afectados.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () async {
@@ -430,7 +429,7 @@ class _VendorLocationsTabState extends State<VendorLocationsTab> {
               await _subdivisionService.deleteSubdivision(subdivision.id);
             },
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Archive'),
+            child: const Text('Archivar'),
           ),
         ],
       ),
@@ -520,8 +519,8 @@ class _SubdivisionCardState extends State<_SubdivisionCard> {
                       if (v == 'archive') widget.onArchive();
                     },
                     itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'edit', child: Text('Edit')),
-                      PopupMenuItem(value: 'archive', child: Text('Archive')),
+                      PopupMenuItem(value: 'edit', child: Text('Editar')),
+                      PopupMenuItem(value: 'archive', child: Text('Archivar')),
                     ],
                   ),
                 ],
@@ -593,13 +592,13 @@ class _SubdivisionCardState extends State<_SubdivisionCard> {
                   if (address != null && address.isNotEmpty)
                     _CompactButton(
                       icon: Icons.map_outlined,
-                      label: 'Map',
+                      label: 'Mapa',
                       onTap: () => _openMap(address),
                     ),
                   const SizedBox(width: 4),
                   _CompactButton(
                     icon: _expanded ? Icons.expand_less : Icons.work_outline,
-                    label: _expanded ? 'Hide' : widget.singularTerminology,
+                    label: _expanded ? 'Ocultar' : widget.singularTerminology,
                     onTap: () {
                       setState(() => _expanded = !_expanded);
                       if (_expanded) _loadLinkedProjects();
@@ -626,7 +625,7 @@ class _SubdivisionCardState extends State<_SubdivisionCard> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                     child: Text(
-                      'No ${widget.singularTerminology.toLowerCase()}s linked to this subdivision.',
+                      'No hay ${widget.singularTerminology.toLowerCase()}s vinculados a esta subdivisión.',
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textTertiary,

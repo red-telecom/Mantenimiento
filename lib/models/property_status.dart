@@ -12,15 +12,15 @@ enum PropertyStatus {
   String get displayName {
     switch (this) {
       case PropertyStatus.pending:
-        return 'Pending';
+        return 'Pendiente';
       case PropertyStatus.mitigation:
-        return 'Mitigation';
+        return 'Mitigación';
       case PropertyStatus.monitoring:
-        return 'Monitoring';
+        return 'Seguimiento';
       case PropertyStatus.completed:
-        return 'Completed';
+        return 'Terminado';
       case PropertyStatus.archived:
-        return 'Archived';
+        return 'Archivado';
     }
   }
 

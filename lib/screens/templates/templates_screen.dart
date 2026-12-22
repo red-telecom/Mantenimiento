@@ -87,7 +87,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
     final workspaceId = authProvider.appUser?.currentWorkspaceId;
 
     if (workspaceId == null) {
-      return const Center(child: Text('Error: No workspace found'));
+      return const Center(child: Text('Error: no se ha encontrado ningún espacio de trabajo'));
     }
 
     return Scaffold(
@@ -95,9 +95,9 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         children: [
           const ModuleHeader(
             icon: Icons.dashboard_customize_outlined,
-            title: 'Templates',
+            title: 'Plantillas',
             description:
-                'Reusable documents, forms and workflow blueprints.',
+                'Documentos, formularios y flujos de trabajo reutilizables.',
           ),
           Container(
             color: Theme.of(context).scaffoldBackgroundColor,
@@ -109,22 +109,22 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     tabs: const [
-                      Tab(icon: Icon(Icons.description), text: 'Documents'),
-                      Tab(icon: Icon(Icons.assignment), text: 'Forms'),
-                      Tab(icon: Icon(Icons.alt_route), text: 'Workflows'),
+                      Tab(icon: Icon(Icons.description), text: 'Documentos'),
+                      Tab(icon: Icon(Icons.assignment), text: 'Formularios'),
+                      Tab(icon: Icon(Icons.alt_route), text: 'Flujos de trabajo'),
                     ],
                   ),
                 ),
                 if (_tabController.index == 0)
                   IconButton(
                     icon: const Icon(Icons.auto_fix_high),
-                    tooltip: 'Generate All Default Templates',
+                    tooltip: 'Generar todas las plantillas predeterminadas',
                     onPressed: () => _generateAllDefaults(context, workspaceId),
                   ),
                 if (_tabController.index == 2)
                   IconButton(
                     icon: const Icon(Icons.auto_fix_high),
-                    tooltip: 'Generate Core Workflow Templates',
+                    tooltip: 'Generar las plantillas de flujos principales',
                     onPressed: _isGeneratingWorkflowDefaults
                         ? null
                         : () => _generateWorkflowDefaults(context, workspaceId),
@@ -132,9 +132,9 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                 IconButton(
                   icon: const Icon(Icons.add),
                   tooltip: switch (_tabController.index) {
-                    1 => 'Create Form Template',
-                    2 => 'Create Workflow Template',
-                    _ => 'Create Document Template',
+                    1 => 'Crear plantilla de formulario',
+                    2 => 'Crear plantilla de flujo de trabajo',
+                    _ => 'Crear plantilla de documento',
                   },
                   onPressed: () => _createTemplate(context),
                 ),
@@ -182,7 +182,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('All default templates created successfully!'),
+            content: Text('Se han creado todas las plantillas predeterminadas'),
           ),
         );
       }
@@ -191,7 +191,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'creating templates'),
+              UserFacingError.uiMessage(e, action: 'crear las plantillas'),
             ),
           ),
         );
@@ -211,7 +211,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         if (snapshot.hasError) {
           return Center(
             child: SelectableText(
-              UserFacingError.uiMessage(snapshot.error, action: 'load data'),
+              UserFacingError.uiMessage(snapshot.error, action: 'cargar los datos'),
             ),
           );
         }
@@ -241,7 +241,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                   Expanded(
                     child: TextField(
                       decoration: InputDecoration(
-                        hintText: 'Search field forms…',
+                        hintText: 'Buscar formularios de campo…',
                         prefixIcon: const Icon(Icons.search, size: 20),
                         isDense: true,
                         border: OutlineInputBorder(
@@ -255,7 +255,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                   ),
                   const SizedBox(width: 8),
                   PopupMenuButton<FieldFormCategory?>(
-                    tooltip: 'Filter by category',
+                    tooltip: 'Filtrar por categoría',
                     icon: Badge(
                       isLabelVisible: _fieldFormFilterCategory != null,
                       child: const Icon(Icons.filter_list),
@@ -264,7 +264,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                         setState(() => _fieldFormFilterCategory = cat),
                     itemBuilder: (_) => [
                       const PopupMenuItem(
-                          value: null, child: Text('All categories')),
+                          value: null, child: Text('Todas las categorías')),
                       ...FieldFormCategory.values.map(
                         (c) =>
                             PopupMenuItem(value: c, child: Text(c.displayName)),
@@ -314,15 +314,15 @@ class _TemplatesScreenState extends State<TemplatesScreen>
             const SizedBox(height: 16),
             Text(
               noTemplatesAtAll
-                  ? 'No field form templates yet'
-                  : 'No templates match your filters',
+                  ? 'Aún no hay plantillas de formularios de campo'
+                  : 'Ninguna plantilla coincide con los filtros',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             Text(
               noTemplatesAtAll
-                  ? 'Create inspection forms, completion reports, safety checklists, and more.'
-                  : 'Try clearing filters or searching something else.',
+                  ? 'Crea formularios de inspección, informes de finalización, listas de seguridad y mucho más.'
+                  : 'Prueba a borrar los filtros o a buscar otra cosa.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary),
             ),
@@ -331,7 +331,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
               ElevatedButton.icon(
                 onPressed: () => context.push('/field-forms/new'),
                 icon: const Icon(Icons.add),
-                label: const Text('Create Template'),
+                label: const Text('Crear plantilla'),
               ),
             ],
           ],
@@ -350,7 +350,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
           templateId: template.id, createdBy: userId);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Duplicated "${template.name}"')),
+          SnackBar(content: Text('Se ha duplicado «${template.name}»')),
         );
       }
     } catch (e) {
@@ -366,15 +366,15 @@ class _TemplatesScreenState extends State<TemplatesScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Delete Template'),
+        title: const Text('Eliminar plantilla'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Delete "${template.name}"?'),
+            Text('¿Eliminar «${template.name}»?'),
             const SizedBox(height: 8),
             Text(
-              'This cannot be undone. Templates with existing submissions cannot be deleted — duplicate and archive instead.',
+              'Esta acción no se puede deshacer. Las plantillas con envíos no se pueden eliminar; duplícalas y archívalas.',
               style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
           ],
@@ -382,12 +382,12 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -397,13 +397,13 @@ class _TemplatesScreenState extends State<TemplatesScreen>
       await _fieldFormService.deleteTemplate(template.id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Deleted "${template.name}"')),
+          SnackBar(content: Text('Se ha eliminado «${template.name}»')),
         );
       }
     } catch (e) {
       if (mounted) {
         final msg = e.toString().contains('violates foreign key')
-            ? 'Cannot delete — this template has existing submissions. Duplicate it and archive the original instead.'
+            ? 'No se puede eliminar: esta plantilla tiene envíos. Duplícala y archiva la original.'
             : 'Error: $e';
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(msg)));
@@ -426,7 +426,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         if (snapshot.hasError) {
           return Center(
             child: SelectableText(
-              UserFacingError.uiMessage(snapshot.error, action: 'load data'),
+              UserFacingError.uiMessage(snapshot.error, action: 'cargar los datos'),
             ),
           );
         }
@@ -492,7 +492,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
             TextButton.icon(
               onPressed: () => _createTemplateForCategory(context, category),
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Template'),
+              label: const Text('Plantilla'),
               style: TextButton.styleFrom(foregroundColor: category.color),
             ),
           ],
@@ -570,21 +570,21 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                 itemBuilder: (context) => [
                   const PopupMenuItem(
                     value: 'use',
-                    child: Text('Create Document'),
+                    child: Text('Crear documento'),
                   ),
                   const PopupMenuItem(
                     value: 'edit',
-                    child: Text('Edit Template'),
+                    child: Text('Editar plantilla'),
                   ),
                   const PopupMenuItem(
                     value: 'duplicate',
-                    child: Text('Duplicate'),
+                    child: Text('Duplicar'),
                   ),
                   const PopupMenuDivider(),
                   const PopupMenuItem(
                     value: 'delete',
                     child: Text(
-                      'Delete',
+                      'Eliminar',
                       style: TextStyle(color: AppColors.error),
                     ),
                   ),
@@ -606,7 +606,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
       onPressed: () =>
           _generateCategoryDefaults(context, category, workspaceId),
       icon: const Icon(Icons.auto_fix_high, size: 16),
-      label: const Text('Generate Default Templates'),
+      label: const Text('Generar plantillas predeterminadas'),
       style: OutlinedButton.styleFrom(
         foregroundColor: category.color,
         side: BorderSide(color: category.color.withAlpha(128)),
@@ -641,7 +641,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${category.displayName} templates created')),
+          SnackBar(content: Text('Plantillas de ${category.displayName} creadas')),
         );
       }
     } catch (e) {
@@ -649,7 +649,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'complete this action'),
+              UserFacingError.uiMessage(e, action: 'completar esta acción'),
             ),
           ),
         );
@@ -671,14 +671,14 @@ class _TemplatesScreenState extends State<TemplatesScreen>
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Template duplicated')));
+        ).showSnackBar(const SnackBar(content: Text('Plantilla duplicada')));
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'complete this action'),
+              UserFacingError.uiMessage(e, action: 'completar esta acción'),
             ),
           ),
         );
@@ -693,17 +693,17 @@ class _TemplatesScreenState extends State<TemplatesScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Template'),
-        content: Text('Are you sure you want to delete "${template.name}"?'),
+        title: const Text('Eliminar plantilla'),
+        content: Text('¿Seguro que quieres eliminar «${template.name}»?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -715,14 +715,14 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         if (context.mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(const SnackBar(content: Text('Template deleted')));
+          ).showSnackBar(const SnackBar(content: Text('Plantilla eliminada')));
         }
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'complete this action'),
+                UserFacingError.uiMessage(e, action: 'completar esta acción'),
               ),
             ),
           );
@@ -744,7 +744,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         if (snapshot.hasError) {
           return Center(
             child: SelectableText(
-              UserFacingError.uiMessage(snapshot.error, action: 'load data'),
+              UserFacingError.uiMessage(snapshot.error, action: 'cargar los datos'),
             ),
           );
         }
@@ -776,7 +776,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'No workflow templates yet',
+                  'Aún no hay plantillas de flujos de trabajo',
                   style: TextStyle(
                     fontSize: 18,
                     color: chrome.scaffoldText,
@@ -784,7 +784,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Generate core templates, then customize per workspace.',
+                  'Genera las plantillas principales y personalízalas en cada espacio de trabajo.',
                   style: TextStyle(fontSize: 13, color: chrome.scaffoldTextSecondary),
                 ),
                 const SizedBox(height: 18),
@@ -792,7 +792,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                   onPressed: () =>
                       _generateWorkflowDefaults(context, workspaceId),
                   icon: const Icon(Icons.auto_fix_high),
-                  label: const Text('Generate Core Templates'),
+                  label: const Text('Generar plantillas principales'),
                 ),
               ],
             ),
@@ -811,7 +811,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                           children: [
                             Expanded(
                               child: AppSearchBar(
-                                hintText: 'Search workflow templates...',
+                                hintText: 'Buscar plantillas de flujos de trabajo...',
                                 height: 36,
                                 onChanged: (value) {
                                   setState(() => _workflowSearchQuery = value.trim());
@@ -832,7 +832,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                           alignment: Alignment.centerLeft,
                           child: IconButton(
                             icon: Icon(Icons.search, size: 22, color: chrome.scaffoldText),
-                            tooltip: 'Search workflow templates',
+                            tooltip: 'Buscar plantillas de flujos de trabajo',
                             onPressed: () => setState(() => _workflowSearchExpanded = true),
                             visualDensity: VisualDensity.compact,
                             padding: EdgeInsets.zero,
@@ -847,7 +847,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                       // dark-chrome mode when the chip is unselected.
                       FilterChip(
                         selected: _showSystemWorkflowTemplates,
-                        label: const Text('System'),
+                        label: const Text('Sistema'),
                         side: BorderSide(color: chrome.scaffoldDivider),
                         labelStyle: const TextStyle(color: AppColors.textPrimary),
                         onSelected: (value) {
@@ -857,7 +857,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                       const SizedBox(width: 8),
                       FilterChip(
                         selected: _showCustomWorkflowTemplates,
-                        label: const Text('Custom'),
+                        label: const Text('Personalizado'),
                         side: BorderSide(color: chrome.scaffoldDivider),
                         labelStyle: const TextStyle(color: AppColors.textPrimary),
                         onSelected: (value) {
@@ -866,7 +866,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                       ),
                       const Spacer(),
                       Text(
-                        '${filteredTemplates.length} shown',
+                        '${filteredTemplates.length} en pantalla',
                         style: TextStyle(
                           color: chrome.scaffoldTextSecondary,
                           fontSize: 12,
@@ -881,7 +881,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
               child: filteredTemplates.isEmpty
                   ? Center(
                       child: Text(
-                        'No templates match your filters.',
+                        'Ninguna plantilla coincide con los filtros.',
                         style: TextStyle(color: chrome.scaffoldTextSecondary),
                       ),
                     )
@@ -912,7 +912,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                             ),
                             title: Text(template.name),
                             subtitle: Text(
-                              template.description ?? 'No description',
+                              template.description ?? 'Sin descripción',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -954,21 +954,21 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                               itemBuilder: (context) => [
                                 const PopupMenuItem(
                                   value: 'preview',
-                                  child: Text('Preview'),
+                                  child: Text('Vista previa'),
                                 ),
                                 if (template.isSystem)
                                   const PopupMenuItem(
                                     value: 'customize',
-                                    child: Text('Customize (Copy)'),
+                                    child: Text('Personalizar (copia)'),
                                   ),
                                 if (!template.isSystem)
                                   const PopupMenuItem(
                                     value: 'edit',
-                                    child: Text('Edit Template'),
+                                    child: Text('Editar plantilla'),
                                   ),
                                 const PopupMenuItem(
                                   value: 'duplicate',
-                                  child: Text('Duplicate'),
+                                  child: Text('Duplicar'),
                                 ),
                                 if (!template.isSystem)
                                   const PopupMenuDivider(),
@@ -976,7 +976,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                                   const PopupMenuItem(
                                     value: 'delete',
                                     child: Text(
-                                      'Delete',
+                                      'Eliminar',
                                       style: TextStyle(color: AppColors.error),
                                     ),
                                   ),
@@ -1008,7 +1008,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Core workflow templates generated')),
+          const SnackBar(content: Text('Se han generado las plantillas de flujos principales')),
         );
       }
     } catch (e) {
@@ -1016,7 +1016,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'generating templates'),
+              UserFacingError.uiMessage(e, action: 'generar las plantillas'),
             ),
           ),
         );
@@ -1053,7 +1053,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
-          template == null ? 'New Workflow Template' : 'Edit Workflow Template',
+          template == null ? 'Nueva plantilla de flujo de trabajo' : 'Editar plantilla de flujo de trabajo',
         ),
         content: SizedBox(
           width: 640,
@@ -1064,7 +1064,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                 TextField(
                   controller: nameController,
                   decoration: const InputDecoration(
-                    labelText: 'Template Name',
+                    labelText: 'Nombre de la plantilla',
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -1072,7 +1072,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                 TextField(
                   controller: descriptionController,
                   decoration: const InputDecoration(
-                    labelText: 'Description',
+                    labelText: 'Descripción',
                     border: OutlineInputBorder(),
                   ),
                   maxLines: 2,
@@ -1081,7 +1081,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                 TextField(
                   controller: markdownController,
                   decoration: const InputDecoration(
-                    labelText: 'Workflow Definition (Markdown)',
+                    labelText: 'Definición del flujo de trabajo (Markdown)',
                     border: OutlineInputBorder(),
                     alignLabelWithHint: true,
                   ),
@@ -1095,11 +1095,11 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
+            child: const Text('Guardar'),
           ),
         ],
       ),
@@ -1112,7 +1112,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
     if (name.isEmpty || markdown.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Name and workflow definition are required'),
+          content: Text('El nombre y la definición del flujo de trabajo son obligatorios'),
         ),
       );
       return;
@@ -1158,7 +1158,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              template == null ? 'Template created' : 'Template updated',
+              template == null ? 'Plantilla creada' : 'Plantilla actualizada',
             ),
           ),
         );
@@ -1168,7 +1168,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'saving template'),
+              UserFacingError.uiMessage(e, action: 'guardar la plantilla'),
             ),
           ),
         );
@@ -1191,15 +1191,15 @@ class _TemplatesScreenState extends State<TemplatesScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  template.description ?? 'No description provided.',
+                  template.description ?? 'Sin descripción.',
                   style: const TextStyle(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   children: [
-                    Chip(label: Text(template.isSystem ? 'System' : 'Custom')),
-                    Chip(label: Text('Slug: ${template.slug}')),
+                    Chip(label: Text(template.isSystem ? 'Sistema' : 'Personalizado')),
+                    Chip(label: Text('Identificador: ${template.slug}')),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -1218,7 +1218,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                 Navigator.pop(context);
                 await _customizeSystemWorkflowTemplate(context, template);
               },
-              child: const Text('Customize (Copy)'),
+              child: const Text('Personalizar (copia)'),
             ),
           if (!template.isSystem)
             TextButton(
@@ -1226,11 +1226,11 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                 Navigator.pop(context);
                 await _showWorkflowTemplateDialog(context, template: template);
               },
-              child: const Text('Edit'),
+              child: const Text('Editar'),
             ),
           FilledButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: const Text('Cerrar'),
           ),
         ],
       ),
@@ -1255,7 +1255,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'customizing template'),
+              UserFacingError.uiMessage(e, action: 'personalizar la plantilla'),
             ),
           ),
         );
@@ -1278,7 +1278,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Workflow template duplicated')),
+          const SnackBar(content: Text('Plantilla de flujo de trabajo duplicada')),
         );
       }
     } catch (e) {
@@ -1286,7 +1286,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'duplicating template'),
+              UserFacingError.uiMessage(e, action: 'duplicar la plantilla'),
             ),
           ),
         );
@@ -1300,7 +1300,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
   ) async {
     if (template.isSystem) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('System templates cannot be deleted')),
+        const SnackBar(content: Text('Las plantillas del sistema no se pueden eliminar')),
       );
       return;
     }
@@ -1308,17 +1308,17 @@ class _TemplatesScreenState extends State<TemplatesScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Workflow Template'),
-        content: Text('Delete "${template.name}" permanently?'),
+        title: const Text('Eliminar plantilla de flujo de trabajo'),
+        content: Text('¿Eliminar «${template.name}» de forma permanente?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -1329,7 +1329,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
       await _workflowTemplateService.deleteTemplate(template.id);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Workflow template deleted')),
+          const SnackBar(content: Text('Plantilla de flujo de trabajo eliminada')),
         );
       }
     } catch (e) {
@@ -1337,7 +1337,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'deleting template'),
+              UserFacingError.uiMessage(e, action: 'eliminar la plantilla'),
             ),
           ),
         );
@@ -1407,7 +1407,7 @@ class _FieldFormCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${template.fieldCount} field${template.fieldCount == 1 ? '' : 's'}',
+                  '${template.fieldCount} ${template.fieldCount == 1 ? 'campo' : 'campos'}',
                   style: TextStyle(
                       fontSize: 12, color: AppColors.textSecondary),
                 ),
@@ -1416,7 +1416,7 @@ class _FieldFormCard extends StatelessWidget {
                   const Icon(Icons.draw_outlined,
                       size: 14, color: AppColors.textSecondary),
                   const SizedBox(width: 2),
-                  Text('Signatures',
+                  Text('Firmas',
                       style: TextStyle(
                           fontSize: 12, color: AppColors.textSecondary)),
                 ],
@@ -1449,14 +1449,14 @@ class _FieldFormCard extends StatelessWidget {
             }
           },
           itemBuilder: (_) => const [
-            PopupMenuItem(value: 'fill', child: Text('Fill Form')),
-            PopupMenuItem(value: 'edit', child: Text('Edit Template')),
-            PopupMenuItem(value: 'duplicate', child: Text('Duplicate')),
+            PopupMenuItem(value: 'fill', child: Text('Rellenar formulario')),
+            PopupMenuItem(value: 'edit', child: Text('Editar plantilla')),
+            PopupMenuItem(value: 'duplicate', child: Text('Duplicar')),
             PopupMenuDivider(),
             PopupMenuItem(
               value: 'delete',
               child:
-                  Text('Delete', style: TextStyle(color: AppColors.error)),
+                  Text('Eliminar', style: TextStyle(color: AppColors.error)),
             ),
           ],
         ),

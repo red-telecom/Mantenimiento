@@ -99,7 +99,7 @@ class Message {
       // Fall through to error below.
     }
 
-    throw ArgumentError('Invalid timestamp value: $value');
+    throw ArgumentError('Valor de marca de tiempo no válido: $value');
   }
 
   Map<String, dynamic> toJson() {

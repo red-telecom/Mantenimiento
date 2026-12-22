@@ -477,7 +477,7 @@ class SupabaseProjectService {
           'workspace_id': workspaceId,
           'project_id': projectId,
           'item_type': 'item',
-          'name': 'Cost-Plus Fee',
+          'name': 'Honorarios de coste más margen',
           'source_type': 'base',
           'source_line_item_id': _costPlusFeeMarker,
           'quantity': 1,
@@ -558,7 +558,7 @@ class SupabaseProjectService {
           .eq('id', projectId)
           .maybeSingle();
       if (existingProject == null) {
-        throw Exception('Project not found');
+        throw Exception('Proyecto no encontrado');
       }
 
       final previousTeamRows = await _supabase
@@ -828,17 +828,17 @@ class SupabaseProjectService {
 
       if (statusChanged && newStatus != null && newStatus.isNotEmpty) {
         changeParts.add(
-          'Status: ${_displayStatus(oldStatus)} -> ${_displayStatus(newStatus)}',
+          'Estado: ${_displayStatus(oldStatus)} -> ${_displayStatus(newStatus)}',
         );
       }
       if (projectManagerChanged) {
         changeParts.add(
-          'PM: ${_userLabel(oldProjectManagerId, userNames)} -> ${_userLabel(newProjectManagerId, userNames)}',
+          'Jefe de proyecto: ${_userLabel(oldProjectManagerId, userNames)} -> ${_userLabel(newProjectManagerId, userNames)}',
         );
       }
       if (targetDateChanged) {
         changeParts.add(
-          'Target: ${_formatDateLabel(oldTargetDate)} -> ${_formatDateLabel(newTargetDate)}',
+          'Fecha objetivo: ${_formatDateLabel(oldTargetDate)} -> ${_formatDateLabel(newTargetDate)}',
         );
       }
       if (teamChanged) {
@@ -857,7 +857,7 @@ class SupabaseProjectService {
           );
         }
         if (teamParts.isNotEmpty) {
-          changeParts.add('Team: ${teamParts.join(' / ')}');
+          changeParts.add('Equipo: ${teamParts.join(' / ')}');
         }
       }
 
@@ -868,7 +868,7 @@ class SupabaseProjectService {
       final projectName =
           (updates['name'] as String?)?.trim().isNotEmpty == true
           ? (updates['name'] as String).trim()
-          : (existingProject['name'] as String?)?.trim() ?? 'Project';
+          : (existingProject['name'] as String?)?.trim() ?? 'Proyecto';
 
       final title = changeParts.length == 1
           ? _projectUpdateTitle(
@@ -879,7 +879,7 @@ class SupabaseProjectService {
               targetDateChanged,
               newStatus,
             )
-          : 'Project updated: $projectName';
+          : 'Proyecto actualizado: $projectName';
 
       final notificationService = SupabaseNotificationService();
       for (final recipientId in recipientIds) {
@@ -921,7 +921,7 @@ class SupabaseProjectService {
         final email = (row['email'] as String?)?.trim();
         names[id] = (displayName != null && displayName.isNotEmpty)
             ? displayName
-            : (email != null && email.isNotEmpty ? email : 'Unknown user');
+            : (email != null && email.isNotEmpty ? email : 'Usuario desconocido');
       }
       return names;
     } catch (_) {
@@ -946,35 +946,35 @@ class SupabaseProjectService {
     String? newStatus,
   ) {
     if (statusChanged && newStatus != null && newStatus.isNotEmpty) {
-      return '$projectName moved to ${_displayStatus(newStatus)}';
+      return '$projectName ha pasado a ${_displayStatus(newStatus)}';
     }
     if (projectManagerChanged) {
-      return 'Project manager updated for $projectName';
+      return 'Jefe de proyecto actualizado en $projectName';
     }
     if (teamChanged) {
-      return 'Project team updated for $projectName';
+      return 'Equipo del proyecto actualizado en $projectName';
     }
     if (targetDateChanged) {
-      return 'Target completion changed for $projectName';
+      return 'Ha cambiado la fecha objetivo de finalización de $projectName';
     }
-    return 'Project updated: $projectName';
+    return 'Proyecto actualizado: $projectName';
   }
 
   String _displayStatus(String? status) {
-    if (status == null || status.isEmpty) return 'Unspecified';
+    if (status == null || status.isEmpty) return 'Sin especificar';
     return ProjectStatus.fromString(status).displayName;
   }
 
   String _userLabel(String? userId, Map<String, String> userNames) {
-    if (userId == null || userId.isEmpty) return 'Unassigned';
-    return userNames[userId] ?? 'Unknown user';
+    if (userId == null || userId.isEmpty) return 'Sin asignar';
+    return userNames[userId] ?? 'Usuario desconocido';
   }
 
   String _formatDateLabel(String? isoDate) {
-    if (isoDate == null || isoDate.isEmpty) return 'None';
+    if (isoDate == null || isoDate.isEmpty) return 'Ninguno';
     final date = DateTime.tryParse(isoDate);
-    if (date == null) return 'None';
-    return '${date.month}/${date.day}/${date.year}';
+    if (date == null) return 'Ninguno';
+    return '${date.day}/${date.month}/${date.year}';
   }
 
   /// Update project photo URL
@@ -1006,7 +1006,7 @@ class SupabaseProjectService {
     try {
       final original = await getProject(projectId);
       if (original == null) {
-        throw Exception('Project not found');
+        throw Exception('Proyecto no encontrado');
       }
 
       final duplicateName = newName ?? '${original.name} (Copy)';

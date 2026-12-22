@@ -12,17 +12,17 @@ enum JobType {
   String get displayName {
     switch (this) {
       case JobType.smallRepairs:
-        return 'Small Repairs';
+        return 'Reparaciones menores';
       case JobType.majorRepairs:
-        return 'Major Repairs';
+        return 'Reparaciones mayores';
       case JobType.newConstruction:
-        return 'New Construction';
+        return 'Obra nueva';
       case JobType.renovation:
-        return 'Renovation';
+        return 'Reforma';
       case JobType.maintenance:
-        return 'Maintenance';
+        return 'Mantenimiento';
       case JobType.emergency:
-        return 'Emergency';
+        return 'Urgencia';
     }
   }
 
@@ -78,7 +78,7 @@ enum JobType {
       case 'emergency':
         return JobType.emergency;
       default:
-        throw ArgumentError('Invalid job type: $value');
+        throw ArgumentError('Tipo de trabajo no válido: $value');
     }
   }
 

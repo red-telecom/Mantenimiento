@@ -10,6 +10,7 @@ import '../../providers/workspace_provider.dart';
 import '../../theme/theme.dart';
 import '../../utils/address_formatter.dart';
 import '../../utils/project_terminology.dart';
+import '../../utils/currency_utils.dart';
 
 class BudgetListScreen extends StatefulWidget {
   const BudgetListScreen({super.key});
@@ -256,28 +257,28 @@ class _BudgetListScreenState extends State<BudgetListScreen> {
                               project.status.isEstimateApproved
                                   ? 'Approved'
                                   : 'Estimated',
-                              '\$${summary.totalApprovedPrice.toStringAsFixed(0)}',
+                              '${importe(summary.totalApprovedPrice, 0)}',
                               AppColors.info,
                             ),
                           ),
                           Expanded(
                             child: _buildSummaryItem(
                               'Projected',
-                              '\$${summary.totalProjectedCost.toStringAsFixed(0)}',
+                              '${importe(summary.totalProjectedCost, 0)}',
                               AppColors.warning,
                             ),
                           ),
                           Expanded(
                             child: _buildSummaryItem(
                               'Actual',
-                              '\$${summary.totalActualCost.toStringAsFixed(0)}',
+                              '${importe(summary.totalActualCost, 0)}',
                               AppColors.textPrimary,
                             ),
                           ),
                           Expanded(
                             child: _buildSummaryItem(
                               'Profit',
-                              '\$${summary.overallProfit.toStringAsFixed(0)}',
+                              '${importe(summary.overallProfit, 0)}',
                               summary.overallProfit >= 0
                                   ? AppColors.success
                                   : AppColors.error,

@@ -43,11 +43,11 @@ class _FileTagManagerScreenState extends State<FileTagManagerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('File Tags'),
+        title: const Text('Etiquetas de archivos'),
         actions: [
           Row(
             children: [
-              const Text('Show archived', style: TextStyle(fontSize: 12)),
+              const Text('Mostrar archivadas', style: TextStyle(fontSize: 12)),
               Switch(
                 value: _showArchived,
                 onChanged: (v) => setState(() => _showArchived = v),
@@ -57,7 +57,7 @@ class _FileTagManagerScreenState extends State<FileTagManagerScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.add),
-            tooltip: 'New tag',
+            tooltip: 'Nueva etiqueta',
             onPressed: _openCreateDialog,
           ),
         ],
@@ -70,7 +70,7 @@ class _FileTagManagerScreenState extends State<FileTagManagerScreen> {
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(
-              child: Text('Failed to load tags: ${snapshot.error}'),
+              child: Text('No se han podido cargar las etiquetas: ${snapshot.error}'),
             );
           }
           if (!snapshot.hasData) {
@@ -94,8 +94,8 @@ class _FileTagManagerScreenState extends State<FileTagManagerScreen> {
                     const SizedBox(height: 12),
                     Text(
                       _showArchived
-                          ? 'No tags yet'
-                          : 'No active tags. Toggle "Show archived" to see older ones.',
+                          ? 'Todavía no hay etiquetas'
+                          : 'No hay etiquetas activas. Activa «Mostrar archivadas» para ver las anteriores.',
                       style: TextStyle(color: AppColors.textSecondary),
                       textAlign: TextAlign.center,
                     ),
@@ -145,7 +145,7 @@ class _FileTagManagerScreenState extends State<FileTagManagerScreen> {
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Text(
-                'Archived',
+                'Archivado',
                 style: TextStyle(
                   fontSize: 11,
                   color: AppColors.textSecondary,
@@ -156,8 +156,8 @@ class _FileTagManagerScreenState extends State<FileTagManagerScreen> {
       ),
       subtitle: Text(
         tag.isRestricted
-            ? 'Visible to: ${tag.visibleToRoles.map(_roleLabel).join(", ")}'
-            : 'Visible to everyone',
+            ? 'Visible para: ${tag.visibleToRoles.map(_roleLabel).join(', ')}'
+            : 'Visible para todos',
         style: TextStyle(
           fontSize: 12,
           color: tag.isRestricted
@@ -167,7 +167,7 @@ class _FileTagManagerScreenState extends State<FileTagManagerScreen> {
       ),
       trailing: IconButton(
         icon: Icon(tag.isArchived ? Icons.unarchive : Icons.archive_outlined),
-        tooltip: tag.isArchived ? 'Restore' : 'Archive',
+        tooltip: tag.isArchived ? 'Restaurar' : 'Archivar',
         onPressed: () async {
           if (tag.isArchived) {
             await _service.restoreTag(tag.id);
@@ -183,7 +183,7 @@ class _FileTagManagerScreenState extends State<FileTagManagerScreen> {
     final result = await showFormPopup<_TagDraft>(
       context,
       icon: Icons.new_label,
-      title: 'New tag',
+      title: 'Nueva etiqueta',
       width: 400,
       builder: (popupContext, scrollController) => _TagEditorDialog(
         initial: const _TagDraft(),
@@ -206,7 +206,7 @@ class _FileTagManagerScreenState extends State<FileTagManagerScreen> {
     final result = await showFormPopup<_TagDraft>(
       context,
       icon: Icons.edit,
-      title: 'Edit tag',
+      title: 'Editar etiqueta',
       width: 400,
       builder: (popupContext, scrollController) => _TagEditorDialog(
         initial: _TagDraft(
@@ -229,7 +229,7 @@ class _FileTagManagerScreenState extends State<FileTagManagerScreen> {
   }
 
   static String _roleLabel(String token) {
-    if (token == '*') return 'Admins';
+    if (token == '*') return 'Administradores';
     // Match user_role_tokens format (snake_case role enum string).
     for (final r in UserRole.values) {
       if (_tokenFor(r) == token) return r.displayName;
@@ -345,8 +345,8 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
               controller: _nameController,
               autofocus: true,
               decoration: const InputDecoration(
-                labelText: 'Name',
-                hintText: 'e.g. Photo, Contract, Work in progress',
+                labelText: 'Nombre',
+                hintText: 'p. ej., Foto, Contrato, Obra en curso',
               ),
             ),
             const SizedBox(height: 12),
@@ -355,7 +355,7 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
               minLines: 1,
               maxLines: 3,
               decoration: const InputDecoration(
-                labelText: 'Description (optional)',
+                labelText: 'Descripción (opcional)',
               ),
             ),
             const SizedBox(height: 16),
@@ -394,7 +394,7 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
             ),
             const SizedBox(height: 20),
             Text(
-              'Visibility',
+              'Visibilidad',
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
@@ -404,8 +404,8 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
             const SizedBox(height: 4),
             Text(
               _roleTokens.isEmpty
-                  ? 'Everyone in the workspace can see files with this tag.'
-                  : 'Only selected roles can see files carrying only this tag.',
+                  ? 'Todos los miembros del espacio de trabajo pueden ver los archivos con esta etiqueta.'
+                  : 'Solo los roles seleccionados pueden ver los archivos que tengan únicamente esta etiqueta.',
               style: TextStyle(fontSize: 11, color: AppColors.textTertiary),
             ),
             const SizedBox(height: 8),
@@ -445,7 +445,7 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
               visibleToRoles: _roleTokens.toList()..sort(),
             ));
           },
-          submitLabel: 'Save',
+          submitLabel: 'Guardar',
         ),
       ],
     );

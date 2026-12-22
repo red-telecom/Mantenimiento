@@ -35,9 +35,9 @@ class _PortalDocumentDetailScreenState
   GeneratedDocument? _document;
   List<DocumentActivity> _activity = [];
 
-  static final _currencyFormat = NumberFormat.currency(symbol: '\$');
-  static final _dateFormat = DateFormat('MM/dd/yyyy');
-  static final _dateTimeFormat = DateFormat('MM/dd/yyyy h:mm a');
+  static final _currencyFormat = NumberFormat.currency(symbol: '€');
+  static final _dateFormat = DateFormat('dd/MM/yyyy');
+  static final _dateTimeFormat = DateFormat('dd/MM/yyyy HH:mm');
 
   @override
   void initState() {
@@ -69,7 +69,7 @@ class _PortalDocumentDetailScreenState
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = UserFacingError.uiMessage(e, action: 'load document');
+        _error = UserFacingError.uiMessage(e, action: 'cargar el documento');
         _isLoading = false;
       });
     }
@@ -84,7 +84,7 @@ class _PortalDocumentDetailScreenState
       final result = await _portalService.getOrCreateSignLink(doc.id);
       final token = result['token'] as String?;
       if (token == null || token.isEmpty) {
-        throw Exception('Failed to create signing link');
+        throw Exception('No se ha podido crear el enlace de firma');
       }
 
       if (!mounted) return;
@@ -96,7 +96,7 @@ class _PortalDocumentDetailScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            UserFacingError.uiMessage(e, action: 'create signing link'),
+            UserFacingError.uiMessage(e, action: 'crear el enlace de firma'),
           ),
           backgroundColor: AppColors.error,
         ),
@@ -120,7 +120,7 @@ class _PortalDocumentDetailScreenState
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Document denied.')),
+          const SnackBar(content: Text('Documento rechazado.')),
         );
       }
     } catch (e) {
@@ -128,7 +128,7 @@ class _PortalDocumentDetailScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            UserFacingError.uiMessage(e, action: 'deny document'),
+            UserFacingError.uiMessage(e, action: 'rechazar el documento'),
           ),
           backgroundColor: AppColors.error,
         ),
@@ -140,8 +140,8 @@ class _PortalDocumentDetailScreenState
 
   Future<void> _handleRequestChanges() async {
     final reason = await _showReasonDialog(
-      'Request Changes',
-      'What changes are needed?',
+      'Solicitar cambios',
+      '¿Qué cambios hacen falta?',
     );
     if (reason == null) return;
 
@@ -155,7 +155,7 @@ class _PortalDocumentDetailScreenState
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Change request submitted.')),
+          const SnackBar(content: Text('Solicitud de cambios enviada.')),
         );
       }
     } catch (e) {
@@ -163,7 +163,7 @@ class _PortalDocumentDetailScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            UserFacingError.uiMessage(e, action: 'request changes'),
+            UserFacingError.uiMessage(e, action: 'solicitar cambios'),
           ),
           backgroundColor: AppColors.error,
         ),
@@ -214,18 +214,18 @@ class _PortalDocumentDetailScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () {
               final text = controller.text.trim();
               if (text.isEmpty) {
-                errorNotifier.value = 'Please enter a reason.';
+                errorNotifier.value = 'Indica un motivo.';
                 return;
               }
               Navigator.pop(context, text);
             },
-            child: const Text('Submit'),
+            child: const Text('Enviar'),
           ),
         ],
       ),
@@ -238,21 +238,20 @@ class _PortalDocumentDetailScreenState
     return showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Deny Document'),
+        title: const Text('Rechazar documento'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'This will deny the document and notify the sender. '
-              'This action cannot be undone.',
+              'Se rechazará el documento y se avisará al remitente. Esta acción no se puede deshacer.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
               decoration: const InputDecoration(
-                hintText: 'Reason for denial',
+                hintText: 'Motivo del rechazo',
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
@@ -280,13 +279,13 @@ class _PortalDocumentDetailScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () {
               final text = controller.text.trim();
               if (text.isEmpty) {
-                errorNotifier.value = 'Please enter a reason.';
+                errorNotifier.value = 'Indica un motivo.';
                 return;
               }
               Navigator.pop(context, text);
@@ -294,7 +293,7 @@ class _PortalDocumentDetailScreenState
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.error,
             ),
-            child: const Text('Deny Document'),
+            child: const Text('Rechazar documento'),
           ),
         ],
       ),
@@ -317,7 +316,7 @@ class _PortalDocumentDetailScreenState
             }
           },
         ),
-        title: Text(_document?.templateName ?? 'Document'),
+        title: Text(_document?.templateName ?? 'Documento'),
       ),
       body: _buildBody(),
     );
@@ -339,7 +338,7 @@ class _PortalDocumentDetailScreenState
               const SizedBox(height: 12),
               Text(_error!, textAlign: TextAlign.center),
               const SizedBox(height: 16),
-              ElevatedButton(onPressed: _load, child: const Text('Retry')),
+              ElevatedButton(onPressed: _load, child: const Text('Reintentar')),
             ],
           ),
         ),
@@ -349,7 +348,7 @@ class _PortalDocumentDetailScreenState
     final doc = _document;
     if (doc == null) {
       return const Center(
-        child: Text('You do not have access to this document.'),
+        child: Text('No tienes acceso a este documento.'),
       );
     }
 
@@ -369,7 +368,7 @@ class _PortalDocumentDetailScreenState
                 }
               },
               icon: const Icon(Icons.picture_as_pdf),
-              label: const Text('View PDF'),
+              label: const Text('Ver PDF'),
             ),
           ],
           const SizedBox(height: 12),
@@ -406,8 +405,7 @@ class _PortalDocumentDetailScreenState
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Your change request has been submitted. '
-                        'The contractor will revise this document.',
+                        'Tu solicitud de cambios se ha enviado. La contrata revisará este documento.',
                         style: TextStyle(color: AppColors.warningDark),
                       ),
                     ),
@@ -488,7 +486,7 @@ class _PortalDocumentDetailScreenState
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'Created ${_dateFormat.format(doc.createdAt)}',
+                  'Creado el ${_dateFormat.format(doc.createdAt)}',
                   style: const TextStyle(color: AppColors.textSecondary),
                 ),
               ],
@@ -504,7 +502,7 @@ class _PortalDocumentDetailScreenState
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'Due ${_dateFormat.format(doc.dueDate!)}',
+                    'Vence el ${_dateFormat.format(doc.dueDate!)}',
                     style: const TextStyle(color: AppColors.textSecondary),
                   ),
                 ],
@@ -521,7 +519,7 @@ class _PortalDocumentDetailScreenState
     final color = isDenied ? AppColors.error : AppColors.warning;
     final bgColor = isDenied ? AppColors.errorLight : AppColors.warningLight;
     final icon = isDenied ? Icons.cancel : Icons.edit_note;
-    final title = isDenied ? 'Document Denied' : 'Changes Requested';
+    final title = isDenied ? 'Documento rechazado' : 'Cambios solicitados';
     final byName = doc.deniedByName ?? doc.deniedByEmail ?? '';
 
     return Card(
@@ -547,7 +545,7 @@ class _PortalDocumentDetailScreenState
                   if (byName.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'By $byName',
+                      'Por $byName',
                       style: TextStyle(color: color, fontSize: 13),
                     ),
                   ],
@@ -582,7 +580,7 @@ class _PortalDocumentDetailScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Document Signed',
+                    'Documento firmado',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: AppColors.success,
@@ -591,7 +589,7 @@ class _PortalDocumentDetailScreenState
                   if (doc.signedByName != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'Signed by ${doc.signedByName}${doc.signedAt != null ? ' on ${_dateFormat.format(doc.signedAt!)}' : ''}',
+                      'Firmado por ${doc.signedByName}${doc.signedAt != null ? ' el ${_dateFormat.format(doc.signedAt!)}' : ''}',
                       style: const TextStyle(
                         color: AppColors.successDark,
                         fontSize: 13,
@@ -628,7 +626,7 @@ class _PortalDocumentDetailScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Line Items',
+              'Conceptos',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -674,18 +672,18 @@ class _PortalDocumentDetailScreenState
             _moneyRow('Subtotal', _currencyFormat.format(subtotal)),
             if (doc.collectTax && doc.taxRate > 0)
               _moneyRow(
-                'Tax (${doc.taxRate.toStringAsFixed(1)}%)',
+                'Impuestos (${doc.taxRate.toStringAsFixed(1)}%)',
                 _currencyFormat.format(taxAmount),
               ),
             if (retainagePercent > 0)
               _moneyRow(
-                'Retainage Held',
+                'Retención en garantía',
                 '-${_currencyFormat.format(retainageAmount)}',
                 valueColor: AppColors.warning,
               ),
             const Divider(),
             _moneyRow(
-              'Amount Due',
+              'Importe pendiente',
               _currencyFormat.format(amountDue),
               isBold: true,
               valueColor: AppColors.success,
@@ -721,7 +719,7 @@ class _PortalDocumentDetailScreenState
                   ),
                 )
               : const Icon(Icons.draw),
-          label: const Text('Approve & Sign'),
+          label: const Text('Aprobar y firmar'),
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.success,
             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -739,7 +737,7 @@ class _PortalDocumentDetailScreenState
                 icon: _activeAction == 'changes'
                     ? spinnerSize
                     : const Icon(Icons.edit_note),
-                label: const Text('Request Changes'),
+                label: const Text('Solicitar cambios'),
               ),
             ),
             const SizedBox(width: 8),
@@ -753,7 +751,7 @@ class _PortalDocumentDetailScreenState
                     ? spinnerSize
                     : const Icon(Icons.cancel, color: AppColors.error),
                 label: Text(
-                  'Deny',
+                  'Rechazar',
                   style: TextStyle(
                     color: _activeAction == 'deny' ? null : AppColors.error,
                   ),
@@ -781,7 +779,7 @@ class _PortalDocumentDetailScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Activity',
+              'Actividad',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
@@ -885,12 +883,12 @@ class _PortalDocumentDetailScreenState
   }
 
   String _statusLabel(GeneratedDocument doc) {
-    if (doc.paidDate != null) return 'Paid';
+    if (doc.paidDate != null) return 'Pagado';
     if ((doc.status == DocumentStatus.sent ||
             doc.status == DocumentStatus.viewed) &&
         doc.dueDate != null &&
         DateTime.now().isAfter(doc.dueDate!)) {
-      return 'Overdue';
+      return 'Vencido';
     }
     return doc.status.displayName;
   }

@@ -105,266 +105,266 @@ class DocumentTemplate {
       // ============ CUSTOMER ORDER TEMPLATES ============
 
       case DocumentType.changeOrder:
-        return '''# Change Order {{changeOrder.number}}
+        return '''# Modificación de contrato {{changeOrder.number}}
 
 **{{project_terminology}}:** {{project.name}}
-**Original Contract Amount:** \${{contract.originalAmount}}
+**Importe original del contrato:** {{contract.originalAmount}} €
 
 ---
 
-## Change Description
+## Descripción del cambio
 
 {{changeOrder.description}}
 
 ---
 
-{{#if pricing}}## Cost Impact
+{{#if pricing}}## Impacto en el coste
 
-| Description | Amount |
+| Descripción | Importe |
 |-------------|--------|
 {{#lineItems}}
-| {{description}} | \${{amount}} |
+| {{description}} | {{amount}} € |
 {{/lineItems}}
 
-**Change Order Total:** \${{changeOrder.total}}
-**New Contract Total:** \${{contract.newTotal}}
+**Total de la modificación:** {{changeOrder.total}} €
+**Nuevo total del contrato:** {{contract.newTotal}} €
 
 ---
 
-{{/if}}## Authorization
+{{/if}}## Autorización
 
-**Customer Signature:** ______________________ **Date:** __________
+**Firma del cliente:** ______________________ **Fecha:** __________
 
-**Contractor Signature:** ______________________ **Date:** __________
+**Firma de la contrata:** ______________________ **Fecha:** __________
 ''';
 
       case DocumentType.equipmentRental:
-        return '''# Equipment Rental Agreement
+        return '''# Contrato de alquiler de equipos
 
-**Agreement #:** {{rental.number}}
+**Contrato n.º:** {{rental.number}}
 
 ---
 
-## Equipment Details
+## Detalles de los equipos
 
-| Equipment | Serial # | Daily Rate | Rental Period |
+| Equipo | N.º de serie | Tarifa diaria | Periodo de alquiler |
 |-----------|----------|------------|---------------|
 {{#equipment}}
-| {{name}} | {{serialNumber}} | \${{dailyRate}} | {{rentalDays}} days |
+| {{name}} | {{serialNumber}} | {{dailyRate}} € | {{rentalDays}} días |
 {{/equipment}}
 
-**Start Date:** {{rental.startDate}}
-**End Date:** {{rental.endDate}}
+**Fecha de inicio:** {{rental.startDate}}
+**Fecha de fin:** {{rental.endDate}}
 
 ---
 
-## Total Rental Cost: \${{rental.total}}
+## Coste total del alquiler: {{rental.total}} €
 
 ---
 
-## Terms & Conditions
+## Términos y condiciones
 
-1. Lessee agrees to return equipment in same condition
-2. Lessee is responsible for any damage during rental period
-3. Late returns will incur additional daily charges
+1. El arrendatario se compromete a devolver el equipo en el mismo estado
+2. El arrendatario es responsable de cualquier daño durante el periodo de alquiler
+3. Las devoluciones fuera de plazo generarán cargos diarios adicionales
 
 ---
 
-**Lessee Signature:** ______________________ **Date:** __________
+**Firma del arrendatario:** ______________________ **Fecha:** __________
 ''';
 
       case DocumentType.inspectionForm:
-        return '''# Initial Inspection Form
+        return '''# Formulario de inspección inicial
 
-**Inspection #:** {{inspection.number}}
+**Inspección n.º:** {{inspection.number}}
 **{{project_terminology}}:** {{project.name}}
 
 ---
 
-## Inspection Checklist
+## Lista de comprobación de la inspección
 
 {{#inspectionItems}}
 - [ ] {{item}} - {{status}}
-  - Notes: {{notes}}
+  - Notas: {{notes}}
 {{/inspectionItems}}
 
 ---
 
-## Photos
+## Fotos
 
 {{inspection.photoNotes}}
 
 ---
 
-## Inspector Notes
+## Notas del inspector
 
 {{inspection.notes}}
 
 ---
 
-## Summary & Recommendations
+## Resumen y recomendaciones
 
 {{inspection.recommendations}}
 
 ---
 
 **Inspector:** {{inspector.name}}
-**Signature:** ______________________ **Date:** __________
+**Firma:** ______________________ **Fecha:** __________
 ''';
 
       case DocumentType.quotation:
-        return '''# Quotation {{quote.number}}
+        return '''# Oferta {{quote.number}}
 
 **{{project_terminology}}:** {{project.name}}
 
 ---
 
-## Scope
+## Alcance
 
 {{quote.description}}
 
 ---
 
-## Terms & Conditions
+## Términos y condiciones
 
-1. This quotation is valid for 30 days from the date above.
-2. Payment terms: 50% upfront, 50% upon completion.
-3. Work will commence within 5 business days of acceptance.
+1. Esta oferta es válida durante 30 días desde la fecha indicada arriba.
+2. Condiciones de pago: 50% por adelantado y 50% a la finalización.
+3. Los trabajos comenzarán en un plazo de 5 días laborables desde la aceptación.
 
 ---
 
-**Accepted By:** ______________________ **Date:** __________
+**Aceptada por:** ______________________ **Fecha:** __________
 ''';
 
       case DocumentType.selections:
-        return '''# Selections Form
+        return '''# Formulario de selecciones
 
 **{{project_terminology}}:** {{project.name}}
 
 ---
 
-{{#if pricing}}## Selections
+{{#if pricing}}## Selecciones
 
 {{#categories}}
 ### {{categoryName}}
 
-| Item | Selection | Price |
+| Artículo | Selección | Precio |
 |------|-----------|-------|
 {{#items}}
-| {{itemName}} | {{selection}} | \${{price}} |
+| {{itemName}} | {{selection}} | {{price}} € |
 {{/items}}
 
 {{/categories}}
 
 ---
 
-## Total Selections Value: \${{selections.total}}
+## Valor total de las selecciones: {{selections.total}} €
 
 ---
 
-{{/if}}## Notes
+{{/if}}## Notas
 
 {{selections.notes}}
 
 ---
 
-**Customer Approval:** ______________________ **Date:** __________
+**Aprobación del cliente:** ______________________ **Fecha:** __________
 ''';
 
       case DocumentType.serviceAgreement:
-        return '''# Service Agreement
+        return '''# Contrato de servicios
 
-**Agreement #:** {{agreement.number}}
+**Contrato n.º:** {{agreement.number}}
 
 ---
 
-## Services
+## Servicios
 
 {{agreement.servicesDescription}}
 
 ---
 
-{{#if pricing}}## Pricing
+{{#if pricing}}## Precios
 
-| Service | Frequency | Price |
+| Servicio | Frecuencia | Precio |
 |---------|-----------|-------|
 {{#services}}
-| {{name}} | {{frequency}} | \${{price}} |
+| {{name}} | {{frequency}} | {{price}} € |
 {{/services}}
 
 ---
 
-{{/if}}## Terms
+{{/if}}## Condiciones
 
-**Agreement Duration:** {{agreement.duration}}
-**Payment Terms:** {{agreement.paymentTerms}}
+**Duración del contrato:** {{agreement.duration}}
+**Condiciones de pago:** {{agreement.paymentTerms}}
 
 ---
 
-## Cancellation Policy
+## Política de cancelación
 
 {{agreement.cancellationPolicy}}
 
 ---
 
-**Customer Signature:** ______________________ **Date:** __________
+**Firma del cliente:** ______________________ **Fecha:** __________
 
-**Provider Signature:** ______________________ **Date:** __________
+**Firma del prestador:** ______________________ **Fecha:** __________
 ''';
 
       case DocumentType.workAuthEmergency:
-        return '''# Work Authorization - Emergency
+        return '''# Autorización de trabajo: urgencia
 
-**Authorization #:** {{auth.number}}
-**Time:** {{date.time}}
-
----
-
-## EMERGENCY SERVICE
+**Autorización n.º:** {{auth.number}}
+**Hora:** {{date.time}}
 
 ---
 
-## Nature of Emergency
+## SERVICIO URGENTE
+
+---
+
+## Naturaleza de la urgencia
 
 {{auth.emergencyDescription}}
 
 ---
 
-## Authorized Work
+## Trabajo autorizado
 
 {{auth.workDescription}}
 
 ---
 
-## Estimated Cost Range: \${{auth.minEstimate}} - \${{auth.maxEstimate}}
+## Horquilla de coste estimado: {{auth.minEstimate}} € - {{auth.maxEstimate}} €
 
-*Final cost may vary based on actual conditions found.*
+*El coste final puede variar según las condiciones reales que se encuentren.*
 
 ---
 
-## Authorization
+## Autorización
 
-I authorize {{workspace.name}} to perform the emergency work described above.
+Autorizo a {{workspace.name}} a realizar el trabajo urgente descrito arriba.
 
-**Customer Signature:** ______________________ **Date:** __________
+**Firma del cliente:** ______________________ **Fecha:** __________
 
-**Technician:** {{technician.name}}
+**Técnico:** {{technician.name}}
 ''';
 
       case DocumentType.workAuthRestoration:
-        return '''# Work Authorization - Restoration
+        return '''# Autorización de trabajo: restauración
 
-**Authorization #:** {{auth.number}}
+**Autorización n.º:** {{auth.number}}
 
 ---
 
-## Damage Assessment
+## Valoración de daños
 
 {{auth.damageDescription}}
 
 ---
 
-## Restoration Scope
+## Alcance de la restauración
 
 {{#restorationItems}}
 - {{item}}
@@ -372,67 +372,67 @@ I authorize {{workspace.name}} to perform the emergency work described above.
 
 ---
 
-## Estimated Cost: \${{auth.estimate}}
+## Coste estimado: {{auth.estimate}} €
 
 ---
 
-## Authorization
+## Autorización
 
-I authorize {{workspace.name}} to perform restoration work as described.
+Autorizo a {{workspace.name}} a realizar los trabajos de restauración descritos.
 
-**Property Owner Signature:** ______________________ **Date:** __________
+**Firma del propietario del inmueble:** ______________________ **Fecha:** __________
 
-**Insurance Adjuster (if applicable):** ______________________ **Date:** __________
+**Perito del seguro (si procede):** ______________________ **Fecha:** __________
 ''';
 
       case DocumentType.workAuthServices:
-        return '''# Work Authorization - Services & Repairs
+        return '''# Autorización de trabajo: servicios y reparaciones
 
-**Authorization #:** {{auth.number}}
+**Autorización n.º:** {{auth.number}}
 
 ---
 
-## Work to be Performed
+## Trabajo a realizar
 
 {{auth.workDescription}}
 
 ---
 
-## Materials
+## Materiales
 
-| Material | Quantity | Cost |
+| Material | Cantidad | Coste |
 |----------|----------|------|
 {{#materials}}
-| {{name}} | {{quantity}} | \${{cost}} |
+| {{name}} | {{quantity}} | {{cost}} € |
 {{/materials}}
 
 ---
 
-{{#if pricing}}## Labor: \${{auth.laborCost}}
-## Materials Total: \${{auth.materialsTotal}}
-## **Total Estimate:** \${{auth.total}}
+{{#if pricing}}## Mano de obra: {{auth.laborCost}} €
+## Total de materiales: {{auth.materialsTotal}} €
+## **Presupuesto total:** {{auth.total}} €
 
 ---
 
-{{/if}}## Authorization
+{{/if}}## Autorización
 
-**Customer Signature:** ______________________ **Date:** __________
+**Firma del cliente:** ______________________ **Fecha:** __________
 ''';
 
       case DocumentType.workOrder:
-        return '''# Work Order {{workOrder.number}}
+        return '''# Orden de trabajo {{workOrder.number}}
 
 **{{project_terminology}}:** {{project.name}}
 
 ---
 
-## Work Description
+## Descripción del trabajo
 
 {{workOrder.description}}
 
 ---
 
-## Tasks
+## Tareas
 
 {{#tasks}}
 - [ ] {{name}} - {{description}}
@@ -440,9 +440,9 @@ I authorize {{workspace.name}} to perform restoration work as described.
 
 ---
 
-## Materials Required
+## Materiales necesarios
 
-| Item | Quantity | Notes |
+| Artículo | Cantidad | Notas |
 |------|----------|-------|
 {{#materials}}
 | {{name}} | {{quantity}} | {{notes}} |
@@ -450,32 +450,32 @@ I authorize {{workspace.name}} to perform restoration work as described.
 
 ---
 
-## Authorization
+## Autorización
 
-**Customer Signature:** ______________________ **Date:** __________
+**Firma del cliente:** ______________________ **Fecha:** __________
 
-**Technician:** {{assignee.name}}
+**Técnico:** {{assignee.name}}
 ''';
 
       case DocumentType.workOrderEmergency:
-        return '''# Work Order - Emergency Service
+        return '''# Orden de trabajo: servicio urgente
 
-**Work Order #:** {{workOrder.number}}
-**Time Received:** {{workOrder.timeReceived}}
-
----
-
-## PRIORITY: EMERGENCY
+**Orden de trabajo n.º:** {{workOrder.number}}
+**Hora de recepción:** {{workOrder.timeReceived}}
 
 ---
 
-## Emergency Description
+## PRIORIDAD: URGENCIA
+
+---
+
+## Descripción de la urgencia
 
 {{workOrder.emergencyDescription}}
 
 ---
 
-## Immediate Actions Required
+## Acciones inmediatas necesarias
 
 {{#actions}}
 - [ ] {{action}}
@@ -483,30 +483,30 @@ I authorize {{workspace.name}} to perform restoration work as described.
 
 ---
 
-## Assigned Technician: {{technician.name}}
-## Dispatch Time: {{workOrder.dispatchTime}}
+## Técnico asignado: {{technician.name}}
+## Hora de salida del técnico: {{workOrder.dispatchTime}}
 
 ---
 
-## Completion Notes
+## Notas de finalización
 
 {{workOrder.completionNotes}}
 
 ---
 
-**Technician Signature:** ______________________ **Date:** __________
+**Firma del técnico:** ______________________ **Fecha:** __________
 ''';
 
       case DocumentType.workOrderMaintenance:
-        return '''# Work Order - Maintenance
+        return '''# Orden de trabajo: mantenimiento
 
-**Work Order #:** {{workOrder.number}}
-**Scheduled Date:** {{workOrder.scheduledDate}}
-**Equipment/System:** {{equipment.name}}
+**Orden de trabajo n.º:** {{workOrder.number}}
+**Fecha planificada:** {{workOrder.scheduledDate}}
+**Equipo/sistema:** {{equipment.name}}
 
 ---
 
-## Maintenance Checklist
+## Lista de comprobación de mantenimiento
 
 {{#maintenanceItems}}
 - [ ] {{item}} - {{status}}
@@ -514,9 +514,9 @@ I authorize {{workspace.name}} to perform restoration work as described.
 
 ---
 
-## Parts Used
+## Repuestos utilizados
 
-| Part | Quantity |
+| Repuesto | Cantidad |
 |------|----------|
 {{#parts}}
 | {{name}} | {{quantity}} |
@@ -524,166 +524,166 @@ I authorize {{workspace.name}} to perform restoration work as described.
 
 ---
 
-## Technician Notes
+## Notas del técnico
 
 {{workOrder.notes}}
 
 ---
 
-## Next Scheduled Maintenance: {{workOrder.nextScheduled}}
+## Próximo mantenimiento planificado: {{workOrder.nextScheduled}}
 
 ---
 
-**Technician:** {{technician.name}}
-**Signature:** ______________________ **Date:** __________
+**Técnico:** {{technician.name}}
+**Firma:** ______________________ **Fecha:** __________
 ''';
 
       // ============ CUSTOMER INVOICE TEMPLATES ============
 
       case DocumentType.credit:
-        return '''# Credit Memo {{credit.number}}
+        return '''# Nota de abono {{credit.number}}
 
-**Original Invoice #:** {{credit.originalInvoice}}
+**Factura original n.º:** {{credit.originalInvoice}}
 
 ---
 
-{{#if pricing}}## Credit Details
+{{#if pricing}}## Detalles del abono
 
-| Description | Amount |
+| Descripción | Importe |
 |-------------|--------|
 {{#lineItems}}
-| {{description}} | \${{amount}} |
+| {{description}} | {{amount}} € |
 {{/lineItems}}
 
 ---
 
-**Total Credit:** \${{credit.total}}
+**Total del abono:** {{credit.total}} €
 
 ---
 
-{{/if}}## Reason for Credit
+{{/if}}## Motivo del abono
 
 {{credit.reason}}
 
 ---
 
-This credit will be applied to your account.
+Este abono se aplicará a tu cuenta.
 ''';
 
       case DocumentType.deposit:
-        return '''# Deposit Receipt {{deposit.number}}
+        return '''# Recibo de anticipo {{deposit.number}}
 
 ---
 
-## Deposit Details
+## Detalles del anticipo
 
 **{{project_terminology}}:** {{project.name}}
-**Total Contract Amount:** \${{contract.total}}
-**Deposit Amount:** \${{deposit.amount}}
-**Remaining Balance:** \${{contract.balance}}
+**Importe total del contrato:** {{contract.total}} €
+**Importe del anticipo:** {{deposit.amount}} €
+**Saldo pendiente:** {{contract.balance}} €
 
 ---
 
-## Payment Method: {{deposit.paymentMethod}}
+## Forma de pago: {{deposit.paymentMethod}}
 
 ---
 
-Thank you for your deposit. Work will commence as scheduled.
+Gracias por tu anticipo. Los trabajos comenzarán según lo planificado.
 
 ---
 
-**Received By:** ______________________ **Date:** __________
+**Recibido por:** ______________________ **Fecha:** __________
 ''';
 
       case DocumentType.invoice:
-        return '''# Invoice {{invoice.number}}
+        return '''# Factura {{invoice.number}}
 
 **{{project_terminology}}:** {{project.name}}
-{{#if project.purchaseOrderNumber}}**Purchase Order:** {{project.purchaseOrderNumber}}
+{{#if project.purchaseOrderNumber}}**Pedido de compra:** {{project.purchaseOrderNumber}}
 {{/if}}
 ---
 
-{{#if pricing}}## Items
+{{#if pricing}}## Conceptos
 
-| Description | Qty | Rate | Amount |
+| Descripción | Cant. | Precio | Importe |
 |-------------|-----|------|--------|
 {{#lineItems}}
-| {{description}} | {{quantity}} | \${{rate}} | \${{amount}} |
+| {{description}} | {{quantity}} | {{rate}} € | {{amount}} € |
 {{/lineItems}}
 
 ---
 
-**Subtotal:** \${{invoice.subtotal}}
-**Tax ({{invoice.taxPercent}}%):** \${{invoice.taxAmount}}
-**Total:** \${{invoice.total}}
+**Subtotal:** {{invoice.subtotal}} €
+**Impuesto ({{invoice.taxPercent}}%):** {{invoice.taxAmount}} €
+**Total:** {{invoice.total}} €
 
 ---
 
-{{/if}}### Payment Terms
-Payment is due within 30 days of invoice date.
+{{/if}}### Condiciones de pago
+El pago vence a los 30 días de la fecha de la factura.
 
-Thank you for your business!
+Gracias por tu confianza.
 ''';
 
       case DocumentType.progressInvoice:
-        return '''# Progress Invoice {{invoice.number}}
+        return '''# Certificación parcial {{invoice.number}}
 
 **{{project_terminology}}:** {{project.name}}
-{{#if project.purchaseOrderNumber}}**Purchase Order:** {{project.purchaseOrderNumber}}
-{{/if}}**Billing Period:** {{invoice.billingPeriod}}
+{{#if project.purchaseOrderNumber}}**Pedido de compra:** {{project.purchaseOrderNumber}}
+{{/if}}**Periodo de facturación:** {{invoice.billingPeriod}}
 
 ---
 
-## Progress Summary
+## Resumen del avance
 
-**Total Contract Value:** \${{contract.total}}
-**Previous Billings:** \${{invoice.previousBillings}}
-**This Invoice:** \${{invoice.currentAmount}}
-**Total Billed to Date:** \${{invoice.totalBilled}}
-**Remaining:** \${{contract.remaining}}
+**Valor total del contrato:** {{contract.total}} €
+**Facturado anteriormente:** {{invoice.previousBillings}} €
+**Esta factura:** {{invoice.currentAmount}} €
+**Total facturado hasta la fecha:** {{invoice.totalBilled}} €
+**Pendiente:** {{contract.remaining}} €
 
 ---
 
-{{#if pricing}}## Work Completed This Period
+{{#if pricing}}## Trabajo realizado en este periodo
 
-| Description | % Complete | Amount |
+| Descripción | % completado | Importe |
 |-------------|------------|--------|
 {{#lineItems}}
-| {{description}} | {{percentComplete}}% | \${{amount}} |
+| {{description}} | {{percentComplete}}% | {{amount}} € |
 {{/lineItems}}
 
 ---
 
-**Amount Due:** \${{invoice.total}}
-**Due Date:** {{invoice.dueDate}}
+**Importe a pagar:** {{invoice.total}} €
+**Fecha límite:** {{invoice.dueDate}}
 {{/if}}''';
 
       case DocumentType.refund:
-        return '''# Refund {{refund.number}}
+        return '''# Reembolso {{refund.number}}
 
-**Original Transaction:** {{refund.originalTransaction}}
+**Operación original:** {{refund.originalTransaction}}
 
 ---
 
-{{#if pricing}}## Refund Details
+{{#if pricing}}## Detalles del reembolso
 
-| Description | Amount |
+| Descripción | Importe |
 |-------------|--------|
 {{#lineItems}}
-| {{description}} | \${{amount}} |
+| {{description}} | {{amount}} € |
 {{/lineItems}}
 
 ---
 
-**Total Refund:** \${{refund.total}}
+**Total del reembolso:** {{refund.total}} €
 
 ---
 
-{{/if}}## Refund Method: {{refund.method}}
+{{/if}}## Forma de reembolso: {{refund.method}}
 
 ---
 
-## Reason for Refund
+## Motivo del reembolso
 
 {{refund.reason}}
 ''';
@@ -691,58 +691,58 @@ Thank you for your business!
       // ============ VENDOR ORDER TEMPLATES ============
 
       case DocumentType.purchaseOrder:
-        return '''# Purchase Order {{po.number}}
+        return '''# Pedido de compra {{po.number}}
 
-**Delivery Date:** {{po.deliveryDate}}
+**Fecha de entrega:** {{po.deliveryDate}}
 
 ---
 
-{{#if pricing}}## Order Details
+{{#if pricing}}## Detalles del pedido
 
-| Item | Quantity | Unit Price | Total |
+| Artículo | Cantidad | Precio unitario | Total |
 |------|----------|------------|-------|
 {{#lineItems}}
-| {{description}} | {{quantity}} | \${{unitPrice}} | \${{total}} |
+| {{description}} | {{quantity}} | {{unitPrice}} € | {{total}} € |
 {{/lineItems}}
 
 ---
 
-**Subtotal:** \${{po.subtotal}}
-**Tax:** \${{po.tax}}
-**Total:** \${{po.total}}
+**Subtotal:** {{po.subtotal}} €
+**Impuesto:** {{po.tax}} €
+**Total:** {{po.total}} €
 
 ---
 
-{{/if}}## Shipping Address
+{{/if}}## Dirección de envío
 {{po.shippingAddress}}
 
-## Notes
+## Notas
 {{po.notes}}
 
 ---
 
-**Authorized By:** ______________________ **Date:** __________
+**Autorizado por:** ______________________ **Fecha:** __________
 ''';
 
       case DocumentType.requestForBid:
-        return '''# Request for Bid
+        return '''# Petición de oferta
 
-**RFB #:** {{rfb.number}}
+**Petición n.º:** {{rfb.number}}
 **{{project_terminology}}:** {{project.name}}
 
 ---
 
-## Scope of Work
+## Alcance del trabajo
 
 {{rfb.scopeOfWork}}
 
 ---
 
-## Requested Pricing
+## Precios solicitados
 
-Please enter your bid price for each line item below. Leave blank any items you are not able to quote.
+Indica el precio de tu oferta para cada partida. Deja en blanco las que no puedas ofertar.
 
-| Description | Qty | Unit | Bid Price | Bid Total |
+| Descripción | Cant. | Unidad | Precio ofertado | Total ofertado |
 |-------------|-----|------|-----------|-----------|
 {{#lineItems}}
 | {{description}} | {{quantity}} | {{unit}} |  |  |
@@ -750,7 +750,7 @@ Please enter your bid price for each line item below. Leave blank any items you 
 
 ---
 
-## Requirements
+## Requisitos
 
 {{#requirements}}
 - {{requirement}}
@@ -758,232 +758,232 @@ Please enter your bid price for each line item below. Leave blank any items you 
 
 ---
 
-## Bid Submission Instructions
+## Instrucciones para enviar la oferta
 
-Please submit your bid to:
+Envía tu oferta a:
 {{workspace.name}}
 {{workspace.email}}
 
-Include:
-- Timeline
-- References
-- Insurance certificates
+Incluye:
+- Plazos
+- Referencias
+- Certificados de seguro
 
 ---
 
-**Questions Due By:** {{rfb.questionsDueDate}}
-**Contact:** {{rfb.contact}}
+**Fecha límite para preguntas:** {{rfb.questionsDueDate}}
+**Contacto:** {{rfb.contact}}
 ''';
 
       // ============ VENDOR BILL TEMPLATES ============
 
       case DocumentType.bill:
-        return '''# Bill {{bill.number}}
+        return '''# Factura recibida {{bill.number}}
 
 ---
 
-{{#if pricing}}## Items
+{{#if pricing}}## Conceptos
 
-| Description | Amount |
+| Descripción | Importe |
 |-------------|--------|
 {{#lineItems}}
-| {{description}} | \${{amount}} |
+| {{description}} | {{amount}} € |
 {{/lineItems}}
 
 ---
 
-**Total:** \${{bill.total}}
+**Total:** {{bill.total}} €
 
 ---
 
-{{/if}}**Payment Status:** {{bill.status}}
+{{/if}}**Estado del pago:** {{bill.status}}
 ''';
 
       case DocumentType.vendorCredit:
-        return '''# Vendor Credit {{credit.number}}
+        return '''# Abono de contrata {{credit.number}}
 
-**Original Bill #:** {{credit.originalBill}}
+**Factura recibida original n.º:** {{credit.originalBill}}
 
 ---
 
-{{#if pricing}}## Credit Details
+{{#if pricing}}## Detalles del abono
 
-| Description | Amount |
+| Descripción | Importe |
 |-------------|--------|
 {{#lineItems}}
-| {{description}} | \${{amount}} |
+| {{description}} | {{amount}} € |
 {{/lineItems}}
 
 ---
 
-**Total Credit:** \${{credit.total}}
+**Total del abono:** {{credit.total}} €
 
 ---
 
-{{/if}}## Reason
+{{/if}}## Motivo
 
 {{credit.reason}}
 ''';
 
       case DocumentType.expense:
-        return '''# Expense Report
+        return '''# Informe de gastos
 
-**Employee:** {{user.name}}
+**Empleado:** {{user.name}}
 **{{project_terminology}}:** {{project.name}}
 
 ---
 
-{{#if pricing}}## Expenses
+{{#if pricing}}## Gastos
 
-| Date | Description | Category | Amount |
+| Fecha | Descripción | Categoría | Importe |
 |------|-------------|----------|--------|
 {{#expenses}}
-| {{date}} | {{description}} | {{category}} | \${{amount}} |
+| {{date}} | {{description}} | {{category}} | {{amount}} € |
 {{/expenses}}
 
 ---
 
-**Total Expenses:** \${{expense.total}}
+**Total de gastos:** {{expense.total}} €
 
 ---
 
-{{/if}}## Approval
+{{/if}}## Aprobación
 
-**Submitted By:** {{user.name}}
-**Approved By:** ______________________
-**Date:** __________
+**Enviado por:** {{user.name}}
+**Aprobado por:** ______________________
+**Fecha:** __________
 ''';
 
       case DocumentType.vendorRefund:
-        return '''# Vendor Refund {{refund.number}}
+        return '''# Reembolso de contrata {{refund.number}}
 
-**Original Transaction:** {{refund.originalTransaction}}
+**Operación original:** {{refund.originalTransaction}}
 
 ---
 
-{{#if pricing}}## Refund Details
+{{#if pricing}}## Detalles del reembolso
 
-| Description | Amount |
+| Descripción | Importe |
 |-------------|--------|
 {{#lineItems}}
-| {{description}} | \${{amount}} |
+| {{description}} | {{amount}} € |
 {{/lineItems}}
 
 ---
 
-**Total Refund:** \${{refund.total}}
+**Total del reembolso:** {{refund.total}} €
 
 ---
 
-{{/if}}## Reason
+{{/if}}## Motivo
 
 {{refund.reason}}
 ''';
 
       case DocumentType.aiaPayApp:
-        return '''# AIA Pay Application (G702 / G703)
+        return '''# Solicitud de pago AIA (G702 / G703)
 
-**Project:** {{project.name}}
-**Application Number:** {{payApp.number}}
-**Application Date:** {{document.date}}
-**Period To:** {{payApp.periodTo}}
+**Proyecto:** {{project.name}}
+**Número de solicitud:** {{payApp.number}}
+**Fecha de solicitud:** {{document.date}}
+**Periodo hasta:** {{payApp.periodTo}}
 
 ---
 
-## G702 — Application and Certification for Payment
+## G702 — Solicitud y certificación de pago
 
-| | Amount |
+| | Importe |
 |---|---:|
-| 1. Original Contract Sum | {{payApp.originalContractSum}} |
-| 2. Net Change by Change Orders | {{payApp.netChangeByCO}} |
-| 3. Contract Sum to Date (Line 1 + 2) | {{payApp.contractSumToDate}} |
-| 4. Total Completed & Stored to Date | {{payApp.totalCompletedAndStored}} |
-| 5. Retainage | {{payApp.retainage}} |
-| 6. Total Earned Less Retainage | {{payApp.totalEarnedLessRetainage}} |
-| 7. Less Previous Certificates for Payment | {{payApp.lessPreviousCertificates}} |
-| 8. Current Payment Due | {{payApp.currentPaymentDue}} |
-| 9. Balance to Finish, Including Retainage | {{payApp.balanceToFinish}} |
+| 1. Importe original del contrato | {{payApp.originalContractSum}} |
+| 2. Variación neta por modificaciones de contrato | {{payApp.netChangeByCO}} |
+| 3. Importe del contrato hasta la fecha (línea 1 + 2) | {{payApp.contractSumToDate}} |
+| 4. Total ejecutado y acopiado hasta la fecha | {{payApp.totalCompletedAndStored}} |
+| 5. Retención | {{payApp.retainage}} |
+| 6. Total devengado menos retención | {{payApp.totalEarnedLessRetainage}} |
+| 7. Menos certificaciones de pago anteriores | {{payApp.lessPreviousCertificates}} |
+| 8. Pago actual a abonar | {{payApp.currentPaymentDue}} |
+| 9. Saldo hasta la finalización, incluida la retención | {{payApp.balanceToFinish}} |
 
 ---
 
-## G703 — Continuation Sheet (Schedule of Values)
+## G703 — Hoja de continuación (cuadro de precios)
 
-This document is generated and edited in the dedicated AIA Pay Application
-editor. Selecting this template will open that editor so the G702 summary
-and G703 schedule-of-values line items stay in sync.
+Este documento se genera y se edita en el editor específico de solicitudes
+de pago AIA. Al seleccionar esta plantilla se abrirá ese editor para que el
+resumen G702 y las partidas del cuadro de precios G703 sigan sincronizados.
 ''';
 
       case DocumentType.aiaContract:
-        return '''# AIA Contract (A101 / A102)
+        return '''# Contrato AIA (A101 / A102)
 
 **{{project_terminology}}:** {{project.name}}
-**Contract Date:** {{date.today}}
+**Fecha del contrato:** {{date.today}}
 
 ---
 
-## Parties
+## Partes
 
-**Owner:** {{customer.name}}
+**Propiedad:** {{customer.name}}
 {{customer.address}}
 
-**Contractor:** {{workspace.name}}
+**Contrata:** {{workspace.name}}
 {{workspace.address}}
 
 ---
 
-## Article 1 — The Work of This Contract
+## Artículo 1 — El trabajo objeto de este contrato
 
-The Contractor shall fully execute the Work described in the Contract Documents for the {{project_terminology}} identified above.
+La contrata ejecutará íntegramente el trabajo descrito en los documentos contractuales para el {{project_terminology}} identificado arriba.
 
 ---
 
-{{#if pricing}}## Article 2 — Contract Sum
+{{#if pricing}}## Artículo 2 — Importe del contrato
 
-The Owner shall pay the Contractor the Contract Sum for the Contractor's performance of the Contract.
+La propiedad pagará a la contrata el importe del contrato por su ejecución.
 
-| Description | Qty | Rate | Amount |
+| Descripción | Cant. | Precio | Importe |
 |-------------|-----|------|--------|
 {{#lineItems}}
-| {{description}} | {{quantity}} | \${{rate}} | \${{amount}} |
+| {{description}} | {{quantity}} | {{rate}} € | {{amount}} € |
 {{/lineItems}}
 
 ---
 
-**Subtotal:** \${{invoice.subtotal}}
-**Tax ({{invoice.taxPercent}}%):** \${{invoice.taxAmount}}
-**Contract Sum:** \${{invoice.total}}
+**Subtotal:** {{invoice.subtotal}} €
+**Impuesto ({{invoice.taxPercent}}%):** {{invoice.taxAmount}} €
+**Importe del contrato:** {{invoice.total}} €
 
 ---
 
-{{/if}}## Article 3 — Date of Commencement and Substantial Completion
+{{/if}}## Artículo 3 — Fecha de inicio y de terminación sustancial
 
-The date of commencement of the Work and the date of Substantial Completion shall be as established in the Contract Documents.
-
----
-
-## Article 4 — Progress Payments
-
-Progress payments and the final payment shall be made in accordance with AIA G702/G703 Applications for Payment.
+La fecha de inicio del trabajo y la de terminación sustancial serán las establecidas en los documentos contractuales.
 
 ---
 
-**Owner Signature:** ______________________ **Date:** __________
+## Artículo 4 — Pagos parciales
 
-**Contractor Signature:** ______________________ **Date:** __________
+Los pagos parciales y el pago final se realizarán conforme a las solicitudes de pago AIA G702/G703.
+
+---
+
+**Firma de la propiedad:** ______________________ **Fecha:** __________
+
+**Firma de la contrata:** ______________________ **Fecha:** __________
 ''';
 
       case DocumentType.custom:
-        return '''# Document Title
+        return '''# Título del documento
 
 ---
 
-## Content
+## Contenido
 
-Your content here...
+Escribe aquí el contenido...
 
 ---
 
-**Signature:** ______________________ **Date:** __________
+**Firma:** ______________________ **Fecha:** __________
 ''';
     }
   }

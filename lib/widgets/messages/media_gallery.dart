@@ -44,7 +44,7 @@ class MediaGallery extends StatelessWidget {
                     size: 48, color: AppColors.textTertiary),
                 const SizedBox(height: 12),
                 Text(
-                  'No shared media',
+                  'No hay multimedia compartida',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
               ],
@@ -64,8 +64,8 @@ class MediaGallery extends StatelessWidget {
             children: [
               const TabBar(
                 tabs: [
-                  Tab(text: 'Images'),
-                  Tab(text: 'Files'),
+                  Tab(text: 'Imágenes'),
+                  Tab(text: 'Archivos'),
                 ],
               ),
               Expanded(
@@ -74,7 +74,7 @@ class MediaGallery extends StatelessWidget {
                     // Images grid
                     images.isEmpty
                         ? Center(
-                            child: Text('No images',
+                            child: Text('No hay imágenes',
                                 style: TextStyle(color: AppColors.textSecondary)))
                         : GridView.builder(
                             padding: const EdgeInsets.all(AppSpacing.sm),
@@ -111,7 +111,7 @@ class MediaGallery extends StatelessWidget {
                     // Files list
                     files.isEmpty
                         ? Center(
-                            child: Text('No files',
+                            child: Text('No hay archivos',
                                 style: TextStyle(color: AppColors.textSecondary)))
                         : ListView.builder(
                             itemCount: files.length,
@@ -175,7 +175,7 @@ class MediaGallery extends StatelessWidget {
                   Uri.parse(url),
                   mode: LaunchMode.externalApplication,
                 ),
-                tooltip: 'Download',
+                tooltip: 'Descargar',
               ),
             ],
           ),

@@ -37,6 +37,7 @@ import '../../widgets/notes/entity_notes_tab.dart';
 import '../../widgets/vendors/vendor_messages_tab.dart';
 import '../../widgets/vendors/vendor_products_services_tab.dart';
 import '../../widgets/vendors/vendor_related_project_scope.dart';
+import '../../utils/currency_utils.dart';
 
 class VendorDetailScreen extends StatefulWidget {
   final String vendorId;
@@ -106,7 +107,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
       if (!mounted) return;
 
       setState(() {
-        _error = UserFacingError.uiMessage(e, action: 'load this vendor');
+        _error = UserFacingError.uiMessage(e, action: 'cargar esta contrata');
         _isLoading = false;
       });
     }
@@ -124,17 +125,17 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
 
     if (_error != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Vendor Details')),
+        appBar: AppBar(title: const Text('Detalles de la contrata')),
         body: Center(
-          child: Text(_error ?? 'Unable to load this vendor right now.'),
+          child: Text(_error ?? 'No se ha podido cargar esta contrata ahora mismo.'),
         ),
       );
     }
 
     if (_vendor == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Vendor Details')),
-        body: const Center(child: Text('Vendor not found')),
+        appBar: AppBar(title: const Text('Detalles de la contrata')),
+        body: const Center(child: Text('Contrata no encontrada')),
       );
     }
 
@@ -157,12 +158,12 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                   actions: [
                     IconButton(
                       icon: const Icon(Icons.add_task_outlined),
-                      tooltip: 'New $singularTerminology',
+                      tooltip: 'Nuevo $singularTerminology',
                       onPressed: _openNewProject,
                     ),
                     IconButton(
                       icon: const Icon(Icons.description_outlined),
-                      tooltip: 'New Document',
+                      tooltip: 'Nuevo documento',
                       onPressed: _openNewDocument,
                     ),
                     IconButton(
@@ -182,8 +183,8 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                             : Icons.unarchive,
                       ),
                       tooltip: _vendor!.isActive
-                          ? 'Archive vendor'
-                          : 'Restore vendor',
+                          ? 'Archivar contrata'
+                          : 'Restaurar contrata',
                       onPressed: _toggleVendorArchive,
                     ),
                   ],
@@ -192,15 +193,15 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                     padding: EdgeInsets.zero,
                     tabAlignment: TabAlignment.start,
                     tabs: [
-                      const Tab(icon: Icon(Icons.badge_outlined), text: 'Details'),
+                      const Tab(icon: Icon(Icons.badge_outlined), text: 'Detalles'),
                       Tab(icon: const Icon(Icons.work_outline), text: projectTerminology),
-                      const Tab(icon: Icon(Icons.place_outlined), text: 'Locations'),
+                      const Tab(icon: Icon(Icons.place_outlined), text: 'Ubicaciones'),
                       const Tab(icon: Icon(Icons.shopping_bag_outlined), text: 'Products/Services'),
-                      const Tab(icon: Icon(Icons.receipt_outlined), text: 'Invoices'),
-                      const Tab(icon: Icon(Icons.description_outlined), text: 'Documents'),
-                      const Tab(icon: Icon(Icons.folder_outlined), text: 'Files'),
-                      const Tab(icon: Icon(Icons.sticky_note_2_outlined), text: 'Notes'),
-                      const Tab(icon: Icon(Icons.forum_outlined), text: 'Messages'),
+                      const Tab(icon: Icon(Icons.receipt_outlined), text: 'Facturas'),
+                      const Tab(icon: Icon(Icons.description_outlined), text: 'Documentos'),
+                      const Tab(icon: Icon(Icons.folder_outlined), text: 'Archivos'),
+                      const Tab(icon: Icon(Icons.sticky_note_2_outlined), text: 'Notas'),
+                      const Tab(icon: Icon(Icons.forum_outlined), text: 'Mensajes'),
                     ],
                   ),
                 ),
@@ -208,7 +209,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                   child: BreadcrumbBar(
                     items: [
                       BreadcrumbItem(
-                        label: 'Vendors',
+                        label: 'Contratas',
                         onTap: () => context.go('/vendors'),
                       ),
                       BreadcrumbItem(label: _vendor!.companyName),
@@ -250,7 +251,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
       projectFuture: _vendorProjectsFuture,
       createProjectVendorId: widget.vendorId,
       createProjectLabel:
-          'Create $singularTerminology for ${_vendor!.companyName}',
+          'Crear $singularTerminology para ${_vendor!.companyName}',
       animatedCreateButton: true,
     );
   }
@@ -302,13 +303,13 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
         ),
         if (vendor.insurance != null) ...[
           const SizedBox(height: 16),
-          const EntityDetailSectionHeader(title: 'Insurance'),
+          const EntityDetailSectionHeader(title: 'Seguro'),
           const SizedBox(height: 12),
           _buildInsuranceCard(vendor.insurance!),
         ],
         if (vendor.licenses.isNotEmpty) ...[
           const SizedBox(height: 16),
-          const EntityDetailSectionHeader(title: 'Licenses & Certifications'),
+          const EntityDetailSectionHeader(title: 'Licencias y certificaciones'),
           const SizedBox(height: 12),
           EntityDetailResponsiveGrid(
             minCardWidth: 280,
@@ -319,10 +320,10 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
         ],
         if (vendor.notes != null && vendor.notes!.trim().isNotEmpty) ...[
           const SizedBox(height: 16),
-          const EntityDetailSectionHeader(title: 'Notes'),
+          const EntityDetailSectionHeader(title: 'Notas'),
           const SizedBox(height: 12),
           EntityDetailCard(
-            title: 'Notes',
+            title: 'Notas',
             icon: Icons.sticky_note_2_outlined,
             child: Text(
               vendor.notes!,
@@ -331,7 +332,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
           ),
         ],
         const SizedBox(height: 16),
-        const EntityDetailSectionHeader(title: 'Activity'),
+        const EntityDetailSectionHeader(title: 'Actividad'),
         const SizedBox(height: 12),
         _buildActivityCard(),
       ],
@@ -340,13 +341,13 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
 
   Widget _buildPrimaryActionsCard(String singularTerminology) {
     return EntityDetailCard(
-      title: 'Quick Actions',
+      title: 'Acciones rápidas',
       icon: Icons.flash_on_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Start work or create paperwork without leaving this vendor profile.',
+            'Empieza un trabajo o crea documentación sin salir del perfil de esta contrata.',
             style: TextStyle(fontSize: 14, color: _surfaceMutedText),
           ),
           const SizedBox(height: 16),
@@ -357,12 +358,12 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
               FilledButton.icon(
                 onPressed: _openNewProject,
                 icon: const Icon(Icons.add_task_outlined),
-                label: Text('New $singularTerminology'),
+                label: Text('Nuevo $singularTerminology'),
               ),
               OutlinedButton.icon(
                 onPressed: _openNewDocument,
                 icon: const Icon(Icons.description_outlined),
-                label: const Text('New Document'),
+                label: const Text('Nuevo documento'),
               ),
             ],
           ),
@@ -373,7 +374,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
 
   Widget _buildOpenWorkCard(String singularTerminology) {
     return EntityDetailCard(
-      title: 'Open Work',
+      title: 'Trabajo abierto',
       icon: Icons.dashboard_outlined,
       child:
           FutureBuilder<
@@ -400,32 +401,32 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                 children: [
                   EntityDetailInfoRow(
                     icon: Icons.work_outline,
-                    label: 'Open $singularTerminology',
+                    label: '$singularTerminology abiertos',
                     value: '${summary.openProjects}',
                   ),
                   EntityDetailInfoRow(
                     icon: Icons.track_changes_outlined,
-                    label: 'Pipeline $singularTerminology',
+                    label: '$singularTerminology en cartera',
                     value: '${summary.pipelineProjects}',
                   ),
                   EntityDetailInfoRow(
                     icon: Icons.description_outlined,
-                    label: 'Related Documents',
+                    label: 'Documentos relacionados',
                     value: '${summary.relatedDocuments}',
                   ),
                   EntityDetailInfoRow(
                     icon: Icons.receipt_long_outlined,
-                    label: 'Unpaid Bills',
+                    label: 'Facturas recibidas sin pagar',
                     value: '${summary.unpaidBills}',
                   ),
                   EntityDetailInfoRow(
                     icon: summary.complianceAtRisk
                         ? Icons.warning_amber_rounded
                         : Icons.verified_outlined,
-                    label: 'Compliance',
+                    label: 'Cumplimiento',
                     value: summary.complianceAtRisk
-                        ? 'Needs attention'
-                        : 'Healthy',
+                        ? 'Requiere atención'
+                        : 'Todo en orden',
                   ),
                 ],
               );
@@ -484,7 +485,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
         .projectTerminology;
 
     return EntityDetailCard(
-      title: 'Activity',
+      title: 'Actividad',
       icon: Icons.timeline_outlined,
       child: FutureBuilder<Map<String, dynamic>>(
         future: _activityFuture,
@@ -504,24 +505,24 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
             children: [
               EntityDetailInfoRow(
                 icon: Icons.work_outline,
-                label: 'Total $projectTerminology',
+                label: 'Total de $projectTerminology',
                 value: '${activity['projectCount']}',
               ),
               EntityDetailInfoRow(
                 icon: Icons.attach_money_outlined,
-                label: 'Total Spending',
+                label: 'Gasto total',
                 value:
-                    '\$${(activity['spending'] as double).toStringAsFixed(2)}',
+                    '${importe(activity['spending'] as double)}',
               ),
               EntityDetailInfoRow(
                 icon: Icons.update_outlined,
-                label: 'Vendor Updated',
+                label: 'Contrata actualizada',
                 value: timeago.format(_vendor!.updatedAt),
               ),
               if (lastActivity != null)
                 EntityDetailInfoRow(
                   icon: Icons.history,
-                  label: 'Last Activity',
+                  label: 'Última actividad',
                   value: timeago.format(lastActivity),
                 ),
             ],
@@ -545,7 +546,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
         _buildHeaderBadge(label: vendor.vendorType, icon: Icons.sell_outlined),
         if (vendor.isPreferred)
           _buildHeaderBadge(
-            label: 'Preferred',
+            label: 'Preferida',
             icon: Icons.star_outline,
             backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
             foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
@@ -602,55 +603,55 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
 
   Widget _buildBusinessInformationCard(Vendor vendor) {
     return EntityDetailCard(
-      title: 'Business Information',
+      title: 'Información de la empresa',
       icon: Icons.storefront_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           EntityDetailInfoRow(
             icon: Icons.inventory_2_outlined,
-            label: 'Category',
+            label: 'Categoría',
             value: vendor.category,
           ),
           EntityDetailInfoRow(
             icon: Icons.sell_outlined,
-            label: 'Vendor Type',
+            label: 'Tipo de contrata',
             value: vendor.vendorType,
           ),
           EntityDetailInfoRow(
             icon: Icons.star_outline,
-            label: 'Relationship',
-            value: vendor.isPreferred ? 'Preferred vendor' : 'Standard vendor',
+            label: 'Relación',
+            value: vendor.isPreferred ? 'Contrata preferente' : 'Contrata estándar',
           ),
           if (vendor.businessPhone != null && vendor.businessPhone!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.phone_outlined,
-              label: 'Business Phone',
+              label: 'Teléfono de la empresa',
               value: vendor.businessPhone!,
               onTap: () =>
                   _launchUri(Uri(scheme: 'tel', path: vendor.businessPhone!)),
               actionIcon: Icons.call_outlined,
-              actionTooltip: 'Call business phone',
+              actionTooltip: 'Llamar al teléfono de empresa',
             ),
           if (vendor.businessEmail != null && vendor.businessEmail!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.email_outlined,
-              label: 'Business Email',
+              label: 'Correo de la empresa',
               value: vendor.businessEmail!,
               onTap: () => _launchUri(
                 Uri(scheme: 'mailto', path: vendor.businessEmail!),
               ),
               actionIcon: Icons.email_outlined,
-              actionTooltip: 'Email business contact',
+              actionTooltip: 'Enviar correo al contacto de empresa',
             ),
           if (vendor.website != null && vendor.website!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.language_outlined,
-              label: 'Website',
+              label: 'Sitio web',
               value: vendor.website!,
               onTap: () => _launchWebsite(vendor.website!),
               actionIcon: Icons.open_in_new_outlined,
-              actionTooltip: 'Open website',
+              actionTooltip: 'Abrir sitio web',
             ),
         ],
       ),
@@ -665,7 +666,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
         vendor.discountRate != null;
 
     return EntityDetailCard(
-      title: 'Accounting & Terms',
+      title: 'Contabilidad y condiciones',
       icon: Icons.account_balance_wallet_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -673,30 +674,30 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
           if (vendor.taxId != null && vendor.taxId!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.badge_outlined,
-              label: 'Tax ID',
+              label: 'NIF',
               value: vendor.taxId!,
             ),
           if (vendor.accountNumber != null && vendor.accountNumber!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.confirmation_number_outlined,
-              label: 'Account Number',
+              label: 'Número de cuenta',
               value: vendor.accountNumber!,
             ),
           if (vendor.paymentTerms != null)
             EntityDetailInfoRow(
               icon: Icons.payment_outlined,
-              label: 'Payment Terms',
+              label: 'Condiciones de pago',
               value: vendor.paymentTerms!.displayName,
             ),
           if (vendor.discountRate != null)
             EntityDetailInfoRow(
               icon: Icons.percent_outlined,
-              label: 'Discount Rate',
+              label: 'Porcentaje de descuento',
               value: '${(vendor.discountRate! * 100).toStringAsFixed(1)}%',
             ),
           if (!hasAccountingData)
             Text(
-              'No accounting terms configured yet.',
+              'Aún no se han configurado condiciones contables.',
               style: TextStyle(fontSize: 14, color: _surfaceMutedText),
             ),
         ],
@@ -709,11 +710,11 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
         vendor.fullAddress != null && vendor.fullAddress!.trim().isNotEmpty;
 
     return EntityDetailCard(
-      title: 'Business Location',
+      title: 'Ubicación de la empresa',
       icon: Icons.location_on_outlined,
       trailing: IconButton(
         onPressed: () => DefaultTabController.of(context).animateTo(2),
-        tooltip: 'Open Locations tab',
+        tooltip: 'Abrir la pestaña Ubicaciones',
         icon: const Icon(Icons.place_outlined, size: 18),
         visualDensity: VisualDensity.compact,
       ),
@@ -722,10 +723,10 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
         children: [
           EntityDetailInfoRow(
             icon: Icons.home_work_outlined,
-            label: 'Business Address',
+            label: 'Dirección de la empresa',
             value: hasAddress
                 ? vendor.fullAddress!
-                : 'No business address added',
+                : 'No se ha añadido la dirección de la empresa',
           ),
           if (hasAddress) ...[
             const SizedBox(height: 12),
@@ -771,7 +772,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Map preview unavailable for this address.',
+                    'No hay vista previa del mapa para esta dirección.',
                     style: TextStyle(fontSize: 13, color: _surfaceMutedText),
                   ),
                 ),
@@ -822,12 +823,12 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
       children: [
         Row(
           children: [
-            const EntityDetailSectionHeader(title: 'Contacts'),
+            const EntityDetailSectionHeader(title: 'Contactos'),
             const Spacer(),
             TextButton.icon(
               onPressed: _addVendorContact,
               icon: const Icon(Icons.add, size: 16),
-              label: const Text('Add'),
+              label: const Text('Añadir'),
             ),
           ],
         ),
@@ -837,7 +838,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
             selected: _showInactiveContacts,
             onSelected: (value) =>
                 setState(() => _showInactiveContacts = value),
-            label: Text('Show inactive contacts ($inactiveCount)'),
+            label: Text('Mostrar contactos inactivos ($inactiveCount)'),
           ),
         ],
         const SizedBox(height: 12),
@@ -860,7 +861,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
         contact.id != null && _pendingPortalContactIds.contains(contact.id);
     final canManage = context.read<AuthProvider>().canManageUsers;
     return EntityDetailCard(
-      title: contact.isPrimary ? 'Primary Contact' : 'Contact ${index + 1}',
+      title: contact.isPrimary ? 'Contacto principal' : 'Contacto ${index + 1}',
       icon: contact.isPrimary ? Icons.star_outline : Icons.person_outline,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -873,7 +874,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                'Inactive',
+                'Inactivo',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -884,7 +885,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
           if (!contact.isActive) const SizedBox(width: 8),
           if (isLinked) ...[
             Tooltip(
-              message: 'Linked to a portal user — scoped to this vendor',
+              message: 'Vinculado a un usuario del portal, limitado a esta contrata',
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.sm,
@@ -904,7 +905,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'Portal user',
+                      'Usuario del portal',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -918,7 +919,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
             const SizedBox(width: 6),
           ] else if (isInvited) ...[
             Tooltip(
-              message: 'Portal invite sent — waiting for accept',
+              message: 'Invitación al portal enviada, pendiente de aceptación',
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.sm,
@@ -938,7 +939,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'Invited',
+                      'Invitado',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -967,7 +968,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
               }
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(value: 'edit', child: Text('Edit')),
+              const PopupMenuItem(value: 'edit', child: Text('Editar')),
               if ((contact.email ?? '').trim().isNotEmpty &&
                   contact.id != null &&
                   canManage &&
@@ -975,20 +976,20 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                   !isInvited)
                 const PopupMenuItem(
                   value: 'invite_portal',
-                  child: Text('Invite to vendor portal'),
+                  child: Text('Invitar al portal de contratas'),
                 ),
               if (canManage && isInvited && contact.id != null)
                 const PopupMenuItem(
                   value: 'cancel_invite',
-                  child: Text('Cancel pending invite'),
+                  child: Text('Cancelar invitación pendiente'),
                 ),
               if (canManage && isLinked && contact.id != null)
                 const PopupMenuItem(
                   value: 'revoke_portal',
-                  child: Text('Revoke portal access'),
+                  child: Text('Revocar acceso al portal'),
                 ),
               if (contact.isActive && !contact.isPrimary)
-                const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                const PopupMenuItem(value: 'delete', child: Text('Eliminar')),
             ],
           ),
         ],
@@ -1015,36 +1016,36 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
           if (contact.phone != null && contact.phone!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.phone_outlined,
-              label: 'Phone',
+              label: 'Teléfono',
               value: contact.phone!,
               onTap: () => _launchUri(Uri(scheme: 'tel', path: contact.phone!)),
               actionIcon: Icons.call_outlined,
-              actionTooltip: 'Call contact',
+              actionTooltip: 'Llamar al contacto',
             ),
           if (contact.mobilePhone != null && contact.mobilePhone!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.smartphone_outlined,
-              label: 'Mobile',
+              label: 'Móvil',
               value: contact.mobilePhone!,
               onTap: () =>
                   _launchUri(Uri(scheme: 'tel', path: contact.mobilePhone!)),
               actionIcon: Icons.call_outlined,
-              actionTooltip: 'Call mobile',
+              actionTooltip: 'Llamar al móvil',
             ),
           if (contact.email != null && contact.email!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.email_outlined,
-              label: 'Email',
+              label: 'Correo',
               value: contact.email!,
               onTap: () =>
                   _launchUri(Uri(scheme: 'mailto', path: contact.email!)),
               actionIcon: Icons.email_outlined,
-              actionTooltip: 'Email contact',
+              actionTooltip: 'Enviar correo al contacto',
             ),
           if (contact.notes != null && contact.notes!.trim().isNotEmpty) ...[
             const Divider(height: 24),
             Text(
-              'Notes',
+              'Notas',
               style: TextStyle(
                 fontSize: 12,
                 color: _surfaceMutedText,
@@ -1064,13 +1065,13 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
 
   Widget _buildEmptyContactCard(bool hasNoContacts) {
     return EntityDetailCard(
-      title: 'Contact 1',
+      title: 'Contacto 1',
       icon: Icons.person_outline,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            hasNoContacts ? 'No contacts yet' : 'No active contacts',
+            hasNoContacts ? 'Aún no hay contactos' : 'No hay contactos activos',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -1080,8 +1081,8 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
           const SizedBox(height: 8),
           Text(
             hasNoContacts
-                ? 'Add a contact so orders, invoices, and documents have a clear owner.'
-                : 'Turn on inactive contacts to review older vendor contacts, or add a new primary contact.',
+                ? 'Añade un contacto para que los pedidos, las facturas y los documentos tengan un responsable claro.'
+                : 'Activa los contactos inactivos para revisar contactos antiguos de la contrata, o añade un nuevo contacto principal.',
             style: TextStyle(
               fontSize: 14,
               color: _surfaceMutedText,
@@ -1163,14 +1164,14 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
             ..remove(contactId);
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Portal invite cancelled')),
+          const SnackBar(content: Text('Invitación al portal cancelada')),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not cancel invite: $e'),
+            content: Text('No se ha podido cancelar la invitación: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1184,20 +1185,19 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Revoke portal access?'),
+        title: const Text('¿Revocar el acceso al portal?'),
         content: Text(
-          '${contact.name} will immediately lose access to the vendor '
-          'portal. They can be re-invited later if needed.',
+          '${contact.name} perderá de inmediato el acceso al portal de contratas. Se le puede volver a invitar más adelante si hace falta.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Revoke access'),
+            child: const Text('Revocar acceso'),
           ),
         ],
       ),
@@ -1210,7 +1210,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Portal access revoked for ${contact.name}')),
+          SnackBar(content: Text('Acceso al portal revocado para ${contact.name}')),
         );
         await _loadVendor();
       }
@@ -1218,7 +1218,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not revoke access: $e'),
+            content: Text('No se ha podido revocar el acceso: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1234,20 +1234,18 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Invite to vendor portal?'),
+        title: const Text('¿Invitar al portal de contratas?'),
         content: Text(
-          '${contact.name} (${contact.email}) will receive an email with a '
-          'link to sign up. Once they accept, they\'ll only see bid requests, '
-          'bills, and purchase orders tied to this vendor.',
+          '${contact.name} (${contact.email}) recibirá un correo con un enlace para crear su cuenta. Cuando acepte, solo verá las solicitudes de oferta, las facturas recibidas y los pedidos de compra vinculados a esta contrata.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Send invite'),
+            child: const Text('Enviar invitación'),
           ),
         ],
       ),
@@ -1261,14 +1259,14 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Portal invite sent to ${contact.email}')),
+          SnackBar(content: Text('Invitación al portal enviada a ${contact.email}')),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not send invite: $e'),
+            content: Text('No se ha podido enviar la invitación: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1279,9 +1277,8 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
   void _deleteVendorContact(VendorContact contact) async {
     final confirmed = await confirmDestructive(
       context,
-      title: 'Delete Contact',
-      message: 'Are you sure you want to delete ${contact.name}?\n\n'
-          'This will mark the contact as inactive.',
+      title: 'Eliminar contacto',
+      message: '¿Seguro que quieres eliminar a ${contact.name}?\n\nEl contacto se marcará como inactivo.',
     );
 
     if (confirmed && mounted) {
@@ -1303,7 +1300,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Failed to update contacts: $e')));
+      ).showSnackBar(SnackBar(content: Text('No se han podido actualizar los contactos: $e')));
     }
   }
 
@@ -1312,7 +1309,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
     final isExpiringSoon = insurance.isExpiringSoon;
 
     return EntityDetailCard(
-      title: 'Coverage',
+      title: 'Cobertura',
       icon: Icons.verified_user_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1320,8 +1317,8 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
           if (isExpired || isExpiringSoon)
             _buildAlertBanner(
               label: isExpired
-                  ? 'Insurance Expired'
-                  : 'Insurance Expiring Soon',
+                  ? 'Seguro caducado'
+                  : 'El seguro caduca pronto',
               color: isExpired
                   ? Theme.of(context).colorScheme.error
                   : Theme.of(context).colorScheme.tertiary,
@@ -1332,30 +1329,30 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
           if (insurance.provider != null && insurance.provider!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.business_outlined,
-              label: 'Provider',
+              label: 'Aseguradora',
               value: insurance.provider!,
             ),
           if (insurance.policyNumber != null &&
               insurance.policyNumber!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.confirmation_number_outlined,
-              label: 'Policy Number',
+              label: 'Número de póliza',
               value: insurance.policyNumber!,
             ),
           if (insurance.liabilityCoverage != null)
             EntityDetailInfoRow(
               icon: Icons.attach_money_outlined,
-              label: 'Liability Coverage',
+              label: 'Cobertura de responsabilidad civil',
               value: NumberFormat.currency(
-                symbol: '\$',
+                symbol: '€',
               ).format(insurance.liabilityCoverage),
             ),
           if (insurance.expirationDate != null)
             EntityDetailInfoRow(
               icon: Icons.event_outlined,
-              label: 'Expiration Date',
+              label: 'Fecha de caducidad',
               value: DateFormat(
-                'MMM dd, yyyy',
+                'd MMM yyyy',
               ).format(insurance.expirationDate!),
             ),
         ],
@@ -1375,7 +1372,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
         children: [
           if (isExpired || isExpiringSoon)
             _buildAlertBanner(
-              label: isExpired ? 'Expired' : 'Expiring Soon',
+              label: isExpired ? 'Caducado' : 'Caduca pronto',
               color: isExpired
                   ? Theme.of(context).colorScheme.error
                   : Theme.of(context).colorScheme.tertiary,
@@ -1385,20 +1382,20 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
             ),
           EntityDetailInfoRow(
             icon: Icons.badge_outlined,
-            label: 'License Number',
+            label: 'Número de licencia',
             value: license.licenseNumber,
           ),
           if (license.issuingState != null && license.issuingState!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.map_outlined,
-              label: 'Issuing State',
+              label: 'Provincia de expedición',
               value: license.issuingState!,
             ),
           if (license.expirationDate != null)
             EntityDetailInfoRow(
               icon: Icons.event_outlined,
-              label: 'Expiration Date',
-              value: DateFormat('MMM dd, yyyy').format(license.expirationDate!),
+              label: 'Fecha de caducidad',
+              value: DateFormat('d MMM yyyy').format(license.expirationDate!),
             ),
         ],
       ),
@@ -1511,7 +1508,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
       restore: () => _vendorService.restoreVendor(widget.vendorId),
       afterToggle: _loadVendor,
       confirm: true,
-      errorAction: 'updating vendor',
+      errorAction: 'actualizar la contrata',
     );
   }
 }

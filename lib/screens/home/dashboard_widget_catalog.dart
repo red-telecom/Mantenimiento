@@ -104,13 +104,13 @@ class DashboardWidgetCatalog {
   ];
 
   static const Map<String, String> labels = {
-    'getting_started': 'Getting Started',
-    'recent_projects': 'Recent Projects',
-    'active_projects': 'Active Projects',
-    'my_tasks': 'My Tasks',
-    'todays_schedule': "Today's Schedule",
-    'messaging_summary': 'Messaging Summary',
-    'recent_activity': 'Recent Activity',
+    'getting_started': 'Primeros pasos',
+    'recent_projects': 'Proyectos recientes',
+    'active_projects': 'Proyectos activos',
+    'my_tasks': 'Mis tareas',
+    'todays_schedule': "Planificación de hoy",
+    'messaging_summary': 'Resumen de mensajes',
+    'recent_activity': 'Actividad reciente',
   };
 
   // Default widget widths are designed for a 3-per-row desktop layout on the
@@ -122,20 +122,20 @@ class DashboardWidgetCatalog {
   static final Map<String, DashboardWidgetMeta> widgets = {
     'getting_started': const DashboardWidgetMeta(
       id: 'getting_started',
-      label: 'Getting Started',
+      label: 'Primeros pasos',
       icon: Icons.rocket_launch,
       accentColor: AppColors.success,
-      description: 'Setup checklist to get your workspace ready',
+      description: 'Lista de configuración para preparar tu espacio de trabajo',
       defaultW: 12,
       defaultH: 3,
       autoHeight: true,
     ),
     'recent_projects': const DashboardWidgetMeta(
       id: 'recent_projects',
-      label: 'Recent Projects',
+      label: 'Proyectos recientes',
       icon: Icons.history,
       accentColor: AppColors.success,
-      description: 'Projects you viewed most recently',
+      description: 'Proyectos que has visto últimamente',
       needsProjectData: true,
       defaultW: 4,
       defaultH: 3,
@@ -143,10 +143,10 @@ class DashboardWidgetCatalog {
     ),
     'active_projects': const DashboardWidgetMeta(
       id: 'active_projects',
-      label: 'Active Projects',
+      label: 'Proyectos activos',
       icon: Icons.folder_open,
       accentColor: Color(0xFF0891B2),
-      description: 'Your in-progress Projects at a glance',
+      description: 'Tus proyectos en curso de un vistazo',
       needsProjectData: true,
       defaultW: 4,
       defaultH: 3,
@@ -154,10 +154,10 @@ class DashboardWidgetCatalog {
     ),
     'my_tasks': const DashboardWidgetMeta(
       id: 'my_tasks',
-      label: 'My Tasks',
+      label: 'Mis tareas',
       icon: Icons.check_circle_outline,
       accentColor: AppColors.warningDark,
-      description: 'Tasks assigned to you, overdue first',
+      description: 'Tareas asignadas a ti, las vencidas primero',
       needsProjectData: true,
       needsTaskData: true,
       defaultW: 4,
@@ -166,20 +166,20 @@ class DashboardWidgetCatalog {
     ),
     'messaging_summary': const DashboardWidgetMeta(
       id: 'messaging_summary',
-      label: 'Messaging Summary',
+      label: 'Resumen de mensajes',
       icon: Icons.chat_bubble_outline,
       accentColor: Color(0xFFDB2777),
-      description: 'Unread conversations and recent messages',
+      description: 'Conversaciones sin leer y mensajes recientes',
       defaultW: 4,
       defaultH: 2,
       autoHeight: true,
     ),
     'recent_activity': const DashboardWidgetMeta(
       id: 'recent_activity',
-      label: 'Recent Activity',
+      label: 'Actividad reciente',
       icon: Icons.timeline,
       accentColor: Color(0xFF4F46E5),
-      description: 'Latest changes across your workspace',
+      description: 'Últimos cambios en tu espacio de trabajo',
       // 2/3 width — the activity feed is a long vertical list of events,
       // and using 2/3 lets it anchor the bottom row of the dashboard
       // alongside the 1/3-wide Messaging card (4 + 8 = 12 fills the row).
@@ -189,10 +189,10 @@ class DashboardWidgetCatalog {
     ),
     'todays_schedule': const DashboardWidgetMeta(
       id: 'todays_schedule',
-      label: "Today's Schedule",
+      label: "Planificación de hoy",
       icon: Icons.calendar_today,
       accentColor: Color(0xFF2563EB),
-      description: 'Projects and tasks scheduled for today',
+      description: 'Proyectos y tareas planificados para hoy',
       // 1/3 width — sits in the top "at-a-glance" row alongside the daily
       // and weekly summaries, and the empty state stays proportional.
       defaultW: 4,
@@ -205,7 +205,7 @@ class DashboardWidgetCatalog {
 
   /// Returns metadata for a widget, with a sensible fallback.
   static DashboardWidgetMeta metaFor(String id) {
-    return metaForWithTerminology(id, 'Projects');
+    return metaForWithTerminology(id, 'Proyectos');
   }
 
   /// Returns metadata for a widget, using workspace terminology where relevant.
@@ -223,11 +223,11 @@ class DashboardWidgetCatalog {
         );
 
     if (id == 'recent_projects') {
-      return _withLabel(baseMeta, 'Recent $projectTerminology');
+      return _withLabel(baseMeta, '$projectTerminology recientes');
     }
 
     if (id == 'active_projects') {
-      return _withLabel(baseMeta, 'Active $projectTerminology');
+      return _withLabel(baseMeta, '$projectTerminology activos');
     }
 
     return baseMeta;
@@ -261,7 +261,7 @@ class DashboardCatalogInstance implements WidgetCatalogProvider {
   final List<String> _excludedWidgetIds;
 
   DashboardCatalogInstance({
-    this.projectTerminology = 'Projects',
+    this.projectTerminology = 'Proyectos',
     List<String> excludedWidgetIds = const [],
   }) : _excludedWidgetIds = excludedWidgetIds;
 
@@ -278,8 +278,8 @@ class DashboardCatalogInstance implements WidgetCatalogProvider {
     for (final entry in DashboardWidgetCatalog.labels.entries)
       if (!_excludedWidgetIds.contains(entry.key))
         entry.key: switch (entry.key) {
-          'recent_projects' => 'Recent $projectTerminology',
-          'active_projects' => 'Active $projectTerminology',
+          'recent_projects' => '$projectTerminology recientes',
+          'active_projects' => '$projectTerminology activos',
           _ => entry.value,
         },
   });

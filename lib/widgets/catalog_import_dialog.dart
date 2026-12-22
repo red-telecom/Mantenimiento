@@ -6,6 +6,7 @@ import '../services/service_locator.dart';
 import '../theme/theme.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
+import '../utils/currency_utils.dart';
 
 class CatalogImportDialog extends StatefulWidget {
   final String projectId;
@@ -301,7 +302,7 @@ class _CatalogImportDialogState extends State<CatalogImportDialog> {
                           ),
                         const Spacer(),
                         Text(
-                          'Cost: \$${item.unitCost.toStringAsFixed(2)}',
+                          'Cost: ${importe(item.unitCost)}',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,
@@ -309,7 +310,7 @@ class _CatalogImportDialogState extends State<CatalogImportDialog> {
                         ),
                         const SizedBox(width: 16),
                         Text(
-                          'Price: \$${item.unitPrice.toStringAsFixed(2)}',
+                          'Price: ${importe(item.unitPrice)}',
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,

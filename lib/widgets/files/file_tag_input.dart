@@ -61,7 +61,7 @@ class _FileTagInputState extends State<FileTagInput> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Tags',
+          'Etiquetas',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w500,
               ),
@@ -94,7 +94,7 @@ class _FileTagInputState extends State<FileTagInput> {
                 controller: _controller,
                 focusNode: _focusNode,
                 decoration: InputDecoration(
-                  hintText: 'Add a tag...',
+                  hintText: 'Añade una etiqueta...',
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.md,
@@ -115,7 +115,7 @@ class _FileTagInputState extends State<FileTagInput> {
                 }
               },
               icon: const Icon(Icons.add),
-              tooltip: 'Add tag',
+              tooltip: 'Añadir etiqueta',
             ),
           ],
         ),
@@ -123,7 +123,7 @@ class _FileTagInputState extends State<FileTagInput> {
         if (widget.suggestedTags != null && widget.suggestedTags!.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(
-            'Suggested:',
+            'Sugeridas:',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: AppColors.textSecondary,
                 ),

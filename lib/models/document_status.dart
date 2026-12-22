@@ -17,29 +17,29 @@ extension DocumentStatusExtension on DocumentStatus {
   String get displayName {
     switch (this) {
       case DocumentStatus.draft:
-        return 'Draft';
+        return 'Borrador';
       case DocumentStatus.sent:
-        return 'Sent';
+        return 'Enviado';
       case DocumentStatus.viewed:
-        return 'Viewed';
+        return 'Visto';
       case DocumentStatus.signed:
-        return 'Signed';
+        return 'Firmado';
       case DocumentStatus.denied:
-        return 'Denied';
+        return 'Denegado';
       case DocumentStatus.changesRequested:
-        return 'Changes Requested';
+        return 'Cambios solicitados';
       case DocumentStatus.pending:
-        return 'Awaiting Approval';
+        return 'Pendiente de aprobación';
       case DocumentStatus.approved:
-        return 'Approved';
+        return 'Aprobado';
       case DocumentStatus.responded:
-        return 'Bid Received';
+        return 'Oferta recibida';
       case DocumentStatus.applied:
-        return 'Applied';
+        return 'Aplicado';
       case DocumentStatus.notSelected:
-        return 'Not Selected';
+        return 'No seleccionado';
       case DocumentStatus.withdrawn:
-        return 'Withdrawn';
+        return 'Retirado';
     }
   }
 

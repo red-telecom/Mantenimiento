@@ -317,7 +317,7 @@ class _AdminTimesheetDashboardState extends State<AdminTimesheetDashboard> {
     final weekStart = now.subtract(Duration(days: now.weekday - 1));
     final weekEnd = weekStart.add(const Duration(days: 6));
     final dateRangeLabel =
-        '${DateFormat('MMM d').format(weekStart)} – ${DateFormat('MMM d').format(weekEnd)}';
+        '${DateFormat('d MMM').format(weekStart)} – ${DateFormat('d MMM').format(weekEnd)}';
     final hasOtAlerts = _otAlertCount > 0 && !_otBannerDismissed;
 
     return Scaffold(

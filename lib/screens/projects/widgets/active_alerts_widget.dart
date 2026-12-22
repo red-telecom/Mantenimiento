@@ -65,7 +65,7 @@ class ActiveAlertsWidget extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Active Alerts',
+                      'Alertas activas',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -97,7 +97,7 @@ class ActiveAlertsWidget extends StatelessWidget {
                   const Padding(
                     padding: EdgeInsets.only(top: 6),
                     child: Text(
-                      'No active alerts',
+                      'No hay alertas activas',
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 14,
@@ -176,7 +176,7 @@ class ProjectAlertsEngine {
   static Future<List<ProjectAlert>> generateAlerts(
     Project project, {
     ProjectFinancialSummary? financialSummary,
-    String singular = 'Project',
+    String singular = 'Proyecto',
   }) async {
     final alerts = <ProjectAlert>[];
 
@@ -203,9 +203,9 @@ class ProjectAlertsEngine {
           alerts.add(
             ProjectAlert(
               type: AlertType.budgetOverrun,
-              title: 'Budget Overrun',
+              title: 'Presupuesto superado',
               message:
-                  'Project has exceeded budget by \$${NumberFormat('#,##0').format(revenue - budget)}',
+                  'El proyecto ha superado el presupuesto en ${NumberFormat('#,##0').format(revenue - budget)} €',
               severity: AppSeverity.error,
               icon: Icons.error,
             ),
@@ -214,9 +214,9 @@ class ProjectAlertsEngine {
           alerts.add(
             ProjectAlert(
               type: AlertType.lowBudgetRemaining,
-              title: 'Low Budget Remaining',
+              title: 'Queda poco presupuesto',
               message:
-                  'Only \$${NumberFormat('#,##0').format(budgetRemaining)} remaining (${(1 - budgetUsage) * 100 ~/ 1}%)',
+                  'Solo quedan ${NumberFormat('#,##0').format(budgetRemaining)} € (${(1 - budgetUsage) * 100 ~/ 1}%)',
               severity: AppSeverity.warning,
               icon: Icons.warning,
             ),
@@ -226,8 +226,8 @@ class ProjectAlertsEngine {
         alerts.add(
           ProjectAlert(
             type: AlertType.noBudget,
-            title: 'No Budget Set',
-            message: 'This ${singular.toLowerCase()} does not have an estimated budget',
+            title: 'Sin presupuesto definido',
+            message: 'Este ${singular.toLowerCase()} no tiene un presupuesto estimado',
             severity: AppSeverity.warning,
             icon: Icons.info,
           ),
@@ -242,9 +242,9 @@ class ProjectAlertsEngine {
         alerts.add(
           ProjectAlert(
             type: AlertType.overdue,
-            title: '$singular Overdue',
+            title: '$singular vencido',
             message:
-                'Target completion date was $daysOverdue ${daysOverdue == 1 ? 'day' : 'days'} ago',
+                'La fecha objetivo de finalización fue hace $daysOverdue ${daysOverdue == 1 ? 'día' : 'días'}',
             severity: AppSeverity.error,
             icon: Icons.schedule,
           ),
@@ -270,9 +270,9 @@ class ProjectAlertsEngine {
           alerts.add(
             ProjectAlert(
               type: AlertType.behindSchedule,
-              title: 'Approaching Deadline',
+              title: 'Fecha límite próxima',
               message:
-                  'Only $daysRemaining ${daysRemaining == 1 ? 'day' : 'days'} until target completion date',
+                  'Solo $daysRemaining ${daysRemaining == 1 ? 'día' : 'días'} para la fecha objetivo de finalización',
               severity: AppSeverity.warning,
               icon: Icons.access_time,
             ),
@@ -300,7 +300,7 @@ class ProjectAlertsEngine {
         if (summary.estimatedHours <= 0) continue;
 
         final utilization = summary.hoursUtilization;
-        final itemName = itemNames[entry.key] ?? 'Unknown item';
+        final itemName = itemNames[entry.key] ?? 'Artículo desconocido';
 
         if (utilization > 100) {
           final overageHours = summary.hoursVariance;
@@ -308,9 +308,9 @@ class ProjectAlertsEngine {
           alerts.add(
             ProjectAlert(
               type: AlertType.laborOverBudget,
-              title: 'Labor Over Budget',
+              title: 'Mano de obra por encima del presupuesto',
               message:
-                  'Labor for \'$itemName\' exceeds estimate by ${overageHours.toStringAsFixed(1)}h ($overagePct% over)',
+                  'La mano de obra de «$itemName» supera lo estimado en ${overageHours.toStringAsFixed(1)} h ($overagePct% de más)',
               severity: AppSeverity.error,
               icon: Icons.timer_off,
             ),
@@ -319,9 +319,9 @@ class ProjectAlertsEngine {
           alerts.add(
             ProjectAlert(
               type: AlertType.laborNearBudget,
-              title: 'Labor Nearing Budget',
+              title: 'Mano de obra cerca del presupuesto',
               message:
-                  'Labor for \'$itemName\' is at ${utilization.toStringAsFixed(0)}% of estimated hours',
+                  'La mano de obra de «$itemName» está al ${utilization.toStringAsFixed(0)}% de las horas estimadas',
               severity: AppSeverity.warning,
               icon: Icons.timer,
             ),

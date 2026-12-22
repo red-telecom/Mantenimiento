@@ -18,7 +18,7 @@ class ChangePasswordDialog {
     final result = await showFormPopup<bool>(
       context,
       icon: Icons.lock_reset,
-      title: 'Change Password',
+      title: 'Cambiar contraseña',
       width: 420,
       builder: (ctx, scrollController) =>
           _ChangePasswordFormContent(scrollController: scrollController),
@@ -87,10 +87,10 @@ class _ChangePasswordFormContentState
         ..clearSnackBars()
         ..showSnackBar(
           SnackBar(
-            content: const Text('Password updated'),
+            content: const Text('Contraseña actualizada'),
             duration: const Duration(seconds: 6),
             action: SnackBarAction(
-              label: 'Sign out other devices',
+              label: 'Cerrar sesión en otros dispositivos',
               onPressed: () => _signOutOtherDevices(authProvider, messenger),
             ),
           ),
@@ -98,7 +98,7 @@ class _ChangePasswordFormContentState
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = UserFacingError.uiMessage(e, action: 'update password');
+        _errorMessage = UserFacingError.uiMessage(e, action: 'actualizar la contraseña');
         _saving = false;
       });
     }
@@ -117,7 +117,7 @@ class _ChangePasswordFormContentState
         ..showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'sign out other devices'),
+              UserFacingError.uiMessage(e, action: 'cerrar sesión en otros dispositivos'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -142,29 +142,29 @@ class _ChangePasswordFormContentState
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _PasswordField(
-                label: 'Current password',
+                label: 'Contraseña actual',
                 prefixIcon: Icons.lock_outline,
                 controller: _currentController,
                 autofillHints: const [AutofillHints.password],
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Enter your current password';
+                    return 'Introduce tu contraseña actual';
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 16),
               _PasswordField(
-                label: 'New password',
+                label: 'Contraseña nueva',
                 prefixIcon: Icons.lock_reset,
                 controller: _newController,
                 autofillHints: const [AutofillHints.newPassword],
                 validator: (value) {
                   if (value == null || value.length < 8) {
-                    return 'Use at least 8 characters';
+                    return 'Usa al menos 8 caracteres';
                   }
                   if (value == _currentController.text) {
-                    return 'New password must differ from current';
+                    return 'La contraseña nueva debe ser distinta de la actual';
                   }
                   return null;
                 },
@@ -173,13 +173,13 @@ class _ChangePasswordFormContentState
               PasswordStrengthIndicator(password: _newController.text),
               const SizedBox(height: 16),
               _PasswordField(
-                label: 'Confirm new password',
+                label: 'Confirmar contraseña nueva',
                 prefixIcon: Icons.check,
                 controller: _confirmController,
                 autofillHints: const [AutofillHints.newPassword],
                 validator: (value) {
                   if (value != _newController.text) {
-                    return 'Passwords do not match';
+                    return 'Las contraseñas no coinciden';
                   }
                   return null;
                 },
@@ -199,7 +199,7 @@ class _ChangePasswordFormContentState
         FormPopupFooter(
           onCancel: _saving ? null : () => Navigator.of(context).pop(false),
           onSubmit: _saving ? null : _submit,
-          submitLabel: 'Update password',
+          submitLabel: 'Actualizar contraseña',
           busy: _saving,
         ),
       ],

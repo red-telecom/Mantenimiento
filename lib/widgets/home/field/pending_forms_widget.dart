@@ -68,7 +68,7 @@ class PendingFormsWidget extends StatelessWidget {
                               orElse: () => null,
                             )
                             ?.name ??
-                        'Unknown $singularTerminology';
+                        '$singularTerminology desconocido';
 
                     return _FormRow(
                       form: form,
@@ -102,7 +102,7 @@ class PendingFormsWidget extends StatelessWidget {
         const SizedBox(width: AppSpacing.iconGap),
         const Expanded(
           child: Text(
-            'Pending Forms',
+            'Formularios pendientes',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -112,7 +112,7 @@ class PendingFormsWidget extends StatelessWidget {
         ),
         TextButton(
           onPressed: () => context.go('/forms'),
-          child: const Text('View All'),
+          child: const Text('Ver todo'),
         ),
       ],
     );
@@ -129,7 +129,7 @@ class PendingFormsWidget extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.all(AppSpacing.base),
       child: Text(
-        'Unable to load forms',
+        'No se han podido cargar los formularios',
         style: TextStyle(color: AppColors.textTertiary),
       ),
     );
@@ -144,12 +144,12 @@ class PendingFormsWidget extends StatelessWidget {
             const Icon(Icons.assignment_turned_in, size: 48, color: AppColors.cardBorder),
             const SizedBox(height: AppSpacing.iconGap),
             const Text(
-              'No pending forms',
+              'No hay formularios pendientes',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
             ),
             const SizedBox(height: 4),
             const Text(
-              'All forms are up to date',
+              'Todos los formularios están al día',
               style: TextStyle(color: AppColors.textTertiary, fontSize: 12),
             ),
           ],
@@ -224,7 +224,7 @@ class _FormRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
-                  '${form.fieldCount} fields',
+                  '${form.fieldCount} campos',
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,

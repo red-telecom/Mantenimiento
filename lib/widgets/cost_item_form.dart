@@ -10,6 +10,7 @@ import '../providers/auth_provider.dart';
 import '../theme/theme.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
+import '../utils/currency_utils.dart';
 
 class CostItemForm extends StatefulWidget {
   final String projectId;
@@ -75,11 +76,11 @@ class _CostItemFormState extends State<CostItemForm> {
   }
 
   String get _quantityLabel {
-    return _selectedType == CostItemType.labor ? 'Hours' : 'Quantity';
+    return _selectedType == CostItemType.labor ? 'Horas' : 'Cantidad';
   }
 
   String get _unitPriceLabel {
-    return _selectedType == CostItemType.labor ? 'Hourly Rate' : 'Unit Price';
+    return _selectedType == CostItemType.labor ? 'Precio por hora' : 'Precio unitario';
   }
 
   Future<void> _saveCostItem() async {
@@ -90,7 +91,7 @@ class _CostItemFormState extends State<CostItemForm> {
     if (_selectedCategoryId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please select a category'),
+          content: Text('Selecciona una categoría'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -155,7 +156,7 @@ class _CostItemFormState extends State<CostItemForm> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'saving cost item'),
+              UserFacingError.uiMessage(e, action: 'guardar la partida de coste'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -177,14 +178,14 @@ class _CostItemFormState extends State<CostItemForm> {
 
     if (workspaceId == null) {
       return const Scaffold(
-        body: Center(child: Text('Error: No workspace found')),
+        body: Center(child: Text('Error: no se ha encontrado ningún espacio de trabajo')),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.costItem == null ? 'Add Cost Item' : 'Edit Cost Item',
+          widget.costItem == null ? 'Añadir partida de coste' : 'Editar partida de coste',
         ),
       ),
       body: SingleChildScrollView(
@@ -204,7 +205,7 @@ class _CostItemFormState extends State<CostItemForm> {
                   ),
                   ButtonSegment(
                     value: CostItemType.labor,
-                    label: Text('Labor'),
+                    label: Text('Mano de obra'),
                     icon: Icon(Icons.person),
                   ),
                 ],
@@ -219,7 +220,7 @@ class _CostItemFormState extends State<CostItemForm> {
 
               // Description field
               StackedField(
-                label: 'Description',
+                label: 'Descripción',
                 child: TextFormField(
                   controller: _descriptionController,
                   decoration: const InputDecoration(
@@ -228,7 +229,7 @@ class _CostItemFormState extends State<CostItemForm> {
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please enter a description';
+                      return 'Introduce una descripción';
                     }
                     return null;
                   },
@@ -248,16 +249,16 @@ class _CostItemFormState extends State<CostItemForm> {
                     border: const OutlineInputBorder(),
                     prefixIcon: const Icon(Icons.pin),
                     helperText: _selectedType == CostItemType.labor
-                        ? 'Number of hours worked'
-                        : 'Number of units',
+                        ? 'Número de horas trabajadas'
+                        : 'Número de unidades',
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please enter $_quantityLabel';
+                      return 'Introduce $_quantityLabel';
                     }
                     final number = double.tryParse(value);
                     if (number == null || number <= 0) {
-                      return 'Please enter a valid positive number';
+                      return 'Introduce un número positivo válido';
                     }
                     return null;
                   },
@@ -277,16 +278,16 @@ class _CostItemFormState extends State<CostItemForm> {
                     border: const OutlineInputBorder(),
                     prefixIcon: const Icon(Icons.attach_money),
                     helperText: _selectedType == CostItemType.labor
-                        ? 'Rate per hour (\$)'
-                        : 'Price per unit (\$)',
+                        ? 'Precio por hora (€)'
+                        : 'Precio por unidad (€)',
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Please enter $_unitPriceLabel';
+                      return 'Introduce $_unitPriceLabel';
                     }
                     final number = double.tryParse(value);
                     if (number == null || number <= 0) {
-                      return 'Please enter a valid positive number';
+                      return 'Introduce un número positivo válido';
                     }
                     return null;
                   },
@@ -306,7 +307,7 @@ class _CostItemFormState extends State<CostItemForm> {
                     return SelectableText(
                       UserFacingError.uiMessage(
                         snapshot.error,
-                        action: 'load data',
+                        action: 'cargar los datos',
                       ),
                     );
                   }
@@ -314,7 +315,7 @@ class _CostItemFormState extends State<CostItemForm> {
                   final categories = snapshot.data ?? [];
 
                   if (categories.isEmpty) {
-                    return const Text('No categories available');
+                    return const Text('No hay categorías disponibles');
                   }
 
                   // Set default if not already set
@@ -323,7 +324,7 @@ class _CostItemFormState extends State<CostItemForm> {
                   }
 
                   return StackedField(
-                    label: 'Category',
+                    label: 'Categoría',
                     child: DropdownButtonFormField<String>(
                       borderRadius: AppRadius.cardRadius,
                       initialValue: _selectedCategoryId,
@@ -363,7 +364,7 @@ class _CostItemFormState extends State<CostItemForm> {
                       },
                       validator: (value) {
                         if (value == null) {
-                          return 'Please select a category';
+                          return 'Selecciona una categoría';
                         }
                         return null;
                       },
@@ -375,7 +376,7 @@ class _CostItemFormState extends State<CostItemForm> {
 
               // Date picker
               StackedField(
-                label: 'Date',
+                label: 'Fecha',
                 child: InkWell(
                   onTap: () => _selectDate(context),
                   child: InputDecorator(
@@ -384,7 +385,7 @@ class _CostItemFormState extends State<CostItemForm> {
                       prefixIcon: Icon(Icons.calendar_today),
                     ),
                     child: Text(
-                      '${_selectedDate.month}/${_selectedDate.day}/${_selectedDate.year}',
+                      '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
                     ),
                   ),
                 ),
@@ -393,7 +394,7 @@ class _CostItemFormState extends State<CostItemForm> {
 
               // Notes field
               StackedField(
-                label: 'Notes (optional)',
+                label: 'Notas (opcional)',
                 child: TextFormField(
                   controller: _notesController,
                   maxLines: 3,
@@ -416,14 +417,14 @@ class _CostItemFormState extends State<CostItemForm> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'Total Cost:',
+                          'Coste total:',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         Text(
-                          '\$${((double.tryParse(_quantityController.text) ?? 0) * (double.tryParse(_unitPriceController.text) ?? 0)).toStringAsFixed(2)}',
+                          '${importe(((double.tryParse(_quantityController.text) ?? 0) * (double.tryParse(_unitPriceController.text) ?? 0)))}',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -444,7 +445,7 @@ class _CostItemFormState extends State<CostItemForm> {
                       onPressed: _isLoading
                           ? null
                           : () => Navigator.of(context).pop(),
-                      child: const Text('Cancel'),
+                      child: const Text('Cancelar'),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -457,7 +458,7 @@ class _CostItemFormState extends State<CostItemForm> {
                               width: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Save'),
+                          : const Text('Guardar'),
                     ),
                   ),
                 ],

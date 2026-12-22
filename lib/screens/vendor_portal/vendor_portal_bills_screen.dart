@@ -6,6 +6,7 @@ import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
 import '../../widgets/common/list_skeleton.dart';
 import 'vendor_portal_shell.dart';
+import '../../utils/currency_utils.dart';
 
 class VendorPortalBillsScreen extends StatefulWidget {
   const VendorPortalBillsScreen({super.key});
@@ -150,7 +151,7 @@ class _VendorPortalBillsScreenState extends State<VendorPortalBillsScreen> {
         return ListTile(
           title: Text(po['purchase_order_number'] as String? ?? 'PO'),
           subtitle: Text(
-              '${po['project_name'] ?? ""}  ·  \$${remaining.toStringAsFixed(2)} unbilled of \$${total.toStringAsFixed(2)}'),
+              '${po['project_name'] ?? ""}  ·  ${importe(remaining)} unbilled of ${importe(total)}'),
           trailing: TextButton(
             child: const Text('Bill'),
             onPressed: () async {
@@ -181,7 +182,7 @@ class _VendorPortalBillsScreenState extends State<VendorPortalBillsScreen> {
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('\$${(b['total'] as num?)?.toStringAsFixed(2) ?? "0.00"}',
+          Text('${(b['total'] as num?)?.toStringAsFixed(2) ?? "0.00"} €',
               style: const TextStyle(fontWeight: FontWeight.w600)),
           Text((status ?? '').toUpperCase(),
               style: const TextStyle(
@@ -314,7 +315,7 @@ class _SubmitBillDialogState extends State<_SubmitBillDialog> {
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'Amount',
-                  prefixText: '\$ ',
+                  prefixText: '€ ',
                   border: OutlineInputBorder(),
                 ),
                 validator: (v) {

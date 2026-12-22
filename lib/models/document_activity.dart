@@ -37,24 +37,24 @@ class DocumentActivity {
   }
 
   String get displayTitle {
-    final actor = actorName ?? actorEmail ?? 'Someone';
+    final actor = actorName ?? actorEmail ?? 'Alguien';
     switch (action) {
       case 'created':
-        return 'Document created';
+        return 'Documento creado';
       case 'sent':
-        return 'Document sent';
+        return 'Documento enviado';
       case 'viewed':
-        return 'Document viewed by $actor';
+        return 'Documento visto por $actor';
       case 'signed':
-        return 'Signed by $actor';
+        return 'Firmado por $actor';
       case 'denied':
-        return 'Denied by $actor';
+        return 'Denegado por $actor';
       case 'changes_requested':
-        return 'Changes requested by $actor';
+        return 'Cambios solicitados por $actor';
       case 'payment_initiated':
-        return 'Payment initiated';
+        return 'Pago iniciado';
       case 'payment_completed':
-        return 'Payment completed';
+        return 'Pago completado';
       default:
         return action;
     }

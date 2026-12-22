@@ -31,8 +31,8 @@ class BuildInfo {
 
   static String get fullLabel {
     final parts = <String>[
-      'Version: ${version.trim().isEmpty ? 'dev' : version.trim()}',
-      'Build: $shortSha',
+      'Versión: ${version.trim().isEmpty ? 'dev' : version.trim()}',
+      'Compilación: $shortSha',
     ];
     if (builtAt.trim().isNotEmpty) {
       parts.add('Built: ${builtAt.trim()}');

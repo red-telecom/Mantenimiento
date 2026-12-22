@@ -45,7 +45,7 @@ class TaskAssigneeAvatars extends StatelessWidget {
       // Read-only mode - just show avatars without click handler
       return Tooltip(
         message: _effectiveAssigneeIds.isEmpty
-            ? 'No assignees'
+            ? 'Sin responsables'
             : _getAssignedNames(),
         child: _buildAvatarContent(context),
       );
@@ -56,7 +56,7 @@ class TaskAssigneeAvatars extends StatelessWidget {
       borderRadius: BorderRadius.circular(avatarSize / 2),
       child: Tooltip(
         message: _effectiveAssigneeIds.isEmpty
-            ? 'Assign team members'
+            ? 'Asignar miembros del equipo'
             : _getAssignedNames(),
         child: _buildAvatarContent(context),
       ),
@@ -65,7 +65,7 @@ class TaskAssigneeAvatars extends StatelessWidget {
 
   String _getAssignedNames() {
     return _effectiveAssigneeIds
-        .map((id) => usersMap[id]?.displayName ?? usersMap[id]?.email ?? 'Unknown')
+        .map((id) => usersMap[id]?.displayName ?? usersMap[id]?.email ?? 'Desconocido')
         .join(', ');
   }
 
@@ -329,7 +329,7 @@ class _AssignmentPopupState extends State<_AssignmentPopup> {
                         const SizedBox(width: 8),
                         const Expanded(
                           child: Text(
-                            'Assign Team Members',
+                            'Asignar miembros del equipo',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
@@ -355,7 +355,7 @@ class _AssignmentPopupState extends State<_AssignmentPopup> {
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                     child: TextField(
                       decoration: InputDecoration(
-                        hintText: 'Search team members...',
+                        hintText: 'Buscar miembros del equipo...',
                         hintStyle: TextStyle(fontSize: 13, color: AppColors.textTertiary),
                         prefixIcon: const Icon(Icons.search, size: 18),
                         border: OutlineInputBorder(
@@ -387,7 +387,7 @@ class _AssignmentPopupState extends State<_AssignmentPopup> {
                             ),
                             const SizedBox(width: 10),
                             const Text(
-                              'Unassign all',
+                              'Quitar todas las asignaciones',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
@@ -405,7 +405,7 @@ class _AssignmentPopupState extends State<_AssignmentPopup> {
                         ? const Padding(
                             padding: EdgeInsets.all(AppSpacing.base),
                             child: Text(
-                              'No team members found',
+                              'No se han encontrado miembros del equipo',
                               style: TextStyle(color: AppColors.textTertiary),
                             ),
                           )
@@ -497,7 +497,7 @@ class _AssignmentPopupState extends State<_AssignmentPopup> {
 
   Widget _buildAutoAssignButton() {
     return Tooltip(
-      message: 'Auto-select based on skills & availability',
+      message: 'Seleccionar automáticamente según competencias y disponibilidad',
       child: InkWell(
         borderRadius: BorderRadius.circular(6),
         onTap: _isAutoAssigning ? null : _autoAssign,
@@ -517,7 +517,7 @@ class _AssignmentPopupState extends State<_AssignmentPopup> {
               ),
               const SizedBox(width: 4),
               Text(
-                'Auto',
+                'Automático',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -541,7 +541,7 @@ class _AssignmentPopupState extends State<_AssignmentPopup> {
       if (!mounted) return;
       if (proposal == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No matching team member found')),
+          const SnackBar(content: Text('No se ha encontrado ningún miembro del equipo adecuado')),
         );
         setState(() => _isAutoAssigning = false);
         return;
@@ -561,7 +561,7 @@ class _AssignmentPopupState extends State<_AssignmentPopup> {
         } catch (e) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Failed to assign: $e')),
+              SnackBar(content: Text('No se ha podido asignar: $e')),
             );
           }
         } finally {
@@ -573,7 +573,7 @@ class _AssignmentPopupState extends State<_AssignmentPopup> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                  '${proposal.proposedAssigneeName} is already assigned'),
+                  '${proposal.proposedAssigneeName} ya tiene la tarea asignada'),
             ),
           );
         }
@@ -582,7 +582,7 @@ class _AssignmentPopupState extends State<_AssignmentPopup> {
       if (mounted) {
         setState(() => _isAutoAssigning = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Auto-assign failed: $e')),
+          SnackBar(content: Text('No se ha podido asignar automáticamente: $e')),
         );
       }
     }
@@ -603,7 +603,7 @@ class _AssignmentPopupState extends State<_AssignmentPopup> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to unassign: $e')),
+          SnackBar(content: Text('No se ha podido quitar la asignación: $e')),
         );
       }
     } finally {
@@ -633,7 +633,7 @@ class _AssignmentPopupState extends State<_AssignmentPopup> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to update assignment: $e')),
+          SnackBar(content: Text('No se ha podido actualizar la asignación: $e')),
         );
       }
     } finally {

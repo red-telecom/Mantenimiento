@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/cost_item.dart';
 import '../models/project.dart';
 import '../theme/theme.dart';
+import '../utils/currency_utils.dart';
 
 class CostSummaryWidget extends StatelessWidget {
   final Project project;
@@ -76,7 +77,7 @@ class CostSummaryWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Cost Summary',
+              'Resumen de costes',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -86,13 +87,13 @@ class CostSummaryWidget extends StatelessWidget {
 
             // Material costs
             _buildCostRow(
-              'Material Costs',
+              'Costes de materiales',
               materialCosts,
               icon: Icons.construction,
               color: AppColors.info,
             ),
             _buildCostRow(
-              'Material Markup (${project.materialMarkupPercent.toStringAsFixed(0)}%)',
+              'Margen de materiales (${project.materialMarkupPercent.toStringAsFixed(0)}%)',
               materialMarkup,
               indent: true,
               color: AppColors.info,
@@ -101,13 +102,13 @@ class CostSummaryWidget extends StatelessWidget {
 
             // Costs
             _buildCostRow(
-              'Costs',
+              'Costes',
               laborCosts,
               icon: Icons.person,
               color: AppColors.success,
             ),
             _buildCostRow(
-              'Labor Markup (${project.laborMarkupPercent.toStringAsFixed(0)}%)',
+              'Margen de mano de obra (${project.laborMarkupPercent.toStringAsFixed(0)}%)',
               laborMarkup,
               indent: true,
               color: AppColors.success,
@@ -116,7 +117,7 @@ class CostSummaryWidget extends StatelessWidget {
 
             // Total
             _buildCostRow(
-              'Total with Markup',
+              'Total con margen',
               totalWithMarkup,
               icon: Icons.payments,
               color: AppColors.messageAccent,
@@ -137,7 +138,7 @@ class CostSummaryWidget extends StatelessWidget {
             // Cost items count
             const SizedBox(height: 16),
             Text(
-              '${costItems.length} cost items',
+              '${costItems.length} partidas de coste',
               style: TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary,
@@ -180,7 +181,7 @@ class CostSummaryWidget extends StatelessWidget {
             ),
           ),
           Text(
-            '\$${amount.toStringAsFixed(2)}',
+            '${importe(amount)}',
             style: TextStyle(
               fontSize: largeFontSize ? 18 : 14,
               fontWeight: bold ? FontWeight.bold : FontWeight.normal,
@@ -216,7 +217,7 @@ class CostSummaryWidget extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                isOverBudget ? 'Over Budget' : 'Under Budget',
+                isOverBudget ? 'Por encima del presupuesto' : 'Por debajo del presupuesto',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: statusColor,
@@ -230,18 +231,18 @@ class CostSummaryWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Budget: \$${budget.toStringAsFixed(2)}',
+                'Presupuesto: ${importe(budget)}',
                 style: const TextStyle(fontSize: 12),
               ),
               Text(
-                'Actual: \$${actual.toStringAsFixed(2)}',
+                'Real: ${importe(actual)}',
                 style: const TextStyle(fontSize: 12),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
-            '${isOverBudget ? "+" : ""}\$${variance.abs().toStringAsFixed(2)} (${variancePercent.abs().toStringAsFixed(1)}%)',
+            '${isOverBudget ? "+" : ""}${importe(variance.abs())} (${variancePercent.abs().toStringAsFixed(1)}%)',
             style: TextStyle(
               fontWeight: FontWeight.bold,
               color: statusColor,

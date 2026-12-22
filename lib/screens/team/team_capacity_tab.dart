@@ -88,7 +88,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
                           child: Text(
                             UserFacingError.uiMessage(
                               snapshot.error,
-                              action: 'load capacity',
+                              action: 'cargar la capacidad',
                             ),
                           ),
                         )
@@ -112,7 +112,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
-            'Capacity Planner',
+            'Planificador de capacidad',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -152,7 +152,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
               });
             },
             icon: const Icon(Icons.today),
-            label: const Text('Today'),
+            label: const Text('Hoy'),
           ),
           StreamBuilder<List<Project>>(
             stream: ServiceLocator.projectService.getProjects(
@@ -163,7 +163,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
               return DropdownButton<String?>(
                 borderRadius: AppRadius.cardRadius,
                 value: _projectId,
-                hint: Text('All ${projectTerminology.toLowerCase()}',
+                hint: Text('Todos los ${projectTerminology.toLowerCase()}',
                     style: TextStyle(color: chrome.scaffoldTextSecondary)),
                 style: TextStyle(color: chrome.scaffoldText),
                 dropdownColor: chrome.surface,
@@ -171,7 +171,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
                 items: [
                   DropdownMenuItem<String?>(
                     value: null,
-                    child: Text('All ${projectTerminology.toLowerCase()}'),
+                    child: Text('Todos los ${projectTerminology.toLowerCase()}'),
                   ),
                   ...projects.map(
                     (p) => DropdownMenuItem<String?>(
@@ -191,7 +191,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
               return DropdownButton<String?>(
                 borderRadius: AppRadius.cardRadius,
                 value: _memberId,
-                hint: Text('All members',
+                hint: Text('Todos los miembros',
                     style: TextStyle(color: chrome.scaffoldTextSecondary)),
                 style: TextStyle(color: chrome.scaffoldText),
                 dropdownColor: chrome.surface,
@@ -199,7 +199,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
                 items: [
                   const DropdownMenuItem<String?>(
                     value: null,
-                    child: Text('All members'),
+                    child: Text('Todos los miembros'),
                   ),
                   ...members.map(
                     (m) => DropdownMenuItem<String?>(
@@ -213,18 +213,18 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
             },
           ),
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: 'Actualizar',
             onPressed: () => setState(() {}),
             icon: Icon(Icons.refresh, color: chrome.scaffoldTextSecondary),
           ),
           OutlinedButton.icon(
             onPressed: _canRebalance ? _openAvailabilityManager : null,
             icon: const Icon(Icons.event_busy),
-            label: const Text('Manage Availability'),
+            label: const Text('Gestionar disponibilidad'),
           ),
           if (!_canRebalance)
             const Chip(
-              label: Text('Read-only'),
+              label: Text('Solo lectura'),
               avatar: Icon(Icons.lock_outline, size: 16),
             ),
         ],
@@ -234,7 +234,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
 
   Widget _buildContent(CapacitySnapshot snapshot) {
     if (snapshot.members.isEmpty) {
-      return const Center(child: Text('No members found for this workspace.'));
+      return const Center(child: Text('No se han encontrado miembros en este espacio de trabajo.'));
     }
 
     return Column(
@@ -256,12 +256,12 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Capacity Issues (${snapshot.issues.length})',
+              'Problemas de capacidad (${snapshot.issues.length})',
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             if (issues.isEmpty)
-              const Text('No overload or high-risk days in the selected range.')
+              const Text('No hay días con sobrecarga ni de alto riesgo en el intervalo seleccionado.')
             else
               ...issues.map((issue) {
                 final isOver = issue.issueType == 'over_capacity';
@@ -306,12 +306,12 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
           dataRowMinHeight: 44,
           dataRowMaxHeight: 48,
           columns: [
-            DataColumn(label: Text('Member', style: headingStyle)),
+            DataColumn(label: Text('Miembro', style: headingStyle)),
             ...dayHeaders.map(
               (d) => DataColumn(
                   label: Text(_formatShortDay(d), style: headingStyle)),
             ),
-            DataColumn(label: Text('Util', style: headingStyle)),
+            DataColumn(label: Text('Uso', style: headingStyle)),
           ],
           rows: snapshot.members.map((member) {
             return DataRow(
@@ -389,7 +389,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
     if (candidateTasks.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('No matching tasks found for this issue.'),
+          content: Text('No se han encontrado tareas relacionadas con este problema.'),
         ),
       );
       return;
@@ -412,7 +412,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
         return StatefulBuilder(
           builder: (context, setLocalState) {
             return AlertDialog(
-              title: const Text('Rebalance Workload'),
+              title: const Text('Reequilibrar carga de trabajo'),
               content: SizedBox(
                 width: 520,
                 child: Column(
@@ -422,7 +422,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
                     Text('${issue.displayName} • ${_formatDay(issue.date)}'),
                     const SizedBox(height: 10),
                     StackedField(
-                      label: 'Task',
+                      label: 'Tarea',
                       child: DropdownButtonFormField<Task>(
                         borderRadius: AppRadius.cardRadius,
                         initialValue: selectedTask,
@@ -446,11 +446,11 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
                       segments: const [
                         ButtonSegment(
                           value: 'reassign',
-                          label: Text('Reassign'),
+                          label: Text('Reasignar'),
                         ),
                         ButtonSegment(
                           value: 'shift',
-                          label: Text('Shift Date'),
+                          label: Text('Cambiar fecha'),
                         ),
                       ],
                       selected: {mode},
@@ -461,7 +461,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
                     const SizedBox(height: 10),
                     if (mode == 'reassign')
                       StackedField(
-                        label: 'New assignee',
+                        label: 'Nuevo responsable',
                         child: DropdownButtonFormField<String>(
                           borderRadius: AppRadius.cardRadius,
                           initialValue: targetAssignee,
@@ -481,7 +481,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
                       )
                     else
                       StackedField(
-                        label: 'Shift by',
+                        label: 'Desplazar',
                         child: DropdownButtonFormField<int>(
                           borderRadius: AppRadius.cardRadius,
                           initialValue: shiftByDays,
@@ -502,11 +502,11 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text('Cancel'),
+                  child: const Text('Cancelar'),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.of(context).pop(true),
-                  child: const Text('Apply'),
+                  child: const Text('Aplicar'),
                 ),
               ],
             );
@@ -550,13 +550,13 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Rebalance action applied')));
+      ).showSnackBar(const SnackBar(content: Text('Reequilibrio aplicado')));
       setState(() {});
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Failed to rebalance: $e')));
+      ).showSnackBar(SnackBar(content: Text('No se ha podido reequilibrar: $e')));
     }
   }
 
@@ -571,7 +571,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
     if (snapshot.members.isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('No members available.')));
+      ).showSnackBar(const SnackBar(content: Text('No hay miembros disponibles.')));
       return;
     }
 
@@ -649,11 +649,11 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
 
   static String _formatShortDay(DateTime day) {
     final weekday = ['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1];
-    return '$weekday ${day.month}/${day.day}';
+    return '$weekday ${day.day}/${day.month}';
   }
 
   static String _formatDay(DateTime day) =>
-      '${day.month}/${day.day}/${day.year}';
+      '${day.day}/${day.month}/${day.year}';
 }
 
 class _ManageAvailabilityDialog extends StatefulWidget {
@@ -751,7 +751,7 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
       final trimmed = _weeklyCapacityController.text.trim();
       final weekly = trimmed.isEmpty ? null : double.tryParse(trimmed);
       if (trimmed.isNotEmpty && weekly == null) {
-        throw Exception('Weekly capacity must be a number.');
+        throw Exception('La capacidad semanal debe ser un número.');
       }
       await ServiceLocator.capacityPlanningService.upsertMemberCapacity(
         workspaceId: widget.workspaceId,
@@ -762,12 +762,12 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Weekly capacity saved')));
+      ).showSnackBar(const SnackBar(content: Text('Capacidad semanal guardada')));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Failed to save capacity: $e')));
+      ).showSnackBar(SnackBar(content: Text('No se ha podido guardar la capacidad: $e')));
     } finally {
       if (mounted) {
         setState(() => _savingWeekly = false);
@@ -781,7 +781,7 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
     if (_exceptionEnd.isBefore(_exceptionStart)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('End date must be on or after start date'),
+          content: Text('La fecha de fin debe ser igual o posterior a la de inicio'),
         ),
       );
       return;
@@ -803,13 +803,13 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
       await _loadSelectedMember();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Availability saved')),
+        const SnackBar(content: Text('Disponibilidad guardada')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Failed to add exception: $e')));
+      ).showSnackBar(SnackBar(content: Text('No se ha podido añadir la excepción: $e')));
     } finally {
       if (mounted) {
         setState(() => _savingException = false);
@@ -826,13 +826,13 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
       await _loadSelectedMember();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Availability exception removed')),
+        const SnackBar(content: Text('Excepción de disponibilidad quitada')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Failed to remove exception: $e')));
+      ).showSnackBar(SnackBar(content: Text('No se ha podido quitar la excepción: $e')));
     }
   }
 
@@ -859,7 +859,7 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Manage Availability'),
+      title: const Text('Gestionar disponibilidad'),
       content: SizedBox(
         width: 700,
         child: SingleChildScrollView(
@@ -868,12 +868,12 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Adjust weekly capacity and time-off/partial-availability overrides for the selected range.',
+                'Ajusta la capacidad semanal y las excepciones por ausencia o disponibilidad parcial del intervalo seleccionado.',
                 style: TextStyle(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
               StackedField(
-                label: 'Crew member',
+                label: 'Miembro de la cuadrilla',
                 child: DropdownButtonFormField<String>(
                   borderRadius: AppRadius.cardRadius,
                   key: ValueKey(_selectedUserId),
@@ -906,7 +906,7 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
                     Expanded(
                       child: StackedField(
                         label:
-                            'Weekly capacity hours (blank = workspace default)',
+                            'Horas de capacidad semanal (en blanco = valor del espacio de trabajo)',
                         child: TextField(
                           controller: _weeklyCapacityController,
                           keyboardType: const TextInputType.numberWithOptions(
@@ -925,13 +925,13 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Save'),
+                          : const Text('Guardar'),
                     ),
                   ],
                 ),
                 const SizedBox(height: 18),
                 const Text(
-                  'Add Exception',
+                  'Añadir excepción',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
@@ -943,7 +943,7 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
                           current: _exceptionStart,
                           onPicked: (d) => setState(() => _exceptionStart = d),
                         ),
-                        child: Text('Start: ${_formatDay(_exceptionStart)}'),
+                        child: Text('Inicio: ${_formatDay(_exceptionStart)}'),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -953,20 +953,20 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
                           current: _exceptionEnd,
                           onPicked: (d) => setState(() => _exceptionEnd = d),
                         ),
-                        child: Text('End: ${_formatDay(_exceptionEnd)}'),
+                        child: Text('Fin: ${_formatDay(_exceptionEnd)}'),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 StackedField(
-                  label: 'Capacity level during exception',
+                  label: 'Nivel de capacidad durante la excepción',
                   child: DropdownButtonFormField<double>(
                     borderRadius: AppRadius.cardRadius,
                     initialValue: _exceptionMultiplier,
                     decoration: const InputDecoration(),
                     items: const [
-                      DropdownMenuItem(value: 0.0, child: Text('0% (Out)')),
+                      DropdownMenuItem(value: 0.0, child: Text('0% (ausente)')),
                       DropdownMenuItem(value: 0.25, child: Text('25%')),
                       DropdownMenuItem(value: 0.5, child: Text('50%')),
                       DropdownMenuItem(value: 0.75, child: Text('75%')),
@@ -981,7 +981,7 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
                 ),
                 const SizedBox(height: 8),
                 StackedField(
-                  label: 'Reason (optional)',
+                  label: 'Motivo (opcional)',
                   child: TextField(
                     controller: _reasonController,
                     decoration: const InputDecoration(),
@@ -999,18 +999,18 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.add),
-                    label: const Text('Add Exception'),
+                    label: const Text('Añadir excepción'),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Exceptions in range (${widget.rangeStart.month}/${widget.rangeStart.day} - ${widget.rangeEnd.month}/${widget.rangeEnd.day})',
+                  'Excepciones en el intervalo (${widget.rangeStart.day}/${widget.rangeStart.month} - ${widget.rangeEnd.day}/${widget.rangeEnd.month})',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 if (_exceptions.isEmpty)
                   Text(
-                    'No availability exceptions for ${_memberName(_selectedUserId ?? '')} in this range.',
+                    'No hay excepciones de disponibilidad de ${_memberName(_selectedUserId ?? '')} en este intervalo.',
                     style: TextStyle(color: AppColors.textSecondary),
                   )
                 else
@@ -1028,7 +1028,7 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
                           ? Text(ex.reason!)
                           : null,
                       trailing: IconButton(
-                        tooltip: 'Delete',
+                        tooltip: 'Eliminar',
                         onPressed: () => _deleteException(ex.id),
                         icon: const Icon(Icons.delete_outline),
                       ),
@@ -1042,7 +1042,7 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(_didUpdate),
-          child: const Text('Done'),
+          child: const Text('Terminada'),
         ),
       ],
     );
@@ -1051,5 +1051,5 @@ class _ManageAvailabilityDialogState extends State<_ManageAvailabilityDialog> {
   static DateTime _dayOnly(DateTime date) =>
       DateTime(date.year, date.month, date.day);
   static String _formatDay(DateTime day) =>
-      '${day.month}/${day.day}/${day.year}';
+      '${day.day}/${day.month}/${day.year}';
 }

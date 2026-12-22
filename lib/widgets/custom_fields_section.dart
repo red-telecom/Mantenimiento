@@ -148,7 +148,7 @@ class _CustomFieldsSectionState extends State<CustomFieldsSection> {
         const Padding(
           padding: EdgeInsets.fromLTRB(0, 24, 0, 8),
           child: Text(
-            'Custom Fields',
+            'Campos personalizados',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ),
@@ -160,7 +160,7 @@ class _CustomFieldsSectionState extends State<CustomFieldsSection> {
   }
 
   Widget _buildGroup(String? groupName, List<CustomFieldDefinition> defs) {
-    final title = groupName ?? 'Other';
+    final title = groupName ?? 'Otros';
     // Single-group case (or only "Other") doesn't need the expansion
     // chrome — render fields flat.
     final useExpansion =
@@ -201,7 +201,7 @@ class _CustomFieldsSectionState extends State<CustomFieldsSection> {
         title: Row(
           children: [
             const Text(
-              'Archived fields with values',
+              'Campos archivados con valores',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(width: 8),
@@ -268,7 +268,7 @@ class _CustomFieldsSectionState extends State<CustomFieldsSection> {
             borderRadius: BorderRadius.circular(AppRadius.xs),
           ),
           child: const Text(
-            'Archived',
+            'Archivado',
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
@@ -312,9 +312,9 @@ class _CustomFieldsSectionState extends State<CustomFieldsSection> {
 
   String? _requiredValidator(CustomFieldDefinition def, dynamic value) {
     if (!def.isRequired) return null;
-    if (value == null) return 'Required';
-    if (value is String && value.trim().isEmpty) return 'Required';
-    if (value is List && value.isEmpty) return 'Required';
+    if (value == null) return 'Obligatorio';
+    if (value is String && value.trim().isEmpty) return 'Obligatorio';
+    if (value is List && value.isEmpty) return 'Obligatorio';
     return null;
   }
 
@@ -349,7 +349,7 @@ class _CustomFieldsSectionState extends State<CustomFieldsSection> {
         final required = _requiredValidator(def, v);
         if (required != null) return required;
         if (v == null || v.trim().isEmpty) return null;
-        if (num.tryParse(v.trim()) == null) return 'Must be a number';
+        if (num.tryParse(v.trim()) == null) return 'Debe ser un número';
         return null;
       },
       onChanged: (v) {
@@ -403,7 +403,7 @@ class _CustomFieldsSectionState extends State<CustomFieldsSection> {
             errorText: state.errorText,
           ),
           child: Text(
-            display.isEmpty ? 'Select a date' : display,
+            display.isEmpty ? 'Selecciona una fecha' : display,
             style: TextStyle(
               color: display.isEmpty ? AppColors.textTertiary : null,
             ),
@@ -512,7 +512,7 @@ class _CustomFieldsSectionState extends State<CustomFieldsSection> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              raw ?? 'File upload UI coming soon',
+              raw ?? 'La subida de archivos estará disponible próximamente',
               style: TextStyle(
                 color: raw == null
                     ? AppColors.textTertiary

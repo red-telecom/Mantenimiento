@@ -91,10 +91,10 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
   _CatalogSkuEditMode _skuEditMode = _CatalogSkuEditMode.setValue;
 
   String? get _presetLabel => switch (widget.preset) {
-    CatalogMassEditPreset.category => 'Category',
-    CatalogMassEditPreset.costType => 'Cost Type',
-    CatalogMassEditPreset.unit => 'Unit',
-    CatalogMassEditPreset.pricing => 'Pricing',
+    CatalogMassEditPreset.category => 'Categoría',
+    CatalogMassEditPreset.costType => 'Tipo de coste',
+    CatalogMassEditPreset.unit => 'Unidad',
+    CatalogMassEditPreset.pricing => 'Precios',
     CatalogMassEditPreset.sku => 'SKU',
     null => null,
   };
@@ -182,16 +182,16 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Bulk Edit ${widget.items.length} Catalog Item${widget.items.length == 1 ? '' : 's'}',
+                          'Edición masiva de ${widget.items.length} ${widget.items.length == 1 ? 'artículo' : 'artículos'} del catálogo',
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         Text(
                           _presetLabel != null
-                              ? 'Focused on $_presetLabel cleanup${groupCount > 0 ? ' • $groupCount groups excluded' : ''}'
+                              ? 'Centrado en la revisión de $_presetLabel${groupCount > 0 ? ' • $groupCount grupos excluidos' : ''}'
                               : groupCount > 0
-                              ? '${editableItems.length} editable items, $groupCount groups excluded'
-                              : 'Select the fields to update',
+                              ? '${editableItems.length} artículos editables, $groupCount grupos excluidos'
+                              : 'Selecciona los campos que quieres actualizar',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: AppColors.textSecondary),
                         ),
@@ -216,33 +216,33 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildTextEditSection(
-                      title: 'Unit',
+                      title: 'Unidad',
                       isEnabled: _updateUnit,
                       onChanged: (value) {
                         setState(() => _updateUnit = value ?? false);
                       },
                       controller: _unitController,
-                      hintText: 'Set unit or leave blank to clear',
+                      hintText: 'Indica la unidad o déjalo en blanco para borrarla',
                     ),
                     const SizedBox(height: 16),
                     _buildTextEditSection(
-                      title: 'Category',
+                      title: 'Categoría',
                       isEnabled: _updateCategory,
                       onChanged: (value) {
                         setState(() => _updateCategory = value ?? false);
                       },
                       controller: _categoryController,
-                      hintText: 'Set category or leave blank to clear',
+                      hintText: 'Indica la categoría o déjalo en blanco para borrarla',
                     ),
                     const SizedBox(height: 16),
                     _buildTextEditSection(
-                      title: 'Cost Type',
+                      title: 'Tipo de coste',
                       isEnabled: _updateCostType,
                       onChanged: (value) {
                         setState(() => _updateCostType = value ?? false);
                       },
                       controller: _costTypeController,
-                      hintText: 'Set cost type or leave blank to clear',
+                      hintText: 'Indica el tipo de coste o déjalo en blanco para borrarlo',
                     ),
                     const SizedBox(height: 16),
                     _buildSkuSection(),
@@ -250,27 +250,27 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
                     _buildTaxableSection(),
                     const SizedBox(height: 16),
                     _buildNumberEditSection(
-                      title: 'Unit Cost',
+                      title: 'Coste unitario',
                       isEnabled: _updateUnitCost,
                       onChanged: (value) {
                         setState(() => _updateUnitCost = value ?? false);
                       },
                       controller: _unitCostController,
-                      hintText: 'Enter unit cost',
+                      hintText: 'Introduce el coste unitario',
                     ),
                     const SizedBox(height: 16),
                     _buildNumberEditSection(
-                      title: 'Unit Price',
+                      title: 'Precio unitario',
                       isEnabled: _updateUnitPrice,
                       onChanged: (value) {
                         setState(() => _updateUnitPrice = value ?? false);
                       },
                       controller: _unitPriceController,
-                      hintText: 'Enter unit price',
+                      hintText: 'Introduce el precio unitario',
                     ),
                     const SizedBox(height: 16),
                     _buildNumberEditSection(
-                      title: 'Markup %',
+                      title: '% de recargo',
                       isEnabled: _updateMarkup,
                       onChanged: (value) {
                         setState(() {
@@ -279,12 +279,12 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
                         });
                       },
                       controller: _markupController,
-                      hintText: 'Enter markup percent',
+                      hintText: 'Introduce el porcentaje de margen sobre coste',
                     ),
                     if (_updateMarkup) ...[
                       const SizedBox(height: 8),
                       Text(
-                        'Markup recalculates price from the current or edited unit cost.',
+                        'El margen sobre coste recalcula el precio a partir del coste unitario actual o editado.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -292,7 +292,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
                     ],
                     const SizedBox(height: 16),
                     _buildNumberEditSection(
-                      title: 'Margin %',
+                      title: '% de margen',
                       isEnabled: _updateMargin,
                       onChanged: (value) {
                         setState(() {
@@ -301,12 +301,12 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
                         });
                       },
                       controller: _marginController,
-                      hintText: 'Enter margin percent (< 100)',
+                      hintText: 'Introduce el porcentaje de margen (< 100)',
                     ),
                     if (_updateMargin) ...[
                       const SizedBox(height: 8),
                       Text(
-                        'Margin recalculates price from the current or edited unit cost.',
+                        'El margen recalcula el precio a partir del coste unitario actual o editado.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -333,7 +333,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
               child: Row(
                 children: [
                   Text(
-                    '${editableItems.length} item${editableItems.length == 1 ? '' : 's'} will be updated',
+                    'Se ${editableItems.length == 1 ? 'actualizará' : 'actualizarán'} ${editableItems.length} ${editableItems.length == 1 ? 'artículo' : 'artículos'}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -343,7 +343,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
                     onPressed: _isSaving
                         ? null
                         : () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
@@ -356,7 +356,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Apply Changes'),
+                        : const Text('Aplicar cambios'),
                   ),
                 ],
               ),
@@ -423,7 +423,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
 
   Widget _buildTaxableSection() {
     return _buildSectionShell(
-      title: 'Taxable',
+      title: 'Sujeto a impuestos',
       isEnabled: _updateTaxable,
       onChanged: (value) {
         setState(() => _updateTaxable = value ?? false);
@@ -439,8 +439,8 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
           ),
         ),
         items: const [
-          DropdownMenuItem<bool>(value: true, child: Text('Taxable')),
-          DropdownMenuItem<bool>(value: false, child: Text('Non-taxable')),
+          DropdownMenuItem<bool>(value: true, child: Text('Sujeto a impuestos')),
+          DropdownMenuItem<bool>(value: false, child: Text('Exento de impuestos')),
         ],
         onChanged: _updateTaxable
             ? (value) {
@@ -466,12 +466,12 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
             segments: const [
               ButtonSegment<_CatalogSkuEditMode>(
                 value: _CatalogSkuEditMode.setValue,
-                label: Text('Set Value'),
+                label: Text('Indicar valor'),
                 icon: Icon(Icons.edit_outlined, size: 16),
               ),
               ButtonSegment<_CatalogSkuEditMode>(
                 value: _CatalogSkuEditMode.generateSequence,
-                label: Text('Generate'),
+                label: Text('Generar'),
                 icon: Icon(Icons.auto_awesome_outlined, size: 16),
               ),
             ],
@@ -488,7 +488,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
               controller: _skuController,
               enabled: _updateSku,
               decoration: InputDecoration(
-                hintText: 'Set SKU or leave blank to clear',
+                hintText: 'Indica el SKU o déjalo en blanco para borrarlo',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
@@ -510,7 +510,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
                         controller: _skuPrefixController,
                         enabled: _updateSku,
                         decoration: InputDecoration(
-                          labelText: 'Prefix',
+                          labelText: 'Prefijo',
                           hintText: 'CAB',
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -532,7 +532,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         decoration: InputDecoration(
-                          labelText: 'Start',
+                          labelText: 'Inicio',
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
@@ -553,7 +553,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         decoration: InputDecoration(
-                          labelText: 'Pad',
+                          labelText: 'Relleno',
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
@@ -568,7 +568,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Generates sequential SKUs like ${_skuSequenceExample()} in name order.',
+                  'Genera SKU correlativos como ${_skuSequenceExample()} por orden de nombre.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -604,15 +604,14 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Also push these changes into open jobs',
+                  'Aplicar también estos cambios a los proyectos abiertos',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Matches budget items by name on active, on-hold, and awarded '
-                  'projects. Contracted (approved) items are left untouched.',
+                  'Busca coincidencias por nombre en las partidas de presupuesto de proyectos activos, en pausa y adjudicados. Los artículos contratados (aprobados) no se modifican.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -685,42 +684,42 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
         : null;
 
     if (_updateUnitCost && parsedUnitCost == null) {
-      _showError('Enter a valid unit cost.');
+      _showError('Introduce un coste unitario válido.');
       return;
     }
     if (_updateUnitCost && parsedUnitCost != null && parsedUnitCost < 0) {
-      _showError('Unit cost cannot be negative.');
+      _showError('El coste unitario no puede ser negativo.');
       return;
     }
     if (_updateUnitPrice && parsedUnitPrice == null) {
-      _showError('Enter a valid unit price.');
+      _showError('Introduce un precio unitario válido.');
       return;
     }
     if (_updateUnitPrice && parsedUnitPrice != null && parsedUnitPrice < 0) {
-      _showError('Unit price cannot be negative.');
+      _showError('El precio unitario no puede ser negativo.');
       return;
     }
     if (_updateMarkup && parsedMarkup == null) {
-      _showError('Enter a valid markup value.');
+      _showError('Introduce un margen sobre coste válido.');
       return;
     }
     if (_updateMargin && parsedMargin == null) {
-      _showError('Enter a valid margin value.');
+      _showError('Introduce un margen válido.');
       return;
     }
     if (_updateMargin && parsedMargin != null && parsedMargin >= 100) {
-      _showError('Margin must be less than 100%.');
+      _showError('El margen debe ser inferior al 100%.');
       return;
     }
     if (_updateSku && _skuEditMode == _CatalogSkuEditMode.generateSequence) {
       if (parsedSkuStart == null || parsedSkuStart < 0) {
-        _showError('Enter a valid SKU starting number.');
+        _showError('Introduce un número inicial de SKU válido.');
         return;
       }
       if (parsedSkuPadWidth == null ||
           parsedSkuPadWidth < 1 ||
           parsedSkuPadWidth > 12) {
-        _showError('Enter a SKU pad width between 1 and 12.');
+        _showError('Introduce una longitud de relleno del SKU entre 1 y 12.');
         return;
       }
     }
@@ -815,9 +814,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
               content: Text(
-                'Catalog updated. Cascade was skipped because the selected '
-                'rows produced different per-row prices — apply a fixed '
-                'unit price or cost to push a uniform change to open jobs.',
+                'Catálogo actualizado. No se han propagado los cambios porque las filas seleccionadas dan precios distintos en cada una: aplica un precio o coste unitario fijo para llevar un cambio uniforme a los proyectos abiertos.',
               ),
               behavior: SnackBarBehavior.floating,
             ));
@@ -828,11 +825,8 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
             final summary = await widget.onCascadeToOpenJobs!(ids, overrides);
             if (mounted) {
               final msg = summary.matchedBudgetItems == 0
-                  ? 'Catalog updated. No matching open-job items found to update.'
-                  : 'Catalog updated. Also updated ${summary.matchedBudgetItems} '
-                        'budget item${summary.matchedBudgetItems == 1 ? '' : 's'} '
-                        'across ${summary.touchedOpenProjects} open '
-                        'project${summary.touchedOpenProjects == 1 ? '' : 's'}.';
+                  ? 'Catálogo actualizado. No se han encontrado artículos coincidentes en proyectos abiertos.'
+                  : 'Catálogo actualizado. También ${summary.matchedBudgetItems == 1 ? 'se ha actualizado' : 'se han actualizado'} ${summary.matchedBudgetItems} ${summary.matchedBudgetItems == 1 ? 'partida de presupuesto' : 'partidas de presupuesto'} en ${summary.touchedOpenProjects} ${summary.touchedOpenProjects == 1 ? 'proyecto abierto' : 'proyectos abiertos'}.';
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text(msg),
                 behavior: SnackBarBehavior.floating,
@@ -840,7 +834,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
             }
           } catch (e) {
             if (mounted) {
-              _showError('Catalog saved, but cascade to open jobs failed: $e');
+              _showError('Catálogo guardado, pero no se han podido propagar los cambios a los proyectos abiertos: $e');
             }
           }
         }
@@ -850,7 +844,7 @@ class _CatalogMassEditDialogState extends State<_CatalogMassEditDialog> {
       Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
-      _showError('Failed to apply bulk edit: $e');
+      _showError('No se ha podido aplicar la edición masiva: $e');
       setState(() => _isSaving = false);
     }
   }

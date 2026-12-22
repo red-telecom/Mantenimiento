@@ -182,7 +182,7 @@ class WorkspaceMemberService {
                 ? List<String>.from(workspaceData['enabledNavigationTabs'] as List)
                 : const [],
             showBusinessDaysOnly: workspaceData['showBusinessDaysOnly'] as bool? ?? false,
-            currencyCode: workspaceData['currencyCode'] as String? ?? 'USD',
+            currencyCode: workspaceData['currencyCode'] as String? ?? 'EUR',
             hourlyRate: member.hourlyRate,
             defaultHourlyRate: (workspaceData['hourlyRate'] as num?)?.toDouble(),
             weeklyWage: member.weeklyWage,

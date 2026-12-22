@@ -11,7 +11,7 @@ class TreeRowAddButton extends StatelessWidget {
     required this.onAddItem,
     required this.onAddGroup,
     this.onEnsureExpanded,
-    this.tooltip = 'Add to group',
+    this.tooltip = 'Añadir al grupo',
   });
 
   final bool isExpanded;
@@ -62,7 +62,7 @@ class TreeRowAddButton extends StatelessWidget {
             children: [
               Icon(Icons.add, size: 18),
               SizedBox(width: 8),
-              Text('Add item'),
+              Text('Añadir elemento'),
             ],
           ),
         ),
@@ -72,7 +72,7 @@ class TreeRowAddButton extends StatelessWidget {
             children: [
               Icon(Icons.create_new_folder_outlined, size: 18),
               SizedBox(width: 8),
-              Text('Add group'),
+              Text('Añadir grupo'),
             ],
           ),
         ),

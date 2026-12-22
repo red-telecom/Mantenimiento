@@ -98,7 +98,7 @@ class _VendorWizardDialogState extends State<_VendorWizardDialog> {
               // Header with title and close button
               FormPopupHeader(
                 icon: _isEditMode ? Icons.edit : Icons.store_mall_directory,
-                title: _isEditMode ? 'Edit Vendor' : 'Create New Vendor',
+                title: _isEditMode ? 'Editar contrata' : 'Crear contrata',
                 onClose: () => Navigator.of(context).pop(),
               ),
               // Wizard content
@@ -149,7 +149,7 @@ class _VendorFormBottomSheet extends StatelessWidget {
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(20)),
                   icon: Icons.store_mall_directory,
-                  title: 'Create New Vendor',
+                  title: 'Crear contrata',
                   onClose: () => Navigator.of(context).pop(),
                 ),
                 Expanded(
@@ -164,7 +164,7 @@ class _VendorFormBottomSheet extends StatelessWidget {
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(20)),
                   icon: Icons.edit,
-                  title: 'Edit Vendor',
+                  title: 'Editar contrata',
                   onClose: () => Navigator.of(context).pop(),
                 ),
                 Expanded(

@@ -1691,7 +1691,7 @@ class _AiProjectSetupWizardState extends State<AiProjectSetupWizard> {
                         }
                       },
                       child: Text(
-                        '${_startDate.month}/${_startDate.day}/${_startDate.year}',
+                        '${_startDate.day}/${_startDate.month}/${_startDate.year}',
                       ),
                     ),
                   ],

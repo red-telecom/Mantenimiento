@@ -178,7 +178,7 @@ class ProjectHoverTooltip extends StatelessWidget {
         _buildInfoChip(
           icon: Icons.play_arrow,
           iconColor: theme.colorScheme.primary,
-          label: DateFormat('MMM d, yyyy').format(project.startDate!),
+          label: DateFormat('d MMM yyyy').format(project.startDate!),
         ),
       );
     }
@@ -190,7 +190,7 @@ class ProjectHoverTooltip extends StatelessWidget {
         _buildInfoChip(
           icon: Icons.flag,
           iconColor: isOverdue ? AppColors.error : theme.colorScheme.primary,
-          label: DateFormat('MMM d, yyyy')
+          label: DateFormat('d MMM yyyy')
               .format(project.targetCompletionDate!),
           labelColor: isOverdue ? AppColors.error : null,
         ),
@@ -204,7 +204,7 @@ class ProjectHoverTooltip extends StatelessWidget {
         _buildInfoChip(
           icon: Icons.schedule,
           iconColor: AppColors.textSecondary,
-          label: '$totalDays days',
+          label: '$totalDays días',
         ),
       );
     }
@@ -214,7 +214,7 @@ class ProjectHoverTooltip extends StatelessWidget {
         _buildInfoChip(
           icon: Icons.calendar_today,
           iconColor: AppColors.textTertiary,
-          label: 'No dates set',
+          label: 'Sin fechas',
         ),
       );
     }
@@ -271,7 +271,7 @@ class ProjectHoverTooltip extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'Tasks (${metrics.completedCount}/${metrics.totalCount})',
+                'Tareas (${metrics.completedCount}/${metrics.totalCount})',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -307,7 +307,7 @@ class ProjectHoverTooltip extends StatelessWidget {
                 Icon(Icons.warning_amber, size: 12, color: AppColors.error),
                 const SizedBox(width: 4),
                 Text(
-                  '${metrics.overdueCount} overdue',
+                  '${metrics.overdueCount} vencidas',
                   style: const TextStyle(
                     fontSize: 10,
                     color: AppColors.error,

@@ -120,7 +120,7 @@ class Conversation {
       // Fall through to error below.
     }
 
-    throw ArgumentError('Invalid timestamp value: $value');
+    throw ArgumentError('Valor de marca de tiempo no válido: $value');
   }
 
   Map<String, dynamic> toJson() {
@@ -207,7 +207,7 @@ class Conversation {
       (id) => id != currentUserId,
       orElse: () => '',
     );
-    return participantNames[otherParticipantId] ?? 'Unknown';
+    return participantNames[otherParticipantId] ?? 'Desconocido';
   }
 
   // Helper to get the other participant's ID in a direct conversation
