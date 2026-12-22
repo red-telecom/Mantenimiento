@@ -181,9 +181,9 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 ## 2026-12-22 — Rendimiento con volumen y revisión de ventanas (MR-046, MR-014, MR-051)
 
 - Los permisos de lectura se calculan una vez por consulta y no en cada fila. Con 15.000 órdenes, 10.000 activos y 5.000 incidencias inventadas, las órdenes terminadas pasan de 3,8 s a 19 ms y el centro de operaciones de 2,6 s a 77 ms. Los casos de permisos dan el mismo resultado.
-- El recorrido con sesión abre también 73 ventanas, menús y formularios: sin errores ni textos en inglés.
+- El recorrido con sesión abre también unas 70 ventanas, menús y formularios: sin errores ni textos en inglés.
 - Las direcciones y la zona que se mira en los mapas heredados se enviaban a OpenStreetMap. Queda desactivado; se activa al compilar con `MAPAS_EXTERNOS`, si se autoriza. Sin ello no hay sugerencias de direcciones ni localización automática. El mapa de red no cambia.
 
-**Verificación:** `supabase/tests/volumen.sql`, que falla sin la mejora y pasa con ella, y 630 casos de permisos sin fallos, sobre la base real con reversión. Despliegue pendiente.
+**Verificación:** `supabase/tests/volumen.sql`, que falla sin la mejora y pasa con ella, y 630 casos de permisos sin fallos, sobre la base real con reversión. Desplegado `5d80d64` con copia previa: reglas correctas, restauración con 267 huellas iguales en 24 s y comprobación del servidor sin fallos.
 
 **NEXT:** ficheros de muestra Q-002 a Q-005 para el parte de contrata, las partidas, el fichero final y la propiedad del material.
