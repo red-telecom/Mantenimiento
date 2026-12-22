@@ -187,30 +187,30 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-015 — Catálogo de zonas administrativas y zonas operativas
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-004, MR-008, MR-009 · Función propuesta: Backend/Flutter.
+- [ ] **P0 · En curso** · Dependencias: MR-004, MR-008, MR-009 · Función propuesta: Backend/Flutter.
 - **Trabajo:** CRUD jerarquía CCAA/provincia/localidad y agrupación operativa independiente; vigencia, responsable, restricciones de consistencia y permisos; importación geográfica solo tras fuente aprobada.
 - **Candidato de reutilización / diseño:** workspaces/settings, project/customer location y UI de catálogos como soporte.
 - **Aceptación y pruebas:** Crear, editar, desactivar y validar jerarquía/ámbitos; conservar histórico y no duplicar ubicaciones por agrupaciones.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Tabla `zonas` con jerarquía comunidad/provincia/localidad y zonas operativas que las agrupan, pantalla en Ajustes, auditoría y permisos. Pruebas: `supabase/tests/zonas.sql` y matriz de permisos. Pendiente: verla desplegada y la fuente geográfica que apruebe Fibraport.
 
 ### MR-016 — Catálogo de infraestructura y tipos de activos
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-004, MR-008, MR-009 · Función propuesta: Backend/Flutter.
+- [ ] **P0 · En curso** · Dependencias: MR-004, MR-008, MR-009 · Función propuesta: Backend/Flutter.
 - **Trabajo:** Backhaul y FTTH como semillas editables, subtipos/atributos de activo configurables, tipologías, formularios y reglas de vigencia; no fijar topología real sin levantamiento.
 - **Candidato de reutilización / diseño:** asset_category_config, Asset, Property/Project.
 - **Aceptación y pruebas:** Añadir tercer tipo sin cambio de código; configurar subtipos y vigencia; impedir borrado de referencias, probar permisos.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Tipos y subtipos editables, con Backhaul y FTTH como semilla; añadir un tercero no requiere código y uno en uso no se borra. Pendiente: atributos y formularios por tipo.
 
 ### MR-017 — Asignaciones N:M zona–infraestructura
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-015, MR-016 · Función propuesta: Backend/Flutter.
+- [ ] **P0 · En curso** · Dependencias: MR-015, MR-016 · Función propuesta: Backend/Flutter.
 - **Trabajo:** Relacionar zona(s), tipo(s), responsable y vigencia; controlar solapamientos, tramos multiámbito y ámbito operativo/administrativo; conservar historial.
 - **Candidato de reutilización / diseño:** modelos y pantallas de configuración/roles.
 - **Aceptación y pruebas:** Una zona con Backhaul y FTTH; un tipo en varias zonas; desactivar sin perder histórico; probar conflictos y autorización.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Asignación de tipos a zonas con fechas; la base rechaza solapes y conserva el histórico. Pendiente: verla desplegada y asignar responsable desde la pantalla.
 
 ### MR-018 — Inventario mínimo de activos y tramos FTTH/Backhaul
 
