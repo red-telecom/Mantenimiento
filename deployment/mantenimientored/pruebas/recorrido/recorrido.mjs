@@ -13,7 +13,7 @@ const visibles = {
   plantillas: '/templates', formularios: '/field-forms', 'formulario-nuevo': '/field-forms/new', archivos: '/files', 'documento-nuevo': '/documents/create',
   informes: '/reports', mensajes: '/messages', avisos: '/notifications', perfil: '/profile', ayuda: '/help', ajustes: '/workspaces/settings',
   invitar: '/settings/invite', auditoria: '/settings/audit', roles: '/settings/role-templates', permisos: '/settings/permission-matrix',
-  automatizaciones: '/settings/automations', 'campos-propios': '/settings/custom-fields', numeracion: '/settings/document-numbering',
+  automatizaciones: '/settings/automations', 'campos-propios': '/settings/custom-fields', numeracion: '/settings/document-numbering', zonas: '/settings/zones',
 };
 const ocultas = ['/financials', '/vehicles', '/time-tracking', '/opportunities', '/ai-assistant', `/projects/${P}03/budget`, `/projects/${P}03/plans`, '/settings/api-keys'];
 const ingles = /\b(the|and|with|your|you|this|for|from|not|are|has|add|new|create|edit|delete|save|cancel|search|loading|settings|team|tasks?|projects?|customers?|vendors?|files?|status|due|details|overview|unknown|failed|select|view|all|none|no \w+ yet)\b/i;

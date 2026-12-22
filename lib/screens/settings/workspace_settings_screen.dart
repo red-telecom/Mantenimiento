@@ -2065,6 +2065,18 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       ),
     );
 
+    final zonasCard = Card(
+      child: ListTile(
+        leading: const Icon(Icons.map_outlined),
+        title: const Text('Zonas e infraestructura'),
+        subtitle: const Text(
+          'Comunidades, provincias, localidades y zonas operativas, con la infraestructura que tiene cada una.',
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/settings/zones'),
+      ),
+    );
+
     final customFieldsCard = Card(
       child: ListTile(
         leading: const Icon(Icons.dynamic_form),
