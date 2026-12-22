@@ -131,3 +131,12 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 **Verificación en la instalación con `e44f4f2`:** 423 casos de permisos sin fallos; zonas, SLA, incidencias, asignaciones y material correctos; restauración con 234 huellas iguales en 23 s; comprobación del servidor sin fallos; acceso ajeno a la red autorizada, 403. El recorrido con sesión no encontró textos en inglés. Los diálogos de adjuntar y de elegir responsable no salen en sus capturas.
 
 **NEXT:** ficheros de muestra Q-002 a Q-004 para el parte de contrata, las partidas y el fichero final.
+
+## 2026-12-22 — Avisos de cobertura de SLA (MR-022)
+
+- La pantalla de SLA avisa de las zonas con infraestructura que quedarían sin plazo: sin regla, con reglas en conflicto o con una política sin versión vigente.
+- Desplegado `c1c90ca` con copia previa y una migración.
+
+**Verificación en la instalación:** 431 casos de permisos sin fallos; zonas, SLA, incidencias, asignaciones y material correctos; restauración con 237 huellas iguales en 24 s; comprobación del servidor sin fallos. El recorrido abre el detalle del aviso en escritorio y móvil.
+
+**NEXT:** ficheros de muestra Q-002 a Q-004 (MR-003) y datos de red y SLA (MR-004).
