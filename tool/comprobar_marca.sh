@@ -11,7 +11,7 @@ if [ $# = 0 ]; then
     ':!docs/BACKLOG.md' ':!docs/PROJECT_MASTER.md' ':!docs/KNOWLEDGE_BASE*' ':!docs/adr' ':!supabase/migrations' ':!tool/comprobar_marca.sh' |
     grep -vE "$tecnico|$aviso" || true)
 else
-  restos=$(grep -raoiE --include='*.js' --include='*.html' --include='*.json' ".{0,60}($marca).{0,60}" "$1" | grep -vE "$tecnico|FieldFleet, © TaskFleet" || true)
+  restos=$(grep -raoiE --include='*.js' --include='*.html' --include='*.json' ".{0,60}($marca).{0,60}" "$1" | grep -vE "$tecnico|FieldFleet, (©|\\xa9) TaskFleet" || true)
 fi
 [ -z "$restos" ] || { echo "Marca heredada:"; echo "$restos"; exit 1; }
 echo "Sin marcas heredadas"
