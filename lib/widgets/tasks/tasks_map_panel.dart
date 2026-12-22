@@ -180,7 +180,7 @@ class _TasksMapPanelState extends State<TasksMapPanel> {
       children: [
         TileLayer(
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'com.taskfleet.ai',
+          userAgentPackageName: 'es.mantenimientored.app',
           tileProvider: CancellableNetworkTileProvider(),
         ),
         MarkerLayer(

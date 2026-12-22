@@ -71,7 +71,7 @@ void main() {
 
     test('prefers numeric street parts over a leading place name', () {
       const input =
-          'FieldFleet HQ, 123, Example Street, Exampleville, Example Region, Ontario, A1A 1A1, Canada';
+          'MantenimientoRed HQ, 123, Example Street, Exampleville, Example Region, Ontario, A1A 1A1, Canada';
 
       expect(
         AddressFormatter.condense(input),

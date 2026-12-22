@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:taskfleet_ops/config/beta_signup_config.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/theme.dart';
@@ -38,7 +36,6 @@ class _SignupScreenState extends State<SignupScreen> {
   final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
-  bool _agreedToTerms = false;
 
   @override
   void initState() {
@@ -95,18 +92,6 @@ class _SignupScreenState extends State<SignupScreen> {
   Future<void> _handleSignup() async {
     if (!widget.allowSignup) {
       _showSignupClosedMessage();
-      return;
-    }
-
-    if (!_agreedToTerms) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Please agree to the Terms of Service and Privacy Policy',
-          ),
-          backgroundColor: AppColors.warning,
-        ),
-      );
       return;
     }
 
@@ -180,18 +165,6 @@ class _SignupScreenState extends State<SignupScreen> {
   Future<void> _handleGoogleSignIn() async {
     if (!widget.allowSignup) {
       _showSignupClosedMessage();
-      return;
-    }
-
-    if (!_agreedToTerms) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Please agree to the Terms of Service and Privacy Policy',
-          ),
-          backgroundColor: AppColors.warning,
-        ),
-      );
       return;
     }
 
@@ -466,79 +439,6 @@ class _SignupScreenState extends State<SignupScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 20),
-
-                                // Terms checkbox
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    SizedBox(
-                                      height: 24,
-                                      width: 24,
-                                      child: Checkbox(
-                                        value: _agreedToTerms,
-                                        onChanged: (value) {
-                                          setState(() {
-                                            _agreedToTerms = value ?? false;
-                                          });
-                                        },
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: RichText(
-                                        text: TextSpan(
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                color: AppColors.textSecondary,
-                                              ),
-                                          children: [
-                                            const TextSpan(
-                                              text: 'I agree to the ',
-                                            ),
-                                            TextSpan(
-                                              text: 'Terms of Service',
-                                              style: TextStyle(
-                                                color: Theme.of(
-                                                  context,
-                                                ).primaryColor,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                              recognizer: TapGestureRecognizer()
-                                                ..onTap = () => launchUrl(
-                                                      Uri.parse(
-                                                        'https://example.com/terms/',
-                                                      ),
-                                                      mode: LaunchMode
-                                                          .externalApplication,
-                                                    ),
-                                            ),
-                                            const TextSpan(text: ' and '),
-                                            TextSpan(
-                                              text: 'Privacy Policy',
-                                              style: TextStyle(
-                                                color: Theme.of(
-                                                  context,
-                                                ).primaryColor,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                              recognizer: TapGestureRecognizer()
-                                                ..onTap = () => launchUrl(
-                                                      Uri.parse(
-                                                        'https://example.com/privacy/',
-                                                      ),
-                                                      mode: LaunchMode
-                                                          .externalApplication,
-                                                    ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 24),
 
                                 // Sign up button
                                 Consumer<AuthProvider>(

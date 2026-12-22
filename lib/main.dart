@@ -14,7 +14,6 @@ import 'widgets/nav_breadcrumb_bar.dart';
 import 'package:provider/provider.dart';
 import 'package:url_strategy/url_strategy.dart';
 import 'config/supabase_config.dart';
-import 'config/demo_config.dart';
 import 'providers/auth_provider.dart';
 import 'theme/theme.dart';
 import 'providers/reporting_provider.dart';
@@ -24,7 +23,6 @@ import 'router.dart';
 import 'utils/app_logger.dart';
 import 'utils/web_magic_link_consumer.dart';
 import 'widgets/common/connectivity_banner.dart';
-import 'widgets/common/read_only_demo_banner.dart';
 import 'widgets/error_screen.dart';
 import 'services/deep_link_handler.dart';
 import 'services/push_service.dart';
@@ -118,32 +116,6 @@ Future<void> _maybeSignInUiTestUser() async {
   await authService.signIn(email: _uiTestEmail, password: _uiTestPassword);
 }
 
-Future<void> _maybeSignInReadOnlyDemoUser() async {
-  if (!DemoConfig.isReadOnly) return;
-  if (!DemoConfig.hasCredentials) {
-    throw StateError(
-      'READ_ONLY_DEMO requires DEMO_EMAIL and DEMO_PASSWORD dart-defines.',
-    );
-  }
-
-  final authService = ServiceLocator.authService as dynamic;
-  final currentUser = authService.currentUser;
-  if (currentUser?.email == DemoConfig.email) {
-    AppLogger.info('Read-only demo user already signed in');
-    return;
-  }
-
-  if (currentUser != null) {
-    await authService.signOut();
-  }
-
-  AppLogger.info('Signing in public read-only demo user');
-  await authService.signIn(
-    email: DemoConfig.email,
-    password: DemoConfig.password,
-  );
-}
-
 void main() async {
   runZonedGuarded<Future<void>>(
     () async {
@@ -192,7 +164,6 @@ void main() async {
       }
 
       await _maybeSignInUiTestUser();
-      await _maybeSignInReadOnlyDemoUser();
 
       // Global error handling
       FlutterError.onError = (errorDetails) {
@@ -390,9 +361,7 @@ class _MyAppState extends State<MyApp> {
                 ),
               );
             }
-            return ReadOnlyDemoBanner(
-              child: ConnectivityBanner(child: child!),
-            );
+            return ConnectivityBanner(child: child!);
           },
         ),
       ),

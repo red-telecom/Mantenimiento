@@ -54,7 +54,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 - [x] **P0 · Cerrada (22/12/2026)** · Dependencias: MR-001 · Función propuesta: Infraestructura.
 - **Trabajo:** Verificar recursos reales, acceso autorizado, proveedor/ubicación, identidad del entorno, estado vacío y preparación del VPS definitivo preoperativo; sin otro entorno. Claude Code configura acceso dedicado; no habilitar clientes o datos reales.
-- **Candidato de reutilización / diseño:** ADR-0001; deployment/ como ejemplo.
+- **Candidato de reutilización / diseño:** ADR-0001; deployment/mantenimientored/.
 - **Aceptación y pruebas:** Inventario privado verificado, VPS definitivo preoperativo con acceso restringido y criterios de acceso; dominio comprado no equivale a DNS/SSL.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** VPS verificado por la API del proveedor y por SSH: titularidad, recursos (4 vCPU, 8 GB, 75 GB), Ubuntu 26.04 y ausencia de cargas o datos. Acceso solo con clave dedicada. Dominio y subdominio de API en DNS con TLS válido. Acceso operado por SSH desde Claude Code; no se ha instalado un servidor MCP de terceros. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
@@ -103,7 +103,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 - [ ] **P0 · En curso** · Dependencias: MR-002 · Función propuesta: Plataforma/Flutter.
 - **Trabajo:** Fijar Flutter/Dart, CLI/runtime Supabase, dependencias e imágenes revisadas; reproducir build web y seleccionar plataformas móviles a validar.
-- **Candidato de reutilización / diseño:** pubspec.yaml, pubspec.lock, .github/workflows/ci.yml, deployment/.
+- **Candidato de reutilización / diseño:** pubspec.yaml, pubspec.lock, .github/workflows/ci.yml, deployment/mantenimientored/.
 - **Aceptación y pruebas:** Build reproducible desde checkout limpio (CI o entorno de desarrollo), instalación en VPS definitivo, versiones registradas, errores reproducibles; sin actualización masiva sin análisis.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** Backend fijado a la versión publicada de Supabase autohospedado 0.8.7 e instalado en CI limpia y en el VPS definitivo. Web compilada en CI con versiones fijadas y publicada en el VPS por versiones, con vuelta atrás ([PR 6](https://github.com/red-telecom/Mantenimiento/pull/6)). Pendiente: selección y compilación de plataformas móviles. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
@@ -124,7 +124,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** workspace_member_service, auth_service, RLS/RPC existentes.
 - **Aceptación y pruebas:** Pruebas negativas por rol y ámbito, usuarios sin acceso, revocación e invitaciones; antes de habilitar contratas confirmar licencia/perímetro.
 - **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Todas las tablas públicas con RLS y sin lectura anónima, comprobado en CI; se protegieron dos tablas heredadas. Matriz de nueve roles y veinte módulos aplicada en la base de datos, con 219 casos por rol en CI (`supabase/tests/permisos.sql`): acceso ajeno, escaladas, revocación y cambio de rol. Corregida la escalada heredada a administrador. Pendiente: validar el reparto con Fibraport, ámbito por zona (depende de MR-015) y prueba de invitaciones con correo real. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5), [PR 7](https://github.com/red-telecom/Mantenimiento/pull/7).
+- **Evidencia / issue / PR:** Nueve roles y veinte módulos aplicados en la base de datos; integrado (5da6b3f) y desplegado. 219 casos por rol, 0 fallos, en CI y en el VPS (`supabase/tests/permisos.sql`). Todas las tablas públicas con RLS y sin lectura anónima. Pendiente: que Fibraport valide el reparto por rol y los permisos por zona (MR-015). [PR 7](https://github.com/red-telecom/Mantenimiento/pull/7).
 
 ### MR-010 — Privacidad de evidencias y autorización de archivos
 
@@ -139,7 +139,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 - [ ] **P0 · En curso** · Dependencias: MR-002, MR-007 · Función propuesta: Infraestructura.
 - **Trabajo:** Revisar ejemplos Compose/Caddy, separar administración/servicios privados y externos, TLS, firewall/VPN, variables, logs sin datos sensibles y checks de salud.
-- **Candidato de reutilización / diseño:** deployment/, ADR-0001, configuración Supabase.
+- **Candidato de reutilización / diseño:** deployment/mantenimientored/, ADR-0001, configuración Supabase.
 - **Aceptación y pruebas:** Escaneo/configuración autorizados, acceso administrativo privado, healthchecks y logs verificados; evidencias sensibles fuera del fork.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** Cortafuegos, SSH sin contraseña, administración no publicada, acceso web limitado por red, salud cada 15 minutos. Pendiente: VPN propia y avisos al fallar una comprobación. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
@@ -148,7 +148,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 - [ ] **P0 · Bloqueada: destino externo** · Dependencias: MR-008, MR-011 · Función propuesta: DevOps/QA.
 - **Trabajo:** Definir RPO/RTO con propietario, copia cifrada externa y custodia de claves; ensayar restauración aislada, rollback de migraciones y despliegue reproducible.
-- **Candidato de reutilización / diseño:** deployment/scripts como candidatos, ADR-0001.
+- **Candidato de reutilización / diseño:** deployment/mantenimientored/, ADR-0001.
 - **Aceptación y pruebas:** Restauración íntegra de datos y archivos sintéticos, checksums y tiempos medidos; no declarar por mera existencia de backup.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
 - **Evidencia / issue / PR:** Copia cifrada diaria y restauración semanal comparada con el original; ejecutadas en el VPS (195 comprobaciones iguales, 20 s, base sin datos reales). La copia sigue en el mismo servidor. Pendiente: destino externo, custodia de la clave y RPO/RTO. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
@@ -179,7 +179,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** assets/images, theme, configuración Flutter, web/manifest, runners móviles/escritorio según plataforma, plantillas de email/notificación y documentos; identificar referencias por inventario.
 - **Aceptación y pruebas:** inventario y búsqueda de nombres antiguos/variantes en superficies habilitadas; comprobar web/PWA/móvil, login, cabeceras, correos y documentos propios, instalación limpia y upgrade donde proceda; branding visible MantenimientoRed sin marca comercial heredada salvo avisos legales exigidos. Verificar licencia/notices preservados y no romper deep links, auth, recursos, package IDs o notificaciones; registros sensibles fuera de Git público.
 - **Riesgo/rollback:** clase UI; no alterar licencia ni avisos; rollback de recursos/build si falla el cambio y pruebas de actualización; ninguna migración destructiva de IDs.
-- **Evidencia / issue / PR:** nombre MantenimientoRed en cadenas visibles, título, manifest e iconos; icono provisional de tres nodos pendiente de validar por el propietario. LICENSE intacta y aviso de versión modificada en la ayuda. Pendiente: plantillas de correo y revisión tras iniciar sesión. [PR 6](https://github.com/red-telecom/Mantenimiento/pull/6).
+- **Evidencia / issue / PR:** sin marca heredada en web, iconos, identificadores de aplicación, correos, plantillas, ayuda ni datos de demostración; retirados el sitio, los ejemplos y los enlaces comerciales de origen. `tool/comprobar_marca.sh` lo vigila en cada CI, también sobre la web compilada. LICENSE intacta y aviso legal en la ayuda. Icono provisional de tres nodos pendiente de validar por el propietario. No se cierra hasta comprobar con sesión iniciada las pantallas, los PDF y las exportaciones. [PR 6](https://github.com/red-telecom/Mantenimiento/pull/6), [PR 8](https://github.com/red-telecom/Mantenimiento/pull/8).
 
 ## Fase 2 — Configuración territorial, red mínima y SLA
 

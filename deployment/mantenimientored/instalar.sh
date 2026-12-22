@@ -68,8 +68,10 @@ if [ ! -e mr/web/actual ]; then
   echo 'MantenimientoRed: instalación en curso' > mr/web/inicial/index.html
   ln -s inicial mr/web/actual
 fi
+rm -rf mr/correo
+cp -r "$REPO/supabase/templates" mr/correo
 chmod 755 "$BASE" "$SB" mr
-chmod -R a+rX mr/web
+chmod -R a+rX mr/web mr/correo
 
 # Funciones Edge. Fuera las que exigen proveedores o permisos no autorizados (IA, MCP, Stripe, importación web).
 EXCLUIDAS=" main ai-copilot ai-text-ops daily-ai-summary mcp-server stripe-invoice-webhook generate-invoice-payment-link catalog-web-import "
@@ -83,6 +85,6 @@ done
 chmod -R a+rX volumes/functions volumes/api volumes/db/*.sql volumes/realtime
 
 docker compose up -d --wait --wait-timeout 300 --remove-orphans
-docker compose restart functions caddy > /dev/null
+docker compose restart functions caddy auth > /dev/null
 docker compose up -d --wait --wait-timeout 120
 "$AQUI/migrar.sh"

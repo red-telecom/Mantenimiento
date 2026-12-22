@@ -12,7 +12,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:taskfleet_ops/main.dart';
-import 'package:taskfleet_ops/widgets/common/read_only_demo_banner.dart';
 
 GoRouter _buildTestRouter() {
   return GoRouter(
@@ -21,7 +20,7 @@ GoRouter _buildTestRouter() {
         path: '/',
         builder: (context, state) => const Directionality(
           textDirection: TextDirection.ltr,
-          child: Text('FieldFleet test shell'),
+          child: Text('MantenimientoRed test shell'),
         ),
       ),
     ],
@@ -44,32 +43,6 @@ void main() {
   testWidgets('MyApp boots with injected router', (WidgetTester tester) async {
     await tester.pumpWidget(MyApp(routerFactory: _buildTestRouter));
 
-    expect(find.text('FieldFleet test shell'), findsOneWidget);
-  });
-
-  testWidgets('read-only demo banner discloses demo restrictions',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      const Directionality(
-        textDirection: TextDirection.ltr,
-        child: ReadOnlyDemoBanner(
-          enabled: true,
-          child: Text('Demo content'),
-        ),
-      ),
-    );
-
-    expect(find.textContaining('Public read-only demo'), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is Semantics &&
-            widget.properties.label ==
-                'Public read-only demo. Sample data only. Changes are disabled.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('View source'), findsOneWidget);
-    expect(find.text('Demo content'), findsOneWidget);
+    expect(find.text('MantenimientoRed test shell'), findsOneWidget);
   });
 }

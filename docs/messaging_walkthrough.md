@@ -1,6 +1,6 @@
 # Workspace Messaging System Walkthrough
 
-This document provides a guide to the newly implemented Workspace Messaging System in FieldFleet.
+This document provides a guide to the newly implemented Workspace Messaging System in MantenimientoRed.
 
 ## Overview
 

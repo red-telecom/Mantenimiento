@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in FieldFleet doesn't work as expected
+description: Algo no funciona como debería
 labels: [bug]
 body:
   - type: markdown

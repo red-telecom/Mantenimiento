@@ -17,6 +17,9 @@ jobs:
           flutter-version: 3.38.9
           cache: true
 
+      - name: Marca
+        run: tool/comprobar_marca.sh
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -58,6 +61,8 @@ jobs:
           if grep -E 'src=.https?://' build/web/index.html || grep -q accounts.google.com build/web/main.dart.js; then
             echo 'La web carga código de terceros'; exit 1
           fi
+          sed -i "s/$(sed -n 's/^name: //p' pubspec.yaml)/mantenimientored/g" build/web/version.json
+          tool/comprobar_marca.sh build/web
           cp LICENSE build/web/LICENSE.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -74,3 +79,5 @@ jobs:
             web/icons
             android/app/src/main/res
             ios/Runner/Assets.xcassets/AppIcon.appiconset
+            macos/Runner/Assets.xcassets/AppIcon.appiconset
+            windows/runner/resources/app_icon.ico

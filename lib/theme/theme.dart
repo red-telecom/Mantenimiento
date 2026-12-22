@@ -1,4 +1,4 @@
-// Barrel export for the FieldFleet design system.
+// Barrel export for the MantenimientoRed design system.
 export 'app_colors.dart';
 export 'app_severity.dart';
 export 'app_spacing.dart';

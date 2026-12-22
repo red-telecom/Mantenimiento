@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.taskfleet" "\0"
-            VALUE "FileDescription", "taskfleet" "\0"
+            VALUE "CompanyName", "Fibraport" "\0"
+            VALUE "FileDescription", "MantenimientoRed" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "taskfleet" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2025 com.taskfleet. All rights reserved." "\0"
-            VALUE "OriginalFilename", "taskfleet.exe" "\0"
-            VALUE "ProductName", "taskfleet" "\0"
+            VALUE "InternalName", "mantenimientored" "\0"
+            VALUE "LegalCopyright", "Fibraport. Basado en FieldFleet (c) 2026 Taskfleet AI Inc., Elastic License 2.0" "\0"
+            VALUE "OriginalFilename", "mantenimientored.exe" "\0"
+            VALUE "ProductName", "MantenimientoRed" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

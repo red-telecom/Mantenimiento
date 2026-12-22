@@ -74,7 +74,6 @@ void main() {
   final targets = <String, int>{
     // App icon master (in-app watermark + icon source of truth).
     'assets/images/logo_icon.png': 1024,
-    'site/assets/logo.png': 1024,
 
     // Web favicon + PWA icons.
     'web/favicon.png': 32,
@@ -110,8 +109,20 @@ void main() {
         1024,
   };
 
+  for (final size in [16, 32, 64, 128, 256, 512, 1024]) {
+    targets['macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_$size.png'] =
+        size;
+  }
+
   final base = _renderMaster();
   for (final entry in targets.entries) {
     _writePng(entry.key, _render(entry.value, base));
   }
+  // Un .ico con varios tamaños se codifica como fotogramas de una imagen.
+  final ico = _render(16, base);
+  for (final size in [32, 48, 256]) {
+    ico.addFrame(_render(size, base));
+  }
+  File('windows/runner/resources/app_icon.ico')
+      .writeAsBytesSync(img.encodeIco(ico));
 }

@@ -47,7 +47,7 @@ class TaskIcalExport {
 
       buffer
         ..writeln('BEGIN:VEVENT')
-        ..writeln('UID:${task.id}@taskfleet')
+        ..writeln('UID:${task.id}@mantenimientored.es')
         ..writeln('DTSTAMP:$dtStamp')
         ..writeln('DTSTART;VALUE=DATE:${_icsDate.format(eventStart)}')
         ..writeln(

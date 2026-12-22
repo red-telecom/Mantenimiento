@@ -5,7 +5,7 @@ set -euo pipefail
 # This intentionally refuses non-local Supabase URLs.
 
 SUPABASE_URL="${SUPABASE_URL:-http://127.0.0.1:55321}"
-DEMO_EMAIL="${DEMO_EMAIL:-demo@fieldfleet.local}"
+DEMO_EMAIL="${DEMO_EMAIL:-demo@mantenimientored.local}"
 DEMO_PASSWORD="${DEMO_PASSWORD:-local-demo-pass}"
 DEMO_NAME="${DEMO_NAME:-Local Demo Admin}"
 
@@ -55,7 +55,7 @@ PY
 )"
 
 create_status="$(
-  curl -sS -o /tmp/fieldfleet-demo-user-create.json -w '%{http_code}' \
+  curl -sS -o /tmp/mantenimientored-demo-user-create.json -w '%{http_code}' \
     -X POST "$SUPABASE_URL/auth/v1/admin/users" \
     -H "apikey: $SERVICE_ROLE_KEY" \
     -H "Authorization: Bearer $SERVICE_ROLE_KEY" \
@@ -83,7 +83,7 @@ PY
 )"
 
 login_status="$(
-  curl -sS -o /tmp/fieldfleet-demo-user-login.json -w '%{http_code}' \
+  curl -sS -o /tmp/mantenimientored-demo-user-login.json -w '%{http_code}' \
     -X POST "$SUPABASE_URL/auth/v1/token?grant_type=password" \
     -H "apikey: $ANON_KEY" \
     -H 'Content-Type: application/json' \

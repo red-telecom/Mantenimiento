@@ -1,4 +1,4 @@
-export interface TaskFleetEmailOptions {
+export interface EmailOptions {
   preheader?: string;
   title: string;
   intro?: string;
@@ -17,7 +17,7 @@ export function escapeHtml(value: string): string {
     .replaceAll("'", "&#039;");
 }
 
-export function buildTaskFleetEmail(options: TaskFleetEmailOptions): string {
+export function buildEmail(options: EmailOptions): string {
   const preheader = options.preheader?.trim() ?? "";
   const intro = options.intro?.trim();
   const cta =
@@ -32,11 +32,11 @@ export function buildTaskFleetEmail(options: TaskFleetEmailOptions): string {
       : "";
   const footer =
     options.footerHtml ??
-    "<p style=\"margin: 0;\">FieldFleet</p><p style=\"margin: 8px 0 0 0;\">If this wasn’t expected, you can ignore this email.</p>";
+    "<p style=\"margin: 0;\">MantenimientoRed</p><p style=\"margin: 8px 0 0 0;\">Si no esperabas este correo, puedes ignorarlo.</p>";
 
   return `
     <!DOCTYPE html>
-    <html>
+    <html lang="es">
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />

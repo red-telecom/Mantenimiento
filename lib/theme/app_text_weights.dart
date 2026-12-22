@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Semantic FontWeight tokens for the FieldFleet design system.
+/// Semantic FontWeight tokens for the MantenimientoRed design system.
 ///
 /// The codebase mixed `w500`, `w600`, and `bold` for "emphasized" text with
 /// no convention — these tokens collapse that to three slots and document

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4";
+import { configCorreo, enviarCorreo } from "../_shared/correo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,7 +27,7 @@ interface FileAttachmentRow {
   storage_path: string | null;
 }
 
-interface ResendAttachment {
+interface Adjunto {
   filename: string;
   content: string;
 }
@@ -108,7 +109,7 @@ async function loadDocumentEmailAttachments(
   documentRow: Record<string, unknown>,
 ): Promise<{
   files: FileAttachmentRow[];
-  emailAttachments: ResendAttachment[];
+  emailAttachments: Adjunto[];
   skippedFileNames: string[];
 }> {
   const attachmentIds = normalizeAttachmentIds(documentRow["attached_photo_ids"]);
@@ -129,7 +130,7 @@ async function loadDocumentEmailAttachments(
   const orderedRows = ((rows ?? []) as FileAttachmentRow[]).sort(
     (a, b) => attachmentIds.indexOf(a.id) - attachmentIds.indexOf(b.id),
   );
-  const emailAttachments: ResendAttachment[] = [];
+  const emailAttachments: Adjunto[] = [];
   const skippedFileNames: string[] = [];
   const maxAttachmentBytes = Number(
     Deno.env.get("DOCUMENT_EMAIL_ATTACHMENT_MAX_BYTES") ||
@@ -180,11 +181,11 @@ function buildAttachmentBlock(
   }).join("");
   const skipped = skippedFileNames.length === 0
     ? ""
-    : `<p style="font-size: 12px; color: #92400e; margin: 8px 0 0 0;">${escapeHtml(skippedFileNames.join(", "))} could not be attached because of size or download limits. Use the links above to view them.</p>`;
+    : `<p style="font-size: 12px; color: #92400e; margin: 8px 0 0 0;">${escapeHtml(skippedFileNames.join(", "))} no se ha podido adjuntar por tamaño o por un error de descarga. Ábrelo con los enlaces anteriores.</p>`;
 
   return `
             <div style="background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; margin: 18px 0;">
-              <p style="margin: 0 0 8px 0;"><strong>Attached files</strong></p>
+              <p style="margin: 0 0 8px 0;"><strong>Archivos adjuntos</strong></p>
               <ul style="margin: 0; padding-left: 18px;">${items}</ul>
               ${skipped}
             </div>`;
@@ -210,10 +211,8 @@ serve(async (req: Request) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const supabaseServiceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    const resendApiKey = Deno.env.get("RESEND_API_KEY");
-    const fromEmail =
-      Deno.env.get("FROM_EMAIL") || "FieldFleet <noreply@example.com>";
-    const siteUrl = Deno.env.get("SITE_URL") || "https://app.example.com";
+    const correo = configCorreo();
+    const siteUrl = Deno.env.get("SITE_URL") || "https://mantenimientored.es";
 
     if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceRoleKey) {
       return new Response(
@@ -225,7 +224,7 @@ serve(async (req: Request) => {
       );
     }
 
-    if (!resendApiKey) {
+    if (!correo) {
       return new Response(
         JSON.stringify({ error: "Email service not configured" }),
         {
@@ -298,14 +297,14 @@ serve(async (req: Request) => {
     const resolvedTitle = escapeHtml(
       documentTitle ||
         (documentRow["template_name"] as string | null) ||
-        "Document",
+        "Documento",
     );
     const defaultSubject = requireSignature
-      ? `Document for your signature: ${resolvedTitle}`
-      : `Document: ${resolvedTitle}`;
+      ? `Documento para firmar: ${resolvedTitle}`
+      : `Documento: ${resolvedTitle}`;
     const defaultMessage = requireSignature
-      ? "Please review and sign the attached document at your earliest convenience."
-      : "Please find the attached document for your records.";
+      ? "Revisa y firma el documento adjunto."
+      : "Adjuntamos el documento para tu archivo.";
     const resolvedSubject = escapeHtml(subject?.trim() || defaultSubject);
     const resolvedMessage = escapeHtml(
       message?.trim() || defaultMessage,
@@ -322,7 +321,7 @@ serve(async (req: Request) => {
     let signUrl: string | null = null;
     let signBlock = `
             <p style="font-size: 13px; color: #6b7280;">
-              This document has been sent for your records. No signature is required.
+              Documento informativo: no hace falta firmarlo.
             </p>`;
 
     if (requireSignature) {
@@ -390,14 +389,14 @@ serve(async (req: Request) => {
       signUrl = `${siteUrl}/#/sign/${signToken}`;
       signBlock = `
             <div style="text-align: center; margin: 24px 0;">
-              <a href="${signUrl}" style="display: inline-block; background: #1f3a8a; color: white; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600;">Review and Sign</a>
+              <a href="${signUrl}" style="display: inline-block; background: #1f3a8a; color: white; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600;">Revisar y firmar</a>
             </div>
             <p style="font-size: 13px; color: #6b7280;">
-              If the button does not work, copy and paste this link into your browser:<br/>
+              Si el botón no funciona, copia este enlace en el navegador:<br/>
               <a href="${signUrl}" style="word-break: break-all; color: #1f3a8a;">${signUrl}</a>
             </p>
             <p style="font-size: 12px; color: #6b7280;">
-              This link expires on ${new Date(expiresAt).toLocaleDateString("en-US")}.
+              El enlace caduca el ${new Date(expiresAt).toLocaleDateString("es-ES")}.
             </p>`;
     } else {
       await adminClient
@@ -418,7 +417,7 @@ serve(async (req: Request) => {
         </head>
         <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #333; max-width: 620px; margin: 0 auto; padding: 20px;">
           <div style="background: #1f3a8a; color: white; padding: 24px; border-radius: 8px 8px 0 0;">
-            <h1 style="margin: 0; font-size: 22px;">FieldFleet Document</h1>
+            <h1 style="margin: 0; font-size: 22px;">Documento de MantenimientoRed</h1>
           </div>
           <div style="background: #ffffff; border: 1px solid #e5e7eb; border-top: none; padding: 24px;">
             <p><strong>${resolvedTitle}</strong></p>
@@ -430,49 +429,24 @@ serve(async (req: Request) => {
       </html>
     `;
 
-    const resendPayload: Record<string, unknown> = {
-      from: fromEmail,
+    const resultado = await enviarCorreo(correo, {
       to: normalizedRecipient,
       subject: subject?.trim() || defaultSubject,
       html,
-    };
-    if (emailAttachments.length > 0) {
-      resendPayload.attachments = emailAttachments;
-    }
-
-    const resendResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(resendPayload),
+      attachments: emailAttachments,
     });
-
-    if (!resendResponse.ok) {
-      const errorText = await resendResponse.text();
-      return new Response(
-        JSON.stringify({ error: "Failed to send email", details: errorText }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
-    }
-
-    const resendResult = await resendResponse.json();
 
     return new Response(
       JSON.stringify({
         success: true,
-        id: resendResult.id,
+        id: resultado.id,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    console.error("send-document-email:", error);
     return new Response(
-      JSON.stringify({ error: message }),
+      JSON.stringify({ error: "Error interno" }),
       {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

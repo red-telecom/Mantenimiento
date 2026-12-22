@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>FieldFleet</string>
+	<string>MantenimientoRed</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>taskfleet_ops</string>
+	<string>MantenimientoRed</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -51,7 +51,7 @@
 	</array>
 	<!-- Camera (room scanner: RoomPlan + ARKit) -->
 	<key>NSCameraUsageDescription</key>
-	<string>FieldFleet uses your camera to scan rooms and generate floor plans.</string>
+	<string>MantenimientoRed usa la cámara para escanear espacios y generar planos.</string>
 	<!-- Location Permissions -->
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app needs access to location to verify you are at the job site when clocking in/out.</string>

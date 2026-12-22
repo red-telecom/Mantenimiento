@@ -6,7 +6,7 @@
 //   1. Create a `message_received` notification (dedupe-keyed on
 //      conversation+sender so a flurry of messages collapses).
 //   2. Enqueue an email via enqueue_digest_email; immediate-mode users get
-//      sent synchronously via Resend.
+//      sent synchronously via SMTP.
 //   3. POST to push-dispatch with the notification id.
 //
 // Customer-side push isn't dispatched here (no customer device registration
@@ -16,10 +16,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4";
 import {
-  buildTaskFleetEmail,
+  buildEmail,
   escapeHtml,
 } from "../_shared/email_template.ts";
-import { getResendConfig, sendResendEmail } from "../_shared/resend.ts";
+import { configCorreo, enviarCorreo } from "../_shared/correo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -226,36 +226,36 @@ serve(async (req: Request) => {
       usersById.set(row.id, { email: row.email, display_name: row.display_name });
     }
 
-    const senderName = messageRow.sender_name ?? "A customer";
-    const projectName = projectRow.name ?? "your project";
+    const senderName = messageRow.sender_name ?? "Un cliente";
+    const projectName = projectRow.name ?? "tu proyecto";
     const preview = previewOf(messageRow.content);
-    const subject = `FieldFleet: ${senderName} messaged you on ${projectName}`;
+    const subject = `MantenimientoRed: mensaje de ${senderName} en ${projectName}`;
     const previewText = `${senderName}: ${preview}`;
 
     const SITE_URL =
-      Deno.env.get("SITE_URL") || "https://app.example.com";
+      Deno.env.get("SITE_URL") || "https://mantenimientored.es";
     const threadUrl = `${SITE_URL}/#/projects/${projectRow.id}?tab=messages`;
 
     const safeSender = escapeHtml(senderName);
     const safeProject = escapeHtml(projectName);
     const safePreview = escapeHtml(preview);
 
-    const html = buildTaskFleetEmail({
+    const html = buildEmail({
       preheader: previewText,
-      title: "New message from your customer",
+      title: "Nuevo mensaje de un cliente",
       bodyHtml: `
-        <p style="margin: 0 0 12px 0;"><strong>${safeSender}</strong> posted a new message on <strong>${safeProject}</strong>.</p>
+        <p style="margin: 0 0 12px 0;"><strong>${safeSender}</strong> ha escrito en <strong>${safeProject}</strong>.</p>
         <div style="background: #f5f8fc; border-left: 4px solid #0d4f8b; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 0 0 12px 0;">
           <p style="margin: 0; color: #1f2937;">${safePreview}</p>
         </div>
       `,
-      ctaLabel: "Open thread",
+      ctaLabel: "Abrir conversación",
       ctaUrl: threadUrl,
       footerHtml:
-        '<p style="margin: 0;">You received this because you are a team member on this project.</p>',
+        '<p style="margin: 0;">Recibes este aviso porque formas parte del equipo de este proyecto.</p>',
     });
 
-    const resendConfig = getResendConfig();
+    const correo = configCorreo();
     const dedupeKey = `portal_msg:${conv.id}:${messageRow.sender_id ?? "unknown"}`;
 
     let notifiedCount = 0;
@@ -273,7 +273,7 @@ serve(async (req: Request) => {
           p_user_id: recipientId,
           p_workspace_id: conv.workspace_id,
           p_type: "message_received",
-          p_title: `${senderName} messaged you`,
+          p_title: `Mensaje de ${senderName}`,
           p_body: preview,
           p_metadata: {
             conversation_id: conv.id,
@@ -301,7 +301,7 @@ serve(async (req: Request) => {
         continue;
       }
 
-      // 5b. Email path — enqueue_digest_email; fall back to immediate Resend
+      // 5b. Email path — enqueue_digest_email; fall back to immediate SMTP
       //     for users in immediate mode (RPC returns NULL in that case).
       const recipient = usersById.get(recipientId);
       const recipientEmail = recipient?.email ?? null;
@@ -315,7 +315,7 @@ serve(async (req: Request) => {
             p_type: "message_received",
             p_subject: subject,
             p_body_html: html,
-            p_cta_label: "Open thread",
+            p_cta_label: "Abrir conversación",
             p_cta_url: threadUrl,
             p_preview_text: previewText,
           });
@@ -327,9 +327,9 @@ serve(async (req: Request) => {
         }
         if (queuedId) {
           queuedCount += 1;
-        } else if (resendConfig) {
+        } else if (correo) {
           try {
-            await sendResendEmail(resendConfig, {
+            await enviarCorreo(correo, {
               to: recipientEmail,
               subject,
               html,
@@ -337,7 +337,7 @@ serve(async (req: Request) => {
             sentCount += 1;
           } catch (e) {
             const message = e instanceof Error ? e.message : String(e);
-            errors.push(`resend(${recipientEmail}): ${message}`);
+            errors.push(`correo(${recipientEmail}): ${message}`);
           }
         }
       }
@@ -391,10 +391,9 @@ serve(async (req: Request) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
     console.error("portal-message-notify error", error);
     return new Response(
-      JSON.stringify({ error: message }),
+      JSON.stringify({ error: "Error interno" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   }

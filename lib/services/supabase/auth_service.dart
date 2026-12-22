@@ -13,7 +13,7 @@ import 'field_form_service.dart';
 class SupabaseAuthService {
   final SupabaseClient _supabase = Supabase.instance.client;
   static const String _signupEmailRedirectTo =
-      'https://app.example.com/#/verify-email-pending';
+      'https://mantenimientored.es/#/verify-email-pending';
 
   String _buildEmailRedirectTo(String? from) {
     final trimmed = from?.trim();
@@ -145,7 +145,7 @@ class SupabaseAuthService {
       final response = await _supabase.auth.signInWithOAuth(
         OAuthProvider.google,
         redirectTo:
-            'io.supabase.taskfleet://login-callback/', // Update for your app
+            'es.mantenimientored.app://login-callback/',
       );
 
       // Note: OAuth returns after redirect, check if user exists

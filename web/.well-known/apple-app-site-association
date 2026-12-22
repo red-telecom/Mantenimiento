@@ -3,7 +3,7 @@
     "apps": [],
     "details": [
       {
-        "appID": "TEAMID.com.taskfleet.taskfleet",
+        "appID": "TEAMID.es.mantenimientored.app",
         "paths": [
           "/projects/*",
           "/plans/*",
@@ -28,7 +28,6 @@
           "/profile/*",
           "/reports/*",
           "/notifications",
-          "NOT /apps",
           "NOT /login",
           "NOT /signup",
           "NOT /password-reset",
@@ -42,6 +41,6 @@
     ]
   },
   "webcredentials": {
-    "apps": ["TEAMID.com.taskfleet.taskfleet"]
+    "apps": ["TEAMID.es.mantenimientored.app"]
   }
 }

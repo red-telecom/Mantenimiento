@@ -19,9 +19,7 @@ Please include:
 ## Scope
 
 Reports about the schema, row-level-security policies, edge functions, the
-Flutter app, and the example `deployment/` stack are all in scope and
-appreciated — people self-host FieldFleet, so hardening the public
-distribution protects real deployments.
+Flutter app and `deployment/mantenimientored/` are in scope.
 
 ## Supported Versions
 

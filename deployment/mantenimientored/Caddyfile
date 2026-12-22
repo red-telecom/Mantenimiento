@@ -43,3 +43,9 @@
 :8080 {
 	respond /salud "OK" 200
 }
+
+# Plantillas de correo para Auth. Puerto sin publicar: solo se ve en la red interna de Docker.
+:8081 {
+	root * /srv/correo
+	file_server
+}

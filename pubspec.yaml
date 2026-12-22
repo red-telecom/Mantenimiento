@@ -154,7 +154,6 @@ flutter:
   assets:
     - assets/images/
     - assets/images/avatars/
-    - assets/images/store_badges/
     - assets/lottie/
 
   # An image asset can refer to one or more resolution-specific "variants", see

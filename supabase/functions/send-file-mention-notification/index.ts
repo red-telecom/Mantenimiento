@@ -8,10 +8,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4";
 import {
-  buildTaskFleetEmail,
+  buildEmail,
   escapeHtml,
 } from "../_shared/email_template.ts";
-import { getResendConfig, sendResendEmail } from "../_shared/resend.ts";
+import { configCorreo, enviarCorreo } from "../_shared/correo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -77,12 +77,12 @@ serve(async (req: Request) => {
       );
     }
 
-    const resendConfig = getResendConfig();
+    const correo = configCorreo();
     const SITE_URL = Deno.env.get("SITE_URL") ||
-      "https://app.example.com";
+      "https://mantenimientored.es";
 
-    if (!resendConfig) {
-      console.error("RESEND_API_KEY not configured");
+    if (!correo) {
+      console.error("SMTP sin configurar");
       return new Response(
         JSON.stringify({ error: "Email service not configured" }),
         {
@@ -184,8 +184,8 @@ serve(async (req: Request) => {
     let queuedCount = 0;
     const errors: string[] = [];
 
-    const subject = `FieldFleet: ${senderName} mentioned you`;
-    const previewText = `${senderName} mentioned you on ${fileTitle}`;
+    const subject = `MantenimientoRed: ${senderName} te ha mencionado`;
+    const previewText = `${senderName} te ha mencionado en ${fileTitle}`;
 
     for (const mentionedUser of users) {
       // Never email the sender about their own mention.
@@ -198,19 +198,19 @@ serve(async (req: Request) => {
         continue;
       }
 
-      const html = buildTaskFleetEmail({
+      const html = buildEmail({
         preheader: previewText,
-        title: "You Were Mentioned",
+        title: "Te han mencionado",
         bodyHtml: `
-          <p style="margin: 0 0 12px 0;"><strong>${safeSender}</strong> mentioned you on <strong>${safeFileTitle}</strong>.</p>
+          <p style="margin: 0 0 12px 0;"><strong>${safeSender}</strong> te ha mencionado en <strong>${safeFileTitle}</strong>.</p>
           <div style="background: #f5f8fc; border-left: 4px solid #0d4f8b; padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 0 0 12px 0;">
             <p style="margin: 0; color: #1f2937;">${safePreview}</p>
           </div>
         `,
-        ctaLabel: "View File",
+        ctaLabel: "Ver archivo",
         ctaUrl: fileUrl,
         footerHtml:
-          "<p style=\"margin: 0;\">You received this because you were mentioned in FieldFleet.</p>",
+          "<p style=\"margin: 0;\">Recibes este aviso porque te han mencionado en MantenimientoRed.</p>",
       });
 
       // Try the digest queue first; enqueue_digest_email returns NULL for
@@ -225,7 +225,7 @@ serve(async (req: Request) => {
             p_type: "mention",
             p_subject: subject,
             p_body_html: html,
-            p_cta_label: "View File",
+            p_cta_label: "Ver archivo",
             p_cta_url: fileUrl,
             p_preview_text: previewText,
           },
@@ -240,7 +240,7 @@ serve(async (req: Request) => {
       }
 
       try {
-        await sendResendEmail(resendConfig, {
+        await enviarCorreo(correo, {
           to: mentionedUser.email,
           subject,
           html,
@@ -272,10 +272,9 @@ serve(async (req: Request) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
     console.error("Error in send-file-mention-notification:", error);
     return new Response(
-      JSON.stringify({ error: message }),
+      JSON.stringify({ error: "Error interno" }),
       {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
