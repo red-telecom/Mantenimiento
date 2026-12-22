@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/vehicle.dart';
 import '../../models/maintenance_log.dart';
 import '../../models/vehicle_expense.dart';
+import 'enlaces_privados.dart';
 
 /// Supabase implementation of VehicleService
 class SupabaseVehicleService {
@@ -22,6 +23,7 @@ class SupabaseVehicleService {
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
         .order('name')
+        .asyncMap(firmarFilas)
         .map((data) {
           return data.map((row) => _toVehicle(row)).toList();
         });

@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/floorplan/scene.dart';
 import '../../utils/app_logger.dart';
 import '../floorplan/scene_io.dart';
+import 'enlaces_privados.dart';
 
 /// One row per construction_plan in `floorplan_scenes`. Mirrors the shape of
 /// [SupabaseFileMarkupService] — single-row-per-parent with upsert semantics.
@@ -135,6 +136,6 @@ class SupabaseFloorplanSceneService {
       );
       rethrow;
     }
-    return _supabase.storage.from(_bucket).getPublicUrl(path);
+    return await enlaceTemporal(_supabase.storage.from(_bucket).getPublicUrl(path));
   }
 }

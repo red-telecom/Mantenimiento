@@ -5,6 +5,7 @@ import '../../models/construction_plan.dart';
 import '../../models/plan_discipline.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/storage_path_utils.dart';
+import 'enlaces_privados.dart';
 
 /// Supabase implementation of PlanService
 class SupabasePlanService {
@@ -76,6 +77,7 @@ class SupabasePlanService {
         .from('plans')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final filtered = data
               .where((row) => row['project_id'] == projectId)
@@ -120,6 +122,7 @@ class SupabasePlanService {
         .from('plans')
         .stream(primaryKey: ['id'])
         .eq('id', planId)
+        .asyncMap(firmarFilas)
         .map((data) {
           if (data.isEmpty) return null;
           final row = data.first;
@@ -137,6 +140,7 @@ class SupabasePlanService {
         .from('plans')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final filtered = data
               .where(
@@ -167,6 +171,7 @@ class SupabasePlanService {
         .from('plans')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final filtered = data
               .where(
@@ -217,6 +222,7 @@ class SupabasePlanService {
         .from('plans')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final filtered = data
               .where(
@@ -283,7 +289,7 @@ class SupabasePlanService {
           );
 
       // Get public URL
-      final fileUrl = _supabase.storage.from(_bucket).getPublicUrl(storagePath);
+      final fileUrl = await enlaceTemporal(_supabase.storage.from(_bucket).getPublicUrl(storagePath));
 
       // If this is set as current version, update other plans
       if (isCurrentVersion && sheetNumber != null) {
@@ -373,7 +379,7 @@ class SupabasePlanService {
           );
 
       // Get public URL
-      final fileUrl = _supabase.storage.from(_bucket).getPublicUrl(storagePath);
+      final fileUrl = await enlaceTemporal(_supabase.storage.from(_bucket).getPublicUrl(storagePath));
 
       // If this is set as current version, update other plans
       if (isCurrentVersion && sheetNumber != null) {
@@ -500,6 +506,7 @@ class SupabasePlanService {
         .from('plans')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final filtered = data
               .where((row) => row['property_id'] == propertyId)

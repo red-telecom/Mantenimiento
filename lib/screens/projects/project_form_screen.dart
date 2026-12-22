@@ -36,6 +36,7 @@ import '../../widgets/custom_fields_section.dart';
 import '../../providers/custom_field_definitions_provider.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
+import '../../services/supabase/enlaces_privados.dart';
 
 class ProjectFormScreen extends StatelessWidget {
   final String? projectId;
@@ -922,9 +923,9 @@ class _ProjectFormContentState extends State<ProjectFormContent>
               bytes,
               fileOptions: FileOptions(contentType: contentType),
             );
-        downloadUrl = supabase.storage
+        downloadUrl = await enlaceTemporal(supabase.storage
             .from('project-images')
-            .getPublicUrl(storagePath);
+            .getPublicUrl(storagePath));
 
         if (widget.projectId != null) {
           await ServiceLocator.projectService.updateProjectPhoto(

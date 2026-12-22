@@ -16,6 +16,7 @@ import '../../utils/app_logger.dart';
 import 'automation_service.dart';
 import '../../utils/user_facing_error.dart';
 import 'notification_service.dart';
+import 'enlaces_privados.dart';
 
 /// Supabase implementation of ProjectService
 class SupabaseProjectService {
@@ -131,6 +132,7 @@ class SupabaseProjectService {
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
         .order('updated_at', ascending: false)
+        .asyncMap(firmarFilas)
         .asyncMap((data) async {
           AppLogger.debug(
             'getProjects: Data received',
@@ -1068,6 +1070,7 @@ class SupabaseProjectService {
         .from('projects')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final filtered = data
               .where((row) => row['status'] == status.dbValue)
@@ -1148,6 +1151,7 @@ class SupabaseProjectService {
         .from('assets')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final filtered = data
               .where((row) => row['assigned_to_project_id'] == projectId)

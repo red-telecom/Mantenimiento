@@ -9,6 +9,7 @@ import '../config/supabase_config.dart';
 import '../models/message_attachment.dart';
 import '../utils/image_compress_utils.dart';
 import '../utils/storage_path_utils.dart';
+import '../services/supabase/enlaces_privados.dart';
 
 class AttachmentService {
   final Uuid _uuid = const Uuid();
@@ -139,9 +140,9 @@ class AttachmentService {
 
     if (onProgress != null) onProgress(1);
 
-    final downloadUrl = _supabase.storage
+    final downloadUrl = await enlaceTemporal(_supabase.storage
         .from(SupabaseConfig.projectFilesBucket)
-        .getPublicUrl(filePath);
+        .getPublicUrl(filePath));
     return (downloadUrl: downloadUrl, fileSize: bytes.length);
   }
 
@@ -181,9 +182,9 @@ class AttachmentService {
                 cacheControl: '31536000',
               ),
             );
-        return _supabase.storage
+        return await enlaceTemporal(_supabase.storage
             .from(SupabaseConfig.projectFilesBucket)
-            .getPublicUrl(thumbPath);
+            .getPublicUrl(thumbPath));
       } else {
         final ref = _firebaseStorage.ref().child(thumbPath);
         await ref.putData(
@@ -225,7 +226,7 @@ class AttachmentService {
   }
 
   _SupabaseStorageRef? _extractSupabaseStorageRef(String fileUrl) {
-    final uri = Uri.tryParse(fileUrl);
+    final uri = Uri.tryParse(EnlacesPrivados.estables(fileUrl));
     if (uri == null) return null;
 
     final segments = uri.pathSegments;

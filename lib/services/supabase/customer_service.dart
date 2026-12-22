@@ -5,6 +5,7 @@ import '../../models/customer_contact.dart';
 import '../../models/project.dart';
 import '../../utils/app_logger.dart';
 import 'project_service.dart';
+import 'enlaces_privados.dart';
 
 /// Supabase implementation of CustomerService
 class SupabaseCustomerService {
@@ -655,6 +656,7 @@ class SupabaseCustomerService {
         .stream(primaryKey: ['id'])
         .eq('client_id', customerId)
         .order('updated_at', ascending: false)
+        .asyncMap(firmarFilas)
         .asyncMap((data) async {
           final projectIds = data.map((row) => row['id'] as String).toList();
           final teamMap = await _fetchTeamMemberMap(projectIds);

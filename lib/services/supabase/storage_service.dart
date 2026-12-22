@@ -8,6 +8,7 @@ import '../../config/supabase_config.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/image_compress_utils.dart';
 import '../../utils/storage_path_utils.dart';
+import 'enlaces_privados.dart';
 
 /// Thrown when a workspace exceeds its storage quota.
 class StorageQuotaExceededException implements Exception {
@@ -261,9 +262,9 @@ class SupabaseStorageService {
         bytes: thumbBytes,
         contentType: 'image/jpeg',
       );
-      return _supabase.storage
+      return await enlaceTemporal(_supabase.storage
           .from(uploadedBucket)
-          .getPublicUrl(thumbStoragePath);
+          .getPublicUrl(thumbStoragePath));
     } catch (e) {
       AppLogger.warning(
         'Failed to upload thumbnail, continuing without it',
@@ -328,9 +329,9 @@ class SupabaseStorageService {
       }
 
       // Get public URL
-      final fileUrl = _supabase.storage
+      final fileUrl = await enlaceTemporal(_supabase.storage
           .from(uploadedBucket)
-          .getPublicUrl(storagePath);
+          .getPublicUrl(storagePath));
 
       // Generate and upload thumbnail for images
       final thumbnailUrl = await _uploadThumbnail(
@@ -469,9 +470,9 @@ class SupabaseStorageService {
       }
 
       // Get public URL
-      final fileUrl = _supabase.storage
+      final fileUrl = await enlaceTemporal(_supabase.storage
           .from(uploadedBucket)
-          .getPublicUrl(storagePath);
+          .getPublicUrl(storagePath));
 
       // Generate and upload thumbnail for images
       final thumbnailUrl = await _uploadThumbnail(
@@ -618,6 +619,7 @@ class SupabaseStorageService {
         .from('file_attachments')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final filtered = data
               .where((row) => row['project_id'] == projectId)
@@ -634,6 +636,7 @@ class SupabaseStorageService {
         .from('file_attachments')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final filtered = data
               .where((row) => row['task_id'] == taskId)
@@ -654,6 +657,7 @@ class SupabaseStorageService {
         .from('file_attachments')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final filtered = data
               .where(
@@ -677,6 +681,7 @@ class SupabaseStorageService {
         .from('file_attachments')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final filtered = data
               .where(
@@ -699,6 +704,7 @@ class SupabaseStorageService {
         .from('file_attachments')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final filtered = data
               .where(
@@ -721,6 +727,7 @@ class SupabaseStorageService {
         .from('file_attachments')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final filtered = data
               .where(
@@ -1068,6 +1075,7 @@ class SupabaseStorageService {
         .from('file_attachments')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           final files =
               data.map((row) => _toFileAttachment(row)).toList();

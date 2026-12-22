@@ -37,6 +37,10 @@ insert into budget_items(workspace_id, project_id, name) values (:a, 'aaaaaaaa-0
 insert into file_attachments(workspace_id, project_id, file_name, file_url, file_size) values (:a, 'aaaaaaaa-0000-4000-8000-000000000002', 'plano.pdf', 'x', 1);
 insert into time_entries(workspace_id, worker_id, project_id, date) select :a, id, 'aaaaaaaa-0000-4000-8000-000000000002', '2026-01-02' from persona where rol in ('tecnico', 'almacen');
 insert into storage.objects(bucket_id, name) values ('project-files', 'aaaaaaaa-0000-4000-8000-000000000001/plano.pdf');
+insert into storage.objects(bucket_id, name) values ('project-files', 'aaaaaaaa-0000-4000-8000-000000000001/restringido.jpg'), ('project-files', 'aaaaaaaa-0000-4000-8000-000000000001/thumbs/restringido.jpg');
+insert into file_attachments(id, workspace_id, project_id, file_name, file_url, file_size, bucket, storage_path) values ('aaaaaaaa-0000-4000-8000-00000000000b', :a, 'aaaaaaaa-0000-4000-8000-000000000002', 'restringido.jpg', 'x', 1, 'project-files', 'aaaaaaaa-0000-4000-8000-000000000001/restringido.jpg');
+insert into file_tags(id, workspace_id, name, visible_to_roles) values ('aaaaaaaa-0000-4000-8000-00000000000c', :a, 'Solo administración', '{*}');
+insert into file_attachment_tags(file_attachment_id, file_tag_id) values ('aaaaaaaa-0000-4000-8000-00000000000b', 'aaaaaaaa-0000-4000-8000-00000000000c');
 
 create temp table resultado (caso text, rol text, esperado text, obtenido text);
 grant select on persona to authenticated;
@@ -89,8 +93,9 @@ select pg_temp.caso('leer contratas', 'select 1 from vendors', '{"admin":"2","co
 select pg_temp.caso('leer presupuesto', 'select 1 from budget_items', '{"admin":"1","coordinacion":"1","oficina":"1","almacen":"0","tecnico":"0","contrata":"0","cliente":"0","auditor":"1","otro_admin":"0"}');
 select pg_temp.caso('vista de presupuesto', 'select 1 from budget_item_labor_summary', '{"tecnico":"0","contrata":"0","ajeno":"0","otro_admin":"0"}');
 select pg_temp.caso('leer equipos', 'select 1 from assets', '{"admin":"1","almacen":"1","tecnico":"1","contrata":"0","cliente":"0","auditor":"1","otro_admin":"0"}');
-select pg_temp.caso('leer ficheros', 'select 1 from file_attachments', '{"admin":"1","oficina":"1","tecnico":"1","contrata":"0","cliente":"0","auditor":"1","ajeno":"0","otro_admin":"0"}');
-select pg_temp.caso('leer objetos de Storage', 'select 1 from storage.objects', '{"admin":"1","tecnico":"1","auditor":"1","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"0"}');
+select pg_temp.caso('leer ficheros', 'select 1 from file_attachments', '{"admin":"2","oficina":"1","tecnico":"1","contrata":"0","cliente":"0","auditor":"1","ajeno":"0","otro_admin":"0"}');
+select pg_temp.caso('leer un fichero restringido y su miniatura', 'select 1 from storage.objects where name like ''%restringido%''', '{"admin":"2","tecnico":"0","auditor":"0","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"0"}');
+select pg_temp.caso('leer objetos de Storage', 'select 1 from storage.objects where name like ''%plano%''', '{"admin":"1","tecnico":"1","auditor":"1","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"0"}');
 select pg_temp.caso('subir evidencia', 'insert into storage.objects(bucket_id, name) values (''project-files'', ''aaaaaaaa-0000-4000-8000-000000000001/foto.jpg'')',
   '{"admin":"1","oficina":"1","tecnico":"1","almacen":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","ajeno":"denegado","otro_admin":"denegado","anon":"denegado"}');
 select pg_temp.caso('subir avatar ajeno', 'insert into storage.objects(bucket_id, name) values (''avatars'', ''users/00000000-0000-4000-8000-000000000000/a.jpg'')', '{"tecnico":"denegado","contrata":"denegado","ajeno":"denegado"}');

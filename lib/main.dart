@@ -27,6 +27,7 @@ import 'widgets/error_screen.dart';
 import 'services/deep_link_handler.dart';
 import 'services/push_service.dart';
 import 'services/service_locator.dart';
+import 'services/supabase/enlaces_privados.dart';
 
 const bool _uiTestMode = bool.fromEnvironment('UI_TEST_MODE');
 const String _uiTestEmail = String.fromEnvironment('UI_TEST_EMAIL');
@@ -155,6 +156,7 @@ void main() async {
       await Supabase.initialize(
         url: SupabaseConfig.url,
         anonKey: SupabaseConfig.anonKey,
+        httpClient: EnlacesPrivados(SupabaseConfig.url),
         authOptions: const FlutterAuthClientOptions(
           authFlowType: AuthFlowType.pkce,
         ),

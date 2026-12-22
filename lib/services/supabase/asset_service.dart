@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/asset.dart';
 import 'asset_event_service.dart';
+import 'enlaces_privados.dart';
 
 /// Supabase implementation of AssetService
 class SupabaseAssetService {
@@ -21,6 +22,7 @@ class SupabaseAssetService {
         .from('assets')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           return data.map((row) => _toAsset(row)).toList();
         });
@@ -360,6 +362,7 @@ class SupabaseAssetService {
         .from('assets')
         .stream(primaryKey: ['id'])
         .eq('id', assetId)
+        .asyncMap(firmarFilas)
         .map((data) => data.isEmpty ? null : _toAsset(data.first));
   }
 
@@ -381,6 +384,7 @@ class SupabaseAssetService {
         .from('assets')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           return data
               .where((row) => row['status'] == status)
@@ -395,6 +399,7 @@ class SupabaseAssetService {
         .from('assets')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) {
           return data
               .where((row) => row['assigned_to_project_id'] == projectId)
@@ -475,6 +480,7 @@ class SupabaseAssetService {
         .from('assets')
         .stream(primaryKey: ['id'])
         .eq('workspace_id', workspaceId)
+        .asyncMap(firmarFilas)
         .map((data) => data
             .where((row) => row['is_leasable'] == true)
             .map((row) => _toAsset(row))

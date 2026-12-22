@@ -5,6 +5,7 @@ import '../../config/supabase_config.dart';
 import '../../models/task_comment.dart';
 import '../../utils/app_logger.dart';
 import 'notification_service.dart';
+import 'enlaces_privados.dart';
 
 /// Supabase implementation of TaskCommentService
 class SupabaseTaskCommentService {
@@ -212,6 +213,7 @@ class SupabaseTaskCommentService {
         .stream(primaryKey: ['id'])
         .eq('task_id', taskId)
         .order('created_at', ascending: true)
+        .asyncMap(firmarFilas)
         .map((data) {
           return data.map((row) => _toComment(row)).toList();
         });
@@ -314,6 +316,7 @@ class SupabaseTaskCommentService {
         .eq('workspace_id', workspaceId)
         .order('created_at', ascending: false)
         .limit(limit)
+        .asyncMap(firmarFilas)
         .map((data) {
           return data.map((row) => _toComment(row)).toList();
         });
