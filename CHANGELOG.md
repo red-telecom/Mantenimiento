@@ -200,3 +200,8 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 **Verificación:** desplegado `e2308c64` con copia previa y 3 migraciones. 712 casos de permisos y 17 pruebas de reglas sin fallos; `comprobar.sh` sin fallos; restauración con 280 huellas iguales; la web no pide nada a terceros. Recorrido en escritorio, móvil y técnico con un proveedor simulado. Símbolos comprobados en PDF, web y Android. Revisión independiente: 12 hallazgos, 10 corregidos y 2 documentados en el ADR 0004. Ningún proveedor real probado: faltan las claves.
 
 **NEXT:** clave y autorización de un proveedor de IA; ficheros de muestra Q-002 a Q-005.
+
+## 2026-12-23 — Puesta en servicio: Issues, protección y agente por Telegram
+
+- GitHub Issues activado, con una issue por tarea del backlog; `main` protegida con la CI obligatoria (MR-005).
+- Agente de ingeniería por Telegram sobre la biblioteca y los permisos existentes, apagado hasta conectar un bot y autorizarlo (MR-062).
