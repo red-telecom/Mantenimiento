@@ -2,13 +2,14 @@
 # Solo CI: envía de verdad recuperación e invitación a un buzón local (Mailpit) y revisa marca, idioma y permisos.
 set -euo pipefail
 [ "${CI:-}" = true ] || { echo "Solo para CI" >&2; exit 1; }
+aqui=$(cd "$(dirname "$0")" && pwd)
 cd /opt/mantenimientored/supabase
 val() { sed -n "s/^$1=//p" .env; }
 ANON=$(val ANON_KEY); SERVICIO=$(val SERVICE_ROLE_KEY); API=http://127.0.0.1:8000
 red=$(docker inspect supabase-auth -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}')
 # Sin AUTH: GoTrue se niega, con razón, a mandar credenciales por una conexión sin cifrar.
 docker run -d --name buzon --network "$red" --network-alias supabase-mail -p 127.0.0.1:8025:8025 \
-  -e MP_SMTP_BIND_ADDR=0.0.0.0:2500 axllent/mailpit:v1.21 > /dev/null
+  -p 127.0.0.1:2500:2500 -e MP_SMTP_BIND_ADDR=0.0.0.0:2500 axllent/mailpit:v1.21 > /dev/null
 trap 'docker rm -f buzon > /dev/null; docker compose logs --tail 20 auth functions' EXIT
 curl -sS --retry 30 --retry-all-errors --retry-delay 1 -o /dev/null http://127.0.0.1:8025/
 
@@ -24,7 +25,7 @@ mensaje() { # espera el correo dirigido a $1 y deja asunto y HTML en /tmp/correo
     [ -z "$id" ] || break; sleep 1
   done
   [ -n "$id" ] || { echo "FALLO: no llega el correo a $1"; cat /tmp/respuesta 2> /dev/null || true; exit 1; }
-  curl -fsS "http://127.0.0.1:8025/api/v1/message/$id" | jq -r '.From.Name, .Subject, .HTML' > /tmp/correo
+  curl -fsS "http://127.0.0.1:8025/api/v1/message/$id" | jq -r '.From.Name, .Subject, .HTML, .Text' > /tmp/correo
   if grep -iE 'field ?fleet|task ?fleet|supabase|click|password' /tmp/correo; then echo "FALLO: marca o idioma en el correo a $1"; exit 1; fi
   grep -q "$2" /tmp/correo || { echo "FALLO: falta «$2»"; cat /tmp/correo; exit 1; }
   echo "OK    correo a $1: $(sed -n 2p /tmp/correo)"
@@ -49,4 +50,17 @@ echo 'OK    invitación denegada a una cuenta ajena'
 codigo=$(invitar "$(sesion correo-admin@example.com)")
 [ "$codigo" = 200 ] || { echo "FALLO: invitación, código $codigo"; cat /tmp/respuesta; exit 1; }
 mensaje correo-invitado@example.com 'Espacio sintético'
+
+# Una unidad que falla manda un aviso, y solo uno. El buzón se ve desde el anfitrión con el mismo nombre que en la red.
+echo '127.0.0.1 supabase-mail' >> /etc/hosts
+echo CORREO_AVISOS=avisos@example.com >> .env
+"$aqui/../programar.sh"
+mkdir -p /run/systemd/system/mr-salud.service.d
+printf '[Service]\nExecStart=\nExecStart=/bin/sh -c "echo FALLO: ensayo; exit 1"\n' > /run/systemd/system/mr-salud.service.d/ensayo.conf
+systemctl daemon-reload
+! systemctl start mr-salud.service || { echo 'FALLO: la unidad debía fallar'; exit 1; }
+mensaje avisos@example.com 'FALLO: ensayo'
+! systemctl start mr-salud.service; sleep 5
+[ "$(curl -fsS 'http://127.0.0.1:8025/api/v1/messages' | jq '[.messages[] | select(.To[0].Address == "avisos@example.com")] | length')" = 1 ] || { echo 'FALLO: avisos repetidos'; exit 1; }
+rm /run/systemd/system/mr-salud.service.d/ensayo.conf; systemctl daemon-reload; sed -i '/^CORREO_AVISOS=/d' .env
 trap - EXIT; docker rm -f buzon > /dev/null
