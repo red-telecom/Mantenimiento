@@ -69,6 +69,7 @@ jobs:
           cat segunda.log
           grep -qx 'Migraciones aplicadas: 0' segunda.log
       - name: Copia cifrada y restauración
+        timeout-minutes: 5 # suele tardar menos de uno; una vez se quedó parada
         run: |
           sudo apt-get install -y -q restic > /dev/null
           printf 'RESTIC_REPOSITORY=/opt/mantenimientored/copias-ci\nRESTIC_PASSWORD_FILE=/opt/mantenimientored/copias.clave\n' | sudo tee /opt/mantenimientored/copias.env > /dev/null

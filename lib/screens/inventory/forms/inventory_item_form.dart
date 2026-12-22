@@ -4,6 +4,7 @@ import '../../../utils/etiquetas.dart';
 import '../../../models/inventory/inventory_item.dart';
 import '../../../models/inventory/inventory_supplier.dart';
 import '../../../services/service_locator.dart';
+import '../../../services/supabase/material_service.dart';
 import '../tabs/inventory_items_tab.dart' show inventoryCategoryOptions;
 import '../../../theme/theme.dart';
 
@@ -283,7 +284,7 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
                       const Icon(Icons.inventory_2, size: 18),
                       const SizedBox(width: 8),
                       Text(
-                        'En almacén: ${widget.existing!.onHandQty.toStringAsFixed(2)} ${etiqueta(widget.existing!.unitOfMeasure)}',
+                        'En almacén: ${cantidadTexto(widget.existing!.onHandQty)} ${etiqueta(widget.existing!.unitOfMeasure)}',
                       ),
                     ],
                   ),

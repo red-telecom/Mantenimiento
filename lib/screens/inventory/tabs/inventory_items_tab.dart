@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../utils/etiquetas.dart';
 import '../../../models/inventory/inventory_item.dart';
 import '../../../services/service_locator.dart';
+import '../../../services/supabase/material_service.dart';
 import '../../../theme/theme.dart';
 import '../../../widgets/common/list_skeleton.dart';
 import '../forms/inventory_item_form.dart';
@@ -105,7 +106,7 @@ class _ItemRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${item.onHandQty.toStringAsFixed(item.onHandQty.truncateToDouble() == item.onHandQty ? 0 : 2)} ${etiqueta(item.unitOfMeasure)}',
+                  '${cantidadTexto(item.onHandQty)} ${etiqueta(item.unitOfMeasure)}',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 Text(
