@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../config/modulos.dart';
 import '../../models/customer.dart';
 import '../../models/job_type.dart';
 import '../../models/price_type.dart';
@@ -650,7 +651,8 @@ class _ProjectHeaderState extends State<ProjectHeader> {
                     ),
                     const SizedBox(width: 8),
                   ],
-                  _wrapFilterTap(
+                  if (finanzasVisibles)
+                    _wrapFilterTap(
                     tooltip:
                         'Filtrar por ${widget.project.priceType.displayName}',
                     onTap: () => _openFilteredDropdown(

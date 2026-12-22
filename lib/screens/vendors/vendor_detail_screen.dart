@@ -141,7 +141,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
     }
 
     return DefaultTabController(
-      length: finanzasVisibles ? 9 : 8,
+      length: finanzasVisibles ? 9 : 7,
       child: TabSwitchNotifier(
         child: Scaffold(
           body: NestedScrollView(
@@ -162,7 +162,8 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                       tooltip: 'Nuevo $singularTerminology',
                       onPressed: _openNewProject,
                     ),
-                    IconButton(
+                    if (finanzasVisibles)
+                      IconButton(
                       icon: const Icon(Icons.description_outlined),
                       tooltip: 'Nuevo documento',
                       onPressed: _openNewDocument,
@@ -200,7 +201,8 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                       const Tab(icon: Icon(Icons.shopping_bag_outlined), text: 'Productos y servicios'),
                       if (finanzasVisibles)
                         const Tab(icon: Icon(Icons.receipt_outlined), text: 'Facturas'),
-                      const Tab(icon: Icon(Icons.description_outlined), text: 'Documentos'),
+                      if (finanzasVisibles)
+                        const Tab(icon: Icon(Icons.description_outlined), text: 'Documentos'),
                       const Tab(icon: Icon(Icons.folder_outlined), text: 'Archivos'),
                       const Tab(icon: Icon(Icons.sticky_note_2_outlined), text: 'Notas'),
                       const Tab(icon: Icon(Icons.forum_outlined), text: 'Mensajes'),
@@ -228,7 +230,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                 VendorLocationsTab(vendor: _vendor!),
                 VendorProductsServicesTab(vendor: _vendor!),
                 if (finanzasVisibles) VendorBillsTab(vendor: _vendor!),
-                VendorDocumentsTab(vendor: _vendor!),
+                if (finanzasVisibles) VendorDocumentsTab(vendor: _vendor!),
                 VendorFilesTab(vendor: _vendor!),
                 EntityNotesTab(
                   workspaceId: _vendor!.workspaceId,
@@ -349,7 +351,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Empieza un trabajo o crea documentación sin salir del perfil de esta contrata.',
+            'Empieza un trabajo sin salir del perfil de esta contrata.',
             style: TextStyle(fontSize: 14, color: _surfaceMutedText),
           ),
           const SizedBox(height: 16),
@@ -362,7 +364,8 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                 icon: const Icon(Icons.add_task_outlined),
                 label: Text('Nuevo $singularTerminology'),
               ),
-              OutlinedButton.icon(
+              if (finanzasVisibles)
+                OutlinedButton.icon(
                 onPressed: _openNewDocument,
                 icon: const Icon(Icons.description_outlined),
                 label: const Text('Nuevo documento'),
@@ -668,7 +671,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
         vendor.discountRate != null;
 
     return EntityDetailCard(
-      title: 'Contabilidad y condiciones',
+      title: 'Datos fiscales y condiciones',
       icon: Icons.account_balance_wallet_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

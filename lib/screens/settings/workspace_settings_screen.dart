@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../config/modulos.dart';
 import '../../models/company_type.dart';
 import '../../models/workspace.dart';
 import '../onboarding/onboarding_screen.dart' show availableGoals;
@@ -1687,13 +1688,16 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     return _buildCenteredTabBody(
       children: [
         _buildTabHeader(
-          title: 'Finanzas y región',
+          title: 'Región',
           description:
-              'Salarios predeterminados, impuestos, dirección de la empresa, moneda y zona horaria.',
+              'Dirección de la empresa, moneda y zona horaria.',
         ),
-        _buildCardRow(wagesCard, taxCard),
-        const SizedBox(height: 24),
-        Card(
+        if (finanzasVisibles) ...[
+          _buildCardRow(wagesCard, taxCard),
+          const SizedBox(height: 24),
+        ],
+        if (finanzasVisibles)
+          Card(
           child: ListTile(
             leading: const Icon(Icons.numbers),
             title: const Text('Numeración de documentos'),
@@ -2147,7 +2151,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         child: _buildProjectsTab(canManageAiFlags: canManageAiFlags),
       ),
       _WorkspaceSettingsTabConfig(
-        label: 'Finanzas y región',
+        label: 'Región',
         icon: Icons.public,
         child: _buildLocaleAndRatesTab(),
       ),

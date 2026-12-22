@@ -89,11 +89,6 @@ class QuickActionsController extends ChangeNotifier {
         icon: Icons.chat,
         route: '/messages/new',
       ),
-      QuickAction(
-        label: 'New Document',
-        icon: Icons.note_add,
-        route: '/documents/create',
-      ),
     ];
     final newConfig = QuickActionConfig(actions: defaultActions);
     await updateConfig(newConfig);

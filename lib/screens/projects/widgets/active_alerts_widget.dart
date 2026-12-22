@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../../../config/modulos.dart';
 import '../../../models/project.dart';
 import '../../../models/project_financial_summary.dart';
 import '../../../providers/workspace_provider.dart';
@@ -184,7 +185,9 @@ class ProjectAlertsEngine {
       final budget = project.estimatedBudget ?? 0.0;
 
       // Budget alerts
-      if (budget > 0) {
+      if (!finanzasVisibles) {
+        // Sin presupuestos en el alcance no hay nada que avisar.
+      } else if (budget > 0) {
         final double revenue;
         if (financialSummary != null) {
           revenue = financialSummary.collectedSoFar;

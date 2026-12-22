@@ -7,6 +7,8 @@ import '../../providers/auth_provider.dart';
 import '../../services/supabase/sla_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../utils/user_facing_error.dart';
+import '../../widgets/common/form_popup_footer.dart';
+import '../../widgets/common/form_popup_scaffold.dart';
 import '../../widgets/forms/stacked_field.dart';
 import 'configuracion_comun.dart';
 

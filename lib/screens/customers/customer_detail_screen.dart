@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:url_launcher/url_launcher.dart';
+import '../../config/modulos.dart';
 import '../../theme/theme.dart';
 import '../../models/customer.dart';
 import '../../models/customer_contact.dart';
@@ -159,7 +160,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     }
 
     return DefaultTabController(
-      length: 7,
+      length: finanzasVisibles ? 7 : 6,
       child: TabSwitchNotifier(
         child: Scaffold(
           body: NestedScrollView(
@@ -212,7 +213,8 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                     tabs: [
                       const Tab(icon: Icon(Icons.badge_outlined), text: 'Detalles'),
                       const Tab(icon: Icon(Icons.inbox_outlined), text: 'Bandeja de entrada'),
-                      const Tab(icon: Icon(Icons.description_outlined), text: 'Documentos'),
+                      if (finanzasVisibles)
+                        const Tab(icon: Icon(Icons.description_outlined), text: 'Documentos'),
                       const Tab(icon: Icon(Icons.folder_outlined), text: 'Archivos'),
                       const Tab(icon: Icon(Icons.sticky_note_2_outlined), text: 'Notas'),
                       const Tab(icon: Icon(Icons.place_outlined), text: 'Ubicaciones'),
@@ -245,7 +247,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                 CustomerMessagesTab(customer: _customer!),
 
                 // Documents Tab
-                CustomerDocumentsTab(customer: _customer!),
+                if (finanzasVisibles) CustomerDocumentsTab(customer: _customer!),
 
                 // Files Tab
                 CustomerFilesTab(customer: _customer!),

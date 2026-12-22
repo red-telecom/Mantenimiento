@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../config/modulos.dart';
 import '../../utils/user_facing_error.dart';
 import '../../widgets/common/module_header.dart';
 import 'package:provider/provider.dart';
@@ -28,6 +29,9 @@ class TemplatesScreen extends StatefulWidget {
 class _TemplatesScreenState extends State<TemplatesScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  // Las plantillas de documentos comerciales quedan fuera de alcance.
+  static const _primera = finanzasVisibles ? 0 : 1;
+  int get _pestana => _tabController.index + _primera;
   dynamic get _documentTemplateService =>
       ServiceLocator.documentTemplateService;
   dynamic get _workflowTemplateService =>
@@ -45,9 +49,9 @@ class _TemplatesScreenState extends State<TemplatesScreen>
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 3,
+      length: 3 - _primera,
       vsync: this,
-      initialIndex: widget.initialTabIndex.clamp(0, 2),
+      initialIndex: widget.initialTabIndex.clamp(_primera, 2) - _primera,
     );
     _tabController.addListener(_onTabChanged);
   }
@@ -61,8 +65,9 @@ class _TemplatesScreenState extends State<TemplatesScreen>
     // the tab pointer doesn't move. Sync the controller when the prop
     // genuinely changes.
     if (oldWidget.initialTabIndex != widget.initialTabIndex &&
-        widget.initialTabIndex != _tabController.index) {
-      _tabController.index = widget.initialTabIndex.clamp(0, 2);
+        widget.initialTabIndex != _pestana) {
+      _tabController.index =
+          widget.initialTabIndex.clamp(_primera, 2) - _primera;
     }
   }
 
@@ -97,7 +102,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
             icon: Icons.dashboard_customize_outlined,
             title: 'Plantillas',
             description:
-                'Documentos, formularios y flujos de trabajo reutilizables.',
+                'Formularios y flujos de trabajo reutilizables.',
           ),
           Container(
             color: Theme.of(context).scaffoldBackgroundColor,
@@ -109,19 +114,20 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     tabs: const [
-                      Tab(icon: Icon(Icons.description), text: 'Documentos'),
+                      if (finanzasVisibles)
+                        Tab(icon: Icon(Icons.description), text: 'Documentos'),
                       Tab(icon: Icon(Icons.assignment), text: 'Formularios'),
                       Tab(icon: Icon(Icons.alt_route), text: 'Flujos de trabajo'),
                     ],
                   ),
                 ),
-                if (_tabController.index == 0)
+                if (_pestana == 0)
                   IconButton(
                     icon: const Icon(Icons.auto_fix_high),
                     tooltip: 'Generar todas las plantillas predeterminadas',
                     onPressed: () => _generateAllDefaults(context, workspaceId),
                   ),
-                if (_tabController.index == 2)
+                if (_pestana == 2)
                   IconButton(
                     icon: const Icon(Icons.auto_fix_high),
                     tooltip: 'Generar las plantillas de flujos principales',
@@ -131,7 +137,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                   ),
                 IconButton(
                   icon: const Icon(Icons.add),
-                  tooltip: switch (_tabController.index) {
+                  tooltip: switch (_pestana) {
                     1 => 'Crear plantilla de formulario',
                     2 => 'Crear plantilla de flujo de trabajo',
                     _ => 'Crear plantilla de documento',
@@ -146,7 +152,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
               physics: const NeverScrollableScrollPhysics(),
               controller: _tabController,
               children: [
-                _buildDocumentTemplatesTab(workspaceId),
+                if (finanzasVisibles) _buildDocumentTemplatesTab(workspaceId),
                 _buildFieldFormsTab(workspaceId),
                 _buildWorkflowTemplatesTab(workspaceId),
               ],
@@ -158,9 +164,9 @@ class _TemplatesScreenState extends State<TemplatesScreen>
   }
 
   void _createTemplate(BuildContext context) {
-    if (_tabController.index == 1) {
+    if (_pestana == 1) {
       context.push('/field-forms/new');
-    } else if (_tabController.index == 2) {
+    } else if (_pestana == 2) {
       _showWorkflowTemplateDialog(context);
     } else {
       context.go('/documents/templates/new');

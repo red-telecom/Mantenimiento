@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../config/modulos.dart';
 import '../config/build_info.dart';
 import '../models/project.dart';
 import '../providers/auth_provider.dart';
@@ -1641,7 +1642,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       photoAction,
       customerAction,
       messageAction,
-      documentAction,
+      if (finanzasVisibles) documentAction,
       vendorAction,
       if (inviteAction != null) inviteAction,
     ];
@@ -1654,7 +1655,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
           taskAction,
           photoAction,
           messageAction,
-          documentAction,
+          if (finanzasVisibles) documentAction,
         ];
       }
 
@@ -1667,21 +1668,21 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       if (currentUri.startsWith('/customers')) {
         return [
           customerAction, jobAction, taskAction, photoAction,
-          messageAction, documentAction, vendorAction,
+          messageAction, if (finanzasVisibles) documentAction, vendorAction,
           if (inviteAction != null) inviteAction,
         ];
       }
       if (currentUri.startsWith('/vendors')) {
         return [
           vendorAction, jobAction, taskAction, photoAction,
-          customerAction, messageAction, documentAction,
+          customerAction, messageAction, if (finanzasVisibles) documentAction,
           if (inviteAction != null) inviteAction,
         ];
       }
       if (currentUri.startsWith('/tasks')) {
         return [
           taskAction, jobAction, photoAction, customerAction,
-          messageAction, documentAction, vendorAction,
+          messageAction, if (finanzasVisibles) documentAction, vendorAction,
           if (inviteAction != null) inviteAction,
         ];
       }
@@ -1689,13 +1690,13 @@ class _MobileScaffoldState extends State<_MobileScaffold>
         return [
           if (inviteAction != null) inviteAction,
           jobAction, taskAction, photoAction,
-          customerAction, messageAction, documentAction, vendorAction,
+          customerAction, messageAction, if (finanzasVisibles) documentAction, vendorAction,
         ];
       }
       if (currentUri.startsWith('/files')) {
         return [
           photoAction, jobAction, taskAction, customerAction,
-          messageAction, documentAction, vendorAction,
+          messageAction, if (finanzasVisibles) documentAction, vendorAction,
           if (inviteAction != null) inviteAction,
         ];
       }

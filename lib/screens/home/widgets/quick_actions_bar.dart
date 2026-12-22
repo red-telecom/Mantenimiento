@@ -31,11 +31,6 @@ const _defaultActions = [
     icon: Icons.chat,
     route: '/messages/new',
   ),
-  QuickAction(
-    label: 'New Document',
-    icon: Icons.note_add,
-    route: '/documents/create',
-  ),
 ];
 
 /// Horizontal row of action chips for quick creation actions.
