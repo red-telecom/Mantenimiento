@@ -357,7 +357,7 @@ class SupabaseWorkspaceMemberService {
               defaultTaxEnabled:
                   workspaceData['default_tax_enabled'] as bool? ?? true,
               defaultTaxName:
-                  workspaceData['default_tax_name'] as String? ?? 'Impuesto',
+                  workspaceData['default_tax_name'] as String? ?? 'IVA',
               defaultTaxRate:
                   (workspaceData['default_tax_rate'] as num?)?.toDouble() ?? 0,
               aiPersonaName: workspaceData['ai_persona_name'] as String?,

@@ -32,7 +32,7 @@ class SupabaseWorkspaceService {
     double? hourlyRate,
     double? weeklyWage,
     bool defaultTaxEnabled = true,
-    String defaultTaxName = 'Impuesto',
+    String defaultTaxName = 'IVA',
     double? defaultTaxRate,
   }) async {
     try {
@@ -550,7 +550,7 @@ class SupabaseWorkspaceService {
       'hourlyRate': (data['hourly_rate'] as num?)?.toDouble(),
       'weeklyWage': (data['weekly_wage'] as num?)?.toDouble(),
       'defaultTaxEnabled': data['default_tax_enabled'] as bool? ?? true,
-      'defaultTaxName': data['default_tax_name'] as String? ?? 'Impuesto',
+      'defaultTaxName': data['default_tax_name'] as String? ?? 'IVA',
       'defaultTaxRate': (data['default_tax_rate'] as num?)?.toDouble() ?? 0,
       'aiPersonaName': data['ai_persona_name'],
       'aiPersonaAvatar': data['ai_persona_avatar'],

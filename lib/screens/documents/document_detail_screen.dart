@@ -2771,7 +2771,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       footerContent: document.footerContent,
       showSignaturePlaceholder: false,
       collectTax: document.collectTax,
-      taxName: document.taxName ?? 'Impuesto',
+      taxName: document.taxName ?? 'IVA',
       taxRate: document.taxRate,
       discountAmount: document.discountAmount,
       depositAmount:
@@ -3705,7 +3705,7 @@ class _QuickConvertDialogState extends State<_QuickConvertDialog> {
             _summaryRow('Subtotal', _fmt(widget.subtotal)),
             if (widget.taxAmount > 0)
               _summaryRow(
-                'Impuesto (${source.taxName ?? 'Impuesto'} ${source.taxRate.toStringAsFixed(1)} %)',
+                '${source.taxName ?? 'IVA'} (${source.taxRate.toStringAsFixed(1)} %)',
                 _fmt(widget.taxAmount),
               ),
             Padding(

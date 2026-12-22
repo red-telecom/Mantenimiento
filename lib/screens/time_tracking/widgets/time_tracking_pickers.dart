@@ -496,7 +496,7 @@ class TimeTrackingPickers {
         final selectableItems = allItems
             .where((item) =>
                 item.itemType == BudgetItemType.item &&
-                item.name != 'Uncategorized Labor')
+                item.name != 'Mano de obra sin clasificar')
             .toList();
 
         if (selectableItems.isEmpty) {

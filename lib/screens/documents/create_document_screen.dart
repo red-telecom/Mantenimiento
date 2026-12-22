@@ -172,7 +172,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
 
   // Tax settings
   bool _collectTax = false;
-  String _taxName = 'Impuesto';
+  String _taxName = 'IVA';
   double _taxRate = 0;
 
   // Holdback (retainage) settings — only meaningful for customer invoices.
@@ -232,7 +232,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
   GlobalKey? _highlightedSectionKey;
 
   // Tax controllers
-  final _taxNameController = TextEditingController(text: 'Impuesto');
+  final _taxNameController = TextEditingController(text: 'IVA');
   final _taxRateController = TextEditingController(text: '0');
 
   // Computed totals
@@ -371,7 +371,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
     _collectTax = document.collectTax;
     _taxName = (document.taxName != null && document.taxName!.trim().isNotEmpty)
         ? document.taxName!.trim()
-        : 'Impuesto';
+        : 'IVA';
     _taxRate = document.taxRate;
     _taxNameController.text = _taxName;
     _taxRateController.text = _taxRate > 0 ? _taxRate.toString() : '0';
@@ -2084,7 +2084,7 @@ class _CreateDocumentScreenState extends State<CreateDocumentScreen>
               isDense: true,
             ),
             onChanged: (value) =>
-                setState(() => _taxName = value.isEmpty ? 'Impuesto' : value),
+                setState(() => _taxName = value.isEmpty ? 'IVA' : value),
           ),
           const SizedBox(height: 12),
           TextField(

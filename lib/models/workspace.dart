@@ -167,7 +167,7 @@ class Workspace {
     this.hourlyRate,
     this.weeklyWage,
     this.defaultTaxEnabled = true,
-    this.defaultTaxName = 'Impuesto',
+    this.defaultTaxName = 'IVA',
     this.defaultTaxRate = 0,
     this.aiPersonaName,
     this.aiPersonaAvatar,
@@ -220,7 +220,7 @@ class Workspace {
           true,
       defaultTaxName: json['defaultTaxName'] as String? ??
           json['default_tax_name'] as String? ??
-          'Impuesto',
+          'IVA',
       defaultTaxRate:
           (json['defaultTaxRate'] ?? json['default_tax_rate'] as num?)
                   ?.toDouble() ??

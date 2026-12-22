@@ -93,7 +93,8 @@ jobs:
           name: web
           path: web-compilada
       - name: Instalar la plataforma
-        run: sudo WEB_BIND=127.0.0.1: APP_DOMAIN=app.localhost API_DOMAIN=api.localhost ACCESO_PERMITIDO="127.0.0.1/32 172.16.0.0/12 192.168.0.0/16" deployment/mantenimientored/instalar.sh
+        run: |
+          sudo WEB_BIND=127.0.0.1: APP_DOMAIN=app.localhost API_DOMAIN=api.localhost ACCESO_PERMITIDO="127.0.0.1/32 172.16.0.0/12 192.168.0.0/16" deployment/mantenimientored/instalar.sh
       - name: Cuenta y datos sintéticos
         run: |
           sudo CI=true CUENTA=/tmp/cuenta deployment/mantenimientored/pruebas/recorrido/preparar.sh "$PWD/web-compilada"

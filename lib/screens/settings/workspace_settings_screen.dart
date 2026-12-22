@@ -312,7 +312,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 // Default tax settings
                 _defaultTaxEnabled = data['defaultTaxEnabled'] as bool? ?? true;
                 _defaultTaxNameController.text =
-                    data['defaultTaxName'] as String? ?? 'Impuesto';
+                    data['defaultTaxName'] as String? ?? 'IVA';
                 _defaultTaxRateController.text =
                     (data['defaultTaxRate'] as num?)?.toString() ?? '0';
                 // AI Persona fields
@@ -478,7 +478,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         ? null
         : double.tryParse(_weeklyWageController.text.trim());
     final defaultTaxName = _defaultTaxNameController.text.trim().isEmpty
-        ? 'Impuesto'
+        ? 'IVA'
         : _defaultTaxNameController.text.trim();
     final defaultTaxRate = _defaultTaxRateController.text.trim().isEmpty
         ? null

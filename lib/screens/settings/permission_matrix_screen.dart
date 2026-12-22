@@ -17,13 +17,13 @@ import '../../utils/user_facing_error.dart';
 String roleTooltipMessage(WorkspaceRoleTemplate template) {
   switch (template.role) {
     case UserRole.masterAdmin:
-      return 'Administrador principal: nivel propietario. Reservado para futuros controles de facturación. Hoy funciona igual que Administrador.';
+      return 'Administrador principal: nivel propietario.';
     case UserRole.admin:
       return 'Administrador: acceso total a todos los módulos, incluida la gestión de usuarios y los ajustes del espacio de trabajo.';
     case UserRole.projectManager:
-      return 'Jefe de proyecto: lleva los proyectos asignados de principio a fin. Edita finanzas, clientes y contratas; coordina el equipo.';
+      return 'Coordinación: planifica, asigna y supervisa trabajos, técnicos y contratas.';
     case UserRole.fieldTechnician:
-      return 'Técnico de campo: pensado para el móvil. Tareas asignadas, registro de tiempo y subida de archivos multimedia.';
+      return 'Técnico: pensado para el móvil. Tareas asignadas, registro de tiempo y subida de archivos multimedia.';
     case UserRole.client:
       return 'Cliente: portal externo. Vista de solo lectura de su proyecto y de los documentos compartidos.';
     case UserRole.vendor:

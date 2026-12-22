@@ -138,7 +138,7 @@ class WorkspaceProvider with ChangeNotifier {
   }
 
   String get defaultTaxName {
-    if (_workspaces.isEmpty) return 'Impuesto';
+    if (_workspaces.isEmpty) return 'IVA';
     final activeWorkspace = _workspaces.firstWhere(
       (w) => w.workspaceId == _currentWorkspaceId,
       orElse: () => _workspaces.first,

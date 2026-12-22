@@ -64,7 +64,7 @@ class SupabaseWorkspaceSettingsProfileService
           'default_tax_enabled':
               workspace['default_tax_enabled'] ?? true,
           'default_tax_name':
-              workspace['default_tax_name'] ?? 'Impuesto',
+              workspace['default_tax_name'] ?? 'IVA',
           'default_tax_rate': workspace['default_tax_rate'] ?? 0,
           'created_by': _supabase.auth.currentUser?.id,
         })
@@ -198,7 +198,7 @@ class SupabaseWorkspaceSettingsProfileService
         'hourly_rate': profile['hourly_rate'],
         'weekly_wage': profile['weekly_wage'],
         'default_tax_enabled': profile['default_tax_enabled'] ?? true,
-        'default_tax_name': profile['default_tax_name'] ?? 'Impuesto',
+        'default_tax_name': profile['default_tax_name'] ?? 'IVA',
         'default_tax_rate': profile['default_tax_rate'] ?? 0,
         'updated_at': DateTime.now().toIso8601String(),
       };

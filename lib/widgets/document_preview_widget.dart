@@ -73,7 +73,7 @@ class DocumentPreviewWidget extends StatelessWidget {
     this.footerContent,
     this.showSignaturePlaceholder = false,
     this.collectTax = false,
-    this.taxName = 'Impuesto',
+    this.taxName = 'IVA',
     this.taxRate = 0,
     this.depositAmount = 0,
     this.depositLabel,

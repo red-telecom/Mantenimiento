@@ -60,7 +60,7 @@ class WorkspaceMembership {
     this.defaultWeeklyWage,
     this.modulePermissions = const {},
     this.defaultTaxEnabled = true,
-    this.defaultTaxName = 'Impuesto',
+    this.defaultTaxName = 'IVA',
     this.defaultTaxRate = 0,
     this.aiPersonaName,
     this.aiPersonaAvatar,

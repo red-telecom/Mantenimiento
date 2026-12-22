@@ -885,7 +885,7 @@ class SupabaseTimeEntryService {
     );
   }
 
-  /// Get or create the default "Uncategorized Labor" budget item for a project.
+  /// Get or create the default "Mano de obra sin clasificar" budget item for a project.
   Future<String?> _getOrCreateUncategorizedLaborItem(
     String projectId,
     String workspaceId,

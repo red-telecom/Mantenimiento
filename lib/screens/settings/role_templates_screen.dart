@@ -1398,9 +1398,9 @@ enum _RolePreset {
       case _RolePreset.admin:
         return 'Administrador: acceso total';
       case _RolePreset.projectManager:
-        return 'Jefe de proyecto';
+        return 'Coordinación';
       case _RolePreset.fieldTech:
-        return 'Técnico de campo';
+        return 'Técnico';
       case _RolePreset.client:
         return 'Cliente';
       case _RolePreset.vendor:

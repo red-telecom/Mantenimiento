@@ -238,7 +238,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
 
     final collectTax = document['collectTax'] as bool? ?? false;
     final taxRate = (document['taxRate'] as num?)?.toDouble() ?? 0.0;
-    final taxName = document['taxName'] as String? ?? 'Impuesto';
+    final taxName = document['taxName'] as String? ?? 'IVA';
     final taxAmount = collectTax ? taxableSubtotal * (taxRate / 100) : 0.0;
     final total = subtotal + taxAmount;
 
