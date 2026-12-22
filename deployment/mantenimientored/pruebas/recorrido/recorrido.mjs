@@ -8,7 +8,7 @@ const visibles = {
   inicio: '/', proyectos: '/projects', proyecto: `/projects/${P}03`, 'proyecto-tareas': `/projects/${P}03?tab=tasks`,
   'proyecto-inventario': `/projects/${P}03?tab=inventory`, 'proyecto-archivos': `/projects/${P}03?tab=files`, 'proyecto-notas': `/projects/${P}03?tab=notes`,
   'proyecto-nuevo': '/projects/new', tareas: '/tasks', 'tarea-editar': `/projects/${P}03/tasks/${P}04/edit`, calendario: '/calendar', incidencias: '/incidents', incidencia: `/incidents/${P}11`, ordenes: '/work-orders', cuadrillas: '/work-orders/crews', preventivo: '/preventive', 'orden-preventiva': `/work-orders/${P}16`, orden: `/work-orders/${P}07`,
-  operaciones: '/operations', red: '/network', planificacion: '/planning',
+  campo: '/field', 'campo-orden': `/field/${P}16`, operaciones: '/operations', red: '/network', planificacion: '/planning',
   clientes: '/customers', cliente: `/customers/${P}02`, 'cliente-nuevo': '/customers/new', contratas: '/vendors', contrata: `/vendors/${P}06`, 'contrata-nueva': '/vendors/new',
   equipo: '/team', inventario: '/inventory', 'material-entregado': '/inventory?tab=delivered', equipos: '/equipment', 'equipo-nuevo': '/equipment/new', catalogo: '/catalog', 'catalogo-nuevo': '/catalog/item/new',
   plantillas: '/templates', formularios: '/field-forms', 'formulario-nuevo': '/field-forms/new', archivos: '/files',
@@ -26,10 +26,10 @@ mkdirSync('salida', { recursive: true });
 async function sesion(tipo, viewport, correo) {
   const ctx = await navegador.newContext({ ignoreHTTPSErrors: true, viewport, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
   const pagina = await ctx.newPage();
-  let donde = 'acceso';
+  let donde = 'acceso', sinRed = false;
   const anota = (t) => fallos.push(`${tipo} · ${donde} · ${t}`.slice(0, 400));
   pagina.on('pageerror', (e) => anota(`excepción: ${e.message}`));
-  pagina.on('console', (m) => { if (m.type() === 'error' || /exception|overflowed/i.test(m.text())) anota(`consola: ${m.text()}`); });
+  pagina.on('console', (m) => { if (sinRed && /net::ERR|Failed to load resource/.test(m.text())) return; if (m.type() === 'error' || /exception|overflowed/i.test(m.text())) anota(`consola: ${m.text()}`); });
   pagina.on('response', (r) => { if (r.status() >= 400) anota(`HTTP ${r.status()} ${r.request().method()} ${r.url().replace(/\?.*/, '')}`); });
   pagina.on('request', (r) => { const h = new URL(r.url()).hostname; if (h && !h.endsWith('localhost')) anota(`petición a terceros: ${h}`); });
   const semantica = async () => { await pagina.locator('flt-semantics-placeholder').dispatchEvent('click', {}, { timeout: 30000 }); };
@@ -41,10 +41,9 @@ async function sesion(tipo, viewport, correo) {
     await pagina.waitForTimeout(900);
   };
 
+  const escribe = async (campo, valor) => { await pagina.getByLabel(campo).click(); await pagina.waitForTimeout(300); await pagina.keyboard.type(valor, { delay: 20 }); };
   try {
   await pagina.goto(APP); await semantica();
-  // Flutter no recoge fill(): hay que entrar en el campo y teclear.
-  const escribe = async (campo, valor) => { await pagina.getByLabel(campo).click(); await pagina.waitForTimeout(300); await pagina.keyboard.type(valor, { delay: 20 }); };
   await escribe(/Correo electrónico/i, correo);
   await escribe(/Contraseña/i, CLAVE);
   await pagina.screenshot({ path: `salida/${tipo}-acceso.png` });
@@ -52,7 +51,31 @@ async function sesion(tipo, viewport, correo) {
   await pagina.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000, waitUntil: 'commit' });
   await pagina.waitForTimeout(3000);
   } catch (e) { await pagina.screenshot({ path: `salida/${tipo}-fallo.png` }); throw e; }
-  return { ctx, pagina, abre, texto, en: (d) => { donde = d; } };
+  const red = async (hay) => { sinRed ||= !hay; await ctx.setOffline(!hay); };
+  return { ctx, pagina, abre, texto, escribe, red, en: (d) => { donde = d; } };
+}
+
+// Una nota escrita sin cobertura se guarda, se ve como pendiente y llega una sola vez al recuperar la red.
+async function sinCobertura(s) {
+  const nota = 'Medida sintética -18 dBm';
+  const hay = async (t) => (await s.texto()).filter((x) => x.includes(t)).length;
+  const comprueba = async (bien, que) => { await s.pagina.screenshot({ path: `salida/sin-cobertura-${que.replace(/\W+/g, '-')}.png` }); if (!bien) fallos.push(`sin cobertura · ${que}`); };
+  s.en('sin cobertura'); await s.abre(visibles['campo-orden']);
+  await s.red(false);
+  await s.pagina.getByRole('button', { name: 'Nota o medida' }).click(); await s.pagina.waitForTimeout(800);
+  await s.pagina.getByRole('textbox').last().click(); await s.pagina.waitForTimeout(300);
+  await s.pagina.keyboard.type(nota, { delay: 20 });
+  await s.pagina.getByRole('button', { name: 'Guardar' }).click(); await s.pagina.waitForTimeout(1500);
+  await comprueba(await hay(nota) && await hay('Por enviar'), 'la nota queda pendiente');
+  await s.abre('/field');
+  await comprueba(await hay('Guardados en el teléfono: 1'), 'la lista avisa');
+  await s.red(true);
+  await s.pagina.getByRole('button', { name: 'Ver', exact: true }).click(); await s.pagina.waitForTimeout(800);
+  await s.pagina.getByRole('button', { name: 'Enviar ahora' }).click(); await s.pagina.waitForTimeout(4000);
+  await s.pagina.keyboard.press('Escape'); await s.pagina.waitForTimeout(800);
+  await comprueba(await hay('Todo enviado'), 'se envía al volver la red');
+  await s.abre(visibles['campo-orden'].replace('/field', '/work-orders'));
+  await comprueba(await hay(nota), 'la nota llega a coordinación');
 }
 
 async function recorre(tipo, viewport, correo) {
@@ -72,6 +95,9 @@ async function recorre(tipo, viewport, correo) {
     s.en(ruta); await s.abre(ruta);
     const final = new URL(s.pagina.url()).pathname;
     if (final !== '/') fallos.push(`${tipo} · módulo oculto accesible: ${ruta} → ${final}`);
+  }
+  if (tipo === 'tecnico') {
+    try { await sinCobertura(s); } catch (e) { await s.pagina.screenshot({ path: 'salida/sin-cobertura-fallo.png' }); throw e; }
   }
   await s.ctx.close();
 }

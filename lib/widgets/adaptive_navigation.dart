@@ -124,6 +124,7 @@ const _indexToSectionId = {
   27: 'work_orders',
   28: 'work_orders',
   29: 'work_orders',
+  30: 'work_orders',
 };
 
 /// Mapping of sectionId to module name for permission check
@@ -150,7 +151,7 @@ class _NavSection {
 }
 
 const _navSections = [
-  _NavSection('PRINCIPAL', [0, 29, 25, 24, 27, 26, 28, 2, 3, 6]),
+  _NavSection('PRINCIPAL', [0, 29, 30, 25, 24, 27, 26, 28, 2, 3, 6]),
   _NavSection('GESTIÓN', [4, 7, 9, 18]),
   // Assets (index 10) removed from the sidebar — it now lives as the
   // "Equipment" tab inside Inventory (index 20). The index/destination is
@@ -354,6 +355,9 @@ class AdaptiveNavigation extends StatelessWidget {
         break;
       case 29:
         context.go('/operations');
+        break;
+      case 30:
+        context.go('/field');
         break;
     }
   }
@@ -694,6 +698,12 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
         icon: Icon(Icons.monitor_heart_outlined),
         selectedIcon: Icon(Icons.monitor_heart),
         label: Text('Centro de operaciones'),
+      ),
+      // Índice 30
+      const NavigationRailDestination(
+        icon: Icon(Icons.engineering_outlined),
+        selectedIcon: Icon(Icons.engineering),
+        label: Text('Mi trabajo'),
       ),
     ];
   }
@@ -1268,7 +1278,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
         authProvider.effectivePermissions.hasModuleAccess(module, 'read');
 
     final moreIndices = <int>{
-      if (!isClient && canAccess('work_orders')) ...[29, 25, 24, 27, 26, 28],
+      if (!isClient && canAccess('work_orders')) ...[29, 30, 25, 24, 27, 26, 28],
       if (!isClient && canAccess('inventory')) 20,
       if (!isClient && showTab('customers') && canAccess('customers')) 4,
       if (!isClient && showTab('vendors') && canAccess('vendors')) 7,
@@ -1355,13 +1365,21 @@ class _MobileScaffoldState extends State<_MobileScaffold>
                       ),
                     ),
                     Expanded(
-                      child: _buildNavItem(
-                        context,
-                        2,
-                        Icons.folder_outlined,
-                        Icons.folder,
-                        projectTerminology,
-                      ),
+                      child: authProvider.isFieldMode
+                          ? _buildNavItem(
+                              context,
+                              28,
+                              Icons.hub_outlined,
+                              Icons.hub,
+                              'Red',
+                            )
+                          : _buildNavItem(
+                              context,
+                              2,
+                              Icons.folder_outlined,
+                              Icons.folder,
+                              projectTerminology,
+                            ),
                     ),
                     Expanded(
                       child: _buildNavItem(
@@ -2338,6 +2356,14 @@ class _MobileScaffoldState extends State<_MobileScaffold>
           color: AppColors.secondary,
           destinationIndex: 29,
           onTap: () => widget.onDestinationSelected(29),
+        ),
+      if (!isClient && canAccess('work_orders'))
+        _OverlayAction(
+          icon: Icons.engineering_outlined,
+          label: 'Mi trabajo',
+          color: AppColors.secondary,
+          destinationIndex: 30,
+          onTap: () => widget.onDestinationSelected(30),
         ),
       if (!isClient && canAccess('inventory'))
         _OverlayAction(

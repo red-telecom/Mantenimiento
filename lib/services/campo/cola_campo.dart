@@ -119,7 +119,8 @@ class ColaCampo extends ChangeNotifier {
 
   final ServidorCampo _servidor;
   final DateTime Function() _ahora;
-  String? _usuario, _empresa;
+  String? _usuario, _empresa, _destino;
+  Future<void> _listo = Future.value();
   List<Fila> _ordenes = [], _operaciones = [];
   DateTime? _guardado;
   Future<void>? _envio;
@@ -153,8 +154,15 @@ class ColaCampo extends ChangeNotifier {
   String _llave(String usuario) => 'campo:$usuario';
 
   /// Cambia de persona. Al salir se borran las órdenes guardadas; lo que falte por enviar espera a que esa misma persona vuelva a entrar.
-  Future<void> cambiarUsuario(String? usuario) async {
-    if (usuario == _usuario) return;
+  Future<void> cambiarUsuario(String? usuario) {
+    if (usuario == _destino) return _listo;
+    _destino = usuario;
+    // En fila: nadie guarda ni envía mientras se lee lo que había.
+    return _listo =
+        _listo.catchError((_) {}).then((_) => _cambiarUsuario(usuario));
+  }
+
+  Future<void> _cambiarUsuario(String? usuario) async {
     final anterior = _usuario;
     _usuario = usuario;
     _reloj?.cancel();
@@ -169,7 +177,6 @@ class ColaCampo extends ChangeNotifier {
     if (usuario != null) {
       final texto =
           (await SharedPreferences.getInstance()).getString(_llave(usuario));
-      if (_usuario != usuario) return;
       if (texto != null) {
         final d = jsonDecode(texto) as Fila;
         _empresa = d['empresa'] as String?;
@@ -208,6 +215,7 @@ class ColaCampo extends ChangeNotifier {
   /// Guarda el cambio y trata de enviarlo. Al volver ya está a salvo en el dispositivo, aunque no haya cobertura.
   Future<void> anotar(String orden, String tipo, Fila datos,
       {Uint8List? foto}) async {
+    await _listo;
     final usuario = _usuario, empresa = _empresa;
     if (usuario == null || empresa == null) {
       throw StateError('No hay ninguna sesión abierta');
@@ -261,15 +269,16 @@ class ColaCampo extends ChangeNotifier {
   }
 
   /// Envía lo pendiente en orden y actualiza las órdenes. Si ya hay un envío en marcha, espera a ese.
-  Future<void> sincronizar({String? empresa}) {
+  Future<void> sincronizar({String? empresa}) async {
+    await _listo;
     if (empresa != null && empresa != _empresa) {
       _empresa = empresa;
       _ordenes = [];
     }
-    return _envio ??= _sincronizar().whenComplete(() {
+    await (_envio ??= _sincronizar().whenComplete(() {
       _envio = null;
       notifyListeners();
-    });
+    }));
   }
 
   /// La primera sin rechazar cuya orden no tenga antes otra rechazada: lo de una misma orden va siempre en su orden.

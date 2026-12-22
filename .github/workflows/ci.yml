@@ -89,6 +89,49 @@ jobs:
             macos/Runner/Assets.xcassets/AppIcon.appiconset
             windows/runner/resources/app_icon.ico
 
+  compilar-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.38.9
+          cache: true
+      - run: flutter pub get
+      - name: Compilar
+        # Paquete de comprobación: firma de depuración y sin clave de la API. El definitivo necesita la firma de la propiedad.
+        run: >
+          flutter build apk --release --target-platform android-arm64
+          --dart-define=ENV=prod
+          --dart-define=SUPABASE_URL=https://api.mantenimientored.es
+          --dart-define=SITE_URL=https://mantenimientored.es
+          --dart-define=SUPABASE_ANON_KEY=__CLAVE_ANON__
+          --dart-define=TF_BUILD_SHA=${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Comprobar el paquete
+        run: |
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$aapt2" dump badging "$apk" | grep -E "^(package|application-label|uses-permission|targetSdk)" | tee /tmp/ficha
+          "$aapt2" dump xmltree "$apk" --file AndroidManifest.xml > /tmp/manifiesto
+          grep -q "name='es.mantenimientored.app'" /tmp/ficha
+          grep -q "application-label:'MantenimientoRed'" /tmp/ficha
+          grep -q 'allowBackup.*=false' /tmp/manifiesto
+          if grep -E 'BACKGROUND_LOCATION|READ_CONTACTS|READ_MEDIA|MANAGE_EXTERNAL|RECORD_AUDIO' /tmp/ficha; then
+            echo 'La aplicación pide permisos que no necesita'; exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-comprobacion
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 7
+
   recorrido:
     needs: compilar-web
     runs-on: ubuntu-latest
