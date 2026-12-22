@@ -7,6 +7,7 @@ import '../models/user.dart';
 import '../models/role_permissions.dart';
 import '../models/user_role.dart';
 import '../utils/app_logger.dart';
+import '../services/campo/cola_campo.dart';
 import '../services/push_service.dart';
 
 class AuthProvider with ChangeNotifier {
@@ -56,7 +57,10 @@ class AuthProvider with ChangeNotifier {
   /// not from a permission heuristic — that kept drifting as module
   /// permissions were rewritten and mis-labelled external portal users as
   /// field workers.
-  bool get isFieldMode => _interfaceMode == 'field';
+  bool get isFieldMode =>
+      _interfaceMode == 'field' ||
+      (_rolePermissions?.legacyMemberRole == UserRole.fieldTechnician &&
+          !_rolePermissions!.isAdmin);
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   bool get isAuthenticated => _currentUserId != null;
@@ -85,6 +89,9 @@ class AuthProvider with ChangeNotifier {
   }) async {
     _currentUserId = userId;
     _emailVerified = emailVerified;
+
+    // Trabajo de campo: abre lo guardado de esta persona, o lo borra al salir.
+    unawaited(ColaCampo.instance.cambiarUsuario(userId));
 
     // Refresh per-user view preferences (filters, columns, …). Runs in the
     // background — UI never blocks on this.

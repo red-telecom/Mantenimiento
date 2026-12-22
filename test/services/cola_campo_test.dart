@@ -1,0 +1,175 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:taskfleet_ops/services/campo/cola_campo.dart';
+
+class _Servidor implements ServidorCampo {
+  bool red = true;
+  final aplicadas = <Object?, Map<String, dynamic>>{};
+  final intentos = <Object?>[];
+  final rechazos = <String, String>{}; // tipo → código
+  bool pierdeRespuesta = false;
+  String estado = 'issued';
+
+  @override
+  Future<List<Map<String, dynamic>>> ordenes(String empresa, String usuario) async {
+    if (!red) throw const SocketException('sin red');
+    return [
+      {
+        'id': 'o1',
+        'number': 'OT-1',
+        'title': 'Corte',
+        'status': estado,
+        'orden_notas': [],
+        'orden_asignaciones': [
+          {'estado': 'pendiente'}
+        ],
+        'visitas_preventivas': {
+          'visita_puntos': [
+            {'id': 'p1', 'resultado': null}
+          ]
+        },
+      }
+    ];
+  }
+
+  @override
+  Future<void> enviar(String empresa, Map<String, dynamic> op, Uint8List? foto) async {
+    if (!red) throw const SocketException('sin red');
+    intentos.add(op['clave']);
+    final codigo = rechazos[op['tipo']];
+    if (codigo != null) throw PostgrestException(message: 'La orden ha cambiado', code: codigo);
+    aplicadas[op['clave']] = op;
+    if (op['tipo'] == 'estado') estado = (op['datos'] as Map)['hasta'] as String;
+    if (pierdeRespuesta) {
+      pierdeRespuesta = false;
+      throw TimeoutException('se perdió la respuesta');
+    }
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late _Servidor servidor;
+  var ahora = DateTime(2027, 1, 11, 9);
+
+  Future<ColaCampo> abre([String usuario = 'ana']) async {
+    final c = ColaCampo(servidor, ahora: () => ahora);
+    await c.cambiarUsuario(usuario);
+    return c;
+  }
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    servidor = _Servidor();
+    ahora = DateTime(2027, 1, 11, 9);
+  });
+
+  test('sin red se guarda, sobrevive a un reinicio y se envía una sola vez y en orden', () async {
+    var c = await abre();
+    await c.sincronizar(empresa: 'e');
+    servidor.red = false;
+    await c.anotar('o1', 'estado', {'desde': 'issued', 'hasta': 'in_progress'});
+    await c.anotar('o1', 'nota', {'texto': '-18 dBm'});
+    await c.sincronizar();
+    expect(c.conectado, isFalse);
+    expect(c.ordenes.single['status'], 'in_progress');
+    expect((c.ordenes.single['orden_notas'] as List).single['pendiente'], isTrue);
+
+    c = await abre(); // se cerró la aplicación
+    expect(c.pendientes, 2);
+    expect(c.ordenes.single['status'], 'in_progress');
+    servidor.red = true;
+    servidor.pierdeRespuesta = true;
+    await c.sincronizar(); // llega, pero se pierde la respuesta
+    expect(c.pendientes, 2);
+    await c.sincronizar();
+    expect(c.pendientes, 0);
+    expect([for (final o in servidor.aplicadas.values) o['tipo']], ['estado', 'nota']);
+    expect(servidor.intentos.toSet().length, 2); // el reenvío lleva la misma clave
+  });
+
+  test('abrir la sesión dos veces a la vez no pierde lo pendiente', () async {
+    var c = await abre();
+    await c.sincronizar(empresa: 'e');
+    servidor.red = false;
+    await c.anotar('o1', 'nota', {'texto': 'x'});
+    await c.sincronizar();
+    c = ColaCampo(servidor, ahora: () => ahora);
+    unawaited(c.cambiarUsuario('ana'));
+    unawaited(c.cambiarUsuario('ana'));
+    await c.sincronizar(empresa: 'e');
+    expect(c.pendientes, 1);
+    expect((await abre()).pendientes, 1);
+  });
+
+  test('un conflicto detiene lo de esa orden, conserva las notas y lo decide la persona', () async {
+    final c = await abre();
+    await c.sincronizar(empresa: 'e');
+    servidor.red = false;
+    await c.anotar('o1', 'estado', {'desde': 'issued', 'hasta': 'in_progress'});
+    await c.anotar('o1', 'estado', {'desde': 'in_progress', 'hasta': 'completed'});
+    await c.anotar('o1', 'nota', {'texto': 'x'});
+    await c.sincronizar();
+    servidor
+      ..red = true
+      ..rechazos['estado'] = '23514';
+    await c.sincronizar();
+    expect(c.operaciones.first['error'], 'La orden ha cambiado');
+    expect([for (final o in servidor.aplicadas.values) o['tipo']], ['nota']);
+    expect(c.pendientes, 2);
+    servidor.rechazos.clear();
+    await c.reintentar(c.operaciones.first['clave'] as String);
+    expect(c.pendientes, 0);
+    expect(servidor.estado, 'completed');
+  });
+
+  test('al salir se borran las órdenes; lo pendiente solo lo recupera su autor', () async {
+    final c = await abre();
+    await c.sincronizar(empresa: 'e');
+    servidor.red = false;
+    await c.anotar('o1', 'nota', {'texto': 'x'});
+    await c.sincronizar();
+    await c.cambiarUsuario(null);
+    expect(c.ordenes, isEmpty);
+    await c.cambiarUsuario('luis');
+    expect(c.pendientes, 0);
+    await c.cambiarUsuario('ana');
+    expect(c.pendientes, 1);
+    expect(c.ordenes, isEmpty);
+    expect(c.guardado, isNull);
+  });
+
+  test('sin contacto durante días deja de enseñar las órdenes', () async {
+    final c = await abre();
+    await c.sincronizar(empresa: 'e');
+    ahora = ahora.add(caducidadCampo + const Duration(minutes: 1));
+    expect(c.caducada, isTrue);
+    expect(c.ordenes, isEmpty);
+  });
+
+  test('distingue lo que hay que reintentar de lo que se rechaza', () {
+    expect(motivoDeRechazo(const SocketException('x')), isNull);
+    expect(motivoDeRechazo(const PostgrestException(message: 'JWT expired', code: 'PGRST301')), isNull);
+    expect(motivoDeRechazo(const PostgrestException(message: 'Bad gateway', code: '502')), isNull);
+    expect(motivoDeRechazo(const PostgrestException(message: 'x', code: '42501')), contains('a tu cargo'));
+    expect(motivoDeRechazo(const PostgrestException(message: 'violates check', code: '23514')), 'El servidor no admite este cambio.');
+  });
+
+  test('un punto respondido se ve al momento', () {
+    final o = conOperacion({
+      'visitas_preventivas': [
+        {
+          'visita_puntos': [
+            {'id': 'p1', 'resultado': null}
+          ]
+        }
+      ]
+    }, {'tipo': 'punto', 'datos': {'punto': 'p1', 'resultado': 'bien', 'observacion': null}});
+    expect((visitaDe(o)!['visita_puntos'] as List).single['resultado'], 'bien');
+  });
+}

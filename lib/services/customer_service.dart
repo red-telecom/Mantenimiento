@@ -2,12 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/customer.dart';
 import '../models/project.dart';
 import '../utils/app_logger.dart';
-import 'analytics_service.dart';
 
 class CustomerService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final AnalyticsService _analytics = AnalyticsService();
-
   // Cache for customer data
   static final Map<String, ({Customer customer, DateTime cachedAt})> _customerCache = {};
   static const _cacheDuration = Duration(minutes: 5);
@@ -138,11 +135,6 @@ class CustomerService {
       AppLogger.info('Customer created successfully', metadata: {'customerId': docRef.id});
 
       // Track customer creation in Analytics
-      await _analytics.logCustomerCreated(
-        customerId: docRef.id,
-        customerType: customer.customerType,
-      );
-
       return Customer.fromJson(customerData, docRef.id);
     } catch (e) {
       AppLogger.error('Failed to create customer', error: e);
@@ -189,11 +181,6 @@ class CustomerService {
       AppLogger.info('Customer created successfully (legacy format)', metadata: {'customerId': docRef.id, 'name': name});
 
       // Track customer creation in Analytics
-      await _analytics.logCustomerCreated(
-        customerId: docRef.id,
-        customerType: customerType,
-      );
-
       return Customer.fromJson(customerData, docRef.id);
     } catch (e) {
       AppLogger.error('Failed to create customer (legacy format)', error: e, metadata: {'name': name});

@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 import '../../models/project.dart';
 import '../../models/task.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/campo/cola_campo.dart';
+import '../campo/campo_screen.dart';
 import '../../providers/workspace_provider.dart';
 import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
@@ -124,6 +126,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (workspaceId == null || workspaceId.isEmpty || userId == null) {
       _scheduleWorkspaceRefresh(authProvider);
+      // Sin cobertura no llega el perfil, pero las órdenes guardadas sí se pueden usar.
+      if (ColaCampo.instance.guardado != null) return const CampoScreen();
       return Scaffold(
         body: Center(
           child: Padding(
@@ -164,6 +168,8 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
     }
+
+    if (isFieldMode && !isPortalUser) return const CampoScreen();
 
     return PopScope(
       canPop: false,

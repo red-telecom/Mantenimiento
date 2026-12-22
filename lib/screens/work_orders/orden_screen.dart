@@ -61,6 +61,7 @@ class _OrdenScreenState extends State<OrdenScreen> {
   Object? _error;
   bool _cargada = false, _gestiona = false, _puedeCambiar = false;
   Fila? _o, _visita;
+  List<String> _fotos = const [];
   late Catalogos _catalogos;
 
   @override
@@ -79,17 +80,18 @@ class _OrdenScreenState extends State<OrdenScreen> {
   Future<void> _cargar() async {
     final s = _servicio!;
     try {
-      final (g, o, c, v) = await (
+      final (g, o, c, v, f) = await (
         s.gestiona(),
         Supabase.instance.client
             .from('work_orders')
             .select(
-                '*, incidencias(id, numero, titulo), work_order_history(*), orden_asignaciones(*), '
+                '*, incidencias(id, numero, titulo), work_order_history(*), orden_asignaciones(*), orden_notas(*), '
                 'inventory_stock_movements(movement_type, quantity, inventory_items(name, unit_of_measure))')
             .eq('id', widget.id)
             .maybeSingle(),
         s.catalogos(),
         PreventivoService(s.empresa).visitaDeOrden(widget.id),
+        _leerFotos(s.empresa),
       ).wait;
       if (!mounted) return;
       setState(() {
@@ -99,10 +101,26 @@ class _OrdenScreenState extends State<OrdenScreen> {
         _o = o;
         _catalogos = c;
         _visita = v;
+        _fotos = f;
       });
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
+  }
+
+  /// Direcciones temporales de las fotos hechas en campo.
+  Future<List<String>> _leerFotos(String empresa) async {
+    final cubo = Supabase.instance.client.storage.from('ordenes');
+    final carpeta = '$empresa/${widget.id}';
+    final ficheros = await cubo.list(
+        path: carpeta,
+        searchOptions: const SearchOptions(
+            limit: 1000,
+            sortBy: SortBy(column: 'created_at', order: 'desc')));
+    if (ficheros.isEmpty) return const [];
+    final firmadas = await cubo.createSignedUrls(
+        [for (final f in ficheros) '$carpeta/${f.name}'], 3600);
+    return [for (final f in firmadas) f.signedUrl];
   }
 
   Future<void> _cambiarEstado(WorkOrderStatus estado, String texto) async {
@@ -161,6 +179,9 @@ class _OrdenScreenState extends State<OrdenScreen> {
     final asignaciones = hijas(o, 'orden_asignaciones')
       ..sort((a, b) =>
           (b['asignada_en'] as String).compareTo(a['asignada_en'] as String));
+    final notas = hijas(o, 'orden_notas')
+      ..sort((a, b) =>
+          fechaDe(b['momento'])!.compareTo(fechaDe(a['momento'])!));
     final material = hijas(o, 'inventory_stock_movements');
     final ultima = asignaciones.firstOrNull;
     final porResponder = _puedeCambiar &&
@@ -252,6 +273,46 @@ class _OrdenScreenState extends State<OrdenScreen> {
                   }.contains(estado),
               puedeAplazar: _gestiona && _cambios.containsKey(estado),
               luego: _cargar),
+        ],
+        if (notas.isNotEmpty || _fotos.isNotEmpty) ...[
+          const Divider(height: AppSpacing.xxl),
+          Semantics(
+              header: true,
+              child: Text('Notas y fotos de campo',
+                  style: Theme.of(context).textTheme.titleMedium)),
+          const SizedBox(height: AppSpacing.sm),
+          for (final n in notas)
+            _dato(
+                [
+                  fechaHora(fechaDe(n['momento'])!),
+                  if (_catalogos.personas[n['autor_id']] != null)
+                    _catalogos.personas[n['autor_id']]!,
+                ].join(' · '),
+                n['texto'] as String),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final (i, url) in _fotos.indexed)
+              Tooltip(
+                message: 'Ampliar foto ${i + 1}',
+                child: InkWell(
+                  onTap: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => Dialog(
+                          child: InteractiveViewer(
+                              child: Image.network(url,
+                                  semanticLabel: 'Foto ${i + 1}')))),
+                  child: Image.network(url,
+                      width: 120,
+                      height: 120,
+                      cacheWidth: 240,
+                      fit: BoxFit.cover,
+                      semanticLabel: 'Foto ${i + 1}',
+                      errorBuilder: (_, __, ___) => const SizedBox(
+                          width: 120,
+                          height: 120,
+                          child: Icon(Icons.broken_image_outlined))),
+                ),
+              ),
+          ]),
         ],
         if (material.isNotEmpty) ...[
           const Divider(height: AppSpacing.xxl),
