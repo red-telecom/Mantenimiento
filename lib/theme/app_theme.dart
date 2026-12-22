@@ -126,6 +126,7 @@ abstract final class AppTheme {
       // ── Input Decoration ────────────────────────────────
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
+        helperMaxLines: 3,
         fillColor: inputFillColor,
         hintStyle: TextStyle(
           color: darkChrome ? AppColors.sidebarText : AppColors.textTertiary,

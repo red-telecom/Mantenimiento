@@ -34,7 +34,7 @@ async function sesion(tipo, viewport, correo) {
   pagina.on('request', (r) => { const h = new URL(r.url()).hostname; if (h && !h.endsWith('localhost')) anota(`petición a terceros: ${h}`); });
   const semantica = async () => { await pagina.locator('flt-semantics-placeholder').dispatchEvent('click', {}, { timeout: 30000 }); };
   const texto = () => pagina.evaluate(() => [...document.querySelectorAll('flt-semantics, flt-semantics *')]
-    .flatMap((e) => [e.getAttribute('aria-label'), ...[...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data)]).filter(Boolean));
+    .flatMap((e) => [e.getAttribute('aria-label'), e.value /* texto seleccionable */, ...[...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data)]).filter(Boolean));
   const abre = async (ruta) => { // sin recargar: la sesión y la aplicación siguen vivas
     await pagina.evaluate((r) => { history.pushState(null, '', r); dispatchEvent(new PopStateEvent('popstate', { state: null })); }, ruta);
     await pagina.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
