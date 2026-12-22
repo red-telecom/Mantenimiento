@@ -86,3 +86,20 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Envío por SMTP configurable con `correo.sh`, sin proveedor contratado ni credenciales en el repositorio. La función de invitaciones ya no acepta peticiones de personas ajenas al espacio de trabajo.
 
 **Verificación:** alta, invitación y recuperación recibidas en un buzón de pruebas durante la instalación limpia de CI. **Falta:** credenciales SMTP reales, validar el icono y revisar pantallas, PDF y exportaciones con sesión iniciada.
+
+## 2026-12-22 — Castellano, alcance y revisión con sesión iniciada (MR-010, MR-014)
+
+- Fuera del menú y sin ruta los módulos ajenos: finanzas, documentos comerciales, vehículos, fichajes, oportunidades e IA heredada.
+- Nuevo trabajo de CI `recorrido`: instala la plataforma, entra con sesión y revisa cada pantalla en escritorio, móvil y con rol técnico.
+- Defectos que encontró y están corregidos: la tabla de notas no existía, el calendario y el informe de avance hacían consultas rotas, faltaba el menú de órdenes, y técnico y almacén no veían el inventario.
+- Accesibilidad: los campos tienen nombre para lectores de pantalla y se corrige el contraste del texto secundario.
+- Archivos privados con enlaces que caducan.
+
+## 2026-12-22 — Zonas, SLA e incidencias (MR-015 a MR-021, MR-023, MR-025, MR-026)
+
+- Zonas administrativas y operativas, infraestructura por zona con vigencia y activos de red.
+- SLA configurable: calendarios, políticas con versiones, reglas de asignación y comprobación previa. No se ha sembrado ningún plazo.
+- Tickets del operador con original inalterable; incidencias con copia del SLA, pausas, objetivos e historial.
+- Órdenes de trabajo con alta y ficha propias y número asignado por la base de datos.
+
+**Verificación:** 404 casos de permisos, reglas de zonas, SLA e incidencias, y recorrido con sesión, en CI. **Falta:** cuenta administrativa del propietario, credenciales SMTP, destino de la copia externa, muestras reales de Fibraport y ratificar la precedencia del SLA. Las fuentes de Google se siguen descargando desde sus servidores.

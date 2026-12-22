@@ -91,6 +91,20 @@ String textoVencimiento(DateTime vence, DateTime ahora) {
   return falta.isNegative ? 'Vencido hace $cuanto' : 'Vence en $cuanto';
 }
 
+String _simple(Object? texto) => '${texto ?? ''}'
+    .toLowerCase()
+    .replaceAll('á', 'a')
+    .replaceAll('é', 'e')
+    .replaceAll('í', 'i')
+    .replaceAll('ó', 'o')
+    .replaceAll(RegExp('[úü]'), 'u');
+
+/// Si todas las palabras de [busqueda] aparecen en [valores], sin distinguir mayúsculas ni tildes.
+bool coincide(String busqueda, Iterable<Object?> valores) {
+  final texto = valores.map(_simple).join(' ');
+  return _simple(busqueda).trim().split(RegExp(r'\s+')).every(texto.contains);
+}
+
 typedef Catalogos = ({
   List<Fila> zonas,
   List<Fila> tipos,

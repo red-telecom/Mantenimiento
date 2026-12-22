@@ -26,6 +26,7 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
   bool _gestiona = false, _terminadas = false;
   List<Fila>? _incidencias;
   List<Fila> _tickets = [];
+  String _busqueda = '';
   late Catalogos _catalogos;
 
   @override
@@ -334,6 +335,22 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
               ),
       );
 
+  /// Filtra por los [campos] que se ven en la fila.
+  List<Fila> _filtra(List<Fila> filas, List<String> campos) => [
+        for (final f in filas)
+          if (coincide(_busqueda, [for (final c in campos) f[c]])) f
+      ];
+
+  Widget _buscador() => SizedBox(
+        width: 280,
+        child: TextFormField(
+          initialValue: _busqueda,
+          decoration: const InputDecoration(
+              labelText: 'Buscar', prefixIcon: Icon(Icons.search)),
+          onChanged: (v) => setState(() => _busqueda = v),
+        ),
+      );
+
   Widget _boton(String texto, VoidCallback accion) => FilledButton.icon(
       icon: const Icon(Icons.add), label: Text(texto), onPressed: accion);
 
@@ -360,13 +377,16 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
     } else {
       cuerpo = TabBarView(children: [
         listaConAcciones(
-            _incidencias!,
+            _filtra(_incidencias!, const ['numero', 'titulo', 'afectacion']),
             _filaIncidencia,
-            _terminadas
+            _busqueda.isNotEmpty
+                ? 'Ninguna incidencia coincide con la búsqueda.'
+                : _terminadas
                 ? 'No hay incidencias terminadas.'
                 : 'No hay incidencias abiertas.',
             [
               if (_gestiona) _boton('Incidencia', _nueva),
+              _buscador(),
               FilterChip(
                 label: const Text('Ver terminadas'),
                 selected: _terminadas,
@@ -379,10 +399,16 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
         listaConAcciones(_tickets, _filaTicket, 'No hay tickets registrados.',
             [if (_gestiona) _boton('Ticket', _registrarTicket)]),
         listaConAcciones(
-            _catalogos.activos,
+            _filtra(_catalogos.activos,
+                const ['codigo', 'nombre', 'ubicacion', 'notas']),
             _filaActivo,
-            'Todavía no hay infraestructura dada de alta.',
-            [if (_gestiona) _boton('Infraestructura', _editarActivo)]),
+            _busqueda.isEmpty
+                ? 'Todavía no hay infraestructura dada de alta.'
+                : 'Ninguna infraestructura coincide con la búsqueda.',
+            [
+              if (_gestiona) _boton('Infraestructura', _editarActivo),
+              _buscador(),
+            ]),
       ]);
     }
     return DefaultTabController(
