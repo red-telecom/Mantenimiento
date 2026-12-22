@@ -12,6 +12,8 @@ void main() {
       '/projects/1/budget',
       '/projects/1/plans/2/scan',
       '/portal/invoices/3',
+      '/documents/create',
+      '/settings/document-numbering',
     ]) {
       expect(rutaOculta(ruta), isTrue, reason: ruta);
     }
@@ -27,6 +29,8 @@ void main() {
       '/projects/budget',
       '/tasks',
       '/work-orders',
+      '/work-orders/1',
+      '/incidents/1',
       '/inventory',
       '/equipment/1',
       '/timeline',

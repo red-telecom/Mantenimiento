@@ -429,7 +429,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
             icon: Icons.folder_outlined,
             title: projectTerminology,
             description:
-                'Planifica, sigue y entrega cada $singular desde el presupuesto hasta el cierre.',
+                'Planifica, sigue y entrega cada $singular desde el inicio hasta el cierre.',
           ),
           _buildHeader(context),
           const Divider(height: 1),

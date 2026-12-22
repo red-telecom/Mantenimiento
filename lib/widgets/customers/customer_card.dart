@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import '../../config/modulos.dart';
 import '../../models/customer.dart';
 import '../../providers/workspace_provider.dart';
 import '../../theme/theme.dart';
@@ -415,7 +416,8 @@ class CustomerCard extends StatelessWidget {
             color: AppColors.textSecondary,
           ),
         ),
-        Expanded(
+        if (finanzasVisibles)
+          Expanded(
           flex: 2,
           child: _buildStatTile(
             label: 'Cobrado',

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:mime/mime.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../config/modulos.dart';
 import '../../theme/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/service_locator.dart';
@@ -1051,7 +1052,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _buildGeofenceSection(),
+                    if (!rutaOculta('/time-tracking')) _buildGeofenceSection(),
                     const SizedBox(height: 16),
 
                     // Project Photo Upload Section

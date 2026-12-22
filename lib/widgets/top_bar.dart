@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../config/modulos.dart';
 import '../providers/auth_provider.dart';
 import '../providers/chrome_provider.dart';
 import '../providers/workspace_provider.dart';
@@ -264,6 +265,7 @@ class _ContentHeaderState extends State<ContentHeader> {
         color: AppColors.messageAccent,
         onTap: () => showMessagingPopup(context),
       ),
+      if (finanzasVisibles)
       _QuickActionData(
         key: 'document',
         icon: Icons.receipt_outlined,

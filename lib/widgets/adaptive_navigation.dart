@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../config/modulos.dart';
 import '../config/build_info.dart';
 import '../models/project.dart';
 import '../providers/auth_provider.dart';
@@ -118,6 +119,7 @@ const _indexToSectionId = {
   20: 'inventory',
   23: 'opportunities',
   24: 'work_orders',
+  25: 'work_orders',
 };
 
 /// Mapping of sectionId to module name for permission check
@@ -144,7 +146,7 @@ class _NavSection {
 }
 
 const _navSections = [
-  _NavSection('PRINCIPAL', [0, 24, 2, 3, 6]),
+  _NavSection('PRINCIPAL', [0, 25, 24, 2, 3, 6]),
   _NavSection('GESTIÓN', [4, 7, 9, 18]),
   // Assets (index 10) removed from the sidebar — it now lives as the
   // "Equipment" tab inside Inventory (index 20). The index/destination is
@@ -333,6 +335,9 @@ class AdaptiveNavigation extends StatelessWidget {
         break;
       case 24:
         context.go('/work-orders');
+        break;
+      case 25:
+        context.go('/incidents');
         break;
     }
   }
@@ -643,6 +648,12 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
         icon: Icon(Icons.assignment_outlined),
         selectedIcon: Icon(Icons.assignment),
         label: Text('Órdenes de trabajo'),
+      ),
+      // Índice 25
+      const NavigationRailDestination(
+        icon: Icon(Icons.report_problem_outlined),
+        selectedIcon: Icon(Icons.report_problem),
+        label: Text('Incidencias'),
       ),
     ];
   }
@@ -1217,7 +1228,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
         authProvider.effectivePermissions.hasModuleAccess(module, 'read');
 
     final moreIndices = <int>{
-      if (!isClient && canAccess('work_orders')) 24,
+      if (!isClient && canAccess('work_orders')) ...[25, 24],
       if (!isClient && canAccess('inventory')) 20,
       if (!isClient && showTab('customers') && canAccess('customers')) 4,
       if (!isClient && showTab('vendors') && canAccess('vendors')) 7,
@@ -1631,7 +1642,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       photoAction,
       customerAction,
       messageAction,
-      documentAction,
+      if (finanzasVisibles) documentAction,
       vendorAction,
       if (inviteAction != null) inviteAction,
     ];
@@ -1644,7 +1655,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
           taskAction,
           photoAction,
           messageAction,
-          documentAction,
+          if (finanzasVisibles) documentAction,
         ];
       }
 
@@ -1657,21 +1668,21 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       if (currentUri.startsWith('/customers')) {
         return [
           customerAction, jobAction, taskAction, photoAction,
-          messageAction, documentAction, vendorAction,
+          messageAction, if (finanzasVisibles) documentAction, vendorAction,
           if (inviteAction != null) inviteAction,
         ];
       }
       if (currentUri.startsWith('/vendors')) {
         return [
           vendorAction, jobAction, taskAction, photoAction,
-          customerAction, messageAction, documentAction,
+          customerAction, messageAction, if (finanzasVisibles) documentAction,
           if (inviteAction != null) inviteAction,
         ];
       }
       if (currentUri.startsWith('/tasks')) {
         return [
           taskAction, jobAction, photoAction, customerAction,
-          messageAction, documentAction, vendorAction,
+          messageAction, if (finanzasVisibles) documentAction, vendorAction,
           if (inviteAction != null) inviteAction,
         ];
       }
@@ -1679,13 +1690,13 @@ class _MobileScaffoldState extends State<_MobileScaffold>
         return [
           if (inviteAction != null) inviteAction,
           jobAction, taskAction, photoAction,
-          customerAction, messageAction, documentAction, vendorAction,
+          customerAction, messageAction, if (finanzasVisibles) documentAction, vendorAction,
         ];
       }
       if (currentUri.startsWith('/files')) {
         return [
           photoAction, jobAction, taskAction, customerAction,
-          messageAction, documentAction, vendorAction,
+          messageAction, if (finanzasVisibles) documentAction, vendorAction,
           if (inviteAction != null) inviteAction,
         ];
       }
@@ -2240,6 +2251,14 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     final canAccessSettings = _canAccessWorkspaceSettings(authProvider);
 
     final items = <_OverlayAction>[
+      if (!isClient && canAccess('work_orders'))
+        _OverlayAction(
+          icon: Icons.report_problem_outlined,
+          label: 'Incidencias',
+          color: AppColors.secondary,
+          destinationIndex: 25,
+          onTap: () => widget.onDestinationSelected(25),
+        ),
       if (!isClient && canAccess('work_orders'))
         _OverlayAction(
           icon: Icons.assignment_outlined,

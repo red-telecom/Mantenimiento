@@ -515,7 +515,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                'Registro central de productos y servicios: alimenta ofertas, facturas, facturas recibidas, gastos, contratas e inventario.',
+                'Registro central de productos y servicios: alimenta trabajos, contratas e inventario.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: ChromeColors.of(context).text,
                     ),

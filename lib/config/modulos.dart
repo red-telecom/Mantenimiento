@@ -6,7 +6,7 @@
 /// los permisos: los datos siguen protegidos por RLS.
 library;
 
-/// La facturación y la contabilidad quedan fuera de alcance: sus apartados no
+/// Los documentos comerciales, la facturación y la contabilidad quedan fuera de alcance: sus apartados no
 /// se muestran dentro de las pantallas que sí se usan.
 const finanzasVisibles = false;
 
@@ -15,11 +15,13 @@ const _prefijosOcultos = [
   '/bid-packages',
   '/budget',
   '/change-orders',
+  '/documents', // pedidos, ofertas y facturas
   '/financials',
   '/opportunities',
   '/portal/invoices',
   '/portal/property',
   '/settings/api-keys',
+  '/settings/document-numbering',
   '/subcontracts',
   '/time',
   '/time-tracking',

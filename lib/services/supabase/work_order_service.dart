@@ -241,7 +241,7 @@ class SupabaseWorkOrderService {
   Future<WorkOrder> create({
     required String workspaceId,
     required String projectId,
-    required String number,
+    String number = '', // vacío: lo asigna la base de datos
     required String title,
     String? description,
     String? scopeOfWork,
@@ -253,6 +253,7 @@ class SupabaseWorkOrderService {
     DateTime? scheduledEnd,
     double? estimatedHours,
     String kind = 'materials',
+    String? incidenciaId,
   }) async {
     final row = await _supabase
         .from('work_orders')
@@ -272,6 +273,7 @@ class SupabaseWorkOrderService {
           'estimated_hours': estimatedHours,
           'status': 'draft',
           'kind': kind,
+          'incidencia_id': incidenciaId,
         })
         .select()
         .single();

@@ -25,3 +25,9 @@ insert into sla_versiones(id, workspace_id, politica_id, numero, calendario_id, 
 insert into sla_objetivos(workspace_id, version_id, objetivo, minutos) values (:e, 'dddddddd-0000-4000-8000-000000000203', 'respuesta', 90);
 update sla_versiones set publicada_en = now() where workspace_id = :e;
 insert into sla_asignaciones(workspace_id, politica_id, zona_id) values (:e, 'dddddddd-0000-4000-8000-000000000202', 'dddddddd-0000-4000-8000-000000000102');
+insert into activos_red(id, workspace_id, codigo, nombre, clase, tipo_id, zona_id) select 'dddddddd-0000-4000-8000-000000000010', :e, 'ND-01', 'Nodo de prueba', 'nodo', id, 'dddddddd-0000-4000-8000-000000000102' from tipos_infraestructura where workspace_id = :e limit 1;
+insert into tickets(id, workspace_id, origen, id_externo, asunto) values ('dddddddd-0000-4000-8000-000000000012', :e, 'Operador de prueba', 'TK-1', 'Corte de fibra'), ('dddddddd-0000-4000-8000-000000000013', :e, 'Operador de prueba', 'TK-2', 'Potencia baja');
+insert into ticket_versiones(workspace_id, ticket_id, numero, asunto, contenido) select workspace_id, id, 1, asunto, 'Aviso sintético del recorrido.' from tickets where workspace_id = :e;
+insert into incidencias(id, workspace_id, ticket_id, project_id, titulo, zona_id, prioridad, inicio_en) values ('dddddddd-0000-4000-8000-000000000011', :e, 'dddddddd-0000-4000-8000-000000000012', 'dddddddd-0000-4000-8000-000000000003', 'Corte de fibra en el anillo norte', 'dddddddd-0000-4000-8000-000000000102', 'high', now());
+insert into incidencia_activos(workspace_id, incidencia_id, activo_id) values (:e, 'dddddddd-0000-4000-8000-000000000011', 'dddddddd-0000-4000-8000-000000000010');
+update work_orders set incidencia_id = 'dddddddd-0000-4000-8000-000000000011' where id = 'dddddddd-0000-4000-8000-000000000007';

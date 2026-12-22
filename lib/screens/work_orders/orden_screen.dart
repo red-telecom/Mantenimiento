@@ -1,0 +1,236 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../models/work_order.dart';
+import '../../providers/auth_provider.dart';
+import '../../services/service_locator.dart';
+import '../../services/supabase/incidencia_service.dart';
+import '../../services/supabase/zona_service.dart';
+import '../../theme/theme.dart';
+import '../../utils/user_facing_error.dart';
+import '../settings/configuracion_comun.dart';
+import 'orden_formulario.dart';
+
+/// Cambios que admite cada estado, con el texto del botón. La base de datos aplica las mismas reglas.
+const _cambios = {
+  WorkOrderStatus.draft: {
+    WorkOrderStatus.issued: 'Emitir',
+    WorkOrderStatus.cancelled: 'Cancelar orden',
+  },
+  WorkOrderStatus.issued: {
+    WorkOrderStatus.inProgress: 'Empezar',
+    WorkOrderStatus.onHold: 'Pausar',
+    WorkOrderStatus.cancelled: 'Cancelar orden',
+  },
+  WorkOrderStatus.inProgress: {
+    WorkOrderStatus.completed: 'Terminar',
+    WorkOrderStatus.onHold: 'Pausar',
+    WorkOrderStatus.cancelled: 'Cancelar orden',
+  },
+  WorkOrderStatus.onHold: {
+    WorkOrderStatus.inProgress: 'Reanudar',
+    WorkOrderStatus.cancelled: 'Cancelar orden',
+  },
+};
+
+/// Ficha de una orden de trabajo.
+class OrdenScreen extends StatefulWidget {
+  const OrdenScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  State<OrdenScreen> createState() => _OrdenScreenState();
+}
+
+class _OrdenScreenState extends State<OrdenScreen> {
+  IncidenciaService? _servicio;
+  Object? _error;
+  bool _cargada = false, _gestiona = false, _puedeCambiar = false;
+  Fila? _o;
+  late Catalogos _catalogos;
+
+  @override
+  void initState() {
+    super.initState();
+    final acceso = context.read<AuthProvider>();
+    final empresa = acceso.appUser?.currentWorkspaceId;
+    _puedeCambiar =
+        acceso.effectivePermissions.hasModuleAccess('work_orders', 'write');
+    if (empresa != null) {
+      _servicio = IncidenciaService(empresa);
+      _cargar();
+    }
+  }
+
+  Future<void> _cargar() async {
+    final s = _servicio!;
+    try {
+      final (g, o, c) = await (
+        s.gestiona(),
+        Supabase.instance.client
+            .from('work_orders')
+            .select(
+                '*, incidencias(id, numero, titulo), work_order_history(*)')
+            .eq('id', widget.id)
+            .maybeSingle(),
+        s.catalogos(),
+      ).wait;
+      if (!mounted) return;
+      setState(() {
+        _error = null;
+        _cargada = true;
+        _gestiona = g;
+        _o = o;
+        _catalogos = c;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
+    }
+  }
+
+  Future<void> _cambiarEstado(WorkOrderStatus estado, String texto) async {
+    if (estado == WorkOrderStatus.cancelled ||
+        estado == WorkOrderStatus.completed) {
+      final seguro = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(texto),
+          content: const Text('Después no se podrá volver atrás.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(c, false),
+                child: const Text('Volver')),
+            FilledButton(
+                onPressed: () => Navigator.pop(c, true), child: Text(texto)),
+          ],
+        ),
+      );
+      if (seguro != true || !mounted) return;
+    }
+    await aplicarCambio(
+        context,
+        () => ServiceLocator.workOrderService.setStatus(widget.id, estado),
+        'cambiar el estado',
+        luego: _cargar);
+  }
+
+  Widget _dato(String etiqueta, String? valor) => Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: Text.rich(TextSpan(children: [
+          TextSpan(
+              text: '$etiqueta: ',
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+          TextSpan(text: valor ?? 'Sin indicar'),
+        ])),
+      );
+
+  Widget _ficha(Fila o) {
+    final estado = WorkOrderStatus.fromWire(o['status'] as String?);
+    final incidencia = o['incidencias'] as Fila?;
+    final historial = hijas(o, 'work_order_history')
+      ..sort((a, b) =>
+          (b['created_at'] as String).compareTo(a['created_at'] as String));
+    String? cuando(String campo) {
+      final f = fechaDe(o[campo]);
+      return f == null ? null : fechaHora(f);
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.base),
+      children: [
+        Text(o['title'] as String,
+            style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+            '${estado.label} · Prioridad ${WorkOrderPriority.fromWire(o['priority'] as String?).label.toLowerCase()}'),
+        const SizedBox(height: AppSpacing.md),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          if (_puedeCambiar)
+            for (final (n, c)
+                in (_cambios[estado] ?? const <WorkOrderStatus, String>{})
+                    .entries
+                    .indexed)
+              n == 0
+                  ? FilledButton(
+                      onPressed: () => _cambiarEstado(c.key, c.value),
+                      child: Text(c.value))
+                  : OutlinedButton(
+                      onPressed: () => _cambiarEstado(c.key, c.value),
+                      child: Text(c.value)),
+          if (_gestiona && _cambios.containsKey(estado))
+            OutlinedButton.icon(
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Editar'),
+                onPressed: () => editarOrden(context,
+                    empresa: _servicio!.empresa,
+                    catalogos: _catalogos,
+                    orden: o,
+                    luego: _cargar)),
+          if (incidencia != null)
+            TextButton.icon(
+                icon: const Icon(Icons.report_problem_outlined),
+                label: Text(
+                    'Incidencia ${incidencia['numero']}: ${incidencia['titulo']}'),
+                onPressed: () => context.go('/incidents/${incidencia['id']}')),
+        ]),
+        const Divider(height: AppSpacing.xxl),
+        _dato('Trabajo que hay que hacer', o['scope_of_work'] as String?),
+        _dato('Lugar', o['location'] as String?),
+        _dato('Proyecto', _catalogos.proyectos[o['project_id']]),
+        _dato('Persona asignada', _catalogos.personas[o['assigned_to']]),
+        _dato(
+            'Contrata',
+            o['vendor_id'] == null
+                ? 'Personal propio'
+                : _catalogos.contratas[o['vendor_id']] ?? 'No disponible'),
+        _dato('Inicio previsto', cuando('scheduled_start')),
+        _dato('Fin previsto', cuando('scheduled_end')),
+        if (o['started_at'] != null) _dato('Empezada', cuando('started_at')),
+        if (o['completed_at'] != null)
+          _dato('Terminada', cuando('completed_at')),
+        const Divider(height: AppSpacing.xxl),
+        Semantics(
+            header: true,
+            child: Text('Historial',
+                style: Theme.of(context).textTheme.titleMedium)),
+        const SizedBox(height: AppSpacing.sm),
+        for (final h in historial)
+          _dato(
+              fechaHora(fechaDe(h['created_at'])!),
+              h['to_status'] != null
+                  ? 'Pasa a «${WorkOrderStatus.fromWire(h['to_status'] as String?).label}»'
+                  : h['message'] as String? ?? 'Cambio en la orden'),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget cuerpo;
+    if (_error != null) {
+      cuerpo = Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(UserFacingError.uiMessage(_error, action: 'cargar la orden')),
+          const SizedBox(height: 12),
+          FilledButton(onPressed: _cargar, child: const Text('Reintentar')),
+        ]),
+      );
+    } else if (_servicio != null && !_cargada) {
+      cuerpo = const Center(child: CircularProgressIndicator());
+    } else if (_o == null) {
+      cuerpo = const Center(
+          child: Text('Esta orden no existe o no tienes acceso a ella.'));
+    } else {
+      cuerpo = _ficha(_o!);
+    }
+    return Scaffold(
+      appBar: AppBar(
+          title: Text(
+              _o == null ? 'Orden de trabajo' : 'Orden ${_o!['number']}')),
+      body: cuerpo,
+    );
+  }
+}

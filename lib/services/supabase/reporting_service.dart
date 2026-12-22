@@ -489,7 +489,7 @@ class SupabaseReportingService {
         // Get all tasks for this project
         final tasksResponse = await _supabase
             .from('tasks')
-            .select('is_complete, status, progress, completed_at')
+            .select('is_complete, status, progress')
             .eq('workspace_id', workspaceId)
             .eq('project_id', projectId);
 
@@ -512,8 +512,7 @@ class SupabaseReportingService {
           final task = _normalizeRow(taskRow);
           final isComplete = task['is_complete'] == true ||
               task['status'] == 'done' ||
-              (task['progress'] is num && (task['progress'] as num) >= 100) ||
-              task['completed_at'] != null;
+              (task['progress'] is num && (task['progress'] as num) >= 100);
           if (isComplete) {
             completedTasks++;
           }

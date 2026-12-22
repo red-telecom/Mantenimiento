@@ -1,0 +1,31 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:taskfleet_ops/services/supabase/incidencia_service.dart';
+
+void main() {
+  test('el próximo plazo es el que vence antes sin cumplir', () {
+    final plazos = [
+      {'objetivo': 'respuesta', 'vence_en': '2027-01-01T08:00:00Z', 'cumplido_en': '2027-01-01T07:00:00Z'},
+      {'objetivo': 'definitivo', 'vence_en': '2027-01-03T08:00:00Z', 'cumplido_en': null},
+      {'objetivo': 'restablecimiento', 'vence_en': '2027-01-01T12:00:00Z', 'cumplido_en': null},
+      {'objetivo': 'en_sitio', 'vence_en': null, 'cumplido_en': null},
+    ];
+    expect(proximoPlazo(plazos)!['objetivo'], 'restablecimiento');
+    expect(proximoPlazo([plazos.first, plazos.last]), isNull);
+  });
+
+  test('texto del vencimiento', () {
+    final ahora = DateTime(2027, 1, 1, 12);
+    String t(Duration d) => textoVencimiento(ahora.add(d), ahora);
+    expect(t(const Duration(minutes: 80)), 'Vence en 1 h 20 min');
+    expect(t(const Duration(days: -2, hours: -3, minutes: -5)), 'Vencido hace 2 d 3 h');
+    expect(t(const Duration(seconds: 20)), 'Vence en menos de un minuto');
+    expect(t(const Duration(days: 1)), 'Vence en 1 d');
+  });
+
+  test('los cambios que cortan o retoman el trabajo piden motivo', () {
+    expect(pideMotivo('en_curso', 'en_pausa'), isTrue);
+    expect(pideMotivo('cerrada', 'en_curso'), isTrue);
+    expect(pideMotivo('en_pausa', 'en_curso'), isFalse);
+    expect(pideMotivo('restablecida', 'cerrada'), isFalse);
+  });
+}
