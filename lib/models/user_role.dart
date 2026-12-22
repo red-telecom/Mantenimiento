@@ -9,17 +9,17 @@ enum UserRole {
   String get displayName {
     switch (this) {
       case UserRole.masterAdmin:
-        return 'Master Admin';
+        return 'Administrador principal';
       case UserRole.admin:
-        return 'Admin';
+        return 'Administrador';
       case UserRole.projectManager:
-        return 'Project Manager';
+        return 'Coordinación';
       case UserRole.fieldTechnician:
-        return 'Field Technician';
+        return 'Técnico';
       case UserRole.client:
-        return 'Customer';
+        return 'Cliente';
       case UserRole.vendor:
-        return 'Vendor';
+        return 'Contrata';
     }
   }
 
