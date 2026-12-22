@@ -55,7 +55,7 @@ const List<SlashCommand> kSlashCommands = [
   SlashCommand(
     name: 'topic',
     description: 'Fijar el tema del canal',
-    usage: '/topic <new topic>',
+    usage: '/topic <tema nuevo>',
     kind: SlashCommandKind.channelAction,
   ),
   SlashCommand(
