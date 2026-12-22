@@ -407,7 +407,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         .textTheme
                                         .bodySmall
                                         ?.copyWith(
-                                          color: AppColors.textTertiary,
+                                          color: AppColors.textSecondary,
                                         ),
                                     textAlign: TextAlign.center,
                                   ),

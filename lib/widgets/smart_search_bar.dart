@@ -468,12 +468,12 @@ class _SmartSearchBarState extends State<SmartSearchBar> {
             decoration: InputDecoration(
               hintText: 'Buscar...',
               hintStyle: chrome.isDark
-                  ? const TextStyle(color: AppColors.textTertiary)
+                  ? const TextStyle(color: AppColors.sidebarText)
                   : null,
               prefixIcon: Icon(
                 Icons.search,
                 size: 20,
-                color: chrome.isDark ? AppColors.textTertiary : null,
+                color: chrome.isDark ? AppColors.sidebarText : null,
               ),
               suffixIcon: _controller.text.isNotEmpty
                   ? IconButton(
