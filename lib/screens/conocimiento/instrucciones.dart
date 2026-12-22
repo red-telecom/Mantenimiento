@@ -289,7 +289,7 @@ class _InstruccionesState extends State<Instrucciones>
             ? 'En uso'
             : 'Versión ${enCurso['numero']} · ${estadosConocimiento[enCurso['estado']]}'),
         if (enCurso != null || activa != null)
-          SelectableText((enCurso ?? activa)!['texto'] as String)
+          Text((enCurso ?? activa)!['texto'] as String)
         else
           const Text('Todavía no hay instrucciones para este perfil.'),
         const SizedBox(height: 8),
@@ -330,7 +330,7 @@ class _InstruccionesState extends State<Instrucciones>
         const Text(
             'Se aplican siempre y no se cambian desde aquí. Los permisos los decide el servidor, no este texto.'),
         const SizedBox(height: 8),
-        SelectableText(_reglas),
+        Text(_reglas),
         titulo('Pruebas'),
         Wrap(spacing: 8, runSpacing: 8, children: [
           if (_edita)
