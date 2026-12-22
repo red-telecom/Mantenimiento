@@ -70,9 +70,7 @@ async function sinCobertura(s) {
   await s.abre('/field');
   await comprueba(await hay('Guardados en el teléfono: 1'), 'la lista avisa');
   await s.red(true);
-  await s.pagina.getByRole('button', { name: 'Ver', exact: true }).click(); await s.pagina.waitForTimeout(800);
-  await s.pagina.getByRole('button', { name: 'Enviar ahora' }).click(); await s.pagina.waitForTimeout(4000);
-  await s.pagina.keyboard.press('Escape'); await s.pagina.waitForTimeout(800);
+  for (let i = 0; i < 15 && !await hay('Todo enviado'); i++) await s.pagina.waitForTimeout(1000); // se envía sin tocar nada
   await comprueba(await hay('Todo enviado'), 'se envía al volver la red');
   await s.abre(visibles['campo-orden'].replace('/field', '/work-orders'));
   await comprueba(await hay(nota), 'la nota llega a coordinación');
