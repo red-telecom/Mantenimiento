@@ -97,6 +97,16 @@ class _MapaRedState extends State<MapaRed> {
               ]),
         ),
       ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        child: Wrap(spacing: 16, runSpacing: 4, children: [
+          for (final e in estadosActivo.entries)
+            _leyenda(_colores[e.key]!, e.value),
+          _leyenda(AppColors.warning, 'Con incidencia abierta', aro: true),
+          const Text('Línea discontinua: sin trazado real'),
+          if (sinSitio > 0) Text('Sin posición: $sinSitio'),
+        ]),
+      ),
       Expanded(
         child: dibujo.isEmpty
             ? Center(
@@ -191,16 +201,6 @@ class _MapaRedState extends State<MapaRed> {
                   ],
                 ),
               ),
-      ),
-      Padding(
-        padding: const EdgeInsets.all(12),
-        child: Wrap(spacing: 16, runSpacing: 4, children: [
-          for (final e in estadosActivo.entries)
-            _leyenda(_colores[e.key]!, e.value),
-          _leyenda(AppColors.warning, 'Con incidencia abierta', aro: true),
-          const Text('Línea discontinua: sin trazado real'),
-          if (sinSitio > 0) Text('Sin posición: $sinSitio'),
-        ]),
       ),
     ]);
   }
