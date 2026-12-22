@@ -506,7 +506,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
                 ),
                 DropdownMenuItem(
                   value: GroupBy.property,
-                  child: Text('Agrupar por inmueble'),
+                  child: Text('Agrupar por emplazamiento'),
                 ),
                 DropdownMenuItem(
                   value: GroupBy.none,
@@ -1299,7 +1299,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       result.add(
         _MobileGroupData(
           groupId: 'property_$noPropertyKey',
-          title: 'Sin inmueble',
+          title: 'Sin emplazamiento',
           color: AppColors.textTertiary,
           tasks: _sortedMobileTasks(grouped[noPropertyKey]!),
         ),
@@ -2546,7 +2546,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       final isExpanded = _isSearchActive
           ? true
           : (_groupExpansionStates[groupId] ?? _allExpanded);
-      final label = key == noPropertyKey ? 'Sin inmueble' : key;
+      final label = key == noPropertyKey ? 'Sin emplazamiento' : key;
 
       return TaskGroup(
         key: ValueKey(groupId),

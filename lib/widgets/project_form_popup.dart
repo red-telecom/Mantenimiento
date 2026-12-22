@@ -546,7 +546,7 @@ class _TemplateCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              '${template.budgetItems.length} partidas de presupuesto',
+                              '${template.budgetItems.length} partidas de coste',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: onSurface.withValues(alpha: 0.45),

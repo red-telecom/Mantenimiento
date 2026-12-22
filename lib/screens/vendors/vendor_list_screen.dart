@@ -256,7 +256,7 @@ class _VendorListScreenState extends State<VendorListScreen>
           const ModuleHeader(
             icon: Icons.store_outlined,
             title: 'Contratas',
-            description: 'Gestiona proveedores, subcontratas y prestadores de servicios.',
+            description: 'Gestiona contratas y proveedores.',
           ),
           ViewToolbar(
             searchHint: 'Buscar contratas...',

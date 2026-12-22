@@ -132,7 +132,7 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
     if (scope == null) return;
     final name = await promptSavedViewName(
       context,
-      hintText: 'p. ej., PDF de inspecciones de cubierta',
+      hintText: 'p. ej., PDF de inspecciones de red',
     );
     if (name == null || name.isEmpty) return;
     final view = _FilesSavedView(

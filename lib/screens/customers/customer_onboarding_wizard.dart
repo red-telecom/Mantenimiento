@@ -2000,7 +2000,7 @@ class _CustomerOnboardingWizardState extends State<CustomerOnboardingWizard>
           // Tax Exempt
           CheckboxListTile(
             title: const Text('Exento de impuestos'),
-            subtitle: const Text('El cliente está exento del impuesto sobre las ventas'),
+            subtitle: const Text('El cliente está exento de IVA'),
             value: _taxExempt,
             onChanged: (value) {
               setState(() => _taxExempt = value ?? false);

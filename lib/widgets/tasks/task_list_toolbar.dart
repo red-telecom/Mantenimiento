@@ -342,7 +342,7 @@ class _TaskListToolbarState extends State<TaskListToolbar> {
         ),
         DropdownMenuItem(
           value: GroupBy.property,
-          child: Text('Agrupar por inmueble'),
+          child: Text('Agrupar por emplazamiento'),
         ),
         DropdownMenuItem(value: GroupBy.none, child: Text('Sin agrupar')),
       ],

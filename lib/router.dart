@@ -477,8 +477,6 @@ class AppRouter {
             } else if (location == '/tasks') {
               selectedIndex = 3; // Tasks
               // Schedule removed - merged into Tasks
-            } else if (location.startsWith('/opportunities')) {
-              selectedIndex = 23; // Opportunities (P2-1 pipeline)
             } else if (location.startsWith('/work-orders')) {
               selectedIndex = 24;
             } else if (location.startsWith('/incidents')) {

@@ -926,7 +926,7 @@ class _TaskFormContentState extends State<TaskFormContent>
     try {
       final desc = _descriptionController.text.trim();
       final prompt =
-          'Genera entre 4 y 8 pasos prácticos de lista de comprobación para esta tarea de obra: «$title». ${desc.isNotEmpty ? 'Descripción: "$desc". ' : ''}Devuelve solo un array JSON de cadenas, p. ej. ["Paso 1", "Paso 2"].';
+          'Genera entre 4 y 8 pasos prácticos de lista de comprobación para esta tarea de mantenimiento de red de fibra: «$title». ${desc.isNotEmpty ? 'Descripción: "$desc". ' : ''}Devuelve solo un array JSON de cadenas, p. ej. ["Paso 1", "Paso 2"].';
       final result = await _aiService.askQuestion(
         question: prompt,
         persona: _persona,
@@ -971,7 +971,7 @@ class _TaskFormContentState extends State<TaskFormContent>
     try {
       final desc = _descriptionController.text.trim();
       final prompt =
-          'Estima las horas de mano de obra para esta tarea de obra: «$title». ${desc.isNotEmpty ? 'Descripción: "$desc". ' : ''}Devuelve solo un número (horas en decimal), nada más.';
+          'Estima las horas de mano de obra para esta tarea de mantenimiento de red de fibra: «$title». ${desc.isNotEmpty ? 'Descripción: "$desc". ' : ''}Devuelve solo un número (horas en decimal), nada más.';
       final result = await _aiService.askQuestion(
         question: prompt,
         persona: _persona,

@@ -199,10 +199,10 @@ class _PropertyAreaSelectorState extends State<PropertyAreaSelector> {
                         const SizedBox(width: 8),
                         Text(
                           _properties.isEmpty
-                              ? 'No hay inmuebles disponibles'
+                              ? 'No hay emplazamientos disponibles'
                               : hasSelections
                                   ? 'Cambiar ubicaciones...'
-                                  : 'Vincular a inmueble/zona...',
+                                  : 'Vincular a emplazamiento/zona...',
                           style: TextStyle(
                             color: _properties.isEmpty
                                 ? AppColors.textTertiary
@@ -423,7 +423,7 @@ class _MultiLocationPickerSheetState
           // Search
           TextField(
             decoration: InputDecoration(
-              hintText: 'Buscar inmuebles...',
+              hintText: 'Buscar emplazamientos...',
               prefixIcon: const Icon(Icons.search, size: 20),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -455,8 +455,8 @@ class _MultiLocationPickerSheetState
                 ? Center(
                     child: Text(
                       _searchQuery.isEmpty
-                          ? 'No hay inmuebles disponibles'
-                          : 'No hay inmuebles que coincidan',
+                          ? 'No hay emplazamientos disponibles'
+                          : 'No hay emplazamientos que coincidan',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
                   )
@@ -574,7 +574,7 @@ class _MultiLocationPickerSheetState
                               padding: const EdgeInsets.only(
                                   left: 72, top: 4, bottom: 8),
                               child: Text(
-                                'No hay zonas definidas para este inmueble',
+                                'No hay zonas definidas para este emplazamiento',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textTertiary,

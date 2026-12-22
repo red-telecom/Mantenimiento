@@ -63,7 +63,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
   String? _selectedCustomerId;
   String? _selectedProjectManagerId;
   String? _selectedSupervisorId;
-  String? _selectedSalespersonId;
   JobType? _selectedJobType;
   ProjectSortOption _selectedSort = ProjectSortOption.recent;
   String? _tableSortColumn;
@@ -210,7 +209,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
     if (_selectedCustomerId != null) count++;
     if (_effectivePMId != null) count++;
     if (_selectedSupervisorId != null) count++;
-    if (_selectedSalespersonId != null) count++;
     if (_selectedJobType != null) count++;
     return count;
   }
@@ -236,7 +234,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
         _selectedCustomerId = prefs.customerId;
         _selectedProjectManagerId = prefs.projectManagerId;
         _pmExplicitlySet = prefs.pmExplicitlySet;
-        _selectedSalespersonId = prefs.salespersonId;
         _selectedSupervisorId = prefs.supervisorId;
         _selectedJobType = prefs.jobType;
         _selectedSort = prefs.sort;
@@ -271,7 +268,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       customerId: _selectedCustomerId,
       projectManagerId: _selectedProjectManagerId,
       pmExplicitlySet: _pmExplicitlySet,
-      salespersonId: _selectedSalespersonId,
       supervisorId: _selectedSupervisorId,
       jobType: _selectedJobType,
       sort: _selectedSort,
@@ -558,21 +554,19 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
           selectedCustomerId: _selectedCustomerId,
           selectedProjectManagerId: _effectivePMId,
           selectedSupervisorId: _selectedSupervisorId,
-          selectedSalespersonId: _selectedSalespersonId,
           selectedJobType: _selectedJobType,
           projectManagerIds: _assignedProjectManagerIds,
           supervisorIds: _assignedSupervisorIds,
           savedViews: _savedViews,
           activeSavedViewId: _activeSavedViewId,
           onApply:
-              (status, customerId, pmId, supervisorId, salespersonId, jobType) {
+              (status, customerId, pmId, supervisorId, jobType) {
             setState(() {
               _selectedStatus = status;
               _selectedCustomerId = customerId;
               _pmExplicitlySet = true;
               _selectedProjectManagerId = pmId;
               _selectedSupervisorId = supervisorId;
-              _selectedSalespersonId = salespersonId;
               _selectedJobType = jobType;
               _activeSavedViewId = null;
             });
@@ -584,14 +578,13 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
             _applySavedViewById(viewId);
           },
           onSaveView:
-              (status, customerId, pmId, supervisorId, salespersonId, jobType) {
+              (status, customerId, pmId, supervisorId, jobType) {
             Navigator.of(ctx).pop();
             _showSaveViewDialog(
               status: status,
               customerId: customerId,
               projectManagerId: pmId,
               supervisorId: supervisorId,
-              salespersonId: salespersonId,
               jobType: jobType,
             );
           },
@@ -624,7 +617,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       _selectedProjectManagerId = null;
       _pmExplicitlySet = false;
       _selectedSupervisorId = null;
-      _selectedSalespersonId = null;
       _selectedJobType = null;
       _selectedSort = ProjectSortOption.recent;
       _tableSortColumn = null;
@@ -652,7 +644,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       _pmExplicitlySet =
           true; // saved view always represents an explicit choice
       _selectedSupervisorId = selectedView.supervisorId;
-      _selectedSalespersonId = selectedView.salespersonId;
       _selectedJobType = selectedView.jobType;
       _selectedSort = selectedView.sortOption;
       _tableSortColumn = selectedView.tableSortColumn;
@@ -667,7 +658,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
     required String? customerId,
     required String? projectManagerId,
     required String? supervisorId,
-    required String? salespersonId,
     required JobType? jobType,
   }) async {
     final controller = TextEditingController();
@@ -719,7 +709,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       customerId: customerId,
       projectManagerId: projectManagerId,
       supervisorId: supervisorId,
-      salespersonId: salespersonId,
       jobType: jobType,
       sortOption: _selectedSort,
       tableSortColumn: _tableSortColumn,
@@ -855,12 +844,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       // Supervisor filter
       if (_selectedSupervisorId != null &&
           project.supervisorId != _selectedSupervisorId) {
-        return false;
-      }
-
-      // Sales person filter
-      if (_selectedSalespersonId != null &&
-          project.salespersonId != _selectedSalespersonId) {
         return false;
       }
 
@@ -1314,7 +1297,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
         _selectedCustomerId != null ||
         _effectivePMId != null ||
         _selectedSupervisorId != null ||
-        _selectedSalespersonId != null ||
         _selectedJobType != null;
 
     return Center(
@@ -1398,7 +1380,6 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
                   _selectedProjectManagerId = null;
                   _pmExplicitlySet = false;
                   _selectedSupervisorId = null;
-                  _selectedSalespersonId = null;
                   _selectedJobType = null;
                   _selectedSort = ProjectSortOption.recent;
                   _tableSortColumn = null;
@@ -1648,7 +1629,6 @@ class _SavedProjectView {
   final String? customerId;
   final String? projectManagerId;
   final String? supervisorId;
-  final String? salespersonId;
   final JobType? jobType;
   final ProjectSortOption sortOption;
   final String? tableSortColumn;
@@ -1663,7 +1643,6 @@ class _SavedProjectView {
     required this.customerId,
     required this.projectManagerId,
     required this.supervisorId,
-    required this.salespersonId,
     required this.jobType,
     required this.sortOption,
     required this.tableSortColumn,
@@ -1714,7 +1693,6 @@ class _SavedProjectView {
       customerId: map['customer_id'] as String?,
       projectManagerId: map['project_manager_id'] as String?,
       supervisorId: map['supervisor_id'] as String?,
-      salespersonId: map['salesperson_id'] as String?,
       jobType: parsedJobType,
       sortOption: parsedSort,
       tableSortColumn: map['table_sort_column'] as String?,
@@ -1734,7 +1712,6 @@ class _SavedProjectView {
       'customer_id': customerId,
       'project_manager_id': projectManagerId,
       'supervisor_id': supervisorId,
-      'salesperson_id': salespersonId,
       'job_type': jobType?.name,
       'sort': sortOption.name,
       'table_sort_column': tableSortColumn,
@@ -1849,7 +1826,6 @@ class _ProjectFilterDialog extends StatefulWidget {
   final String? selectedCustomerId;
   final String? selectedProjectManagerId;
   final String? selectedSupervisorId;
-  final String? selectedSalespersonId;
   final JobType? selectedJobType;
   final Set<String> projectManagerIds;
   final Set<String> supervisorIds;
@@ -1860,7 +1836,6 @@ class _ProjectFilterDialog extends StatefulWidget {
     String? customerId,
     String? pmId,
     String? supervisorId,
-    String? salespersonId,
     JobType? jobType,
   )
   onApply;
@@ -1870,7 +1845,6 @@ class _ProjectFilterDialog extends StatefulWidget {
     String? customerId,
     String? pmId,
     String? supervisorId,
-    String? salespersonId,
     JobType? jobType,
   )
   onSaveView;
@@ -1882,7 +1856,6 @@ class _ProjectFilterDialog extends StatefulWidget {
     required this.selectedCustomerId,
     required this.selectedProjectManagerId,
     required this.selectedSupervisorId,
-    required this.selectedSalespersonId,
     required this.selectedJobType,
     required this.projectManagerIds,
     required this.supervisorIds,
@@ -1904,7 +1877,6 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
   late String? _customerId;
   late String? _pmId;
   late String? _supervisorId;
-  late String? _salespersonId;
   late JobType? _jobType;
 
   bool _isLoadingUsers = false;
@@ -1915,7 +1887,6 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
       _customerId != null ||
       _pmId != null ||
       _supervisorId != null ||
-      _salespersonId != null ||
       _jobType != null;
 
   @override
@@ -1925,7 +1896,6 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
     _customerId = widget.selectedCustomerId;
     _pmId = widget.selectedProjectManagerId;
     _supervisorId = widget.selectedSupervisorId;
-    _salespersonId = widget.selectedSalespersonId;
     _jobType = widget.selectedJobType;
     _loadWorkspaceUsers();
   }
@@ -2013,7 +1983,6 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                           _customerId = null;
                           _pmId = null;
                           _supervisorId = null;
-                          _salespersonId = null;
                           _jobType = null;
                         });
                       },
@@ -2086,15 +2055,6 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                     selectedId: _supervisorId,
                     onSelected: (id) => setState(() => _supervisorId = id),
                     filterToIds: widget.supervisorIds,
-                  ),
-                  const SizedBox(height: 12),
-
-                  // ── Salesperson section ──
-                  _buildUserSection(
-                    icon: Icons.badge_outlined,
-                    title: 'Comercial',
-                    selectedId: _salespersonId,
-                    onSelected: (id) => setState(() => _salespersonId = id),
                   ),
                   const SizedBox(height: 12),
 
@@ -2195,7 +2155,6 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                       _customerId,
                       _pmId,
                       _supervisorId,
-                      _salespersonId,
                       _jobType,
                     ),
                     icon: const Icon(Icons.bookmark_add_outlined, size: 18),
@@ -2220,7 +2179,6 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                         _customerId,
                         _pmId,
                         _supervisorId,
-                        _salespersonId,
                         _jobType,
                       );
                     },
@@ -2440,7 +2398,6 @@ class _ProjectsListViewPrefs {
   final String? projectManagerId;
   final bool pmExplicitlySet;
   final String? supervisorId;
-  final String? salespersonId;
   final JobType? jobType;
   final ProjectSortOption sort;
   final String? tableSortColumn;
@@ -2456,7 +2413,6 @@ class _ProjectsListViewPrefs {
     required this.projectManagerId,
     required this.pmExplicitlySet,
     required this.supervisorId,
-    required this.salespersonId,
     required this.jobType,
     required this.sort,
     required this.tableSortColumn,
@@ -2526,7 +2482,6 @@ class _ProjectsListViewPrefs {
       projectManagerId: map['project_manager_id'] as String?,
       pmExplicitlySet: map['pm_explicitly_set'] as bool? ?? false,
       supervisorId: map['supervisor_id'] as String?,
-      salespersonId: map['salesperson_id'] as String?,
       jobType: parsedJobType,
       sort: parsedSort,
       tableSortColumn: map['table_sort_column'] as String?,
@@ -2545,7 +2500,6 @@ class _ProjectsListViewPrefs {
       'project_manager_id': projectManagerId,
       'pm_explicitly_set': pmExplicitlySet,
       'supervisor_id': supervisorId,
-      'salesperson_id': salespersonId,
       'job_type': jobType?.name,
       'sort': sort.name,
       'table_sort_column': tableSortColumn,

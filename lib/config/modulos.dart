@@ -9,13 +9,13 @@ const _prefijosOcultos = [
   '/bid-packages',
   '/budget',
   '/change-orders',
-  '/documents', // pedidos, ofertas y facturas
+  '/documents', // documentos comerciales
   '/financials',
   '/opportunities',
   '/portal', // sin acceso externo
   '/settings/api-keys',
   '/settings/document-numbering',
-  '/sign', // firma de ofertas y facturas
+  '/sign', // firma pública de documentos comerciales
   '/subcontracts',
   '/time',
   '/time-tracking',

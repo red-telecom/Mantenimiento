@@ -341,7 +341,7 @@ class _CustomerListScreenState extends State<CustomerListScreen>
           const ModuleHeader(
             icon: Icons.people_outline,
             title: 'Clientes',
-            description: 'Gestiona clientes, contactos y relaciones comerciales.',
+            description: 'Gestiona clientes y sus contactos.',
           ),
           ViewToolbar(
             searchHint: 'Buscar clientes...',

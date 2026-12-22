@@ -975,7 +975,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                                 decoration: const InputDecoration(
                                   border: OutlineInputBorder(),
                                   prefixIcon: Icon(Icons.email),
-                                  hintText: 'billing@example.com',
+                                  hintText: 'contacto@ejemplo.es',
                                 ),
                               ),
                             ),
@@ -986,7 +986,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                       CheckboxListTile(
                         title: const Text('Exento de impuestos'),
                         subtitle: const Text(
-                          'La empresa está exenta de impuesto sobre las ventas',
+                          'La empresa está exenta de IVA',
                         ),
                         value: _taxExempt,
                         onChanged: (value) {

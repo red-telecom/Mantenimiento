@@ -26,7 +26,7 @@ enum BudgetCostType {
       case BudgetCostType.other:
         return 'Otros';
       case BudgetCostType.subcontractor:
-        return 'Subcontrata';
+        return 'Contrata';
     }
   }
 

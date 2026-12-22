@@ -26,6 +26,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
   static const _ajenos = {
     AutomationTriggerType.invoiceStatusChanged,
     AutomationTriggerType.opportunityCreated,
+    AutomationTriggerType.documentSigned,
     AutomationTriggerType.timeEntryClockedOut,
   };
 
@@ -1147,16 +1148,13 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
         return 'Tarea asignada';
       case AutomationTriggerType.taskDueOverdue:
         return 'Tarea vencida';
-      case AutomationTriggerType.invoiceStatusChanged:
-        return 'Cambio de estado de factura';
-      case AutomationTriggerType.opportunityCreated:
-        return 'Oportunidad creada';
       case AutomationTriggerType.projectCreated:
         return 'Proyecto creado';
+      case AutomationTriggerType.invoiceStatusChanged:
+      case AutomationTriggerType.opportunityCreated:
       case AutomationTriggerType.documentSigned:
-        return 'Documento firmado';
       case AutomationTriggerType.timeEntryClockedOut:
-        return 'Salida fichada';
+        return 'Evento retirado';
     }
   }
 
