@@ -17,6 +17,8 @@ class InventoryItem {
   final String? storageLocation;
   final List<String> photoUrls;
   final bool isActive;
+  /// Cada unidad lleva su número de serie. No cambia una vez hay movimientos.
+  final bool conSerie;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -36,6 +38,7 @@ class InventoryItem {
     this.storageLocation,
     this.photoUrls = const [],
     this.isActive = true,
+    this.conSerie = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -59,6 +62,7 @@ class InventoryItem {
         photoUrls:
             (r['photo_urls'] as List<dynamic>?)?.cast<String>() ?? const [],
         isActive: r['is_active'] ?? true,
+        conSerie: r['con_serie'] ?? false,
         createdAt: r['created_at'] != null
             ? DateTime.parse(r['created_at'])
             : DateTime.now(),
@@ -82,6 +86,7 @@ class InventoryItem {
         'storage_location': storageLocation,
         'photo_urls': photoUrls,
         'is_active': isActive,
+        'con_serie': conSerie,
       };
 
   InventoryItem copyWith({
@@ -114,6 +119,7 @@ class InventoryItem {
         storageLocation: storageLocation ?? this.storageLocation,
         photoUrls: photoUrls ?? this.photoUrls,
         isActive: isActive ?? this.isActive,
+        conSerie: conSerie,
         createdAt: createdAt,
         updatedAt: updatedAt,
       );

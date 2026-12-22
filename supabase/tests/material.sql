@@ -67,9 +67,9 @@ select pg_temp.igual('un técnico no vincula', 'denegado', pg_temp.vincular(2, 3
 
 -- Nadie rodea las reglas
 select pg_temp.igual('alta directa', 'denegado', pg_temp.como(1, $$insert into inventory_stock_movements(workspace_id, inventory_item_id, movement_type, quantity, vendor_id, clave) values (pg_temp.u(10), pg_temp.u(40), 'entrega', 1, pg_temp.u(12), gen_random_uuid())$$));
-select pg_temp.igual('cambiar la cantidad', 'rechazado', pg_temp.como(1, $$update inventory_stock_movements set quantity = 1 where movement_type = 'entrega'$$));
+select pg_temp.igual('cambiar la cantidad', 'denegado', pg_temp.como(1, $$update inventory_stock_movements set quantity = 1 where movement_type = 'entrega'$$));
 select pg_temp.igual('vincular a mano', 'denegado', pg_temp.como(1, $$update inventory_stock_movements set work_order_id = null where clave = pg_temp.u(101)$$));
-select pg_temp.igual('borrar', 'rechazado', pg_temp.como(1, $$delete from inventory_stock_movements where movement_type = 'entrega'$$));
+select pg_temp.igual('borrar', 'denegado', pg_temp.como(1, $$delete from inventory_stock_movements where movement_type = 'entrega'$$));
 select pg_temp.igual('borrar el artículo', 'rechazado', pg_temp.como(1, 'delete from inventory_items where id = pg_temp.u(40)'));
 select pg_temp.igual('un técnico no entrega', 'denegado', pg_temp.como(2, 'select material_mover(pg_temp.u(10), pg_temp.u(120), ''entrega'', pg_temp.u(40), 1, pg_temp.u(12))'));
 select pg_temp.igual('todo sigue igual', '60.5/24.5/10/5', pg_temp.saldos());

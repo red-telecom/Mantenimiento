@@ -7,6 +7,7 @@ import '../../../services/service_locator.dart';
 import '../../../services/supabase/material_service.dart';
 import '../tabs/inventory_items_tab.dart' show inventoryCategoryOptions;
 import '../../../theme/theme.dart';
+import '../../settings/configuracion_comun.dart' show mensajeDeRechazo;
 
 class InventoryItemForm extends StatefulWidget {
   final String workspaceId;
@@ -35,6 +36,7 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
   String _uom = 'each';
   String? _supplierId;
   List<InventorySupplier> _suppliers = const [];
+  bool _conSerie = false;
   bool _saving = false;
 
   static const _uoms = [
@@ -62,6 +64,7 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
       _location.text = e.storageLocation ?? '';
       _category = e.category;
       _uom = e.unitOfMeasure;
+      _conSerie = e.conSerie;
       _supplierId = e.defaultSupplierId;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -85,6 +88,9 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
     super.dispose();
   }
 
+  double? _numero(TextEditingController c) =>
+      double.tryParse(c.text.trim().replaceFirst(',', '.'));
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
@@ -100,12 +106,13 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
         category: _category,
         unitOfMeasure: _uom,
         defaultSupplierId: _supplierId,
-        unitCost: double.tryParse(_unitCost.text.trim()) ?? 0,
-        unitSalePrice: double.tryParse(_unitSale.text.trim()),
-        reorderPoint: double.tryParse(_reorder.text.trim()) ?? 0,
+        unitCost: _numero(_unitCost) ?? 0,
+        unitSalePrice: _numero(_unitSale),
+        reorderPoint: _numero(_reorder) ?? 0,
         storageLocation:
             _location.text.trim().isEmpty ? null : _location.text.trim(),
         onHandQty: widget.existing?.onHandQty ?? 0,
+        conSerie: _conSerie,
         createdAt: widget.existing?.createdAt ?? DateTime.now(),
         updatedAt: DateTime.now(),
       );
@@ -119,7 +126,8 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
       if (mounted) {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('No se ha podido guardar: $e')));
+            .showSnackBar(SnackBar(
+                content: Text(mensajeDeRechazo(e, 'guardar el artículo'))));
       }
     }
   }
@@ -258,7 +266,7 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
               TextFormField(
                 controller: _location,
                 decoration: const InputDecoration(
-                  labelText: 'Ubicación de almacenamiento',
+                  labelText: 'Estantería o hueco',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -270,6 +278,14 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
                   border: OutlineInputBorder(),
                 ),
                 maxLines: 3,
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Lleva número de serie'),
+                subtitle: const Text(
+                    'Cada unidad se identifica al entrar, moverse y entregarse. No se puede cambiar cuando ya hay movimientos.'),
+                value: _conSerie,
+                onChanged: (v) => setState(() => _conSerie = v),
               ),
               if (isEdit) ...[
                 const SizedBox(height: 12),

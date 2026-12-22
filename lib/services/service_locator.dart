@@ -31,7 +31,6 @@ import 'supabase/specification_service.dart' as supabase_specification;
 import 'supabase/vendor_portal_service.dart' as supabase_vendor_portal;
 import 'supabase/budget_service.dart' as supabase_budget;
 import 'supabase/work_order_service.dart' as supabase_work_order;
-import 'supabase/cost_service.dart' as supabase_cost;
 import 'supabase/property_service.dart' as supabase_property;
 import 'supabase/area_service.dart' as supabase_area;
 import 'supabase/project_note_service.dart' as supabase_project_note;
@@ -63,8 +62,6 @@ import 'supabase/feedback_service.dart' as supabase_feedback;
 import 'supabase/inventory/inventory_supplier_service.dart'
     as supabase_inv_supplier;
 import 'supabase/inventory/inventory_item_service.dart' as supabase_inv_item;
-import 'supabase/inventory/inventory_stock_movement_service.dart'
-    as supabase_inv_movement;
 import 'supabase/inventory/equipment_rental_service.dart'
     as supabase_equipment_rental;
 import 'supabase/project_modules/project_modules_services.dart' as pm_svc;
@@ -207,8 +204,6 @@ class ServiceLocator {
 
   static dynamic get budgetService => supabase_budget.SupabaseBudgetService();
 
-  static dynamic get costService => supabase_cost.SupabaseCostService();
-
 
   static supabase_budget_task_link.SupabaseBudgetTaskLinkService
   get budgetTaskLinkService =>
@@ -335,12 +330,6 @@ class ServiceLocator {
     String workspaceId,
   ) =>
       supabase_inv_item.SupabaseInventoryItemService(workspaceId: workspaceId);
-
-  static supabase_inv_movement.SupabaseInventoryStockMovementService
-      inventoryStockMovementServiceFor(String workspaceId) =>
-          supabase_inv_movement.SupabaseInventoryStockMovementService(
-            workspaceId: workspaceId,
-          );
 
   static supabase_equipment_rental.SupabaseEquipmentRentalService
       equipmentRentalServiceFor(String workspaceId) =>

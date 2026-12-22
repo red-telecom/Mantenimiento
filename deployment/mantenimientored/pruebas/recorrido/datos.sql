@@ -17,6 +17,13 @@ insert into cuadrillas(id, workspace_id, nombre) values ('dddddddd-0000-4000-800
 insert into cuadrilla_miembros(workspace_id, cuadrilla_id, user_id) values (:e, 'dddddddd-0000-4000-8000-000000000014', :'tecnico');
 update work_orders set status = 'issued' where id = 'dddddddd-0000-4000-8000-000000000007';
 insert into inventory_items(id, workspace_id, name, unit_of_measure) values ('dddddddd-0000-4000-8000-000000000008', :e, 'Cable de fibra de 48 hilos', 'meter');
+insert into inventory_items(id, workspace_id, name, con_serie) values ('dddddddd-0000-4000-8000-000000000018', :e, 'ONT de prueba', true);
+insert into almacenes(id, workspace_id, nombre, clase, cuadrilla_id) values ('dddddddd-0000-4000-8000-000000000401', :e, 'Almacén central', 'almacen', null), ('dddddddd-0000-4000-8000-000000000402', :e, 'Furgoneta 1', 'furgoneta', 'dddddddd-0000-4000-8000-000000000014');
+insert into inventory_stock_movements(workspace_id, inventory_item_id, movement_type, quantity, almacen_id, almacen_destino_id, referencia, clave) values
+  (:e, 'dddddddd-0000-4000-8000-000000000008', 'receive', 800, 'dddddddd-0000-4000-8000-000000000401', null, 'ALB-0', gen_random_uuid()),
+  (:e, 'dddddddd-0000-4000-8000-000000000018', 'receive', 2, 'dddddddd-0000-4000-8000-000000000401', null, 'ALB-0', gen_random_uuid()),
+  (:e, 'dddddddd-0000-4000-8000-000000000008', 'traslado', 150, 'dddddddd-0000-4000-8000-000000000401', 'dddddddd-0000-4000-8000-000000000402', null, gen_random_uuid());
+insert into material_series(workspace_id, inventory_item_id, numero, almacen_id) select :e, 'dddddddd-0000-4000-8000-000000000018', n, 'dddddddd-0000-4000-8000-000000000401' from unnest(array['PRUEBA-0001', 'PRUEBA-0002']) n;
 insert into inventory_stock_movements(workspace_id, inventory_item_id, movement_type, quantity, cuadrilla_id, work_order_id, referencia, clave) values
   (:e, 'dddddddd-0000-4000-8000-000000000008', 'receive', 500, null, null, null, null),
   (:e, 'dddddddd-0000-4000-8000-000000000008', 'entrega', 120.5, 'dddddddd-0000-4000-8000-000000000014', 'dddddddd-0000-4000-8000-000000000007', 'ALB-1', gen_random_uuid());

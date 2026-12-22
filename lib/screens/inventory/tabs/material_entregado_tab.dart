@@ -10,6 +10,7 @@ import '../../../utils/etiquetas.dart';
 import '../../../utils/user_facing_error.dart';
 import '../../../widgets/forms/stacked_field.dart';
 import '../../settings/configuracion_comun.dart';
+import 'almacenes_tab.dart';
 
 /// Material que tienen las contratas y las cuadrillas, con sus entregas y devoluciones.
 class MaterialEntregadoTab extends StatefulWidget {
@@ -25,7 +26,8 @@ class _MaterialEntregadoTabState extends State<MaterialEntregadoTab> {
   late final _servicio = MaterialService(widget.workspaceId);
   Object? _error;
   Catalogos? _catalogos;
-  List<Fila> _articulos = [], _saldos = [], _movimientos = [], _ordenes = [];
+  List<Fila> _articulos = [], _saldos = [], _movimientos = [], _ordenes = [],
+      _almacenes = [], _existencias = [];
 
   @override
   void initState() {
@@ -35,12 +37,14 @@ class _MaterialEntregadoTabState extends State<MaterialEntregadoTab> {
 
   Future<void> _cargar() async {
     try {
-      final (c, a, s, m, o) = await (
+      final (c, a, s, m, o, al, ex) = await (
         IncidenciaService(widget.workspaceId).catalogos(),
         _servicio.articulos(),
         _servicio.saldos(),
         _servicio.movimientos(),
         _servicio.ordenes(),
+        _servicio.almacenes(),
+        _servicio.existencias(),
       ).wait;
       if (!mounted) return;
       setState(() {
@@ -50,6 +54,8 @@ class _MaterialEntregadoTabState extends State<MaterialEntregadoTab> {
         _saldos = s;
         _movimientos = m;
         _ordenes = o;
+        _almacenes = al;
+        _existencias = ex;
       });
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -76,6 +82,8 @@ class _MaterialEntregadoTabState extends State<MaterialEntregadoTab> {
     final cantidad = TextEditingController();
     final referencia = TextEditingController();
     final notas = TextEditingController();
+    final series = TextEditingController();
+    String? almacen;
     final devuelve = saldo != null;
     var articulo = saldo?['inventory_item_id'] as String?;
     // «c» contrata, «q» cuadrilla.
@@ -108,7 +116,27 @@ class _MaterialEntregadoTabState extends State<MaterialEntregadoTab> {
                     a['id'] as String:
                         '${a['name']} (hay ${_conUnidad(a['on_hand_qty'] as num, a)})',
               },
-              (v) => articulo = v),
+              (v) => refrescar(() {
+                    articulo = v;
+                    almacen = null;
+                  })),
+          desplegable(
+              'Sale de',
+              almacen,
+              {
+                if (_existencias.any((e) =>
+                    e['inventory_item_id'] == articulo &&
+                    e['almacen_id'] == null))
+                  null: 'Sin ubicar'
+                else
+                  null: 'Elige un almacén',
+                for (final e in _existencias)
+                  if (e['inventory_item_id'] == articulo &&
+                      e['almacen_id'] != null)
+                    e['almacen_id'] as String:
+                        '${nombreAlmacen(_almacenes, e['almacen_id'])} (hay ${_conUnidad(e['cantidad'] as num, _articulo(articulo))})',
+              },
+              (v) => refrescar(() => almacen = v)),
           desplegable(
               'Se entrega a',
               destino,
@@ -125,15 +153,23 @@ class _MaterialEntregadoTabState extends State<MaterialEntregadoTab> {
                     orden = null;
                   })),
         ],
-        StackedField(
-            label: 'Cantidad',
-            child: TextField(
-                controller: cantidad,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true))),
+        if (devuelve)
+          desplegable(
+              'Vuelve a',
+              almacen,
+              {
+                null: 'Elige un almacén',
+                for (final a in _almacenes)
+                  if (a['activo'] == true)
+                    a['id'] as String: a['nombre'] as String,
+              },
+              (v) => refrescar(() => almacen = v)),
+        campoCantidad(
+            _articulo(articulo)?['con_serie'] == true, cantidad, series),
         if (!devuelve)
           desplegable('Orden de trabajo', orden,
-              _ordenesPara(contrataDe(destino)), (v) => orden = v),
+              _ordenesPara(contrataDe(destino)),
+              (v) => refrescar(() => orden = v)),
         StackedField(
             label: 'Albarán o referencia',
             child: TextField(controller: referencia)),
@@ -144,14 +180,26 @@ class _MaterialEntregadoTabState extends State<MaterialEntregadoTab> {
         final n = leerCantidad(cantidad.text);
         if (articulo == null) return 'Elige un material.';
         if (!devuelve && destino == null) return 'Elige a quién se entrega.';
-        if (n == null) {
+        if (almacen == null && (devuelve || _almacenes.isNotEmpty) &&
+            !(!devuelve &&
+                _existencias.any((e) =>
+                    e['inventory_item_id'] == articulo &&
+                    e['almacen_id'] == null))) {
+          return 'Elige un almacén.';
+        }
+        final conSerie = _articulo(articulo)?['con_serie'] == true;
+        final numeros = leerSeries(series.text);
+        if (conSerie && numeros.isEmpty) return 'Escribe los números de serie.';
+        if (!conSerie && n == null) {
           return 'Escribe una cantidad mayor que cero, sin puntos de millar.';
         }
         await _servicio.mover(
           clave,
           devuelve ? 'devolucion' : 'entrega',
           articulo: articulo!,
-          cantidad: n,
+          cantidad: conSerie ? null : n,
+          series: conSerie ? numeros : null,
+          almacen: almacen,
           contrata:
               devuelve ? saldo['vendor_id'] as String? : contrataDe(destino),
           cuadrilla: devuelve
@@ -264,6 +312,8 @@ class _MaterialEntregadoTabState extends State<MaterialEntregadoTab> {
             subtitle: Text([
               fechaHora(fechaDe(m['occurred_at'])!),
               textoAsignacion(m, _catalogos!),
+              if (m['almacen_id'] != null)
+                nombreAlmacen(_almacenes, m['almacen_id']),
               if (m['referencia'] != null) 'Ref. ${m['referencia']}',
               m['work_orders'] == null
                   ? 'Sin orden'

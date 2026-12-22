@@ -5,12 +5,13 @@ import '../../providers/auth_provider.dart';
 import '../../theme/theme.dart';
 import '../../widgets/common/module_header.dart';
 import '../assets/asset_list_screen.dart';
+import 'tabs/almacenes_tab.dart';
 import 'tabs/inventory_items_tab.dart';
 import 'tabs/inventory_suppliers_tab.dart';
 import 'tabs/material_entregado_tab.dart';
 import 'tabs/equipment_rentals_tab.dart';
 
-/// Main entry point for the Inventory module. Houses the four tabs that
+/// Main entry point for the Inventory module. Houses the tabs that
 /// map to the resources restoration / GC contractors care about:
 ///   1. Consumables — consumable items, on-hand qty, reorder points
 ///   2. Suppliers — vendors we buy from
@@ -32,7 +33,7 @@ class InventoryScreen extends StatefulWidget {
 
 class _InventoryScreenState extends State<InventoryScreen>
     with SingleTickerProviderStateMixin {
-  static const _tabCount = 5;
+  static const _tabCount = 6;
   late final TabController _tabController = TabController(
     length: _tabCount,
     vsync: this,
@@ -72,6 +73,7 @@ class _InventoryScreenState extends State<InventoryScreen>
               tabAlignment: TabAlignment.start,
               tabs: const [
                 Tab(icon: Icon(Icons.inventory), text: 'Consumibles'),
+                Tab(icon: Icon(Icons.warehouse_outlined), text: 'Almacenes'),
                 Tab(icon: Icon(Icons.outbox_outlined), text: 'Material entregado'),
                 Tab(icon: Icon(Icons.store), text: 'Proveedores'),
                 Tab(
@@ -90,6 +92,7 @@ class _InventoryScreenState extends State<InventoryScreen>
               controller: _tabController,
               children: [
                 InventoryItemsTab(workspaceId: workspaceId),
+                AlmacenesTab(workspaceId: workspaceId),
                 MaterialEntregadoTab(workspaceId: workspaceId),
                 InventorySuppliersTab(workspaceId: workspaceId),
                 EquipmentRentalsTab(workspaceId: workspaceId),
