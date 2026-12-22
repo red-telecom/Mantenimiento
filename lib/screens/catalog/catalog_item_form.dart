@@ -9,7 +9,6 @@ import '../../providers/workspace_provider.dart';
 import '../../services/supabase/catalog_service.dart';
 import '../../utils/numeric_input.dart';
 import '../../utils/pricing_fields.dart';
-import '../../utils/project_terminology.dart';
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
 import '../../theme/theme.dart';
 
