@@ -31,3 +31,5 @@ alter policy lectura on public.activos_red using (workspace_id in (select public
 alter policy lectura on public.orden_notas using (workspace_id not in (select public.empresas_externas()) and exists (select 1 from public.work_orders w where w.id = work_order_id));
 alter policy lectura on public.orden_fichas using (workspace_id not in (select public.empresas_externas()) and exists (select 1 from public.work_orders w where w.id = work_order_id));
 alter policy lectura on public.visitas_preventivas using (workspace_id not in (select public.empresas_externas()) and exists (select 1 from public.work_orders w where w.id = work_order_id));
+alter policy lectura on public.tickets using (workspace_id in (select public.empresas_con('work_orders', 'read'))
+  and workspace_id not in (select public.empresas_solo_asignado()) and workspace_id not in (select public.empresas_externas()));
