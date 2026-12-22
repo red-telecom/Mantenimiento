@@ -409,7 +409,7 @@ class _CustomerLocationFormState extends State<CustomerLocationForm> {
         if (result != null) {
           lat = result.latitude;
           lng = result.longitude;
-        } else if (mounted) {
+        } else if (GeocodingService.permitido && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text(
