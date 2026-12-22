@@ -269,7 +269,7 @@ class _FieldFormFillScreenState extends State<FieldFormFillScreen> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(
-              'El archivo es demasiado grande (${(file.size / 1024 / 1024).toStringAsFixed(1)} MB). Máximo 25 MB.'),
+              'El archivo es demasiado grande (${(file.size / 1024 / 1024).toStringAsFixed(1).replaceFirst('.', ',')} MB). Máximo 25 MB.'),
           backgroundColor: AppColors.error,
         ));
         return;

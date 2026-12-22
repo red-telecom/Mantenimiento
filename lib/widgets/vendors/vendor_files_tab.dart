@@ -87,7 +87,7 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
                 title:
                     'Aún no hay archivos en los ${pluralTerminology.toLowerCase()} relacionados',
                 subtitle:
-                    'Aquí aparecerán los archivos subidos a cada $singularTerminology en los que participe esta contrata.',
+                    'Aquí aparecerán los archivos subidos a cada $singularTerminology en el que participe esta contrata.',
                 ctaLabel: '',
                 onTap: null,
                 hintText:
@@ -185,7 +185,7 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
                   onPressed: () =>
                       context.go('/projects/${summary.project.id}?tab=files'),
                   icon: const Icon(Icons.open_in_new),
-                  label: Text('$singularTerminology abiertos'),
+                  label: Text('Abrir ${singularTerminology.toLowerCase()}'),
                 ),
               ],
             ),

@@ -306,7 +306,7 @@ class _PublicDocumentSignScreenState extends State<PublicDocumentSignScreen> {
                     Text('Subtotal: ${importe(subtotal)}'),
                     if (collectTax && taxRate > 0)
                       Text(
-                        '$taxName (${taxRate.toStringAsFixed(1)}%): ${importe(taxAmount)}',
+                        '$taxName (${taxRate.toStringAsFixed(1).replaceFirst('.', ',')}%): ${importe(taxAmount)}',
                       ),
                     const SizedBox(height: 4),
                     Text(

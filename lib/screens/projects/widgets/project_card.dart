@@ -830,7 +830,7 @@ class _ProjectCardState extends State<ProjectCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      hasActiveAlert ? 'ALERTA ACTIVA' : 'SIGUIENTE MEJOR ACCIÓN',
+                      hasActiveAlert ? 'ALERTA ACTIVA' : 'SIGUIENTE PASO',
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,

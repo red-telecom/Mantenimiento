@@ -492,8 +492,8 @@ class SupabaseTimeEntryService {
       final dateLabel =
           '${entry.date.day}/${entry.date.month}/${entry.date.year}';
       final body = projectName.isNotEmpty
-          ? '${normalizedHours.toStringAsFixed(1)} h el $dateLabel en $projectName.'
-          : '${normalizedHours.toStringAsFixed(1)} h el $dateLabel.';
+          ? '${normalizedHours.toStringAsFixed(1).replaceFirst('.', ',')} h el $dateLabel en $projectName.'
+          : '${normalizedHours.toStringAsFixed(1).replaceFirst('.', ',')} h el $dateLabel.';
 
       final notificationService = SupabaseNotificationService();
       for (final recipientId in recipientIds) {
@@ -643,8 +643,8 @@ class SupabaseTimeEntryService {
       final dateLabel =
           '${entry.date.day}/${entry.date.month}/${entry.date.year}';
       final baseBody = projectName.isNotEmpty
-          ? '${normalizedHours.toStringAsFixed(1)} h el $dateLabel en $projectName.'
-          : '${normalizedHours.toStringAsFixed(1)} h el $dateLabel.';
+          ? '${normalizedHours.toStringAsFixed(1).replaceFirst('.', ',')} h el $dateLabel en $projectName.'
+          : '${normalizedHours.toStringAsFixed(1).replaceFirst('.', ',')} h el $dateLabel.';
       final trimmedReason = rejectionReason?.trim();
       final body = trimmedReason != null && trimmedReason.isNotEmpty
           ? '$baseBody Motivo: $trimmedReason'

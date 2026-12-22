@@ -57,6 +57,7 @@ import 'screens/partidas/partidas_screen.dart';
 import 'screens/planificacion/planificacion_screen.dart';
 import 'screens/preventivo/preventivo_screen.dart';
 import 'screens/red/red_screen.dart';
+import 'screens/settings/fichas_screen.dart';
 import 'screens/settings/sla_screen.dart';
 import 'screens/work_orders/cuadrillas_screen.dart';
 import 'screens/work_orders/orden_screen.dart';
@@ -697,6 +698,7 @@ class AppRouter {
                 final taskMetric = state.uri.queryParameters['taskMetric'];
                 return NoTransitionPage(
                   child: ProjectDetailScreen(
+                    key: ValueKey(id),
                     projectId: id,
                     initialTab: tab,
                     initialTaskId: taskId,
@@ -733,7 +735,10 @@ class AppRouter {
               path: '/work-orders/:id',
               pageBuilder: (context, state) => NoTransitionPage(
                 key: state.pageKey,
-                child: OrdenScreen(id: state.pathParameters['id']!),
+                child: OrdenScreen(
+                    // Sin clave, al pasar de una orden a otra seguiría la primera.
+                    key: ValueKey(state.pathParameters['id']),
+                    id: state.pathParameters['id']!),
               ),
             ),
             GoRoute(
@@ -785,7 +790,9 @@ class AppRouter {
               path: '/incidents/:id',
               pageBuilder: (context, state) => NoTransitionPage(
                 key: state.pageKey,
-                child: IncidenciaScreen(id: state.pathParameters['id']!),
+                child: IncidenciaScreen(
+                    key: ValueKey(state.pathParameters['id']),
+                    id: state.pathParameters['id']!),
               ),
             ),
 
@@ -902,6 +909,11 @@ class AppRouter {
                   const NoTransitionPage(child: SlaScreen()),
             ),
             GoRoute(
+              path: '/settings/sheets',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: FichasScreen()),
+            ),
+            GoRoute(
               path: '/settings/vendor-types',
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: VendorTypeManagementScreen()),
@@ -927,6 +939,7 @@ class AppRouter {
                     state.uri.queryParameters['openPortalInvite'] == 'true';
                 return NoTransitionPage(
                   child: CustomerDetailScreen(
+                    key: ValueKey(id),
                     customerId: id,
                     openPortalInvite: openPortalInvite,
                   ),
@@ -943,7 +956,7 @@ class AppRouter {
               pageBuilder: (context, state) {
                 final id = state.pathParameters['id']!;
                 return NoTransitionPage(
-                  child: VendorDetailScreen(vendorId: id),
+                  child: VendorDetailScreen(key: ValueKey(id), vendorId: id),
                 );
               },
             ),

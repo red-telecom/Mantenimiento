@@ -104,6 +104,21 @@ Fila conOperacion(Fila orden, Fila op) {
           ],
         },
       };
+    case 'ficha':
+      return {
+        ...orden,
+        'orden_fichas': [
+          for (final f in hijas(orden, 'orden_fichas'))
+            f['id'] == datos['ficha']
+                ? {
+                    ...f,
+                    'respuestas': datos['respuestas'],
+                    if (datos['entregar'] == true) 'estado': 'entregada',
+                    'pendiente': true,
+                  }
+                : f
+        ],
+      };
   }
   return orden;
 }
@@ -213,15 +228,17 @@ class ColaCampo extends ChangeNotifier {
   }
 
   /// Guarda el cambio y trata de enviarlo. Al volver ya está a salvo en el dispositivo, aunque no haya cobertura.
-  Future<void> anotar(String orden, String tipo, Fila datos,
+  /// Devuelve la clave del cambio, que en una foto es también su nombre en el servidor.
+  Future<String> anotar(String orden, String tipo, Fila datos,
       {Uint8List? foto}) async {
     await _listo;
     final usuario = _usuario, empresa = _empresa;
     if (usuario == null || empresa == null) {
       throw StateError('No hay ninguna sesión abierta');
     }
+    final clave = const Uuid().v4();
     final op = <String, dynamic>{
-      'clave': const Uuid().v4(),
+      'clave': clave,
       'orden': orden,
       'tipo': tipo,
       'datos': datos,
@@ -230,14 +247,15 @@ class ColaCampo extends ChangeNotifier {
     if (foto != null) {
       if (!fotos.guardaFotos) {
         await _servidor.enviar(empresa, op, foto);
-        return;
+        return clave;
       }
-      await fotos.guardarFoto(op['clave'] as String, foto);
+      await fotos.guardarFoto(clave, foto);
     }
     _operaciones = [..._operaciones, op];
     await _guardar(usuario);
     notifyListeners();
     unawaited(sincronizar());
+    return clave;
   }
 
   /// Vuelve a intentar un cambio rechazado.
@@ -373,6 +391,7 @@ class _Supabase implements ServidorCampo {
             'incidencias(id, numero, titulo, descripcion), '
             'orden_asignaciones(estado, asignada_en), '
             'orden_notas(id, texto, momento), '
+            'orden_fichas(id, nombre, obligatoria, campos, respuestas, estado, motivo_devolucion, guardada_en), '
             'visitas_preventivas(id, fecha, planes_preventivos(nombre, instrucciones), '
             'visita_puntos(id, orden, texto, obligatorio, resultado, observacion, respondido_en))')
         .eq('workspace_id', empresa)

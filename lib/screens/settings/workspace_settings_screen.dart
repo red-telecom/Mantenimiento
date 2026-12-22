@@ -2036,6 +2036,18 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       ),
     );
 
+    final fichasCard = Card(
+      child: ListTile(
+        leading: const Icon(Icons.fact_check_outlined),
+        title: const Text('Fichas técnicas'),
+        subtitle: const Text(
+          'Qué se mide y se fotografía en cada orden, según la infraestructura.',
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/settings/sheets'),
+      ),
+    );
+
     final customFieldsCard = Card(
       child: ListTile(
         leading: const Icon(Icons.dynamic_form),
@@ -2061,6 +2073,8 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         _buildCardRow(scheduleViewCard, customFieldsCard),
         const SizedBox(height: 24),
         _buildCardRow(zonasCard, slaCard),
+        const SizedBox(height: 24),
+        fichasCard,
       ],
     );
   }

@@ -52,9 +52,9 @@ class MessageAttachment {
     if (fileSize < 1024) {
       return '$fileSize B';
     } else if (fileSize < 1024 * 1024) {
-      return '${(fileSize / 1024).toStringAsFixed(1)} KB';
+      return '${(fileSize / 1024).toStringAsFixed(1).replaceFirst('.', ',')} KB';
     } else {
-      return '${(fileSize / (1024 * 1024)).toStringAsFixed(1)} MB';
+      return '${(fileSize / (1024 * 1024)).toStringAsFixed(1).replaceFirst('.', ',')} MB';
     }
   }
 }

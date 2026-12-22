@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/work_order.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/service_locator.dart';
+import '../../services/supabase/ficha_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/material_service.dart';
 import '../../services/supabase/preventivo_service.dart';
@@ -15,6 +16,7 @@ import '../../utils/etiquetas.dart';
 import '../../utils/user_facing_error.dart';
 import '../preventivo/lista_visita.dart';
 import '../settings/configuracion_comun.dart';
+import 'ficha_formulario.dart';
 import 'orden_formulario.dart';
 
 /// Cambios que admite cada estado, con el texto del botón. La base de datos aplica las mismas reglas.
@@ -85,7 +87,7 @@ class _OrdenScreenState extends State<OrdenScreen> {
         Supabase.instance.client
             .from('work_orders')
             .select(
-                '*, incidencias(id, numero, titulo), work_order_history(*), orden_asignaciones(*), orden_notas(*), '
+                '*, incidencias(id, numero, titulo), work_order_history(*), orden_asignaciones(*), orden_notas(*), orden_fichas(*, orden_ficha_historial(*)), '
                 'inventory_stock_movements(movement_type, quantity, inventory_items(name, unit_of_measure))')
             .eq('id', widget.id)
             .maybeSingle(),
@@ -170,6 +172,80 @@ class _OrdenScreenState extends State<OrdenScreen> {
         ])),
       );
 
+  static const _acciones = {
+    'borrador': 'Guardada',
+    'entregada': 'Entregada',
+    'devuelta': 'Devuelta',
+  };
+
+  Widget _fichaTecnica(Fila f, bool abierta) {
+    final entregada = f['estado'] == 'entregada';
+    final servicio = FichaService();
+    final campos = (f['campos'] as List).cast<Map>();
+    final respuestas = f['respuestas'] as Map;
+    final historial = hijas(f, 'orden_ficha_historial')
+      ..sort((a, b) => (b['id'] as int).compareTo(a['id'] as int));
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: const EdgeInsets.only(bottom: AppSpacing.md),
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      initiallyExpanded: entregada,
+      title: Text(f['nombre'] as String),
+      subtitle: Text([
+        entregada
+            ? 'Entregada'
+            : f['motivo_devolucion'] != null
+                ? 'Devuelta: ${f['motivo_devolucion']}'
+                : respuestas.isEmpty
+                    ? 'Sin empezar'
+                    : 'Sin entregar',
+        if (f['obligatoria'] != true) 'opcional',
+        if (campos.any((c) => fueraDeLimites(c, respuestas[c['clave']])))
+          'con medidas fuera de límites',
+      ].join(' · ')),
+      children: [
+        for (final c in campos)
+          _dato(c['texto'] as String, textoRespuesta(c, respuestas[c['clave']])),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          if (abierta && !entregada && _puedeCambiar)
+            OutlinedButton.icon(
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Rellenar'),
+                onPressed: () => rellenarFicha(context, f,
+                    guardar: (datos) => servicio.guardar(widget.id, datos),
+                    foto: (b) =>
+                        servicio.subirFoto(_servicio!.empresa, widget.id, b),
+                    luego: _cargar)),
+          if (abierta && entregada && _gestiona)
+            OutlinedButton.icon(
+                icon: const Icon(Icons.undo),
+                label: const Text('Devolver'),
+                onPressed: () async {
+                  final motivo = await pedirTexto(
+                      context, 'Devolver la ficha', 'Motivo',
+                      boton: 'Devolver');
+                  if (motivo == null || !mounted) return;
+                  await aplicarCambio(
+                      context,
+                      () => servicio.devolver(f['id'] as String, motivo),
+                      'devolver la ficha',
+                      luego: _cargar);
+                }),
+        ]),
+        const SizedBox(height: AppSpacing.sm),
+        for (final h in historial)
+          _dato(
+              fechaHora(fechaDe(h['momento'])!),
+              [
+                _acciones[h['accion']]!,
+                if (_catalogos.personas[h['autor_id']] != null)
+                  _catalogos.personas[h['autor_id']]!,
+                if (h['motivo'] != null) h['motivo'] as String,
+              ].join(' · ')),
+      ],
+    );
+  }
+
   Widget _ficha(Fila o) {
     final estado = WorkOrderStatus.fromWire(o['status'] as String?);
     final incidencia = o['incidencias'] as Fila?;
@@ -182,6 +258,9 @@ class _OrdenScreenState extends State<OrdenScreen> {
     final notas = hijas(o, 'orden_notas')
       ..sort((a, b) =>
           fechaDe(b['momento'])!.compareTo(fechaDe(a['momento'])!));
+    final fichas = hijas(o, 'orden_fichas')
+      ..sort((a, b) =>
+          (a['nombre'] as String).compareTo(b['nombre'] as String));
     final material = hijas(o, 'inventory_stock_movements');
     final ultima = asignaciones.firstOrNull;
     final porResponder = _puedeCambiar &&
@@ -273,6 +352,21 @@ class _OrdenScreenState extends State<OrdenScreen> {
                   }.contains(estado),
               puedeAplazar: _gestiona && _cambios.containsKey(estado),
               luego: _cargar),
+        ],
+        if (fichas.isNotEmpty) ...[
+          const Divider(height: AppSpacing.xxl),
+          Semantics(
+              header: true,
+              child: Text('Fichas técnicas',
+                  style: Theme.of(context).textTheme.titleMedium)),
+          for (final f in fichas)
+            _fichaTecnica(
+                f,
+                const {
+                  WorkOrderStatus.issued,
+                  WorkOrderStatus.inProgress,
+                  WorkOrderStatus.onHold,
+                }.contains(estado)),
         ],
         if (notas.isNotEmpty || _fotos.isNotEmpty) ...[
           const Divider(height: AppSpacing.xxl),

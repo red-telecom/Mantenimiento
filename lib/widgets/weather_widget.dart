@@ -82,7 +82,7 @@ class _WeatherWidgetState extends State<WeatherWidget> {
                       Icon(Icons.cloud_off, size: 48, color: AppColors.textTertiary),
                       const SizedBox(height: 8),
                       Text(
-                        'Tiempo no disponible',
+                        'Meteorología no disponible',
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],

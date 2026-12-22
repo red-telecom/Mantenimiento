@@ -68,6 +68,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
     'cuadrillas': 'Cuadrilla',
     'equivalencia_reglas': 'Regla de equivalencia',
     'equivalencias': 'Equivalencia de partidas',
+    'fichas_tecnicas': 'Ficha técnica',
     'inventory_stock_movements': 'Movimiento de material',
     'partida_catalogos': 'Catálogo de partidas',
     'partida_versiones': 'Versión de catálogo',

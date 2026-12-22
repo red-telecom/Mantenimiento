@@ -519,7 +519,7 @@ class SupabaseCapacityPlanningService {
               ? '$level el ${issue.date.day}/${issue.date.month}'
               : '$level: ${issue.displayName} el ${issue.date.day}/${issue.date.month}';
           final body =
-              '${issue.committedHours.toStringAsFixed(1)} h comprometidas frente a ${issue.capacityHours.toStringAsFixed(1)} h de capacidad (${(issue.utilizationPct * 100).toStringAsFixed(0)}%)';
+              '${issue.committedHours.toStringAsFixed(1).replaceFirst('.', ',')} h comprometidas frente a ${issue.capacityHours.toStringAsFixed(1).replaceFirst('.', ',')} h de capacidad (${(issue.utilizationPct * 100).toStringAsFixed(0)}%)';
 
           // Dedupe via the unified RPC: the same (recipient, type, alertKey)
           // within a 24h window is suppressed, replacing the prior

@@ -513,14 +513,14 @@ class BudgetItem {
 
   /// Get formatted projected margin
   String get formattedProjectedMargin =>
-      '${projectedMargin.toStringAsFixed(1)}%';
+      '${projectedMargin.toStringAsFixed(1).replaceFirst('.', ',')}%';
 
   /// Get formatted actual margin
   String formattedActualMargin(double actualCost) =>
-      '${actualMargin(actualCost).toStringAsFixed(1)}%';
+      '${actualMargin(actualCost).toStringAsFixed(1).replaceFirst('.', ',')}%';
 
   /// Get formatted markup
-  String get formattedMarkup => '${markup.toStringAsFixed(1)}%';
+  String get formattedMarkup => '${markup.toStringAsFixed(1).replaceFirst('.', ',')}%';
 
   /// Get extended price (quantity * unit price)
   double get extendedPrice => quantity * unitPrice;
