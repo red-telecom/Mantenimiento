@@ -9,6 +9,7 @@ import '../../utils/budget_export_io.dart'
     if (dart.library.html) '../../utils/budget_export_web.dart' as descarga;
 import '../incidencias/piezas.dart';
 import '../settings/configuracion_comun.dart';
+import 'respuesta.dart';
 
 /// Consultas hechas, con lo que se citó y las instrucciones que estaban en vigor.
 /// La base entrega a cada persona las suyas, y todas a quien mantiene el conocimiento.
@@ -82,7 +83,8 @@ class _HistorialState extends State<Historial>
           '\uFEFF${const ListToCsvConverter(fieldDelimiter: ';').convert([
                 [
                   'Fecha', 'Persona', 'Pregunta', 'Zona', 'Infraestructura',
-                  'Fuentes citadas', 'Valoración', 'Comentario', //
+                  'Fuentes citadas', 'Respuesta de IA', 'Modelo', 'Valoración',
+                  'Comentario', //
                 ],
                 for (final q in _consultas!)
                   [
@@ -96,6 +98,8 @@ class _HistorialState extends State<Historial>
                         ? ''
                         : nombreDe(widget.catalogos.tipos, q['tipo_id'])),
                     sinFormula(hijas(q, 'fuentes').map(cita).join(' | ')),
+                    sinFormula(q['respuesta'] ?? ''),
+                    sinFormula(q['modelo'] ?? ''),
                     _valoracion(q),
                     sinFormula(q['comentario'] ?? ''),
                   ]
@@ -145,6 +149,8 @@ class _HistorialState extends State<Historial>
                           q['comentario'],
                         ].nonNulls.join(' · ')),
                         const SizedBox(height: 16),
+                        if (q['respuesta'] != null)
+                          RespuestaIa(respuesta: q, fuentes: citadas),
                         if (citadas.isEmpty)
                           const Text(
                               'No había ninguna fuente publicada que tratara esto.'),
@@ -180,7 +186,8 @@ class _HistorialState extends State<Historial>
                           if (q['reglas'] != null)
                             Text(
                                 'Reglas protegidas: ${(q['reglas'] as String).substring(0, 8)}'),
-                          const Text('No se generó texto con IA.'),
+                          if (q['respuesta'] == null)
+                            const Text('No se generó texto con IA.'),
                         ],
                       ]),
                 ),
@@ -225,6 +232,7 @@ class _HistorialState extends State<Historial>
                 fechaHora(fechaDe(q['created_at'])!),
                 if (widget.todas) widget.catalogos.personas[q['autor_id']],
                 _fuentes(q),
+                if (q['respuesta'] != null) 'Con respuesta de IA',
                 _valoracion(q),
                 if (q['resuelta_con'] != null) 'Convertida en pregunta frecuente',
               ].nonNulls.join(' · ')),

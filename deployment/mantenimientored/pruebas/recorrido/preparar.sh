@@ -8,6 +8,8 @@ sed -i 's|https://api\.mantenimientored\.es|https://api.localhost|g; s|https://m
 tar -czf /tmp/web.tgz -C "$web" .
 "$aqui/../../publicar-web.sh" recorrido /tmp/web.tgz
 cd /opt/mantenimientored/supabase
+echo 'IA_ORIGEN_ENSAYO=http://172.17.0.1:9911' >> .env
+docker compose up -d --wait functions
 val() { sed -n "s/^$1=//p" .env; }
 SERVICIO=$(val SERVICE_ROLE_KEY); CLAVE=$(openssl rand -hex 16)
 cuenta() { curl -fsS http://127.0.0.1:8000/auth/v1/admin/users -H "apikey: $SERVICIO" -H "authorization: Bearer $SERVICIO" -H 'content-type: application/json' \

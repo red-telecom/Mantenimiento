@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../models/work_order.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/supabase/ia_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/sla_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
 import '../../utils/user_facing_error.dart';
+import '../conocimiento/respuesta.dart';
 import '../settings/configuracion_comun.dart';
 import '../work_orders/orden_formulario.dart';
 import 'piezas.dart';
@@ -39,7 +42,7 @@ class IncidenciaScreen extends StatefulWidget {
 class _IncidenciaScreenState extends State<IncidenciaScreen> {
   IncidenciaService? _servicio;
   Object? _error;
-  bool _cargada = false, _gestiona = false;
+  bool _cargada = false, _gestiona = false, _informa = false, _redactando = false;
   Fila? _i;
   late Catalogos _catalogos;
 
@@ -56,18 +59,41 @@ class _IncidenciaScreenState extends State<IncidenciaScreen> {
   Future<void> _cargar() async {
     final s = _servicio!;
     try {
-      final (g, i, c) =
-          await (s.gestiona(), s.incidencia(widget.id), s.catalogos()).wait;
+      final (g, i, c, f) = await (
+        s.gestiona(),
+        s.incidencia(widget.id),
+        s.catalogos(),
+        IaService(s.empresa).disponibles(),
+      ).wait;
       if (!mounted) return;
       setState(() {
         _error = null;
         _cargada = true;
         _gestiona = g;
+        _informa = f.contains('informes');
         _i = i;
         _catalogos = c;
       });
     } catch (e) {
       if (mounted) setState(() => _error = e);
+    }
+  }
+
+  Future<void> _redactar() async {
+    setState(() => _redactando = true);
+    Fila? borrador;
+    await aplicarCambio(
+        context,
+        () async => borrador = await IaService(_servicio!.empresa).llamar(
+            'informe',
+            {'peticion': const Uuid().v4(), 'incidencia': widget.id}),
+        'redactar el informe',
+        luego: () async {});
+    if (!mounted) return;
+    setState(() => _redactando = false);
+    if (borrador != null) {
+      await mostrarBorradorIa(
+          context, 'Informe de la incidencia ${_i!['numero']}', borrador!);
     }
   }
 
@@ -396,6 +422,11 @@ class _IncidenciaScreenState extends State<IncidenciaScreen> {
         title:
             Text(_i == null ? 'Incidencia' : 'Incidencia ${_i!['numero']}'),
         actions: [
+          if (_informa && _i != null)
+            TextButton.icon(
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: Text(_redactando ? 'Redactando…' : 'Redactar informe'),
+                onPressed: _redactando ? null : _redactar),
           IconButton(
               tooltip: 'Actualizar',
               icon: const Icon(Icons.refresh),

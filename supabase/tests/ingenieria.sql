@@ -109,7 +109,7 @@ select pg_temp.igual('caducado no se abre', '0', pg_temp.como(2, 'select 1 from 
 update conocimientos set vigente_hasta = null where id = pg_temp.u(31);
 
 -- Consultas
-select pg_temp.igual('consultar cita y no genera', '1 false', pg_temp.valor(2, format('select jsonb_array_length(r->''fuentes'') || '' '' || (r->>''generacion'') from agente_consultar(%L, ''limpieza de conectores'') r', pg_temp.u(10))));
+select pg_temp.igual('consultar cita y no genera', '1 []', pg_temp.valor(2, format('select jsonb_array_length(r->''fuentes'') || '' '' || (r->>''generacion'') from agente_consultar(%L, ''limpieza de conectores'') r', pg_temp.u(10))));
 select pg_temp.valor(2, format('select agente_consultar(%L, ''vida útil de una arqueta'')', pg_temp.u(10)));
 select pg_temp.igual('cada cual ve las suyas', '0', pg_temp.como(3, 'select 1 from agente_consultas'));
 select pg_temp.igual('ingeniería ve las que no tienen respuesta', '1', pg_temp.como(5, 'select 1 from agente_consultas where fuentes = ''[]'''));

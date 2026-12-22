@@ -2,12 +2,14 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/supabase/conocimiento_service.dart';
+import '../../services/supabase/ia_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../widgets/forms/stacked_field.dart';
 import '../incidencias/piezas.dart';
 import '../settings/configuracion_comun.dart';
 import 'conocimiento_screen.dart';
+import 'respuesta.dart';
 
 /// Los escaneados los lee una tarea del servidor; si no puede, deja escrito el motivo.
 String? _lectura(Fila v) => switch (v['extraccion']) {
@@ -26,6 +28,7 @@ class Biblioteca extends StatefulWidget {
     required this.servicio,
     required this.catalogos,
     required this.versiones,
+    required this.analiza,
     required this.escribe,
     required this.revisa,
     required this.luego,
@@ -34,7 +37,7 @@ class Biblioteca extends StatefulWidget {
   final ConocimientoService servicio;
   final Catalogos catalogos;
   final List<Fila> versiones;
-  final bool escribe, revisa;
+  final bool analiza, escribe, revisa;
   final Future<void> Function() luego;
 
   @override
@@ -276,6 +279,57 @@ class _BibliotecaState extends State<Biblioteca>
         );
       }, 'abrir el texto leído', luego: () async {});
 
+  /// Pregunta a la IA solo sobre este documento. La consulta queda en el historial.
+  Future<void> _preguntar(Fila v) async {
+    final pregunta = TextEditingController();
+    Fila? consulta, respuesta;
+    await mostrarFormulario(
+      context,
+      icono: Icons.auto_awesome_outlined,
+      titulo: v['titulo'] as String,
+      boton: 'Preguntar',
+      campos: (_, __) => [
+        StackedField(
+            label: 'Pregunta sobre este documento',
+            child: TextField(
+                controller: pregunta,
+                autofocus: true,
+                maxLength: 2000,
+                maxLines: 3)),
+      ],
+      enviar: () async {
+        if (oNulo(pregunta) == null) return 'Escribe la pregunta.';
+        final q = await widget.servicio
+            .consultar(pregunta.text.trim(), null, null, v['id'] as String);
+        if (hijas(q, 'fuentes').isEmpty) {
+          return 'El documento no trata esa pregunta con esas palabras.';
+        }
+        respuesta = await IaService(widget.servicio.empresa)
+            .responder(q['id'] as String, 'documental');
+        consulta = q;
+        return null;
+      },
+      luego: () async {},
+    );
+    if (respuesta == null || !mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(pregunta.text.trim()),
+        content: SizedBox(
+            width: 720,
+            child: SingleChildScrollView(
+                child: RespuestaIa(
+                    respuesta: respuesta!,
+                    fuentes: hijas(consulta!, 'fuentes')))),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c), child: const Text('Cerrar')),
+        ],
+      ),
+    );
+  }
+
   List<Widget> _acciones(Fila v, bool enPreparacion) {
     final id = v['id'] as String, estado = v['estado'] as String;
     final documento = v['clase'] == 'documento';
@@ -285,6 +339,11 @@ class _BibliotecaState extends State<Biblioteca>
     return [
       if (documento)
         boton('Abrir el original', () => abrirOriginal(context, s, id)),
+      if (documento &&
+          widget.analiza &&
+          estado == 'publicada' &&
+          v['restringido'] != true)
+        boton('Preguntar a la IA', () => _preguntar(v)),
       if (documento && v['extraccion'] == 'lista' && (widget.escribe || widget.revisa))
         boton('Ver el texto leído', () => _verLeido(v)),
       if (estado == 'borrador' && widget.escribe) ...[

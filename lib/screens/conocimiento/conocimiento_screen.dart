@@ -1,9 +1,15 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../services/supabase/conocimiento_service.dart';
+import '../../services/supabase/ia_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
@@ -13,6 +19,7 @@ import '../settings/configuracion_comun.dart';
 import 'biblioteca.dart';
 import 'historial.dart';
 import 'instrucciones.dart';
+import 'respuesta.dart';
 
 Future<void> abrirOriginal(
         BuildContext context, ConocimientoService servicio, String id) =>
@@ -37,6 +44,8 @@ class _ConocimientoScreenState extends State<ConocimientoScreen> {
   Object? _error;
   List<Fila>? _versiones;
   List<Fila> _sinRespuesta = const [];
+  Set<String> _ia = const {};
+  bool _configuraIa = false;
   late final bool _escribe, _revisa, _instrucciones;
 
   @override
@@ -47,6 +56,7 @@ class _ConocimientoScreenState extends State<ConocimientoScreen> {
     _escribe = permisos.hasModuleAccess('knowledge', 'write');
     _revisa = permisos.hasModuleAccess('knowledge_review', 'write');
     _instrucciones = permisos.hasModuleAccess('agent_prompt', 'read');
+    _configuraIa = permisos.hasModuleAccess('ai_admin', 'read');
     final empresa = acceso.appUser?.currentWorkspaceId;
     if (empresa != null) {
       _servicio = ConocimientoService(empresa);
@@ -57,10 +67,13 @@ class _ConocimientoScreenState extends State<ConocimientoScreen> {
   Future<void> _cargar() async {
     try {
       final s = _servicio!;
-      final (c, v, q) = await (
+      final ia = IaService(s.empresa);
+      final (c, v, q, f, o) = await (
         IncidenciaService(s.empresa).catalogos(),
         s.versiones(),
         _escribe ? s.sinRespuesta() : Future.value(<Fila>[]),
+        ia.disponibles(),
+        _configuraIa ? Future.value(true) : ia.opera(),
       ).wait;
       if (!mounted) return;
       setState(() {
@@ -68,6 +81,8 @@ class _ConocimientoScreenState extends State<ConocimientoScreen> {
         _catalogos = c;
         _versiones = v;
         _sinRespuesta = q;
+        _ia = f;
+        _configuraIa = o;
       });
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -103,11 +118,13 @@ class _ConocimientoScreenState extends State<ConocimientoScreen> {
   @override
   Widget build(BuildContext context) {
     final pestanas = {
-      'Consultar': () => _Consulta(servicio: _servicio!, catalogos: _catalogos),
+      'Consultar': () => _Consulta(
+          servicio: _servicio!, catalogos: _catalogos, ia: _ia),
       'Biblioteca': () => Biblioteca(
           servicio: _servicio!,
           catalogos: _catalogos,
           versiones: _versiones!,
+          analiza: _ia.contains('documental'),
           escribe: _escribe,
           revisa: _revisa,
           luego: _cargar),
@@ -130,6 +147,11 @@ class _ConocimientoScreenState extends State<ConocimientoScreen> {
         appBar: AppBar(
           title: const Text('Ingeniería'),
           actions: [
+            if (_configuraIa)
+              IconButton(
+                  tooltip: 'Configurar la inteligencia artificial',
+                  icon: const Icon(Icons.tune),
+                  onPressed: () => context.push('/settings/ai')),
             IconButton(
                 tooltip: 'Actualizar',
                 icon: const Icon(Icons.refresh),
@@ -155,10 +177,14 @@ class _ConocimientoScreenState extends State<ConocimientoScreen> {
 }
 
 class _Consulta extends StatefulWidget {
-  const _Consulta({required this.servicio, required this.catalogos});
+  const _Consulta(
+      {required this.servicio, required this.catalogos, required this.ia});
 
   final ConocimientoService servicio;
   final Catalogos catalogos;
+
+  /// Funciones de inteligencia artificial que se pueden usar ahora.
+  final Set<String> ia;
 
   @override
   State<_Consulta> createState() => _ConsultaState();
@@ -169,7 +195,7 @@ class _ConsultaState extends State<_Consulta>
   final _pregunta = TextEditingController();
   String? _zona, _tipo;
   bool _ocupado = false, _valorada = false;
-  Fila? _respuesta;
+  Fila? _respuesta, _redactada;
 
   @override
   bool get wantKeepAlive => true;
@@ -185,10 +211,38 @@ class _ConsultaState extends State<_Consulta>
     if (texto.isEmpty || _ocupado) return;
     setState(() => _ocupado = true);
     await aplicarCambio(context, () async {
-      final r = await widget.servicio.consultar(texto, _zona, _tipo);
-      _respuesta = r;
+      _respuesta = widget.ia.contains('busqueda')
+          ? await IaService(widget.servicio.empresa).llamar('buscar',
+              {'pregunta': texto, 'zona': _zona, 'tipo': _tipo})
+          : await widget.servicio.consultar(texto, _zona, _tipo);
+      _redactada = null;
       _valorada = false;
     }, 'consultar', luego: () async {});
+    if (mounted) setState(() => _ocupado = false);
+  }
+
+  Future<void> _redactar(String funcion) async {
+    final consulta = _respuesta!['id'] as String;
+    await aplicarCambio(context, () async {
+      Uint8List? imagen;
+      if (funcion == 'vision') {
+        final f = await ImagePicker().pickImage(
+            source: ImageSource.gallery, maxWidth: 1600, imageQuality: 80);
+        if (f == null) return;
+        imagen = await f.readAsBytes();
+        if (tipoDeImagen(imagen) == null || imagen.length > 4 * 1024 * 1024) {
+          throw const PostgrestException(
+              message: 'La imagen tiene que ser JPG, PNG o WEBP de hasta 4 MB',
+              code: '23514');
+        }
+      }
+      if (mounted) setState(() => _ocupado = true);
+      final r = await IaService(widget.servicio.empresa).responder(
+          consulta, funcion,
+          imagen: imagen,
+          tipoImagen: imagen == null ? null : tipoDeImagen(imagen));
+      if (_respuesta?['id'] == consulta) _redactada = r;
+    }, 'redactar la respuesta', luego: () async {});
     if (mounted) setState(() => _ocupado = false);
   }
 
@@ -242,6 +296,10 @@ class _ConsultaState extends State<_Consulta>
   Widget build(BuildContext context) {
     super.build(context);
     final fuentes = _respuesta == null ? const <Fila>[] : hijas(_respuesta!, 'fuentes');
+    final redacta = [
+      for (final f in const ['consulta', 'diagnostico', 'vision'])
+        if (widget.ia.contains(f) && (f == 'vision' || fuentes.isNotEmpty)) f
+    ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 112),
       children: [
@@ -285,7 +343,9 @@ class _ConsultaState extends State<_Consulta>
                     onPressed: _ocupado ? null : _consultar),
                 const SizedBox(height: 8),
                 Text(
-                    'Muestra los fragmentos publicados y vigentes que tratan la pregunta. Las respuestas redactadas por IA están desactivadas.',
+                    widget.ia.any(const {'consulta', 'diagnostico', 'vision'}.contains)
+                        ? 'Primero verás los fragmentos publicados que tratan la pregunta. Después puedes pedir a la IA una respuesta que los cite.'
+                        : 'Muestra los fragmentos publicados y vigentes que tratan la pregunta. Las respuestas redactadas por IA están desactivadas.',
                     style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 16),
                 if (_respuesta != null && fuentes.isEmpty)
@@ -297,8 +357,29 @@ class _ConsultaState extends State<_Consulta>
                       padding: EdgeInsets.only(bottom: 8),
                       child: Text(
                           'Hay fuentes de zonas distintas. Elige la zona para ver solo las que valen en ella.')),
+                if (_redactada != null)
+                  RespuestaIa(respuesta: _redactada!, fuentes: fuentes)
+                else if (_respuesta != null && redacta.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Wrap(spacing: 8, runSpacing: 8, children: [
+                      for (final f in redacta)
+                        OutlinedButton.icon(
+                            icon: Icon(f == 'vision'
+                                ? Icons.image_search_outlined
+                                : Icons.auto_awesome_outlined),
+                            label: Text(_ocupado
+                                ? 'Trabajando…'
+                                : switch (f) {
+                                    'consulta' => 'Redactar respuesta',
+                                    'diagnostico' => 'Diagnóstico detallado',
+                                    _ => 'Analizar una imagen',
+                                  }),
+                            onPressed: _ocupado ? null : () => _redactar(f)),
+                    ]),
+                  ),
                 for (final (i, f) in fuentes.indexed) _fuente(i + 1, f),
-                if (fuentes.isNotEmpty)
+                if (fuentes.isNotEmpty || _redactada != null)
                   _valorada
                       ? const Text('Gracias por la valoración.')
                       : Wrap(

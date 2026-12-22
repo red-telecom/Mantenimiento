@@ -213,6 +213,8 @@ class _NotificationTile extends StatelessWidget {
         return Icons.alternate_email;
       case 'sla_aviso':
         return Icons.timer_outlined;
+      case 'ia_presupuesto':
+        return Icons.savings_outlined;
       case 'orden_asignada':
       case 'task_assignment':
         return Icons.person_add_outlined;

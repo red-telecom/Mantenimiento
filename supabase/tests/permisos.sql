@@ -9,8 +9,8 @@ insert into persona(rol, base, plantilla) values
   ('cliente','client','Cliente'), ('auditor','project_manager','Auditor'),
   ('ajeno', null, null),         -- cuenta sin ningún espacio
   ('otro_admin', null, null);    -- administra otro espacio
-insert into auth.users(id, email, aud, role) select id, rol || '@example.com', 'authenticated', 'authenticated' from persona;
-insert into public.users(id, email) select id, rol || '@example.com' from persona on conflict (id) do nothing;
+insert into auth.users(id, email, aud, role) select id, rol || '@permisos.example.com', 'authenticated', 'authenticated' from persona;
+insert into public.users(id, email) select id, rol || '@permisos.example.com' from persona on conflict (id) do nothing;
 insert into workspaces(id, name, owner_id) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'Operador sintético', (select id from persona where rol = 'admin')),
   ('bbbbbbbb-0000-4000-8000-000000000001', 'Otro espacio', (select id from persona where rol = 'otro_admin'));
@@ -30,7 +30,7 @@ insert into work_orders(id, workspace_id, project_id, number, title, assigned_to
 insert into inventory_items(id, workspace_id, name) values ('aaaaaaaa-0000-4000-8000-000000000007', :a, 'Bobina');
 insert into project_inspections(id, workspace_id, project_id, name) values ('aaaaaaaa-0000-4000-8000-000000000008', :a, 'aaaaaaaa-0000-4000-8000-000000000002', 'Revisión');
 insert into vendors(id, workspace_id, company_name) values ('aaaaaaaa-0000-4000-8000-000000000009', :a, 'Contrata sintética'), ('aaaaaaaa-0000-4000-8000-00000000000a', :a, 'Competidora');
-insert into vendor_contacts(vendor_id, name, email, user_id) values ('aaaaaaaa-0000-4000-8000-000000000009', 'Contacto', 'contrata@example.com', (select id from persona where rol = 'contrata'));
+insert into vendor_contacts(vendor_id, name, email, user_id) values ('aaaaaaaa-0000-4000-8000-000000000009', 'Contacto', 'contrata@permisos.example.com', (select id from persona where rol = 'contrata'));
 insert into subcontracts(workspace_id, project_id, vendor_id, number, title) values (:a, 'aaaaaaaa-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000009', 'SC-1', 'Zanja');
 insert into assets(workspace_id, name) values (:a, 'Fusionadora');
 insert into budget_items(workspace_id, project_id, name) values (:a, 'aaaaaaaa-0000-4000-8000-000000000002', 'Partida');
@@ -84,7 +84,7 @@ begin
     perform set_config('request.jwt.claims', '{"role":"anon"}', true);
     set local role anon;
   else
-    perform set_config('request.jwt.claims', json_build_object('sub', quien, 'role', 'authenticated', 'email', p_rol || '@example.com')::text, true);
+    perform set_config('request.jwt.claims', json_build_object('sub', quien, 'role', 'authenticated', 'email', p_rol || '@permisos.example.com')::text, true);
     set local role authenticated;
   end if;
   if orden ~* '^select' then execute format('select count(*) from (%s) s', orden) into n;
@@ -201,6 +201,16 @@ select pg_temp.caso('leer activos de red', 'select 1 from activos_red', '{"admin
 select pg_temp.caso('cambiar activos de red', 'update activos_red set nombre = ''x''', '{"admin":"1","coordinacion":"1","tecnico":"0","auditor":"0","contrata":"0","cliente":"0","otro_admin":"0"}');
 select pg_temp.caso('fijar el SLA por dentro', 'select incidencia_fijar_sla(''aaaaaaaa-0000-4000-8000-000000000201'')', '{"admin":"denegado","tecnico":"denegado"}');
 
+-- Inteligencia artificial
+select pg_temp.caso('leer ' || t || ' de IA', 'select 1 from ' || t, '{"admin":"denegado","tecnico":"denegado","anon":"denegado"}') from unnest(array['ia_operadores', 'ia_conexiones', 'ia_modelos', 'ia_operaciones', 'ia_tarifas', 'ia_presupuestos', 'conocimiento_vectores']) t;
+select pg_temp.caso('ver el panel de IA', 'select 1 where ia_panel(''aaaaaaaa-0000-4000-8000-000000000001'') is not null', '{"admin":"1","coordinacion":"denegado","oficina":"denegado","tecnico":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","ajeno":"denegado","otro_admin":"denegado","anon":"denegado"}');
+select pg_temp.caso('conectar un proveedor propio', 'select ia_guardar_conexion(''aaaaaaaa-0000-4000-8000-000000000001'', null, ''{"tipo":"openai","gestion":"propia","nombre":"x"}'')', '{"admin":"1","coordinacion":"denegado","oficina":"denegado","tecnico":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","ajeno":"denegado","otro_admin":"denegado","anon":"denegado"}');
+select pg_temp.caso('conectar un proveedor del servicio sin ser quien lo presta', 'select ia_guardar_conexion(''aaaaaaaa-0000-4000-8000-000000000001'', null, ''{"tipo":"openrouter","gestion":"operador","nombre":"x"}'')', '{"admin":"denegado","tecnico":"denegado"}');
+select pg_temp.caso('ver el coste de adquisición', 'select 1 where ia_economia(''aaaaaaaa-0000-4000-8000-000000000001'', ''2020-01-01'', ''2099-12-31'') is not null', '{"admin":"denegado","coordinacion":"denegado","oficina":"denegado","tecnico":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","ajeno":"denegado","otro_admin":"denegado","anon":"denegado"}');
+select pg_temp.caso('cambiar la tarifa', 'select ia_fijar_tarifa(''aaaaaaaa-0000-4000-8000-000000000001'', 1, null)', '{"admin":"denegado","coordinacion":"denegado","oficina":"denegado","tecnico":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","ajeno":"denegado","otro_admin":"denegado","anon":"denegado"}');
+select pg_temp.caso('nombrarse operador', 'insert into ia_operadores values (''aaaaaaaa-0000-4000-8000-000000000001'', $yo)', '{"admin":"denegado","tecnico":"denegado"}');
+select pg_temp.caso('ver el consumo de IA', 'select 1 where ia_consumo(''aaaaaaaa-0000-4000-8000-000000000001'', ''2020-01-01'', ''2099-12-31'') is not null', '{"admin":"1","coordinacion":"denegado","oficina":"denegado","tecnico":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","ajeno":"denegado","otro_admin":"denegado","anon":"denegado"}');
+
 -- Notas
 select pg_temp.caso('leer notas', 'select 1 from notes', '{"admin":"3","tecnico":"1","almacen":"2","auditor":"3","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"denegado"}');
 select pg_temp.caso('anotar en un proyecto', 'insert into notes(workspace_id, entity_type, entity_id, content, author_id, author_name) values (''aaaaaaaa-0000-4000-8000-000000000001'', ''project'', ''aaaaaaaa-0000-4000-8000-000000000002'', ''x'', $yo, ''x'')', '{"admin":"1","tecnico":"1","almacen":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","otro_admin":"denegado"}');
@@ -211,7 +221,7 @@ select pg_temp.caso('cambiar la nota de otra persona', 'update notes set content
 select pg_temp.caso('nombrarse administrador de un espacio ajeno', 'insert into workspace_members(workspace_id, user_id, role) values (''aaaaaaaa-0000-4000-8000-000000000001'', $yo, ''admin'')', '{"ajeno":"denegado","otro_admin":"denegado"}');
 select pg_temp.caso('ascenderse', 'update workspace_members set role = ''admin'', role_template_id = null where user_id = $yo', '{"coordinacion":"0","tecnico":"0","almacen":"0","contrata":"0","auditor":"0"}');
 select pg_temp.caso('ampliar una plantilla', 'update workspace_role_templates set is_admin = true', '{"admin":"10","coordinacion":"0","tecnico":"0","auditor":"0","contrata":"0","otro_admin":"10"}');
-select pg_temp.caso('invitar', 'insert into workspace_invitations(workspace_id, email, role, token, expires_at) values (''aaaaaaaa-0000-4000-8000-000000000001'', ''x@example.com'', ''admin'', ''t'', now())',
+select pg_temp.caso('invitar', 'insert into workspace_invitations(workspace_id, email, role, token, expires_at) values (''aaaaaaaa-0000-4000-8000-000000000001'', ''x@permisos.example.com'', ''admin'', ''t'', now())',
   '{"admin":"1","coordinacion":"denegado","oficina":"denegado","tecnico":"denegado","contrata":"denegado","auditor":"denegado","otro_admin":"denegado"}');
 select pg_temp.caso('crear un espacio', 'insert into workspaces(name, owner_id) values (''x'', $yo)', '{"admin":"1","coordinacion":"denegado","tecnico":"denegado","contrata":"denegado","ajeno":"denegado"}');
 select pg_temp.caso('crear un espacio por RPC', 'select bootstrap_owner_workspace(''x'', ''other'', ''x'', null, ''Europe/Madrid'')', '{"tecnico":"denegado","contrata":"denegado","ajeno":"denegado"}');

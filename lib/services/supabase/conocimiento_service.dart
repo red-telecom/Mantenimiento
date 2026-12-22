@@ -117,12 +117,15 @@ class ConocimientoService {
       .order('created_at', ascending: false)
       .limit(1000);
 
-  Future<Fila> consultar(String pregunta, String? zona, String? tipo) async =>
+  /// Con [documento], busca solo en esa versión publicada.
+  Future<Fila> consultar(String pregunta, String? zona, String? tipo,
+          [String? documento]) async =>
       await _bd.rpc('agente_consultar', params: {
         'p_workspace': empresa,
         'p_pregunta': pregunta,
         'p_zona': zona,
         'p_tipo': tipo,
+        if (documento != null) 'p_documento': documento,
       }) as Fila;
 
   Future<void> valorar(String consulta, bool util, String? comentario) =>

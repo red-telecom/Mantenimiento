@@ -14,7 +14,7 @@ const visibles = {
   plantillas: '/templates', formularios: '/field-forms', 'formulario-nuevo': '/field-forms/new', archivos: '/files',
   informes: '/reports', mensajes: '/messages', avisos: '/notifications', perfil: '/profile', ayuda: '/help', ajustes: '/workspaces/settings',
   invitar: '/settings/invite', auditoria: '/settings/audit', roles: '/settings/role-templates', permisos: '/settings/permission-matrix',
-  automatizaciones: '/settings/automations', 'campos-propios': '/settings/custom-fields', zonas: '/settings/zones', sla: '/settings/sla', fichas: '/settings/sheets',
+  automatizaciones: '/settings/automations', 'campos-propios': '/settings/custom-fields', zonas: '/settings/zones', sla: '/settings/sla', fichas: '/settings/sheets', ia: '/settings/ai',
 };
 const ocultas = ['/financials', '/vehicles', '/time-tracking', '/opportunities', '/ai-assistant', `/projects/${P}03/budget`, `/projects/${P}03/plans`, '/settings/api-keys', '/documents/create', '/settings/document-numbering'];
 const ingles = /\b(the|and|with|your|you|this|for|from|not|are|has|add|new|update|insert|create|edit|delete|save|cancel|search|loading|settings|team|tasks?|projects?|customers?|vendors?|files?|status|due|details|overview|unknown|failed|select|view|all|none|no \w+ yet)\b/i;
@@ -84,6 +84,20 @@ async function sinCobertura(s) {
   await comprueba(await hay('-18,5 dBm'), 'la ficha llega a coordinación');
 }
 
+// Pregunta en Ingeniería y pide a la IA simulada que redacte la respuesta con las fuentes.
+async function redactaIa(s, tipo) {
+  s.en('respuesta de IA'); await s.abre('/knowledge');
+  try {
+    await s.pagina.getByRole('textbox').first().click(); await s.pagina.waitForTimeout(300);
+    await s.pagina.keyboard.type('reflectometría de enlaces troncales', { delay: 20 });
+    await s.pagina.getByRole('button', { name: 'Buscar en las fuentes' }).click();
+    await s.pagina.getByRole('button', { name: 'Redactar respuesta' }).click({ timeout: 15000 });
+    await s.pagina.waitForTimeout(3000);
+  } catch (e) { fallos.push(`${tipo} · no se puede pedir la respuesta de IA: ${e.message.split('\n')[0]}`); }
+  await s.pagina.screenshot({ path: `salida/${tipo}-ia-respuesta.png` });
+  if (!(await s.texto()).some((t) => t.includes('los dos sentidos'))) fallos.push(`${tipo} · la respuesta de IA no se muestra`);
+}
+
 async function recorre(tipo, viewport, correo) {
   const s = await sesion(tipo, viewport, correo);
   for (const [nombre, ruta] of Object.entries(visibles)) {
@@ -92,7 +106,7 @@ async function recorre(tipo, viewport, correo) {
     for (const t of await s.texto()) if (ingles.test(t)) (enIngles[t.slice(0, 160)] ??= new Set()).add(nombre);
     if (nombre === 'orden' && !(await s.texto()).some((t) => t.includes('OT-1'))) fallos.push(`${tipo} · al pasar de una orden a otra sigue la anterior`);
     const ver = s.pagina.getByRole('button', { name: 'Ver', exact: true });
-    const pestanas = { ingenieria: ['Biblioteca', 'Historial', 'Mis consultas', 'Instrucciones'], partidas: ['Equivalencias'] }[nombre];
+    const pestanas = { ingenieria: ['Biblioteca', 'Historial', 'Mis consultas', 'Instrucciones'], partidas: ['Equivalencias'], ia: ['Funciones y límites', 'Consumo', 'Informe mensual', 'Servicio'] }[nombre];
     if (pestanas) {
       for (const p of pestanas) {
         const pestana = s.pagina.getByRole('tab', { name: p });
@@ -108,6 +122,7 @@ async function recorre(tipo, viewport, correo) {
       await s.pagina.keyboard.press('Escape');
     }
   }
+  if (tipo !== 'movil') await redactaIa(s, tipo);
   for (const ruta of ocultas) {
     s.en(ruta); await s.abre(ruta);
     const final = new URL(s.pagina.url()).pathname;

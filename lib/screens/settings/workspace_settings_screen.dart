@@ -1546,6 +1546,22 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       ),
     );
 
+    final iaCard = Card(
+      child: ListTile(
+        leading: const Icon(Icons.auto_awesome_outlined),
+        title: const Text('Inteligencia artificial'),
+        subtitle: const Text(
+          'Proveedores, modelos de cada función, límites de gasto y consumo.',
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/settings/ai'),
+      ),
+    );
+    final verIa = context
+        .read<AuthProvider>()
+        .effectivePermissions
+        .hasModuleAccess('ai_admin', 'read');
+
     final customFieldsCard = Card(
       child: ListTile(
         leading: const Icon(Icons.dynamic_form),
@@ -1572,7 +1588,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         const SizedBox(height: 24),
         _buildCardRow(zonasCard, slaCard),
         const SizedBox(height: 24),
-        fichasCard,
+        if (verIa) _buildCardRow(fichasCard, iaCard) else fichasCard,
       ],
     );
   }

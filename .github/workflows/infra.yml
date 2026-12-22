@@ -21,6 +21,11 @@ jobs:
       API_DOMAIN: api.localhost
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Proveedores y orquestación de IA
+        run: node --test deployment/mantenimientored/pruebas/ia.test.mjs
       - name: Instalar desde cero
         run: |
           sudo WEB_BIND=127.0.0.1: APP_DOMAIN="$APP_DOMAIN" API_DOMAIN="$API_DOMAIN" deployment/mantenimientored/instalar.sh

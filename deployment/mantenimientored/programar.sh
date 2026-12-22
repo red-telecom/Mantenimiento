@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Programa la copia diaria, la prueba semanal de restauración, la comprobación de salud, los avisos por correo y la lectura de PDF escaneados. Idempotente.
+# Programa la copia diaria, la prueba semanal de restauración, la comprobación de salud, los avisos por correo, las tareas de IA y la lectura de PDF escaneados. Idempotente.
 set -euo pipefail
 umask 077
 command -v tesseract pdftoppm > /dev/null || apt-get install -y -q --no-install-recommends tesseract-ocr tesseract-ocr-spa poppler-utils
@@ -45,5 +45,6 @@ tarea mr-restauracion probar-restauracion.sh 'Sun *-*-* 04:00:00'
 tarea mr-salud comprobar.sh '*:0/15'
 tarea mr-reconocer reconocer.sh '*:*:20' # PDF escaneados de la biblioteca técnica
 tarea mr-correos correos.sh '*:*:40'
+tarea mr-ia ia.sh '*:0/5' # costes pendientes, cambio de moneda, catálogos y vectores
 systemctl daemon-reload
-systemctl enable --now mr-copia.timer mr-restauracion.timer mr-salud.timer mr-reconocer.timer mr-correos.timer
+systemctl enable --now mr-copia.timer mr-restauracion.timer mr-salud.timer mr-reconocer.timer mr-correos.timer mr-ia.timer

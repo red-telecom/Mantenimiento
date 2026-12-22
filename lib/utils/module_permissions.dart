@@ -30,6 +30,7 @@ const List<String> orderedModuleKeys = [
   'knowledge_review',
   'agent_prompt',
   'agent_prompt_review',
+  'ai_admin',
   'settings',
 ];
 
@@ -51,6 +52,7 @@ const Map<String, ModuleGroup> moduleGroups = {
   'knowledge_review': ModuleGroup.core,
   'agent_prompt': ModuleGroup.core,
   'agent_prompt_review': ModuleGroup.core,
+  'ai_admin': ModuleGroup.system,
   'settings': ModuleGroup.system,
 };
 
@@ -72,6 +74,7 @@ const Map<String, String> modulePermissionLabels = {
   'knowledge_review': 'Publicar conocimiento',
   'agent_prompt': 'Instrucciones del agente',
   'agent_prompt_review': 'Publicar instrucciones',
+  'ai_admin': 'Inteligencia artificial',
   'settings': 'Ajustes',
 };
 
@@ -110,6 +113,8 @@ const Map<String, String> modulePermissionDescriptions = {
       'Ver las instrucciones y sus pruebas. Con edición, preparar cambios.',
   'agent_prompt_review':
       'Con edición, publicar instrucciones y volver a una versión anterior.',
+  'ai_admin':
+      'Ver conexiones, modelos y consumo. Con edición, configurarlos y fijar límites.',
   'settings':
       'Configurar el espacio de trabajo.',
 };
