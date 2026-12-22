@@ -29,6 +29,7 @@ jobs:
       - name: Pruebas de la base de datos
         run: |
           for t in supabase/tests/*.sql; do
+            case "$t" in *load_test*) continue ;; esac # prueba de carga: se lanza a mano
             echo "== $t"
             sudo docker exec -i supabase-db psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres < "$t" 2>&1 | grep -v 'bien:'
           done
