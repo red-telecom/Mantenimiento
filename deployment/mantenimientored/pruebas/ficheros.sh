@@ -9,7 +9,7 @@ servicio=$(val SERVICE_ROLE_KEY); anon=$(val ANON_KEY)
 codigo() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 con() { printf -- '-H\napikey: %s\n-H\nauthorization: Bearer %s\n' "$1" "$1"; }
 mapfile -t S < <(con "$servicio"); mapfile -t A < <(con "$anon")
-espera() { [[ $2 == "$1" ]] || { echo "FALLO: $3 (respuesta $2)"; exit 1; }; echo "bien: $3"; }
+espera() { [[ $2 == $1 ]] || { echo "FALLO: $3 (respuesta $2)"; exit 1; }; echo "bien: $3"; }
 
 espera 200 "$(printf 'x' | codigo "$api/$ruta" "${S[@]}" -H 'content-type: image/png' --data-binary @-)" 'se sube la foto'
 espera '4??' "$(codigo "$api/public/$ruta")" 'la dirección estable no abre'
