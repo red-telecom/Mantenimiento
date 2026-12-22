@@ -294,7 +294,7 @@ class IncidenciaService {
 
   Future<Catalogos> catalogos() async {
     final zonas = ZonaService(empresa);
-    final (z, t, a, p, m, c, q, h) = await (
+    final (z, t, a, p, m, c, q, h, g) = await (
       zonas.zonas(),
       zonas.tipos(),
       activos(),
@@ -308,9 +308,20 @@ class IncidenciaService {
           .eq('workspace_id', empresa)
           .order('nombre'),
       _nombres('skills', 'name'),
+      zonas.agrupaciones(),
     ).wait;
     return (
-      zonas: z,
+      zonas: [
+        for (final f in z)
+          {
+            ...f,
+            // Zonas que reúne, si es operativa.
+            'agrupa': [
+              for (final x in g)
+                if (x['operativa_id'] == f['id']) x['zona_id']
+            ],
+          }
+      ],
       tipos: t,
       activos: a,
       proyectos: p,

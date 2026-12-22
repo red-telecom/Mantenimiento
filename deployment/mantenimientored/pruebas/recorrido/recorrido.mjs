@@ -8,7 +8,7 @@ const visibles = {
   inicio: '/', proyectos: '/projects', proyecto: `/projects/${P}03`, 'proyecto-tareas': `/projects/${P}03?tab=tasks`,
   'proyecto-inventario': `/projects/${P}03?tab=inventory`, 'proyecto-archivos': `/projects/${P}03?tab=files`, 'proyecto-notas': `/projects/${P}03?tab=notes`,
   'proyecto-nuevo': '/projects/new', tareas: '/tasks', 'tarea-editar': `/projects/${P}03/tasks/${P}04/edit`, calendario: '/calendar', incidencias: '/incidents', incidencia: `/incidents/${P}11`, ordenes: '/work-orders', cuadrillas: '/work-orders/crews', preventivo: '/preventive', 'orden-preventiva': `/work-orders/${P}16`, orden: `/work-orders/${P}07`,
-  red: '/network', planificacion: '/planning',
+  operaciones: '/operations', red: '/network', planificacion: '/planning',
   clientes: '/customers', cliente: `/customers/${P}02`, 'cliente-nuevo': '/customers/new', contratas: '/vendors', contrata: `/vendors/${P}06`, 'contrata-nueva': '/vendors/new',
   equipo: '/team', inventario: '/inventory', 'material-entregado': '/inventory?tab=delivered', equipos: '/equipment', 'equipo-nuevo': '/equipment/new', catalogo: '/catalog', 'catalogo-nuevo': '/catalog/item/new',
   plantillas: '/templates', formularios: '/field-forms', 'formulario-nuevo': '/field-forms/new', archivos: '/files',

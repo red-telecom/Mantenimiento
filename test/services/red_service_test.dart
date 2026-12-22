@@ -50,5 +50,6 @@ void main() {
     final porId = <Object?, Map<String, dynamic>>{for (final a in activos) a['id']: a};
     expect(puntosDe({...activos.last, 'trazado': null}, porId), [[40.1, -3.1], [40.2, -3.2]]);
     expect(zonaYDentro(zonas, 'z1'), {'z1', 'z2'});
+    expect(zonaYDentro([...zonas, {'id': 'o', 'nombre': 'Anillo', 'superior_id': null, 'agrupa': ['z1']}], 'o'), {'o', 'z1', 'z2'});
   });
 }
