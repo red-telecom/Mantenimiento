@@ -1,6 +1,6 @@
 -- MR-062. El agente de ingeniería por Telegram: la misma biblioteca, permisos, instrucciones y registro que en la aplicación.
 create table public.telegram_bot (
-  unico boolean primary key default true check (unico), usuario text not null, ultimo bigint not null default 0
+  unico boolean primary key default true check (unico), usuario text not null, ultimo bigint not null default 0, ultimo_en timestamptz not null default now()
 );
 comment on table public.telegram_bot is 'Nombre del bot y último mensaje recibido. La clave del bot está en el .env del servidor (telegram.sh).';
 create table public.telegram_ajustes (
@@ -49,28 +49,42 @@ create function public.telegram_desvincular() returns void language sql security
 
 -- Lo que usa el servidor
 -- Cada mensaje se atiende una vez como mucho: es preferible repetir la pregunta a pagarla dos veces.
+-- Tras una semana sin mensajes Telegram vuelve a numerar desde un valor cualquiera: a los seis días se deja de comparar con el último. Lo ya entregado no lo repite (caduca en 24 horas).
+create function public.telegram_desde() returns bigint language sql stable set search_path = public, pg_temp as $$
+  select case when ultimo_en < now() - interval '6 days' then 0 else ultimo + 1 end from telegram_bot $$;
 create function public.telegram_recibido(p_mensaje bigint) returns boolean language sql set search_path = public, pg_temp as $$
-  with x as (update telegram_bot set ultimo = p_mensaje where ultimo < p_mensaje returning 1) select exists (select 1 from x) $$;
-create function public.telegram_vincular(p_codigo text, p_chat bigint) returns boolean language plpgsql set search_path = public, pg_temp as $$
+  with x as (update telegram_bot set ultimo = p_mensaje, ultimo_en = now() where p_mensaje >= telegram_desde() returning 1) select exists (select 1 from x) $$;
+-- Devuelve a nombre de quién queda, para que se vea en el chat: un enlace ajeno no pasa desapercibido.
+create function public.telegram_vincular(p_codigo text, p_chat bigint) returns text language plpgsql set search_path = public, pg_temp as $$
 declare v telegram_vinculos;
 begin
   select * into v from telegram_vinculos where codigo = sha256(p_codigo::bytea) and caduca > now() for update;
-  if not found then return false; end if;
+  if not found then return null; end if;
   delete from telegram_vinculos where chat_id = p_chat and user_id <> v.user_id;
   update telegram_vinculos set chat_id = p_chat, codigo = null, caduca = null, vinculado_en = now() where user_id = v.user_id;
-  return true;
+  return (select coalesce(nullif(btrim(u.display_name), ''), u.email) || ' (' || e.name || ')' from users u, workspaces e where u.id = v.user_id and e.id = v.workspace_id);
 end $$;
 create function public.telegram_olvidar(p_chat bigint) returns void language sql set search_path = public, pg_temp as $$ delete from telegram_vinculos where chat_id = p_chat $$;
--- Pregunta con la identidad y los permisos actuales de la persona vinculada. Lo restringido no sale por este canal aunque esa persona pueda verlo.
-create function public.telegram_consultar(p_chat bigint, p_pregunta text) returns jsonb language plpgsql set search_path = public, pg_temp as $$
-declare v telegram_vinculos; antes text := current_setting('request.jwt.claims', true); c uuid; r jsonb;
+-- Quién hay detrás de un chat y qué funciones de IA puede usar ahora. Nada si no está vinculado o el canal no está autorizado.
+create function public.telegram_quien(p_chat bigint) returns jsonb language plpgsql set search_path = public, pg_temp as $$
+declare v telegram_vinculos; antes text := current_setting('request.jwt.claims', true); r jsonb;
 begin
   select t.* into v from telegram_vinculos t join telegram_ajustes a on a.workspace_id = t.workspace_id and a.autorizado where t.chat_id = p_chat;
-  if not found then raise exception 'Sin vincular' using errcode = '42501'; end if;
+  if not found then return null; end if;
   perform set_config('request.jwt.claims', json_build_object('sub', v.user_id, 'role', 'authenticated')::text, true);
-  c := (agente_consultar(v.workspace_id, p_pregunta)->>'id')::uuid;
+  r := jsonb_build_object('usuario', v.user_id, 'empresa', v.workspace_id, 'ia', to_jsonb(ia_disponibles(v.workspace_id)));
+  perform set_config('request.jwt.claims', coalesce(antes, ''), true);
+  return r;
+end $$;
+-- Pregunta con la identidad y los permisos actuales de la persona vinculada. Lo restringido no sale por este canal aunque esa persona pueda verlo.
+create function public.telegram_consultar(p_chat bigint, p_pregunta text, p_modelo uuid default null, p_vector text default null) returns jsonb language plpgsql set search_path = public, pg_temp as $$
+declare v jsonb := telegram_quien(p_chat); antes text := current_setting('request.jwt.claims', true); c uuid; r jsonb;
+begin
+  if v is null then raise exception 'Sin vincular' using errcode = '42501'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub', v->>'usuario', 'role', 'authenticated')::text, true);
+  c := (agente_consultar((v->>'empresa')::uuid, p_pregunta, p_modelo => p_modelo, p_vector => p_vector)->>'id')::uuid;
   update agente_consultas set canal = 'telegram' where id = c;
-  r := agente_contexto(c, v.user_id) - 'reglas' - 'instrucciones' || jsonb_build_object('id', c, 'usuario', v.user_id, 'ia', to_jsonb(ia_disponibles(v.workspace_id)));
+  r := agente_contexto(c, (v->>'usuario')::uuid) - 'reglas' - 'instrucciones' || v || jsonb_build_object('id', c);
   perform set_config('request.jwt.claims', coalesce(antes, ''), true);
   return r;
 end $$;

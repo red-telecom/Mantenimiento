@@ -56,7 +56,7 @@ Telegram es otra forma de preguntar al mismo agente, no otro agente. Decisiones:
 - **Sin puerto nuevo.** El servidor pregunta a Telegram si hay mensajes; Telegram no llama al servidor. Sirve también con el acceso restringido.
 - **Identidad.** La persona pide en la aplicación un código de un solo uso, que caduca a los diez minutos y del que solo se guarda la huella. Cada pregunta se hace con sus permisos de ese momento: al salir de la empresa deja de tener respuesta. Solo se atienden conversaciones privadas.
 - **Privacidad.** Preguntas, fotos y respuestas pasan por Telegram y no van cifradas de extremo a extremo. Por eso está apagado hasta que quien administra lo autorice, y lo restringido no sale por este canal ni para quien puede verlo.
-- **Coste.** Los límites, el presupuesto y la tarifa son los de la función usada. Un mensaje se atiende una vez como mucho: ante un fallo se repite la pregunta, no el cargo.
+- **Coste.** Los límites, el presupuesto y la tarifa son los de la función usada. Un mensaje se atiende una vez como mucho, y una respuesta ya pagada que no se pudo enviar queda en el historial de la aplicación.
 - **Alcance.** Solo consulta. No crea incidencias, no rellena partes y no ejecuta nada.
 
 ### Editor de prompt

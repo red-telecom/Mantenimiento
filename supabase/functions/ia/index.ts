@@ -97,6 +97,15 @@ async function mantener() {
 // Los vectores de dos modelos no se pueden comparar: en la búsqueda no se pasa a otro modelo.
 const soloModelo = (id: string): Medios => ({ ...medios, rpc: async (n, d) => { const r = await medios.rpc(n, d); return n === "ia_candidatas" && r.data ? { ...r, data: r.data.filter((x: any) => x.modelo_id === id) } : r; } });
 
+/** Vector de una pregunta con el modelo de búsqueda. Sin él queda la búsqueda por palabras. */
+async function vectorDe(empresa: string, usuario: string, pregunta: string): Promise<{ p_modelo?: string; p_vector?: string }> {
+  try {
+    const { data: modelo } = await servicio.rpc("ia_modelo_busqueda", { p_workspace: empresa });
+    const r = await ejecutar({ empresa, usuario, peticion: crypto.randomUUID(), funcion: "busqueda", encargo: () => ({ vectores: [pregunta], sesion: usuario }) }, soloModelo(modelo));
+    return { p_modelo: modelo, p_vector: JSON.stringify(r.vectores![0]) };
+  } catch (e) { if (!(e instanceof Rechazo)) throw e; return {}; }
+}
+
 /** Redacta la respuesta a una consulta ya registrada, con las fuentes que puede ver quien la hizo. */
 async function responder(consulta: string, funcion: string, usuario: string, imagen: any, puede: (empresa: string) => Promise<void>) {
   const { data: c } = await servicio.rpc("agente_contexto", { p_consulta: consulta, p_usuario: usuario });
@@ -130,28 +139,41 @@ async function telegram() {
   };
   const canal: Canal = {
     rpc: (n, d) => servicio.rpc(n, d),
-    enviar: async (chat, t) => { await api("sendMessage", { chat_id: chat, text: t, link_preview_options: { is_disabled: true } }); },
+    enviar: async (chat, t) => {
+      for (const espera of [2000, 10000, 0]) {
+        try { return void await api("sendMessage", { chat_id: chat, text: t, link_preview_options: { is_disabled: true } }); } catch (e) { if (!espera) throw e; await new Promise((s) => setTimeout(s, espera)); }
+      }
+    },
+    consultar: async (chat, pregunta) => {
+      const { data: q, error } = await servicio.rpc("telegram_quien", { p_chat: chat });
+      if (error) return { data: null, error };
+      const vector = q?.ia.includes("busqueda") ? await vectorDe(q.empresa, q.usuario, pregunta) : {};
+      return servicio.rpc("telegram_consultar", { p_chat: chat, p_pregunta: pregunta, ...vector });
+    },
     imagen: async (id) => {
       const { file_path } = await api("getFile", { file_id: id });
-      const b = new Uint8Array(await (await fetch(`${base}/file/bot${clave}/${file_path}`, { signal: AbortSignal.timeout(20000) })).arrayBuffer());
+      const f = await fetch(`${base}/file/bot${clave}/${file_path}`, { signal: AbortSignal.timeout(20000) });
+      if (!f.ok) throw Object.assign(new Error(), { code: `foto ${f.status}` });
+      const b = new Uint8Array(await f.arrayBuffer());
       if (b.length > 4_000_000) throw new Rechazo("La imagen tiene que ser de hasta 4 MB", 400);
       return { tipo: b[0] === 0x89 ? "image/png" : b[0] === 0x52 ? "image/webp" : "image/jpeg", datos: enBase64(b) };
     },
     // Las funciones disponibles ya vienen comprobadas con los permisos de la persona al registrar la consulta.
     responder: (consulta, funcion, usuario, imagen) => responder(consulta, funcion, usuario, imagen, async () => {}),
   };
-  const { data: bot, error } = await servicio.from("telegram_bot").select("ultimo").maybeSingle();
+  const { data: desde, error } = await servicio.rpc("telegram_desde");
   if (error) throw error;
-  if (!bot) return { apagado: true };
+  if (desde === null) return { apagado: true };
   const chats = new Map<number, Promise<void>>();
-  const nuevos = await api("getUpdates", { offset: bot.ultimo + 1, timeout: 25, limit: 10, allowed_updates: ["message"] }, 40);
+  const nuevos = await api("getUpdates", { offset: desde, timeout: 25, limit: 10, allowed_updates: ["message"] }, 40);
   for (const u of nuevos) {
     const { data: primero } = await servicio.rpc("telegram_recibido", { p_mensaje: u.update_id });
     const chat = u.message?.chat?.id;
     if (primero && chat) chats.set(chat, (chats.get(chat) ?? Promise.resolve()).then(() => atender(u.message, canal)).catch(() => {}));
   }
-  // shortcut: la siguiente vuelta espera a la respuesta más lenta de esta (hasta dos minutos); con muchos técnicos a la vez, separar recepción y respuesta.
-  await Promise.all(chats.values());
+  // Se contesta después de cerrar la vuelta: así se siguen recibiendo mensajes y una respuesta lenta no choca con el límite de 150 s sin contestar del servidor.
+  // shortcut: el proceso dura 400 s como mucho; varios diagnósticos seguidos del mismo chat podrían no caber. Si ocurre, pasar a una cola en la base.
+  (globalThis as any).EdgeRuntime.waitUntil(Promise.all(chats.values()));
   return { recibidos: nuevos.length };
 }
 
@@ -200,9 +222,7 @@ Deno.serve(async (req) => {
       let extra = {};
       try {
         await puede(empresa, "busqueda");
-        const { data: modelo } = await servicio.rpc("ia_modelo_busqueda", { p_workspace: empresa });
-        const r = await ejecutar({ empresa, usuario: user.id, peticion: crypto.randomUUID(), funcion: "busqueda", encargo: () => ({ vectores: [pregunta], sesion: user.id }) }, soloModelo(modelo));
-        extra = { p_modelo: modelo, p_vector: JSON.stringify(r.vectores![0]) };
+        extra = await vectorDe(empresa, user.id, pregunta);
       } catch (e) { if (!(e instanceof Rechazo)) throw e; } // sin búsqueda por significado queda la de palabras
       const { data, error } = await bd.rpc("agente_consultar", { ...datos, ...extra });
       if (error) return responde(error.code === "42501" ? 403 : 409, { error: error.message });

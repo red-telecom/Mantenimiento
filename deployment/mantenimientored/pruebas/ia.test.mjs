@@ -178,11 +178,12 @@ test("citas: solo a fuentes que existen", () => {
 // Telegram
 const { atender, trocear } = await import("../../../supabase/functions/ia/telegram.ts");
 const chat = (m, de = "private") => ({ chat: { id: 7, type: de }, from: { is_bot: false }, ...m });
-async function telegram(m, { consulta, error, falla } = {}) {
+async function telegram(m, { consulta, error, falla, corte } = {}) {
   const dicho = [], pedido = [];
+  const rpc = async (n, d) => { pedido.push([n, d]); return { data: n === "telegram_vincular" ? (d.p_codigo === "bueno" ? "Ana (Red)" : null) : { id: "q", usuario: "u", fuentes: [], ia: [], ...consulta }, error: error ?? null }; };
   await atender(m, {
-    rpc: async (n, d) => { pedido.push([n, d]); return { data: n === "telegram_vincular" ? d.p_codigo === "bueno" : { id: "q", usuario: "u", fuentes: [], ia: [], ...consulta }, error: error ?? null }; },
-    enviar: async (c, t) => { assert.equal(c, 7); dicho.push(t); },
+    rpc, consultar: (p_chat, p_pregunta) => rpc("telegram_consultar", { p_chat, p_pregunta }),
+    enviar: async (c, t) => { assert.equal(c, 7); if (corte && /Limpia/.test(t)) throw new Error("red"); dicho.push(t); },
     imagen: async (id) => ({ tipo: "image/jpeg", datos: id }),
     responder: async (...a) => { pedido.push(["responder", a]); if (falla) throw falla; return { respuesta: "Limpia el conector [2].", citas: [2] }; },
   });
@@ -192,7 +193,7 @@ const dos = [1, 2].map((n) => ({ n, titulo: `Manual ${n}`, version: 3, ubicacion
 test("Telegram: solo contesta en privado y a chats vinculados", async () => {
   assert.deepEqual(await telegram(chat({ text: "hola" }, "group")), { dicho: "", pedido: [] });
   assert.match((await telegram(chat({ text: "hola" }), { error: { code: "42501" } })).dicho, /no está vinculado/);
-  assert.match((await telegram(chat({ text: "/start bueno" }))).dicho, /Chat vinculado/);
+  assert.match((await telegram(chat({ text: "/start bueno" }))).dicho, /Chat vinculado a Ana \(Red\)/);
   assert.match((await telegram(chat({ text: "/start malo" }))).dicho, /caducado/);
 });
 test("Telegram: respuesta con las fuentes citadas y nada más", async () => {
@@ -202,6 +203,11 @@ test("Telegram: respuesta con las fuentes citadas y nada más", async () => {
   assert.deepEqual(r.pedido[1], ["responder", ["q", "consulta", "u", undefined]]);
   const d = await telegram(chat({ text: "/diagnostico sin luz" }), { consulta: { fuentes: dos, ia: ["diagnostico"] } });
   assert.deepEqual([d.pedido[0][1].p_pregunta, d.pedido[1][1][1]], ["sin luz", "diagnostico"]);
+});
+test("Telegram: una respuesta pagada que no se puede enviar no se vuelve a pedir", async () => {
+  const r = await telegram(chat({ text: "x" }), { consulta: { fuentes: dos, ia: ["consulta"] }, corte: true });
+  assert.match(r.dicho, /historial/);
+  assert.doesNotMatch(r.dicho, /Inténtalo de nuevo/);
 });
 test("Telegram: sin IA muestra la documentación, y sin fuentes no inventa", async () => {
   const r = await telegram(chat({ text: "x" }), { consulta: { fuentes: dos } });

@@ -37,10 +37,10 @@ select pg_temp.igual('el código no se guarda', 'false', (select (to_jsonb(v)::t
 select pg_temp.igual('una persona no vincula por su cuenta', 'denegado', pg_temp.como(2, $$select telegram_vincular(current_setting('tg.c'), 77)$$));
 select pg_temp.igual('ni consulta como otra', 'denegado', pg_temp.como(1, $$select telegram_consultar(77, 'x')$$));
 update telegram_vinculos set caduca = now() - interval '1 second';
-select pg_temp.igual('caducado no vale', 'false', telegram_vincular(current_setting('tg.c'), 77)::text);
+select pg_temp.igual('caducado no vale', null, telegram_vincular(current_setting('tg.c'), 77));
 update telegram_vinculos set caduca = now() + interval '1 minute';
-select pg_temp.igual('vincula', 'true', telegram_vincular(current_setting('tg.c'), 77)::text);
-select pg_temp.igual('una sola vez', 'false', telegram_vincular(current_setting('tg.c'), 78)::text);
+select pg_temp.igual('vincula y dice a nombre de quién', 'tg2@example.com (A)', telegram_vincular(current_setting('tg.c'), 77));
+select pg_temp.igual('una sola vez', null, telegram_vincular(current_setting('tg.c'), 78));
 select pg_temp.igual('otro chat no pregunta', 'denegado', pg_temp.pregunta(78, 'hola')->>'no');
 
 insert into conocimientos(id, workspace_id, clase, titulo, respuesta, global, autor_id) values
@@ -54,9 +54,11 @@ select pg_temp.igual('hay fuentes publicadas', '2', (select count(*)::text from 
 select pg_temp.igual('responde con la fuente publicada', 'Limpieza de conectores ópticos', pg_temp.pregunta(77, 'limpieza de conectores')#>>'{fuentes,0,titulo}');
 select pg_temp.igual('queda a nombre de la persona y con su canal', 'true telegram', (select (autor_id = pg_temp.u(2)) || ' ' || canal from agente_consultas where workspace_id = pg_temp.u(10)));
 select pg_temp.como(1, 'select telegram_codigo(pg_temp.u(10))') codigo \gset
-select pg_temp.igual('vincula a quien administra', 'true', telegram_vincular(:'codigo', 79)::text);
+select pg_temp.igual('vincula a quien administra', 'tg1@example.com (A)', telegram_vincular(:'codigo', 79));
 select pg_temp.igual('lo restringido no sale ni para quien administra', '0 true', (select jsonb_array_length(r->'fuentes') || ' ' || (r->>'restringidas') from pg_temp.pregunta(79, 'llaves de la cabecera secreta') r));
 select pg_temp.igual('cada mensaje se atiende una vez', 'true false false', telegram_recibido(5) || ' ' || telegram_recibido(5) || ' ' || telegram_recibido(4));
+update telegram_bot set ultimo_en = now() - interval '7 days';
+select pg_temp.igual('tras una semana admite una numeración nueva', '0 true false', telegram_desde() || ' ' || telegram_recibido(3) || ' ' || telegram_recibido(3));
 delete from workspace_members where workspace_id = pg_temp.u(10) and user_id = pg_temp.u(2);
 select pg_temp.igual('al salir de la empresa deja de responder', 'denegado', pg_temp.pregunta(77, 'limpieza')->>'no');
 select pg_temp.como(1, 'select telegram_autorizar(pg_temp.u(10), false)');
