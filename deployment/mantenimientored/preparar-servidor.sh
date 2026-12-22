@@ -43,7 +43,7 @@ F
 # Docker publica puertos por delante de ufw: por eso Compose solo expone 80 y 443.
 ufw default deny incoming
 ufw default allow outgoing
-ufw limit 22/tcp
+ufw allow 22/tcp
 ufw allow 80/tcp
 ufw allow 443
 ufw --force enable
