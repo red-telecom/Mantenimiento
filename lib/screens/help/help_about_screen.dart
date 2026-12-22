@@ -475,12 +475,20 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
             const SizedBox(height: 12),
             _InfoCard(
               title: 'Acerca de MantenimientoRed',
-              child: Text(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+              Text(
                 'MantenimientoRed gestiona el mantenimiento de infraestructura de fibra de Fibraport.\n\n'
                 'Versión modificada por Fibraport de FieldFleet, © TaskFleet, distribuido bajo la licencia Elastic License 2.0: '
                 'https://github.com/red-telecom/Mantenimiento/blob/main/LICENSE',
                 style: textTheme.bodyMedium,
               ),
+              TextButton(
+                  onPressed: () => showLicensePage(
+                      context: context, applicationName: 'MantenimientoRed'),
+                  child: const Text('Licencias de los componentes')),
+              ]),
             ),
             const SizedBox(height: 12),
             _InfoCard(

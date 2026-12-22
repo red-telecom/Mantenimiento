@@ -8,7 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:taskfleet_ops/services/campo/cola_campo.dart';
 import 'package:taskfleet_ops/services/supabase/ficha_service.dart';
 
-class _Servidor implements ServidorCampo {
+class ServidorFalso implements ServidorCampo {
   bool red = true;
   final aplicadas = <Object?, Map<String, dynamic>>{};
   final intentos = <Object?>[];
@@ -58,7 +58,7 @@ class _Servidor implements ServidorCampo {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late _Servidor servidor;
+  late ServidorFalso servidor;
   var ahora = DateTime(2027, 1, 11, 9);
 
   Future<ColaCampo> abre([String usuario = 'ana']) async {
@@ -69,7 +69,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    servidor = _Servidor();
+    servidor = ServidorFalso();
     ahora = DateTime(2027, 1, 11, 9);
   });
 

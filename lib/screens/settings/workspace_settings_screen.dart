@@ -61,7 +61,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
   String? _selectedCountry;
   String _selectedCurrencyCode = 'EUR';
   String _selectedTimezone = TimezoneOptions.defaultTimezone;
-  String _selectedUnitSystem = 'imperial';
+  String _selectedUnitSystem = 'metric';
 
   // Default tax settings
   final _defaultTaxNameController = TextEditingController();
@@ -303,7 +303,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                     : TimezoneOptions.defaultTimezone;
                 final workspaceUnitSystem = data['unitSystem'] as String?;
                 _selectedUnitSystem =
-                    workspaceUnitSystem == 'metric' ? 'metric' : 'imperial';
+                    workspaceUnitSystem == 'imperial' ? 'imperial' : 'metric';
                 _hourlyRateController.text =
                     data['hourlyRate']?.toString() ?? '';
                 _weeklyWageController.text =
@@ -819,7 +819,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // GoogleFonts.interTextTheme bakes in a dark default color, so it's
+        // El tema de texto bakes in a dark default color, so it's
         // invisible on the dark scaffold. Force the chrome-aware text color.
         Text(
           title,

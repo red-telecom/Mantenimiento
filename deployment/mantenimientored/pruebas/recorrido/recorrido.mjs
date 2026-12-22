@@ -154,4 +154,4 @@ const cuenta = {}; for (const f of fallos) cuenta[f] = (cuenta[f] ?? 0) + 1;
 const informe = ['# Fallos', ...Object.entries(cuenta).map(([f, n]) => `- ${f}${n > 1 ? ` (×${n})` : ''}`), '', '# Textos en inglés',
   ...Object.entries(enIngles).map(([t, d]) => `- ${JSON.stringify(t)} — ${[...d].join(', ')}`)].join('\n');
 writeFileSync('salida/informe.md', informe); console.log(informe);
-if (res.some((r) => r.status === 'rejected')) process.exit(1);
+if (res.some((r) => r.status === 'rejected') || fallos.some((f) => f.includes('petición a terceros'))) process.exit(1);

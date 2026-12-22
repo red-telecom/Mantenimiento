@@ -222,7 +222,7 @@ class _ProjectCreationChoice extends StatelessWidget {
         children: [
           // The dialog surface tracks colorScheme.surface; pin the heading
           // color to onSurface so it stays legible in dark chrome (where the
-          // GoogleFonts inter default body color would otherwise sit dark
+          // the text theme default body color would otherwise sit dark
           // on dark).
           Text(
             '¿Cómo quieres empezar?',

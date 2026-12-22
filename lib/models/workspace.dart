@@ -12,7 +12,7 @@ enum UnitSystem {
   static UnitSystem fromValue(String? value) {
     return UnitSystem.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => UnitSystem.imperial,
+      orElse: () => UnitSystem.metric,
     );
   }
 }
@@ -160,7 +160,7 @@ class Workspace {
     this.website,
     this.currencyCode = 'EUR',
     this.timezone = 'UTC',
-    this.unitSystem = UnitSystem.imperial,
+    this.unitSystem = UnitSystem.metric,
     this.teamSize,
     this.goals = const [],
     this.onboardingCompleted = false,

@@ -118,7 +118,7 @@ class WorkspaceProvider with ChangeNotifier {
 
   UnitSystem get unitSystem {
     if (_workspaces.isEmpty) {
-      return UnitSystem.imperial;
+      return UnitSystem.metric;
     }
     final activeWorkspace = _workspaces.firstWhere(
       (w) => w.workspaceId == _currentWorkspaceId,

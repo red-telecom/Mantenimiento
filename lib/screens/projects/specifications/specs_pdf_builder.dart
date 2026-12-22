@@ -9,6 +9,8 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../../utils/fuente_pdf.dart';
+
 import '../../../models/budget_item.dart';
 import '../../../models/project.dart';
 import '../../../theme/theme.dart';
@@ -40,7 +42,7 @@ Future<Uint8List> buildSpecsPdf({
     }
   }
 
-  final doc = pw.Document(title: 'Especificaciones — ${project.name}');
+  final doc = pw.Document(theme: await temaPdf(), title: 'Especificaciones — ${project.name}');
 
   doc.addPage(
     pw.MultiPage(

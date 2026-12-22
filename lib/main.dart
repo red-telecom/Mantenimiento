@@ -122,6 +122,10 @@ void main() async {
   runZonedGuarded<Future<void>>(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
+      LicenseRegistry.addLicense(() async* {
+        yield LicenseEntryWithLineBreaks(['Inter'],
+            await rootBundle.loadString('assets/fonts/LICENSE-Inter.txt'));
+      });
       Intl.defaultLocale = 'es_ES';
       await initializeDateFormatting('es_ES');
       timeago.setLocaleMessages('es', timeago.EsMessages());

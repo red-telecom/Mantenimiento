@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 import 'app_radius.dart';
 import 'app_shadows.dart';
@@ -35,10 +34,11 @@ abstract final class AppTheme {
       onSurface: onSurfaceColor,
     );
 
-    final textTheme = GoogleFonts.interTextTheme();
+    final textTheme = ThemeData.light().textTheme.apply(fontFamily: 'Inter');
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Inter',
       colorScheme: colorScheme,
       textTheme: textTheme,
       scaffoldBackgroundColor:
