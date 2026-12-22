@@ -13,6 +13,7 @@ supabase/snippets/
 .pub/
 build/
 !build/web/
+web/vendor/
 .flutter-plugins-dependencies
 .metadata
 
