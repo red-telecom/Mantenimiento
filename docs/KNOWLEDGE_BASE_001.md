@@ -1,7 +1,7 @@
 # KNOWLEDGE BASE 001 — Mantenimiento Fibraport
 
 **Registro canónico de conocimiento técnico-funcional persistente.**  
-**Fecha de inicio / revisión:** 2026-12-16 · **Proyecto:** Mantenimiento Red (Fibraport)
+**Fecha de inicio / revisión:** 2026-12-16 / 2026-12-22 · **Proyecto:** Mantenimiento Red (Fibraport)
 
 Este documento complementa [BLUEPRINT](../BLUEPRINT.md). Recoge lo decidido, lo comunicado y lo pendiente, con separación explícita entre requisito, propuesta e implementación verificada. Las decisiones operativas sensibles y ficheros reales se guardan fuera del fork público.
 
@@ -22,6 +22,7 @@ Este documento complementa [BLUEPRINT](../BLUEPRINT.md). Recoge lo decidido, lo 
 | DEC-011 | 2026-12-16 | Plan registrado | Desarrollo integral por fases, reutilización preferente de FieldFleet y backlog de 50 trabajos MR-001…MR-050; secuencia y diseño propuestos, no funcionalidad implementada. |
 | DEC-012 | 2026-12-16 | Confirmada | Identidad comercial y nombre visible definitivo **MantenimientoRed**, sin espacio. Producto íntegramente en castellano de España y sustitución de identidad comercial heredada; preservar licencia, copyright, atribuciones exigidas y aviso de modificación. MR-014/MR-051 P0. |
 | DEC-013 | 2026-12-16 | Requisito confirmado; diseño propuesto | El equipo de ingeniería debe alimentar el conocimiento técnico del agente mediante documentación y preguntas frecuentes. Se solicita valorar edición del prompt: se propone editor avanzado de instrucciones funcionales/técnicas con permisos, versiones, pruebas y publicación auditada; seguridad y permisos inmutables. [ADR-0003](adr/0003-agent-knowledge.md), MR-052–057, F4/G4. |
+| DEC-014 | 2026-12-22 | Confirmada | VPS definitivo activado y vacío según Carlos; Fibraport será operador y usuario interno, no servicio gestionado a terceros. Instalar directamente en el VPS definitivo en fase preoperativa, sin LAB/staging/preproducción separados ni piloto como entorno intermedio; CI y las pruebas con datos sintéticos en esa misma instalación siguen obligatorias. Alta de usuarios/datos reales solo tras aceptación «listo para producir». Claude Code debe preparar acceso SSH/MCP dedicado; identidad, recursos, acceso, DNS, seguridad y restauración aún sin verificar. |
 
 **Regla de interpretación:** la descripción de negocio del 16/12/2026 fija el flujo general, no todavía las columnas, protocolos, tasas, estructura contractual o todas las excepciones. Todo lo que sigue marcado como propuesta debe contrastarse con el material real.
 
@@ -112,7 +113,7 @@ En la auditoría estática del 16/12/2026 se observaron 1.001 archivos Dart en `
 | Portal, CRM, módulos comerciales y construcción | Ocultar lo ajeno al MVP, sin borrado masivo; no introducir dependencias de terceros por defecto. |
 | Agente técnico IA | Chat/persona/contexto heredados; documentos y FAQ gobernados, RAG y editor avanzado nuevos tras roles, seguridad y flujo base acreditados (F4). MCP/automatización avanzada posterior; sugerencias revisables, no cerrar/liquidar por inferencia. [ADR-0003](adr/0003-agent-knowledge.md). |
 
-El repositorio de referencia incluye Flutter/Supabase y ejemplos de despliegue; no se ha acreditado instalación ni estabilidad en producción. La auditoría identificó bloqueantes de seguridad, gobierno, despliegue y restauración que deben resolverse privadamente. El plan integral de seis fases y aceptación vive en [roadmap.md](../roadmap.md), y los 57 pendientes detallados (MR-001–MR-057) en [BACKLOG.md](BACKLOG.md); la arquitectura de infraestructura, en [ADR-0001](adr/0001-infrastructure.md).
+El repositorio de referencia incluye Flutter/Supabase y ejemplos de despliegue; no se ha acreditado instalación ni estabilidad en producción. La auditoría identificó bloqueantes de seguridad, gobierno, despliegue y restauración que deben resolverse privadamente. El plan integral de seis fases y aceptación vive en [roadmap.md](../roadmap.md), y los 57 tareas detalladas (MR-001–MR-057) en [BACKLOG.md](BACKLOG.md); la arquitectura de infraestructura, en [ADR-0001](adr/0001-infrastructure.md).
 
 ### 6.1 Conocimiento técnico del agente (DEC-013)
 
@@ -146,5 +147,6 @@ No cargar material real ni contratos en Git público. Analizarlos en un entorno 
 | 2026-12-16 | Petición de plan integral | Roadmap ampliado, backlog numerado de 50 tareas registrado en Git; sin implementación/despliegue; Issues deshabilitado. |
 | 2026-12-16 | Confirmación del propietario | Marca definitiva MantenimientoRed (sin espacio) y castellano integral. DEC-012; MR-014 elevado a P0 y MR-051 añadido como P0. |
 | 2026-12-16 | Requisito del propietario | Base documental/FAQ administrada por ingeniería; evaluar prompt editable. DEC-013, ADR-0003, MR-052–057. Diseño pendiente de implementar. |
+| 2026-12-22 | Confirmación del propietario | VPS activo y vacío, operación interna Fibraport, instalación definitiva directa sin entornos intermedios; acceso por Claude/MCP pendiente y activación real condicionada a aceptación. DEC-014. |
 
 Las siguientes entradas deben incorporar fuente y fecha, estado (confirmada/propuesta/validada/descartada), impacto, responsable o pendiente, y referencia al cambio o evidencia. No registrar como confirmado lo que solo sea una inferencia.

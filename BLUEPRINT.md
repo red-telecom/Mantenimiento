@@ -1,6 +1,6 @@
 # MantenimientoRed / Fibraport — DOCUMENTO MAESTRO (BLUEPRINT)
 
-**Versión:** 0.4.0 documental · **Actualizado:** 2026-12-16  
+**Versión:** 0.5.0 documental · **Actualizado:** 2026-12-22  
 **Estado:** INICIO / NO APTO PARA PRODUCCIÓN  
 **Repositorio:** [red-telecom/Mantenimiento](https://github.com/red-telecom/Mantenimiento) · Rama de referencia: `main`
 
@@ -17,21 +17,23 @@ Construir una plataforma interna y autónoma para gestionar el mantenimiento de 
 - Zonas administrativas y operativas parametrizables; asignación N:M de infraestructura a zona y varias políticas SLA por combinación, gestionadas desde configuración. Sin plazos ni catálogos hardcoded.
 - Fibraport es una empresa independiente. No integrar por defecto Dealer, Vicestream, Helpdesk, Tarmio ni otras aplicaciones de Red Telecom. Identidad, datos, comunicaciones e infraestructura propias.
 - No se descarta ampliar en el futuro a instalaciones y averías de abonados, pero cada módulo deberá tener ciclo de vida, dominio y reglas propios. Fuera del MVP.
-- Se ha adquirido `mantenimientored.es`; VPS contratado y pendiente de activación.
+- Se ha adquirido `mantenimientored.es`; VPS activado y vacío según confirmación del propietario el 22/12/2026. Acceso por Claude Code/MCP pendiente.
 
 **Principio funcional:** adaptar lo útil de FieldFleet; evitar tanto la reescritura indiscriminada como el producto genérico lleno de pantallas ajenas al proceso real. Usabilidad de operaciones de campo, en español, primero.
 
-## 2. Estado real — 16/12/2026
+**Decisión vigente DEC-014 (22/12/2026):** Carlos confirma VPS activado, vacío, uso y operación internos de Fibraport. Se autoriza la instalación inicial directamente en el VPS definitivo en estado preoperativo, sin otro entorno de laboratorio/staging/preproducción ni piloto separado. CI y pruebas sintéticas en la instalación definitiva, acceso restringido y verificación de restauración siguen siendo obligatorios. No habilitar usuarios ni datos reales hasta la aceptación final «listo para producir». Claude Code preparará el acceso SSH/MCP dedicado; todavía no está verificado. No se autoriza por inferencia acceder a otros servidores, adquirir servicios, transferir datos ni modificar infraestructura ajena.
+
+## 2. Estado real — 22/12/2026
 
 | Área | Estado y evidencia |
 |---|---|
 | Base de código | Fork de FieldFleet (TaskFleet); auditoría estática inicial sobre commit `c2573d2756227a8a1c9f7e518a2ca8e6bd8037b0`. La revisión identificó Flutter/Dart, Supabase/PostgreSQL, módulos de órdenes, planificación, inventario, formularios, evidencias y roles. |
 | Adaptación Fibraport | Pendiente. No hay una vertical propia validada. Código heredado no equivale a funcionalidad aceptada. |
-| Infraestructura | Diseño inicial decidido; dominio comprado. VPS pendiente de activación. Recursos contratados, proveedor, IP, DNS, SSL y entorno operativo aún sin verificar. |
+| Infraestructura | Diseño inicial decidido; dominio comprado. VPS activo y vacío según propietario, sin comprobación técnica. Recursos contratados, proveedor, acceso autorizado, DNS, TLS y entorno operativo aún sin verificar. |
 | Despliegue | No acreditado. No conectar información real hasta que estén superados los controles de seguridad, permisos, migraciones y restauración. |
 | Seguridad y QA | Auditoría inicial identificó bloqueantes; los detalles sensibles se custodian fuera del repositorio público. Instalación, CI, aislamientos, pruebas E2E y backups no verificados. |
 | Producto | Levantamiento inicial realizado; pendientes los ficheros, catálogos y procedimientos reales para validar reglas y aceptación con Fibraport. |
-| Licencia | Elastic License 2.0 heredada. Uso interno confirmado; pendiente comprobar titularidad y operador del alojamiento y condiciones aplicables. Preservar licencia, atribución y aviso de modificaciones. |
+| Licencia | Elastic License 2.0 heredada. Uso y operación internos de Fibraport confirmados el 22/12/2026; no ofrecer servicio alojado/gestionado a terceros. MR-001: perímetro confirmado; preservar obligaciones de ELv2 en cada entrega. Preservar licencia, atribución y aviso de modificaciones. |
 
 La auditoría inicial fue estática, no una prueba de vulnerabilidad ni de funcionamiento. Desde esta fecha el estado se actualizará a partir de evidencia: commit, CI, entorno, migraciones, prueba realizada y resultado.
 
@@ -64,7 +66,7 @@ El modelo de entidades, reglas propuestas, excepciones y preguntas pendientes se
 
 Reutilizar los modelos y servicios heredados cuando encajen; los flujos que no encajan deben adaptarse con dominio y UX propios. Instalaciones/averías de abonados serán módulos diferenciados si se aprueban.
 
-**Stack:** Flutter/Dart (web y dispositivos de campo según validación), Supabase autohospedado (PostgreSQL, Auth, REST, Storage, Realtime y Edge Functions), Docker/Compose, Caddy/TLS, NetBird para administración, backups externos cifrados y CI/CD GitHub Actions. Separar pruebas y producción. No acoplarse a aplicaciones externas por defecto. Decisión detallada: [ADR-0001](docs/adr/0001-infrastructure.md).
+**Stack:** Flutter/Dart (web y dispositivos de campo según validación), Supabase autohospedado (PostgreSQL, Auth, REST, Storage, Realtime y Edge Functions), Docker/Compose, Caddy/TLS, NetBird para administración, backups externos cifrados y CI/CD GitHub Actions. Instalar en el VPS definitivo preoperativo; ejecutar CI y pruebas sintéticas con acceso restringido antes de apertura. No crear un staging separado (DEC-014). No acoplarse a aplicaciones externas por defecto. Decisión detallada: [ADR-0001](docs/adr/0001-infrastructure.md).
 
 ## 5. Gobierno, calidad y seguridad
 
@@ -83,7 +85,7 @@ Reutilizar los modelos y servicios heredados cuando encajen; los flujos que no e
 | [docs/KNOWLEDGE_BASE_001.md](docs/KNOWLEDGE_BASE_001.md) | Base persistente de procesos, decisiones y conocimiento técnico-funcional. |
 | [docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md](docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md) | Protocolo para mantener la base, documentación, backlog y evidencia. |
 | [roadmap.md](roadmap.md) | Seis fases del plan integral, dependencias y gates de aceptación. |
-| [docs/BACKLOG.md](docs/BACKLOG.md) | 57 pendientes canónicos MR-001 a MR-057, prioridad, dependencias, aceptación/pruebas y estado; registro provisional en Git mientras Issues está deshabilitado. |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | 57 tareas canónicas MR-001 a MR-057, prioridad, dependencias, aceptación/pruebas y estado; registro provisional en Git mientras Issues está deshabilitado. |
 | [docs/PROJECT_MASTER.md](docs/PROJECT_MASTER.md) | Especificación complementaria del modelo territorial, infraestructura y SLA; BLUEPRINT es punto de entrada maestro. |
 | [docs/adr/0002-territorial-sla.md](docs/adr/0002-territorial-sla.md) | Decisión de parametrización territorial/SLA y diseño propuesto. |
 | [docs/adr/0003-agent-knowledge.md](docs/adr/0003-agent-knowledge.md) | Requisito de conocimiento editable por ingeniería y propuesta de gobierno, recuperación y configuración de prompt. |
@@ -96,12 +98,12 @@ El detalle de auditoría de seguridad y documentos comerciales/operativos reales
 
 ## 7. Plan de ejecución y NEXT — próximo hito
 
-Plan integral versionado en [roadmap](roadmap.md), con 57 tareas en [BACKLOG](docs/BACKLOG.md). **0 implementadas por este registro**; 39 P0 de entregas/gates y 18 P1. GitHub Issues sigue deshabilitado: no confundir MR con números de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada, preventivo y agente técnico → F5 piloto/producción autorizada.
+Plan integral versionado en [roadmap](roadmap.md), con 57 tareas en [BACKLOG](docs/BACKLOG.md). **1 aceptación documental (MR-001), 0 funcionalidades nuevas implementadas**; 39 P0 de entregas/gates y 18 P1. GitHub Issues sigue deshabilitado: no confundir MR con números de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada, preventivo y agente técnico → F5 aceptación preoperativa y apertura real autorizada.
 
-1. MR-001 titularidad/licencia; MR-002 confirmar activación, características e identidad del VPS y autorización de acceso.
+1. MR-001 perímetro de uso confirmado; MR-002 acceso dedicado vía Claude Code/MCP, verificar identidad, características y estado vacío del VPS antes de instalar.
 2. MR-003/MR-004: muestras anonimizadas del email/ticket, parte de contrata, fichero de salida, catálogos/mapeos, inventario de material/red, zonas y SLA. Ningún ejemplo real en Git público.
 3. MR-005: gobierno de cambios, seguimiento del backlog y protección de ramas/checks cuando se apruebe.
-4. MR-006: matriz de reutilización de FieldFleet, inicialmente estática; probar dinámicamente con F1. Preparar tecnología y fixtures para ejecutar G1 en laboratorio aislado.
+4. MR-006: matriz de reutilización de FieldFleet, inicialmente estática; probar dinámicamente con F1. Preparar tecnología y fixtures para ejecutar G1 en el VPS definitivo todavía sin usuarios reales.
 5. Diseñar y validar primero configuración territorial/SLA y vertical integral reproducible, antes de industrializar o desplegar.
 
-**Estado de cierre:** NO CERRADO, planificación documental completada. Próximo paso: requisitos y VPS en paralelo, sin producción ni datos reales sin permisos y criterios de salida.
+**Estado de cierre:** NO CERRADO, planificación documental completada. Próximo paso: MR-002 acceso dedicado mediante Claude/MCP, inventario y primera instalación en VPS definitivo preoperativo; avanzar requisitos en paralelo. Aún no instalado ni apto para datos reales.

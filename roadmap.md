@@ -1,6 +1,6 @@
 # ROADMAP — Mantenimiento Red / Fibraport
 
-**Versión:** 004 documental · **Actualizado:** 2026-12-16 · **Estado:** FASE 0, inicio (plan y backlog registrados; no ejecución por este cambio).  
+**Versión:** 005 documental · **Actualizado:** 2026-12-22 · **Estado:** FASE 0, arranque autorizado en el servidor definitivo; acceso MCP pendiente.  
 [BLUEPRINT](BLUEPRINT.md) · [Backlog MR-001…MR-057](docs/BACKLOG.md) · [Base de conocimiento](docs/KNOWLEDGE_BASE_001.md) · [Diseño territorial y SLA](docs/PROJECT_MASTER.md) · [ADR-0001](docs/adr/0001-infrastructure.md)
 
 ## 1. Objetivo de producto y estrategia
@@ -17,7 +17,9 @@ Desarrollar la aplicación interna de Fibraport de mantenimiento preventivo y co
 - Fases y dependencias son propuestas de planificación aprobables; no se comprometen fechas ni esfuerzo sin conocer VPS, equipo ejecutor, fixtures, requisitos reales y resultados de G1. Las fases pueden solaparse en trabajo seguro independiente, pero no se salta un gate. La autorización de un documento no autoriza cambios productivos.
 - Las prioridades P0 son condiciones críticas de seguridad/entrega y del gate correspondiente; no son 39 emergencias simultáneas. Ordenar por ruta crítica, no por ID sin considerar dependencias.
 
-**Agente técnico (requisito 2026-12-16):** ingenieros podrán alimentar la base mediante documentos y preguntas frecuentes; se propone editor avanzado de instrucciones funcionales del agente con permisos, versionado, pruebas y revisión. Compromiso F4 antes del piloto (G4), no bloquea la vertical G3. La ejecución queda condicionada a seguridad y aprobación de proveedores/costes. [ADR-0003](docs/adr/0003-agent-knowledge.md).
+**Agente técnico (requisito 2026-12-16):** ingenieros podrán alimentar la base mediante documentos y preguntas frecuentes; se propone editor avanzado de instrucciones funcionales del agente con permisos, versionado, pruebas y revisión. Compromiso F4 antes de la apertura real (G4), no bloquea la vertical G3. La ejecución queda condicionada a seguridad y aprobación de proveedores/costes. [ADR-0003](docs/adr/0003-agent-knowledge.md).
+
+**Decisión vigente DEC-014 (22/12/2026):** Carlos confirma VPS activado, vacío, uso y operación internos de Fibraport. Se autoriza la instalación inicial directamente en el VPS definitivo en estado preoperativo, sin otro entorno de laboratorio/staging/preproducción ni piloto separado. CI y pruebas sintéticas en la instalación definitiva, acceso restringido y verificación de restauración siguen siendo obligatorios. No habilitar usuarios ni datos reales hasta la aceptación final «listo para producir». Claude Code preparará el acceso SSH/MCP dedicado; todavía no está verificado. No se autoriza por inferencia acceder a otros servidores, adquirir servicios, transferir datos ni modificar infraestructura ajena.
 
 ## 2. Mapa de reutilización de FieldFleet
 
@@ -42,17 +44,17 @@ Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/
 
 | Fase | Entregable | Tareas y prioridad | Estado al registro |
 |---|---|---|---|
-| 0 — Fundamentos y levantamiento | Viabilidad de uso/infraestructura, fuentes de proceso, gobernanza y matriz de reutilización | MR-001–006 (6) | En curso documental; VPS y muestras pendientes |
-| 1 — Base ejecutable y segura | FieldFleet reproducible e instalado en LAB, permisos/archivos/CI/backup, castellano integral y nueva identidad | MR-007–014 + MR-051 (9) | Pendiente |
+| 0 — Fundamentos y levantamiento | Viabilidad de uso/infraestructura, fuentes de proceso, gobernanza y matriz de reutilización | MR-001–006 (6) | En curso; VPS activo según propietario, acceso y muestras pendientes |
+| 1 — Base ejecutable y segura | FieldFleet reproducible e instalado directamente en el VPS definitivo preoperativo, permisos/archivos/CI/backup, castellano integral y nueva identidad | MR-007–014 + MR-051 (9) | Pendiente |
 | 2 — Configuración territorial, red mínima y SLA | Panel editable para zonas, infraestructura, activos/tramos, asignaciones y políticas, cálculo SLA en servidor | MR-015–022 (8) | Pendiente de G1 y datos funcionales |
 | 3 — Vertical de negocio | Ticket→incidencia→OT→contrata/ejecución→parte→materiales→mapeo→revisión→fichero final; SLA asociado | MR-023–037 (15) | Pendiente de esquemas y gates |
 | 4 — Industrialización | GIS/topología, preventivos, cuadrillas, offline, automatización, stock, informes, agente técnico gobernado y QA | MR-038–046 + MR-052–057 (15) | Pendiente |
-| 5 — Piloto y producción | UAT, formación, runbooks y salida autorizada, verificación/soporte | MR-047–050 (4) | Bloqueada hasta gates y aprobación |
+| 5 — Aceptación y apertura real | UAT sintética en instalación definitiva, formación, runbooks, apertura autorizada y soporte | MR-047–050 (4) | Bloqueada hasta gates y aprobación |
 | Futuro | Instalación y averías de abonados separadas, IA/MCP avanzada y conectores solo si se aprueban | No comprometido | Fuera del MVP |
 
 ### Fase 0 — Fundamentos y levantamiento
 
-- [ ] **MR-001 (P0)** Validar licencia, titularidad y perímetro de uso.
+- [x] **MR-001 (P0)** Perímetro de uso y operador confirmados (DEC-014; obligaciones ELv2 vigentes).
 - [ ] **MR-002 (P0)** Confirmar VPS, accesos, DNS y entorno autorizado.
 - [ ] **MR-003 (P0)** Levantamiento de tickets, partes, salida y catálogos.
 - [ ] **MR-004 (P0)** Levantamiento de red, zonas y SLA.
@@ -67,13 +69,13 @@ Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/
 - [ ] **MR-008 (P0)** Migraciones versionadas y baseline de base de datos.
 - [ ] **MR-009 (P0)** Identidad, usuarios, roles y permisos backend.
 - [ ] **MR-010 (P0)** Privacidad de evidencias y autorización de archivos.
-- [ ] **MR-011 (P0)** Red, secretos, configuración y observabilidad de LAB.
+- [ ] **MR-011 (P0)** Red, secretos, configuración y observabilidad del VPS definitivo.
 - [ ] **MR-012 (P0)** Backup, restauración y procedimiento de actualización.
 - [ ] **MR-013 (P0)** CI, checks y QA automatizados.
 - [ ] **MR-014 (P0)** Castellanización integral (es-ES) y navegación por rol.
 - [ ] **MR-051 (P0)** Identidad visual y de producto MantenimientoRed; preservar avisos legales exigidos.
 
-**G1 — instalación reproducible, migraciones y build comprobados; CI, autorización, archivos y restauración probados en laboratorio con datos sintéticos. Gate antes de piloto con datos reales. Castellanización de superficies habilitadas e identidad MantenimientoRed verificadas, con avisos legales preservados (MR-014/MR-051).**
+**G1 — instalación reproducible en el VPS definitivo aún preoperativo; migraciones y build comprobados; CI, autorización, archivos y restauración probados con datos sintéticos sin habilitar usuarios reales. Gate antes de datos reales. Castellanización de superficies habilitadas e identidad MantenimientoRed verificadas, con avisos legales preservados (MR-014/MR-051).**
 
 ### Fase 2 — Configuración territorial, red mínima y SLA
 
@@ -126,24 +128,24 @@ Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/
 - [ ] **MR-057 (P0)** Validación y puesta en servicio controlada del agente técnico.
 - [ ] **MR-046 (P1)** Rendimiento, accesibilidad y regresiones de campo.
 
-**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad del piloto; reconciliación y prueba offline cuando corresponda. Regresión de castellano e identidad comercial conforme a MR-014/MR-051. Agente técnico validado antes del piloto: fuentes vigentes y citas, aislamiento, edición/publicación del prompt y rollback, pruebas de calidad y controles de seguridad (MR-052–057). Sin proveedor autorizado o controles aprobados, mantener el agente deshabilitado y el gate de su entrega pendiente.**
+**G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad de la apertura real; reconciliación y prueba offline cuando corresponda. Regresión de castellano e identidad comercial conforme a MR-014/MR-051. Agente técnico validado antes de la apertura real: fuentes vigentes y citas, aislamiento, edición/publicación del prompt y rollback, pruebas de calidad y controles de seguridad (MR-052–057). Sin proveedor autorizado o controles aprobados, mantener el agente deshabilitado y el gate de su entrega pendiente.**
 
-### Fase 5 — Piloto, salida a producción y operación
+### Fase 5 — Aceptación preoperativa, apertura real y operación
 
-- [ ] **MR-047 (P0)** Piloto controlado y formación por perfiles.
-- [ ] **MR-048 (P0)** Preproducción, runbooks y plan de recuperación.
+- [ ] **MR-047 (P0)** Aceptación preoperativa y formación por perfiles.
+- [ ] **MR-048 (P0)** Preparación final, runbooks y plan de recuperación.
 - [ ] **MR-049 (P0)** Salida a producción autorizada.
-- [ ] **MR-050 (P1)** Seguimiento, soporte y roadmap post-piloto.
+- [ ] **MR-050 (P1)** Seguimiento, soporte y roadmap posterior a apertura.
 
-**G5 — aceptación operativa, cero P0 abiertos, respaldo/restauración y rollback comprobados, ventana aprobada y verificación operativa; no confundir esta planificación con autorización de despliegue.**
+**G5 — aceptación preoperativa, cero P0 abiertos, respaldo/restauración y rollback comprobados, ventana aprobada y verificación operativa; no confundir esta planificación con autorización de despliegue.**
 
 ### Ruta crítica y trabajo paralelo
 
-- **Trabajo inmediato sin VPS:** MR-003/MR-004 (recopilación y fixtures, datos reales siempre privados), MR-001 (titularidad/licencia), MR-005 (gobierno y backlog). MR-006 comienza como análisis estático al disponer de información y se valida dinámicamente en G1.
-- **Carril técnico:** MR-002 → MR-007 → MR-008 → MR-009/010/011/012/013 → G1. Una vez disponible el VPS, laboratorio aislado y CI; no usar producción para experimentar.
+- **Trabajo inmediato mientras se habilita acceso:** MR-003/MR-004 (recopilación y fixtures, datos reales siempre privados), MR-001 (titularidad/licencia), MR-005 (gobierno y backlog). MR-006 comienza como análisis estático al disponer de información y se valida dinámicamente en G1.
+- **Carril técnico:** MR-002 → MR-007 → MR-008 → MR-009/010/011/012/013 → G1. Instalar directamente en el VPS definitivo vacío y restringido. CI y prueba sintética sin otro servidor; no habilitar datos reales antes de G5.
 - **Carril de producto:** MR-003/004 + base segura → MR-015/016 → MR-017/018 → MR-019/020/021/022 → G2; los modelos de parte y catálogos se pueden diseñar con fixtures en paralelo sin fijar datos no confirmados.
 - **Carril de transacción operativa:** MR-023/024 + MR-025/026/027 + MR-028–035 → MR-036/037 → G3. Diseñar entrega previa independiente de existencia de ticket, y mapeo independiente de UI y exportación. Fuentes/formatos/partidas no aprobados bloquean aceptación aunque el código esté escrito.
-- **Carril de campo/operaciones:** MR-038/039/040/041/042/043/044/045 → MR-046 → G4. Las capacidades necesarias para el piloto (incluida offline si el trabajo lo exige) no se posponen después de G4.
+- **Carril de campo/operaciones:** MR-038/039/040/041/042/043/044/045 → MR-046 → G4. Las capacidades necesarias para la apertura real (incluida offline si el trabajo lo exige) no se posponen después de G4.
 - **Carril de conocimiento del agente:** MR-052 → MR-053/054 → MR-055 → MR-056 → MR-057 → MR-046/G4. Diseño estático previo posible; implementación tras controles de acceso, SLA y G3. [ADR-0003](docs/adr/0003-agent-knowledge.md). Sin agentes transaccionales ni proveedores/costes autorizados por inferencia.
 - **Salida:** MR-047/048/049/050. MR-049 exige autorización explícita de ventana concreta, prechecks y rollback probado. G5 no se marca por merge ni por el mero despliegue; requiere verificar.
 - No ejecutar cambios de esquema contrapuestos ni duplicar servicios entre carriles. Las dependencias por tarea priman; compartir migraciones, fixtures sintéticos y definiciones de dominio.
@@ -169,4 +171,4 @@ Con fixtures sintéticos contrastados con proceso real, dos zonas con Backhaul/F
 - Cambios sensibles, licencia, acceso a contratas externas, costes/proveedores, secretos y producción necesitan aprobación autónoma específica. Gates no equivalen a permiso de despliegue.
 - No hay build, tests funcionales, instalación o release nuevos acreditados por este documento. Conservar el estado en [BLUEPRINT](BLUEPRINT.md), [changelog](CHANGELOG.md) y [base](docs/KNOWLEDGE_BASE_001.md).
 
-**NEXT:** MR-001–005 y MR-006 como análisis inicial condicionado a muestras; MR-002 al activarse VPS; preparar material de G1 en paralelo sin compartir datos reales.
+**NEXT:** MR-001–005 y MR-006 como análisis inicial condicionado a muestras; MR-002 acceso Claude/MCP al VPS activado; preparar material de G1 en paralelo sin compartir datos reales.
