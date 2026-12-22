@@ -7,6 +7,7 @@ import '../../models/work_order.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/planificacion_service.dart';
+import '../../services/supabase/red_service.dart' show zonaYDentro;
 import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
 import '../../widgets/forms/stacked_field.dart';
@@ -30,6 +31,8 @@ class _PlanificacionScreenState extends State<PlanificacionScreen> {
   Catalogos? _catalogos;
   List<Fila> _ordenes = [], _pendientes = [], _disponibilidad = [];
   final _elegidas = <String>{};
+  String? _zona;
+  Set<Object?>? _zonas;
 
   @override
   void initState() {
@@ -235,6 +238,10 @@ class _PlanificacionScreenState extends State<PlanificacionScreen> {
 
   // Piezas ------------------------------------------------------------------------
 
+  /// Órdenes de la zona elegida. La carga de cada cuadrilla se calcula siempre con todas.
+  bool _enZona(Fila o) =>
+      _zonas?.contains(o['zona_id']) ?? true;
+
   static final _hora = DateFormat('HH:mm');
   static final _nombreDia = DateFormat('EEE d MMM');
 
@@ -365,7 +372,8 @@ class _PlanificacionScreenState extends State<PlanificacionScreen> {
           children: [
             for (final d in _ausencias(cuadrilla?['id'], dia))
               _etiquetaDisponibilidad(d),
-            for (final o in ordenes) _tarjeta(o),
+            for (final o in ordenes)
+              if (_enZona(o)) _tarjeta(o),
             if (horas > 0 && jornada != null)
               Text('${_horas(horas)} de ${_horas(jornada)}',
                   textAlign: TextAlign.end,
@@ -443,7 +451,7 @@ class _PlanificacionScreenState extends State<PlanificacionScreen> {
               child: Text('Planificar ${_elegidas.length}'),
             ),
           if (_pendientes.isEmpty) const Text('Todo tiene fecha.'),
-          for (final o in _pendientes)
+          for (final o in _pendientes.where(_enZona))
             Row(children: [
               if (_gestiona)
                 Semantics(
@@ -477,7 +485,7 @@ class _PlanificacionScreenState extends State<PlanificacionScreen> {
                   for (final d in _ausencias(c?['id'], _dia(n)))
                     _etiquetaDisponibilidad(d)
                 ]),
-                for (final o in _de(c?['id'], _dia(n)))
+                for (final o in _de(c?['id'], _dia(n)).where(_enZona))
                   _tarjeta(o, arrastrable: false),
               ],
             if (_ordenes.every((o) =>
@@ -519,6 +527,26 @@ class _PlanificacionScreenState extends State<PlanificacionScreen> {
                     ]),
             ),
             body: Column(children: [
+              if (_catalogos != null && _catalogos!.zonas.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      width: 260,
+                      child: desplegable(
+                          'Zona',
+                          _zona,
+                          opcionesArbol(_catalogos!.zonas, 'Todas'),
+                          (v) => setState(() {
+                                _zona = v;
+                                _zonas = v == null
+                                    ? null
+                                    : zonaYDentro(_catalogos!.zonas, v);
+                              })),
+                    ),
+                  ),
+                ),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 IconButton(
                     tooltip: 'Semana anterior',

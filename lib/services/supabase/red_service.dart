@@ -166,7 +166,7 @@ List<Fila> filasDeRed(List<Fila> activos, List<Fila> todos, List<Fila> zonas,
 }
 
 /// Un texto que empieza como una fórmula se ejecutaría al abrir el CSV en una hoja de cálculo.
-String _sinFormula(Object? v) =>
+String sinFormula(Object? v) =>
     v is String && RegExp(r'^[=+\-@\t\r]').hasMatch(v) ? "'$v" : '${v ?? ''}';
 
 String escribirCsvRed(List<Fila> filas) =>
@@ -178,7 +178,7 @@ String escribirCsvRed(List<Fila> filas) =>
                 switch (c) {
                   'trazado' => escribirTrazado(f[c]),
                   'cabecera' => f[c] == true ? 'sí' : '',
-                  _ => _sinFormula(f[c]),
+                  _ => sinFormula(f[c]),
                 }
             ]
         ])}';
@@ -232,9 +232,13 @@ List<List<double>> puntosDe(Fila a, Map<Object?, Fila> porId) {
   return s == null ? const [] : [s];
 }
 
-/// La zona y todas las que contiene.
+/// La zona, las que agrupa si es operativa y todas las que contienen.
 Set<Object?> zonaYDentro(List<Fila> zonas, String zona) {
-  final dentro = <Object?>{zona};
+  final dentro = <Object?>{
+    zona,
+    for (final z in zonas)
+      if (z['id'] == zona) ...?z['agrupa'] as List?,
+  };
   for (final n in enArbol(zonas)) {
     if (dentro.contains(n.fila['superior_id'])) dentro.add(n.fila['id']);
   }

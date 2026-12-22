@@ -123,6 +123,7 @@ const _indexToSectionId = {
   26: 'work_orders',
   27: 'work_orders',
   28: 'work_orders',
+  29: 'work_orders',
 };
 
 /// Mapping of sectionId to module name for permission check
@@ -149,7 +150,7 @@ class _NavSection {
 }
 
 const _navSections = [
-  _NavSection('PRINCIPAL', [0, 25, 24, 27, 26, 28, 2, 3, 6]),
+  _NavSection('PRINCIPAL', [0, 29, 25, 24, 27, 26, 28, 2, 3, 6]),
   _NavSection('GESTIÓN', [4, 7, 9, 18]),
   // Assets (index 10) removed from the sidebar — it now lives as the
   // "Equipment" tab inside Inventory (index 20). The index/destination is
@@ -350,6 +351,9 @@ class AdaptiveNavigation extends StatelessWidget {
         break;
       case 28:
         context.go('/network');
+        break;
+      case 29:
+        context.go('/operations');
         break;
     }
   }
@@ -684,6 +688,12 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
         icon: Icon(Icons.hub_outlined),
         selectedIcon: Icon(Icons.hub),
         label: Text('Red'),
+      ),
+      // Índice 29
+      const NavigationRailDestination(
+        icon: Icon(Icons.monitor_heart_outlined),
+        selectedIcon: Icon(Icons.monitor_heart),
+        label: Text('Centro de operaciones'),
       ),
     ];
   }
@@ -1258,7 +1268,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
         authProvider.effectivePermissions.hasModuleAccess(module, 'read');
 
     final moreIndices = <int>{
-      if (!isClient && canAccess('work_orders')) ...[25, 24, 27, 26, 28],
+      if (!isClient && canAccess('work_orders')) ...[29, 25, 24, 27, 26, 28],
       if (!isClient && canAccess('inventory')) 20,
       if (!isClient && showTab('customers') && canAccess('customers')) 4,
       if (!isClient && showTab('vendors') && canAccess('vendors')) 7,
@@ -2320,6 +2330,14 @@ class _MobileScaffoldState extends State<_MobileScaffold>
           color: AppColors.secondary,
           destinationIndex: 28,
           onTap: () => widget.onDestinationSelected(28),
+        ),
+      if (!isClient && canAccess('work_orders'))
+        _OverlayAction(
+          icon: Icons.monitor_heart_outlined,
+          label: 'Centro de operaciones',
+          color: AppColors.secondary,
+          destinationIndex: 29,
+          onTap: () => widget.onDestinationSelected(29),
         ),
       if (!isClient && canAccess('inventory'))
         _OverlayAction(
