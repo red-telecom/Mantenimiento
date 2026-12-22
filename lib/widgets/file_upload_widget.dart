@@ -6,7 +6,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../services/service_locator.dart';
-import '../services/supabase/storage_service.dart';
 import '../theme/theme.dart';
 
 class FileUploadWidget extends StatefulWidget {

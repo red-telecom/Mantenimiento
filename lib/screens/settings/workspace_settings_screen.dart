@@ -43,6 +43,9 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
   final _nameController = TextEditingController();
   final _projectTerminologyController = TextEditingController();
   final _startingSerialNumberController = TextEditingController();
+  final _workspaceService = ServiceLocator.workspaceService;
+
+  // Company Address controllers
   final _addressController = TextEditingController();
   final _cityController = TextEditingController();
   final _stateController = TextEditingController();
