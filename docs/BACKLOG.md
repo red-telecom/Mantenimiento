@@ -452,7 +452,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** Inventory, Asset, vehicle, inventory RPC.
 - **Aceptación y pruebas:** Transferencia atómica, no duplicación y permisos; saldo, serie, devolución y ajuste auditados; pruebas concurrentes.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Existencias por almacén y furgoneta, entradas, traslados, recuentos con diferencia explicada y unidades con número de serie. Los movimientos solo entran por funciones de la base, no se repiten, no dejan un almacén en negativo y no se editan ni se borran. Pruebas: `supabase/tests/almacenes.sql`. Pendiente: almacenes reales, lotes si se usan, propiedad según contrato (Q-005), consulta de contrata y prueba con dos sesiones a la vez. [PR 32](https://github.com/red-telecom/Mantenimiento/pull/32).
+- **Evidencia / issue / PR:** Existencias por almacén y furgoneta, entradas, traslados, recuentos con diferencia explicada y unidades con número de serie. Los movimientos solo entran por funciones de la base, no se repiten, no dejan un almacén en negativo y no se editan ni se borran. Pruebas: `supabase/tests/almacenes.sql` y, con veinte sesiones a la vez, `pruebas/simultaneo.sh`. Pendiente: almacenes reales, lotes si se usan, propiedad según contrato (Q-005), y consulta de contrata. [PR 32](https://github.com/red-telecom/Mantenimiento/pull/32).
 
 ### MR-044 — Panel de operaciones e informes SLA y preventivos
 
