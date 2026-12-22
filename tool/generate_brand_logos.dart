@@ -118,7 +118,11 @@ void main() {
   for (final entry in targets.entries) {
     _writePng(entry.key, _render(entry.value, base));
   }
-  File('windows/runner/resources/app_icon.ico').writeAsBytesSync(
-    img.IcoEncoder().encodeImages([for (final s in [16, 32, 48, 256]) _render(s, base)]),
-  );
+  // Un .ico con varios tamaños se codifica como fotogramas de una imagen.
+  final ico = _render(16, base);
+  for (final size in [32, 48, 256]) {
+    ico.addFrame(_render(size, base));
+  }
+  File('windows/runner/resources/app_icon.ico')
+      .writeAsBytesSync(img.encodeIco(ico));
 }
