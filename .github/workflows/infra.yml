@@ -92,7 +92,8 @@ jobs:
           ref: main
           path: anterior
       - name: Actualizar una instalación con datos
-        run: sudo CI=true WEB_BIND=127.0.0.1: APP_DOMAIN=app.localhost API_DOMAIN=api.localhost deployment/mantenimientored/pruebas/actualizacion.sh "$PWD/anterior"
+        run: |
+          sudo CI=true WEB_BIND=127.0.0.1: APP_DOMAIN=app.localhost API_DOMAIN=api.localhost deployment/mantenimientored/pruebas/actualizacion.sh "$PWD/anterior"
       - name: Permisos tras actualizar
         shell: bash
         run: sudo docker exec -i supabase-db psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/tests/permisos.sql 2>&1 | grep -v 'bien:'
