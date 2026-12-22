@@ -201,7 +201,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** asset_category_config, Asset, Property/Project.
 - **Aceptación y pruebas:** Añadir tercer tipo sin cambio de código; configurar subtipos y vigencia; impedir borrado de referencias, probar permisos.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Tipos y subtipos editables, con Backhaul y FTTH como semilla; añadir un tercero no requiere código y uno en uso no se borra. Desplegado en d296c86. Pendiente: atributos y formularios por tipo. [PR 13](https://github.com/red-telecom/Mantenimiento/pull/13).
+- **Evidencia / issue / PR:** Tipos y subtipos editables, con Backhaul y FTTH como semilla; añadir un tercero no requiere código y uno en uso no se borra. Desplegado en d296c86. Pendiente: atributos y formularios por tipo, que dependen del levantamiento de red (MR-004). [PR 13](https://github.com/red-telecom/Mantenimiento/pull/13).
 
 ### MR-017 — Asignaciones N:M zona–infraestructura
 
@@ -210,7 +210,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** modelos y pantallas de configuración/roles.
 - **Aceptación y pruebas:** Una zona con Backhaul y FTTH; un tipo en varias zonas; desactivar sin perder histórico; probar conflictos y autorización.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Asignación de tipos a zonas con fechas; la base rechaza solapes y conserva el histórico. Desplegado en d296c86. El responsable se elige y se cambia desde la pantalla, y la base comprueba que es de la empresa. [PR 13](https://github.com/red-telecom/Mantenimiento/pull/13).
+- **Evidencia / issue / PR:** Asignación de tipos a zonas con fechas; la base rechaza solapes y conserva el histórico. Desplegado en d296c86. El responsable se elige y se cambia desde la pantalla, y la base comprueba que es de la empresa. [PR 21](https://github.com/red-telecom/Mantenimiento/pull/21). [PR 13](https://github.com/red-telecom/Mantenimiento/pull/13).
 
 ### MR-018 — Inventario mínimo de activos y tramos FTTH/Backhaul
 
@@ -295,7 +295,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** WorkOrder, WorkOrderService, all_work_orders_screen, Task.
 - **Aceptación y pruebas:** Incidencia multi-OT; finalización parcial no cierra incidencia ni reinicia SLA; transiciones no autorizadas denegadas, eventos auditados.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Alta y ficha propias de la orden (antes solo se llegaba desde el presupuesto heredado), varias por incidencia y también sueltas; número único asignado por la base de datos y transiciones controladas en el servidor. Terminar una orden no cierra la incidencia. Pendiente: aceptación por la cuadrilla, revisión y reapertura, según las reglas que apruebe Fibraport. [PR 16](https://github.com/red-telecom/Mantenimiento/pull/16).
+- **Evidencia / issue / PR:** Alta y ficha propias de la orden (antes solo se llegaba desde el presupuesto heredado), varias por incidencia y también sueltas; número único asignado por la base de datos y transiciones controladas en el servidor. Terminar una orden no cierra la incidencia. Solo quien gestiona órdenes puede cancelarlas. Pendiente: aceptación por la cuadrilla, revisión y reapertura, según las reglas que apruebe Fibraport. [PR 16](https://github.com/red-telecom/Mantenimiento/pull/16).
 
 ### MR-027 — Contratas, cuadrillas, asignación y circuito de entrega
 
@@ -304,7 +304,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** Vendor, vendor_service, work_orders, calendar/schedule.
 - **Aceptación y pruebas:** Contrata A no ve trabajos B, reasignación auditable, confirmación cuando proceda; circuito/licencia para acceso externo validado antes de activarlo.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Cuadrillas propias y de contrata, asignación a persona, cuadrilla o contrata, aceptar o rechazar con motivo, avisos e histórico con autor que nadie puede reescribir. Quien va en la cuadrilla ve sus órdenes; el resto de técnicos, no. Pruebas en `supabase/tests/asignaciones.sql`, incluida la separación entre contratas. Pendiente: definir el canal con la contrata y validar la licencia antes de abrir el acceso externo; hasta entonces la oficina anota la respuesta.
+- **Evidencia / issue / PR:** Cuadrillas propias y de contrata, asignación a persona, cuadrilla o contrata, aceptar o rechazar con motivo, avisos e histórico con autor que nadie puede reescribir. Quien va en la cuadrilla ve sus órdenes; el resto de técnicos, no. Pruebas en `supabase/tests/asignaciones.sql`, incluida la separación entre contratas. Pendiente: definir el canal con la contrata y validar la licencia antes de abrir el acceso externo; hasta entonces la oficina anota la respuesta. [PR 18](https://github.com/red-telecom/Mantenimiento/pull/18).
 
 ### MR-028 — Material: entrega previa y saldo por origen
 
@@ -313,16 +313,16 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** inventory_stock_movement_service, inventory_item_service, Asset.
 - **Aceptación y pruebas:** Entrega previa y devolución con saldo correcto; posterior asociación a OT sin nueva salida; operaciones idempotentes, atómicas y permisos; no confundir propiedad y consumo.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Entregas y devoluciones a contratas y cuadrillas, también antes de que exista la orden, sobre el mismo registro del almacén; saldo por quien lo tiene; vinculación posterior a la orden sin mover material y con autor; repetir un envío no repite la salida; los movimientos no se editan ni se borran. Pruebas en `supabase/tests/material.sql`. Pendiente: propiedad según contrato y varios almacenes de origen, cuando Fibraport facilite el inventario (Q-005).
+- **Evidencia / issue / PR:** Entregas y devoluciones a contratas y cuadrillas, también antes de que exista la orden, sobre el mismo registro del almacén; saldo por quien lo tiene; vinculación posterior a la orden sin mover material y con autor; repetir un envío no repite la salida; los movimientos no se editan ni se borran. Pruebas en `supabase/tests/material.sql`. Pendiente: propiedad según contrato y varios almacenes de origen, cuando Fibraport facilite el inventario (Q-005). [PR 19](https://github.com/red-telecom/Mantenimiento/pull/19).
 
 ### MR-029 — Recepción del parte de ejecución de contrata
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-003, MR-026, MR-027, MR-010 · Función propuesta: Backend/Oficina.
+- [ ] **P0 · Bloqueada: muestras** · Dependencias: MR-003, MR-026, MR-027, MR-010 · Función propuesta: Backend/Oficina.
 - **Trabajo:** Importar fichero según esquema validado; conservar original, datos ejecutados y relación ticket/OT; partes/actuaciones múltiples, validación de filas, versiones de rectificación.
 - **Candidato de reutilización / diseño:** FieldFormService, DocumentService, WorkOrder items; importador nuevo según formato.
 - **Aceptación y pruebas:** Fixtures Q-002: normal, rectificado, campos inválidos, ID incorrecto; error por fila, no duplicación ni pérdida, registro de revisión.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** el importador se define con ficheros reales anonimizados (Q-002): columnas, identificadores y rectificaciones no se inventan.
 
 ### MR-030 — Captura técnica, evidencias y mediciones
 
