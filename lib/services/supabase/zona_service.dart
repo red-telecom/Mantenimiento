@@ -43,7 +43,7 @@ class ZonaService {
     final miembros = await _bd
         .from('workspace_members')
         .select('user_id')
-        .eq('workspace_id', empresa);
+        .eq('workspace_id', _empresa);
     final personas = await _bd
         .from('users')
         .select('id, display_name, email')
