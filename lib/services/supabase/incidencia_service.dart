@@ -125,13 +125,15 @@ typedef Catalogos = ({
   Map<String?, String> personas,
   Map<String?, String> contratas,
   List<Fila> cuadrillas,
+  Map<String?, String> habilidades,
 });
 
-/// Personas que forman una cuadrilla.
-Set<String> miembrosDe(Fila cuadrilla) => {
-      for (final m in hijas(cuadrilla, 'cuadrilla_miembros'))
-        m['user_id'] as String
-    };
+/// Identificadores que una fila tiene en una tabla de relación, por ejemplo las personas de una cuadrilla.
+Set<String> relacion(Fila fila, String tabla, String campo) =>
+    {for (final m in hijas(fila, tabla)) m[campo] as String};
+
+Set<String> miembrosDe(Fila cuadrilla) =>
+    relacion(cuadrilla, 'cuadrilla_miembros', 'user_id');
 
 /// A quién se asigna una orden (o se asignó, en el histórico): cuadrilla, persona y contrata.
 String textoAsignacion(Fila f, Catalogos c) {
@@ -266,11 +268,20 @@ class IncidenciaService {
     }).toString();
   }
 
-  Future<List<Fila>> activos() => _bd
-      .from('activos_red')
-      .select()
-      .eq('workspace_id', empresa)
-      .order('codigo');
+  /// Todos: el servidor entrega como mucho mil filas por consulta.
+  Future<List<Fila>> activos() async {
+    final todos = <Fila>[];
+    while (true) {
+      final parte = await _bd
+          .from('activos_red')
+          .select()
+          .eq('workspace_id', empresa)
+          .order('codigo')
+          .range(todos.length, todos.length + 999);
+      todos.addAll(parte);
+      if (parte.length < 1000) return todos;
+    }
+  }
 
   Future<Map<String?, String>> _nombres(String tabla, String campo) async => {
         for (final f in await _bd
@@ -283,7 +294,7 @@ class IncidenciaService {
 
   Future<Catalogos> catalogos() async {
     final zonas = ZonaService(empresa);
-    final (z, t, a, p, m, c, q) = await (
+    final (z, t, a, p, m, c, q, h) = await (
       zonas.zonas(),
       zonas.tipos(),
       activos(),
@@ -292,9 +303,11 @@ class IncidenciaService {
       _nombres('vendors', 'company_name'),
       _bd
           .from('cuadrillas')
-          .select('*, cuadrilla_miembros(user_id)')
+          .select('*, cuadrilla_miembros(user_id), cuadrilla_zonas(zona_id), '
+              'cuadrilla_habilidades(skill_id)')
           .eq('workspace_id', empresa)
           .order('nombre'),
+      _nombres('skills', 'name'),
     ).wait;
     return (
       zonas: z,
@@ -304,37 +317,43 @@ class IncidenciaService {
       personas: m,
       contratas: c,
       cuadrillas: q,
+      habilidades: h,
     );
   }
 
-  Future<void> guardarCuadrilla(String? id, Fila datos,
-      {required Set<String> quitar, required Set<String> poner}) async {
-    final fila = id == null
-        ? await _bd
-            .from('cuadrillas')
-            .insert({...datos, 'workspace_id': empresa})
-            .select('id')
-            .single()
-        : await _bd
-            .from('cuadrillas')
-            .update(datos)
-            .eq('id', id)
-            .select('id')
-            .single();
+  /// Deja en [tabla] exactamente las filas de [despues] para ese [id].
+  Future<void> relacionar(String tabla, String de, String id, String campo,
+      Set<String> antes, Set<String> despues) async {
+    final quitar = antes.difference(despues), poner = despues.difference(antes);
     if (quitar.isNotEmpty) {
       await _bd
-          .from('cuadrilla_miembros')
+          .from(tabla)
           .delete()
-          .eq('cuadrilla_id', fila['id'] as String)
-          .inFilter('user_id', quitar.toList());
+          .eq(de, id)
+          .inFilter(campo, quitar.toList());
     }
     if (poner.isNotEmpty) {
-      await _bd.from('cuadrilla_miembros').insert([
-        for (final p in poner)
-          {'workspace_id': empresa, 'cuadrilla_id': fila['id'], 'user_id': p}
+      await _bd.from(tabla).insert([
+        for (final p in poner) {'workspace_id': empresa, de: id, campo: p}
       ]);
     }
   }
+
+  /// Guarda la cuadrilla y devuelve su identificador.
+  Future<String> guardarCuadrilla(String? id, Fila datos) async => (await (id ==
+              null
+          ? _bd.from('cuadrillas').insert({...datos, 'workspace_id': empresa})
+          : _bd.from('cuadrillas').update(datos).eq('id', id))
+      .select('id')
+      .single())['id'] as String;
+
+  Future<Set<String>> habilidadesDeOrden(String orden) async => {
+        for (final f in await _bd
+            .from('orden_habilidades')
+            .select('skill_id')
+            .eq('work_order_id', orden))
+          f['skill_id'] as String
+      };
 
   Future<void> responderOrden(String orden, bool acepta, [String? motivo]) =>
       _bd.rpc('orden_responder', params: {

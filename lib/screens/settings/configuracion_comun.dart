@@ -165,6 +165,19 @@ Widget desplegable(String etiqueta, String? valor, Map<String?, String> opciones
       ),
     );
 
+/// Casillas para elegir varias opciones. Cambia [elegidas] directamente.
+Widget elegirVarias(Map<String?, String> opciones, Set<String> elegidas,
+        StateSetter refrescar) =>
+    Wrap(spacing: 8, runSpacing: 4, children: [
+      for (final o in opciones.entries)
+        FilterChip(
+          label: Text(o.value.trim()),
+          selected: elegidas.contains(o.key),
+          onSelected: (v) => refrescar(
+              () => v ? elegidas.add(o.key!) : elegidas.remove(o.key)),
+        ),
+    ]);
+
 Widget botonFecha(BuildContext contexto, String etiqueta, DateTime fecha,
         ValueChanged<DateTime> alCambiar) =>
     StackedField(

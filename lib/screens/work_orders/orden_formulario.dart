@@ -18,7 +18,7 @@ Future<void> editarOrden(
   required Future<void> Function() luego,
   Fila? orden,
   Fila? incidencia,
-}) {
+}) async {
   final titulo = TextEditingController(
       text: (orden?['title'] ?? incidencia?['titulo']) as String?);
   final trabajo =
@@ -36,7 +36,21 @@ Future<void> editarOrden(
       (orden?['priority'] ?? incidencia?['prioridad'] ?? 'normal') as String;
   var desde = fechaDe(orden?['scheduled_start']);
   var hasta = fechaDe(orden?['scheduled_end']);
-  return mostrarFormulario(
+  final incidencias = IncidenciaService(empresa);
+  final antes = <String>{};
+  if (orden != null && catalogos.habilidades.isNotEmpty) {
+    if (!await aplicarCambio(
+            context,
+            () async => antes.addAll(
+                await incidencias.habilidadesDeOrden(orden['id'] as String)),
+            'abrir la orden',
+            luego: () async {}) ||
+        !context.mounted) {
+      return;
+    }
+  }
+  final habilidades = {...antes};
+  await mostrarFormulario(
     context,
     icono: Icons.assignment_outlined,
     titulo: orden == null ? 'Nueva orden de trabajo' : 'Editar orden',
@@ -79,6 +93,11 @@ Future<void> editarOrden(
           {null: 'Personal propio', ...catalogos.contratas}, (v) => contrata = v),
       desplegable('Prioridad', prioridad, opcionesPrioridad,
           (v) => prioridad = v ?? prioridad),
+      if (catalogos.habilidades.isNotEmpty)
+        StackedField(
+          label: 'Habilidades necesarias',
+          child: elegirVarias(catalogos.habilidades, habilidades, refrescar),
+        ),
       StackedField(label: 'Lugar', child: TextField(controller: lugar)),
       botonFechaHora(contexto, 'Inicio previsto', desde,
           (f) => refrescar(() => desde = f)),
@@ -92,8 +111,9 @@ Future<void> editarOrden(
         return 'El fin previsto es anterior al inicio.';
       }
       final servicio = ServiceLocator.workOrderService;
+      final String id;
       if (orden == null) {
-        await servicio.create(
+        id = (await servicio.create(
           workspaceId: empresa,
           projectId: proyecto!,
           title: titulo.text.trim(),
@@ -106,9 +126,11 @@ Future<void> editarOrden(
           scheduledStart: desde,
           scheduledEnd: hasta,
           incidenciaId: incidencia?['id'] as String?,
-        );
+        ))
+            .id;
       } else {
-        await servicio.update(orden['id'] as String, {
+        id = orden['id'] as String;
+        await servicio.update(id, {
           'title': titulo.text.trim(),
           'scope_of_work': oNulo(trabajo),
           'priority': prioridad,
@@ -120,6 +142,8 @@ Future<void> editarOrden(
           'scheduled_end': hasta?.toUtc().toIso8601String(),
         });
       }
+      await incidencias.relacionar('orden_habilidades', 'work_order_id', id,
+          'skill_id', antes, habilidades);
       return null;
     },
     luego: luego,

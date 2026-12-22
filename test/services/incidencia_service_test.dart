@@ -33,6 +33,7 @@ void main() {
       cuadrillas: [
         {'id': 'q', 'nombre': 'Norte'}
       ],
+      habilidades: {},
     );
     expect(textoAsignacion({}, c), 'Sin asignar');
     expect(
