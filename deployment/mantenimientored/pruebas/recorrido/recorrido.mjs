@@ -60,6 +60,12 @@ async function recorre(tipo, viewport, correo) {
     s.en(nombre); await s.abre(ruta);
     await s.pagina.screenshot({ path: `salida/${tipo}-${nombre}.png` });
     for (const t of await s.texto()) if (ingles.test(t)) (enIngles[t.slice(0, 160)] ??= new Set()).add(nombre);
+    const ver = s.pagina.getByRole('button', { name: 'Ver', exact: true });
+    if (nombre === 'sla' && await ver.count()) {
+      await ver.click(); await s.pagina.waitForTimeout(1000);
+      await s.pagina.screenshot({ path: `salida/${tipo}-sla-avisos.png` });
+      await s.pagina.keyboard.press('Escape');
+    }
   }
   for (const ruta of ocultas) {
     s.en(ruta); await s.abre(ruta);
