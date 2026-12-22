@@ -833,7 +833,7 @@ class _FloorplanEditorScreenState extends State<FloorplanEditorScreen> {
                           const SnackBar(
                             content: Text(
                               'Room scanning is only available on the '
-                              'FieldFleet mobile app.',
+                              'MantenimientoRed mobile app.',
                             ),
                           ),
                         );

@@ -27,7 +27,7 @@ class TaskIcalExport {
     final buffer = StringBuffer()
       ..writeln('BEGIN:VCALENDAR')
       ..writeln('VERSION:2.0')
-      ..writeln('PRODID:-//TaskFleet//Schedule Export//EN')
+      ..writeln('PRODID:-//MantenimientoRed//Schedule Export//EN')
       ..writeln('CALSCALE:GREGORIAN')
       ..writeln('METHOD:PUBLISH')
       ..writeln('X-WR-CALNAME:${_escape(calendarName)}');

@@ -1,11 +1,12 @@
 {
-    "name": "FieldFleet",
-    "short_name": "FieldFleet",
+    "name": "MantenimientoRed",
+    "short_name": "MantenimientoRed",
     "start_url": ".",
     "display": "standalone",
+    "lang": "es-ES",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "FieldFleet — field operations platform.",
+    "description": "MantenimientoRed: mantenimiento de infraestructura de fibra.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -3,6 +3,11 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart' show Intl;
+import 'package:mobile_scanner/mobile_scanner.dart'
+    show MobileScannerPlatform;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'widgets/nav_breadcrumb_bar.dart';
@@ -143,6 +148,13 @@ void main() async {
   runZonedGuarded<Future<void>>(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
+      Intl.defaultLocale = 'es_ES';
+      await initializeDateFormatting('es_ES');
+      if (kIsWeb) {
+        MobileScannerPlatform.instance.setBarcodeLibraryScriptUrl(
+          Uri.base.resolve('/vendor/zxing/umd/index.min.js').toString(),
+        );
+      }
 
       // Path URL strategy: clean /jobs-style URLs that survive refresh and
       // deep-linking (nginx rewrites unknown paths to index.html). Hash
@@ -347,7 +359,10 @@ class _MyAppState extends State<MyApp> {
       ],
       child: Consumer<ChromeProvider>(
         builder: (context, chromeProvider, child) => MaterialApp.router(
-          title: 'FieldFleet',
+          title: 'MantenimientoRed',
+          locale: const Locale('es', 'ES'),
+          supportedLocales: const [Locale('es', 'ES')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: AppTheme.build(darkChrome: chromeProvider.isDarkChrome),
           routerConfig: _router,
           builder: (context, child) {

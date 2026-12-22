@@ -9,6 +9,8 @@ import '../../widgets/logo_widget.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
 
+const bool _googleHabilitado = bool.fromEnvironment('GOOGLE_LOGIN');
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -42,7 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(authProvider.errorMessage ?? 'Login failed'),
+              content: Text(authProvider.errorMessage ?? 'No se ha podido iniciar sesión'),
               backgroundColor: AppColors.error,
             ),
           );
@@ -59,7 +61,7 @@ class _LoginScreenState extends State<LoginScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Sign-in cancelled'),
+              content: Text('Inicio de sesión cancelado'),
               duration: Duration(seconds: 2),
             ),
           );
@@ -69,7 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(authProvider.errorMessage ?? 'Google sign-in failed'),
+            content: Text(authProvider.errorMessage ?? 'No se ha podido iniciar sesión con Google'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -212,7 +214,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                   const SizedBox(height: 40),
                                   StackedField(
-                                    label: 'Email',
+                                    label: 'Correo electrónico',
                                     child: TextFormField(
                                       controller: _emailController,
                                       keyboardType: TextInputType.emailAddress,
@@ -225,14 +227,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                       decoration: const InputDecoration(
                                         prefixIcon: Icon(Icons.email_outlined),
-                                        hintText: 'you@example.com',
+                                        hintText: 'nombre@ejemplo.com',
                                       ),
                                       validator: (value) {
                                         if (value == null || value.isEmpty) {
-                                          return 'Please enter your email';
+                                          return 'Introduce tu correo electrónico';
                                         }
                                         if (!value.contains('@')) {
-                                          return 'Please enter a valid email';
+                                          return 'Introduce un correo electrónico válido';
                                         }
                                         return null;
                                       },
@@ -240,7 +242,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                   const SizedBox(height: 16),
                                   StackedField(
-                                    label: 'Password',
+                                    label: 'Contraseña',
                                     child: TextFormField(
                                       controller: _passwordController,
                                       obscureText: _obscurePassword,
@@ -272,7 +274,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                       validator: (value) {
                                         if (value == null || value.isEmpty) {
-                                          return 'Please enter your password';
+                                          return 'Introduce tu contraseña';
                                         }
                                         return null;
                                       },
@@ -288,7 +290,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       style: TextButton.styleFrom(
                                         foregroundColor: AppColors.primary,
                                       ),
-                                      child: const Text('Forgot Password?'),
+                                      child: const Text('¿Has olvidado la contraseña?'),
                                     ),
                                   ),
                                   const SizedBox(height: 12),
@@ -321,7 +323,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                 ),
                                               )
                                             : const Text(
-                                                'Sign In',
+                                                'Entrar',
                                                 style: TextStyle(
                                                   fontWeight: FontWeight.w600,
                                                   fontSize: 15,
@@ -331,6 +333,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     },
                                   ),
                                   const SizedBox(height: 24),
+                                  if (_googleHabilitado) ...[
                                   Row(
                                     children: [
                                       const Expanded(
@@ -343,7 +346,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           horizontal: AppSpacing.base,
                                         ),
                                         child: Text(
-                                          'OR',
+                                          'O',
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall
@@ -392,13 +395,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                               )
                                             : _googleAuthIcon(),
                                         label:
-                                            const Text('Sign in with Google'),
+                                            const Text('Entrar con Google'),
                                       );
                                     },
                                   ),
+                                  ],
                                   const SizedBox(height: 20),
                                   Text(
-                                    'FieldFleet is currently in private beta. New accounts can only be created through an invitation or a private creator link.',
+                                    'Acceso restringido. Las cuentas se crean por invitación del administrador.',
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodySmall

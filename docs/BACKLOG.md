@@ -1,6 +1,6 @@
 # BACKLOG CANÓNICO — Mantenimiento Red / Fibraport
 
-**Versión:** 005 · **Fecha:** 2026-12-22 · **Estado:** plataforma instalada en el VPS definitivo en modo restringido. MR-001 y MR-002 cerradas; MR-007, 008, 009, 011 y 013 en curso; MR-012 pendiente de destino externo.  
+**Versión:** 005 · **Fecha:** 2026-12-22 · **Estado:** plataforma instalada en el VPS definitivo en modo restringido. MR-001 y MR-002 cerradas; MR-007, 008, 009, 011, 013, 014 y 051 en curso; MR-012 pendiente de destino externo.  
 **Total:** 57 tareas, 39 P0 y 18 P1.  
 **Fuentes:** [BLUEPRINT](../BLUEPRINT.md), [roadmap](../roadmap.md), [KB-001](KNOWLEDGE_BASE_001.md), [configuración territorial/SLA](PROJECT_MASTER.md), [ADR-0001](adr/0001-infrastructure.md), [gobierno y DoD](KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md), [ADR-0003: conocimiento del agente](adr/0003-agent-knowledge.md).
 
@@ -106,7 +106,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** pubspec.yaml, pubspec.lock, .github/workflows/ci.yml, deployment/.
 - **Aceptación y pruebas:** Build reproducible desde checkout limpio (CI o entorno de desarrollo), instalación en VPS definitivo, versiones registradas, errores reproducibles; sin actualización masiva sin análisis.
 - **Riesgo/rollback:** clase INF; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Backend fijado a la versión publicada de Supabase autohospedado 0.8.7 e instalado en CI limpia y en el VPS definitivo. Pendiente: compilación web reproducible y publicada. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
+- **Evidencia / issue / PR:** Backend fijado a la versión publicada de Supabase autohospedado 0.8.7 e instalado en CI limpia y en el VPS definitivo. Web compilada en CI con versiones fijadas y publicada en el VPS por versiones, con vuelta atrás ([PR 6](https://github.com/red-telecom/Mantenimiento/pull/6)). Pendiente: selección y compilación de plataformas móviles. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
 
 ### MR-008 — Migraciones versionadas y baseline de base de datos
 
@@ -164,22 +164,22 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-014 — Castellanización integral (es-ES) y navegación por rol
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-007, MR-009 · Función propuesta: Flutter/UX/QA.
+- [ ] **P0 · En curso** · Dependencias: MR-007, MR-009 · Función propuesta: Flutter/UX/QA.
 - **Trabajo:** Localizar el producto completo al castellano de España mediante localización mantenible: menús, login, ajustes, formularios, botones, estados, validaciones/errores, notificaciones, correos, informes/PDF/exportaciones propias, app web/móvil, ayudas y accesibilidad. Configurar formatos de fechas/hora, números/unidades/moneda. Traducir las superficies heredadas que se habiliten; ocultar módulos ajenos. Preservar datos originales, códigos externos, formato del fichero contractual y licencia/avisos legales exigidos; no traducir claves internas ni romper contratos API por cambiar etiquetas.
 - **Candidato de reutilización / diseño:** router, home_screen, field_technician_catalog, componentes y tema; mecanismo l10n y cadenas heredadas.
 - **Aceptación y pruebas:** inventario de cadenas y control de cadenas fijas sin traducir; todos los recorridos habilitados web y móvil, avisos y documentos propios en castellano de España, accesibles y consistentes; pruebas de formatos/validaciones, mensajes traducibles de backend, pantallas ocultas y permisos; cada nuevo módulo debe cumplirlo antes de activación. Excepciones justificadas únicamente por protocolo externo/dato original/licencia o términos técnicos aprobados.
 - **Riesgo/rollback:** clase UI; revertir build/cadenas, mantener persistencia y contratos de datos sin cambios incompatibles.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** localización es-ES, formatos de fecha y número, y pantallas y errores de acceso en castellano, comprobados en la web publicada. Pendiente: el resto de pantallas (unas 3.400 cadenas en inglés), correos, documentos y ocultar módulos ajenos. [PR 6](https://github.com/red-telecom/Mantenimiento/pull/6).
 
 ### MR-051 — Identidad visual y de producto MantenimientoRed
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-001, MR-007, MR-014 · Función propuesta: Producto/Flutter/QA.
+- [ ] **P0 · En curso** · Dependencias: MR-001, MR-007, MR-014 · Función propuesta: Producto/Flutter/QA.
 - **Trabajo:** Nombre comercial y visible definitivo **MantenimientoRed** (exactamente, sin espacio). Sustituir identidad comercial heredada en superficies visibles no legales: nombre, logos/iconos autorizados, favicon, manifest/PWA, título/metadata web, pantalla de acceso, cabeceras, menús, ajustes, app labels/recursos de plataformas objetivo, plantillas de correo/avisos, informes/PDF propios, textos de ayuda, enlaces y datos demo que muestren marca antigua. Eliminar referencias comerciales ajenas en esas superficies; no introducir activos de marca de terceros ni cambiar identificadores internos de paquete/API/almacenamiento sin analizar impacto y ruta de migración. Dominio según ADR-0001. Validar logotipo/estilo propio con el propietario; mientras tanto, marca textual propia segura si procede.
 - **Límite obligatorio:** conservar íntegros, visibles donde corresponda y sin ocultar ni alterar LICENSE Elastic License 2.0, avisos de copyright/licenciante/atribución exigidos, avisos de modificación y demás condiciones aplicables. La solicitud de cambiar la marca de producto no autoriza eliminación de avisos de licencia, sustitución de autoría original ni elusión de mecanismos de licencia. Los avisos legales y la procedencia técnica requerida son excepciones controladas al cambio de identidad comercial.
 - **Candidato de reutilización / diseño:** assets/images, theme, configuración Flutter, web/manifest, runners móviles/escritorio según plataforma, plantillas de email/notificación y documentos; identificar referencias por inventario.
 - **Aceptación y pruebas:** inventario y búsqueda de nombres antiguos/variantes en superficies habilitadas; comprobar web/PWA/móvil, login, cabeceras, correos y documentos propios, instalación limpia y upgrade donde proceda; branding visible MantenimientoRed sin marca comercial heredada salvo avisos legales exigidos. Verificar licencia/notices preservados y no romper deep links, auth, recursos, package IDs o notificaciones; registros sensibles fuera de Git público.
 - **Riesgo/rollback:** clase UI; no alterar licencia ni avisos; rollback de recursos/build si falla el cambio y pruebas de actualización; ninguna migración destructiva de IDs.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** nombre MantenimientoRed en cadenas visibles, título, manifest e iconos; icono provisional de tres nodos pendiente de validar por el propietario. LICENSE intacta y aviso de versión modificada en la ayuda. Pendiente: plantillas de correo y revisión tras iniciar sesión. [PR 6](https://github.com/red-telecom/Mantenimiento/pull/6).
 
 ## Fase 2 — Configuración territorial, red mínima y SLA
 

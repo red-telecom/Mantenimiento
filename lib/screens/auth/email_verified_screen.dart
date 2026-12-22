@@ -30,7 +30,7 @@ class _EmailVerifiedScreenState extends State<EmailVerifiedScreen> {
     if (widget.token == null || widget.token!.isEmpty) {
       setState(() {
         _isVerifying = false;
-        _error = 'Invalid verification link';
+        _error = 'El enlace de verificación no es válido';
       });
       return;
     }
@@ -124,7 +124,7 @@ class _EmailVerifiedScreenState extends State<EmailVerifiedScreen> {
         ),
         const SizedBox(height: 24),
         Text(
-          'Verifying your email...',
+          'Verificando tu correo…',
           style: Theme.of(
             context,
           ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
@@ -132,7 +132,7 @@ class _EmailVerifiedScreenState extends State<EmailVerifiedScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Please wait a moment',
+          'Espera un momento',
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
@@ -157,7 +157,7 @@ class _EmailVerifiedScreenState extends State<EmailVerifiedScreen> {
         ),
         const SizedBox(height: 24),
         Text(
-          'Email Verified!',
+          'Correo verificado',
           style: Theme.of(
             context,
           ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -165,7 +165,7 @@ class _EmailVerifiedScreenState extends State<EmailVerifiedScreen> {
         ),
         const SizedBox(height: 12),
         Text(
-          'Your email has been successfully verified. You can now access all features of FieldFleet.',
+          'Tu correo está verificado. Ya puedes usar MantenimientoRed.',
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
@@ -207,7 +207,7 @@ class _EmailVerifiedScreenState extends State<EmailVerifiedScreen> {
               foregroundColor: Colors.white,
             ),
             child: const Text(
-              'Continue to FieldFleet',
+              'Continuar',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ),
@@ -231,7 +231,7 @@ class _EmailVerifiedScreenState extends State<EmailVerifiedScreen> {
         ),
         const SizedBox(height: 24),
         Text(
-          'Verification Failed',
+          'No se ha podido verificar',
           style: Theme.of(
             context,
           ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -239,7 +239,7 @@ class _EmailVerifiedScreenState extends State<EmailVerifiedScreen> {
         ),
         const SizedBox(height: 12),
         Text(
-          _error ?? 'Something went wrong',
+          _error ?? 'Se ha producido un error',
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
@@ -258,7 +258,7 @@ class _EmailVerifiedScreenState extends State<EmailVerifiedScreen> {
               foregroundColor: Colors.white,
             ),
             child: const Text(
-              'Request New Link',
+              'Pedir otro enlace',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ),
@@ -269,7 +269,7 @@ class _EmailVerifiedScreenState extends State<EmailVerifiedScreen> {
             context.go('/login');
           },
           child: Text(
-            'Back to Login',
+            'Volver al acceso',
             style: TextStyle(color: AppColors.textSecondary),
           ),
         ),

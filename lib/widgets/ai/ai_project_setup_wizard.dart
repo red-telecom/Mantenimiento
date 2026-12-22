@@ -392,7 +392,7 @@ class _AiProjectSetupWizardState extends State<AiProjectSetupWizard> {
         title: const Text('Restart in background?'),
         content: const Text(
           'The current streamed run cannot be transferred mid-generation yet. '
-          'FieldFleet can close this window and start a fresh background job instead.',
+          'MantenimientoRed can close this window and start a fresh background job instead.',
         ),
         actions: [
           TextButton(

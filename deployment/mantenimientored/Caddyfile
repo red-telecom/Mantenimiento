@@ -16,10 +16,12 @@
 
 {$APP_DOMAIN} {
 	import cabeceras
+	# Solo código propio. 'unsafe-inline' lo necesita el paquete printing para imprimir.
+	header Content-Security-Policy "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
 	route {
 		import restringido
 		encode zstd gzip
-		root * /srv/web
+		root * /srv/web/actual
 		try_files {path} /index.html
 		@sincache path / /index.html /flutter_bootstrap.js /flutter_service_worker.js /version.json
 		header @sincache Cache-Control "no-cache"

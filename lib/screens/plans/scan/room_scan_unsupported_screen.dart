@@ -52,7 +52,7 @@ class RoomScanUnsupportedScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 const AppDownloadSection(
                   eyebrow: 'GET THE APP',
-                  title: 'Scan rooms with FieldFleet mobile',
+                  title: 'Scan rooms with MantenimientoRed mobile',
                   body: 'Room scanning uses your phone\'s camera and AR '
                       'runtime. Install the mobile app, sign in with the '
                       'same account, and scans appear in the same project.',

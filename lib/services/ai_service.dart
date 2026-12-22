@@ -525,7 +525,7 @@ class AiService {
     apiKey: String.fromEnvironment('OPENROUTER_API_KEY'),
     extraHeaders: {
       'HTTP-Referer': 'https://example.com',
-      'X-Title': 'FieldFleet',
+      'X-Title': 'MantenimientoRed',
     },
   );
 
@@ -537,13 +537,13 @@ class AiService {
     apiKey: String.fromEnvironment('OPENROUTER_API_KEY'),
     extraHeaders: {
       'HTTP-Referer': 'https://example.com',
-      'X-Title': 'FieldFleet',
+      'X-Title': 'MantenimientoRed',
     },
   );
 
   // 3. Last resort: FieldFleet AI (local llama-server)
   static const _taskfleetAi = AiProviderConfig(
-    name: 'FieldFleet AI',
+    name: 'MantenimientoRed AI',
     baseUrl: 'https://ai.example.com/completion',
     model: null,
     isLlamaServer: true,
@@ -1808,7 +1808,7 @@ Remember: Output ONLY the JSON array. Start your response with [ and end with ].
 
   /// System prompt for general assistant queries
   static const String _assistantSystemPrompt =
-      '''You are a helpful AI assistant for FieldFleet, a construction contractor management application. You help users with:
+      '''You are a helpful AI assistant for MantenimientoRed, a construction contractor management application. You help users with:
 - Understanding their projects, tasks, budgets, and schedules
 - Providing guidance on construction best practices
 - Answering questions about the application features

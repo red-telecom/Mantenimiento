@@ -39,7 +39,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                authProvider.errorMessage ?? 'Failed to send reset email',
+                authProvider.errorMessage ?? 'No se ha podido enviar el correo',
               ),
               backgroundColor: AppColors.error,
             ),
@@ -80,7 +80,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
           const Center(child: LogoWidget(height: 80, showTagline: false)),
           const SizedBox(height: 32),
           Text(
-            'Reset Password',
+            'Restablecer contraseña',
             style: Theme.of(
               context,
             ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -88,7 +88,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Enter your email address and we\'ll send you a link to reset your password.',
+            'Escribe tu correo electrónico y te enviaremos un enlace para restablecer la contraseña.',
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
@@ -96,7 +96,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
           ),
           const SizedBox(height: 32),
           StackedField(
-            label: 'Email',
+            label: 'Correo electrónico',
             child: TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
@@ -106,10 +106,10 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Please enter your email';
+                  return 'Introduce tu correo electrónico';
                 }
                 if (!value.contains('@')) {
-                  return 'Please enter a valid email';
+                  return 'Introduce un correo electrónico válido';
                 }
                 return null;
               },
@@ -129,14 +129,14 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Send Reset Link'),
+                    : const Text('Enviar enlace'),
               );
             },
           ),
           const SizedBox(height: 16),
           TextButton(
             onPressed: () => context.go('/login'),
-            child: const Text('Back to Login'),
+            child: const Text('Volver al acceso'),
           ),
         ],
       ),
@@ -155,7 +155,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
         ),
         const SizedBox(height: 24),
         Text(
-          'Check Your Email',
+          'Revisa tu correo',
           style: Theme.of(
             context,
           ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -163,7 +163,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
         ),
         const SizedBox(height: 16),
         Text(
-          'We\'ve sent a password reset link to ${_emailController.text.trim()}',
+          'Hemos enviado un enlace para restablecer la contraseña a ${_emailController.text.trim()}',
           style: Theme.of(
             context,
           ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
@@ -171,7 +171,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Please check your email and follow the instructions to reset your password.',
+          'Abre el correo y sigue las instrucciones.',
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
@@ -183,7 +183,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
           style: ElevatedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
           ),
-          child: const Text('Back to Login'),
+          child: const Text('Volver al acceso'),
         ),
         const SizedBox(height: 16),
         TextButton(
@@ -192,7 +192,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
               _emailSent = false;
             });
           },
-          child: const Text('Resend Email'),
+          child: const Text('Reenviar correo'),
         ),
       ],
     );

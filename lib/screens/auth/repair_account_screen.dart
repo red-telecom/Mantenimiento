@@ -28,7 +28,7 @@ class RepairAccountScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'FieldFleet no longer supports the old Firebase account repair path. Return to login and continue through the Supabase flow.',
+                'MantenimientoRed no longer supports the old Firebase account repair path. Return to login and continue through the Supabase flow.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 16, color: AppColors.textPrimary),
               ),

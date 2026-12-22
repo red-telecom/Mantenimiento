@@ -78,14 +78,14 @@ class _SignupScreenState extends State<SignupScreen> {
     if (widget.allowSignup) {
       return 'This signup link is reserved for approved creator accounts.';
     }
-    return 'FieldFleet signups are currently closed while the product remains in beta.';
+    return 'MantenimientoRed signups are currently closed while the product remains in beta.';
   }
 
   void _showSignupClosedMessage() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
-          'FieldFleet is in private beta. New accounts require an invitation or a private creator link.',
+          'MantenimientoRed is in private beta. New accounts require an invitation or a private creator link.',
         ),
         backgroundColor: AppColors.warning,
       ),

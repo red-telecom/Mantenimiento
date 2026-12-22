@@ -356,7 +356,7 @@ class _WeekBarChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent =
-        const Color(0xFFF97316); // orange – matches FieldFleet accent
+        const Color(0xFFF97316); // orange – matches MantenimientoRed accent
     final primary = theme.colorScheme.primary;
 
     return BarChart(

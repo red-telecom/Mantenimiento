@@ -26,7 +26,7 @@ class GetTheAppScreen extends StatelessWidget {
       // colors) render dark-on-dark over the chrome background.
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('FieldFleet mobile'),
+        title: const Text('MantenimientoRed mobile'),
         leading: isSignedIn
             ? IconButton(
                 tooltip: 'Back to portal',
@@ -68,7 +68,7 @@ class GetTheAppScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'FieldFleet, on the job site.',
+                  'MantenimientoRed, on the job site.',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -85,7 +85,7 @@ class GetTheAppScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 const AppDownloadSection(
                   eyebrow: 'INSTALL',
-                  title: 'Get the FieldFleet mobile app',
+                  title: 'Get the MantenimientoRed mobile app',
                   body: 'Room scanning, on-site photo capture, time clock '
                       'with GPS, and offline forms — all in your pocket.',
                 ),
@@ -101,7 +101,7 @@ class GetTheAppScreen extends StatelessWidget {
                   icon: Icons.view_in_ar_outlined,
                   title: 'Scan a room',
                   body: 'Walk through a room with your phone camera and '
-                      'FieldFleet generates a 2D floor plan you can edit '
+                      'MantenimientoRed generates a 2D floor plan you can edit '
                       'on either the phone or the web portal.',
                 ),
                 _FeatureRow(

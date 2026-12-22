@@ -130,13 +130,13 @@ class _EmailVerificationPendingScreenState
     final code = _otpController.text.trim();
     if (email.isEmpty) {
       setState(() {
-        _error = 'Missing email address for verification.';
+        _error = 'Falta el correo que hay que verificar.';
       });
       return;
     }
     if (!RegExp(r'^\d{6}$').hasMatch(code)) {
       setState(() {
-        _error = 'Enter the 6-digit verification code from your email.';
+        _error = 'Escribe el código de 6 cifras que has recibido por correo.';
       });
       return;
     }
@@ -179,14 +179,14 @@ class _EmailVerificationPendingScreenState
       setState(() {
         if (message.contains('expired') || message.contains('invalid')) {
           _error =
-              'This code is expired or invalid. If you resent the verification email, use the code from the most recent email.';
+              'El código ha caducado o no es válido. Si pediste otro correo, usa el código más reciente.';
         } else {
           _error = e.message;
         }
       });
     } catch (e) {
       setState(() {
-        _error = 'Failed to verify code. Please try again.';
+        _error = 'No se ha podido verificar el código. Inténtalo de nuevo.';
       });
     } finally {
       if (mounted) {
@@ -222,7 +222,7 @@ class _EmailVerificationPendingScreenState
       AppLogger.error('Failed to send verification email', error: e);
       if (!mounted) return;
       setState(() {
-        _error = 'Failed to send verification email. Please try again.';
+        _error = 'No se ha podido enviar el correo. Inténtalo de nuevo.';
       });
     } finally {
       if (mounted) {
@@ -325,7 +325,7 @@ class _EmailVerificationPendingScreenState
 
                           // Title
                           Text(
-                            'Check your email',
+                            'Revisa tu correo',
                             style: Theme.of(context)
                                 .textTheme
                                 .headlineSmall
@@ -336,7 +336,7 @@ class _EmailVerificationPendingScreenState
 
                           // Subtitle
                           Text(
-                            'We sent a 6-digit verification code to',
+                            'Hemos enviado un código de 6 cifras a',
                             style: Theme.of(context)
                                 .textTheme
                                 .bodyMedium
@@ -377,7 +377,7 @@ class _EmailVerificationPendingScreenState
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
-                                      'Verification email sent! Check your inbox.',
+                                      'Correo enviado. Revisa tu bandeja de entrada.',
                                       style: TextStyle(
                                         color: AppColors.successDark,
                                         fontSize: 14,
@@ -437,21 +437,21 @@ class _EmailVerificationPendingScreenState
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Next steps:',
+                                  'Siguientes pasos:',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                _buildStep('1', 'Open your email inbox'),
+                                _buildStep('1', 'Abre tu correo'),
                                 _buildStep(
                                   '2',
-                                  'Find the email from FieldFleet',
+                                  'Busca el mensaje de MantenimientoRed',
                                 ),
                                 _buildStep(
                                   '3',
-                                  'Copy the 6-digit code and paste it below',
+                                  'Copia el código de 6 cifras y pégalo aquí debajo',
                                 ),
                               ],
                             ),
@@ -470,7 +470,7 @@ class _EmailVerificationPendingScreenState
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   Text(
-                                    'Enter 6-digit verification code',
+                                    'Código de 6 cifras',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w600,
                                       color: AppColors.textPrimary,
@@ -506,7 +506,7 @@ class _EmailVerificationPendingScreenState
                                                 strokeWidth: 2,
                                               ),
                                             )
-                                          : const Text('Verify code'),
+                                          : const Text('Verificar código'),
                                     ),
                                   ),
                                 ],
@@ -537,8 +537,8 @@ class _EmailVerificationPendingScreenState
                                     )
                                   : Text(
                                       _resendCooldown > 0
-                                          ? 'Resend in ${_resendCooldown}s'
-                                          : 'Resend verification email',
+                                          ? 'Reenviar en ${_resendCooldown} s'
+                                          : 'Reenviar correo de verificación',
                                     ),
                             ),
                           ),
@@ -552,7 +552,7 @@ class _EmailVerificationPendingScreenState
                               context.go('/login');
                             },
                             child: Text(
-                              'Sign out and use different email',
+                              'Salir y usar otro correo',
                               style: TextStyle(color: AppColors.textSecondary),
                             ),
                           ),
@@ -572,7 +572,7 @@ class _EmailVerificationPendingScreenState
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                'Waiting for verification...',
+                                'Esperando la verificación…',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textTertiary,
