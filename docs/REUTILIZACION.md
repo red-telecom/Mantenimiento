@@ -1,4 +1,4 @@
-# Reutilización de FieldFleet (MR-006)
+# Reutilización del código de origen (MR-006)
 
 **Fecha:** 2026-12-22. Qué se ha aprovechado del código de origen, qué se ha adaptado y qué es propio. La prueba dinámica es el trabajo `recorrido` de cada CI, que abre las pantallas con sesión iniciada, y las pruebas de `supabase/tests/`.
 
