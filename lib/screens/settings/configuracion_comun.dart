@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../services/supabase/zona_service.dart';
 import '../../utils/user_facing_error.dart';
+import '../../widgets/common/form_popup_footer.dart';
+import '../../widgets/common/form_popup_scaffold.dart';
+import '../../widgets/forms/stacked_field.dart';
 
-// Piezas compartidas por las pantallas de zonas y de SLA.
+// Piezas compartidas por las pantallas de zonas, SLA, incidencias y órdenes.
 
 String fechaIso(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 String fechaCorta(DateTime d) => DateFormat('dd/MM/yyyy').format(d);
@@ -28,7 +32,7 @@ String mensajeDeRechazo(Object error, String accion) {
     '23P01' => 'Se solapa con otro que ya existe.',
     '23514' when !error.message.contains('violates') => error.message,
     '23514' => 'Algún dato no es válido. Revisa las fechas y los horarios.',
-    '42501' => 'No tienes permiso para cambiar esta configuración.',
+    '42501' => 'No tienes permiso para hacer este cambio.',
     _ => UserFacingError.uiMessage(error, action: accion),
   };
 }
@@ -68,3 +72,186 @@ Future<bool> confirmarBorrado(BuildContext context, String nombre) async =>
       ),
     ) ??
     false;
+
+/// Ventana de formulario. [enviar] devuelve un aviso si algo no es válido, o nulo si se ha guardado.
+Future<void> mostrarFormulario(
+  BuildContext context, {
+  required IconData icono,
+  required String titulo,
+  required String boton,
+  required List<Widget> Function(BuildContext, StateSetter) campos,
+  required Future<String?> Function() enviar,
+  required Future<void> Function() luego,
+}) {
+  String? aviso;
+  var ocupado = false;
+  return showFormPopup<void>(
+    context,
+    icon: icono,
+    title: titulo,
+    width: 520,
+    builder: (contexto, desplazamiento) => StatefulBuilder(
+      builder: (contexto, refrescar) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              controller: desplazamiento,
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final c in campos(contexto, refrescar))
+                    Padding(
+                        padding: const EdgeInsets.only(bottom: 16), child: c),
+                  if (aviso != null)
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(aviso!,
+                          style: TextStyle(
+                              color: Theme.of(contexto).colorScheme.error)),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          FormPopupFooter(
+            submitLabel: boton,
+            busy: ocupado,
+            onSubmit: () async {
+              refrescar(() {
+                aviso = null;
+                ocupado = true;
+              });
+              String? resultado;
+              try {
+                resultado = await enviar();
+              } catch (e) {
+                resultado = mensajeDeRechazo(e, 'guardar los cambios');
+              }
+              if (!contexto.mounted) return;
+              if (resultado == null) {
+                Navigator.pop(contexto);
+                await luego();
+              } else {
+                refrescar(() {
+                  aviso = resultado;
+                  ocupado = false;
+                });
+              }
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Widget desplegable(String etiqueta, String? valor, Map<String?, String> opciones,
+        ValueChanged<String?> alCambiar) =>
+    StackedField(
+      label: etiqueta,
+      child: DropdownButtonFormField<String?>(
+        initialValue: valor,
+        isExpanded: true,
+        items: [
+          for (final o in opciones.entries)
+            DropdownMenuItem(value: o.key, child: Text(o.value)),
+          if (!opciones.containsKey(valor))
+            DropdownMenuItem(value: valor, child: const Text('No disponible')),
+        ],
+        onChanged: alCambiar,
+      ),
+    );
+
+Widget botonFecha(BuildContext contexto, String etiqueta, DateTime fecha,
+        ValueChanged<DateTime> alCambiar) =>
+    StackedField(
+      label: etiqueta,
+      child: OutlinedButton.icon(
+        icon: const Icon(Icons.event_outlined),
+        label: Text(fechaCorta(fecha)),
+        onPressed: () async {
+          final f = await pedirFecha(contexto, fecha);
+          if (f != null) alCambiar(f);
+        },
+      ),
+    );
+
+Map<String?, String> opcionesArbol(List<Fila> filas, String vacio) => {
+      null: vacio,
+      for (final n in enArbol(filas))
+        n.fila['id'] as String:
+            '${'   ' * n.profundidad}${n.fila['nombre']}',
+    };
+
+Widget listaConAcciones(List<Fila> filas, Widget Function(Fila) fila, String vacio,
+        List<Widget> acciones) =>
+    ListView(
+      padding: const EdgeInsets.only(bottom: 24),
+      children: [
+        if (acciones.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Wrap(spacing: 8, runSpacing: 8, children: acciones),
+          ),
+        if (filas.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(32),
+            child: Text(vacio, textAlign: TextAlign.center),
+          ),
+        for (final f in filas) fila(f),
+      ],
+    );
+
+String fechaHora(DateTime d) => DateFormat('dd/MM/yyyy HH:mm').format(d);
+
+Widget botonFechaHora(BuildContext contexto, String etiqueta, DateTime? fecha,
+        ValueChanged<DateTime> alCambiar) =>
+    StackedField(
+      label: etiqueta,
+      child: OutlinedButton.icon(
+        icon: const Icon(Icons.schedule_outlined),
+        label: Text(fecha == null ? 'Sin fecha' : fechaHora(fecha)),
+        onPressed: () async {
+          final inicial = fecha ?? DateTime.now();
+          final dia = await pedirFecha(contexto, inicial);
+          if (dia == null || !contexto.mounted) return;
+          final hora = await showTimePicker(
+              context: contexto, initialTime: TimeOfDay.fromDateTime(inicial));
+          if (hora == null) return;
+          alCambiar(
+              DateTime(dia.year, dia.month, dia.day, hora.hour, hora.minute));
+        },
+      ),
+    );
+
+/// Pide un texto. Nulo si se cancela.
+Future<String?> pedirTexto(BuildContext context, String titulo, String etiqueta,
+    {String boton = 'Aceptar'}) async {
+  final texto = TextEditingController();
+  String? resultado;
+  await mostrarFormulario(
+    context,
+    icono: Icons.edit_note_outlined,
+    titulo: titulo,
+    boton: boton,
+    campos: (_, __) => [
+      StackedField(
+          label: etiqueta,
+          child: TextField(controller: texto, autofocus: true, maxLines: 3)),
+    ],
+    enviar: () async {
+      if (texto.text.trim().isEmpty) return 'Escribe algo antes de seguir.';
+      resultado = texto.text.trim();
+      return null;
+    },
+    luego: () async {},
+  );
+  return resultado;
+}
+
+/// Texto de un campo, o nulo si está vacío.
+String? oNulo(TextEditingController c) =>
+    c.text.trim().isEmpty ? null : c.text.trim();

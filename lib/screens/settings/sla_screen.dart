@@ -7,8 +7,6 @@ import '../../providers/auth_provider.dart';
 import '../../services/supabase/sla_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../utils/user_facing_error.dart';
-import '../../widgets/common/form_popup_footer.dart';
-import '../../widgets/common/form_popup_scaffold.dart';
 import '../../widgets/forms/stacked_field.dart';
 import 'configuracion_comun.dart';
 
@@ -95,108 +93,6 @@ class _SlaScreenState extends State<SlaScreen> {
           v['publicada_en'] != null &&
           v['calendario_id'] == calendario['id']));
 
-  /// Ventana de formulario. [enviar] devuelve un aviso si algo no es válido, o nulo si se ha guardado.
-  Future<void> _formulario({
-    required IconData icono,
-    required String titulo,
-    required String boton,
-    required List<Widget> Function(BuildContext, StateSetter) campos,
-    required Future<String?> Function() enviar,
-  }) {
-    String? aviso;
-    var ocupado = false;
-    return showFormPopup<void>(
-      context,
-      icon: icono,
-      title: titulo,
-      width: 520,
-      builder: (contexto, desplazamiento) => StatefulBuilder(
-        builder: (contexto, refrescar) => Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: SingleChildScrollView(
-                controller: desplazamiento,
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final c in campos(contexto, refrescar))
-                      Padding(
-                          padding: const EdgeInsets.only(bottom: 16), child: c),
-                    if (aviso != null)
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(aviso!,
-                            style: TextStyle(
-                                color: Theme.of(contexto).colorScheme.error)),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            FormPopupFooter(
-              submitLabel: boton,
-              busy: ocupado,
-              onSubmit: () async {
-                refrescar(() {
-                  aviso = null;
-                  ocupado = true;
-                });
-                String? resultado;
-                try {
-                  resultado = await enviar();
-                } catch (e) {
-                  resultado = mensajeDeRechazo(e, 'guardar los cambios');
-                }
-                if (!contexto.mounted) return;
-                if (resultado == null) {
-                  Navigator.pop(contexto);
-                  await _cargar();
-                } else {
-                  refrescar(() {
-                    aviso = resultado;
-                    ocupado = false;
-                  });
-                }
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _desplegable(String etiqueta, String? valor, Map<String?, String> opciones,
-          ValueChanged<String?> alCambiar) =>
-      StackedField(
-        label: etiqueta,
-        child: DropdownButtonFormField<String?>(
-          initialValue: valor,
-          isExpanded: true,
-          items: [
-            for (final o in opciones.entries)
-              DropdownMenuItem(value: o.key, child: Text(o.value)),
-          ],
-          onChanged: alCambiar,
-        ),
-      );
-
-  Widget _botonFecha(BuildContext contexto, String etiqueta, DateTime fecha,
-          ValueChanged<DateTime> alCambiar) =>
-      StackedField(
-        label: etiqueta,
-        child: OutlinedButton.icon(
-          icon: const Icon(Icons.event_outlined),
-          label: Text(fechaCorta(fecha)),
-          onPressed: () async {
-            final f = await pedirFecha(contexto, fecha);
-            if (f != null) alCambiar(f);
-          },
-        ),
-      );
-
   Widget _interruptorActivo(bool valor, ValueChanged<bool> alCambiar) =>
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
@@ -206,13 +102,6 @@ class _SlaScreenState extends State<SlaScreen> {
         value: valor,
         onChanged: alCambiar,
       );
-
-  Map<String?, String> _opcionesArbol(List<Fila> filas, String vacio) => {
-        null: vacio,
-        for (final n in enArbol(filas))
-          n.fila['id'] as String:
-              '${'   ' * n.profundidad}${n.fila['nombre']}',
-      };
 
   Map<String?, String> get _opcionesPrioridad => {
         null: 'Cualquier prioridad',
@@ -232,7 +121,9 @@ class _SlaScreenState extends State<SlaScreen> {
       for (var d = 1; d <= 7; d++)
         TextEditingController(text: c == null ? '' : _textoDia(c, d)),
     ];
-    await _formulario(
+    await mostrarFormulario(
+      context,
+      luego: _cargar,
       icono: Icons.calendar_month_outlined,
       titulo: c == null ? 'Nuevo calendario' : 'Editar calendario',
       boton: c == null ? 'Crear' : 'Guardar',
@@ -306,12 +197,14 @@ class _SlaScreenState extends State<SlaScreen> {
   Future<void> _anadirFestivo(Fila c) async {
     final nombre = TextEditingController();
     var fecha = DateTime.now();
-    await _formulario(
+    await mostrarFormulario(
+      context,
+      luego: _cargar,
       icono: Icons.event_busy_outlined,
       titulo: 'Festivo en ${c['nombre']}',
       boton: 'Añadir',
       campos: (contexto, refrescar) => [
-        _botonFecha(
+        botonFecha(
             contexto, 'Fecha', fecha, (f) => refrescar(() => fecha = f)),
         StackedField(
             label: 'Nombre (opcional)', child: TextField(controller: nombre)),
@@ -392,7 +285,9 @@ class _SlaScreenState extends State<SlaScreen> {
     final descripcion =
         TextEditingController(text: p?['descripcion'] as String?);
     var activa = p?['activa'] as bool? ?? true;
-    await _formulario(
+    await mostrarFormulario(
+      context,
+      luego: _cargar,
       icono: Icons.timer_outlined,
       titulo: p == null ? 'Nueva política' : 'Editar política',
       boton: p == null ? 'Crear' : 'Guardar',
@@ -443,14 +338,16 @@ class _SlaScreenState extends State<SlaScreen> {
     var desde = fecha == null
         ? DateUtils.dateOnly(DateTime.now())
         : DateTime.parse(fecha).toLocal();
-    await _formulario(
+    await mostrarFormulario(
+      context,
+      luego: _cargar,
       icono: Icons.timer_outlined,
       titulo: borrador == null
           ? 'Nueva versión de ${politica['nombre']}'
           : 'Borrador de ${politica['nombre']}',
       boton: 'Guardar borrador',
       campos: (contexto, refrescar) => [
-        _desplegable(
+        desplegable(
             'Calendario',
             calendario,
             {
@@ -459,7 +356,7 @@ class _SlaScreenState extends State<SlaScreen> {
                   c['id'] as String: c['nombre'] as String
             },
             (v) => refrescar(() => calendario = v)),
-        _botonFecha(contexto, 'Se aplica desde', desde,
+        botonFecha(contexto, 'Se aplica desde', desde,
             (f) => refrescar(() => desde = f)),
         const Text(
             'Plazos en horas, por ejemplo 4 o 0:30. Deja vacío lo que no se mida.'),
@@ -580,12 +477,14 @@ class _SlaScreenState extends State<SlaScreen> {
   Future<void> _nuevaRegla() async {
     String? politica, zona, tipo, prioridad;
     var desde = DateTime.now();
-    await _formulario(
+    await mostrarFormulario(
+      context,
+      luego: _cargar,
       icono: Icons.rule_outlined,
       titulo: 'Nueva regla',
       boton: 'Crear',
       campos: (contexto, refrescar) => [
-        _desplegable(
+        desplegable(
             'Política',
             politica,
             {
@@ -593,13 +492,13 @@ class _SlaScreenState extends State<SlaScreen> {
                 if (p['activa'] == true) p['id'] as String: p['nombre'] as String
             },
             (v) => politica = v),
-        _desplegable('Zona', zona, _opcionesArbol(_zonas, 'Cualquier zona'),
+        desplegable('Zona', zona, opcionesArbol(_zonas, 'Cualquier zona'),
             (v) => zona = v),
-        _desplegable('Infraestructura', tipo,
-            _opcionesArbol(_tipos, 'Cualquier infraestructura'), (v) => tipo = v),
-        _desplegable('Prioridad', prioridad, _opcionesPrioridad,
+        desplegable('Infraestructura', tipo,
+            opcionesArbol(_tipos, 'Cualquier infraestructura'), (v) => tipo = v),
+        desplegable('Prioridad', prioridad, _opcionesPrioridad,
             (v) => prioridad = v),
-        _botonFecha(contexto, 'Vigente desde', desde,
+        botonFecha(contexto, 'Vigente desde', desde,
             (f) => refrescar(() => desde = f)),
       ],
       enviar: () async {
@@ -719,16 +618,16 @@ class _SlaScreenState extends State<SlaScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _desplegable('Zona', zona,
-                        _opcionesArbol(_zonas, 'Sin zona'), (v) => zona = v),
+                    desplegable('Zona', zona,
+                        opcionesArbol(_zonas, 'Sin zona'), (v) => zona = v),
                     const SizedBox(height: 16),
-                    _desplegable(
+                    desplegable(
                         'Infraestructura',
                         tipo,
-                        _opcionesArbol(_tipos, 'Sin infraestructura'),
+                        opcionesArbol(_tipos, 'Sin infraestructura'),
                         (v) => tipo = v),
                     const SizedBox(height: 16),
-                    _desplegable(
+                    desplegable(
                         'Prioridad',
                         prioridad,
                         {..._opcionesPrioridad, null: 'Sin prioridad'},
@@ -760,25 +659,6 @@ class _SlaScreenState extends State<SlaScreen> {
     );
   }
 
-  Widget _lista(List<Fila> filas, Widget Function(Fila) fila, String vacio,
-          List<Widget> acciones) =>
-      ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          if (acciones.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Wrap(spacing: 8, runSpacing: 8, children: acciones),
-            ),
-          if (filas.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(32),
-              child: Text(vacio, textAlign: TextAlign.center),
-            ),
-          for (final f in filas) fila(f),
-        ],
-      );
-
   Widget _boton(String texto, VoidCallback accion) => FilledButton.icon(
       icon: const Icon(Icons.add), label: Text(texto), onPressed: accion);
 
@@ -804,12 +684,12 @@ class _SlaScreenState extends State<SlaScreen> {
     } else {
       cuerpo = TabBarView(
         children: [
-          _lista(
+          listaConAcciones(
               _politicas!,
               _filaPolitica,
               'Todavía no hay políticas. Crea antes un calendario y después la política con sus plazos.',
               [if (_puedeEditar) _boton('Política', _editarPolitica)]),
-          _lista(
+          listaConAcciones(
               _reglas,
               _filaRegla,
               'Todavía no hay reglas: ningún aviso tendría plazo.',
@@ -820,7 +700,7 @@ class _SlaScreenState extends State<SlaScreen> {
                     label: const Text('Comprobar'),
                     onPressed: _comprobar),
               ]),
-          _lista(_calendarios, _filaCalendario, 'Todavía no hay calendarios.',
+          listaConAcciones(_calendarios, _filaCalendario, 'Todavía no hay calendarios.',
               [if (_puedeEditar) _boton('Calendario', _editarCalendario)]),
         ],
       );

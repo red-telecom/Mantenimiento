@@ -1,0 +1,247 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'zona_service.dart';
+
+const estadosIncidencia = {
+  'abierta': 'Abierta',
+  'en_curso': 'En curso',
+  'en_pausa': 'En pausa',
+  'restablecida': 'Servicio restablecido',
+  'cerrada': 'Cerrada',
+  'anulada': 'Anulada',
+};
+
+/// Cambios que admite cada estado, con el texto del botón. La base de datos aplica las mismas reglas.
+const cambiosIncidencia = {
+  'abierta': {
+    'en_curso': 'Empezar',
+    'restablecida': 'Servicio restablecido',
+    'en_pausa': 'Pausar',
+    'anulada': 'Anular',
+  },
+  'en_curso': {
+    'restablecida': 'Servicio restablecido',
+    'en_pausa': 'Pausar',
+    'anulada': 'Anular',
+  },
+  'en_pausa': {
+    'en_curso': 'Reanudar',
+    'restablecida': 'Servicio restablecido',
+    'anulada': 'Anular',
+  },
+  'restablecida': {'cerrada': 'Cerrar', 'en_curso': 'Reabrir'},
+  'cerrada': {'en_curso': 'Reabrir'},
+};
+
+bool pideMotivo(String desde, String hasta) =>
+    hasta == 'en_pausa' ||
+    hasta == 'anulada' ||
+    (hasta == 'en_curso' && (desde == 'restablecida' || desde == 'cerrada'));
+
+const clasesActivo = {
+  'nodo': 'Nodo',
+  'tramo': 'Tramo',
+  'elemento': 'Elemento',
+};
+
+const estadosActivo = {
+  'previsto': 'Previsto',
+  'en_servicio': 'En servicio',
+  'fuera_de_servicio': 'Fuera de servicio',
+  'retirado': 'Retirado',
+};
+
+const estadosTicket = {
+  'por_revisar': 'Por revisar',
+  'revisado': 'Revisado',
+  'descartado': 'Descartado',
+};
+
+DateTime? fechaDe(Object? valor) =>
+    valor == null ? null : DateTime.parse(valor as String).toLocal();
+
+List<Fila> hijas(Fila fila, String clave) =>
+    ((fila[clave] ?? const []) as List).cast<Fila>();
+
+/// Plazo sin cumplir que vence antes, o nulo si no hay ninguno corriendo.
+Fila? proximoPlazo(Iterable<Fila> plazos) {
+  Fila? primero;
+  for (final p in plazos) {
+    if (p['cumplido_en'] != null || p['vence_en'] == null) continue;
+    if (primero == null ||
+        fechaDe(p['vence_en'])!.isBefore(fechaDe(primero['vence_en'])!)) {
+      primero = p;
+    }
+  }
+  return primero;
+}
+
+/// «Vence en 1 h 20 min» o «Vencido hace 2 d 3 h».
+String textoVencimiento(DateTime vence, DateTime ahora) {
+  final falta = vence.difference(ahora);
+  final m = falta.inMinutes.abs();
+  final d = m ~/ 1440, h = m % 1440 ~/ 60, min = m % 60;
+  final cuanto = m == 0
+      ? 'menos de un minuto'
+      : [
+          if (d > 0) '$d d',
+          if (h > 0) '$h h',
+          if (d == 0 && min > 0) '$min min',
+        ].join(' ');
+  return falta.isNegative ? 'Vencido hace $cuanto' : 'Vence en $cuanto';
+}
+
+typedef Catalogos = ({
+  List<Fila> zonas,
+  List<Fila> tipos,
+  List<Fila> activos,
+  Map<String?, String> proyectos,
+  Map<String?, String> personas,
+  Map<String?, String> contratas,
+});
+
+/// Incidencias, tickets del operador e infraestructura de red (MR-018, MR-023, MR-025).
+/// Las reglas y los permisos los aplica la base de datos.
+class IncidenciaService {
+  IncidenciaService(this.empresa);
+
+  final String empresa;
+  final _bd = Supabase.instance.client;
+
+  Future<bool> gestiona() async =>
+      await _bd.rpc('gestiona_incidencias', params: {'p_workspace': empresa})
+          as bool? ??
+      false;
+
+  /// shortcut: muestra las 200 últimas de las terminadas; paginar cuando se queden cortas.
+  Future<List<Fila>> incidencias({required bool terminadas}) => _bd
+      .from('incidencias')
+      .select('*, incidencia_plazos(*)')
+      .eq('workspace_id', empresa)
+      .inFilter(
+          'estado',
+          terminadas
+              ? const ['cerrada', 'anulada']
+              : const ['abierta', 'en_curso', 'en_pausa', 'restablecida'])
+      .order('numero', ascending: false)
+      .limit(terminadas ? 200 : 1000);
+
+  Future<Fila?> incidencia(String id) => _bd
+      .from('incidencias')
+      .select('*, incidencia_plazos(*), incidencia_pausas(*), '
+          'incidencia_eventos(*), incidencia_activos(activo_id), '
+          'tickets(id, origen, id_externo), '
+          'work_orders(id, number, title, status, assigned_to)')
+      .eq('id', id)
+      .maybeSingle();
+
+  Future<String> crear(Fila datos) async => (await _bd
+      .from('incidencias')
+      .insert({...datos, 'workspace_id': empresa})
+      .select('id')
+      .single())['id'] as String;
+
+  Future<void> modificar(String id, Fila datos) =>
+      _bd.from('incidencias').update(datos).eq('id', id);
+
+  Future<void> cambiarEstado(String id, String estado, String? motivo) =>
+      _bd.rpc('incidencia_cambiar_estado', params: {
+        'p_incidencia': id,
+        'p_estado': estado,
+        'p_motivo': motivo,
+      });
+
+  Future<void> cumplir(String id, String objetivo, DateTime momento) =>
+      _bd.rpc('incidencia_cumplir', params: {
+        'p_incidencia': id,
+        'p_objetivo': objetivo,
+        'p_momento': momento.toUtc().toIso8601String(),
+      });
+
+  Future<void> aplicarSla(String id) =>
+      _bd.rpc('incidencia_aplicar_sla', params: {'p_incidencia': id});
+
+  Future<void> vincularActivo(String id, String activo, bool incluir) => incluir
+      ? _bd.from('incidencia_activos').insert({
+          'workspace_id': empresa,
+          'incidencia_id': id,
+          'activo_id': activo,
+        })
+      : _bd
+          .from('incidencia_activos')
+          .delete()
+          .eq('incidencia_id', id)
+          .eq('activo_id', activo);
+
+  Future<List<Fila>> tickets() => _bd
+      .from('tickets')
+      .select('*, ticket_versiones(*), incidencias(id, numero, estado)')
+      .eq('workspace_id', empresa)
+      .order('updated_at', ascending: false)
+      .limit(200);
+
+  /// Devuelve «nuevo», «repetido» o «reenvio».
+  Future<String> registrarTicket(
+      String origen, String? externo, String asunto, String contenido) async {
+    final filas = await _bd.rpc('ticket_registrar', params: {
+      'p_workspace': empresa,
+      'p_origen': origen,
+      'p_id_externo': externo,
+      'p_asunto': asunto,
+      'p_contenido': contenido,
+    }) as List;
+    return (filas.single as Map)['resultado'] as String;
+  }
+
+  Future<List<Fila>> activos() => _bd
+      .from('activos_red')
+      .select()
+      .eq('workspace_id', empresa)
+      .order('codigo');
+
+  Future<Map<String?, String>> _nombres(String tabla, String campo) async => {
+        for (final f in await _bd
+            .from(tabla)
+            .select('id, $campo')
+            .eq('workspace_id', empresa)
+            .order(campo))
+          f['id'] as String: f[campo] as String? ?? 'Sin nombre',
+      };
+
+  Future<Map<String?, String>> _personas() async {
+    final miembros = await _bd
+        .from('workspace_members')
+        .select('user_id')
+        .eq('workspace_id', empresa);
+    final personas = await _bd
+        .from('users')
+        .select('id, display_name, email')
+        .inFilter('id', [for (final m in miembros) m['user_id'] as String])
+        .order('display_name');
+    return {
+      for (final p in personas)
+        p['id'] as String:
+            (p['display_name'] ?? p['email'] ?? 'Sin nombre') as String,
+    };
+  }
+
+  Future<Catalogos> catalogos() async {
+    final zonas = ZonaService(empresa);
+    final (z, t, a, p, m, c) = await (
+      zonas.zonas(),
+      zonas.tipos(),
+      activos(),
+      _nombres('projects', 'name'),
+      _personas(),
+      _nombres('vendors', 'company_name'),
+    ).wait;
+    return (
+      zonas: z,
+      tipos: t,
+      activos: a,
+      proyectos: p,
+      personas: m,
+      contratas: c,
+    );
+  }
+}

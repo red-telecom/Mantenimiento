@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+
+import '../../models/work_order.dart';
+import '../../services/service_locator.dart';
+import '../../services/supabase/incidencia_service.dart';
+import '../../services/supabase/zona_service.dart';
+import '../../widgets/forms/stacked_field.dart';
+import '../settings/configuracion_comun.dart';
+
+Map<String?, String> get opcionesPrioridad =>
+    {for (final p in WorkOrderPriority.values) p.wireValue: p.label};
+
+/// Crea o modifica una orden de trabajo. Con [incidencia], la orden nueva queda vinculada a ella.
+Future<void> editarOrden(
+  BuildContext context, {
+  required String empresa,
+  required Catalogos catalogos,
+  required Future<void> Function() luego,
+  Fila? orden,
+  Fila? incidencia,
+}) {
+  final titulo = TextEditingController(
+      text: (orden?['title'] ?? incidencia?['titulo']) as String?);
+  final trabajo =
+      TextEditingController(text: orden?['scope_of_work'] as String?);
+  final lugar = TextEditingController(text: orden?['location'] as String?);
+  var proyecto = (orden?['project_id'] ??
+      incidencia?['project_id'] ??
+      (catalogos.proyectos.length == 1
+          ? catalogos.proyectos.keys.single
+          : null)) as String?;
+  var persona = orden?['assigned_to'] as String?;
+  var contrata = orden?['vendor_id'] as String?;
+  var prioridad =
+      (orden?['priority'] ?? incidencia?['prioridad'] ?? 'normal') as String;
+  var desde = fechaDe(orden?['scheduled_start']);
+  var hasta = fechaDe(orden?['scheduled_end']);
+  return mostrarFormulario(
+    context,
+    icono: Icons.assignment_outlined,
+    titulo: orden == null ? 'Nueva orden de trabajo' : 'Editar orden',
+    boton: orden == null ? 'Crear' : 'Guardar',
+    campos: (contexto, refrescar) => [
+      if (catalogos.proyectos.isEmpty)
+        const Text('Crea antes un proyecto: toda orden pertenece a uno.'),
+      StackedField(
+          label: 'Título',
+          child: TextField(controller: titulo, autofocus: true)),
+      StackedField(
+          label: 'Trabajo que hay que hacer',
+          child: TextField(controller: trabajo, maxLines: 4)),
+      if (orden == null)
+        desplegable(
+            'Proyecto',
+            proyecto,
+            {null: 'Elige un proyecto', ...catalogos.proyectos},
+            (v) => proyecto = v),
+      desplegable('Persona asignada', persona,
+          {null: 'Sin asignar', ...catalogos.personas}, (v) => persona = v),
+      desplegable('Contrata', contrata,
+          {null: 'Personal propio', ...catalogos.contratas}, (v) => contrata = v),
+      desplegable('Prioridad', prioridad, opcionesPrioridad,
+          (v) => prioridad = v ?? prioridad),
+      StackedField(label: 'Lugar', child: TextField(controller: lugar)),
+      botonFechaHora(contexto, 'Inicio previsto', desde,
+          (f) => refrescar(() => desde = f)),
+      botonFechaHora(
+          contexto, 'Fin previsto', hasta, (f) => refrescar(() => hasta = f)),
+    ],
+    enviar: () async {
+      if (titulo.text.trim().isEmpty) return 'Escribe un título.';
+      if (proyecto == null) return 'Elige un proyecto.';
+      if (desde != null && hasta != null && hasta!.isBefore(desde!)) {
+        return 'El fin previsto es anterior al inicio.';
+      }
+      final servicio = ServiceLocator.workOrderService;
+      if (orden == null) {
+        await servicio.create(
+          workspaceId: empresa,
+          projectId: proyecto!,
+          title: titulo.text.trim(),
+          scopeOfWork: oNulo(trabajo),
+          priority: WorkOrderPriority.fromWire(prioridad),
+          assignedTo: persona,
+          vendorId: contrata,
+          location: oNulo(lugar),
+          scheduledStart: desde,
+          scheduledEnd: hasta,
+          incidenciaId: incidencia?['id'] as String?,
+        );
+      } else {
+        await servicio.update(orden['id'] as String, {
+          'title': titulo.text.trim(),
+          'scope_of_work': oNulo(trabajo),
+          'priority': prioridad,
+          'assigned_to': persona,
+          'vendor_id': contrata,
+          'location': oNulo(lugar),
+          'scheduled_start': desde?.toUtc().toIso8601String(),
+          'scheduled_end': hasta?.toUtc().toIso8601String(),
+        });
+      }
+      return null;
+    },
+    luego: luego,
+  );
+}

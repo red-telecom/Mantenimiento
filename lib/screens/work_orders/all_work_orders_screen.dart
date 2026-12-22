@@ -6,12 +6,16 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/modulos.dart';
 import '../../models/work_order.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/service_locator.dart';
+import '../../services/supabase/incidencia_service.dart';
 import '../../theme/theme.dart';
 import '../../utils/user_facing_error.dart';
 import '../../widgets/common/list_skeleton.dart';
+import '../settings/configuracion_comun.dart';
+import 'orden_formulario.dart';
 
 class AllWorkOrdersScreen extends StatefulWidget {
   const AllWorkOrdersScreen({super.key});
@@ -24,6 +28,28 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
   final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
   final _dateFmt = DateFormat.MMMd();
   WorkOrderStatus? _statusFilter;
+  IncidenciaService? _servicio;
+  bool _gestiona = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final empresa = context.read<AuthProvider>().appUser?.currentWorkspaceId;
+    if (empresa == null) return;
+    _servicio = IncidenciaService(empresa);
+    _servicio!.gestiona().then((v) {
+      if (mounted) setState(() => _gestiona = v);
+    }, onError: (_) {}); // sin respuesta no se ofrece crear
+  }
+
+  Future<void> _nueva() => aplicarCambio(context, () async {
+        final catalogos = await _servicio!.catalogos();
+        if (!mounted) return;
+        await editarOrden(context,
+            empresa: _servicio!.empresa,
+            catalogos: catalogos,
+            luego: () async {});
+      }, 'abrir el formulario', luego: () async {});
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +76,13 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
           ),
         ],
       ),
+      floatingActionButton: _gestiona
+          ? FloatingActionButton.extended(
+              icon: const Icon(Icons.add),
+              label: const Text('Orden'),
+              onPressed: _nueva,
+            )
+          : null,
       body: StreamBuilder<List<WorkOrder>>(
         stream: ServiceLocator.workOrderService.watchByWorkspace(workspaceId),
         builder: (context, snap) {
@@ -86,11 +119,7 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
       borderRadius: BorderRadius.circular(AppRadius.sm),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.sm),
-        onTap: () {
-          final segment = w.kind == 'rental' ? 'rentals' : 'materials';
-          context.go(
-              '/projects/${w.projectId}?tab=purchase-orders&segment=$segment');
-        },
+        onTap: () => context.go('/work-orders/${w.id}'),
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -161,7 +190,8 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(_currency.format(w.totalAmount),
+                  if (finanzasVisibles)
+                    Text(_currency.format(w.totalAmount),
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   if (w.scheduledStart != null)
                     Text(_dateFmt.format(w.scheduledStart!),

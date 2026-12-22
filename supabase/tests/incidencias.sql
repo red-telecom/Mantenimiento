@@ -83,6 +83,9 @@ select pg_temp.igual('se anota un objetivo aunque no tenga plazo', 'nulo', pg_te
 select pg_temp.rechaza('anotar dos veces', $$select incidencia_cumplir(pg_temp.u(20), 'respuesta')$$);
 select pg_temp.rechaza('anotar antes del inicio', $$select incidencia_cumplir(pg_temp.u(20), 'definitivo', now() - interval '1 day')$$);
 insert into work_orders(id, workspace_id, project_id, incidencia_id, number, title) values (pg_temp.u(40), pg_temp.u(2), pg_temp.u(3), pg_temp.u(20), 'OT-1', 'a'), (pg_temp.u(41), pg_temp.u(2), pg_temp.u(3), pg_temp.u(20), 'OT-2', 'b');
+insert into work_orders(id, workspace_id, project_id, title, number) values (pg_temp.u(42), pg_temp.u(2), pg_temp.u(3), 'sin número', '');
+select pg_temp.igual('la base de datos numera las órdenes', 'OT-00003', (select number from work_orders where id = pg_temp.u(42)));
+select pg_temp.rechaza('número de orden repetido', $$insert into work_orders(workspace_id, project_id, number, title) values (pg_temp.u(2), pg_temp.u(3), 'OT-00003', 'x')$$);
 update work_orders set status = 'cancelled' where id = pg_temp.u(40);
 select pg_temp.igual('terminar una orden no cambia la incidencia', 'en_curso 90', (pg_temp.inc(20)).estado || ' ' || pg_temp.vence(20, 'restablecimiento'));
 select pg_temp.rechaza('cerrar sin restablecer', $$select incidencia_cambiar_estado(pg_temp.u(20), 'cerrada')$$);

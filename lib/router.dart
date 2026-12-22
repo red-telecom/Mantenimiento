@@ -71,7 +71,10 @@ import 'screens/settings/customer_type_management_screen.dart';
 import 'screens/settings/file_tag_manager_screen.dart';
 import 'screens/settings/custom_fields_screen.dart';
 import 'screens/settings/vendor_type_management_screen.dart';
+import 'screens/incidencias/incidencia_screen.dart';
+import 'screens/incidencias/incidencias_screen.dart';
 import 'screens/settings/sla_screen.dart';
+import 'screens/work_orders/orden_screen.dart';
 import 'screens/settings/zonas_screen.dart';
 import 'screens/settings/document_numbering_settings_screen.dart';
 import 'screens/messages/messages_list_screen.dart';
@@ -719,6 +722,8 @@ class AppRouter {
               selectedIndex = 23; // Opportunities (P2-1 pipeline)
             } else if (location.startsWith('/work-orders')) {
               selectedIndex = 24;
+            } else if (location.startsWith('/incidents')) {
+              selectedIndex = 25;
             } else if (location.startsWith('/customers')) {
               selectedIndex = 4; // Customers
             } else if (location == '/financials' ||
@@ -858,6 +863,25 @@ class AppRouter {
               path: '/work-orders',
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: AllWorkOrdersScreen()),
+            ),
+            GoRoute(
+              path: '/work-orders/:id',
+              pageBuilder: (context, state) => NoTransitionPage(
+                key: state.pageKey,
+                child: OrdenScreen(id: state.pathParameters['id']!),
+              ),
+            ),
+            GoRoute(
+              path: '/incidents',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: IncidenciasScreen()),
+            ),
+            GoRoute(
+              path: '/incidents/:id',
+              pageBuilder: (context, state) => NoTransitionPage(
+                key: state.pageKey,
+                child: IncidenciaScreen(id: state.pathParameters['id']!),
+              ),
             ),
             GoRoute(
               path: '/subcontracts',
