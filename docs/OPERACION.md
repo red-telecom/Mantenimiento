@@ -24,4 +24,4 @@ Los scripts están en [`deployment/mantenimientored/`](../deployment/mantenimien
 
 ## Correo
 
-`sudo ./correo.sh` pide servidor, puerto, usuario, contraseña y remitente; `sudo ./correo.sh --probar correo@dominio` envía una prueba. El servicio de correo incluido con el dominio solo admite redirecciones: hace falta un buzón autorizado que ya exista.
+`sudo ./correo.sh` pide servidor, puerto, usuario, contraseña, remitente y el correo que recibe los avisos de fallo; `sudo ./correo.sh --probar correo@dominio` envía una prueba. El servicio de correo incluido con el dominio solo admite redirecciones: hace falta un buzón autorizado que ya exista.
