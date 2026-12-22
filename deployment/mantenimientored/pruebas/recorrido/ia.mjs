@@ -44,6 +44,10 @@ for (const f of ['consulta', 'clasificacion', 'informes', 'documental', 'vision'
 await funcion('diagnostico', 'operador:ensayo-pago', { permite_pago: true });
 await funcion('busqueda', 'propia:ensayo-vectores', { capacidades: ['vectores'], similitud: 0.5 });
 
+// La tarea del servidor trae el cambio de moneda y calcula el índice de búsqueda por significado.
+const tarea = execFileSync('sudo', ['../../ia.sh']).toString();
+assert.match(tarea, /"cambio":"20/); assert.match(tarea, /"vectores":[1-9]/);
+
 // Consulta con cita; la cita inventada se quita y repetir no vuelve a llamar.
 const pregunta = 'reflectometría de enlaces troncales';
 const q = await iaBien(tecnico, 'buscar', { pregunta });
@@ -70,8 +74,6 @@ assert.ok(!JSON.stringify(await bien(admin, 'ia_detalle', periodo)).includes('mu
 const c = await iaBien(admin, 'clasificar', { peticion: randomUUID(), texto: 'Corte de fibra en la troncal' });
 assert.equal(c.prioridad, 'high'); assert.ok(c.tipo_id);
 assert.match((await iaBien(admin, 'informe', { peticion: randomUUID(), incidencia: 'dddddddd-0000-4000-8000-000000000011' })).texto, /Resumen/);
-assert.match(execFileSync('sudo', ['../../ia.sh']).toString(), /"vectores":[1-9]/);
-assert.ok((await iaBien(admin, 'buscar', { pregunta })).fuentes.length, 'busca también por significado');
 
 // Una dirección interna no sirve como proveedor.
 const interna = await bien(admin, 'ia_guardar_conexion', { p_workspace, p_id: null, p: { tipo: 'compatible', gestion: 'propia', nombre: 'Interna', url: 'http://kong:8000' } });
