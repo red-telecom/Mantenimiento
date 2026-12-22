@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Configura el SMTP de invitaciones, recuperación de contraseña y avisos. Los datos los escribe quien administra; la
-# contraseña no se muestra ni pasa por la línea de órdenes. Uso: sudo ./correo.sh   (prueba: sudo ./correo.sh --probar correo@dominio)
+# contraseña no se muestra ni pasa por la línea de órdenes. Uso: sudo ./correo.sh
+# Prueba: sudo ./correo.sh --probar correo@dominio. Aviso a quien administra: texto | sudo ./correo.sh --avisar asunto
 set -euo pipefail
 umask 077
 cd "${BASE:-/opt/mantenimientored}/supabase"
@@ -10,11 +11,16 @@ poner() { # entre comillas simples: Docker Compose no interpreta $ ni # dentro
   cat .env.tmp > .env; rm .env.tmp
 }
 
-if [ "${1:-}" = --probar ]; then
-  destino=${2:?indica el correo de destino}
+if [ "${1:-}" = --probar ] || [ "${1:-}" = --avisar ]; then
+  if [ "$1" = --probar ]; then
+    destino=${2:?indica el correo de destino}; asunto='Prueba de correo de MantenimientoRed'; texto='El correo de MantenimientoRed funciona.'
+  else
+    destino=$(val CORREO_AVISOS); asunto="MantenimientoRed: ${2:?indica el asunto}"; texto=$(cat)
+    [ -n "$destino" ] || { echo 'Sin aviso: falta CORREO_AVISOS (sudo ./correo.sh)' >&2; exit 1; }
+  fi
   protocolo=smtp; [ "$(val SMTP_PORT)" != 465 ] || protocolo=smtps
   tls=(--ssl-reqd); [ "$(val SMTP_HOST)" != supabase-mail ] || tls=()
-  printf 'From: MantenimientoRed <%s>\r\nTo: %s\r\nSubject: Prueba de correo de MantenimientoRed\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nEl correo de MantenimientoRed funciona.\r\n' "$(val SMTP_ADMIN_EMAIL)" "$destino" |
+  printf 'From: MantenimientoRed <%s>\r\nTo: %s\r\nSubject: %s\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n%s\r\n' "$(val SMTP_ADMIN_EMAIL)" "$destino" "$asunto" "$texto" |
     curl -sS "${tls[@]}" --url "$protocolo://$(val SMTP_HOST):$(val SMTP_PORT)" --mail-from "$(val SMTP_ADMIN_EMAIL)" --mail-rcpt "$destino" -T - \
       -K <(u=$(val SMTP_USER):$(val SMTP_PASS); u=${u//\\/\\\\}; printf 'user = "%s"\n' "${u//\"/\\\"}")
   echo "Enviado a $destino"
@@ -26,8 +32,9 @@ read -rp 'Puerto (587 o 465): ' puerto
 read -rp 'Usuario: ' usuario
 read -rsp 'Contraseña (no se ve al escribir): ' clave; echo
 read -rp 'Dirección remitente: ' remitente
-[[ $host =~ ^[A-Za-z0-9.-]+$ && $puerto =~ ^[0-9]+$ && $remitente == *@*.* ]] || { echo 'Servidor, puerto o remitente no válidos' >&2; exit 1; }
-[[ $usuario$clave$remitente != *\'* ]] || { echo "No se admite la comilla simple (')" >&2; exit 1; }
-poner SMTP_HOST "$host"; poner SMTP_PORT "$puerto"; poner SMTP_USER "$usuario"; poner SMTP_PASS "$clave"; poner SMTP_ADMIN_EMAIL "$remitente"
+read -rp 'Correo que recibe los avisos de fallo: ' avisos
+[[ $host =~ ^[A-Za-z0-9.-]+$ && $puerto =~ ^[0-9]+$ && $remitente == *@*.* && $avisos == *@*.* ]] || { echo 'Servidor, puerto o remitente no válidos' >&2; exit 1; }
+[[ $usuario$clave$remitente$avisos != *\'* ]] || { echo "No se admite la comilla simple (')" >&2; exit 1; }
+poner SMTP_HOST "$host"; poner SMTP_PORT "$puerto"; poner SMTP_USER "$usuario"; poner SMTP_PASS "$clave"; poner SMTP_ADMIN_EMAIL "$remitente"; poner CORREO_AVISOS "$avisos"
 docker compose up -d --wait auth functions
 echo 'Configurado. Prueba: sudo ./correo.sh --probar tu@correo'
