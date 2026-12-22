@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../config/modulos.dart';
 import '../../models/insurance_info.dart';
 import '../../models/license_info.dart';
 import '../../models/project.dart';
@@ -140,7 +141,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
     }
 
     return DefaultTabController(
-      length: 9,
+      length: finanzasVisibles ? 9 : 8,
       child: TabSwitchNotifier(
         child: Scaffold(
           body: NestedScrollView(
@@ -196,8 +197,9 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                       const Tab(icon: Icon(Icons.badge_outlined), text: 'Detalles'),
                       Tab(icon: const Icon(Icons.work_outline), text: projectTerminology),
                       const Tab(icon: Icon(Icons.place_outlined), text: 'Ubicaciones'),
-                      const Tab(icon: Icon(Icons.shopping_bag_outlined), text: 'Products/Services'),
-                      const Tab(icon: Icon(Icons.receipt_outlined), text: 'Facturas'),
+                      const Tab(icon: Icon(Icons.shopping_bag_outlined), text: 'Productos y servicios'),
+                      if (finanzasVisibles)
+                        const Tab(icon: Icon(Icons.receipt_outlined), text: 'Facturas'),
                       const Tab(icon: Icon(Icons.description_outlined), text: 'Documentos'),
                       const Tab(icon: Icon(Icons.folder_outlined), text: 'Archivos'),
                       const Tab(icon: Icon(Icons.sticky_note_2_outlined), text: 'Notas'),
@@ -225,7 +227,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                 _buildJobsTab(),
                 VendorLocationsTab(vendor: _vendor!),
                 VendorProductsServicesTab(vendor: _vendor!),
-                VendorBillsTab(vendor: _vendor!),
+                if (finanzasVisibles) VendorBillsTab(vendor: _vendor!),
                 VendorDocumentsTab(vendor: _vendor!),
                 VendorFilesTab(vendor: _vendor!),
                 EntityNotesTab(

@@ -717,6 +717,8 @@ class AppRouter {
               // Schedule removed - merged into Tasks
             } else if (location.startsWith('/opportunities')) {
               selectedIndex = 23; // Opportunities (P2-1 pipeline)
+            } else if (location.startsWith('/work-orders')) {
+              selectedIndex = 24;
             } else if (location.startsWith('/customers')) {
               selectedIndex = 4; // Customers
             } else if (location == '/financials' ||

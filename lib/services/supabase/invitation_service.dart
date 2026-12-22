@@ -42,7 +42,7 @@ class SupabaseInvitationService {
   }) async {
     if (portalCustomerContactId != null && portalVendorContactId != null) {
       throw ArgumentError(
-        'An invitation cannot be linked to both a customer and a vendor contact.',
+        'Una invitación no puede vincularse a la vez a un cliente y a una contrata.',
       );
     }
     try {
@@ -57,7 +57,7 @@ class SupabaseInvitationService {
           .eq('status', 'pending');
 
       if ((existingInvitations as List).isNotEmpty) {
-        throw Exception('An invitation for this email already exists');
+        throw Exception('Ya hay una invitación para este correo');
       }
 
       // Check if user with this email is already a member of the workspace
@@ -78,7 +78,7 @@ class SupabaseInvitationService {
             .maybeSingle();
 
         if (existingMember != null) {
-          throw Exception('This user is already a member of this workspace');
+          throw Exception('Esta persona ya es miembro de la empresa');
         }
       }
 
@@ -217,7 +217,7 @@ class SupabaseInvitationService {
 
       if (response == null) {
         throw Exception(
-          'Invitation not found or you do not have permission to revoke it',
+          'No se ha encontrado la invitación o no tienes permiso para anularla',
         );
       }
 
@@ -253,7 +253,7 @@ class SupabaseInvitationService {
 
       if (response == null) {
         throw Exception(
-          'Invitation not found or you do not have permission to resend it',
+          'No se ha encontrado la invitación o no tienes permiso para reenviarla',
         );
       }
 
@@ -378,7 +378,7 @@ class SupabaseInvitationService {
       }
       final accessToken = _supabase.auth.currentSession?.accessToken;
       if (accessToken == null) {
-        throw Exception('User must be authenticated to send invitation emails');
+        throw Exception('Hay que iniciar sesión para enviar invitaciones');
       }
 
       final edgeFunctionUrl =
@@ -432,15 +432,15 @@ class SupabaseInvitationService {
         .maybeSingle();
 
     if (row == null) {
-      throw Exception('Customer contact not found');
+      throw Exception('No se ha encontrado el contacto del cliente');
     }
     if (row['user_id'] != null) {
-      throw Exception('This contact is already linked to a portal user.');
+      throw Exception('Este contacto ya tiene un usuario del portal.');
     }
     final email = (row['email'] as String?)?.trim();
     if (email == null || email.isEmpty) {
       throw Exception(
-        'Customer contact has no email. Add an email before sending a portal invite.',
+        'El contacto del cliente no tiene correo. Añádelo antes de enviar la invitación al portal.',
       );
     }
     final workspaceId =
@@ -473,15 +473,15 @@ class SupabaseInvitationService {
         .maybeSingle();
 
     if (row == null) {
-      throw Exception('Vendor contact not found');
+      throw Exception('No se ha encontrado el contacto de la contrata');
     }
     if (row['user_id'] != null) {
-      throw Exception('This contact is already linked to a portal user.');
+      throw Exception('Este contacto ya tiene un usuario del portal.');
     }
     final email = (row['email'] as String?)?.trim();
     if (email == null || email.isEmpty) {
       throw Exception(
-        'Vendor contact has no email. Add an email before sending a portal invite.',
+        'El contacto de la contrata no tiene correo. Añádelo antes de enviar la invitación al portal.',
       );
     }
     final workspaceId =

@@ -104,7 +104,7 @@ class SupabaseCatalogService {
   ) async {
     try {
       if (item.hierarchyLevel > 2) {
-        throw Exception('Maximum hierarchy depth is 3 levels (0-2)');
+        throw Exception('La jerarquía admite tres niveles como máximo');
       }
       final itemData = _toSupabaseFormat(item);
       itemData['workspace_id'] = workspaceId;
@@ -125,7 +125,7 @@ class SupabaseCatalogService {
   Future<void> createCatalogItem(CatalogItem item) async {
     try {
       if (item.hierarchyLevel > 2) {
-        throw Exception('Maximum hierarchy depth is 3 levels (0-2)');
+        throw Exception('La jerarquía admite tres niveles como máximo');
       }
       final itemData = _toSupabaseFormat(item);
       await _supabase.from('catalog_items').insert(itemData);
@@ -938,7 +938,7 @@ class SupabaseCatalogService {
     ).convert(csvContent);
 
     if (rows.isEmpty) {
-      throw Exception('CSV file is empty.');
+      throw Exception('El fichero CSV está vacío.');
     }
 
     final headers = rows.first
@@ -950,7 +950,7 @@ class SupabaseCatalogService {
     }
 
     if (!headerIndex.containsKey('name')) {
-      throw Exception('CSV must include a "name" column.');
+      throw Exception('El CSV debe incluir una columna «name».');
     }
 
     final parsedRows = <_CatalogCsvImportRow>[];

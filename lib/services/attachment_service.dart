@@ -95,7 +95,7 @@ class AttachmentService {
       fileSize = file.length;
       uploadTask = ref.putData(file, SettableMetadata(contentType: mimeType));
     } else {
-      throw Exception('Unsupported file type');
+      throw Exception('Tipo de archivo no admitido');
     }
 
     if (onProgress != null) {
@@ -119,7 +119,7 @@ class AttachmentService {
     final rawBytes = switch (file) {
       File f => await f.readAsBytes(),
       Uint8List data => data,
-      _ => throw Exception('Unsupported file type'),
+      _ => throw Exception('Tipo de archivo no admitido'),
     };
 
     // Compress images before upload

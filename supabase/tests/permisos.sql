@@ -59,6 +59,10 @@ insert into tickets(id, workspace_id, origen, id_externo, asunto) values ('aaaaa
 insert into ticket_versiones(workspace_id, ticket_id, numero, asunto, contenido) values (:a, 'aaaaaaaa-0000-4000-8000-000000000211', 1, 'Corte', 'Original');
 insert into activos_red(workspace_id, codigo, nombre, clase, tipo_id) select :a, 'N-1', 'Nodo', 'nodo', id from tipos_infraestructura where workspace_id = :a and nombre = 'FTTH';
 
+insert into customers(id, workspace_id, company_name) values ('aaaaaaaa-0000-4000-8000-000000000301', :a, 'Cliente con nota');
+insert into notes(workspace_id, entity_type, entity_id, content, author_id, author_name) select :a, t, e::uuid, 'Nota', id, 'x' from persona,
+  (values ('project', 'aaaaaaaa-0000-4000-8000-000000000002'), ('customer', 'aaaaaaaa-0000-4000-8000-000000000301'), ('vendor', 'aaaaaaaa-0000-4000-8000-000000000009')) v(t, e) where rol = 'admin';
+
 create temp table resultado (caso text, rol text, esperado text, obtenido text);
 grant select on persona to authenticated;
 -- Ejecuta como el rol indicado y revierte. Devuelve filas afectadas, o «denegado».
@@ -151,6 +155,12 @@ select pg_temp.caso('borrar un ticket', 'delete from tickets', '{"admin":"denega
 select pg_temp.caso('leer activos de red', 'select 1 from activos_red', '{"admin":"1","tecnico":"1","auditor":"1","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"denegado"}');
 select pg_temp.caso('cambiar activos de red', 'update activos_red set nombre = ''x''', '{"admin":"1","coordinacion":"1","tecnico":"0","auditor":"0","contrata":"0","cliente":"0","otro_admin":"0"}');
 select pg_temp.caso('fijar el SLA por dentro', 'select incidencia_fijar_sla(''aaaaaaaa-0000-4000-8000-000000000201'')', '{"admin":"denegado","tecnico":"denegado"}');
+
+-- Notas
+select pg_temp.caso('leer notas', 'select 1 from notes', '{"admin":"3","tecnico":"1","almacen":"2","auditor":"3","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"denegado"}');
+select pg_temp.caso('anotar en un proyecto', 'insert into notes(workspace_id, entity_type, entity_id, content, author_id, author_name) values (''aaaaaaaa-0000-4000-8000-000000000001'', ''project'', ''aaaaaaaa-0000-4000-8000-000000000002'', ''x'', $yo, ''x'')', '{"admin":"1","tecnico":"1","almacen":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","otro_admin":"denegado"}');
+select pg_temp.caso('anotar en un cliente', 'insert into notes(workspace_id, entity_type, entity_id, content, author_id, author_name) values (''aaaaaaaa-0000-4000-8000-000000000001'', ''customer'', ''aaaaaaaa-0000-4000-8000-000000000301'', ''x'', $yo, ''x'')', '{"oficina":"1","tecnico":"denegado","contrata":"denegado","cliente":"denegado"}');
+select pg_temp.caso('cambiar la nota de otra persona', 'update notes set content = ''x''', '{"admin":"3","coordinacion":"0","tecnico":"0"}');
 
 -- Escaladas de privilegios
 select pg_temp.caso('nombrarse administrador de un espacio ajeno', 'insert into workspace_members(workspace_id, user_id, role) values (''aaaaaaaa-0000-4000-8000-000000000001'', $yo, ''admin'')', '{"ajeno":"denegado","otro_admin":"denegado"}');

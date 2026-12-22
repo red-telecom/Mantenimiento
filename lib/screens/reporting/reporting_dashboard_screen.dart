@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../../config/modulos.dart';
 import '../../config/backend_config.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/reporting_provider.dart';
@@ -448,24 +449,28 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildReportTypeChip(
-                    'Profit/Loss',
-                    ReportType.projectProfitLoss,
-                    Icons.attach_money,
-                    provider,
-                    workspaceId,
-                    chrome,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildReportTypeChip(
-                    'Evolución de ingresos',
-                    ReportType.revenueTrends,
-                    Icons.trending_up,
-                    provider,
-                    workspaceId,
-                    chrome,
-                  ),
-                  const SizedBox(width: 8),
+                  if (finanzasVisibles) ...[
+                    _buildReportTypeChip(
+                      'Resultado',
+                      ReportType.projectProfitLoss,
+                      Icons.attach_money,
+                      provider,
+                      workspaceId,
+                      chrome,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  if (finanzasVisibles) ...[
+                    _buildReportTypeChip(
+                      'Evolución de ingresos',
+                      ReportType.revenueTrends,
+                      Icons.trending_up,
+                      provider,
+                      workspaceId,
+                      chrome,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   _buildReportTypeChip(
                     'Horas de mano de obra',
                     ReportType.hoursByWorker,
@@ -484,23 +489,28 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                     chrome,
                   ),
                   const SizedBox(width: 8),
-                  _buildReportTypeChip(
-                    'Informe de obra en curso',
-                    ReportType.wipSchedule,
-                    Icons.stacked_bar_chart,
-                    provider,
-                    workspaceId,
-                    chrome,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildReportTypeChip(
-                    'Flujo de caja',
-                    ReportType.cashFlow,
-                    Icons.waterfall_chart,
-                    provider,
-                    workspaceId,
-                    chrome,
-                  ),
+                  if (finanzasVisibles) ...[
+                    _buildReportTypeChip(
+                      'Informe de obra en curso',
+                      ReportType.wipSchedule,
+                      Icons.stacked_bar_chart,
+                      provider,
+                      workspaceId,
+                      chrome,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  if (finanzasVisibles) ...[
+                    _buildReportTypeChip(
+                      'Flujo de caja',
+                      ReportType.cashFlow,
+                      Icons.waterfall_chart,
+                      provider,
+                      workspaceId,
+                      chrome,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                 ],
               ),
             ),

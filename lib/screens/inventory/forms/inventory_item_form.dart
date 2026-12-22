@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../utils/etiquetas.dart';
 import '../../../models/inventory/inventory_item.dart';
 import '../../../models/inventory/inventory_supplier.dart';
 import '../../../services/service_locator.dart';
@@ -172,7 +173,7 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
                       ),
                       items: _uoms
                           .map((u) =>
-                              DropdownMenuItem(value: u, child: Text(u)))
+                              DropdownMenuItem(value: u, child: Text(etiqueta(u))))
                           .toList(),
                       onChanged: (v) => setState(() => _uom = v ?? 'each'),
                     ),
@@ -284,7 +285,7 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
                       const Icon(Icons.inventory_2, size: 18),
                       const SizedBox(width: 8),
                       Text(
-                        'En almacén: ${widget.existing!.onHandQty.toStringAsFixed(2)} ${widget.existing!.unitOfMeasure}',
+                        'En almacén: ${widget.existing!.onHandQty.toStringAsFixed(2)} ${etiqueta(widget.existing!.unitOfMeasure)}',
                       ),
                     ],
                   ),

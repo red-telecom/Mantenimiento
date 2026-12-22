@@ -159,7 +159,7 @@ class SupabaseUserService {
     try {
       // Validate file size (max 5MB)
       if (imageBytes.length > 5 * 1024 * 1024) {
-        throw Exception('Image must be less than 5MB');
+        throw Exception('La imagen debe ocupar menos de 5 MB');
       }
 
       // Validate file type
@@ -169,7 +169,7 @@ class SupabaseUserService {
           !lowerFileName.endsWith('.png') &&
           !lowerFileName.endsWith('.heic') &&
           !lowerFileName.endsWith('.webp')) {
-        throw Exception('Only JPEG, PNG, HEIC, and WebP images are allowed');
+        throw Exception('Solo se admiten imágenes JPEG, PNG, HEIC y WebP');
       }
 
       // Delete existing profile picture if exists

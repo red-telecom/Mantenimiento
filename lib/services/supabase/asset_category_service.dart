@@ -111,7 +111,7 @@ class SupabaseAssetCategoryService {
           .select('id')
           .eq('workspace_id', workspaceId);
       if ((remaining as List).length <= 1) {
-        throw Exception('Cannot delete the last category');
+        throw Exception('No se puede eliminar la última categoría');
       }
 
       // Reassign before deleting so existing assets land in a real

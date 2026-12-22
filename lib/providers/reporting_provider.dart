@@ -19,7 +19,7 @@ class ReportingProvider extends ChangeNotifier {
   // State
   bool _isLoading = false;
   String? _error;
-  ReportType _selectedReportType = ReportType.projectProfitLoss;
+  ReportType _selectedReportType = ReportType.projectCompletion;
 
   // Report data
   List<FinancialReport> _profitLossReports = [];

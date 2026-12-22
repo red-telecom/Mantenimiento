@@ -58,7 +58,7 @@ class SupabaseFileTagService {
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
-      throw ArgumentError('Tag name cannot be empty');
+      throw ArgumentError('La etiqueta necesita un nombre');
     }
 
     final existing = await _findByCaseInsensitiveName(workspaceId, trimmed);

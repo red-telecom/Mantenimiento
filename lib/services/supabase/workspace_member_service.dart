@@ -27,7 +27,7 @@ class SupabaseWorkspaceMemberService {
       // Check if member already exists
       final existingMember = await isMember(workspaceId, userId);
       if (existingMember) {
-        throw Exception('User is already a member of this workspace');
+        throw Exception('Esta persona ya es miembro de la empresa');
       }
 
       final now = DateTime.now();
@@ -151,7 +151,7 @@ class SupabaseWorkspaceMemberService {
       final isLastAdmin = await _isLastAdmin(workspaceId, userId);
       if (isLastAdmin) {
         throw UserFacingException(
-          'Cannot remove the last admin. Promote another member to admin first.',
+          'No se puede eliminar a la última persona administradora. Nombra antes a otra.',
         );
       }
 
@@ -208,8 +208,8 @@ class SupabaseWorkspaceMemberService {
         final isLastMaster = await _isLastMasterAdmin(workspaceId, userId);
         if (isLastMaster) {
           throw UserFacingException(
-            'Cannot demote the last Master Admin. Promote another member to '
-            'Master Admin first.',
+            'No se puede quitar la administración principal a la última persona '
+            'que la tiene. Nombra antes a otra.',
           );
         }
       }
@@ -218,7 +218,7 @@ class SupabaseWorkspaceMemberService {
         final isLastAdmin = await _isLastAdmin(workspaceId, userId);
         if (isLastAdmin) {
           throw UserFacingException(
-            'Cannot demote the last admin. Promote another member to admin first.',
+            'No se puede quitar la administración a la última persona que la tiene. Nombra antes a otra.',
           );
         }
       }
@@ -538,7 +538,7 @@ class SupabaseWorkspaceMemberService {
 
       if (template['workspace_id'] != workspaceId) {
         throw UserFacingException(
-          'Cannot assign a role template from another workspace.',
+          'No se puede asignar un rol de otra empresa.',
         );
       }
 
@@ -551,8 +551,8 @@ class SupabaseWorkspaceMemberService {
         final isLastMaster = await _isLastMasterAdmin(workspaceId, userId);
         if (isLastMaster) {
           throw UserFacingException(
-            'Cannot demote the last Master Admin. Promote another member to '
-            'Master Admin first.',
+            'No se puede quitar la administración principal a la última persona '
+            'que la tiene. Nombra antes a otra.',
           );
         }
       }
@@ -561,7 +561,7 @@ class SupabaseWorkspaceMemberService {
         final isLast = await _isLastAdmin(workspaceId, userId);
         if (isLast) {
           throw UserFacingException(
-            'Cannot demote the last admin. Promote another member to admin first.',
+            'No se puede quitar la administración a la última persona que la tiene. Nombra antes a otra.',
           );
         }
       }

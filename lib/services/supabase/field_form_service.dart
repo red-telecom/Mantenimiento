@@ -147,7 +147,7 @@ class FieldFormService {
     String? name,
   }) async {
     final original = await getTemplate(templateId);
-    if (original == null) throw Exception('Template not found');
+    if (original == null) throw Exception('No se ha encontrado la plantilla');
     return createTemplate(
       workspaceId: original.workspaceId,
       name: name ?? '${original.name} (Copy)',

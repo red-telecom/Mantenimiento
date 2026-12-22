@@ -24,7 +24,6 @@ import '../../utils/app_logger.dart';
 import '../../utils/tax_rate_lookup.dart';
 import '../../utils/timezone_options.dart';
 import '../../widgets/project_form_popup.dart';
-import '../../widgets/ai_persona_picker.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
 
@@ -121,7 +120,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   bool _isLoading = false;
 
   // Total steps: 0-8 (9 steps)
-  static const int _totalSteps = 9;
+  static const int _totalSteps = 8;
 
   // Step 1: Company name (welcome)
   final _companyNameController = TextEditingController();
@@ -149,11 +148,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   // Step 5: Team size
   TeamSize? _selectedTeamSize;
-
-  // Step 5: AI Persona (optional)
-  final _aiPersonaNameController = TextEditingController();
-  String _aiPersonaAvatar = 'hard_hat';
-  String _aiPersonaStyle = 'mentor';
 
   // Company logo upload (optional, shown in welcome step)
   Uint8List? _logoBytes;
@@ -234,7 +228,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _addressSuggestionDebounce?.cancel();
     _businessAddressController.removeListener(_onBusinessAddressChanged);
     _businessAddressController.dispose();
-    _aiPersonaNameController.dispose();
     super.dispose();
   }
 
@@ -373,13 +366,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             TimezoneOptions.isValid(_selectedTimezone);
       case 4: // Team size
         return _selectedTeamSize != null;
-      case 5: // AI Persona (optional)
+      case 5: // Appearance (optional)
         return true;
-      case 6: // Appearance (optional)
+      case 6: // Invite team (optional)
         return true;
-      case 7: // Invite team (optional)
-        return true;
-      case 8: // Create project (optional)
+      case 7: // Create project (optional)
         return true;
       default:
         return false;
@@ -409,7 +400,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       // For new workspace creation, all steps after company name are optional
       return _currentStep >= 1;
     }
-    return _currentStep >= 5; // Steps 5-8 are optional
+    return _currentStep >= 5; // Steps 5-7 are optional
   }
 
   String _stepLabel(int step) {
@@ -419,7 +410,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'Tipo de empresa',
       'Ubicación',
       'Tamaño del equipo',
-      'Personalidad de la IA',
       'Apariencia',
       'Invitar al equipo',
       'Empezar',
@@ -1024,15 +1014,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         'goals': _selectedGoals.toList(),
         'onboarding_completed': true,
         'updated_at': now.toIso8601String(),
-        'ai_persona_avatar': _aiPersonaAvatar,
-        'ai_persona_style': _aiPersonaStyle,
         'enabled_navigation_tabs': enabledNavigationTabs,
         if (projectTerminology != null)
           'project_terminology': projectTerminology,
         if (startingProjectSerialNumber != null)
           'starting_project_serial_number': startingProjectSerialNumber,
-        if (_aiPersonaNameController.text.trim().isNotEmpty)
-          'ai_persona_name': _aiPersonaNameController.text.trim(),
         if (taxSuggestion != null) ...{
           'default_tax_enabled': true,
           'default_tax_name': taxSuggestion.name,
@@ -1223,7 +1209,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         _buildCompanyTypeStep(),
                         _buildTimezoneStep(),
                         _buildTeamSizeStep(),
-                        _buildAiPersonaStep(),
                         _buildAppearanceStep(),
                         _buildInviteTeamStep(),
                         _buildGetStartedStep(),
@@ -2050,174 +2035,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  // Step 5: AI Persona (Optional)
-  Widget _buildAiPersonaStep() {
-    final previewName = _aiPersonaNameController.text.trim();
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Conoce a tu asistente de IA',
-            style: TextStyle(
-              color: AppColors.textOnDark,
-              fontSize: 28,
-              fontWeight: AppTextWeights.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Opcional: da a tu IA un nombre y una personalidad',
-            style: TextStyle(
-              color: AppColors.textOnDark.withValues(alpha: 0.7),
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AppColors.glassHighlight,
-              borderRadius: BorderRadius.circular(AppRadius.r16),
-              border: Border.all(
-                  color: AppColors.textOnDark.withValues(alpha: 0.22)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Perfil del asistente',
-                  style: TextStyle(
-                    color: AppColors.textOnDark.withValues(alpha: 0.95),
-                    fontSize: 15,
-                    fontWeight: AppTextWeights.bold,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _aiPersonaNameController,
-                  decoration: InputDecoration(
-                    hintText: 'p. ej., María, Atlas, Capataz IA',
-                    hintStyle: TextStyle(color: AppColors.textSecondary),
-                    labelText: 'Nombre del asistente de IA (opcional)',
-                    labelStyle: const TextStyle(color: AppColors.textSecondary),
-                    border: const OutlineInputBorder(
-                      borderRadius:
-                          BorderRadius.all(Radius.circular(AppRadius.r12)),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: AppColors.surface,
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AppColors.glassHighlight,
-              borderRadius: BorderRadius.circular(AppRadius.r16),
-              border: Border.all(
-                  color: AppColors.textOnDark.withValues(alpha: 0.22)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Elige un avatar',
-                  style: TextStyle(
-                    color: AppColors.textOnDark.withValues(alpha: 0.95),
-                    fontSize: 15,
-                    fontWeight: AppTextWeights.bold,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                PersonaAvatarPicker(
-                  selectedAvatar: _aiPersonaAvatar,
-                  onAvatarSelected: (slug) =>
-                      setState(() => _aiPersonaAvatar = slug),
-                  isLightBackground: true,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AppColors.glassHighlight,
-              borderRadius: BorderRadius.circular(AppRadius.r16),
-              border: Border.all(
-                  color: AppColors.textOnDark.withValues(alpha: 0.22)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Estilo de personalidad',
-                  style: TextStyle(
-                    color: AppColors.textOnDark.withValues(alpha: 0.95),
-                    fontSize: 15,
-                    fontWeight: AppTextWeights.bold,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                PersonaStylePicker(
-                  selectedStyle: _aiPersonaStyle,
-                  onStyleSelected: (slug) =>
-                      setState(() => _aiPersonaStyle = slug),
-                  isLightBackground: true,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: const Color(0xFF0b3e71),
-              borderRadius: BorderRadius.circular(AppRadius.r16),
-              border: Border.all(
-                color: const Color(0xFF57a8ff).withValues(alpha: 0.55),
-                width: 1.4,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Vista previa en directo',
-                  style: TextStyle(
-                    color: AppColors.textOnDark.withValues(alpha: 0.95),
-                    fontSize: 15,
-                    fontWeight: AppTextWeights.bold,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                PersonaPreviewBubble(
-                  avatarSlug: _aiPersonaAvatar,
-                  name: previewName.isNotEmpty ? previewName : null,
-                  selectedStyle: _aiPersonaStyle,
-                  isLightBackground: true,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-      ),
-    );
-  }
-
-  // Step 6 (index): Appearance (Optional)
+  // Step 5 (index): Appearance (Optional)
   Widget _buildAppearanceStep() {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),

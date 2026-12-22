@@ -247,8 +247,8 @@ class _CustomerListScreenState extends State<CustomerListScreen>
                             _recordFilter == CustomerRecordFilter.archived,
                         animation: _pulseAnimation,
                         defaultIcon: Icons.people_outline,
-                        entityPluralLabel: 'customers',
-                        entitySingularLabel: 'customer',
+                        entityPluralLabel: 'clientes',
+                        entitySingularLabel: 'cliente',
                         onClearFilters: () {
                           setState(() {
                             _searchQuery = '';

@@ -195,7 +195,7 @@ class SupabaseProjectTemplateService {
     try {
       final template = await getTemplate(templateId);
       if (template == null) {
-        throw Exception('Template not found');
+        throw Exception('No se ha encontrado la plantilla');
       }
 
       final now = DateTime.now();

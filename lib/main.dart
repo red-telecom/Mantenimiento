@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'widgets/nav_breadcrumb_bar.dart';
 import 'package:provider/provider.dart';
 import 'package:url_strategy/url_strategy.dart';
+import 'package:timeago/timeago.dart' as timeago;
 import 'config/supabase_config.dart';
 import 'providers/auth_provider.dart';
 import 'theme/theme.dart';
@@ -123,6 +124,8 @@ void main() async {
       WidgetsFlutterBinding.ensureInitialized();
       Intl.defaultLocale = 'es_ES';
       await initializeDateFormatting('es_ES');
+      timeago.setLocaleMessages('es', timeago.EsMessages());
+      timeago.setDefaultLocale('es');
       if (kIsWeb) {
         MobileScannerPlatform.instance.setBarcodeLibraryScriptUrl(
           Uri.base.resolve('/vendor/zxing/umd/index.min.js').toString(),

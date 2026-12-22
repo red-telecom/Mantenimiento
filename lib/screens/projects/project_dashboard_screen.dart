@@ -13,8 +13,6 @@ import '../../models/project_status_theme.dart';
 import '../../utils/project_terminology.dart';
 import '../../models/activity_item.dart';
 import '../../widgets/price_type_badge.dart';
-import '../../widgets/projects/ai_project_risk_card.dart';
-import '../../widgets/projects/ai_schedule_optimizer_card.dart';
 import '../../theme/theme.dart';
 import '../../utils/address_formatter.dart';
 import 'widgets/kpi_dashboard_widget.dart';
@@ -122,18 +120,11 @@ class _ProjectDashboardScreenState extends State<ProjectDashboardScreen>
   }
 
   Widget _buildOverviewTab(String workspaceId) {
-    final userId = context.read<AuthProvider>().appUser?.id;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.base),
       child: Column(
         children: [
           KpiDashboardWidget(workspaceId: workspaceId),
-          const SizedBox(height: AppSpacing.base),
-          if (userId != null) ...[
-            AiProjectRiskCard(workspaceId: workspaceId, userId: userId),
-            const SizedBox(height: AppSpacing.base),
-            AiScheduleOptimizerCard(workspaceId: workspaceId, userId: userId),
-          ],
         ],
       ),
     );
