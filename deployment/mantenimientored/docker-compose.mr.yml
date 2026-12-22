@@ -48,6 +48,8 @@ services:
       SMTP_SENDER_NAME: ${SMTP_SENDER_NAME}
       AVISOS_CORREO: ${AVISOS_CORREO:-}
       IA_CLAVE: ${IA_CLAVE}   # cifra las claves de los proveedores de IA; no está en la base de datos
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
+      TELEGRAM_ORIGEN_ENSAYO: ${TELEGRAM_ORIGEN_ENSAYO:-}   # solo en las pruebas: Telegram simulado
       IA_ORIGEN_ENSAYO: ${IA_ORIGEN_ENSAYO:-}   # solo en las pruebas: proveedor simulado
   db:
     logging: *logs

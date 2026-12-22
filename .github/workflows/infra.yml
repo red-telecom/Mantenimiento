@@ -52,6 +52,9 @@ jobs:
             -d "{\"email\":\"cuenta@example.com\",\"password\":\"$clave\"}" | jq -e .access_token > /dev/null
       - name: Correos de acceso e invitación
         run: sudo CI=true deployment/mantenimientored/pruebas/correo.sh
+      - name: Agente por Telegram, con un Telegram simulado
+        timeout-minutes: 5
+        run: sudo CI=true "$(command -v node)" deployment/mantenimientored/pruebas/telegram.mjs
       - name: Movimientos de almacén a la vez
         run: sudo CI=true deployment/mantenimientored/pruebas/simultaneo.sh
       - name: Repetir la instalación (idempotencia)

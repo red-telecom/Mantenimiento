@@ -128,6 +128,16 @@ class ConocimientoService {
         if (documento != null) 'p_documento': documento,
       }) as Fila;
 
+  Future<Fila> telegram() async => await _bd
+      .rpc('telegram_estado', params: {'p_workspace': empresa}) as Fila;
+  Future<void> autorizarTelegram(bool si) => _bd.rpc('telegram_autorizar',
+      params: {'p_workspace': empresa, 'p_autorizado': si});
+  Future<void> desvincularTelegram() => _bd.rpc('telegram_desvincular');
+
+  /// De un solo uso; caduca a los diez minutos.
+  Future<String> codigoTelegram() async => await _bd
+      .rpc('telegram_codigo', params: {'p_workspace': empresa}) as String;
+
   Future<void> valorar(String consulta, bool util, String? comentario) =>
       _bd.rpc('agente_valorar', params: {
         'p_id': consulta,

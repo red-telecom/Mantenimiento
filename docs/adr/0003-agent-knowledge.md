@@ -49,6 +49,16 @@ Por consulta: verificar identidad y permisos → resolver contexto/zona/infraest
 
 Casos de uso: procedimientos de diagnóstico y mantenimiento preventivo/correctivo, manuales de fabricantes, protocolos, mediciones, criterios de escalado, sugerencias de resolución con fuentes. No cerrar incidencias, modificar SLA, aprobar partidas, realizar cambios en red ni ejecutar órdenes por inferencia. IA/MCP avanzado y herramientas de escritura quedan fuera.
 
+### Canal de Telegram (23/12/2026, MR-062)
+
+Telegram es otra forma de preguntar al mismo agente, no otro agente. Decisiones:
+
+- **Sin puerto nuevo.** El servidor pregunta a Telegram si hay mensajes; Telegram no llama al servidor. Sirve también con el acceso restringido.
+- **Identidad.** La persona pide en la aplicación un código de un solo uso, que caduca a los diez minutos y del que solo se guarda la huella. Cada pregunta se hace con sus permisos de ese momento: al salir de la empresa deja de tener respuesta. Solo se atienden conversaciones privadas.
+- **Privacidad.** Preguntas, fotos y respuestas pasan por Telegram y no van cifradas de extremo a extremo. Por eso está apagado hasta que quien administra lo autorice, y lo restringido no sale por este canal ni para quien puede verlo.
+- **Coste.** Los límites, el presupuesto y la tarifa son los de la función usada. Un mensaje se atiende una vez como mucho: ante un fallo se repite la pregunta, no el cargo.
+- **Alcance.** Solo consulta. No crea incidencias, no rellena partes y no ejecuta nada.
+
 ### Editor de prompt
 
 - Capa protegida gestionada por plataforma: reglas de acceso, privacidad, seguridad, tratamiento de contenido no confiable, límites de herramientas, proveedor y política de fuentes; implementación en servidor fuera del texto editable.

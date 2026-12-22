@@ -54,4 +54,6 @@ Se configura en Ajustes › Inteligencia artificial. Viene sin conexiones y con 
 
 **Tarea `mr-ia`,** cada 5 minutos: cambio de moneda, costes pendientes, catálogos y búsqueda por significado. Sin conexiones activas no llama a nadie. Lo que siga pendiente se anota a mano en «Servicio», con la factura del proveedor delante.
 
+**Agente por Telegram.** Crear el bot con @BotFather y, en el servidor, `sudo ./telegram.sh --configurar`: pide la clave sin mostrarla. Después, quien administra lo permite en Conocimiento › Telegram y cada persona vincula su chat desde ahí. Se apaga con `sudo ./telegram.sh --quitar`. Si no contesta: `journalctl -u mr-telegram`.
+
 **Parar todo:** desactivar las conexiones. La aplicación sigue funcionando, con la búsqueda por palabras.

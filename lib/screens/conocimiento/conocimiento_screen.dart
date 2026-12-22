@@ -20,6 +20,7 @@ import 'biblioteca.dart';
 import 'historial.dart';
 import 'instrucciones.dart';
 import 'respuesta.dart';
+import 'telegram.dart';
 
 Future<void> abrirOriginal(
         BuildContext context, ConocimientoService servicio, String id) =>
@@ -347,6 +348,7 @@ class _ConsultaState extends State<_Consulta>
                         ? 'Primero verás los fragmentos publicados que tratan la pregunta. Después puedes pedir a la IA una respuesta que los cite.'
                         : 'Muestra los fragmentos publicados y vigentes que tratan la pregunta. Las respuestas redactadas por IA están desactivadas.',
                     style: Theme.of(context).textTheme.bodySmall),
+                BotonTelegram(servicio: widget.servicio),
                 const SizedBox(height: 16),
                 if (_respuesta != null && fuentes.isEmpty)
                   const Text(

@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4";
 import { cifrar, descifrar } from "./cifrado.ts";
 import { costeOpenRouter, direccionAdmitida, Fallo, llamar, type Modelo, proveedores } from "./proveedores.ts";
 import { ejecutar, encargoAgente, loteQueCabe, type Medios, objeto, Rechazo, revisarCitas } from "./orquesta.ts";
+import { atender, type Canal } from "./telegram.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const responde = (estado: number, cuerpo: unknown) => new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...cors, "Content-Type": "application/json" } });
@@ -96,14 +97,72 @@ async function mantener() {
 // Los vectores de dos modelos no se pueden comparar: en la búsqueda no se pasa a otro modelo.
 const soloModelo = (id: string): Medios => ({ ...medios, rpc: async (n, d) => { const r = await medios.rpc(n, d); return n === "ia_candidatas" && r.data ? { ...r, data: r.data.filter((x: any) => x.modelo_id === id) } : r; } });
 
+/** Redacta la respuesta a una consulta ya registrada, con las fuentes que puede ver quien la hizo. */
+async function responder(consulta: string, funcion: string, usuario: string, imagen: any, puede: (empresa: string) => Promise<void>) {
+  const { data: c } = await servicio.rpc("agente_contexto", { p_consulta: consulta, p_usuario: usuario });
+  if (!c) throw new Rechazo("Consulta no disponible", 404);
+  if (c.respuesta) return { respuesta: c.respuesta, citas: c.citas, modelo: c.modelo }; // repetir no vuelve a gastar
+  await puede(c.empresa);
+  if (funcion === "vision") {
+    if (!/^image\/(jpeg|png|webp)$/.test(imagen?.tipo) || typeof imagen.datos !== "string" || imagen.datos.length > 6_000_000 || !/^[A-Za-z0-9+/]+=*$/.test(imagen.datos)) throw new Rechazo("La imagen tiene que ser JPG, PNG o WEBP de hasta 4 MB", 400);
+    imagen = { tipo: imagen.tipo, datos: imagen.datos };
+  } else {
+    imagen = undefined;
+    if (!c.fuentes.length) throw new Rechazo(c.restringidas ? "Las fuentes encontradas son restringidas y no se envían a la inteligencia artificial" : "No hay fuentes para responder", 409);
+  }
+  const r = await ejecutar({ empresa: c.empresa, usuario, peticion: consulta, funcion, encargo: (max) => ({ ...encargoAgente(c, funcion, imagen), max, sesion: consulta }) }, medios);
+  const v = revisarCitas(r.texto!, c.fuentes.map((f: { n: number }) => f.n));
+  if (r.cortada) v.texto += "\n\n(Respuesta cortada: ha llegado a la longitud máxima.)";
+  const { error } = await servicio.rpc("agente_responder", { p_consulta: consulta, p_funcion: funcion, p_operacion: r.operacion, p_modelo: r.modelo, p_texto: v.texto, p_citas: v.citas });
+  if (error) console.error("ia: respuesta sin guardar", error.code);
+  return { respuesta: v.texto, citas: v.citas, modelo: r.modelo };
+}
+
+const enBase64 = (b: Uint8Array) => { let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
+/** Una vuelta de recepción: espera mensajes, los atiende y termina. Sale siempre de aquí hacia Telegram: no hay ninguna dirección pública que abrir. */
+async function telegram() {
+  const clave = entorno("TELEGRAM_TOKEN"), base = entorno("TELEGRAM_ORIGEN_ENSAYO") || "https://api.telegram.org";
+  if (!clave) return { apagado: true };
+  const api = async (metodo: string, datos: unknown, segundos = 20) => {
+    const j = await (await fetch(`${base}/bot${clave}/${metodo}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos), signal: AbortSignal.timeout(segundos * 1000) })).json();
+    if (!j.ok) throw Object.assign(new Error(), { code: `${metodo} ${j.error_code}` });
+    return j.result;
+  };
+  const canal: Canal = {
+    rpc: (n, d) => servicio.rpc(n, d),
+    enviar: async (chat, t) => { await api("sendMessage", { chat_id: chat, text: t, link_preview_options: { is_disabled: true } }); },
+    imagen: async (id) => {
+      const { file_path } = await api("getFile", { file_id: id });
+      const b = new Uint8Array(await (await fetch(`${base}/file/bot${clave}/${file_path}`, { signal: AbortSignal.timeout(20000) })).arrayBuffer());
+      if (b.length > 4_000_000) throw new Rechazo("La imagen tiene que ser de hasta 4 MB", 400);
+      return { tipo: b[0] === 0x89 ? "image/png" : b[0] === 0x52 ? "image/webp" : "image/jpeg", datos: enBase64(b) };
+    },
+    // Las funciones disponibles ya vienen comprobadas con los permisos de la persona al registrar la consulta.
+    responder: (consulta, funcion, usuario, imagen) => responder(consulta, funcion, usuario, imagen, async () => {}),
+  };
+  const { data: bot, error } = await servicio.from("telegram_bot").select("ultimo").maybeSingle();
+  if (error) throw error;
+  if (!bot) return { apagado: true };
+  const chats = new Map<number, Promise<void>>();
+  const nuevos = await api("getUpdates", { offset: bot.ultimo + 1, timeout: 25, limit: 10, allowed_updates: ["message"] }, 40);
+  for (const u of nuevos) {
+    const { data: primero } = await servicio.rpc("telegram_recibido", { p_mensaje: u.update_id });
+    const chat = u.message?.chat?.id;
+    if (primero && chat) chats.set(chat, (chats.get(chat) ?? Promise.resolve()).then(() => atender(u.message, canal)).catch(() => {}));
+  }
+  // shortcut: la siguiente vuelta espera a la respuesta más lenta de esta (hasta dos minutos); con muchos técnicos a la vez, separar recepción y respuesta.
+  await Promise.all(chats.values());
+  return { recibidos: nuevos.length };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const autorizacion = req.headers.get("Authorization") ?? "";
     const p = await req.json();
-    if (p.accion === "mantener") {
+    if (p.accion === "mantener" || p.accion === "telegram") {
       if (autorizacion !== `Bearer ${entorno("SUPABASE_SERVICE_ROLE_KEY")}`) return responde(403, { error: "Sin permiso" });
-      return responde(200, await mantener());
+      return responde(200, await (p.accion === "telegram" ? telegram() : mantener()));
     }
     const bd = createClient(entorno("SUPABASE_URL"), entorno("SUPABASE_ANON_KEY"), { global: { headers: { Authorization: autorizacion } }, auth: { persistSession: false } });
     const { data: { user } } = await bd.auth.getUser(autorizacion.replace(/^Bearer /, ""));
@@ -130,23 +189,9 @@ Deno.serve(async (req) => {
     }
 
     if (p.accion === "responder") {
-      const consulta = uuid(p.consulta), funcion = String(p.funcion);
+      const funcion = String(p.funcion);
       if (!["consulta", "diagnostico", "vision", "documental"].includes(funcion)) throw new Rechazo("Función desconocida", 400);
-      const { data: c } = await servicio.rpc("agente_contexto", { p_consulta: consulta, p_usuario: user.id });
-      if (!c) return responde(404, { error: "Consulta no disponible" });
-      if (c.respuesta) return responde(200, { respuesta: c.respuesta, citas: c.citas, modelo: c.modelo }); // repetir no vuelve a gastar
-      await puede(c.empresa, funcion);
-      let imagen;
-      if (funcion === "vision") {
-        if (!/^image\/(jpeg|png|webp)$/.test(p.imagen?.tipo) || typeof p.imagen.datos !== "string" || p.imagen.datos.length > 6_000_000 || !/^[A-Za-z0-9+/]+=*$/.test(p.imagen.datos)) throw new Rechazo("La imagen tiene que ser JPG, PNG o WEBP de hasta 4 MB", 400);
-        imagen = { tipo: p.imagen.tipo, datos: p.imagen.datos };
-      } else if (!c.fuentes.length) throw new Rechazo(c.restringidas ? "Las fuentes encontradas son restringidas y no se envían a la inteligencia artificial" : "No hay fuentes para responder", 409);
-      const r = await ejecutar({ empresa: c.empresa, usuario: user.id, peticion: consulta, funcion, encargo: (max) => ({ ...encargoAgente(c, funcion, imagen), max, sesion: consulta }) }, medios);
-      const v = revisarCitas(r.texto!, c.fuentes.map((f: { n: number }) => f.n));
-      if (r.cortada) v.texto += "\n\n(Respuesta cortada: ha llegado a la longitud máxima.)";
-      const { error } = await servicio.rpc("agente_responder", { p_consulta: consulta, p_funcion: funcion, p_operacion: r.operacion, p_modelo: r.modelo, p_texto: v.texto, p_citas: v.citas });
-      if (error) console.error("ia: respuesta sin guardar", error.code);
-      return responde(200, { respuesta: v.texto, citas: v.citas, modelo: r.modelo });
+      return responde(200, await responder(uuid(p.consulta), funcion, user.id, p.imagen, (empresa) => puede(empresa, funcion)));
     }
 
     const empresa = uuid(p.empresa);
@@ -194,7 +239,7 @@ Deno.serve(async (req) => {
     return responde(400, { error: "Acción desconocida" });
   } catch (e) {
     if (e instanceof Rechazo) return responde(e.estado, { error: e.message });
-    console.error("ia", (e as Error).name);
+    console.error("ia", (e as { code?: string }).code ?? (e as Error).name);
     return responde(500, { error: "No se ha podido completar" });
   }
 });

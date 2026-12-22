@@ -73,6 +73,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
     'ia_conexiones': 'Conexión de IA',
     'ia_funciones': 'Función de IA',
     'ia_presupuestos': 'Presupuesto de IA',
+    'telegram_ajustes': 'Uso de Telegram',
     'inventory_stock_movements': 'Movimiento de material',
     'partida_catalogos': 'Catálogo de partidas',
     'partida_versiones': 'Versión de catálogo',
