@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:mime/mime.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'zona_service.dart';
@@ -103,6 +106,15 @@ String _simple(Object? texto) => '${texto ?? ''}'
 bool coincide(String busqueda, Iterable<Object?> valores) {
   final texto = valores.map(_simple).join(' ');
   return _simple(busqueda).trim().split(RegExp(r'\s+')).every(texto.contains);
+}
+
+/// El almacén solo admite nombres sencillos. La marca de tiempo evita que dos ficheros iguales choquen.
+String nombreDeAdjunto(String nombre, DateTime momento) {
+  final limpio = nombre
+      .split(RegExp(r'[/\\]'))
+      .last
+      .replaceAll(RegExp(r'[^A-Za-z0-9._-]+'), '_');
+  return '${momento.millisecondsSinceEpoch}-${limpio.length > 100 ? limpio.substring(limpio.length - 100) : limpio}';
 }
 
 typedef Catalogos = ({
@@ -232,6 +244,28 @@ class IncidenciaService {
     return (filas.single as Map)['resultado'] as String;
   }
 
+  /// Adjuntos del ticket. No se pueden cambiar ni borrar: son parte del original.
+  Future<List<FileObject>> adjuntos(String ticket) =>
+      _bd.storage.from('tickets').list(path: '$empresa/$ticket');
+
+  Future<void> adjuntar(String ticket, String nombre, Uint8List datos) =>
+      _bd.storage.from('tickets').uploadBinary(
+          '$empresa/$ticket/${nombreDeAdjunto(nombre, DateTime.now())}', datos,
+          fileOptions: FileOptions(
+              contentType:
+                  lookupMimeType(nombre) ?? 'application/octet-stream'));
+
+  /// Enlace de un minuto que descarga el fichero; nunca lo abre dentro de la web.
+  Future<String> enlaceAdjunto(String ticket, String nombre) async {
+    final enlace = Uri.parse(await _bd.storage
+        .from('tickets')
+        .createSignedUrl('$empresa/$ticket/$nombre', 60));
+    return enlace.replace(queryParameters: {
+      ...enlace.queryParameters,
+      'download': nombre.replaceFirst(RegExp(r'^\d+-'), ''),
+    }).toString();
+  }
+
   Future<List<Fila>> activos() => _bd
       .from('activos_red')
       .select()
@@ -247,23 +281,6 @@ class IncidenciaService {
           f['id'] as String: f[campo] as String? ?? 'Sin nombre',
       };
 
-  Future<Map<String?, String>> _personas() async {
-    final miembros = await _bd
-        .from('workspace_members')
-        .select('user_id')
-        .eq('workspace_id', empresa);
-    final personas = await _bd
-        .from('users')
-        .select('id, display_name, email')
-        .inFilter('id', [for (final m in miembros) m['user_id'] as String])
-        .order('display_name');
-    return {
-      for (final p in personas)
-        p['id'] as String:
-            (p['display_name'] ?? p['email'] ?? 'Sin nombre') as String,
-    };
-  }
-
   Future<Catalogos> catalogos() async {
     final zonas = ZonaService(empresa);
     final (z, t, a, p, m, c, q) = await (
@@ -271,7 +288,7 @@ class IncidenciaService {
       zonas.tipos(),
       activos(),
       _nombres('projects', 'name'),
-      _personas(),
+      zonas.personas(),
       _nombres('vendors', 'company_name'),
       _bd
           .from('cuadrillas')

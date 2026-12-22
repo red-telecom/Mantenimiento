@@ -22,6 +22,7 @@ class _ZonasScreenState extends State<ZonasScreen> {
   bool _puedeEditar = false;
   Object? _error;
   List<Fila>? _zonas;
+  Map<String?, String> _personas = {};
   List<Fila> _tipos = [], _asignaciones = [], _agrupaciones = [];
 
   @override
@@ -39,11 +40,14 @@ class _ZonasScreenState extends State<ZonasScreen> {
   Future<void> _cargar() async {
     final s = _servicio!;
     try {
-      final r = await Future.wait(
-          [s.zonas(), s.tipos(), s.asignaciones(), s.agrupaciones()]);
+      final (r, personas) = await (
+        Future.wait([s.zonas(), s.tipos(), s.asignaciones(), s.agrupaciones()]),
+        s.personas(),
+      ).wait;
       if (!mounted) return;
       setState(() {
         _error = null;
+        _personas = personas;
         _zonas = r[0];
         _tipos = r[1];
         _asignaciones = r[2];
@@ -143,7 +147,7 @@ class _ZonasScreenState extends State<ZonasScreen> {
   }
 
   Future<void> _asignar(Fila zona) async {
-    String? tipo;
+    String? tipo, responsable;
     var desde = DateTime.now();
     final activos = _tipos.where((t) => t['activo'] == true).toList();
     final datos = await showFormPopup<Fila>(
@@ -175,6 +179,12 @@ class _ZonasScreenState extends State<ZonasScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  desplegable(
+                      'Responsable',
+                      responsable,
+                      {null: 'Sin responsable', ..._personas},
+                      (v) => responsable = v),
+                  const SizedBox(height: 16),
                   StackedField(
                     label: 'Vigente desde',
                     child: OutlinedButton.icon(
@@ -196,6 +206,7 @@ class _ZonasScreenState extends State<ZonasScreen> {
                   : () => Navigator.pop(contexto, <String, dynamic>{
                         'zona_id': zona['id'],
                         'tipo_id': tipo,
+                        'responsable_id': responsable,
                         'vigente_desde': fechaIso(desde),
                       }),
             ),
@@ -206,6 +217,27 @@ class _ZonasScreenState extends State<ZonasScreen> {
     if (datos == null) return;
     await _aplicar(() => _servicio!.guardar('zona_infraestructuras', datos),
         'asignar la infraestructura');
+  }
+
+  Future<void> _cambiarResponsable(Fila asignacion) {
+    var responsable = asignacion['responsable_id'] as String?;
+    return mostrarFormulario(
+      context,
+      icono: Icons.person_outline,
+      titulo: 'Responsable de ${_nombreTipo(asignacion['tipo_id'])}',
+      boton: 'Guardar',
+      campos: (_, __) => [
+        desplegable('Responsable', responsable,
+            {null: 'Sin responsable', ..._personas}, (v) => responsable = v),
+      ],
+      enviar: () async {
+        await _servicio!.guardar(
+            'zona_infraestructuras', {'responsable_id': responsable},
+            id: asignacion['id'] as String);
+        return null;
+      },
+      luego: _cargar,
+    );
   }
 
   Future<void> _finalizar(Fila asignacion) async {
@@ -307,11 +339,22 @@ class _ZonasScreenState extends State<ZonasScreen> {
             dense: true,
             contentPadding: EdgeInsets.zero,
             title: Text(_nombreTipo(a['tipo_id'])),
-            subtitle: Text(periodo(a)),
+            subtitle: Text([
+              periodo(a),
+              a['responsable_id'] == null
+                  ? 'Sin responsable'
+                  : 'Responsable: ${_personas[a['responsable_id']] ?? 'no disponible'}',
+            ].join(' · ')),
             trailing: _puedeEditar && a['vigente_hasta'] == null
-                ? TextButton(
-                    onPressed: () => _finalizar(a),
-                    child: const Text('Finalizar'))
+                ? Row(mainAxisSize: MainAxisSize.min, children: [
+                    IconButton(
+                        icon: const Icon(Icons.person_outline),
+                        tooltip: 'Cambiar responsable',
+                        onPressed: () => _cambiarResponsable(a)),
+                    TextButton(
+                        onPressed: () => _finalizar(a),
+                        child: const Text('Finalizar')),
+                  ])
                 : null,
           ),
         if (_puedeEditar)

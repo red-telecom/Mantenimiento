@@ -9,6 +9,7 @@ import '../../services/supabase/zona_service.dart';
 import '../../utils/user_facing_error.dart';
 import '../../widgets/forms/stacked_field.dart';
 import '../settings/configuracion_comun.dart';
+import 'adjuntos_ticket.dart';
 import 'piezas.dart';
 
 /// Incidencias, avisos recibidos del operador e infraestructura de red.
@@ -176,6 +177,10 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
           SelectableText(v['contenido'] as String),
           const SizedBox(height: 12),
         ],
+        AdjuntosTicket(
+            servicio: _servicio!,
+            ticket: t['id'] as String,
+            puedeAdjuntar: _gestiona),
         Wrap(spacing: 8, children: [
           for (final i in activas)
             TextButton(

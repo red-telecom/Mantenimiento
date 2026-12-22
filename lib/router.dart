@@ -1351,7 +1351,8 @@ class AppRouter {
                     initialTab = 0;
                 }
                 return NoTransitionPage(
-                  child: InventoryScreen(initialTabIndex: initialTab),
+                  child: InventoryScreen(
+                      key: ValueKey(initialTab), initialTabIndex: initialTab),
                 );
               },
             ),

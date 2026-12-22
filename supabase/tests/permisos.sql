@@ -56,6 +56,7 @@ insert into sla_politicas(workspace_id, nombre) values (:a, 'Política sintétic
 insert into incidencias(id, workspace_id, titulo) values ('aaaaaaaa-0000-4000-8000-000000000201', :a, 'Con orden del técnico'), ('aaaaaaaa-0000-4000-8000-000000000202', :a, 'De otra persona');
 update work_orders set incidencia_id = 'aaaaaaaa-0000-4000-8000-000000000201' where number = 'OT-1' and workspace_id = :a;
 insert into tickets(id, workspace_id, origen, id_externo, asunto) values ('aaaaaaaa-0000-4000-8000-000000000211', :a, 'Operador', 'T-1', 'Corte');
+insert into storage.objects(bucket_id, name) values ('tickets', 'aaaaaaaa-0000-4000-8000-000000000001/aaaaaaaa-0000-4000-8000-000000000211/1-aviso.eml');
 insert into ticket_versiones(workspace_id, ticket_id, numero, asunto, contenido) values (:a, 'aaaaaaaa-0000-4000-8000-000000000211', 1, 'Corte', 'Original');
 insert into activos_red(workspace_id, codigo, nombre, clase, tipo_id) select :a, 'N-1', 'Nodo', 'nodo', id from tipos_infraestructura where workspace_id = :a and nombre = 'FTTH';
 
@@ -147,6 +148,12 @@ select pg_temp.caso('corregir incidencia', 'update incidencias set titulo = ''x'
 select pg_temp.caso('cambiar el estado a mano', 'update incidencias set estado = ''cerrada''', '{"admin":"denegado","tecnico":"denegado"}');
 select pg_temp.caso('cambiar un plazo a mano', 'update incidencia_plazos set vence_en = now()', '{"admin":"denegado","tecnico":"denegado"}');
 select pg_temp.caso('cambiar el estado', 'select incidencia_cambiar_estado(''aaaaaaaa-0000-4000-8000-000000000201'', ''en_curso'')', '{"admin":"1","coordinacion":"1","tecnico":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","ajeno":"denegado","otro_admin":"denegado","anon":"denegado"}');
+select pg_temp.caso('leer adjuntos de tickets', 'select 1 from storage.objects where bucket_id = ''tickets''',
+  '{"admin":"1","coordinacion":"1","oficina":"1","tecnico":"0","contrata":"0","cliente":"0","auditor":"1","ajeno":"0","otro_admin":"0"}');
+select pg_temp.caso('añadir adjuntos a un ticket', 'insert into storage.objects(bucket_id, name) values (''tickets'', ''aaaaaaaa-0000-4000-8000-000000000001/aaaaaaaa-0000-4000-8000-000000000211/2-foto.jpg'')',
+  '{"admin":"1","coordinacion":"1","oficina":"1","tecnico":"denegado","contrata":"denegado","auditor":"denegado","otro_admin":"denegado"}');
+select pg_temp.caso('adjuntar a un ticket que no existe', 'insert into storage.objects(bucket_id, name) values (''tickets'', ''aaaaaaaa-0000-4000-8000-000000000001/suelto.jpg'')', '{"admin":"denegado"}');
+select pg_temp.caso('cambiar un adjunto original', 'update storage.objects set name = ''x'' where bucket_id = ''tickets''', '{"admin":"0","oficina":"0"}');
 select pg_temp.caso('vincular su orden a otra incidencia', 'update work_orders set incidencia_id = ''aaaaaaaa-0000-4000-8000-000000000202'' where number = ''OT-1''', '{"admin":"1","tecnico":"denegado"}');
 select pg_temp.caso('leer tickets', 'select 1 from ticket_versiones', '{"admin":"1","oficina":"1","tecnico":"0","auditor":"1","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"denegado"}');
 select pg_temp.caso('registrar un ticket', 'select * from ticket_registrar(''aaaaaaaa-0000-4000-8000-000000000001'', ''Operador'', ''T-2'', ''x'', ''y'')', '{"admin":"1","oficina":"1","tecnico":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","ajeno":"denegado","otro_admin":"denegado","anon":"denegado"}');

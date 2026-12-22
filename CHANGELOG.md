@@ -118,3 +118,14 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - El metro pasa a ser unidad de inventario; se retiran las unidades anglosajonas del formulario.
 
 **Verificación:** `supabase/tests/material.sql` y matriz de permisos.
+
+## 2026-12-22 — Adjuntos de ticket, responsables y despliegue
+
+- Adjuntos originales de los tickets en un almacén privado que solo permite añadir y leer (MR-023).
+- Responsable de cada infraestructura por zona (MR-017, cerrada).
+- Un técnico ya no puede cancelar una orden: la rechaza con motivo.
+- Desplegado `dbb1bc5` (incidencias y órdenes) con copia previa: matriz de 404 casos sin fallos, pruebas de zonas, SLA e incidencias correctas, restauración verificada con 225 huellas y comprobación del servidor sin fallos.
+
+**Verificación:** matriz de permisos ampliada a 423 casos y recorrido con sesión como administración y como técnico.
+
+**NEXT:** ficheros de muestra Q-002 a Q-004 para el parte de contrata, las partidas y el fichero final.

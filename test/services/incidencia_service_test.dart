@@ -42,6 +42,12 @@ void main() {
     expect(textoAsignacion({'cuadrilla_id': 'x'}, c), 'cuadrilla no disponible');
   });
 
+  test('el nombre de un adjunto es válido para el almacén', () {
+    final t = DateTime.fromMillisecondsSinceEpoch(5);
+    expect(nombreDeAdjunto(r'C:\avisos\Avería nº 3.pdf', t), '5-Aver_a_n_3.pdf');
+    expect(nombreDeAdjunto('../../x.eml', t), '5-x.eml');
+  });
+
   test('la búsqueda ignora tildes y mayúsculas', () {
     expect(coincide('ALAVA nodo', ['Nodo 3', 'Álava', null]), isTrue);
     expect(coincide('', ['x']), isTrue);
