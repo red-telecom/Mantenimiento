@@ -11,7 +11,6 @@ import '../../providers/auth_provider.dart';
 import '../../providers/chrome_provider.dart';
 import '../../providers/workspace_provider.dart';
 import '../../models/workspace.dart';
-import '../../models/company_type.dart';
 import '../../models/user_role.dart';
 import '../../models/workspace_role_template.dart';
 import '../../services/service_locator.dart';
@@ -19,7 +18,6 @@ import '../../services/geocoding_service.dart';
 import '../../services/supabase/invitation_service.dart';
 import '../../theme/theme.dart';
 import '../../utils/currency_utils.dart';
-import '../../utils/project_terminology.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/tax_rate_lookup.dart';
 import '../../utils/timezone_options.dart';
@@ -47,34 +45,27 @@ class OnboardingGoal {
   });
 }
 
-List<OnboardingGoal> availableGoals([String singularTerminology = 'project']) {
-  return [
+List<OnboardingGoal> availableGoals() {
+  return const [
     OnboardingGoal(
       id: 'scheduling',
       title: 'Planificación',
-      description:
-          'Planificar y seguir los plazos de ${singularTerminology.toLowerCase()}',
+      description: 'Planificar los trabajos y seguir sus plazos',
       icon: Icons.calendar_month_outlined,
     ),
-    const OnboardingGoal(
+    OnboardingGoal(
       id: 'team',
       title: 'Gestión de equipos',
       description: 'Coordinar tu cuadrilla y las tareas',
       icon: Icons.groups_outlined,
     ),
-    const OnboardingGoal(
+    OnboardingGoal(
       id: 'customers',
       title: 'Comunicación con clientes',
       description: 'Mantener a los clientes al tanto del avance',
       icon: Icons.chat_outlined,
     ),
-    const OnboardingGoal(
-      id: 'time',
-      title: 'Control horario',
-      description: 'Registrar horas y costes de mano de obra',
-      icon: Icons.access_time_outlined,
-    ),
-    const OnboardingGoal(
+    OnboardingGoal(
       id: 'documents',
       title: 'Gestión documental',
       description: 'Guardar planos, fotos y archivos',
@@ -113,8 +104,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentStep = 0;
   bool _isLoading = false;
 
-  // Total steps: 0-8 (9 steps)
-  static const int _totalSteps = 8;
+  static const int _totalSteps = 7;
 
   // Step 1: Company name (welcome)
   final _companyNameController = TextEditingController();
@@ -123,11 +113,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   // Step 2: Goals (moved early for AI processing)
   final Set<String> _selectedGoals = {};
 
-  // Step 3: Company type + project terminology
-  CompanyType _selectedCompanyType = CompanyType.restoration;
-  final _projectTerminologyController = TextEditingController();
-
-  // Step 4: Business location + timezone + currency
+  // Step 3: Business location + timezone + currency
   final _businessAddressController = TextEditingController();
   final GeocodingService _geocodingService = GeocodingService();
   Timer? _addressSuggestionDebounce;
@@ -140,25 +126,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   // Tax suggestion (shown for confirmation, not silently applied)
   ({String name, double rate})? _taxSuggestion;
 
-  // Step 5: Team size
+  // Step 4: Team size
   TeamSize? _selectedTeamSize;
 
   // Company logo upload (optional, shown in welcome step)
   Uint8List? _logoBytes;
   String? _logoFileName;
 
-  // Step 7: Invite team (optional)
+  // Step 6: Invite team (optional)
   final List<_TeamInviteEntry> _teamInvites = [_TeamInviteEntry()];
 
-  // Step 8: Create project (optional) - handled via popup
+  // Step 7: Create project (optional) - handled via popup
 
   @override
   void initState() {
     super.initState();
     _businessAddressController.addListener(_onBusinessAddressChanged);
-    // Pre-fill project terminology from the default company type
-    _projectTerminologyController.text =
-        _selectedCompanyType.defaultProjectTerminology;
     _loadExistingData();
   }
 
@@ -190,11 +173,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         } else {
           setState(() {
             _companyNameController.text = data['name'] ?? '';
-            if (data['companyType'] != null) {
-              _selectedCompanyType = CompanyType.fromString(
-                data['companyType'],
-              );
-            }
             final address = data['companyAddress'] as String?;
             if (address != null && address.trim().isNotEmpty) {
               _businessAddressController.text = address;
@@ -218,7 +196,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _pageController.dispose();
     _companyNameController.dispose();
     _startingSerialNumberController.dispose();
-    _projectTerminologyController.dispose();
     _addressSuggestionDebounce?.cancel();
     _businessAddressController.removeListener(_onBusinessAddressChanged);
     _businessAddressController.dispose();
@@ -353,18 +330,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         return _companyNameController.text.trim().isNotEmpty;
       case 1: // Goals
         return _selectedGoals.isNotEmpty;
-      case 2: // Company type
-        return true;
-      case 3: // Business location
+      case 2: // Business location
         return _businessAddressController.text.trim().isNotEmpty &&
             TimezoneOptions.isValid(_selectedTimezone);
-      case 4: // Team size
+      case 3: // Team size
         return _selectedTeamSize != null;
-      case 5: // Appearance (optional)
+      case 4: // Appearance (optional)
         return true;
-      case 6: // Invite team (optional)
+      case 5: // Invite team (optional)
         return true;
-      case 7: // Create project (optional)
+      case 6: // Create project (optional)
         return true;
       default:
         return false;
@@ -377,12 +352,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         return 'Escribe el nombre de tu empresa para continuar';
       case 1:
         return 'Elige al menos un objetivo para continuar';
-      case 3:
+      case 2:
         if (_businessAddressController.text.trim().isEmpty) {
           return 'Escribe la dirección de tu empresa para continuar';
         }
         return 'Elige una zona horaria válida para continuar';
-      case 4:
+      case 3:
         return 'Elige el tamaño de tu equipo para continuar';
       default:
         return 'Completa este paso para continuar';
@@ -394,14 +369,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       // For new workspace creation, all steps after company name are optional
       return _currentStep >= 1;
     }
-    return _currentStep >= 5; // Steps 5-7 are optional
+    return _currentStep >= 4; // Steps 4-6 are optional
   }
 
   String _stepLabel(int step) {
     const labels = [
       'Datos de la empresa',
       'Tus objetivos',
-      'Tipo de empresa',
       'Ubicación',
       'Tamaño del equipo',
       'Apariencia',
@@ -899,17 +873,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         case 'scheduling':
           tabs.add('tasks');
           break;
-        case 'budgets':
-          tabs.addAll(['financials', 'catalog']);
-          break;
         case 'team':
           tabs.add('team');
           break;
         case 'customers':
           tabs.add('customers');
-          break;
-        case 'time':
-          tabs.add('timesheets');
           break;
         case 'documents':
           // Documents are accessible within projects; no separate nav tab
@@ -945,7 +913,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         workspaceId = await ServiceLocator.workspaceService.createWorkspace(
           name: _companyNameController.text.trim(),
           ownerId: userId,
-          companyType: _selectedCompanyType,
           timezone: _selectedTimezone,
         );
       } else {
@@ -974,18 +941,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ? null
               : int.tryParse(_startingSerialNumberController.text.trim());
 
-      // Use pre-computed tax suggestion (shown to user in step 4), or
+      // Use pre-computed tax suggestion (shown to user in step 3), or
       // fall back to computing from parsed address if user skipped.
       final taxSuggestion = _taxSuggestion ??
           TaxRateLookup.suggest(
             state: parsedAddress.state,
             country: parsedAddress.country,
           );
-
-      final projectTerminology =
-          _projectTerminologyController.text.trim().isEmpty
-              ? null
-              : _projectTerminologyController.text.trim();
 
       // Map goals to initial navigation tab configuration
       final enabledNavigationTabs = _goalsToEnabledNavigationTabs(
@@ -994,7 +956,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
       final updateData = <String, dynamic>{
         'name': _companyNameController.text.trim(),
-        'company_type': _selectedCompanyType.name,
+        'company_type': 'other',
         if (businessAddress.isNotEmpty) 'company_address': businessAddress,
         if (parsedAddress.city != null) 'company_city': parsedAddress.city,
         if (parsedAddress.state != null) 'company_state': parsedAddress.state,
@@ -1009,8 +971,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         'onboarding_completed': true,
         'updated_at': now.toIso8601String(),
         'enabled_navigation_tabs': enabledNavigationTabs,
-        if (projectTerminology != null)
-          'project_terminology': projectTerminology,
+        'project_terminology': 'Trabajos',
         if (startingProjectSerialNumber != null)
           'starting_project_serial_number': startingProjectSerialNumber,
         if (taxSuggestion != null) ...{
@@ -1200,7 +1161,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       children: [
                         _buildWelcomeStep(),
                         _buildGoalsStep(),
-                        _buildCompanyTypeStep(),
                         _buildTimezoneStep(),
                         _buildTeamSizeStep(),
                         _buildAppearanceStep(),
@@ -1443,10 +1403,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   // Step 2: Goals (moved early for AI processing)
   Widget _buildGoalsStep() {
-    final pluralTerminology = _projectTerminologyController.text.trim().isEmpty
-        ? _selectedCompanyType.defaultProjectTerminology
-        : _projectTerminologyController.text.trim();
-    final goalSingular = singularProjectTerminology(pluralTerminology);
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       child: Column(
@@ -1469,7 +1425,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ),
           const SizedBox(height: 32),
-          ...availableGoals(goalSingular).map((goal) {
+          ...availableGoals().map((goal) {
             final isSelected = _selectedGoals.contains(goal.id);
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -1571,117 +1527,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   // Step 3: Company Type
-  Widget _buildCompanyTypeStep() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '¿Qué tipo de negocio?',
-            style: TextStyle(
-              color: AppColors.textOnDark,
-              fontSize: 28,
-              fontWeight: AppTextWeights.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Nos ayuda a adaptar las funciones a tu sector',
-            style: TextStyle(
-              color: AppColors.textOnDark.withValues(alpha: 0.7),
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 32),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: CompanyType.values.map((type) {
-              final isSelected = _selectedCompanyType == type;
-              return ChoiceChip(
-                avatar: Icon(
-                  type.icon,
-                  size: 18,
-                  color: isSelected
-                      ? _onboardingBlue
-                      : _onboardingBlue.withValues(alpha: 0.7),
-                ),
-                label: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                    vertical: AppSpacing.xs,
-                  ),
-                  child: Text(type.displayName),
-                ),
-                selected: isSelected,
-                onSelected: (selected) {
-                  setState(() {
-                    _selectedCompanyType =
-                        selected ? type : _selectedCompanyType;
-                    // Auto-fill project terminology from company type
-                    if (selected) {
-                      _projectTerminologyController.text =
-                          type.defaultProjectTerminology;
-                    }
-                  });
-                },
-                selectedColor: AppColors.surface,
-                backgroundColor: AppColors.surface.withValues(alpha: 0.9),
-                labelStyle: TextStyle(
-                  color: isSelected
-                      ? _onboardingBlue
-                      : _onboardingBlue.withValues(alpha: 0.7),
-                  fontWeight: isSelected
-                      ? AppTextWeights.semibold
-                      : AppTextWeights.regular,
-                  fontSize: 15,
-                ),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 24),
-          StackedField(
-            label: '¿Cómo quieres llamar a este trabajo?',
-            labelColor: AppColors.textOnDark.withValues(alpha: 0.85),
-            child: TextField(
-              controller: _projectTerminologyController,
-              decoration: InputDecoration(
-                hintText: 'p. ej., Obras, Emplazamientos, Proyectos',
-                hintStyle: TextStyle(color: AppColors.textSecondary),
-                border: const OutlineInputBorder(
-                  borderRadius:
-                      BorderRadius.all(Radius.circular(AppRadius.r12)),
-                  borderSide: BorderSide.none,
-                ),
-                filled: true,
-                fillColor: AppColors.surface,
-                prefixIcon: const Icon(Icons.folder_outlined),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _projectTerminologyController,
-            builder: (context, value, _) {
-              final pluralTerminology = value.text.trim().isEmpty
-                  ? _selectedCompanyType.defaultProjectTerminology
-                  : value.text.trim();
-              return Text(
-                'Esta etiqueta se usará en toda la app para $pluralTerminology.',
-                style: TextStyle(
-                  color: AppColors.textOnDark.withValues(alpha: 0.7),
-                  fontSize: 13,
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
 
-  // Step 4: Business location + timezone
+  // Step 3: Business location + timezone
   Widget _buildTimezoneStep() {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -1875,60 +1722,41 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ],
           const SizedBox(height: 20),
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _projectTerminologyController,
-            builder: (context, value, _) {
-              final pluralTerminology = value.text.trim().isEmpty
-                  ? _selectedCompanyType.defaultProjectTerminology
-                  : value.text.trim();
-              final singularTerminology = singularProjectTerminology(
-                pluralTerminology,
-              );
-              return StackedField(
-                label: 'Número de serie inicial de $singularTerminology (opcional)',
-                labelColor: AppColors.textOnDark.withValues(alpha: 0.85),
-                child: TextField(
-                  controller: _startingSerialNumberController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: InputDecoration(
-                    hintText: 'e.g. 100',
-                    hintStyle: TextStyle(color: AppColors.textSecondary),
-                    border: const OutlineInputBorder(
-                      borderRadius:
-                          BorderRadius.all(Radius.circular(AppRadius.r12)),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: AppColors.surface,
-                    prefixIcon: const Icon(Icons.numbers_outlined),
-                  ),
+          StackedField(
+            label: 'Número de serie inicial de los trabajos (opcional)',
+            labelColor: AppColors.textOnDark.withValues(alpha: 0.85),
+            child: TextField(
+              controller: _startingSerialNumberController,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(
+                hintText: 'p. ej., 100',
+                hintStyle: TextStyle(color: AppColors.textSecondary),
+                border: const OutlineInputBorder(
+                  borderRadius:
+                      BorderRadius.all(Radius.circular(AppRadius.r12)),
+                  borderSide: BorderSide.none,
                 ),
-              );
-            },
+                filled: true,
+                fillColor: AppColors.surface,
+                prefixIcon: const Icon(Icons.numbers_outlined),
+              ),
+            ),
           ),
           const SizedBox(height: 8),
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _projectTerminologyController,
-            builder: (context, value, _) {
-              final pluralTerminology = value.text.trim().isEmpty
-                  ? _selectedCompanyType.defaultProjectTerminology
-                  : value.text.trim();
-              return Text(
-                'Solo afecta a los números de serie de los ${pluralTerminology.toLowerCase()} nuevos.',
-                style: TextStyle(
-                  color: AppColors.textOnDark.withValues(alpha: 0.7),
-                  fontSize: 13,
-                ),
-              );
-            },
+          Text(
+            'Solo afecta a los números de serie de los trabajos nuevos.',
+            style: TextStyle(
+              color: AppColors.textOnDark.withValues(alpha: 0.7),
+              fontSize: 13,
+            ),
           ),
         ],
       ),
     );
   }
 
-  // Step 5: Team Size
+  // Step 4: Team Size
   Widget _buildTeamSizeStep() {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -2257,19 +2085,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  // Step 8: Get Started (Optional - Create Project or Skip)
+  // Step 7: Get Started (Optional - Create Project or Skip)
   Widget _buildGetStartedStep() {
-    final getStartedPlural = _projectTerminologyController.text.trim().isEmpty
-        ? _selectedCompanyType.defaultProjectTerminology
-        : _projectTerminologyController.text.trim();
-    final getStartedSingular = singularProjectTerminology(getStartedPlural);
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            '¡Todo listo! 🎉',
+            '¡Todo listo!',
             style: TextStyle(
               color: AppColors.textOnDark,
               fontSize: 28,
@@ -2323,41 +2147,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ValueListenableBuilder<TextEditingValue>(
-                          valueListenable: _projectTerminologyController,
-                          builder: (context, value, _) {
-                            final pluralTerminology = value.text.trim().isEmpty
-                                ? _selectedCompanyType.defaultProjectTerminology
-                                : value.text.trim();
-                            final singularTerminology =
-                                singularProjectTerminology(pluralTerminology);
-                            return Text(
-                              'Crear tu primer $singularTerminology',
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: AppTextWeights.bold,
-                                color: _onboardingBlue,
-                              ),
-                            );
-                          },
+                        const Text(
+                          'Crear tu primer trabajo',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: AppTextWeights.bold,
+                            color: _onboardingBlue,
+                          ),
                         ),
                         const SizedBox(height: 4),
-                        ValueListenableBuilder<TextEditingValue>(
-                          valueListenable: _projectTerminologyController,
-                          builder: (context, value, _) {
-                            final pluralTerminology = value.text.trim().isEmpty
-                                ? _selectedCompanyType.defaultProjectTerminology
-                                : value.text.trim();
-                            final singularTerminology =
-                                singularProjectTerminology(pluralTerminology);
-                            return Text(
-                              'Empieza ya con un nuevo ${singularTerminology.toLowerCase()}',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: AppColors.textSecondary,
-                              ),
-                            );
-                          },
+                        const Text(
+                          'Empieza ya con un nuevo trabajo',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -2414,7 +2218,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Echa un vistazo antes de crear tu primer ${getStartedSingular.toLowerCase()}',
+                          'Echa un vistazo antes de crear tu primer trabajo',
                           style: TextStyle(
                             fontSize: 14,
                             color: AppColors.textOnDark.withValues(alpha: 0.7),

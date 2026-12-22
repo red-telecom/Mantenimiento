@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../models/company_type.dart';
 import '../../models/workspace.dart';
 import '../onboarding/onboarding_screen.dart' show availableGoals;
 import '../../providers/auth_provider.dart';
@@ -75,7 +74,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
   String? _currentWorkspaceId;
   final Set<String> _dirtyFields = <String>{};
   final _imagePicker = ImagePicker();
-  CompanyType? _selectedCompanyType;
   StreamSubscription<Map<String, dynamic>?>? _workspaceSubscription;
   // AI Persona state
   final _aiPersonaNameController = TextEditingController();
@@ -266,9 +264,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
               setState(() {
                 _workspaceData = data;
                 _nameController.text = data['name'] ?? '';
-                _selectedCompanyType = data['companyType'] != null
-                    ? CompanyType.fromString(data['companyType'] as String)
-                    : null;
                 _projectTerminologyController.text =
                     data['projectTerminology'] ?? 'Proyectos';
                 _startingSerialNumberController.text =
@@ -456,7 +451,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       await _workspaceService.updateWorkspace(
         workspaceId: _currentWorkspaceId!,
         name: _nameController.text.trim(),
-        companyType: _selectedCompanyType,
         projectTerminology: projectTerminology,
         startingProjectSerialNumber: startingProjectSerialNumber,
         enabledProjectTabs: _enabledTabs,
@@ -492,7 +486,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         _workspaceData = {
           ..._workspaceData ?? {},
           'name': _nameController.text.trim(),
-          'companyType': _selectedCompanyType?.name,
           'projectTerminology': projectTerminology,
           'startingProjectSerialNumber': startingProjectSerialNumber,
           'enabledProjectTabs': _enabledTabs,
@@ -652,63 +645,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         );
       }
     }
-  }
-
-  List<DropdownMenuItem<CompanyType>> _buildCompanyTypeItems() {
-    final Map<String, List<CompanyType>> grouped = {};
-
-    // Group company types by category
-    for (final type in CompanyType.values) {
-      final category = type.category;
-      if (!grouped.containsKey(category)) {
-        grouped[category] = [];
-      }
-      grouped[category]!.add(type);
-    }
-
-    final List<DropdownMenuItem<CompanyType>> items = [];
-
-    // Add items with category headers
-    grouped.forEach((category, types) {
-      // Add category header (disabled)
-      items.add(
-        DropdownMenuItem<CompanyType>(
-          value: null,
-          enabled: false,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 8),
-            child: Text(
-              category,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                color: AppColors.textTertiary,
-              ),
-            ),
-          ),
-        ),
-      );
-
-      // Add company types under this category
-      items.addAll(
-        types.map(
-          (type) => DropdownMenuItem<CompanyType>(
-            value: type,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 24),
-              child: Row(
-                children: [
-                  Icon(type.icon, size: 20, color: AppColors.textTertiary),
-                  const SizedBox(width: 12),
-                  Text(type.displayName),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    });
-
-    return items;
   }
 
   int _activeTabIndex = 0;
@@ -1004,26 +940,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                     onChanged: (_) => setState(() {
                       _markFieldDirty('name');
                     }),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                StackedField(
-                  label: 'Tipo de empresa',
-                  child: DropdownButtonFormField<CompanyType>(
-                    borderRadius: AppRadius.cardRadius,
-                    initialValue: _selectedCompanyType,
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.business_center),
-                      helperText: 'Tipo de empresa o negocio',
-                    ),
-                    items: _buildCompanyTypeItems(),
-                    onChanged: (value) {
-                      setState(() {
-                        _selectedCompanyType = value;
-                        _markFieldDirty('companyType');
-                      });
-                    },
                   ),
                 ),
                 const SizedBox(height: 16),

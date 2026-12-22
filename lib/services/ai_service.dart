@@ -25,7 +25,6 @@ class AiPersonaContext {
   final String? customStyle; // free-text when style == 'custom'
   final String? customContext; // workspace specialty/notes
   final String? workspaceName;
-  final String? companyType;
 
   const AiPersonaContext({
     this.name,
@@ -33,7 +32,6 @@ class AiPersonaContext {
     this.customStyle,
     this.customContext,
     this.workspaceName,
-    this.companyType,
   });
 
   bool get hasPersona =>
@@ -65,9 +63,7 @@ class AiPersonaContext {
   String buildPersonaBlock() {
     final parts = <String>[];
 
-    if (workspaceName != null && companyType != null) {
-      parts.add('You are assisting $workspaceName, a $companyType contractor.');
-    } else if (workspaceName != null) {
+    if (workspaceName != null) {
       parts.add('You are assisting $workspaceName.');
     }
 
