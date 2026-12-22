@@ -228,7 +228,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** settings, calendar y notificaciones como componentes; motor propio.
 - **Aceptación y pruebas:** CRUD/clonado/vigencia y auditoría; sin plazos hardcoded; versiones inmutables una vez aplicadas, varios objetivos y prueba de horario.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Calendarios con horario, festivos y zona horaria; políticas con versiones que no cambian una vez publicadas y varios objetivos. Sin plazos sembrados. Pruebas en `supabase/tests/sla.sql`. Pendiente: pantalla.
+- **Evidencia / issue / PR:** Calendarios con horario, festivos y zona horaria; políticas con versiones que no cambian una vez publicadas y varios objetivos. Pantalla en Ajustes › Plazos de servicio. Sin plazos sembrados. Pruebas en `supabase/tests/sla.sql`.
 
 ### MR-020 — Asignación de SLA por zona, infraestructura y criterio
 
@@ -237,7 +237,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** Postgres/RPC, UI de configuración y roles.
 - **Aceptación y pruebas:** Dos zonas×dos tipos con SLA distintos; excepción municipal, fallback, conflicto y sin regla explícitos; tests de permisos/fechas.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** `sla_resolver` aplica la regla más concreta en zona, tipo y prioridad; si ninguna lo es en todo, devuelve conflicto, y si no hay regla, lo dice. Pendiente: pantalla con vista previa y que Fibraport ratifique la precedencia.
+- **Evidencia / issue / PR:** `sla_resolver` aplica la regla más concreta en zona, tipo y prioridad; si ninguna lo es en todo, devuelve conflicto, y si no hay regla, lo dice. La pantalla permite comprobar qué plazo se aplicaría. Pendiente: que Fibraport ratifique la precedencia.
 
 ### MR-021 — Motor SLA servidor y trazabilidad de objetivos
 

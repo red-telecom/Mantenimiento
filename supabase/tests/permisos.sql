@@ -127,6 +127,7 @@ select pg_temp.caso('leer políticas de SLA', 'select 1 from sla_politicas', '{"
 select pg_temp.caso('crear política de SLA', 'insert into sla_politicas(workspace_id, nombre) values (''aaaaaaaa-0000-4000-8000-000000000001'', ''x'')', '{"admin":"1","coordinacion":"denegado","oficina":"denegado","tecnico":"denegado","contrata":"denegado","otro_admin":"denegado","anon":"denegado"}');
 select pg_temp.caso('cambiar política de SLA', 'update sla_politicas set activa = false', '{"admin":"1","coordinacion":"0","tecnico":"0","auditor":"0","contrata":"0","otro_admin":"0"}');
 select pg_temp.caso('calcular un vencimiento', 'select 1 where sla_vencimiento(null, now(), 1) is null', '{"tecnico":"1","anon":"denegado"}');
+select pg_temp.caso('guardar un calendario', 'select calendario_guardar(''aaaaaaaa-0000-4000-8000-000000000001'', null, ''{"nombre":"x","zona_horaria":"Europe/Madrid","continuo":true,"activo":true}'')', '{"admin":"1","coordinacion":"denegado","tecnico":"denegado","contrata":"denegado","otro_admin":"denegado","anon":"denegado"}');
 
 -- Escaladas de privilegios
 select pg_temp.caso('nombrarse administrador de un espacio ajeno', 'insert into workspace_members(workspace_id, user_id, role) values (''aaaaaaaa-0000-4000-8000-000000000001'', $yo, ''admin'')', '{"ajeno":"denegado","otro_admin":"denegado"}');

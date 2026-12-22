@@ -249,3 +249,45 @@ begin
 end $$;
 revoke all on function public.sla_resolver(uuid, uuid, uuid, text, timestamptz), public.sla_vencimiento(uuid, timestamptz, int, tstzmultirange) from public, anon;
 grant execute on function public.sla_resolver(uuid, uuid, uuid, text, timestamptz), public.sla_vencimiento(uuid, timestamptz, int, tstzmultirange) to authenticated, service_role;
+
+-- Guardar de una vez lo que ocupa varias filas. Se ejecutan con los permisos de quien llama. ------------------------
+create function public.calendario_guardar(p_workspace uuid, p_id uuid, p_datos jsonb, p_tramos jsonb default null) returns uuid
+language plpgsql set search_path = public, pg_temp as $$
+declare v uuid := p_id;
+begin
+  if v is null then
+    insert into calendarios(workspace_id, nombre, zona_horaria, continuo, activo)
+    values (p_workspace, p_datos->>'nombre', p_datos->>'zona_horaria', (p_datos->>'continuo')::boolean, (p_datos->>'activo')::boolean)
+    returning id into v;
+  else
+    update calendarios set nombre = p_datos->>'nombre', zona_horaria = p_datos->>'zona_horaria',
+      continuo = (p_datos->>'continuo')::boolean, activo = (p_datos->>'activo')::boolean where id = v and workspace_id = p_workspace;
+    if not found then raise exception 'Calendario no disponible' using errcode = '42501'; end if;
+  end if;
+  if p_tramos is not null then -- nulo: el horario se queda como está
+    delete from calendario_tramos where calendario_id = v;
+    insert into calendario_tramos(workspace_id, calendario_id, dia, desde, hasta)
+    select p_workspace, v, t.dia, t.desde, t.hasta from jsonb_to_recordset(p_tramos) t(dia smallint, desde time, hasta time);
+  end if;
+  return v;
+end $$;
+
+create function public.sla_guardar_borrador(p_workspace uuid, p_politica uuid, p_version uuid, p_calendario uuid, p_desde timestamptz, p_objetivos jsonb)
+returns uuid language plpgsql set search_path = public, pg_temp as $$
+declare v uuid := p_version;
+begin
+  if v is null then
+    insert into sla_versiones(workspace_id, politica_id, numero, calendario_id, vigente_desde)
+    values (p_workspace, p_politica, (select coalesce(max(numero), 0) + 1 from sla_versiones where politica_id = p_politica), p_calendario, p_desde)
+    returning id into v;
+  else
+    update sla_versiones set calendario_id = p_calendario, vigente_desde = p_desde where id = v and workspace_id = p_workspace;
+    if not found then raise exception 'Versión no disponible' using errcode = '42501'; end if;
+    delete from sla_objetivos where version_id = v;
+  end if;
+  insert into sla_objetivos(workspace_id, version_id, objetivo, minutos)
+  select p_workspace, v, o.key, o.value::int from jsonb_each_text(p_objetivos) o;
+  return v;
+end $$;
+revoke all on function public.calendario_guardar(uuid, uuid, jsonb, jsonb), public.sla_guardar_borrador(uuid, uuid, uuid, uuid, timestamptz, jsonb) from public, anon;
+grant execute on function public.calendario_guardar(uuid, uuid, jsonb, jsonb), public.sla_guardar_borrador(uuid, uuid, uuid, uuid, timestamptz, jsonb) to authenticated, service_role;

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../services/supabase/zona_service.dart';
@@ -9,6 +7,7 @@ import '../../utils/user_facing_error.dart';
 import '../../widgets/common/form_popup_footer.dart';
 import '../../widgets/common/form_popup_scaffold.dart';
 import '../../widgets/forms/stacked_field.dart';
+import 'configuracion_comun.dart';
 
 /// Configuración de zonas y tipos de infraestructura.
 class ZonasScreen extends StatefulWidget {
@@ -19,7 +18,6 @@ class ZonasScreen extends StatefulWidget {
 }
 
 class _ZonasScreenState extends State<ZonasScreen> {
-  static final _fecha = DateFormat('dd/MM/yyyy');
   ZonaService? _servicio;
   bool _puedeEditar = false;
   Object? _error;
@@ -56,44 +54,8 @@ class _ZonasScreenState extends State<ZonasScreen> {
     }
   }
 
-  /// Ejecuta un cambio, recarga y explica el rechazo de la base de datos. Devuelve si se ha guardado.
-  Future<bool> _aplicar(Future<void> Function() cambio, String accion) async {
-    try {
-      await cambio();
-      await _cargar();
-      return true;
-    } catch (e) {
-      if (!mounted) return false;
-      final texto = switch (e is PostgrestException ? e.code : null) {
-        '23505' => 'Ya existe uno con ese nombre.',
-        '23503' => 'Está en uso y no se puede eliminar. Puedes desactivarlo.',
-        '23P01' => 'Esa infraestructura ya está asignada a la zona en esas fechas.',
-        '23514' => 'Las fechas o la relación entre zonas no son válidas.',
-        '42501' => 'No tienes permiso para cambiar esta configuración.',
-        _ => UserFacingError.uiMessage(e, action: accion),
-      };
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texto)));
-      return false;
-    }
-  }
-
-  Future<bool> _confirmar(String nombre) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: const Text('Eliminar'),
-          content: Text('¿Eliminar «$nombre»?'),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(c, false),
-                child: const Text('Cancelar')),
-            FilledButton(
-                onPressed: () => Navigator.pop(c, true),
-                child: const Text('Eliminar')),
-          ],
-        ),
-      ) ??
-      false;
+  Future<bool> _aplicar(Future<void> Function() cambio, String accion) =>
+      aplicarCambio(context, cambio, accion, luego: _cargar);
 
   /// Alta o edición de una zona o de un tipo: comparten nombre, texto libre y estado.
   Future<void> _editar({
@@ -217,9 +179,9 @@ class _ZonasScreenState extends State<ZonasScreen> {
                     label: 'Vigente desde',
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.event_outlined),
-                      label: Text(_fecha.format(desde)),
+                      label: Text(fechaCorta(desde)),
                       onPressed: () async {
-                        final f = await _pedirFecha(contexto, desde);
+                        final f = await pedirFecha(contexto, desde);
                         if (f != null) refrescar(() => desde = f);
                       },
                     ),
@@ -234,7 +196,7 @@ class _ZonasScreenState extends State<ZonasScreen> {
                   : () => Navigator.pop(contexto, <String, dynamic>{
                         'zona_id': zona['id'],
                         'tipo_id': tipo,
-                        'vigente_desde': _iso(desde),
+                        'vigente_desde': fechaIso(desde),
                       }),
             ),
           ],
@@ -246,22 +208,12 @@ class _ZonasScreenState extends State<ZonasScreen> {
         'asignar la infraestructura');
   }
 
-  static String _iso(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
-
-  Future<DateTime?> _pedirFecha(BuildContext c, DateTime inicial) =>
-      showDatePicker(
-        context: c,
-        initialDate: inicial,
-        firstDate: DateTime(2000),
-        lastDate: DateTime(2100),
-      );
-
   Future<void> _finalizar(Fila asignacion) async {
-    final hasta = await _pedirFecha(context, DateTime.now());
+    final hasta = await pedirFecha(context, DateTime.now());
     if (hasta == null) return;
     await _aplicar(
         () => _servicio!.guardar(
-            'zona_infraestructuras', {'vigente_hasta': _iso(hasta)},
+            'zona_infraestructuras', {'vigente_hasta': fechaIso(hasta)},
             id: asignacion['id'] as String),
         'finalizar la asignación');
   }
@@ -318,13 +270,13 @@ class _ZonasScreenState extends State<ZonasScreen> {
       for (final a in _agrupaciones)
         if (a['operativa_id'] == id) nombres[a['zona_id']] ?? ''
     ];
-    final hoy = _iso(DateTime.now());
+    final hoy = fechaIso(DateTime.now());
     String periodo(Fila a) {
-      final desde = _fecha.format(DateTime.parse(a['vigente_desde'] as String));
+      final desde = fechaCorta(DateTime.parse(a['vigente_desde'] as String));
       final fin = a['vigente_hasta'] as String?;
       return fin == null
           ? 'Desde el $desde'
-          : 'Del $desde al ${_fecha.format(DateTime.parse(fin))}';
+          : 'Del $desde al ${fechaCorta(DateTime.parse(fin))}';
     }
 
     return ExpansionTile(
@@ -390,7 +342,7 @@ class _ZonasScreenState extends State<ZonasScreen> {
               ),
               TextButton(
                 onPressed: () async {
-                  if (await _confirmar(z['nombre'] as String)) {
+                  if (await confirmarBorrado(context, z['nombre'] as String)) {
                     await _aplicar(() => _servicio!.borrar('zonas', id),
                         'eliminar la zona');
                   }
@@ -436,7 +388,7 @@ class _ZonasScreenState extends State<ZonasScreen> {
                           titulo: 'Editar infraestructura',
                           fila: t);
                     case 'eliminar':
-                      if (await _confirmar(t['nombre'] as String)) {
+                      if (await confirmarBorrado(context, t['nombre'] as String)) {
                         await _aplicar(
                             () => _servicio!.borrar(
                                 'tipos_infraestructura', t['id'] as String),

@@ -2077,6 +2077,18 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       ),
     );
 
+    final slaCard = Card(
+      child: ListTile(
+        leading: const Icon(Icons.timer_outlined),
+        title: const Text('Plazos de servicio (SLA)'),
+        subtitle: const Text(
+          'Políticas con sus plazos, calendarios y las reglas que deciden cuál se aplica.',
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/settings/sla'),
+      ),
+    );
+
     final customFieldsCard = Card(
       child: ListTile(
         leading: const Icon(Icons.dynamic_form),
@@ -2101,7 +2113,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         const SizedBox(height: 24),
         _buildCardRow(scheduleViewCard, customFieldsCard),
         const SizedBox(height: 24),
-        zonasCard,
+        _buildCardRow(zonasCard, slaCard),
       ],
     );
   }

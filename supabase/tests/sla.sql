@@ -57,6 +57,18 @@ insert into sla_versiones(id, workspace_id, politica_id, numero, calendario_id, 
 insert into sla_objetivos(workspace_id, version_id, objetivo, minutos) values (pg_temp.u(2), pg_temp.u(40), 'respuesta', 30);
 update sla_versiones set publicada_en = now() where id = pg_temp.u(40);
 
+-- Guardado de una vez desde la pantalla
+create function pg_temp.horario(cal uuid) returns text language sql as $$
+  select string_agg(dia || ' ' || to_char(desde, 'HH24:MI') || '-' || to_char(hasta, 'HH24:MI'), ', ' order by dia, desde) from calendario_tramos where calendario_id = cal $$;
+create temp table c as select calendario_guardar(pg_temp.u(2), null, '{"nombre":"Tardes","zona_horaria":"Europe/Madrid","continuo":false,"activo":true}', '[{"dia":1,"desde":"16:00","hasta":"24:00"}]') as id;
+select pg_temp.igual('calendario nuevo con su horario', '1 16:00-24:00', pg_temp.horario(id)) from c;
+select pg_temp.rechaza('un horario con solape', format($$select calendario_guardar(pg_temp.u(2), %L, '{"nombre":"Otro","zona_horaria":"Europe/Madrid","continuo":false,"activo":true}', '[{"dia":2,"desde":"08:00","hasta":"12:00"},{"dia":2,"desde":"11:00","hasta":"13:00"}]')$$, id)) from c;
+select pg_temp.igual('el rechazo deja el horario anterior', '1 16:00-24:00', pg_temp.horario(id)) from c;
+create temp table b as select sla_guardar_borrador(pg_temp.u(2), pg_temp.u(21), null, c.id, '2026-09-01', '{"respuesta":30,"definitivo":600}') as id from c;
+select sla_guardar_borrador(pg_temp.u(2), pg_temp.u(21), b.id, c.id, '2026-10-01', '{"respuesta":45}') from b, c \g /dev/null
+select pg_temp.igual('el borrador se numera y se reescribe entero', '3 respuesta 45', (select v.numero || ' ' || string_agg(o.objetivo || ' ' || o.minutos, ',') from sla_versiones v join sla_objetivos o on o.version_id = v.id where v.id = b.id group by v.numero)) from b;
+select pg_temp.rechaza('reescribir una versión publicada', format($$select sla_guardar_borrador(pg_temp.u(2), pg_temp.u(21), pg_temp.u(31), %L, '2026-10-01', '{"respuesta":1}')$$, id)) from c;
+
 -- Qué regla se aplica: comunidad 50 > provincia 51 > localidades 52 y 53; operativa 54 agrupa la 52
 insert into zonas(id, workspace_id, nivel, superior_id, nombre) values
   (pg_temp.u(50), pg_temp.u(2), 'comunidad', null, 'C'), (pg_temp.u(51), pg_temp.u(2), 'provincia', pg_temp.u(50), 'P'),
