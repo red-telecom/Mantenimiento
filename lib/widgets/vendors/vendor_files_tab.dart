@@ -139,7 +139,7 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
                 const SizedBox(height: 16),
                 ...populated.map(
                   (summary) =>
-                      _buildProjectCard(summary, pluralTerminology),
+                      _buildProjectCard(summary, singularTerminology),
                 ),
               ],
             );
@@ -151,7 +151,7 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
 
   Widget _buildProjectCard(
     _ProjectFileSummary summary,
-    String pluralTerminology,
+    String singularTerminology,
   ) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -185,7 +185,7 @@ class _VendorFilesTabState extends State<VendorFilesTab> {
                   onPressed: () =>
                       context.go('/projects/${summary.project.id}?tab=files'),
                   icon: const Icon(Icons.open_in_new),
-                  label: Text('$pluralTerminology abiertos'),
+                  label: Text('Abrir ${singularTerminology.toLowerCase()}'),
                 ),
               ],
             ),
