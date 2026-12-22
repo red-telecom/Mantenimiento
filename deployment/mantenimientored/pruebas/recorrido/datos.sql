@@ -19,3 +19,9 @@ insert into zonas(id, workspace_id, nivel, superior_id, nombre) values
   ('dddddddd-0000-4000-8000-000000000102', :e, 'provincia', 'dddddddd-0000-4000-8000-000000000101', 'Provincia de prueba'),
   ('dddddddd-0000-4000-8000-000000000104', :e, 'operativa', null, 'Anillo norte');
 insert into zona_infraestructuras(workspace_id, zona_id, tipo_id) select :e, 'dddddddd-0000-4000-8000-000000000102', id from tipos_infraestructura where workspace_id = :e;
+insert into calendarios(id, workspace_id, nombre, continuo) values ('dddddddd-0000-4000-8000-000000000201', :e, 'Continuo de prueba', true);
+insert into sla_politicas(id, workspace_id, nombre) values ('dddddddd-0000-4000-8000-000000000202', :e, 'Política de prueba');
+insert into sla_versiones(id, workspace_id, politica_id, numero, calendario_id, vigente_desde) values ('dddddddd-0000-4000-8000-000000000203', :e, 'dddddddd-0000-4000-8000-000000000202', 1, 'dddddddd-0000-4000-8000-000000000201', now());
+insert into sla_objetivos(workspace_id, version_id, objetivo, minutos) values (:e, 'dddddddd-0000-4000-8000-000000000203', 'respuesta', 90);
+update sla_versiones set publicada_en = now() where workspace_id = :e;
+insert into sla_asignaciones(workspace_id, politica_id, zona_id) values (:e, 'dddddddd-0000-4000-8000-000000000202', 'dddddddd-0000-4000-8000-000000000102');

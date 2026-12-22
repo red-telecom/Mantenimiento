@@ -223,30 +223,30 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-019 — Catálogo versionado de SLA, calendarios y objetivos
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-004, MR-017 · Función propuesta: Backend/Flutter.
+- [ ] **P0 · En curso** · Dependencias: MR-004, MR-017 · Función propuesta: Backend/Flutter.
 - **Trabajo:** Panel de políticas/versión, calendario, zona horaria, prioridad/severidad, tipo de intervención, reglas de pausa, objetivos configurables (respuesta, in situ, restablecimiento, definitivo); contrato/operador solo si confirmado.
 - **Candidato de reutilización / diseño:** settings, calendar y notificaciones como componentes; motor propio.
 - **Aceptación y pruebas:** CRUD/clonado/vigencia y auditoría; sin plazos hardcoded; versiones inmutables una vez aplicadas, varios objetivos y prueba de horario.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Calendarios con horario, festivos y zona horaria; políticas con versiones que no cambian una vez publicadas y varios objetivos. Pantalla en Ajustes › Plazos de servicio. Sin plazos sembrados. Pruebas en `supabase/tests/sla.sql`.
 
 ### MR-020 — Asignación de SLA por zona, infraestructura y criterio
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-019, MR-017 · Función propuesta: Backend/Flutter.
+- [ ] **P0 · En curso** · Dependencias: MR-019, MR-017 · Función propuesta: Backend/Flutter.
 - **Trabajo:** Resolver coincidencia explícita más específica, fallback deliberado por ámbito, criterios adicionales autorizados; detectar solapamientos y ausencia de regla; validaciones en servidor y preview del panel.
 - **Candidato de reutilización / diseño:** Postgres/RPC, UI de configuración y roles.
 - **Aceptación y pruebas:** Dos zonas×dos tipos con SLA distintos; excepción municipal, fallback, conflicto y sin regla explícitos; tests de permisos/fechas.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** `sla_resolver` aplica la regla más concreta en zona, tipo y prioridad; si ninguna lo es en todo, devuelve conflicto, y si no hay regla, lo dice. La pantalla permite comprobar qué plazo se aplicaría. Pendiente: que Fibraport ratifique la precedencia.
 
 ### MR-021 — Motor SLA servidor y trazabilidad de objetivos
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-019, MR-020 · Función propuesta: Backend/QA.
+- [ ] **P0 · En curso** · Dependencias: MR-019, MR-020 · Función propuesta: Backend/QA.
 - **Trabajo:** Calcular inicio, vencimiento, pausas, hitos y escalado por versión/calendario; snapshot para incidencia y reloj servidor, sin reinicio por edición ni cierre parcial; pruebas deterministas.
 - **Candidato de reutilización / diseño:** Posible soporte scheduled Edge/pg_cron tras validar; motor propio.
 - **Aceptación y pruebas:** Tests horario/24x7, cambios de versión, pausas, varias fechas objetivo, límites calendario y zona horaria; sin navegador; SLA desconocido no inventado.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** `sla_vencimiento` calcula en el servidor con calendario, festivos, pausas y cambios de hora. Pendiente: guardar el SLA aplicado en la incidencia (MR-025) y los escalados.
 
 ### MR-022 — Panel de configuración y aceptación territorial
 

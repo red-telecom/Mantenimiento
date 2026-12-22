@@ -34,6 +34,10 @@ jobs:
         run: >
           sudo docker exec -i supabase-db
           psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/tests/zonas.sql
+      - name: Motor de SLA
+        run: >
+          sudo docker exec -i supabase-db
+          psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/tests/sla.sql
       - name: Los ficheros no se abren sin permiso ni tras caducar
         run: sudo CI=true deployment/mantenimientored/pruebas/ficheros.sh
       - name: Alta de una cuenta

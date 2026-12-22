@@ -71,6 +71,7 @@ import 'screens/settings/customer_type_management_screen.dart';
 import 'screens/settings/file_tag_manager_screen.dart';
 import 'screens/settings/custom_fields_screen.dart';
 import 'screens/settings/vendor_type_management_screen.dart';
+import 'screens/settings/sla_screen.dart';
 import 'screens/settings/zonas_screen.dart';
 import 'screens/settings/document_numbering_settings_screen.dart';
 import 'screens/messages/messages_list_screen.dart';
@@ -1026,6 +1027,11 @@ class AppRouter {
               path: '/settings/zones',
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: ZonasScreen()),
+            ),
+            GoRoute(
+              path: '/settings/sla',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: SlaScreen()),
             ),
             GoRoute(
               path: '/settings/vendor-types',
