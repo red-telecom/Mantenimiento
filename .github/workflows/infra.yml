@@ -22,7 +22,10 @@ jobs:
       - name: Comprobar
         run: sudo deployment/mantenimientored/comprobar.sh
       - name: Repetir la instalación (idempotencia)
-        run: sudo -E deployment/mantenimientored/instalar.sh | tee /dev/stderr | grep -qx 'Migraciones aplicadas: 0'
+        run: |
+          sudo -E deployment/mantenimientored/instalar.sh > segunda.log
+          cat segunda.log
+          grep -qx 'Migraciones aplicadas: 0' segunda.log
       - name: Diagnóstico
         if: failure()
         run: |
