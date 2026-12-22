@@ -28,10 +28,10 @@ Construir una plataforma interna y autónoma para gestionar el mantenimiento de 
 | Área | Estado y evidencia |
 |---|---|
 | Base de código | Fork de FieldFleet (TaskFleet); auditoría estática inicial sobre commit `c2573d2756227a8a1c9f7e518a2ca8e6bd8037b0`. La revisión identificó Flutter/Dart, Supabase/PostgreSQL, módulos de órdenes, planificación, inventario, formularios, evidencias y roles. |
-| Adaptación Fibraport | Pendiente. No hay una vertical propia validada. Código heredado no equivale a funcionalidad aceptada. |
+| Adaptación Fibraport | En curso. Implementados zonas, infraestructura, SLA configurable, tickets, incidencias y órdenes de trabajo. Faltan materiales, partes de contrata, mapeo de partidas y fichero final. |
 | Infraestructura | VPS definitivo verificado e instalado en modo restringido el 22/12/2026: Ubuntu 26.04, Supabase autohospedado 0.8.7, Caddy con TLS. Procedimiento en `deployment/mantenimientored/`. |
-| Despliegue | Backend en marcha sin usuarios ni datos reales. Aplicación web pendiente de publicar. |
-| Seguridad y QA | CI con instalación limpia, RLS, acceso anónimo, puertos y restauración. Pendientes: pruebas por rol, archivos, VPN propia y copia externa. |
+| Despliegue | Backend y aplicación web en marcha con acceso restringido, sin usuarios ni datos reales. |
+| Seguridad y QA | CI con instalación limpia, permisos por rol, archivos privados, restauración y recorrido con sesión iniciada. Pendientes: VPN propia, copia externa y credenciales SMTP. |
 | Producto | Levantamiento inicial realizado; pendientes los ficheros, catálogos y procedimientos reales para validar reglas y aceptación con Fibraport. |
 | Licencia | Elastic License 2.0 heredada. Uso y operación internos de Fibraport confirmados el 22/12/2026; no ofrecer servicio alojado/gestionado a terceros. MR-001: perímetro confirmado; preservar obligaciones de ELv2 en cada entrega. Preservar licencia, atribución y aviso de modificaciones. |
 
@@ -98,7 +98,7 @@ El detalle de auditoría de seguridad y documentos comerciales/operativos reales
 
 ## 7. Plan de ejecución y NEXT — próximo hito
 
-Plan integral versionado en [roadmap](roadmap.md), con 57 tareas en [BACKLOG](docs/BACKLOG.md). **1 aceptación documental (MR-001), 0 funcionalidades nuevas implementadas**; 39 P0 de entregas/gates y 18 P1. GitHub Issues sigue deshabilitado: no confundir MR con números de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada, preventivo y agente técnico → F5 aceptación preoperativa y apertura real autorizada.
+Plan integral versionado en [roadmap](roadmap.md), con 57 tareas en [BACKLOG](docs/BACKLOG.md). **estado de cada una en el backlog**; 39 P0 de entregas/gates y 18 P1. GitHub Issues sigue deshabilitado: no confundir MR con números de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada, preventivo y agente técnico → F5 aceptación preoperativa y apertura real autorizada.
 
 1. MR-001 perímetro de uso confirmado; MR-002 acceso dedicado vía Claude Code/MCP, verificar identidad, características y estado vacío del VPS antes de instalar.
 2. MR-003/MR-004: muestras anonimizadas del email/ticket, parte de contrata, fichero de salida, catálogos/mapeos, inventario de material/red, zonas y SLA. Ningún ejemplo real en Git público.
@@ -106,4 +106,4 @@ Plan integral versionado en [roadmap](roadmap.md), con 57 tareas en [BACKLOG](do
 4. MR-006: matriz de reutilización de FieldFleet, inicialmente estática; probar dinámicamente con F1. Preparar tecnología y fixtures para ejecutar G1 en el VPS definitivo todavía sin usuarios reales.
 5. Diseñar y validar primero configuración territorial/SLA y vertical integral reproducible, antes de industrializar o desplegar.
 
-**Estado de cierre:** NO CERRADO. Instalación preoperativa acreditada; próximo paso: publicar la web con identidad MantenimientoRed (MR-007, 014, 051) y probar permisos por rol (MR-009). No apto para datos reales.
+**Estado de cierre:** NO CERRADO. Plataforma restringida con configuración territorial, SLA, incidencias y órdenes; próximo paso: contratas, material y parte de ejecución (MR-027 a MR-029). No apto para datos reales.

@@ -22,6 +22,12 @@ void main() {
     expect(t(const Duration(days: 1)), 'Vence en 1 d');
   });
 
+  test('la búsqueda ignora tildes y mayúsculas', () {
+    expect(coincide('ALAVA nodo', ['Nodo 3', 'Álava', null]), isTrue);
+    expect(coincide('', ['x']), isTrue);
+    expect(coincide('nodo 4', ['Nodo 3']), isFalse);
+  });
+
   test('los cambios que cortan o retoman el trabajo piden motivo', () {
     expect(pideMotivo('en_curso', 'en_pausa'), isTrue);
     expect(pideMotivo('cerrada', 'en_curso'), isTrue);
