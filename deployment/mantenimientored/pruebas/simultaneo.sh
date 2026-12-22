@@ -8,6 +8,8 @@ sql <<SQL
 insert into auth.users(id, email, aud, role) values ('${E}01', 'simultaneo@example.com', 'authenticated', 'authenticated');
 insert into users(id, email) values ('${E}01', 'simultaneo@example.com') on conflict do nothing;
 insert into workspaces(id, name, owner_id) values ('${E}02', 'Simultáneo', '${E}01');
+insert into workspace_members(workspace_id, user_id, role, role_template_id) select '${E}02', '${E}01', 'project_manager', id from workspace_role_templates where workspace_id = '${E}02' and name = 'Almacén'
+  on conflict (workspace_id, user_id) do update set role = excluded.role, role_template_id = excluded.role_template_id;
 insert into almacenes(id, workspace_id, nombre) values ('${E}03', '${E}02', 'A'), ('${E}04', '${E}02', 'B');
 insert into inventory_items(id, workspace_id, name) values ('${E}05', '${E}02', 'Cable');
 insert into inventory_stock_movements(workspace_id, inventory_item_id, movement_type, quantity, almacen_id, clave) values ('${E}02', '${E}05', 'receive', 100, '${E}03', gen_random_uuid());
