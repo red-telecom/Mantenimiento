@@ -138,7 +138,8 @@ async function ventanas() {
       for (const t of nuevos) if (ingles.test(t)) (enIngles[t.slice(0, 160)] ??= new Set()).add(boton);
       if (nuevos.length) await s.pagina.screenshot({ path: `salida/ventana-${String(++n).padStart(3, '0')}-${boton.normalize('NFD').replace(/[^\w]+/g, '-')}.png` });
       await s.pagina.keyboard.press('Escape'); await s.pagina.waitForTimeout(300);
-      await s.abre('/help'); await s.abre(ruta);
+      const ahora = await s.texto(); // recarga solo si la ventana sigue abierta o se ha cambiado de pantalla
+      if (ahora.length !== antes.size && ahora.some((t) => !antes.has(t)) || [...antes].some((t) => !ahora.includes(t))) { await s.abre('/help'); await s.abre(ruta); }
     }
   }
   console.log(`Ventanas revisadas: ${n}`);
