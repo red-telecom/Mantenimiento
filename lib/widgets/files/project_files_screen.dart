@@ -314,18 +314,22 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.appUser?.id ?? '';
 
-    await _folderService.initializeDefaultFolders(
-      workspaceId: widget.workspaceId,
-      projectId: widget.projectId,
-      createdBy: userId,
-    );
-    // Backfill any virtual folders added after this project was created
-    // (Daily Logs / Inspections / Punch List / Warranties).
-    await _folderService.ensureDefaultVirtualFolders(
-      workspaceId: widget.workspaceId,
-      projectId: widget.projectId,
-      createdBy: userId,
-    );
+    // Sin permiso para crear carpetas se muestran las que haya.
+    if (authProvider.effectivePermissions
+        .hasModuleAccess('documents', 'write')) {
+      await _folderService.initializeDefaultFolders(
+        workspaceId: widget.workspaceId,
+        projectId: widget.projectId,
+        createdBy: userId,
+      );
+      // Backfill any virtual folders added after this project was created
+      // (Daily Logs / Inspections / Punch List / Warranties).
+      await _folderService.ensureDefaultVirtualFolders(
+        workspaceId: widget.workspaceId,
+        projectId: widget.projectId,
+        createdBy: userId,
+      );
+    }
 
     if (!mounted) return;
     setState(() {

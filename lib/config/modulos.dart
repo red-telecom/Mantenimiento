@@ -6,6 +6,10 @@
 /// los permisos: los datos siguen protegidos por RLS.
 library;
 
+/// La facturación y la contabilidad quedan fuera de alcance: sus apartados no
+/// se muestran dentro de las pantallas que sí se usan.
+const finanzasVisibles = false;
+
 const _prefijosOcultos = [
   '/ai-assistant',
   '/bid-packages',

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../utils/etiquetas.dart';
 import '../../models/project_note.dart';
 import '../../models/workspace.dart';
 import '../../providers/auth_provider.dart';
@@ -294,7 +295,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
                       ),
                       ...ProjectNote.availableTags.map((tag) {
                         return ChoiceChip(
-                          label: Text(tag),
+                          label: Text(etiqueta(tag)),
                           selected: selectedTag == tag,
                           onSelected: (_) =>
                               setDialogState(() => selectedTag = tag),
@@ -575,7 +576,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
                   children: ProjectNote.availableTags.map((tag) {
                     final selected = _selectedTag == tag;
                     return FilterChip(
-                      label: Text(tag),
+                      label: Text(etiqueta(tag)),
                       selected: selected,
                       onSelected: (_) =>
                           setState(() => _selectedTag = selected ? null : tag),
@@ -631,7 +632,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
                 return CheckedPopupMenuItem<String?>(
                   value: tag,
                   checked: _filterTag == tag,
-                  child: Text(tag),
+                  child: Text(etiqueta(tag)),
                 );
               }),
             ],
@@ -710,7 +711,7 @@ class _NoteCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: Text(
-                          note.tag!,
+                          etiqueta(note.tag!),
                           style: TextStyle(
                             fontSize: 11,
                             color: tagColor,

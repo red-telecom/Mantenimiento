@@ -17,6 +17,8 @@ const _etiquetas = <String, String>{
   'work_order': 'Orden de trabajo', 'purchase_order': 'Pedido de compra', 'change_order': 'Modificación de contrato', 'invoice': 'Factura',
   'progress_invoice': 'Factura parcial', 'quotation': 'Presupuesto', 'bill': 'Factura de proveedor', 'expense': 'Gasto', 'credit': 'Abono',
   'deposit': 'Anticipo', 'refund': 'Reembolso', 'vendor_credit': 'Abono de proveedor', 'vendor_refund': 'Reembolso de proveedor',
+  'observation': 'Observación', 'instruction': 'Instrucción', 'update': 'Novedad', 'issue': 'Problema', 'resolution': 'Solución',
+  'each': 'ud.', 'box': 'caja', 'case': 'cajón', 'gallon': 'galón', 'liter': 'litro', 'sqft': 'pie²', 'sqm': 'm²', 'lbs': 'lb', 'kg': 'kg', 'roll': 'rollo',
   'request_for_bid': 'Solicitud de oferta', 'bid_request': 'Solicitud de oferta', 'service_agreement': 'Contrato de servicio', 'custom': 'Personalizado',
 };
 

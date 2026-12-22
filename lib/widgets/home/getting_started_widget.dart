@@ -153,12 +153,6 @@ class _GettingStartedWidgetState extends State<GettingStartedWidget>
       stream: ServiceLocator.taskService.getAllWorkspaceTasks(wid),
       isComplete: (tasks) => tasks.isNotEmpty,
     );
-
-    _listenToStep(
-      stepId: 'create_document',
-      stream: ServiceLocator.documentService.getDocuments(wid),
-      isComplete: (docs) => docs.isNotEmpty,
-    );
   }
 
   void _subscribeToFieldStreams(String workspaceId) {
@@ -611,13 +605,6 @@ class _GettingStartedWidgetState extends State<GettingStartedWidget>
         subtitle: 'Divide el trabajo en acciones concretas',
         icon: Icons.check_circle_outline,
         route: '/tasks',
-      ),
-      const _ChecklistStep(
-        id: 'create_document',
-        title: 'Crear un documento',
-        subtitle: 'Genera presupuestos, facturas y más',
-        icon: Icons.description_outlined,
-        route: '/files',
       ),
     ];
   }

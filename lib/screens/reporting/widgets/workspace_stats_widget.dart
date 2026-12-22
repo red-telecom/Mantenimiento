@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../../config/modulos.dart';
 import '../../../theme/theme.dart';
 
 class WorkspaceStatsWidget extends StatelessWidget {
@@ -42,13 +43,14 @@ class WorkspaceStatsWidget extends StatelessWidget {
         Icons.folder_open,
         AppColors.success,
       ),
-      _buildStatCard(
-        context,
-        'Ingresos mensuales',
-        currencyFormat.format(stats!['monthlyRevenue']),
-        Icons.attach_money,
-        AppColors.messageAccent,
-      ),
+      if (finanzasVisibles)
+        _buildStatCard(
+          context,
+          'Ingresos mensuales',
+          currencyFormat.format(stats!['monthlyRevenue']),
+          Icons.attach_money,
+          AppColors.messageAccent,
+        ),
       _buildStatCard(
         context,
         'Horas mensuales',
@@ -88,7 +90,9 @@ class WorkspaceStatsWidget extends StatelessWidget {
                   children: [
                     Expanded(child: cards[2]),
                     const SizedBox(width: 12),
-                    Expanded(child: cards[3]),
+                    Expanded(
+                      child: cards.length > 3 ? cards[3] : const SizedBox(),
+                    ),
                   ],
                 ),
               ],

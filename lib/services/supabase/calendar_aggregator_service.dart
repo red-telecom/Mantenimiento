@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../config/modulos.dart';
 import '../../models/calendar_event.dart';
 
 /// Aggregates calendar events from all modules in the workspace.
@@ -26,8 +27,7 @@ class CalendarAggregatorService {
       [
         _fetchTasks(),
         _fetchProjects(),
-        _fetchInvoices(),
-        _fetchBills(),
+        if (finanzasVisibles) ...[_fetchInvoices(), _fetchBills()],
         _fetchBidPackages(),
         _fetchRentals(),
         _fetchPurchaseOrders(),

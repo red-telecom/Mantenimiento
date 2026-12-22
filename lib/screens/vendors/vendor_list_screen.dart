@@ -528,8 +528,8 @@ class _VendorListScreenState extends State<VendorListScreen>
       isArchivedView: _recordFilter == VendorRecordFilter.archived,
       animation: _pulseAnimation,
       defaultIcon: Icons.store_mall_directory,
-      entityPluralLabel: 'vendors',
-      entitySingularLabel: 'vendor',
+      entityPluralLabel: 'contratas',
+      entitySingularLabel: 'contrata',
       onClearFilters: () {
         setState(() {
           _searchQuery = '';

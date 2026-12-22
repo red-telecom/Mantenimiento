@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../config/modulos.dart';
 import '../../../models/cost_item.dart';
 import '../../../models/document_status.dart';
 import '../../../models/document_type.dart';
@@ -415,7 +416,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
           // Materials section
           _SectionHeader(
             title: 'Materiales entregados desde existencias',
-            subtitle: 'Cada entrega anota en Finanzas una partida de coste de material.',
+            subtitle: 'Material de almacén que se ha llevado este trabajo.',
             actionLabel: 'Entregar material',
             onAction: _openIssueDialog,
           ),
@@ -569,8 +570,10 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
             },
           ),
 
-          const SizedBox(height: 24),
-          _buildBillSection(),
+          if (finanzasVisibles) ...[
+            const SizedBox(height: 24),
+            _buildBillSection(),
+          ],
         ],
       ),
     );

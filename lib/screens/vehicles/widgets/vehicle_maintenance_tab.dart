@@ -31,13 +31,13 @@ class _VehicleMaintenanceTabState extends State<VehicleMaintenanceTab> {
   static const _types = [
     ('all', 'All'),
     ('oil_change', 'Oil Change'),
-    ('tire', 'Tires'),
-    ('brake', 'Brakes'),
-    ('fluid', 'Fluids'),
-    ('filter', 'Filters'),
-    ('inspection', 'Inspection'),
-    ('repair', 'Repair'),
-    ('other', 'Other'),
+    ('tire', 'Neumáticos'),
+    ('brake', 'Frenos'),
+    ('fluid', 'Líquidos'),
+    ('filter', 'Filtros'),
+    ('inspection', 'Inspección'),
+    ('repair', 'Reparación'),
+    ('other', 'Otros'),
   ];
 
   @override
@@ -551,9 +551,9 @@ class _MaintenanceFormDialogState extends State<_MaintenanceFormDialog> {
     ('brake', 'Brake Service'),
     ('fluid', 'Fluid Change'),
     ('filter', 'Filter Replacement'),
-    ('inspection', 'Inspection'),
-    ('repair', 'Repair'),
-    ('other', 'Other'),
+    ('inspection', 'Inspección'),
+    ('repair', 'Reparación'),
+    ('other', 'Otros'),
   ];
 
   bool get _isEditing => widget.existingLog != null;
