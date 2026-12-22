@@ -4,31 +4,32 @@ import '../models/user_role.dart';
 enum ModuleGroup { core, financial, contactsDocs, system }
 
 const Map<ModuleGroup, String> moduleGroupLabels = {
-  ModuleGroup.core: 'Core Operations',
-  ModuleGroup.financial: 'Financial',
-  ModuleGroup.contactsDocs: 'Contacts & Docs',
-  ModuleGroup.system: 'System',
+  ModuleGroup.core: 'Operaciones',
+  ModuleGroup.financial: 'Económico',
+  ModuleGroup.contactsDocs: 'Contactos y documentos',
+  ModuleGroup.system: 'Sistema',
 };
 
-/// Ordered list of modules — authoritative for UI rendering.
+/// Módulos en orden de presentación. Las claves son las de la función
+/// seed_default_workspace_role_templates de la base de datos.
 const List<String> orderedModuleKeys = [
-  // Core
   'projects',
   'properties',
   'tasks',
+  'work_orders',
+  'field_reports',
   'time_tracking',
-  // Financial
+  'inventory',
+  'assets',
   'estimating',
   'customer_invoices',
   'vendor_bills',
   'change_orders',
   'budget',
-  // Contacts & Docs
   'customers',
   'vendors',
   'documents',
   'bid_requests',
-  // System
   'team',
   'reports',
   'settings',
@@ -38,7 +39,11 @@ const Map<String, ModuleGroup> moduleGroups = {
   'projects': ModuleGroup.core,
   'properties': ModuleGroup.core,
   'tasks': ModuleGroup.core,
+  'work_orders': ModuleGroup.core,
+  'field_reports': ModuleGroup.core,
   'time_tracking': ModuleGroup.core,
+  'inventory': ModuleGroup.core,
+  'assets': ModuleGroup.core,
   'estimating': ModuleGroup.financial,
   'customer_invoices': ModuleGroup.financial,
   'vendor_bills': ModuleGroup.financial,
@@ -54,60 +59,77 @@ const Map<String, ModuleGroup> moduleGroups = {
 };
 
 const Map<String, String> modulePermissionLabels = {
-  'projects': 'Jobs',
-  'properties': 'Properties',
-  'tasks': 'Tasks',
-  'time_tracking': 'Time Tracking',
-  'estimating': 'Estimating',
-  'customer_invoices': 'Customer Invoices',
-  'vendor_bills': 'Vendor Bills',
-  'change_orders': 'Change Orders',
-  'budget': 'Budget',
-  'customers': 'Customers',
-  'vendors': 'Vendors',
-  'documents': 'Documents & Forms',
-  'bid_requests': 'Bid Requests',
-  'team': 'Team',
-  'reports': 'Reports',
-  'settings': 'Settings',
+  'projects': 'Trabajos',
+  'properties': 'Emplazamientos',
+  'tasks': 'Tareas',
+  'work_orders': 'Órdenes de trabajo',
+  'field_reports': 'Partes e inspecciones',
+  'time_tracking': 'Horas',
+  'inventory': 'Almacén',
+  'assets': 'Equipos y vehículos',
+  'estimating': 'Ofertas',
+  'customer_invoices': 'Facturas emitidas',
+  'vendor_bills': 'Facturas y pedidos de contratas',
+  'change_orders': 'Modificados',
+  'budget': 'Costes',
+  'customers': 'Clientes',
+  'vendors': 'Contratas',
+  'documents': 'Documentos',
+  'bid_requests': 'Peticiones de oferta',
+  'team': 'Equipo',
+  'reports': 'Informes',
+  'settings': 'Ajustes',
 };
 
 const Map<String, String> modulePermissionDescriptions = {
   'projects':
-      'Create and manage jobs, including status, scope, and assignments.',
+      'Crear y gestionar trabajos: estado, alcance y asignaciones.',
   'properties':
-      'Manage property records: units and areas.',
+      'Gestionar emplazamientos y sus zonas.',
   'tasks':
-      'Create and manage task assignments, task status, and task comments.',
+      'Crear, asignar y completar tareas y comentarlas.',
+  'work_orders':
+      'Emitir, asignar y cerrar órdenes de trabajo.',
+  'field_reports':
+      'Registrar partes diarios, inspecciones, listas y formularios.',
   'time_tracking':
-      'View and edit time entries, clock-in/out records, and timesheets.',
-  'estimating': 'Prepare and send estimates, proposals, and line-item quotes.',
-  'customer_invoices': 'Create, send, and reconcile customer invoices.',
-  'vendor_bills': 'Enter, review, and pay vendor bills and purchase orders.',
+      'Registrar las horas propias. Las ajenas requieren además Informes o Equipo.',
+  'inventory':
+      'Gestionar materiales, movimientos, pedidos y catálogo.',
+  'assets':
+      'Gestionar equipos, vehículos y su mantenimiento.',
+  'estimating':
+      'Preparar y enviar ofertas.',
+  'customer_invoices':
+      'Crear y enviar facturas.',
+  'vendor_bills':
+      'Registrar y revisar facturas y pedidos de contratas.',
   'change_orders':
-      'Raise and approve change orders that alter job scope or price.',
+      'Crear y aprobar cambios de alcance o precio.',
   'budget':
-      'View and edit project budgets, cost items, and financial reports.',
+      'Ver y editar costes y partidas.',
   'customers':
-      'Create and manage customer contacts, accounts, and portal invites.',
+      'Gestionar clientes y contactos.',
   'vendors':
-      'Create and manage vendor contacts, subcontractor accounts, and portal invites.',
-  'documents': 'Upload, share, and manage files, forms, and project documents.',
+      'Gestionar contratas, contactos y subcontratos.',
+  'documents':
+      'Subir, compartir y gestionar ficheros y documentos.',
   'bid_requests':
-      'Send bid requests to vendors and review their responses.',
+      'Pedir ofertas a contratas y revisarlas.',
   'team':
-      'View team members and their assignments. Editing allows inviting or removing members.',
-  'reports': 'Build, save, and export reports across modules.',
+      'Ver a las personas del equipo y sus asignaciones.',
+  'reports':
+      'Consultar y exportar informes.',
   'settings':
-      'Configure workspace preferences, integrations, branding, and users.',
+      'Configurar el espacio de trabajo.',
 };
 
 const List<String> modulePermissionLevels = ['none', 'read', 'write'];
 
 const Map<String, String> modulePermissionLevelLabels = {
-  'none': 'No Access',
-  'read': 'View',
-  'write': 'Edit',
+  'none': 'Sin acceso',
+  'read': 'Ver',
+  'write': 'Editar',
 };
 
 /// CRUD flags that a given level implies, for matrix display.
@@ -153,6 +175,10 @@ Map<String, String> defaultPermissionsForRole(UserRole role) {
         'vendors': 'read',
         'documents': 'write',
         'bid_requests': 'write',
+        'work_orders': 'write',
+        'field_reports': 'write',
+        'inventory': 'read',
+        'assets': 'write',
         'team': 'read',
         'reports': 'read',
         'settings': 'none',
@@ -163,6 +189,10 @@ Map<String, String> defaultPermissionsForRole(UserRole role) {
         'properties': 'read',
         'tasks': 'write',
         'time_tracking': 'write',
+        'work_orders': 'write',
+        'field_reports': 'write',
+        'inventory': 'read',
+        'assets': 'read',
         'documents': 'read',
         'team': 'read',
       });

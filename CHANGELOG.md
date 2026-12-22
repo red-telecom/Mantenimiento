@@ -67,3 +67,13 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - `comprobar.sh` falla cuando una consulta o un comando no se puede ejecutar; antes una consulta fallida contaba como resultado vacío y correcto.
 - CI añade datos sintéticos, un fichero subido por Storage y casos que deben fallar: un texto cambiado sin variar el número de filas, un fichero distinto, un volcado incompleto, Docker averiado y base parada.
 - Las copias anteriores a este cambio no superan la prueba: no contienen roles ni huella.
+
+## 2026-12-22 — Matriz de roles y permisos (MR-009)
+
+- Corregido un fallo crítico heredado: cualquier cuenta podía añadirse como administradora de un espacio de trabajo ajeno. Demostrado contra el esquema anterior y cubierto por prueba.
+- También se cierran: cuatro vistas que se saltaban RLS entre espacios, el registro de pagos sin permiso, funciones privilegiadas abiertas a anónimos y ficheros internos visibles para externos.
+- Nueve roles del sistema (administrador principal, administrador, coordinación, oficina, almacén, técnico, contrata, cliente y auditor) y veinte módulos. Almacén, órdenes, partes, equipos, subcontratas y el resto exigen permiso de su módulo; antes bastaba pertenecer al espacio.
+- El técnico solo ve sus tareas y órdenes; cada persona modifica solo sus horas.
+- Solo un administrador crea espacios de trabajo, salvo el primero de una instalación vacía.
+
+**Verificación:** `supabase/tests/permisos.sql`, 219 casos por rol, la mayoría negativos, en cada CI. **Falta:** validar con Fibraport el reparto propuesto, permisos por zona (MR-015) y buckets públicos (MR-010).

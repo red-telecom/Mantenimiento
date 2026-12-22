@@ -1,0 +1,131 @@
+-- Matriz de roles y pruebas negativas (MR-009). Datos sintéticos dentro de una transacción que siempre se revierte.
+-- Uso: psql -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/tests/permisos.sql
+\set ON_ERROR_STOP 1
+begin;
+create temp table persona (rol text primary key, id uuid default gen_random_uuid(), base workspace_member_role, plantilla text);
+insert into persona(rol, base, plantilla) values
+  ('admin','admin','Administrador'), ('coordinacion','project_manager','Coordinación'), ('oficina','project_manager','Oficina'),
+  ('almacen','project_manager','Almacén'), ('tecnico','field_technician','Técnico'), ('contrata','vendor','Contrata'),
+  ('cliente','client','Cliente'), ('auditor','project_manager','Auditor'),
+  ('ajeno', null, null),         -- cuenta sin ningún espacio
+  ('otro_admin', null, null);    -- administra otro espacio
+insert into auth.users(id, email, aud, role) select id, rol || '@example.com', 'authenticated', 'authenticated' from persona;
+insert into public.users(id, email) select id, rol || '@example.com' from persona on conflict (id) do nothing;
+insert into workspaces(id, name, owner_id) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'Operador sintético', (select id from persona where rol = 'admin')),
+  ('bbbbbbbb-0000-4000-8000-000000000001', 'Otro espacio', (select id from persona where rol = 'otro_admin'));
+insert into workspace_members(workspace_id, user_id, role, role_template_id)
+  select 'aaaaaaaa-0000-4000-8000-000000000001', p.id, p.base, t.id from persona p
+  join workspace_role_templates t on t.workspace_id = 'aaaaaaaa-0000-4000-8000-000000000001' and t.name = p.plantilla;
+insert into workspace_members(workspace_id, user_id, role) values ('bbbbbbbb-0000-4000-8000-000000000001', (select id from persona where rol = 'otro_admin'), 'admin');
+
+\set a '''aaaaaaaa-0000-4000-8000-000000000001'''
+insert into projects(id, workspace_id, name) values ('aaaaaaaa-0000-4000-8000-000000000002', :a, 'Anillo');
+insert into tasks(id, workspace_id, project_id, title, assigned_to) values
+  ('aaaaaaaa-0000-4000-8000-000000000003', :a, 'aaaaaaaa-0000-4000-8000-000000000002', 'Asignada al técnico', (select id from persona where rol = 'tecnico')),
+  ('aaaaaaaa-0000-4000-8000-000000000004', :a, 'aaaaaaaa-0000-4000-8000-000000000002', 'De otra persona', null);
+insert into work_orders(id, workspace_id, project_id, number, title, assigned_to) values
+  ('aaaaaaaa-0000-4000-8000-000000000005', :a, 'aaaaaaaa-0000-4000-8000-000000000002', 'OT-1', 'Asignada', (select id from persona where rol = 'tecnico')),
+  ('aaaaaaaa-0000-4000-8000-000000000006', :a, 'aaaaaaaa-0000-4000-8000-000000000002', 'OT-2', 'De otra persona', null);
+insert into inventory_items(id, workspace_id, name) values ('aaaaaaaa-0000-4000-8000-000000000007', :a, 'Bobina');
+insert into project_inspections(id, workspace_id, project_id, name) values ('aaaaaaaa-0000-4000-8000-000000000008', :a, 'aaaaaaaa-0000-4000-8000-000000000002', 'Revisión');
+insert into vendors(id, workspace_id, company_name) values ('aaaaaaaa-0000-4000-8000-000000000009', :a, 'Contrata sintética'), ('aaaaaaaa-0000-4000-8000-00000000000a', :a, 'Competidora');
+insert into vendor_contacts(vendor_id, name, email, user_id) values ('aaaaaaaa-0000-4000-8000-000000000009', 'Contacto', 'contrata@example.com', (select id from persona where rol = 'contrata'));
+insert into subcontracts(workspace_id, project_id, vendor_id, number, title) values (:a, 'aaaaaaaa-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000009', 'SC-1', 'Zanja');
+insert into assets(workspace_id, name) values (:a, 'Fusionadora');
+insert into budget_items(workspace_id, project_id, name) values (:a, 'aaaaaaaa-0000-4000-8000-000000000002', 'Partida');
+insert into file_attachments(workspace_id, project_id, file_name, file_url, file_size) values (:a, 'aaaaaaaa-0000-4000-8000-000000000002', 'plano.pdf', 'x', 1);
+insert into time_entries(workspace_id, worker_id, project_id, date) select :a, id, 'aaaaaaaa-0000-4000-8000-000000000002', '2026-01-02' from persona where rol in ('tecnico', 'almacen');
+insert into storage.objects(bucket_id, name) values ('project-files', 'aaaaaaaa-0000-4000-8000-000000000001/plano.pdf');
+
+create temp table resultado (caso text, rol text, esperado text, obtenido text);
+grant select on persona to authenticated;
+-- Ejecuta como el rol indicado y revierte. Devuelve filas afectadas, o «denegado».
+create function pg_temp.como(p_rol text, orden text) returns text language plpgsql as $$
+declare n bigint; quien uuid := (select id from persona where rol = p_rol);
+begin
+  if p_rol = 'anon' then
+    perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+    set local role anon;
+  else
+    perform set_config('request.jwt.claims', json_build_object('sub', quien, 'role', 'authenticated', 'email', p_rol || '@example.com')::text, true);
+    set local role authenticated;
+  end if;
+  if orden ~* '^select' then execute format('select count(*) from (%s) s', orden) into n;
+  else execute orden; get diagnostics n = row_count; end if;
+  raise exception using errcode = 'MR000', message = n;
+exception
+  when sqlstate 'MR000' then return sqlerrm;
+  when insufficient_privilege then return 'denegado';
+  -- Los disparadores de coherencia no ven el proyecto de un espacio al que no se tiene acceso.
+  when raise_exception then if sqlerrm like 'Project % does not exist' or sqlerrm like 'Only workspace admins%' then return 'denegado'; end if; raise;
+end $$;
+create function pg_temp.caso(p_caso text, orden text, esperado jsonb) returns void language sql as $$
+  insert into resultado select p_caso, key, value, pg_temp.como(key, replace(orden, '$yo', coalesce((select quote_literal(id) from persona where rol = key), 'null'))) from jsonb_each_text(esperado)
+$$;
+
+select pg_temp.caso('leer tareas', 'select 1 from tasks',
+  '{"admin":"2","coordinacion":"2","oficina":"2","almacen":"2","tecnico":"1","contrata":"0","cliente":"0","auditor":"2","ajeno":"0","otro_admin":"0","anon":"denegado"}');
+select pg_temp.caso('cambiar tareas', 'update tasks set title = ''x''',
+  '{"admin":"2","coordinacion":"2","oficina":"2","almacen":"0","tecnico":"1","contrata":"0","cliente":"0","auditor":"0","ajeno":"0","otro_admin":"0"}');
+select pg_temp.caso('borrar tareas', 'delete from tasks',
+  '{"admin":"2","coordinacion":"2","almacen":"0","tecnico":"0","contrata":"0","auditor":"0","otro_admin":"0"}');
+select pg_temp.caso('leer órdenes', 'select 1 from work_orders',
+  '{"admin":"2","coordinacion":"2","oficina":"2","almacen":"2","tecnico":"1","contrata":"0","cliente":"0","auditor":"2","ajeno":"0","otro_admin":"0","anon":"denegado"}');
+select pg_temp.caso('crear órdenes', 'insert into work_orders(workspace_id, project_id, number, title) values (''aaaaaaaa-0000-4000-8000-000000000001'', ''aaaaaaaa-0000-4000-8000-000000000002'', ''OT-9'', ''x'')',
+  '{"admin":"1","coordinacion":"1","oficina":"1","almacen":"denegado","tecnico":"denegado","contrata":"denegado","cliente":"denegado","auditor":"denegado","ajeno":"denegado","otro_admin":"denegado"}');
+select pg_temp.caso('borrar órdenes', 'delete from work_orders',
+  '{"admin":"2","coordinacion":"2","oficina":"0","almacen":"0","tecnico":"0","contrata":"0","auditor":"0","otro_admin":"0"}');
+select pg_temp.caso('leer almacén', 'select 1 from inventory_items',
+  '{"admin":"1","coordinacion":"1","oficina":"1","almacen":"1","tecnico":"1","contrata":"0","cliente":"0","auditor":"1","ajeno":"0","otro_admin":"0"}');
+select pg_temp.caso('cambiar almacén', 'update inventory_items set name = ''x''',
+  '{"admin":"1","coordinacion":"0","oficina":"0","almacen":"1","tecnico":"0","contrata":"0","cliente":"0","auditor":"0","otro_admin":"0"}');
+select pg_temp.caso('crear partes', 'insert into project_inspections(workspace_id, project_id, name) values (''aaaaaaaa-0000-4000-8000-000000000001'', ''aaaaaaaa-0000-4000-8000-000000000002'', ''x'')',
+  '{"admin":"1","coordinacion":"1","oficina":"1","tecnico":"1","almacen":"denegado","contrata":"denegado","cliente":"denegado","auditor":"denegado","otro_admin":"denegado"}');
+select pg_temp.caso('borrar partes', 'delete from project_inspections', '{"admin":"1","coordinacion":"1","oficina":"0","tecnico":"0","auditor":"0","contrata":"0"}');
+select pg_temp.caso('leer subcontratas', 'select 1 from subcontracts', '{"admin":"1","oficina":"1","tecnico":"0","cliente":"0","auditor":"1","otro_admin":"0"}');
+select pg_temp.caso('cambiar subcontratas', 'update subcontracts set title = ''x''', '{"admin":"1","coordinacion":"1","almacen":"0","tecnico":"0","contrata":"0","cliente":"0","auditor":"0"}');
+select pg_temp.caso('leer contratas', 'select 1 from vendors', '{"admin":"2","coordinacion":"2","contrata":"1","tecnico":"0","cliente":"0","auditor":"2","otro_admin":"0"}');
+select pg_temp.caso('leer presupuesto', 'select 1 from budget_items', '{"admin":"1","coordinacion":"1","oficina":"1","almacen":"0","tecnico":"0","contrata":"0","cliente":"0","auditor":"1","otro_admin":"0"}');
+select pg_temp.caso('vista de presupuesto', 'select 1 from budget_item_labor_summary', '{"tecnico":"0","contrata":"0","ajeno":"0","otro_admin":"0"}');
+select pg_temp.caso('leer equipos', 'select 1 from assets', '{"admin":"1","almacen":"1","tecnico":"1","contrata":"0","cliente":"0","auditor":"1","otro_admin":"0"}');
+select pg_temp.caso('leer ficheros', 'select 1 from file_attachments', '{"admin":"1","oficina":"1","tecnico":"1","contrata":"0","cliente":"0","auditor":"1","ajeno":"0","otro_admin":"0"}');
+select pg_temp.caso('leer objetos de Storage', 'select 1 from storage.objects', '{"admin":"1","tecnico":"1","auditor":"1","contrata":"0","cliente":"0","ajeno":"0","otro_admin":"0","anon":"0"}');
+select pg_temp.caso('subir evidencia', 'insert into storage.objects(bucket_id, name) values (''project-files'', ''aaaaaaaa-0000-4000-8000-000000000001/foto.jpg'')',
+  '{"admin":"1","oficina":"1","tecnico":"1","almacen":"denegado","auditor":"denegado","contrata":"denegado","cliente":"denegado","ajeno":"denegado","otro_admin":"denegado","anon":"denegado"}');
+select pg_temp.caso('subir avatar ajeno', 'insert into storage.objects(bucket_id, name) values (''avatars'', ''users/00000000-0000-4000-8000-000000000000/a.jpg'')', '{"tecnico":"denegado","contrata":"denegado","ajeno":"denegado"}');
+select pg_temp.caso('subir avatar propio', 'insert into storage.objects(bucket_id, name) values (''avatars'', ''users/'' || $yo || ''/a.jpg'')', '{"tecnico":"1","auditor":"1"}');
+select pg_temp.caso('leer horas', 'select 1 from time_entries', '{"admin":"2","coordinacion":"2","tecnico":"1","almacen":"2","contrata":"0","auditor":"2","otro_admin":"0"}');
+select pg_temp.caso('cambiar horas', 'update time_entries set date = ''2026-01-03''', '{"admin":"2","coordinacion":"2","tecnico":"1","almacen":"1","oficina":"0","auditor":"0","contrata":"0"}');
+
+-- Escaladas de privilegios
+select pg_temp.caso('nombrarse administrador de un espacio ajeno', 'insert into workspace_members(workspace_id, user_id, role) values (''aaaaaaaa-0000-4000-8000-000000000001'', $yo, ''admin'')', '{"ajeno":"denegado","otro_admin":"denegado"}');
+select pg_temp.caso('ascenderse', 'update workspace_members set role = ''admin'', role_template_id = null where user_id = $yo', '{"coordinacion":"0","tecnico":"0","almacen":"0","contrata":"0","auditor":"0"}');
+select pg_temp.caso('ampliar una plantilla', 'update workspace_role_templates set is_admin = true', '{"admin":"9","coordinacion":"0","tecnico":"0","auditor":"0","contrata":"0","otro_admin":"9"}');
+select pg_temp.caso('invitar', 'insert into workspace_invitations(workspace_id, email, role, token, expires_at) values (''aaaaaaaa-0000-4000-8000-000000000001'', ''x@example.com'', ''admin'', ''t'', now())',
+  '{"admin":"1","coordinacion":"denegado","oficina":"denegado","tecnico":"denegado","contrata":"denegado","auditor":"denegado","otro_admin":"denegado"}');
+select pg_temp.caso('crear un espacio', 'insert into workspaces(name, owner_id) values (''x'', $yo)', '{"admin":"1","coordinacion":"denegado","tecnico":"denegado","contrata":"denegado","ajeno":"denegado"}');
+select pg_temp.caso('crear un espacio por RPC', 'select bootstrap_owner_workspace(''x'', ''other'', ''x'', null, ''Europe/Madrid'')', '{"tecnico":"denegado","contrata":"denegado","ajeno":"denegado"}');
+select pg_temp.caso('registrar un pago', 'select record_document_payment(gen_random_uuid())', '{"admin":"denegado","tecnico":"denegado","ajeno":"denegado","anon":"denegado"}');
+select pg_temp.caso('crear partida en espacio ajeno', 'select get_or_create_uncategorized_labor_item(''aaaaaaaa-0000-4000-8000-000000000002'', ''aaaaaaaa-0000-4000-8000-000000000001'')', '{"tecnico":"1","contrata":"denegado","ajeno":"denegado","otro_admin":"denegado","anon":"denegado"}');
+select pg_temp.caso('clave de API', 'select create_workspace_api_key(''aaaaaaaa-0000-4000-8000-000000000001'', ''x'')', '{"ajeno":"denegado","anon":"denegado"}');
+
+-- Revocación: al quitar la pertenencia se pierde el acceso con el mismo token.
+delete from workspace_members where user_id = (select id from persona where rol = 'coordinacion');
+select pg_temp.caso('tras la baja', 'select 1 from tasks', '{"coordinacion":"0"}');
+-- Un cambio de plantilla se aplica al momento.
+update workspace_members set role_template_id = (select id from workspace_role_templates where name = 'Auditor' and workspace_id = :a) where user_id = (select id from persona where rol = 'oficina');
+select pg_temp.caso('tras pasar a auditor', 'update tasks set title = ''x''', '{"oficina":"0"}');
+
+-- Ninguna función con privilegios queda abierta a anónimos, salvo las dos previas al acceso.
+insert into resultado select 'funciones abiertas a anónimos', '-', 'get_workspace_invitation_by_token,portal_can_request_access',
+  string_agg(proname, ',' order by proname) from pg_proc where pronamespace = 'public'::regnamespace and proowner = 'postgres'::regrole and has_function_privilege('anon', oid, 'execute');
+insert into resultado select 'vistas que se saltan RLS', '-', 'ninguna', coalesce(string_agg(relname, ','), 'ninguna') from pg_class
+  where relkind = 'v' and relnamespace = 'public'::regnamespace and not coalesce(reloptions::text like '%security_invoker=true%', false);
+
+\pset format unaligned
+\pset tuples_only on
+select 'FALLO ' || caso || ' [' || rol || ']: esperado ' || esperado || ', obtenido ' || coalesce(obtenido, 'nada') from resultado where obtenido is distinct from esperado;
+select count(*) || ' casos, ' || count(*) filter (where obtenido is distinct from esperado) || ' fallos' from resultado;
+do $$ begin if exists (select 1 from resultado where obtenido is distinct from esperado) then raise exception 'La matriz de permisos no se cumple'; end if; end $$;
+rollback;

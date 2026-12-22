@@ -124,7 +124,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** workspace_member_service, auth_service, RLS/RPC existentes.
 - **Aceptación y pruebas:** Pruebas negativas por rol y ámbito, usuarios sin acceso, revocación e invitaciones; antes de habilitar contratas confirmar licencia/perímetro.
 - **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Todas las tablas públicas con RLS y sin lectura anónima, comprobado en CI; se protegieron dos tablas heredadas. Pendiente: matriz de roles y pruebas negativas por rol. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5).
+- **Evidencia / issue / PR:** Todas las tablas públicas con RLS y sin lectura anónima, comprobado en CI; se protegieron dos tablas heredadas. Matriz de nueve roles y veinte módulos aplicada en la base de datos, con 219 casos por rol en CI (`supabase/tests/permisos.sql`): acceso ajeno, escaladas, revocación y cambio de rol. Corregida la escalada heredada a administrador. Pendiente: validar el reparto con Fibraport, ámbito por zona (depende de MR-015) y prueba de invitaciones con correo real. [PR 5](https://github.com/red-telecom/Mantenimiento/pull/5), [PR 7](https://github.com/red-telecom/Mantenimiento/pull/7).
 
 ### MR-010 — Privacidad de evidencias y autorización de archivos
 
