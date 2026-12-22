@@ -1,5 +1,5 @@
 // Solo CI: recorre la aplicación con sesión iniciada, guarda una captura por pantalla y revisa fallos e idioma.
-import { chromium } from 'playwright';
+import { chromium } from 'playwright-core';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const APP = 'https://app.localhost', P = 'dddddddd-0000-4000-8000-0000000000';
@@ -18,7 +18,7 @@ const visibles = {
 const ocultas = ['/financials', '/vehicles', '/time-tracking', '/opportunities', '/ai-assistant', `/projects/${P}03/budget`, `/projects/${P}03/plans`, '/settings/api-keys'];
 const ingles = /\b(the|and|with|your|you|this|for|from|not|are|has|add|new|create|edit|delete|save|cancel|search|loading|settings|team|tasks?|projects?|customers?|vendors?|files?|status|due|details|overview|unknown|failed|select|view|all|none|no \w+ yet)\b/i;
 
-const navegador = await chromium.launch();
+const navegador = await chromium.launch({ channel: 'chrome', args: ['--ignore-certificate-errors'] });
 const fallos = [], enIngles = {};
 mkdirSync('salida', { recursive: true });
 
@@ -42,11 +42,13 @@ async function sesion(tipo, viewport, correo) {
 
   try {
   await pagina.goto(APP); await semantica();
-  await pagina.getByLabel('Correo electrónico').fill(correo);
-  await pagina.getByLabel('Contraseña', { exact: true }).fill(CLAVE);
+  // Flutter no recoge fill(): hay que entrar en el campo y teclear.
+  const escribe = async (campo, valor) => { await pagina.getByLabel(campo).click(); await pagina.waitForTimeout(300); await pagina.keyboard.type(valor, { delay: 20 }); };
+  await escribe('nombre@ejemplo.com', correo);
+  await escribe('••••••••', CLAVE);
   await pagina.screenshot({ path: `salida/${tipo}-acceso.png` });
-  await pagina.getByRole('button', { name: 'Iniciar sesión' }).click();
-  await pagina.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000 });
+  await pagina.getByRole('button', { name: 'Entrar' }).click();
+  await pagina.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000, waitUntil: 'commit' });
   await pagina.waitForTimeout(3000);
   } catch (e) { await pagina.screenshot({ path: `salida/${tipo}-fallo.png` }); throw e; }
   return { ctx, pagina, abre, texto, en: (d) => { donde = d; } };
