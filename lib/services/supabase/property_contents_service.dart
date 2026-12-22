@@ -4,6 +4,7 @@ import '../../models/property_contents.dart';
 import '../../models/contents_status.dart';
 import '../../utils/app_logger.dart';
 import 'property_service.dart';
+import 'enlaces_privados.dart';
 
 /// Supabase service for managing property contents items.
 class SupabasePropertyContentsService {
@@ -99,6 +100,7 @@ class SupabasePropertyContentsService {
         .stream(primaryKey: ['id'])
         .eq('property_id', propertyId)
         .order('created_at', ascending: false)
+        .asyncMap(firmarFilas)
         .map((data) {
           var contents = data.map((row) => _toPropertyContents(row)).toList();
           if (workspaceId != null) {
@@ -117,6 +119,7 @@ class SupabasePropertyContentsService {
         .stream(primaryKey: ['id'])
         .eq('area_id', areaId)
         .order('created_at', ascending: false)
+        .asyncMap(firmarFilas)
         .map((data) {
           var contents = data.map((row) => _toPropertyContents(row)).toList();
           if (workspaceId != null) {

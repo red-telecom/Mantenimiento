@@ -3,6 +3,7 @@ import '../../models/app_notification.dart';
 import '../../models/message.dart';
 import '../../models/conversation.dart';
 import 'notification_service.dart';
+import 'enlaces_privados.dart';
 
 /// Supabase implementation of MessageService
 class SupabaseMessageService {
@@ -230,6 +231,7 @@ class SupabaseMessageService {
         .stream(primaryKey: ['id'])
         .eq('conversation_id', conversationId)
         .order('timestamp', ascending: true)
+        .asyncMap(firmarFilas)
         .map((data) {
           return data.map((row) => _toMessage(row)).toList();
         });
@@ -977,6 +979,7 @@ class SupabaseMessageService {
         .from('messages')
         .stream(primaryKey: ['id'])
         .eq('conversation_id', conversationId)
+        .asyncMap(firmarFilas)
         .map((rows) {
           final pinned = rows
               .where((r) => r['pinned_at'] != null && r['deleted_at'] == null)

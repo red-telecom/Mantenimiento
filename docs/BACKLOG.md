@@ -128,12 +128,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-010 — Privacidad de evidencias y autorización de archivos
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-009 · Función propuesta: Backend/QA.
+- [ ] **P0 · En curso** · Dependencias: MR-009 · Función propuesta: Backend/QA.
 - **Trabajo:** Revisar manejo de adjuntos, imágenes, URLs y permisos; asegurar acceso privado y temporal según rol/ámbito, retención y auditoría; detalle de riesgos fuera de Git.
 - **Candidato de reutilización / diseño:** storage_service, field_form_service, Storage.
 - **Aceptación y pruebas:** Pruebas de acceso anónimo, otra organización o trabajo no asignado, caducidad/revocación y upload seguro.
 - **Riesgo/rollback:** clase SEC; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Fotos, documentos y planos en almacenes privados; la aplicación los abre con enlaces firmados de 4 horas (`enlaces_privados.dart`) que solo se conceden a quien puede leer el fichero. Una etiqueta restringida también impide la descarga. Pruebas: matriz de permisos y `pruebas/ficheros.sh` (sin sesión, dirección estable y enlace caducado). Avatares y logotipos siguen públicos. Pendiente: plazos de conservación, que debe fijar Fibraport.
 
 ### MR-011 — Red, secretos, configuración y observabilidad del VPS definitivo
 

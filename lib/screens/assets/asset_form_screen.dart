@@ -21,6 +21,7 @@ import '../../widgets/files/file_tag_input.dart';
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
 import 'package:taskfleet_ops/widgets/common/form_popup_footer.dart';
 import '../../utils/etiquetas.dart';
+import '../../services/supabase/enlaces_privados.dart';
 
 class AssetFormScreen extends StatelessWidget {
   final String? assetId;
@@ -423,7 +424,7 @@ class _AssetFormContentState extends State<AssetFormContent>
             fileOptions: FileOptions(contentType: contentType),
           );
       final downloadUrl =
-          supabase.storage.from('project-images').getPublicUrl(storagePath);
+          await enlaceTemporal(supabase.storage.from('project-images').getPublicUrl(storagePath));
 
       final updated = [..._photoUrls, downloadUrl];
 

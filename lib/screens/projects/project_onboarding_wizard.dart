@@ -33,6 +33,7 @@ import '../../widgets/custom_fields_section.dart';
 import '../../widgets/user_avatar.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
+import '../../services/supabase/enlaces_privados.dart';
 
 /// A step-by-step onboarding wizard for creating new projects
 class ProjectOnboardingWizard extends StatefulWidget {
@@ -1163,9 +1164,9 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
               bytes,
               fileOptions: FileOptions(contentType: contentType),
             );
-        downloadUrl = supabase.storage
+        downloadUrl = await enlaceTemporal(supabase.storage
             .from('project-images')
-            .getPublicUrl(storagePath);
+            .getPublicUrl(storagePath));
 
         if (widget.projectId != null) {
           await ServiceLocator.projectService.updateProjectPhoto(

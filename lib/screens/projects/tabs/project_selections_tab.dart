@@ -31,6 +31,7 @@ import '../../../services/service_locator.dart';
 import '../../../theme/theme.dart';
 import '../../../utils/project_terminology.dart';
 import '../../../utils/user_facing_error.dart';
+import '../../../services/supabase/enlaces_privados.dart';
 
 /// Status icon (not color-only) so the board is legible to colourblind users.
 IconData selectionStatusIcon(SelectionStatus status) {
@@ -1869,7 +1870,7 @@ class _SelectionEditorSheetState extends State<_SelectionEditorSheet> {
               bytes,
               fileOptions: FileOptions(contentType: ct),
             );
-        added.add(supabase.storage.from('project-images').getPublicUrl(path));
+        added.add(await enlaceTemporal(supabase.storage.from('project-images').getPublicUrl(path)));
       }
       if (added.isEmpty) return;
       await _service.update(_current.id,
@@ -2549,7 +2550,7 @@ class _OptionContentState extends State<_OptionContent> {
               fileOptions: FileOptions(contentType: contentType),
             );
         final url =
-            supabase.storage.from('project-images').getPublicUrl(path);
+            await enlaceTemporal(supabase.storage.from('project-images').getPublicUrl(path));
         _uncommittedByUrl[url] = path;
         added.add(url);
       }

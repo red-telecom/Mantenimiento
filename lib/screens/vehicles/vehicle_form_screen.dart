@@ -14,6 +14,7 @@ import '../../theme/theme.dart';
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
 import 'package:taskfleet_ops/widgets/common/form_popup_footer.dart';
 import '../../utils/etiquetas.dart';
+import '../../services/supabase/enlaces_privados.dart';
 
 class VehicleFormScreen extends StatelessWidget {
   final String? vehicleId;
@@ -270,9 +271,9 @@ class _VehicleFormContentState extends State<VehicleFormContent> {
               bytes,
               fileOptions: FileOptions(contentType: contentType),
             );
-        downloadUrl = supabase.storage
+        downloadUrl = await enlaceTemporal(supabase.storage
             .from('project-images')
-            .getPublicUrl(storagePath);
+            .getPublicUrl(storagePath));
 
         if (widget.vehicleId != null) {
           final vehicleService = SupabaseVehicleService(
