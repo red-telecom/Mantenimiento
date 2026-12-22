@@ -73,6 +73,7 @@ import 'screens/settings/custom_fields_screen.dart';
 import 'screens/settings/vendor_type_management_screen.dart';
 import 'screens/incidencias/incidencia_screen.dart';
 import 'screens/incidencias/incidencias_screen.dart';
+import 'screens/preventivo/preventivo_screen.dart';
 import 'screens/settings/sla_screen.dart';
 import 'screens/work_orders/cuadrillas_screen.dart';
 import 'screens/work_orders/orden_screen.dart';
@@ -725,6 +726,8 @@ class AppRouter {
               selectedIndex = 24;
             } else if (location.startsWith('/incidents')) {
               selectedIndex = 25;
+            } else if (location.startsWith('/preventive')) {
+              selectedIndex = 26;
             } else if (location.startsWith('/customers')) {
               selectedIndex = 4; // Customers
             } else if (location == '/financials' ||
@@ -876,6 +879,11 @@ class AppRouter {
                 key: state.pageKey,
                 child: OrdenScreen(id: state.pathParameters['id']!),
               ),
+            ),
+            GoRoute(
+              path: '/preventive',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: PreventivoScreen()),
             ),
             GoRoute(
               path: '/incidents',

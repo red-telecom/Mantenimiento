@@ -8,10 +8,12 @@ import '../../providers/auth_provider.dart';
 import '../../services/service_locator.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/material_service.dart';
+import '../../services/supabase/preventivo_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
 import '../../utils/etiquetas.dart';
 import '../../utils/user_facing_error.dart';
+import '../preventivo/lista_visita.dart';
 import '../settings/configuracion_comun.dart';
 import 'orden_formulario.dart';
 
@@ -58,7 +60,7 @@ class _OrdenScreenState extends State<OrdenScreen> {
   IncidenciaService? _servicio;
   Object? _error;
   bool _cargada = false, _gestiona = false, _puedeCambiar = false;
-  Fila? _o;
+  Fila? _o, _visita;
   late Catalogos _catalogos;
 
   @override
@@ -77,7 +79,7 @@ class _OrdenScreenState extends State<OrdenScreen> {
   Future<void> _cargar() async {
     final s = _servicio!;
     try {
-      final (g, o, c) = await (
+      final (g, o, c, v) = await (
         s.gestiona(),
         Supabase.instance.client
             .from('work_orders')
@@ -87,6 +89,7 @@ class _OrdenScreenState extends State<OrdenScreen> {
             .eq('id', widget.id)
             .maybeSingle(),
         s.catalogos(),
+        PreventivoService(s.empresa).visitaDeOrden(widget.id),
       ).wait;
       if (!mounted) return;
       setState(() {
@@ -95,6 +98,7 @@ class _OrdenScreenState extends State<OrdenScreen> {
         _gestiona = g;
         _o = o;
         _catalogos = c;
+        _visita = v;
       });
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -235,6 +239,20 @@ class _OrdenScreenState extends State<OrdenScreen> {
         if (o['started_at'] != null) _dato('Empezada', cuando('started_at')),
         if (o['completed_at'] != null)
           _dato('Terminada', cuando('completed_at')),
+        if (_visita != null) ...[
+          const Divider(height: AppSpacing.xxl),
+          ListaVisita(
+              servicio: PreventivoService(_servicio!.empresa),
+              visita: _visita!,
+              puedeResponder: _puedeCambiar &&
+                  const {
+                    WorkOrderStatus.issued,
+                    WorkOrderStatus.inProgress,
+                    WorkOrderStatus.onHold,
+                  }.contains(estado),
+              puedeAplazar: _gestiona && _cambios.containsKey(estado),
+              luego: _cargar),
+        ],
         if (material.isNotEmpty) ...[
           const Divider(height: AppSpacing.xxl),
           Semantics(

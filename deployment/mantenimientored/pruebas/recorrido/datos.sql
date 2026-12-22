@@ -40,3 +40,12 @@ insert into ticket_versiones(workspace_id, ticket_id, numero, asunto, contenido)
 insert into incidencias(id, workspace_id, ticket_id, project_id, titulo, zona_id, prioridad, inicio_en) values ('dddddddd-0000-4000-8000-000000000011', :e, 'dddddddd-0000-4000-8000-000000000012', 'dddddddd-0000-4000-8000-000000000003', 'Corte de fibra en el anillo norte', 'dddddddd-0000-4000-8000-000000000102', 'high', now());
 insert into incidencia_activos(workspace_id, incidencia_id, activo_id) values (:e, 'dddddddd-0000-4000-8000-000000000011', 'dddddddd-0000-4000-8000-000000000010');
 update work_orders set incidencia_id = 'dddddddd-0000-4000-8000-000000000011' where id = 'dddddddd-0000-4000-8000-000000000007';
+-- Preventivo: el plan queda para el futuro y la visita se pone a mano, con un identificador conocido.
+insert into planes_preventivos(id, workspace_id, nombre, project_id, activo_id, cuadrilla_id, cada, unidad, primera, puntos) values ('dddddddd-0000-4000-8000-000000000015', :e, 'Revisión de nodos', 'dddddddd-0000-4000-8000-000000000003',
+  'dddddddd-0000-4000-8000-000000000010', 'dddddddd-0000-4000-8000-000000000014', 3, 'mes', current_date + 60, '[{"texto":"Medir la potencia óptica","obligatorio":true},{"texto":"Fotografiar el armario","obligatorio":false}]');
+insert into work_orders(id, workspace_id, project_id, number, title, status, cuadrilla_id, zona_id, scheduled_start, scheduled_end) values ('dddddddd-0000-4000-8000-000000000016', :e, 'dddddddd-0000-4000-8000-000000000003', 'OT-2', 'Preventivo: Revisión de nodos', 'issued',
+  'dddddddd-0000-4000-8000-000000000014', 'dddddddd-0000-4000-8000-000000000102', current_date + time '08:00', current_date + time '10:00');
+insert into visitas_preventivas(id, workspace_id, plan_id, periodo, fecha, work_order_id) values ('dddddddd-0000-4000-8000-000000000017', :e, 'dddddddd-0000-4000-8000-000000000015', current_date - 1, current_date, 'dddddddd-0000-4000-8000-000000000016');
+insert into visita_aplazamientos(workspace_id, visita_id, antes, despues, motivo) values (:e, 'dddddddd-0000-4000-8000-000000000017', current_date - 1, current_date, 'Acceso cerrado');
+insert into visita_puntos(workspace_id, visita_id, orden, texto, obligatorio, resultado, observacion) values (:e, 'dddddddd-0000-4000-8000-000000000017', 1, 'Medir la potencia óptica', true, 'bien', '-18,2 dBm'), (:e, 'dddddddd-0000-4000-8000-000000000017', 2, 'Fotografiar el armario', false, null, null);
+insert into sla_avisos(workspace_id, objetivo, minutos) values (:e, 'respuesta', 30);

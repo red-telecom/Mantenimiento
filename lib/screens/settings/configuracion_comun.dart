@@ -186,6 +186,31 @@ Map<String?, String> opcionesArbol(List<Fila> filas, String vacio) => {
             '${'   ' * n.profundidad}${n.fila['nombre']}',
     };
 
+/// Cuerpo de una pantalla que carga datos: sin empresa, con error, cargando o con su contenido.
+Widget cuerpoCargado({
+  required bool hayEmpresa,
+  required Object? error,
+  required bool cargado,
+  required String accion,
+  required VoidCallback reintentar,
+  required Widget Function() cuerpo,
+}) {
+  if (!hayEmpresa) {
+    return const Center(
+        child: Text('No se ha encontrado ningún espacio de trabajo'));
+  }
+  if (error != null) {
+    return Center(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(UserFacingError.uiMessage(error, action: accion)),
+        const SizedBox(height: 12),
+        FilledButton(onPressed: reintentar, child: const Text('Reintentar')),
+      ]),
+    );
+  }
+  return cargado ? cuerpo() : const Center(child: CircularProgressIndicator());
+}
+
 Widget listaConAcciones(List<Fila> filas, Widget Function(Fila) fila, String vacio,
         List<Widget> acciones) =>
     ListView(
