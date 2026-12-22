@@ -24,7 +24,7 @@ jobs:
         run: sudo deployment/mantenimientored/comprobar.sh
       - name: Matriz de permisos por rol
         run: >
-          sudo docker compose --project-directory /opt/mantenimientored/supabase exec -T db
+          sudo docker exec -i supabase-db
           psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres < supabase/tests/permisos.sql
       - name: Correos de acceso e invitación
         run: sudo CI=true deployment/mantenimientored/pruebas/correo.sh
