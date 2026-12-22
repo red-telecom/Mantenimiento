@@ -61,6 +61,7 @@ select pg_temp.igual('se reasigna a la cuadrilla', '1', pg_temp.como(1, 'update 
 select pg_temp.igual('la cuadrilla la ve', '1', pg_temp.como(3, 'select 1 from work_orders'));
 select pg_temp.igual('y recibe el aviso', '1', pg_temp.avisos(3, 'orden_asignada'));
 select pg_temp.igual('empezar es aceptar', '1', pg_temp.como(3, $$update work_orders set status = 'in_progress' where id = pg_temp.u(30)$$));
+select pg_temp.igual('un técnico no cancela', 'denegado', pg_temp.como(3, $$update work_orders set status = 'cancelled' where id = pg_temp.u(30)$$));
 select pg_temp.igual('histórico con autor', 'rechazada,aceptada 2', pg_temp.hist(30) || ' ' || (select count(*) from orden_asignaciones where work_order_id = pg_temp.u(30) and asignada_por = pg_temp.u(1)));
 select pg_temp.igual('editar otra cosa no crea asignación', '1', pg_temp.como(1, $$update work_orders set title = 'Empalme 2' where id = pg_temp.u(30)$$));
 select pg_temp.igual('siguen siendo dos', 'rechazada,aceptada', pg_temp.hist(30));

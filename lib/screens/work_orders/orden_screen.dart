@@ -188,6 +188,8 @@ class _OrdenScreenState extends State<OrdenScreen> {
             for (final (n, c)
                 in (_cambios[estado] ?? const <WorkOrderStatus, String>{})
                     .entries
+                    .where((c) =>
+                        _gestiona || c.key != WorkOrderStatus.cancelled)
                     .indexed)
               n == 0
                   ? FilledButton(
