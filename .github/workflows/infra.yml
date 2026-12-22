@@ -27,6 +27,14 @@ jobs:
           sudo WEB_BIND=127.0.0.1: APP_DOMAIN="$APP_DOMAIN" API_DOMAIN="$API_DOMAIN" deployment/mantenimientored/instalar.sh > segunda.log
           cat segunda.log
           grep -qx 'Migraciones aplicadas: 0' segunda.log
+      - name: Copia cifrada y restauración
+        run: |
+          sudo apt-get install -y -q restic > /dev/null
+          printf 'RESTIC_REPOSITORY=/opt/mantenimientored/copias-ci\nRESTIC_PASSWORD_FILE=/opt/mantenimientored/copias.clave\n' | sudo tee /opt/mantenimientored/copias.env > /dev/null
+          openssl rand -hex 32 | sudo tee /opt/mantenimientored/copias.clave > /dev/null
+          echo 'fichero sintético' | sudo tee /opt/mantenimientored/supabase/volumes/storage/prueba.txt > /dev/null
+          sudo deployment/mantenimientored/copia.sh
+          sudo deployment/mantenimientored/probar-restauracion.sh
       - name: Diagnóstico
         if: failure()
         run: |

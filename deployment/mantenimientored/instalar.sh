@@ -80,4 +80,5 @@ chmod -R a+rX volumes/functions volumes/api volumes/db/*.sql volumes/realtime
 
 docker compose up -d --wait --wait-timeout 300 --remove-orphans
 docker compose restart functions caddy > /dev/null
+docker compose up -d --wait --wait-timeout 120
 "$AQUI/migrar.sh"
