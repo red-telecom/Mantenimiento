@@ -11,7 +11,6 @@ import '../../utils/app_logger.dart';
 import '../../utils/user_facing_error.dart';
 import '../location_service.dart';
 import 'automation_service.dart';
-import 'budget_service.dart';
 import 'notification_service.dart';
 
 /// Supabase implementation of TimeEntryService
@@ -552,15 +551,6 @@ class SupabaseTimeEntryService {
         type: AppNotificationTypes.timeEntryApproved,
         title: 'Se ha aprobado tu registro de horas',
       );
-
-      // Clear budget service cost cache for the linked budget item
-      if (entry.budgetItemId != null) {
-        try {
-          SupabaseBudgetService().clearCostCache();
-        } catch (_) {
-          // Non-critical: cache will expire naturally
-        }
-      }
     } catch (e) {
       throw UserFacingException(
         UserFacingError.operationMessage(e, 'aprobar el registro de horas'),

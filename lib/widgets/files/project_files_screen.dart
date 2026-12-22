@@ -11,9 +11,7 @@ import '../../models/file_folder.dart';
 import '../../models/project.dart';
 import '../../screens/projects/tabs/project_daily_logs_tab.dart';
 import '../../screens/projects/tabs/project_inspections_tab.dart';
-import '../../screens/projects/tabs/project_specifications_tab.dart';
 import '../../screens/projects/tabs/project_punch_list_tab.dart';
-import '../../screens/projects/tabs/project_warranties_tab.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
@@ -41,7 +39,7 @@ class ProjectFilesScreen extends StatefulWidget {
   final String projectId;
   final String workspaceId;
   // Optional full Project — required to render the project-module
-  // virtual folders (Daily Logs / Inspections / Punch List / Warranties).
+  // virtual folders (Daily Logs / Inspections / Punch List).
   // Workspace-level callers may pass null; those folders are then hidden.
   final Project? project;
 
@@ -289,7 +287,7 @@ class _ProjectFilesScreenState extends State<ProjectFilesScreen> {
         createdBy: userId,
       );
       // Backfill any virtual folders added after this project was created
-      // (Daily Logs / Inspections / Punch List / Warranties).
+      // (Daily Logs / Inspections / Punch List).
       await _folderService.ensureDefaultVirtualFolders(
         workspaceId: widget.workspaceId,
         projectId: widget.projectId,
@@ -304,7 +302,7 @@ class _ProjectFilesScreenState extends State<ProjectFilesScreen> {
   }
 
   /// Renders the project-module sections (Daily Logs / Inspections /
-  /// Punch List / Warranties) when their virtual folder is selected.
+  /// Punch List) when their virtual folder is selected.
   /// These were previously top-level project tabs and are now hosted
   /// inside the Files tree.
   Widget _buildModuleContent() {
@@ -324,12 +322,8 @@ class _ProjectFilesScreenState extends State<ProjectFilesScreen> {
         return ProjectDailyLogsTab(project: project);
       case VirtualFolderType.inspections:
         return ProjectInspectionsTab(project: project);
-      case VirtualFolderType.specifications:
-        return ProjectSpecificationsTab(project: project);
       case VirtualFolderType.punchList:
         return ProjectPunchListTab(project: project);
-      case VirtualFolderType.warranties:
-        return ProjectWarrantiesTab(project: project);
       default:
         return const SizedBox.shrink();
     }
@@ -361,9 +355,7 @@ class _ProjectFilesScreenState extends State<ProjectFilesScreen> {
         case VirtualFolderType.forms:
         case VirtualFolderType.dailyLogs:
         case VirtualFolderType.inspections:
-        case VirtualFolderType.specifications:
         case VirtualFolderType.punchList:
-        case VirtualFolderType.warranties:
           // Content is rendered directly; no file-attachment stream needed.
           _filesStream = Stream.value([]);
           return;
@@ -400,12 +392,8 @@ class _ProjectFilesScreenState extends State<ProjectFilesScreen> {
         return Icons.event_note_outlined;
       case VirtualFolderType.inspections:
         return Icons.checklist_rtl_outlined;
-      case VirtualFolderType.specifications:
-        return Icons.menu_book_outlined;
       case VirtualFolderType.punchList:
         return Icons.fact_check_outlined;
-      case VirtualFolderType.warranties:
-        return Icons.verified_outlined;
       default:
         return Icons.folder_special;
     }

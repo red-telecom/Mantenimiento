@@ -4,24 +4,22 @@ class VirtualFolderType {
   static const String messages = 'messages';
   static const String forms = 'forms';
   // Project module sections that used to be top-level project tabs
-  // (Daily Logs, Inspections, Punch List, Warranties,
-  // Specifications). Re-homed under Files so the project header stays
+  // (Daily Logs, Inspections, Punch List). Re-homed under Files so the project header stays
   // focused.
   static const String dailyLogs = 'daily-logs';
   static const String inspections = 'inspections';
-  static const String specifications = 'specifications';
   static const String punchList = 'punch-list';
-  static const String warranties = 'warranties';
 
   /// Virtual folder types backed by a project module (rendered by a
   /// dedicated module widget rather than a file list).
   static const Set<String> moduleTypes = {
     dailyLogs,
     inspections,
-    specifications,
     punchList,
-    warranties,
   };
+
+  /// Secciones retiradas: sus filas siguen en la base, pero no se muestran.
+  static const Set<String> retiradas = {'specifications', 'warranties'};
 
   VirtualFolderType._();
 }
@@ -135,8 +133,6 @@ class FileFolder {
         return 'Archivos de mensajes';
       case VirtualFolderType.forms:
         return 'Formularios';
-      case VirtualFolderType.specifications:
-        return 'Especificaciones';
       default:
         return name;
     }

@@ -22,7 +22,6 @@ import 'providers/workspace_provider.dart';
 import 'providers/chrome_provider.dart';
 import 'router.dart';
 import 'utils/app_logger.dart';
-import 'utils/web_magic_link_consumer.dart';
 import 'widgets/common/connectivity_banner.dart';
 import 'widgets/error_screen.dart';
 import 'services/deep_link_handler.dart';
@@ -242,45 +241,6 @@ class _MyAppState extends State<MyApp> {
     // on web because the browser address bar already drives the router.
     _deepLinkHandler = DeepLinkHandler(router: _router);
     unawaited(_deepLinkHandler!.start());
-    // Web only: catch portal magic-link redirects. Supabase strips fragment
-    // routes from redirect_to (#/portal becomes /#/), so the customer lands
-    // at the root with `…/#/#access_token=…` — two fragments. Consume the
-    // tokens here so they don't survive into the URL bar and route the user
-    // to /portal/dashboard regardless of where on the app they landed.
-    // Legacy /#/route links are resolved into the router's initialLocation
-    // in AppRouter.createRouter (a post-frame go() here races the router's
-    // initial route resolution and loses).
-    if (kIsWeb) {
-      unawaited(_maybeConsumePortalMagicLink());
-    }
-  }
-
-  Future<void> _maybeConsumePortalMagicLink() async {
-    final raw = WebMagicLinkConsumer.currentHref();
-    if (raw == null) return;
-    final hashes = raw.split('#');
-    if (hashes.length < 2) return;
-    final tokenFragment = hashes.last;
-    if (!tokenFragment.contains('access_token=') ||
-        !tokenFragment.contains('refresh_token=')) {
-      return;
-    }
-    final params = Uri.splitQueryString(tokenFragment);
-    final refreshToken = params['refresh_token'];
-    if (refreshToken == null) return;
-    try {
-      // Strip the token fragment before signing in so it doesn't sit in the
-      // URL bar / browser history.
-      WebMagicLinkConsumer.replaceState('/portal');
-      await Supabase.instance.client.auth.setSession(refreshToken);
-      if (!mounted) return;
-      _router.go('/portal/dashboard');
-    } catch (e) {
-      AppLogger.warning(
-        'Portal magic-link consume failed',
-        metadata: {'error': e.toString()},
-      );
-    }
   }
 
   @override
