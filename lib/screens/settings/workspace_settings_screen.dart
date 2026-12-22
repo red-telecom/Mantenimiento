@@ -2100,6 +2100,8 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         _buildCardRow(numberingCard, projectTabsCard),
         const SizedBox(height: 24),
         _buildCardRow(scheduleViewCard, customFieldsCard),
+        const SizedBox(height: 24),
+        zonasCard,
       ],
     );
   }
