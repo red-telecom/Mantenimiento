@@ -52,3 +52,11 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Copia cifrada diaria y restauración semanal, probadas en CI y en el VPS.
 
 **Verificación:** 11 comprobaciones correctas en el VPS, 297 migraciones, restauración igual al original. Sin usuarios ni datos reales. **Falta:** destino externo de copias, VPN propia, aplicación web y pruebas por rol.
+
+## 2026-12-22 — Web MantenimientoRed publicada en modo restringido (preoperativa)
+
+- Identidad MantenimientoRed, localización es-ES y acceso en castellano.
+- Publicación por versiones con `publicar-web.sh` y vuelta atrás con `--volver`.
+- Sin código de terceros en el navegador: pdf.js y zxing se sirven desde el propio dominio (`tool/web_vendor.sh`), se retira `google_sign_in`, que no se usaba, y una CSP bloquea scripts externos.
+
+**Verificación:** acceso comprobado en la web publicada; credenciales falsas y registro rechazados. **Falta:** recorrer la aplicación con sesión iniciada, traducir el resto y ocultar módulos ajenos. Las fuentes de Google se siguen descargando desde sus servidores.
