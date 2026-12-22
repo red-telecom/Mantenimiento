@@ -14,4 +14,4 @@ cuenta() { curl -fsS http://127.0.0.1:8000/auth/v1/admin/users -H "apikey: $SERV
   -d "{\"email\":\"$1\",\"password\":\"$CLAVE\",\"email_confirm\":true,\"user_metadata\":{\"display_name\":\"$2\"}}" | jq -r .id; }
 admin=$(cuenta recorrido@example.com 'Persona de prueba'); tecnico=$(cuenta tecnico@example.com 'Técnico de prueba')
 docker compose exec -T db psql -X -q -v ON_ERROR_STOP=1 -v admin="$admin" -v tecnico="$tecnico" -U postgres -d postgres < "$aqui/datos.sql"
-printf 'CORREO=recorrido@example.com\nCORREO_TECNICO=tecnico@example.com\nCLAVE=%s\n' "$CLAVE" > "$CUENTA"
+printf 'CORREO=recorrido@example.com\nCORREO_TECNICO=tecnico@example.com\nCLAVE=%s\nCLAVE_PUBLICA=%s\n' "$CLAVE" "$(val ANON_KEY)" > "$CUENTA"

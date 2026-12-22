@@ -152,7 +152,8 @@ jobs:
       - name: Recorrer con sesión iniciada
         working-directory: deployment/mantenimientored/pruebas/recorrido
         run: |
-          npm install --no-save --no-audit --no-fund playwright-core@1.57.0
+          npm install --no-save --no-audit --no-fund playwright-core@1.57.0 fflate@0.8.2
+          node conocimiento.mjs
           node recorrido.mjs
       - uses: actions/upload-artifact@v4
         if: always()

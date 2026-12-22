@@ -8,7 +8,7 @@ const visibles = {
   inicio: '/', proyectos: '/projects', proyecto: `/projects/${P}03`, 'proyecto-tareas': `/projects/${P}03?tab=tasks`,
   'proyecto-inventario': `/projects/${P}03?tab=inventory`, 'proyecto-archivos': `/projects/${P}03?tab=files`, 'proyecto-notas': `/projects/${P}03?tab=notes`,
   'proyecto-nuevo': '/projects/new', tareas: '/tasks', 'tarea-editar': `/projects/${P}03/tasks/${P}04/edit`, calendario: '/calendar', incidencias: '/incidents', incidencia: `/incidents/${P}11`, ordenes: '/work-orders', cuadrillas: '/work-orders/crews', preventivo: '/preventive', 'orden-preventiva': `/work-orders/${P}16`, orden: `/work-orders/${P}07`,
-  campo: '/field', 'campo-orden': `/field/${P}16`, operaciones: '/operations', red: '/network', planificacion: '/planning',
+  campo: '/field', 'campo-orden': `/field/${P}16`, operaciones: '/operations', ingenieria: '/knowledge', red: '/network', planificacion: '/planning',
   clientes: '/customers', cliente: `/customers/${P}02`, 'cliente-nuevo': '/customers/new', contratas: '/vendors', contrata: `/vendors/${P}06`, 'contrata-nueva': '/vendors/new',
   equipo: '/team', inventario: '/inventory', 'material-entregado': '/inventory?tab=delivered', equipos: '/equipment', 'equipo-nuevo': '/equipment/new', catalogo: '/catalog', 'catalogo-nuevo': '/catalog/item/new',
   plantillas: '/templates', formularios: '/field-forms', 'formulario-nuevo': '/field-forms/new', archivos: '/files',
@@ -70,9 +70,7 @@ async function sinCobertura(s) {
   await s.abre('/field');
   await comprueba(await hay('Guardados en el teléfono: 1'), 'la lista avisa');
   await s.red(true);
-  await s.pagina.getByRole('button', { name: 'Ver', exact: true }).click(); await s.pagina.waitForTimeout(800);
-  await s.pagina.getByRole('button', { name: 'Enviar ahora' }).click(); await s.pagina.waitForTimeout(4000);
-  await s.pagina.keyboard.press('Escape'); await s.pagina.waitForTimeout(800);
+  for (let i = 0; i < 15 && !await hay('Todo enviado'); i++) await s.pagina.waitForTimeout(1000); // se envía sin tocar nada
   await comprueba(await hay('Todo enviado'), 'se envía al volver la red');
   await s.abre(visibles['campo-orden'].replace('/field', '/work-orders'));
   await comprueba(await hay(nota), 'la nota llega a coordinación');
@@ -85,6 +83,15 @@ async function recorre(tipo, viewport, correo) {
     await s.pagina.screenshot({ path: `salida/${tipo}-${nombre}.png` });
     for (const t of await s.texto()) if (ingles.test(t)) (enIngles[t.slice(0, 160)] ??= new Set()).add(nombre);
     const ver = s.pagina.getByRole('button', { name: 'Ver', exact: true });
+    if (nombre === 'ingenieria') {
+      for (const p of ['Biblioteca', 'Instrucciones']) {
+        const pestana = s.pagina.getByRole('tab', { name: p });
+        if (!await pestana.count()) continue;
+        await pestana.click(); await s.pagina.waitForTimeout(1500);
+        await s.pagina.screenshot({ path: `salida/${tipo}-ingenieria-${p.toLowerCase()}.png` });
+        for (const t of await s.texto()) if (ingles.test(t)) (enIngles[t.slice(0, 160)] ??= new Set()).add(nombre);
+      }
+    }
     if (nombre === 'sla' && await ver.count()) {
       await ver.click(); await s.pagina.waitForTimeout(1000);
       await s.pagina.screenshot({ path: `salida/${tipo}-sla-avisos.png` });

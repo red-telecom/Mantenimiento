@@ -125,10 +125,12 @@ const _indexToSectionId = {
   28: 'work_orders',
   29: 'work_orders',
   30: 'work_orders',
+  31: 'knowledge',
 };
 
 /// Mapping of sectionId to module name for permission check
 const _sectionIdToModule = {
+  'knowledge': 'knowledge',
   'projects': 'projects',
   'tasks': 'tasks',
   'financials': 'budget',
@@ -151,7 +153,7 @@ class _NavSection {
 }
 
 const _navSections = [
-  _NavSection('PRINCIPAL', [0, 29, 30, 25, 24, 27, 26, 28, 2, 3, 6]),
+  _NavSection('PRINCIPAL', [0, 29, 30, 25, 24, 27, 26, 28, 31, 2, 3, 6]),
   _NavSection('GESTIÓN', [4, 7, 9, 18]),
   // Assets (index 10) removed from the sidebar — it now lives as the
   // "Equipment" tab inside Inventory (index 20). The index/destination is
@@ -358,6 +360,9 @@ class AdaptiveNavigation extends StatelessWidget {
         break;
       case 30:
         context.go('/field');
+        break;
+      case 31:
+        context.go('/knowledge');
         break;
     }
   }
@@ -704,6 +709,12 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
         icon: Icon(Icons.engineering_outlined),
         selectedIcon: Icon(Icons.engineering),
         label: Text('Mi trabajo'),
+      ),
+      // Índice 31
+      const NavigationRailDestination(
+        icon: Icon(Icons.menu_book_outlined),
+        selectedIcon: Icon(Icons.menu_book),
+        label: Text('Ingeniería'),
       ),
     ];
   }
@@ -1279,6 +1290,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
 
     final moreIndices = <int>{
       if (!isClient && canAccess('work_orders')) ...[29, 30, 25, 24, 27, 26, 28],
+      if (!isClient && canAccess('knowledge')) 31,
       if (!isClient && canAccess('inventory')) 20,
       if (!isClient && showTab('customers') && canAccess('customers')) 4,
       if (!isClient && showTab('vendors') && canAccess('vendors')) 7,
@@ -2364,6 +2376,14 @@ class _MobileScaffoldState extends State<_MobileScaffold>
           color: AppColors.secondary,
           destinationIndex: 30,
           onTap: () => widget.onDestinationSelected(30),
+        ),
+      if (!isClient && canAccess('knowledge'))
+        _OverlayAction(
+          icon: Icons.menu_book_outlined,
+          label: 'Ingeniería',
+          color: AppColors.secondary,
+          destinationIndex: 31,
+          onTap: () => widget.onDestinationSelected(31),
         ),
       if (!isClient && canAccess('inventory'))
         _OverlayAction(
