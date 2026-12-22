@@ -20,7 +20,7 @@ done
 grep -q '^tabla public\.' "$copia/huella.txt" || { echo "FALLO: huella vacía"; exit 1; }
 
 # La clave de Vault viaja en postgresql-custom: sin ella los secretos no se descifran.
-mkdir "$tmp/custom"; tar -xf "$copia/postgresql-custom.tar" -C "$tmp/custom"
+mkdir "$tmp/custom"; tar --numeric-owner -xf "$copia/postgresql-custom.tar" -C "$tmp/custom"
 docker rm -f mr-restauracion > /dev/null 2>&1 || true
 docker run -d --name mr-restauracion --network none -v "$tmp/custom:/etc/postgresql-custom" \
   -e POSTGRES_PASSWORD=temporal "$imagen" > /dev/null
