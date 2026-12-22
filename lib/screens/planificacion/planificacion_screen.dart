@@ -158,7 +158,15 @@ class _PlanificacionScreenState extends State<PlanificacionScreen> {
           const Text(
               'Se colocan una detrás de otra a partir del inicio, según la duración de cada una.')
         else
-          Text(una['title'] as String),
+          Row(children: [
+            Expanded(child: Text(una['title'] as String)),
+            TextButton(
+                onPressed: () {
+                  Navigator.pop(contexto);
+                  context.go('/work-orders/${una['id']}');
+                },
+                child: const Text('Ver la orden')),
+          ]),
         desplegable('Cuadrilla', cuadrilla, _opcionesCuadrilla(cuadrilla),
             (v) => cuadrilla = v),
         botonFechaHora(contexto, 'Inicio', inicio, (f) {
@@ -262,28 +270,37 @@ class _PlanificacionScreenState extends State<PlanificacionScreen> {
   String _horas(double h) =>
       '${NumberFormat('0.#', 'es').format(h)} h';
 
-  Widget _etiquetaDisponibilidad(Fila d) => InputChip(
-        visualDensity: VisualDensity.compact,
-        avatar: Icon(
+  Widget _etiquetaDisponibilidad(Fila d) => Row(children: [
+        Icon(
             d['tipo'] == 'guardia'
                 ? Icons.notifications_active_outlined
                 : Icons.event_busy_outlined,
             size: 16),
-        label: Text(_tipos[d['tipo']]!),
-        tooltip: [
-          '${fechaHora(fechaDe(d['desde'])!)} – ${fechaHora(fechaDe(d['hasta'])!)}',
-          if (d['notas'] != null) d['notas'],
-        ].join('\n'),
-        deleteButtonTooltipMessage: 'Eliminar',
-        onDeleted: _gestiona
-            ? () => aplicarCambio(
+        const SizedBox(width: 4),
+        Expanded(
+          child: Tooltip(
+            message: [
+              '${fechaHora(fechaDe(d['desde'])!)} – ${fechaHora(fechaDe(d['hasta'])!)}',
+              if (d['notas'] != null) d['notas'],
+            ].join('\n'),
+            child: Text(_tipos[d['tipo']]!,
+                style: Theme.of(context).textTheme.labelMedium),
+          ),
+        ),
+        if (_gestiona)
+          IconButton(
+            tooltip: 'Eliminar',
+            visualDensity: VisualDensity.compact,
+            iconSize: 16,
+            icon: const Icon(Icons.close),
+            onPressed: () => aplicarCambio(
                 context,
                 () => ZonaService(_servicio!.empresa)
                     .borrar('cuadrilla_disponibilidad', d['id'] as String),
                 'eliminar la guardia o ausencia',
-                luego: _cargar)
-            : null,
-      );
+                luego: _cargar),
+          ),
+      ]);
 
   bool _movible(Fila o) =>
       _gestiona && !const {'completed', 'cancelled'}.contains(o['status']);
@@ -323,7 +340,9 @@ class _PlanificacionScreenState extends State<PlanificacionScreen> {
           padding: const EdgeInsets.all(8),
           child: Row(children: [
             Expanded(child: texto),
-            IconButton(
+            // En el tablero no cabe: la ventana de planificar lleva a la orden.
+            if (!arrastrable || !_movible(o))
+              IconButton(
                 tooltip: 'Abrir ${o['number']}',
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.open_in_new, size: 16),
@@ -403,35 +422,63 @@ class _PlanificacionScreenState extends State<PlanificacionScreen> {
             style: TextStyle(
                 fontWeight: FontWeight.w600,
                 color: fuerte ? Theme.of(context).colorScheme.primary : null)));
-    return SingleChildScrollView(
-      child: Table(
-        border: TableBorder.all(color: Theme.of(context).dividerColor),
-        columnWidths: const {0: FixedColumnWidth(130)},
-        defaultColumnWidth: const FlexColumnWidth(),
-        children: [
-          TableRow(children: [
-            rotulo('Cuadrilla'),
-            for (var n = 0; n < 7; n++)
-              rotulo(_nombreDia.format(_dia(n)),
-                  fuerte: DateUtils.isSameDay(_dia(n), hoy)),
-          ]),
-          for (final c in _filas)
-            TableRow(children: [
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(c?['nombre'] as String? ?? 'Sin cuadrilla',
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
-                      if (c?['vehiculo'] != null)
-                        Text(c!['vehiculo'] as String,
-                            style: Theme.of(context).textTheme.labelSmall),
-                    ]),
-              ),
-              for (var n = 0; n < 7; n++) _celda(c, _dia(n)),
+    // Sin Table: sus filas y celdas accesibles fallan con tarjetas que se arrastran dentro.
+    Widget fila(Widget cabecera, List<Widget> celdas) => DecoratedBox(
+          decoration: BoxDecoration(
+              border: Border(
+                  bottom: BorderSide(color: Theme.of(context).dividerColor))),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(width: 120, child: cabecera),
+                for (final c in celdas)
+                  Expanded(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                          border: Border(
+                              left: BorderSide(
+                                  color: Theme.of(context).dividerColor))),
+                      child: c,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+    return LayoutBuilder(
+      builder: (_, espacio) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(
+          // Por debajo de esto las tarjetas no se leen: se desplaza hacia los lados.
+          width: espacio.maxWidth < 1170 ? 1170 : espacio.maxWidth,
+          child: SingleChildScrollView(
+            child: Column(children: [
+              fila(rotulo('Cuadrilla'), [
+                for (var n = 0; n < 7; n++)
+                  rotulo(_nombreDia.format(_dia(n)),
+                      fuerte: DateUtils.isSameDay(_dia(n), hoy)),
+              ]),
+              for (final c in _filas)
+                fila(
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(c?['nombre'] as String? ?? 'Sin cuadrilla',
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w600)),
+                          if (c?['vehiculo'] != null)
+                            Text(c!['vehiculo'] as String,
+                                style: Theme.of(context).textTheme.labelSmall),
+                        ]),
+                  ),
+                  [for (var n = 0; n < 7; n++) _celda(c, _dia(n))],
+                ),
             ]),
-        ],
+          ),
+        ),
       ),
     );
   }
@@ -481,10 +528,8 @@ class _PlanificacionScreenState extends State<PlanificacionScreen> {
               if (_de(c?['id'], _dia(n)).isNotEmpty ||
                   _ausencias(c?['id'], _dia(n)).isNotEmpty) ...[
                 Text(c?['nombre'] as String? ?? 'Sin cuadrilla'),
-                Wrap(children: [
-                  for (final d in _ausencias(c?['id'], _dia(n)))
-                    _etiquetaDisponibilidad(d)
-                ]),
+                for (final d in _ausencias(c?['id'], _dia(n)))
+                  _etiquetaDisponibilidad(d),
                 for (final o in _de(c?['id'], _dia(n)).where(_enZona))
                   _tarjeta(o, arrastrable: false),
               ],
