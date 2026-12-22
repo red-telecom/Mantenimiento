@@ -112,7 +112,32 @@ typedef Catalogos = ({
   Map<String?, String> proyectos,
   Map<String?, String> personas,
   Map<String?, String> contratas,
+  List<Fila> cuadrillas,
 });
+
+/// Personas que forman una cuadrilla.
+Set<String> miembrosDe(Fila cuadrilla) => {
+      for (final m in hijas(cuadrilla, 'cuadrilla_miembros'))
+        m['user_id'] as String
+    };
+
+/// A quién se asigna una orden (o se asignó, en el histórico): cuadrilla, persona y contrata.
+String textoAsignacion(Fila f, Catalogos c) {
+  final cuadrilla = f['cuadrilla_id'] == null
+      ? null
+      : c.cuadrillas
+              .where((x) => x['id'] == f['cuadrilla_id'])
+              .firstOrNull?['nombre'] as String? ??
+          'cuadrilla no disponible';
+  final partes = [
+    if (cuadrilla != null) cuadrilla,
+    if (f['assigned_to'] != null)
+      c.personas[f['assigned_to']] ?? 'persona no disponible',
+    if (f['vendor_id'] != null)
+      c.contratas[f['vendor_id']] ?? 'contrata no disponible',
+  ];
+  return partes.isEmpty ? 'Sin asignar' : partes.join(' · ');
+}
 
 /// Incidencias, tickets del operador e infraestructura de red (MR-018, MR-023, MR-025).
 /// Las reglas y los permisos los aplica la base de datos.
@@ -241,13 +266,18 @@ class IncidenciaService {
 
   Future<Catalogos> catalogos() async {
     final zonas = ZonaService(empresa);
-    final (z, t, a, p, m, c) = await (
+    final (z, t, a, p, m, c, q) = await (
       zonas.zonas(),
       zonas.tipos(),
       activos(),
       _nombres('projects', 'name'),
       _personas(),
       _nombres('vendors', 'company_name'),
+      _bd
+          .from('cuadrillas')
+          .select('*, cuadrilla_miembros(user_id)')
+          .eq('workspace_id', empresa)
+          .order('nombre'),
     ).wait;
     return (
       zonas: z,
@@ -256,6 +286,43 @@ class IncidenciaService {
       proyectos: p,
       personas: m,
       contratas: c,
+      cuadrillas: q,
     );
   }
+
+  Future<void> guardarCuadrilla(String? id, Fila datos,
+      {required Set<String> quitar, required Set<String> poner}) async {
+    final fila = id == null
+        ? await _bd
+            .from('cuadrillas')
+            .insert({...datos, 'workspace_id': empresa})
+            .select('id')
+            .single()
+        : await _bd
+            .from('cuadrillas')
+            .update(datos)
+            .eq('id', id)
+            .select('id')
+            .single();
+    if (quitar.isNotEmpty) {
+      await _bd
+          .from('cuadrilla_miembros')
+          .delete()
+          .eq('cuadrilla_id', fila['id'] as String)
+          .inFilter('user_id', quitar.toList());
+    }
+    if (poner.isNotEmpty) {
+      await _bd.from('cuadrilla_miembros').insert([
+        for (final p in poner)
+          {'workspace_id': empresa, 'cuadrilla_id': fila['id'], 'user_id': p}
+      ]);
+    }
+  }
+
+  Future<void> responderOrden(String orden, bool acepta, [String? motivo]) =>
+      _bd.rpc('orden_responder', params: {
+        'p_orden': orden,
+        'p_acepta': acepta,
+        'p_motivo': motivo,
+      });
 }

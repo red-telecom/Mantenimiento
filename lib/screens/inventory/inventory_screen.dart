@@ -7,6 +7,7 @@ import '../../widgets/common/module_header.dart';
 import '../assets/asset_list_screen.dart';
 import 'tabs/inventory_items_tab.dart';
 import 'tabs/inventory_suppliers_tab.dart';
+import 'tabs/material_entregado_tab.dart';
 import 'tabs/equipment_rentals_tab.dart';
 
 /// Main entry point for the Inventory module. Houses the four tabs that
@@ -31,7 +32,7 @@ class InventoryScreen extends StatefulWidget {
 
 class _InventoryScreenState extends State<InventoryScreen>
     with SingleTickerProviderStateMixin {
-  static const _tabCount = 4;
+  static const _tabCount = 5;
   late final TabController _tabController = TabController(
     length: _tabCount,
     vsync: this,
@@ -71,6 +72,7 @@ class _InventoryScreenState extends State<InventoryScreen>
               tabAlignment: TabAlignment.start,
               tabs: const [
                 Tab(icon: Icon(Icons.inventory), text: 'Consumibles'),
+                Tab(icon: Icon(Icons.outbox_outlined), text: 'Material entregado'),
                 Tab(icon: Icon(Icons.store), text: 'Proveedores'),
                 Tab(
                   icon: Icon(Icons.air),
@@ -88,6 +90,7 @@ class _InventoryScreenState extends State<InventoryScreen>
               controller: _tabController,
               children: [
                 InventoryItemsTab(workspaceId: workspaceId),
+                MaterialEntregadoTab(workspaceId: workspaceId),
                 InventorySuppliersTab(workspaceId: workspaceId),
                 EquipmentRentalsTab(workspaceId: workspaceId),
                 // The full Assets list screen, embedded as a tab so the

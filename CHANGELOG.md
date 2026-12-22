@@ -103,3 +103,18 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Órdenes de trabajo con alta y ficha propias y número asignado por la base de datos.
 
 **Verificación:** 404 casos de permisos, reglas de zonas, SLA e incidencias, y recorrido con sesión, en CI. **Falta:** cuenta administrativa del propietario, credenciales SMTP, destino de la copia externa, muestras reales de Fibraport y ratificar la precedencia del SLA. Las fuentes de Google se siguen descargando desde sus servidores.
+
+## 2026-12-22 — Cuadrillas y asignación de órdenes (MR-027)
+
+- Cuadrillas propias y de contrata, asignación con aceptación o rechazo motivado, avisos e histórico inmutable.
+- Corregidas cuatro consultas heredadas del portal de contratas que fallaban siempre. El acceso externo sigue cerrado.
+- El recorrido automático entra ahora como técnico con su plantilla de rol; antes no llegaba a ver sus órdenes.
+
+**Verificación:** `supabase/tests/asignaciones.sql`, matriz de permisos e incidencias, ensayadas sobre la base real con reversión.
+
+## 2026-12-22 — Material entregado a contratas y cuadrillas (MR-028)
+
+- Entregas, devoluciones y saldo por contrata o cuadrilla, con o sin orden, y vinculación posterior auditada.
+- El metro pasa a ser unidad de inventario; se retiran las unidades anglosajonas del formulario.
+
+**Verificación:** `supabase/tests/material.sql` y matriz de permisos.

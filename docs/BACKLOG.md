@@ -299,21 +299,21 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-027 — Contratas, cuadrillas, asignación y circuito de entrega
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-026, MR-009, MR-014 · Función propuesta: Backend/Flutter.
+- [ ] **P0 · En curso** · Dependencias: MR-026, MR-009, MR-014 · Función propuesta: Backend/Flutter.
 - **Trabajo:** Reutilizar Vendor, contactos, planificación y roles; limitar acceso a trabajos asignados; asignar, notificar, reasignar, aceptar/rechazar y seguir; canal de contrata definido.
 - **Candidato de reutilización / diseño:** Vendor, vendor_service, work_orders, calendar/schedule.
 - **Aceptación y pruebas:** Contrata A no ve trabajos B, reasignación auditable, confirmación cuando proceda; circuito/licencia para acceso externo validado antes de activarlo.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Cuadrillas propias y de contrata, asignación a persona, cuadrilla o contrata, aceptar o rechazar con motivo, avisos e histórico con autor que nadie puede reescribir. Quien va en la cuadrilla ve sus órdenes; el resto de técnicos, no. Pruebas en `supabase/tests/asignaciones.sql`, incluida la separación entre contratas. Pendiente: definir el canal con la contrata y validar la licencia antes de abrir el acceso externo; hasta entonces la oficina anota la respuesta.
 
 ### MR-028 — Material: entrega previa y saldo por origen
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-003, MR-009, MR-027 · Función propuesta: Backend/Almacén.
+- [ ] **P0 · En curso** · Dependencias: MR-003, MR-009, MR-027 · Función propuesta: Backend/Almacén.
 - **Trabajo:** Adaptar movimientos/existencias; entregas de material Fibraport a contrata/cuadrilla incluso antes de la existencia del ticket/OT, origen explícito, unidades, historial, devolución y saldo; vinculación posterior auditada y propiedad según contrato.
 - **Candidato de reutilización / diseño:** inventory_stock_movement_service, inventory_item_service, Asset.
 - **Aceptación y pruebas:** Entrega previa y devolución con saldo correcto; posterior asociación a OT sin nueva salida; operaciones idempotentes, atómicas y permisos; no confundir propiedad y consumo.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Entregas y devoluciones a contratas y cuadrillas, también antes de que exista la orden, sobre el mismo registro del almacén; saldo por quien lo tiene; vinculación posterior a la orden sin mover material y con autor; repetir un envío no repite la salida; los movimientos no se editan ni se borran. Pruebas en `supabase/tests/material.sql`. Pendiente: propiedad según contrato y varios almacenes de origen, cuando Fibraport facilite el inventario (Q-005).
 
 ### MR-029 — Recepción del parte de ejecución de contrata
 

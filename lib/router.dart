@@ -74,6 +74,7 @@ import 'screens/settings/vendor_type_management_screen.dart';
 import 'screens/incidencias/incidencia_screen.dart';
 import 'screens/incidencias/incidencias_screen.dart';
 import 'screens/settings/sla_screen.dart';
+import 'screens/work_orders/cuadrillas_screen.dart';
 import 'screens/work_orders/orden_screen.dart';
 import 'screens/settings/zonas_screen.dart';
 import 'screens/settings/document_numbering_settings_screen.dart';
@@ -865,6 +866,11 @@ class AppRouter {
                   const NoTransitionPage(child: AllWorkOrdersScreen()),
             ),
             GoRoute(
+              path: '/work-orders/crews',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: CuadrillasScreen()),
+            ),
+            GoRoute(
               path: '/work-orders/:id',
               pageBuilder: (context, state) => NoTransitionPage(
                 key: state.pageKey,
@@ -1329,14 +1335,17 @@ class AppRouter {
                 final tabParam = state.uri.queryParameters['tab'];
                 int initialTab = 0;
                 switch (tabParam) {
-                  case 'suppliers':
+                  case 'delivered':
                     initialTab = 1;
                     break;
-                  case 'rentals':
+                  case 'suppliers':
                     initialTab = 2;
                     break;
-                  case 'equipment':
+                  case 'rentals':
                     initialTab = 3;
+                    break;
+                  case 'equipment':
+                    initialTab = 4;
                     break;
                   default:
                     initialTab = 0;

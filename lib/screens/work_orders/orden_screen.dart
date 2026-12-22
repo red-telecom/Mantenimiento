@@ -7,8 +7,10 @@ import '../../models/work_order.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/service_locator.dart';
 import '../../services/supabase/incidencia_service.dart';
+import '../../services/supabase/material_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
+import '../../utils/etiquetas.dart';
 import '../../utils/user_facing_error.dart';
 import '../settings/configuracion_comun.dart';
 import 'orden_formulario.dart';
@@ -33,6 +35,13 @@ const _cambios = {
     WorkOrderStatus.inProgress: 'Reanudar',
     WorkOrderStatus.cancelled: 'Cancelar orden',
   },
+};
+
+const _estadosAsignacion = {
+  'pendiente': 'sin responder',
+  'aceptada': 'aceptada',
+  'rechazada': 'rechazada',
+  'retirada': 'retirada',
 };
 
 /// Ficha de una orden de trabajo.
@@ -73,7 +82,8 @@ class _OrdenScreenState extends State<OrdenScreen> {
         Supabase.instance.client
             .from('work_orders')
             .select(
-                '*, incidencias(id, numero, titulo), work_order_history(*)')
+                '*, incidencias(id, numero, titulo), work_order_history(*), orden_asignaciones(*), '
+                'inventory_stock_movements(movement_type, quantity, inventory_items(name, unit_of_measure))')
             .eq('id', widget.id)
             .maybeSingle(),
         s.catalogos(),
@@ -117,6 +127,17 @@ class _OrdenScreenState extends State<OrdenScreen> {
         luego: _cargar);
   }
 
+  Future<void> _responder(bool acepta) async {
+    final motivo = acepta
+        ? null
+        : await pedirTexto(context, 'Rechazar la asignación', 'Motivo',
+            boton: 'Rechazar');
+    if (!acepta && motivo == null || !mounted) return;
+    await aplicarCambio(context,
+        () => _servicio!.responderOrden(widget.id, acepta, motivo), 'responder',
+        luego: _cargar);
+  }
+
   Widget _dato(String etiqueta, String? valor) => Padding(
         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         child: Text.rich(TextSpan(children: [
@@ -133,6 +154,14 @@ class _OrdenScreenState extends State<OrdenScreen> {
     final historial = hijas(o, 'work_order_history')
       ..sort((a, b) =>
           (b['created_at'] as String).compareTo(a['created_at'] as String));
+    final asignaciones = hijas(o, 'orden_asignaciones')
+      ..sort((a, b) =>
+          (b['asignada_en'] as String).compareTo(a['asignada_en'] as String));
+    final material = hijas(o, 'inventory_stock_movements');
+    final ultima = asignaciones.firstOrNull;
+    final porResponder = _puedeCambiar &&
+        estado == WorkOrderStatus.issued &&
+        ultima?['estado'] == 'pendiente';
     String? cuando(String campo) {
       final f = fechaDe(o[campo]);
       return f == null ? null : fechaHora(f);
@@ -148,6 +177,13 @@ class _OrdenScreenState extends State<OrdenScreen> {
             '${estado.label} · Prioridad ${WorkOrderPriority.fromWire(o['priority'] as String?).label.toLowerCase()}'),
         const SizedBox(height: AppSpacing.md),
         Wrap(spacing: 8, runSpacing: 8, children: [
+          if (porResponder) ...[
+            FilledButton.tonal(
+                onPressed: () => _responder(true), child: const Text('Aceptar')),
+            OutlinedButton(
+                onPressed: () => _responder(false),
+                child: const Text('Rechazar')),
+          ],
           if (_puedeCambiar)
             for (final (n, c)
                 in (_cambios[estado] ?? const <WorkOrderStatus, String>{})
@@ -180,17 +216,50 @@ class _OrdenScreenState extends State<OrdenScreen> {
         _dato('Trabajo que hay que hacer', o['scope_of_work'] as String?),
         _dato('Lugar', o['location'] as String?),
         _dato('Proyecto', _catalogos.proyectos[o['project_id']]),
-        _dato('Persona asignada', _catalogos.personas[o['assigned_to']]),
         _dato(
-            'Contrata',
-            o['vendor_id'] == null
-                ? 'Personal propio'
-                : _catalogos.contratas[o['vendor_id']] ?? 'No disponible'),
+            'Asignada a',
+            [
+              textoAsignacion(o, _catalogos),
+              // Un borrador todavía no se ha comunicado a nadie.
+              if (ultima != null &&
+                  estado != WorkOrderStatus.draft &&
+                  ultima['estado'] != 'retirada')
+                _estadosAsignacion[ultima['estado']]!
+            ].join(' · ')),
+        if (ultima?['estado'] == 'rechazada')
+          _dato('Motivo del rechazo', ultima!['motivo'] as String?),
         _dato('Inicio previsto', cuando('scheduled_start')),
         _dato('Fin previsto', cuando('scheduled_end')),
         if (o['started_at'] != null) _dato('Empezada', cuando('started_at')),
         if (o['completed_at'] != null)
           _dato('Terminada', cuando('completed_at')),
+        if (material.isNotEmpty) ...[
+          const Divider(height: AppSpacing.xxl),
+          Semantics(
+              header: true,
+              child: Text('Material',
+                  style: Theme.of(context).textTheme.titleMedium)),
+          const SizedBox(height: AppSpacing.sm),
+          for (final m in material)
+            _dato(m['movement_type'] == 'entrega' ? 'Entregado' : 'Devuelto',
+                '${cantidadTexto(m['quantity'] as num)} ${etiqueta(m['inventory_items']['unit_of_measure'] as String)} · ${m['inventory_items']['name']}'),
+        ],
+        if (asignaciones.isNotEmpty) ...[
+          const Divider(height: AppSpacing.xxl),
+          Semantics(
+              header: true,
+              child: Text('Asignaciones',
+                  style: Theme.of(context).textTheme.titleMedium)),
+          const SizedBox(height: AppSpacing.sm),
+          for (final a in asignaciones)
+            _dato(
+                fechaHora(fechaDe(a['asignada_en'])!),
+                [
+                  textoAsignacion(a, _catalogos),
+                  _estadosAsignacion[a['estado']]!,
+                  if (a['motivo'] != null) a['motivo'] as String,
+                ].join(' · ')),
+        ],
         const Divider(height: AppSpacing.xxl),
         Semantics(
             header: true,
