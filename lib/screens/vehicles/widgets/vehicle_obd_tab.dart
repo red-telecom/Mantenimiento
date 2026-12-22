@@ -293,7 +293,7 @@ class VehicleObdTab extends StatelessWidget {
     final steps = [
       'Purchase a Bluetooth or Wi-Fi OBD-II adapter (ELM327 compatible)',
       'Plug the adapter into your vehicle\'s OBD-II port (under the dashboard)',
-      'Connect FieldFleet to the adapter via the device settings in this screen',
+      'Connect MantenimientoRed to the adapter via the device settings in this screen',
       'Live data streams automatically for this vehicle',
     ];
 

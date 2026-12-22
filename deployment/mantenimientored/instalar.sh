@@ -63,9 +63,13 @@ chmod 600 .env
 install -m 644 "$AQUI/docker-compose.mr.yml" docker-compose.mr.yml
 mkdir -p mr/web
 install -m 644 "$AQUI/Caddyfile" mr/Caddyfile
-[ -f mr/web/index.html ] || echo 'MantenimientoRed: instalación en curso' > mr/web/index.html
-chmod 755 "$BASE" "$SB" mr mr/web
-chmod 644 mr/web/index.html
+if [ ! -e mr/web/actual ]; then
+  mkdir -p mr/web/inicial
+  echo 'MantenimientoRed: instalación en curso' > mr/web/inicial/index.html
+  ln -s inicial mr/web/actual
+fi
+chmod 755 "$BASE" "$SB" mr
+chmod -R a+rX mr/web
 
 # Funciones Edge. Fuera las que exigen proveedores o permisos no autorizados (IA, MCP, Stripe, importación web).
 EXCLUIDAS=" main ai-copilot ai-text-ops daily-ai-summary mcp-server stripe-invoice-webhook generate-invoice-payment-link catalog-web-import "

@@ -522,7 +522,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
           child: ListTile(
             leading: Icon(Icons.link),
             title: Text('Copy link'),
-            subtitle: Text('Share within FieldFleet'),
+            subtitle: Text('Share within MantenimientoRed'),
           ),
         ),
         const PopupMenuItem(

@@ -14,7 +14,6 @@ class SupabaseAuthService {
   final SupabaseClient _supabase = Supabase.instance.client;
   static const String _signupEmailRedirectTo =
       'https://app.example.com/#/verify-email-pending';
-  static const String _bugsEmail = 'bugs@example.com';
 
   String _buildEmailRedirectTo(String? from) {
     final trimmed = from?.trim();
@@ -54,12 +53,12 @@ class SupabaseAuthService {
 
       // Validate email format
       if (!_isValidEmail(email)) {
-        throw AuthException('Invalid email format');
+        throw AuthException('El correo electrónico no es válido');
       }
 
       // Validate password length
       if (password.length < 6) {
-        throw AuthException('Password must be at least 6 characters');
+        throw AuthException('La contraseña debe tener al menos 6 caracteres');
       }
 
       // Build emailRedirectTo so that whichever browser opens the email link
@@ -214,7 +213,7 @@ class SupabaseAuthService {
       throw AuthException('No signed-in user');
     }
     if (newPassword.length < 6) {
-      throw AuthException('Password must be at least 6 characters');
+      throw AuthException('La contraseña debe tener al menos 6 caracteres');
     }
     if (currentPassword == newPassword) {
       throw AuthException(
@@ -233,7 +232,7 @@ class SupabaseAuthService {
       final msg = e.message.toLowerCase();
       if (msg.contains('invalid login') ||
           msg.contains('invalid credentials')) {
-        throw Exception('Current password is incorrect');
+        throw Exception('La contraseña actual no es correcta');
       }
       AppLogger.error('Error verifying current password', error: e);
       throw _handleAuthException(e);
@@ -251,7 +250,7 @@ class SupabaseAuthService {
   Future<void> sendPasswordResetEmail(String email) async {
     try {
       if (!_isValidEmail(email)) {
-        throw AuthException('Invalid email format');
+        throw AuthException('El correo electrónico no es válido');
       }
 
       await _supabase.auth.resetPasswordForEmail(email);
@@ -711,40 +710,38 @@ class SupabaseAuthService {
 
     if (_isAuthConnectivityIssue(message)) {
       return Exception(
-        'Unable to reach authentication services right now. '
-        'Please check your connection and try again. '
-        'If this keeps happening, email $_bugsEmail.',
+        'No hay conexión con el servicio de acceso. '
+        'Revisa tu conexión e inténtalo de nuevo.',
       );
     }
 
     if (message.contains('already registered') ||
         message.contains('already been registered') ||
         e.statusCode == '422') {
-      return Exception('An account already exists with this email');
+      return Exception('Ya existe una cuenta con este correo');
     }
     if (message.contains('invalid email')) {
-      return Exception('Invalid email address');
+      return Exception('El correo electrónico no es válido');
     }
     if (message.contains('weak password') ||
         message.contains('password must be at least') ||
         message.contains('password should be at least') ||
         message.contains('password is too short')) {
-      return Exception('Password is too weak');
+      return Exception('La contraseña es demasiado débil');
     }
     if (message.contains('user not found') || message.contains('no user')) {
-      return Exception('No account found with this email');
+      return Exception('No hay ninguna cuenta con este correo');
     }
     if (message.contains('invalid login') ||
         message.contains('invalid credentials')) {
-      return Exception('Invalid email or password');
+      return Exception('Correo o contraseña incorrectos');
     }
     if (message.contains('email not confirmed')) {
-      return Exception('Please verify your email before signing in');
+      return Exception('Verifica tu correo antes de entrar');
     }
 
     return Exception(
-      'Authentication error. Please try again. '
-      'If the issue continues, email $_bugsEmail.',
+      'No se ha podido completar el acceso. Inténtalo de nuevo.',
     );
   }
 

@@ -19,7 +19,7 @@
 	route {
 		import restringido
 		encode zstd gzip
-		root * /srv/web
+		root * /srv/web/actual
 		try_files {path} /index.html
 		@sincache path / /index.html /flutter_bootstrap.js /flutter_service_worker.js /version.json
 		header @sincache Cache-Control "no-cache"

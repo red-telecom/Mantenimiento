@@ -124,7 +124,7 @@ class AddressSuggestion {
 /// Service for geocoding addresses using OpenStreetMap Nominatim API.
 class GeocodingService {
   static const String _baseUrl = 'https://nominatim.openstreetmap.org';
-  static const String _userAgent = 'FieldFleet/1.0';
+  static const String _userAgent = 'MantenimientoRed/1.0';
 
   // Rate limiting: Nominatim allows 1 request per second
   static DateTime? _lastRequestTime;

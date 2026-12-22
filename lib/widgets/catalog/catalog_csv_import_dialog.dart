@@ -289,7 +289,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
     await platform_export.exportCsv(
       csv,
       'catalog_import_$reportType${issuesOnly ? '_issues' : ''}_$timestamp.csv',
-      'FieldFleet Catalog Import ${reportType == 'preview' ? 'Preview' : 'Result'}${issuesOnly ? ' Issues' : ''}',
+      'MantenimientoRed Catalog Import ${reportType == 'preview' ? 'Preview' : 'Result'}${issuesOnly ? ' Issues' : ''}',
     );
   }
 

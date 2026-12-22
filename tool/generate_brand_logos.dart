@@ -1,9 +1,8 @@
-// Generates FieldFleet launcher/logo PNGs.
+// Generates MantenimientoRed launcher/logo PNGs.
 //
 // Run: `dart run tool/generate_brand_logos.dart`
 //
-// The design is the FieldFleet brand badge scaled up to a full app icon: a
-// solid orange field with a white "FF" monogram (the product initials). Every
+// Fondo naranja con tres nodos de red, icono provisional de MantenimientoRed. Every
 // output here overwrites one of the app/web icon files used by Flutter and
 // the PWA shell. Colors are kept in sync with `lib/widgets/logo_widget.dart`.
 
@@ -26,49 +25,31 @@ img.ColorRgba8 _color(
 
 int _s(num value) => (value * _canvasScale).round();
 
-void _fillRect(
-  img.Image image, {
-  required num x1,
-  required num y1,
-  required num x2,
-  required num y2,
-  required img.Color color,
-  num radius = 0,
-}) {
-  img.fillRect(
-    image,
-    x1: _s(x1),
-    y1: _s(y1),
-    x2: _s(x2),
-    y2: _s(y2),
-    color: color,
-    radius: radius * _canvasScale,
-  );
-}
-
 img.Image _renderMaster() {
   final image = img.Image(width: _canvasSize, height: _canvasSize);
 
   final orange = _color(_orange.r, _orange.g, _orange.b);
   final white = _color(255, 255, 255);
 
-  // Solid orange field — the app icon is the FieldFleet badge scaled up to
-  // fill the canvas. Launcher masks round the corners.
+  // Solid orange field — it fills the canvas. Launcher masks round the corners.
   img.fill(image, color: orange);
 
-  // White "FF" lettering, built from filled geometry so it stays crisp when
-  // resized down to favicon dimensions. Coordinates use the 1024 master grid;
-  // the canvas is rendered at 2× and downsampled, which anti-aliases edges.
-
-  // First "F" — an upright bar with a full top arm and a shorter middle arm.
-  _fillRect(image, x1: 190, y1: 300, x2: 294, y2: 720, color: white);
-  _fillRect(image, x1: 190, y1: 300, x2: 474, y2: 404, color: white);
-  _fillRect(image, x1: 190, y1: 486, x2: 418, y2: 578, color: white);
-
-  // Second "F".
-  _fillRect(image, x1: 550, y1: 300, x2: 654, y2: 720, color: white);
-  _fillRect(image, x1: 550, y1: 300, x2: 834, y2: 404, color: white);
-  _fillRect(image, x1: 550, y1: 486, x2: 778, y2: 578, color: white);
+  // Tres nodos de red unidos por fibra, en la cuadrícula de 1024.
+  const nodes = [(270, 700), (512, 320), (754, 700)];
+  for (var i = 0; i < 2; i++) {
+    img.drawLine(
+      image,
+      x1: _s(nodes[i].$1),
+      y1: _s(nodes[i].$2),
+      x2: _s(nodes[i + 1].$1),
+      y2: _s(nodes[i + 1].$2),
+      color: white,
+      thickness: _s(64),
+    );
+  }
+  for (final (x, y) in nodes) {
+    img.fillCircle(image, x: _s(x), y: _s(y), radius: _s(112), color: white);
+  }
 
   return image;
 }

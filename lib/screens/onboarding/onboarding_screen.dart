@@ -1352,7 +1352,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Text(
             widget.isNewWorkspace
                 ? 'Set up your new workspace'
-                : 'Welcome to FieldFleet! 👋',
+                : 'Welcome to MantenimientoRed! 👋',
             style: const TextStyle(
               color: AppColors.textOnDark,
               fontSize: 28,

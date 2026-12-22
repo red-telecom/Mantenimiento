@@ -25,3 +25,45 @@ jobs:
 
       - name: Test
         run: flutter test
+
+  compilar-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.38.9
+          cache: true
+      - run: flutter pub get
+      - name: Generar iconos
+        run: dart run tool/generate_brand_logos.dart
+      - name: Compilar
+        # La clave pública de la API no se guarda en GitHub: publicar-web.sh la pone en el servidor.
+        run: >
+          flutter build web --release --no-web-resources-cdn
+          --dart-define=ENV=prod
+          --dart-define=SUPABASE_URL=https://api.mantenimientored.es
+          --dart-define=SITE_URL=https://mantenimientored.es
+          --dart-define=SUPABASE_ANON_KEY=__CLAVE_ANON__
+          --dart-define=TF_BUILD_SHA=${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Comprobar el paquete
+        run: |
+          grep -q __CLAVE_ANON__ build/web/main.dart.js
+          grep -q '<title>MantenimientoRed</title>' build/web/index.html
+          cp LICENSE build/web/LICENSE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: build/web
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generados
+          path: |
+            pubspec.lock
+            assets/images/logo_icon.png
+            web/favicon.png
+            web/icons
+            android/app/src/main/res
+            ios/Runner/Assets.xcassets/AppIcon.appiconset

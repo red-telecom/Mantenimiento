@@ -97,7 +97,7 @@ class AppDownloadSection extends StatelessWidget {
   const AppDownloadSection({
     super.key,
     this.eyebrow,
-    this.title = 'Get the FieldFleet mobile app',
+    this.title = 'Get the MantenimientoRed mobile app',
     this.body = 'Room scanning, on-site photo capture, and offline forms — '
         'available on iPhone and Android.',
     this.hideQr = false,
@@ -430,7 +430,7 @@ Future<void> showAppDownloadSheet(BuildContext context) {
             title: 'Open this on your phone',
             body: 'Room scanning needs the camera and AR runtime, which '
                 'only ship in the iPhone and Android apps. Install the '
-                'FieldFleet mobile app and sign in with the same account.',
+                'MantenimientoRed mobile app and sign in with the same account.',
             hideQr: true,
           ),
         ),

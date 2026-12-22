@@ -1327,7 +1327,7 @@ class _AiResponseDialogState extends State<_AiResponseDialog> {
   }) async {
     final prompt = StringBuffer()
       ..writeln(
-        'Classify this FieldFleet user question before data retrieval.',
+        'Classify this MantenimientoRed user question before data retrieval.',
       )
       ..writeln('')
       ..writeln('Return ONLY a valid JSON object with this exact shape:')

@@ -209,7 +209,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'FieldFleet Sponsor Commit Updates',
+                      'MantenimientoRed Sponsor Commit Updates',
                       style: textTheme.titleMedium?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
@@ -500,9 +500,11 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
             ),
             const SizedBox(height: 12),
             _InfoCard(
-              title: 'About FieldFleet',
+              title: 'Acerca de MantenimientoRed',
               child: Text(
-                'FieldFleet centralizes project operations, scheduling, documents, and reporting for restoration teams.',
+                'MantenimientoRed gestiona el mantenimiento de infraestructura de fibra de Fibraport.\n\n'
+                'Versión modificada por Fibraport de FieldFleet, © TaskFleet, distribuido bajo la licencia Elastic License 2.0: '
+                'https://github.com/red-telecom/Mantenimiento/blob/main/LICENSE',
                 style: textTheme.bodyMedium,
               ),
             ),

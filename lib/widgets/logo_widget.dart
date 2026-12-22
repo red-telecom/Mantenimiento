@@ -33,7 +33,7 @@ class LogoWidget extends StatelessWidget {
     // [height] by the FittedBox, so glyphs are always rendered larger than
     // they display — keeping them sharp.
     final wordmark = Text(
-      'FieldFleet',
+      'MantenimientoRed',
       style: TextStyle(
         fontFamily: 'Arial',
         fontSize: 100,
@@ -59,7 +59,7 @@ class LogoWidget extends StatelessWidget {
               wordmark,
               const SizedBox(height: 14),
               Text(
-                'FIELD OPERATIONS PLATFORM',
+                'MANTENIMIENTO DE INFRAESTRUCTURA',
                 style: TextStyle(
                   fontFamily: 'Arial',
                   fontSize: 22,
