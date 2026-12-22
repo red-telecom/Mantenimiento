@@ -43,3 +43,5 @@
 **Estado al cierre del 16/12/2026:** dominio comprado; VPS en espera de activación. Sin despliegue, DNS ni SSL verificados.
 
 **Estado al 22/12/2026:** VPS activo/vacío y operador interno confirmados por Carlos; acceso por Claude Code/MCP aún pendiente. No hay instalación, DNS, TLS ni restauración acreditados. La instalación inicial está autorizada en el VPS definitivo; no equivale a aprobación de apertura real.
+
+**Estado tras la instalación del 22/12/2026:** servidor verificado con Ubuntu 26.04 LTS (se conserva: versión con soporte largo y repositorio oficial de Docker), 4 vCPU, 8 GB y 75 GB, el punto de partida mínimo previsto. DNS, TLS, cortafuegos y restauración local acreditados. Se usa Envoy, la puerta de enlace por defecto de Supabase, en lugar de Kong. Pendientes: VPN propia y destino externo de copias.

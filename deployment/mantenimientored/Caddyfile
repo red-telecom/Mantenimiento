@@ -1,0 +1,43 @@
+# Modo preoperativo: solo entran las redes de ACCESO_PERMITIDO. El resto recibe 403.
+(restringido) {
+	@fuera not remote_ip {$ACCESO_PERMITIDO}
+	respond @fuera "Acceso restringido" 403
+}
+(cabeceras) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+}
+
+{$APP_DOMAIN} {
+	import cabeceras
+	route {
+		import restringido
+		encode zstd gzip
+		root * /srv/web
+		try_files {path} /index.html
+		@sincache path / /index.html /flutter_bootstrap.js /flutter_service_worker.js /version.json
+		header @sincache Cache-Control "no-cache"
+		file_server
+	}
+}
+
+{$API_DOMAIN} {
+	import cabeceras
+	route {
+		import restringido
+		# Solo las rutas que usa la aplicación: Studio y pg-meta nunca salen a Internet.
+		@api path /auth/v1/* /rest/v1/* /graphql/v1/* /graphql/v1 /realtime/v1/* /storage/v1/* /functions/v1/*
+		reverse_proxy @api api-gw:8000
+		respond 404
+	}
+}
+
+:8080 {
+	respond /salud "OK" 200
+}

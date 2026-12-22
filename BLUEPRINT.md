@@ -17,7 +17,7 @@ Construir una plataforma interna y autónoma para gestionar el mantenimiento de 
 - Zonas administrativas y operativas parametrizables; asignación N:M de infraestructura a zona y varias políticas SLA por combinación, gestionadas desde configuración. Sin plazos ni catálogos hardcoded.
 - Fibraport es una empresa independiente. No integrar por defecto Dealer, Vicestream, Helpdesk, Tarmio ni otras aplicaciones de Red Telecom. Identidad, datos, comunicaciones e infraestructura propias.
 - No se descarta ampliar en el futuro a instalaciones y averías de abonados, pero cada módulo deberá tener ciclo de vida, dominio y reglas propios. Fuera del MVP.
-- Se ha adquirido `mantenimientored.es`; VPS activado y vacío según confirmación del propietario el 22/12/2026. Acceso por Claude Code/MCP pendiente.
+- Se ha adquirido `mantenimientored.es`; VPS activado y vacío según confirmación del propietario el 22/12/2026. Acceso verificado el 22/12/2026.
 
 **Principio funcional:** adaptar lo útil de FieldFleet; evitar tanto la reescritura indiscriminada como el producto genérico lleno de pantallas ajenas al proceso real. Usabilidad de operaciones de campo, en español, primero.
 
@@ -29,9 +29,9 @@ Construir una plataforma interna y autónoma para gestionar el mantenimiento de 
 |---|---|
 | Base de código | Fork de FieldFleet (TaskFleet); auditoría estática inicial sobre commit `c2573d2756227a8a1c9f7e518a2ca8e6bd8037b0`. La revisión identificó Flutter/Dart, Supabase/PostgreSQL, módulos de órdenes, planificación, inventario, formularios, evidencias y roles. |
 | Adaptación Fibraport | Pendiente. No hay una vertical propia validada. Código heredado no equivale a funcionalidad aceptada. |
-| Infraestructura | Diseño inicial decidido; dominio comprado. VPS activo y vacío según propietario, sin comprobación técnica. Recursos contratados, proveedor, acceso autorizado, DNS, TLS y entorno operativo aún sin verificar. |
-| Despliegue | No acreditado. No conectar información real hasta que estén superados los controles de seguridad, permisos, migraciones y restauración. |
-| Seguridad y QA | Auditoría inicial identificó bloqueantes; los detalles sensibles se custodian fuera del repositorio público. Instalación, CI, aislamientos, pruebas E2E y backups no verificados. |
+| Infraestructura | VPS definitivo verificado e instalado en modo restringido el 22/12/2026: Ubuntu 26.04, Supabase autohospedado 0.8.7, Caddy con TLS. Procedimiento en `deployment/mantenimientored/`. |
+| Despliegue | Backend en marcha sin usuarios ni datos reales. Aplicación web pendiente de publicar. |
+| Seguridad y QA | CI con instalación limpia, RLS, acceso anónimo, puertos y restauración. Pendientes: pruebas por rol, archivos, VPN propia y copia externa. |
 | Producto | Levantamiento inicial realizado; pendientes los ficheros, catálogos y procedimientos reales para validar reglas y aceptación con Fibraport. |
 | Licencia | Elastic License 2.0 heredada. Uso y operación internos de Fibraport confirmados el 22/12/2026; no ofrecer servicio alojado/gestionado a terceros. MR-001: perímetro confirmado; preservar obligaciones de ELv2 en cada entrega. Preservar licencia, atribución y aviso de modificaciones. |
 
@@ -106,4 +106,4 @@ Plan integral versionado en [roadmap](roadmap.md), con 57 tareas en [BACKLOG](do
 4. MR-006: matriz de reutilización de FieldFleet, inicialmente estática; probar dinámicamente con F1. Preparar tecnología y fixtures para ejecutar G1 en el VPS definitivo todavía sin usuarios reales.
 5. Diseñar y validar primero configuración territorial/SLA y vertical integral reproducible, antes de industrializar o desplegar.
 
-**Estado de cierre:** NO CERRADO, planificación documental completada. Próximo paso: MR-002 acceso dedicado mediante Claude/MCP, inventario y primera instalación en VPS definitivo preoperativo; avanzar requisitos en paralelo. Aún no instalado ni apto para datos reales.
+**Estado de cierre:** NO CERRADO. Instalación preoperativa acreditada; próximo paso: publicar la web con identidad MantenimientoRed (MR-007, 014, 051) y probar permisos por rol (MR-009). No apto para datos reales.

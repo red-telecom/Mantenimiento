@@ -1,0 +1,54 @@
+name: Infraestructura
+
+on:
+  pull_request:
+    paths: ["deployment/mantenimientored/**", "supabase/**", ".github/workflows/infra.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  instalacion-limpia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      APP_DOMAIN: app.localhost
+      API_DOMAIN: api.localhost
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar desde cero
+        run: |
+          sudo WEB_BIND=127.0.0.1: APP_DOMAIN="$APP_DOMAIN" API_DOMAIN="$API_DOMAIN" deployment/mantenimientored/instalar.sh
+      - name: Comprobar
+        run: sudo deployment/mantenimientored/comprobar.sh
+      - name: Repetir la instalación (idempotencia)
+        run: |
+          sudo WEB_BIND=127.0.0.1: APP_DOMAIN="$APP_DOMAIN" API_DOMAIN="$API_DOMAIN" deployment/mantenimientored/instalar.sh > segunda.log
+          cat segunda.log
+          grep -qx 'Migraciones aplicadas: 0' segunda.log
+      - name: Copia cifrada y restauración
+        run: |
+          sudo apt-get install -y -q restic > /dev/null
+          printf 'RESTIC_REPOSITORY=/opt/mantenimientored/copias-ci\nRESTIC_PASSWORD_FILE=/opt/mantenimientored/copias.clave\n' | sudo tee /opt/mantenimientored/copias.env > /dev/null
+          openssl rand -hex 32 | sudo tee /opt/mantenimientored/copias.clave > /dev/null
+          sudo CI=true deployment/mantenimientored/pruebas/restauracion.sh
+      - name: Las comprobaciones fallan si no se pueden ejecutar
+        run: |
+          falla() { # descripción, número mínimo de fallos
+            if sudo "${@:3}" deployment/mantenimientored/comprobar.sh > averia.log; then cat averia.log; echo "No detecta: $1"; exit 1; fi
+            cat averia.log
+            [ "$(grep -c 'no se pudo ejecutar' averia.log)" -ge "$2" ]
+          }
+          mkdir averia; printf '#!/bin/sh\nexit 1\n' > averia/docker; chmod +x averia/docker
+          falla 'Docker averiado' 5 env PATH="$PWD/averia:$PATH"
+          (cd /opt/mantenimientored/supabase && sudo docker compose stop db)
+          falla 'base de datos parada' 3 env
+          (cd /opt/mantenimientored/supabase && sudo docker compose up -d --wait)
+          sudo deployment/mantenimientored/comprobar.sh
+      - name: Diagnóstico
+        if: failure()
+        run: |
+          cd /opt/mantenimientored/supabase 2>/dev/null || exit 0
+          sudo docker compose ps -a
+          sudo docker compose logs --tail 40
