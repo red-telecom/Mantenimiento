@@ -16,7 +16,10 @@ insert into work_orders(id, workspace_id, project_id, number, title, assigned_to
 insert into cuadrillas(id, workspace_id, nombre) values ('dddddddd-0000-4000-8000-000000000014', :e, 'Cuadrilla norte');
 insert into cuadrilla_miembros(workspace_id, cuadrilla_id, user_id) values (:e, 'dddddddd-0000-4000-8000-000000000014', :'tecnico');
 update work_orders set status = 'issued' where id = 'dddddddd-0000-4000-8000-000000000007';
-insert into inventory_items(id, workspace_id, name) values ('dddddddd-0000-4000-8000-000000000008', :e, 'Bobina de fibra de 48 hilos');
+insert into inventory_items(id, workspace_id, name, unit_of_measure) values ('dddddddd-0000-4000-8000-000000000008', :e, 'Cable de fibra de 48 hilos', 'meter');
+insert into inventory_stock_movements(workspace_id, inventory_item_id, movement_type, quantity, cuadrilla_id, work_order_id, referencia, clave) values
+  (:e, 'dddddddd-0000-4000-8000-000000000008', 'receive', 500, null, null, null, null),
+  (:e, 'dddddddd-0000-4000-8000-000000000008', 'entrega', 120.5, 'dddddddd-0000-4000-8000-000000000014', 'dddddddd-0000-4000-8000-000000000007', 'ALB-1', gen_random_uuid());
 insert into assets(id, workspace_id, name) values ('dddddddd-0000-4000-8000-000000000009', :e, 'Fusionadora 1');
 insert into zonas(id, workspace_id, nivel, superior_id, nombre) values
   ('dddddddd-0000-4000-8000-000000000101', :e, 'comunidad', null, 'Comunidad de prueba'),

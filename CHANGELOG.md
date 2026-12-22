@@ -111,3 +111,10 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - El recorrido automático entra ahora como técnico con su plantilla de rol; antes no llegaba a ver sus órdenes.
 
 **Verificación:** `supabase/tests/asignaciones.sql`, matriz de permisos e incidencias, ensayadas sobre la base real con reversión.
+
+## 2026-12-22 — Material entregado a contratas y cuadrillas (MR-028)
+
+- Entregas, devoluciones y saldo por contrata o cuadrilla, con o sin orden, y vinculación posterior auditada.
+- El metro pasa a ser unidad de inventario; se retiran las unidades anglosajonas del formulario.
+
+**Verificación:** `supabase/tests/material.sql` y matriz de permisos.

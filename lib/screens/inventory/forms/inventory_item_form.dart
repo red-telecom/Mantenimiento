@@ -38,13 +38,11 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
 
   static const _uoms = [
     'each',
+    'meter',
     'box',
     'case',
-    'gallon',
     'liter',
-    'sqft',
     'sqm',
-    'lbs',
     'kg',
     'roll',
   ];

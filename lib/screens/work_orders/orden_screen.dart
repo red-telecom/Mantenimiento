@@ -7,8 +7,10 @@ import '../../models/work_order.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/service_locator.dart';
 import '../../services/supabase/incidencia_service.dart';
+import '../../services/supabase/material_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
+import '../../utils/etiquetas.dart';
 import '../../utils/user_facing_error.dart';
 import '../settings/configuracion_comun.dart';
 import 'orden_formulario.dart';
@@ -80,7 +82,8 @@ class _OrdenScreenState extends State<OrdenScreen> {
         Supabase.instance.client
             .from('work_orders')
             .select(
-                '*, incidencias(id, numero, titulo), work_order_history(*), orden_asignaciones(*)')
+                '*, incidencias(id, numero, titulo), work_order_history(*), orden_asignaciones(*), '
+                'inventory_stock_movements(movement_type, quantity, inventory_items(name, unit_of_measure))')
             .eq('id', widget.id)
             .maybeSingle(),
         s.catalogos(),
@@ -154,6 +157,7 @@ class _OrdenScreenState extends State<OrdenScreen> {
     final asignaciones = hijas(o, 'orden_asignaciones')
       ..sort((a, b) =>
           (b['asignada_en'] as String).compareTo(a['asignada_en'] as String));
+    final material = hijas(o, 'inventory_stock_movements');
     final ultima = asignaciones.firstOrNull;
     final porResponder = _puedeCambiar &&
         estado == WorkOrderStatus.issued &&
@@ -229,6 +233,17 @@ class _OrdenScreenState extends State<OrdenScreen> {
         if (o['started_at'] != null) _dato('Empezada', cuando('started_at')),
         if (o['completed_at'] != null)
           _dato('Terminada', cuando('completed_at')),
+        if (material.isNotEmpty) ...[
+          const Divider(height: AppSpacing.xxl),
+          Semantics(
+              header: true,
+              child: Text('Material',
+                  style: Theme.of(context).textTheme.titleMedium)),
+          const SizedBox(height: AppSpacing.sm),
+          for (final m in material)
+            _dato(m['movement_type'] == 'entrega' ? 'Entregado' : 'Devuelto',
+                '${cantidadTexto(m['quantity'] as num)} ${etiqueta(m['inventory_items']['unit_of_measure'] as String)} · ${m['inventory_items']['name']}'),
+        ],
         if (asignaciones.isNotEmpty) ...[
           const Divider(height: AppSpacing.xxl),
           Semantics(

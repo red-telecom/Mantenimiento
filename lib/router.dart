@@ -1335,14 +1335,17 @@ class AppRouter {
                 final tabParam = state.uri.queryParameters['tab'];
                 int initialTab = 0;
                 switch (tabParam) {
-                  case 'suppliers':
+                  case 'delivered':
                     initialTab = 1;
                     break;
-                  case 'rentals':
+                  case 'suppliers':
                     initialTab = 2;
                     break;
-                  case 'equipment':
+                  case 'rentals':
                     initialTab = 3;
+                    break;
+                  case 'equipment':
+                    initialTab = 4;
                     break;
                   default:
                     initialTab = 0;
