@@ -14,20 +14,15 @@ import '../../screens/projects/tabs/project_inspections_tab.dart';
 import '../../screens/projects/tabs/project_specifications_tab.dart';
 import '../../screens/projects/tabs/project_punch_list_tab.dart';
 import '../../screens/projects/tabs/project_warranties_tab.dart';
-import '../../screens/plans/plans_list_screen.dart';
-import '../../models/generated_document.dart';
 import '../../providers/auth_provider.dart';
-import '../../widgets/budget_document_wizard.dart';
 import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
 import '../common/draggable_divider.dart';
 import '../common/view_toolbar.dart';
 import '../common/view_icon_button.dart';
 import '../common/zero_items_action_empty_state.dart';
-import '../documents/document_list_panel.dart';
 import '../field_forms/field_form_submission_card.dart';
 import '../../screens/files/file_markup_editor_screen.dart';
-import '../../screens/documents/create_document_screen.dart';
 import 'bulk_action_bar.dart';
 import 'folder_tree_widget.dart';
 import 'file_grid_view.dart';
@@ -51,10 +46,7 @@ class ProjectFilesScreen extends StatefulWidget {
   final Project? project;
 
   // One-time initial state — read once in initState(), ignored on rebuilds.
-  // Used by ProjectDetailScreen to hand off a budget → create doc request.
   final String? initialVirtualFolder; // VirtualFolderType constant or null
-  final String? initialSelectedDocumentId;
-  final BudgetDocumentWizardResult? initialCreateDocumentData;
 
   const ProjectFilesScreen({
     super.key,
@@ -62,17 +54,13 @@ class ProjectFilesScreen extends StatefulWidget {
     required this.workspaceId,
     this.project,
     this.initialVirtualFolder,
-    this.initialSelectedDocumentId,
-    this.initialCreateDocumentData,
   });
 
   @override
-  State<ProjectFilesScreen> createState() => ProjectFilesScreenState();
+  State<ProjectFilesScreen> createState() => _ProjectFilesScreenState();
 }
 
-// Public state class so ProjectDetailScreen can hold a GlobalKey<ProjectFilesScreenState>
-// and call openDocumentCreate() imperatively from the budget tab.
-class ProjectFilesScreenState extends State<ProjectFilesScreen> {
+class _ProjectFilesScreenState extends State<ProjectFilesScreen> {
   final _folderService = ServiceLocator.folderService;
   final _storageService = ServiceLocator.storageService;
   final ImagePicker _imagePicker = ImagePicker();
@@ -88,22 +76,6 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
   List<FileFolder> _lastKnownFolders = [];
   // Guards the one-time initial virtual folder selection.
   bool _initialFolderApplied = false;
-
-  // Document create state.
-  // _showCreateDocument: user tapped "Create" in DocumentListPanel (no template pre-selected).
-  // _createDocumentData: budget → create handoff with a real templateId and line items.
-  // Both are mutually exclusive; exactly one is true while CreateDocumentScreen is visible.
-  bool _showCreateDocument = false;
-  BudgetDocumentWizardResult? _createDocumentData;
-  // Invoked when the embedded CreateDocumentScreen's Back arrow is tapped.
-  // Set by openDocumentCreate() so the originating tab (e.g. Financials)
-  // can be restored instead of leaving the user on the Files tab.
-  VoidCallback? _onCreateDocumentClose;
-  // Set when openDocumentCreate fires before the folder stream has emitted —
-  // we defer selecting the Documents virtual folder until folders arrive.
-  bool _pendingDocsFolderSelection = false;
-  String? _viewingDocumentId;
-  Stream<List<GeneratedDocument>>? _documentStream;
 
   // Field form submissions stream.
   Stream<List<FieldFormSubmission>>? _fieldFormStream;
@@ -150,8 +122,6 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     _initializeFolders();
     _updateFilesStream();
     _subscribeProjectFilesForThumbnails();
-    _createDocumentData = widget.initialCreateDocumentData;
-    _viewingDocumentId = widget.initialSelectedDocumentId;
     if (_cachedViewMode == null) _loadViewModePreference();
     _loadUserNames();
   }
@@ -262,10 +232,6 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     if (oldWidget.projectId != widget.projectId ||
         oldWidget.workspaceId != widget.workspaceId) {
       // Reset project-specific cached data when the project changes.
-      _showCreateDocument = false;
-      _createDocumentData = null;
-      _onCreateDocumentClose = null;
-      _documentStream = null;
       _fieldFormStream = null;
       _lastKnownFolders = [];
       _fileSearchQuery = '';
@@ -364,8 +330,6 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
         return ProjectPunchListTab(project: project);
       case VirtualFolderType.warranties:
         return ProjectWarrantiesTab(project: project);
-      case VirtualFolderType.plans:
-        return PlansListScreen(projectId: project.id);
       default:
         return const SizedBox.shrink();
     }
@@ -395,13 +359,11 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
           );
           return;
         case VirtualFolderType.forms:
-        case VirtualFolderType.documents:
         case VirtualFolderType.dailyLogs:
         case VirtualFolderType.inspections:
         case VirtualFolderType.specifications:
         case VirtualFolderType.punchList:
         case VirtualFolderType.warranties:
-        case VirtualFolderType.plans:
           // Content is rendered directly; no file-attachment stream needed.
           _filesStream = Stream.value([]);
           return;
@@ -421,9 +383,6 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
   bool get _isFormsFolder =>
       _selectedFolder?.isVirtual == true &&
       _selectedFolder?.virtualType == VirtualFolderType.forms;
-  bool get _isDocumentsFolder =>
-      _selectedFolder?.isVirtual == true &&
-      _selectedFolder?.virtualType == VirtualFolderType.documents;
   bool get _isModuleFolder =>
       _selectedFolder?.isVirtual == true &&
       VirtualFolderType.moduleTypes
@@ -437,8 +396,6 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
         return Icons.message_outlined;
       case VirtualFolderType.forms:
         return Icons.dynamic_form_outlined;
-      case VirtualFolderType.documents:
-        return Icons.description_outlined;
       case VirtualFolderType.dailyLogs:
         return Icons.event_note_outlined;
       case VirtualFolderType.inspections:
@@ -449,8 +406,6 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
         return Icons.fact_check_outlined;
       case VirtualFolderType.warranties:
         return Icons.verified_outlined;
-      case VirtualFolderType.plans:
-        return Icons.map_outlined;
       default:
         return Icons.folder_special;
     }
@@ -1206,27 +1161,6 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
           }
         }
 
-        // Resolve a pending budget → document-create handoff that fired before
-        // folders had loaded. Select the Documents virtual folder now.
-        if (_pendingDocsFolderSelection) {
-          final docsFolder = folders
-              .where(
-                (f) =>
-                    f.isVirtual && f.virtualType == VirtualFolderType.documents,
-              )
-              .firstOrNull;
-          if (docsFolder != null) {
-            _pendingDocsFolderSelection = false;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!mounted) return;
-              setState(() {
-                _selectedFolder = docsFolder;
-                _updateFilesStream();
-              });
-            });
-          }
-        }
-
         // Up to 3 thumbnails per folder for the tree strip, newest-first.
         // The subscription already filtered to files with a thumbnail_url
         // so we can use it directly without a fileUrl fallback.
@@ -1276,10 +1210,6 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
                     _selectedFolder = folder;
                     _fileSearchQuery = '';
                     _selectedTagFilter = null;
-                    _showCreateDocument = false;
-                    _createDocumentData = null;
-                    _onCreateDocumentClose = null;
-                    _pendingDocsFolderSelection = false;
                     _updateFilesStream();
                   });
                 },
@@ -1298,7 +1228,6 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
 
   Widget _buildFileContent() {
     if (_isFormsFolder) return _buildFormsContent();
-    if (_isDocumentsFolder) return _buildDocumentsContent();
     if (_isModuleFolder) return _buildModuleContent();
 
     return StreamBuilder<List<FileAttachment>>(
@@ -1792,78 +1721,6 @@ class ProjectFilesScreenState extends State<ProjectFilesScreen> {
     if (mounted) setState(() => _fieldFormStream = null);
   }
 
-
-  // DocumentListPanel activates its inline detail pane at ≥1200px content
-  // width. With the 280px folder sidebar this requires ≥1480px total — fine.
-  Widget _buildDocumentsContent() {
-    if (_showCreateDocument || _createDocumentData != null) {
-      final data = _createDocumentData;
-      return CreateDocumentScreen(
-        embedded: true,
-        projectId: widget.projectId,
-        templateId: data?.templateId,
-        prePopulatedLineItems: data?.lineItems,
-        preSelectedBudgetItemIds: data?.selectedBudgetItemIds,
-        preSelectedBudgetItemAmounts: data?.budgetItemAmounts,
-        onBack: () {
-          final onClose = _onCreateDocumentClose;
-          setState(() {
-            _showCreateDocument = false;
-            _createDocumentData = null;
-            _onCreateDocumentClose = null;
-          });
-          onClose?.call();
-        },
-        onDocumentCreated: (documentId) {
-          setState(() {
-            _showCreateDocument = false;
-            _createDocumentData = null;
-            _onCreateDocumentClose = null;
-            _viewingDocumentId = documentId;
-          });
-        },
-      );
-    }
-
-    _documentStream ??= ServiceLocator.documentService.getDocuments(
-      widget.workspaceId,
-      projectId: widget.projectId,
-    );
-
-    return DocumentListPanel(
-      documentStream: _documentStream!,
-      projectId: widget.projectId,
-      initialSelectedDocumentId: _viewingDocumentId,
-      onCreateTap: () => setState(() => _showCreateDocument = true),
-      onNavigateToDocument: (id) => context.push('/documents/$id'),
-    );
-  }
-
-  /// Imperatively activates the Documents folder and opens the embedded create
-  /// form. Called by [ProjectDetailScreen] via [GlobalKey] when the budget tab
-  /// triggers document creation.
-  void openDocumentCreate(
-    BudgetDocumentWizardResult result, {
-    VoidCallback? onClose,
-  }) {
-    final docsFolder = _lastKnownFolders
-        .where(
-          (f) => f.isVirtual && f.virtualType == VirtualFolderType.documents,
-        )
-        .firstOrNull;
-    setState(() {
-      if (docsFolder != null) {
-        _selectedFolder = docsFolder;
-        _updateFilesStream();
-      } else {
-        // Folder stream hasn't emitted yet (e.g. Files tab built lazily on
-        // tab switch from Budget). Defer selection until folders load.
-        _pendingDocsFolderSelection = true;
-      }
-      _createDocumentData = result;
-      _onCreateDocumentClose = onClose;
-    });
-  }
 
   Future<void> _showDeleteFileDialog(FileAttachment file) async {
     final confirmed = await showDialog<bool>(

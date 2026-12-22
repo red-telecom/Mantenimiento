@@ -9,7 +9,6 @@ import '../../models/task.dart';
 import '../../models/checklist_item.dart';
 import '../../models/user.dart';
 import '../../providers/auth_provider.dart';
-import '../../screens/time_tracking/clock_in_out_screen.dart';
 import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
 import '../../screens/files/file_markup_editor_screen.dart';
@@ -171,15 +170,6 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
     }
   }
 
-  void _clockIn(BuildContext context) {
-    Navigator.of(context).pop();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ClockInOutScreen(projectId: _task.projectId),
-      ),
-    );
-  }
-
   void _openEdit(BuildContext context) {
     Navigator.of(context).pop();
     showTaskFormPopup(context, projectId: _task.projectId, taskId: _task.id);
@@ -320,34 +310,8 @@ class _MobileTaskDetailSheetState extends State<_MobileTaskDetailSheet> {
                 ],
                 const SizedBox(height: 20),
 
-                // Quick actions: Clock In + Directions
-                if (!kIsWeb) ...[
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _ActionButton(
-                          icon: Icons.timer_outlined,
-                          label: 'Fichar entrada',
-                          color: AppColors.success,
-                          onTap: () => _clockIn(context),
-                        ),
-                      ),
-                      if (hasAddress) ...[
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _ActionButton(
-                            icon: Icons.directions_outlined,
-                            label: 'Cómo llegar',
-                            color: AppColors.info,
-                            onTap: _getDirections,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                ],
-                if (kIsWeb && hasAddress) ...[
+                // Acceso rápido: cómo llegar
+                if (hasAddress) ...[
                   _ActionButton(
                     icon: Icons.directions_outlined,
                     label: 'Cómo llegar',

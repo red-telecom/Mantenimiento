@@ -38,6 +38,8 @@ ok "servicios sin salud" "" sin_salud
 ok "tablas public sin RLS" "ninguna" sql "select coalesce(string_agg(relname, ',' order by relname), 'ninguna') $tablas and not relrowsecurity"
 ok "tablas legibles por anon" "ninguna" sql "select coalesce(string_agg(relname, ',' order by relname), 'ninguna') $tablas and has_table_privilege('anon', oid, 'select')"
 ok "migraciones registradas" "${#migraciones[@]}" sql 'select count(*) from supabase_migrations.schema_migrations'
+# Sin las tareas de la base no hay avisos de plazo ni visitas preventivas, y nadie lo notaría. Las de cada minuto deben tener una ejecución reciente.
+ok "tareas de la base" "ninguna" sql "select coalesce(string_agg(j.jobname, ',' order by j.jobname), 'ninguna') from cron.job j left join lateral (select status, start_time from cron.job_run_details d where d.jobid = j.jobid and d.status in ('succeeded', 'failed') order by runid desc limit 1) u on true where not j.active or u.status = 'failed' or (j.schedule = '* * * * *' and now() - pg_postmaster_start_time() > interval '10 minutes' and coalesce(u.start_time, '-infinity') < now() - interval '10 minutes')"
 ok "auth" 200 http -H "apikey: $ANON" "$API/auth/v1/health"
 ok "rest anónimo denegado" 401 http -H "apikey: $ANON" "$API/rest/v1/workspaces?select=id"
 ok "rest sin clave denegado" 401 http "$API/rest/v1/workspaces?select=id"

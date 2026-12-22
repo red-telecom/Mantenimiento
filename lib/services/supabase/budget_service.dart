@@ -212,7 +212,7 @@ class SupabaseBudgetService {
     try {
       final item = await _applyCostPlusPricing(rawItem);
       if (!item.validate()) {
-        throw Exception('Invalid budget item data');
+        throw Exception('Los datos de la partida no son válidos');
       }
 
       if (item.hierarchyLevel > 2) {
@@ -222,10 +222,10 @@ class SupabaseBudgetService {
       if (item.parentId != null) {
         final parent = await getBudgetItem(item.parentId!);
         if (parent == null) {
-          throw Exception('Parent budget item not found');
+          throw Exception('No se ha encontrado la partida superior');
         }
         if (parent.hierarchyLevel != item.hierarchyLevel - 1) {
-          throw Exception('Invalid hierarchy level for parent');
+          throw Exception('El nivel no es válido para esa partida superior');
         }
       }
 
@@ -287,7 +287,7 @@ class SupabaseBudgetService {
       if (kDebugMode) {
         debugPrint('getBudgetItems: ERROR - $e');
       }
-      throw Exception('Error fetching budget items: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -303,7 +303,7 @@ class SupabaseBudgetService {
       if (response == null) return null;
       return _toBudgetItem(response);
     } catch (e) {
-      throw Exception('Error fetching budget item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -328,7 +328,7 @@ class SupabaseBudgetService {
             return items;
           });
     } catch (e) {
-      throw Exception('Error fetching child items: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -337,7 +337,7 @@ class SupabaseBudgetService {
     try {
       final item = await _applyCostPlusPricing(rawItem);
       if (!item.validate()) {
-        throw Exception('Invalid budget item data');
+        throw Exception('Los datos de la partida no son válidos');
       }
 
       final data = _toDbFormat(item);
@@ -476,7 +476,7 @@ class SupabaseBudgetService {
         debugPrint('deleteBudgetItem: ERROR - $e');
         debugPrint('deleteBudgetItem: Stack trace - $stackTrace');
       }
-      throw Exception('Error deleting budget item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -627,7 +627,7 @@ class SupabaseBudgetService {
             .eq('id', orderedItemIds[i]);
       }
     } catch (e) {
-      throw Exception('Error reordering items: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -640,7 +640,7 @@ class SupabaseBudgetService {
     try {
       final item = await getBudgetItem(itemId);
       if (item == null) {
-        throw Exception('Budget item not found');
+        throw Exception('No se ha encontrado la partida');
       }
 
       final oldParentId = item.parentId;
@@ -695,7 +695,7 @@ class SupabaseBudgetService {
         );
       }
     } catch (e) {
-      throw Exception('Error moving item: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1173,7 +1173,7 @@ class SupabaseBudgetService {
     try {
       final item = await getBudgetItem(itemId);
       if (item == null) {
-        throw Exception('Budget item not found');
+        throw Exception('No se ha encontrado la partida');
       }
 
       final cost = finalCost ?? await calculateActualCost(itemId);
@@ -1188,7 +1188,7 @@ class SupabaseBudgetService {
           })
           .eq('id', itemId);
     } catch (e) {
-      throw Exception('Error marking item complete: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1205,7 +1205,7 @@ class SupabaseBudgetService {
           })
           .eq('id', itemId);
     } catch (e) {
-      throw Exception('Error marking item incomplete: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1276,7 +1276,7 @@ class SupabaseBudgetService {
       );
       _costCache.clear();
     } catch (e) {
-      throw Exception('Failed to apply vendor bid to budget: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1305,7 +1305,7 @@ class SupabaseBudgetService {
 
       return invoiceableItems;
     } catch (e) {
-      throw Exception('Error getting invoiceable items: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1343,7 +1343,7 @@ class SupabaseBudgetService {
           ? await getBudgetItem(parentId)
           : null;
       if (parentId != null && targetParent == null) {
-        throw Exception('Parent budget item not found');
+        throw Exception('No se ha encontrado la partida superior');
       }
       if (targetParent != null &&
           targetParent.itemType != BudgetItemType.group) {
@@ -1356,7 +1356,7 @@ class SupabaseBudgetService {
           ? 0
           : targetParent.hierarchyLevel + 1;
       if (baseHierarchyLevel > 2) {
-        throw Exception('Cannot add items below level 2 (Item level)');
+        throw Exception('No se pueden añadir partidas por debajo del nivel 2');
       }
 
       final catalogRows = await _supabase
@@ -1454,7 +1454,7 @@ class SupabaseBudgetService {
         await _recalculateParentTotals(parentId, workspaceId: workspaceId);
       }
     } catch (e) {
-      throw Exception('Error importing catalog items: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -2361,7 +2361,7 @@ class SupabaseBudgetService {
         }
       }
     } catch (e) {
-      throw Exception('Error deleting budget items: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

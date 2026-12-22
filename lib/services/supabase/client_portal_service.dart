@@ -297,7 +297,7 @@ class SupabaseClientPortalService {
         throw Exception(data['error'] ?? 'Failed to generate payment link');
       }
 
-      throw Exception('Failed to generate payment link');
+      throw Exception('No se ha podido generar el enlace de pago');
     } catch (e) {
       if (kDebugMode) {
         debugPrint('Error ensuring portal payment link: $e');
@@ -499,7 +499,7 @@ class SupabaseClientPortalService {
       if (raw is Map) {
         return Map<String, dynamic>.from(raw);
       }
-      throw Exception('Unexpected response from sign link RPC');
+      throw Exception('Respuesta inesperada del servidor');
     } catch (e, stackTrace) {
       AppLogger.error(
         'Failed to get/create sign link',
@@ -1208,7 +1208,7 @@ class SupabaseClientPortalService {
       if (result is Map) {
         return Map<String, dynamic>.from(result);
       }
-      throw Exception('Unexpected thread response');
+      throw Exception('Respuesta inesperada del servidor');
     } catch (e, st) {
       AppLogger.error('Failed to load portal thread',
           error: e, stackTrace: st, metadata: {'projectId': projectId});

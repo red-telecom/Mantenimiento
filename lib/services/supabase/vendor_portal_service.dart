@@ -158,7 +158,7 @@ class SupabaseVendorPortalService {
         'p_line_items': lineItems,
       });
       if (res is String) return res;
-      throw Exception('Unexpected response from submit_bill RPC');
+      throw Exception('Respuesta inesperada del servidor');
     } catch (e, st) {
       AppLogger.error('vendor portal submitBill failed',
           error: e, stackTrace: st);

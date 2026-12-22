@@ -449,7 +449,7 @@ class SupabaseDocumentService {
       if (response == null) return null;
       return _toGeneratedDocument(await _resolveDocumentAssetUrls(response));
     } catch (e) {
-      throw Exception('Error fetching document: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -470,7 +470,7 @@ class SupabaseDocumentService {
       );
       return resolvedRows.map(_toGeneratedDocument).toList();
     } catch (e) {
-      throw Exception('Error fetching derived documents: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -681,7 +681,7 @@ class SupabaseDocumentService {
 
       return _toGeneratedDocument(response);
     } catch (e) {
-      throw Exception('Error generating document: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -948,7 +948,7 @@ class SupabaseDocumentService {
         }
       }
     } catch (e) {
-      throw Exception('Error updating document: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1031,7 +1031,7 @@ class SupabaseDocumentService {
           .eq('id', documentId)
           .not('status', 'in', terminalStatuses);
     } catch (e) {
-      throw Exception('Error sending document: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1149,7 +1149,7 @@ class SupabaseDocumentService {
         );
       }
     } catch (e) {
-      throw Exception('Error declining document: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1302,7 +1302,7 @@ class SupabaseDocumentService {
         actorType: 'workspace_member',
       );
     } catch (e) {
-      throw Exception('Error deleting document: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1422,7 +1422,7 @@ class SupabaseDocumentService {
         signedByEmail: signedByEmail,
       );
     } catch (e) {
-      throw Exception('Error signing document: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1472,7 +1472,7 @@ class SupabaseDocumentService {
         }
       }
     } catch (e) {
-      throw Exception('Error marking document as viewed: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1510,7 +1510,7 @@ class SupabaseDocumentService {
         },
       );
     } catch (e) {
-      throw Exception('Failed to submit vendor bid: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1698,7 +1698,7 @@ class SupabaseDocumentService {
         deposits: deposits,
       );
     } catch (e) {
-      throw Exception('Error fetching project invoice summary: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1721,7 +1721,7 @@ class SupabaseDocumentService {
         },
       );
     } catch (e) {
-      throw Exception('Error applying deposit: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1734,7 +1734,7 @@ class SupabaseDocumentService {
         params: {'p_document_id': documentId},
       );
     } catch (e) {
-      throw Exception('Error removing deposit: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

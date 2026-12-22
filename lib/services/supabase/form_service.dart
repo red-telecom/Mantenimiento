@@ -56,7 +56,7 @@ class SupabaseFormService {
       if (response == null) return null;
       return _toFormTemplate(response);
     } catch (e) {
-      throw Exception('Error fetching form template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -74,7 +74,7 @@ class SupabaseFormService {
       if (response == null) return null;
       return _toFormTemplate(response);
     } catch (e) {
-      throw Exception('Error fetching form by slug: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -139,7 +139,7 @@ class SupabaseFormService {
 
       return _toFormTemplate(response);
     } catch (e) {
-      throw Exception('Error creating form template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -176,7 +176,7 @@ class SupabaseFormService {
 
       await _supabase.from('forms').update(updates).eq('id', formId);
     } catch (e) {
-      throw Exception('Error updating form template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -202,7 +202,7 @@ class SupabaseFormService {
 
       return publicSlug;
     } catch (e) {
-      throw Exception('Error toggling public status: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -218,7 +218,7 @@ class SupabaseFormService {
       // Delete the form itself
       await _supabase.from('forms').delete().eq('id', formId);
     } catch (e) {
-      throw Exception('Error deleting form template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -246,7 +246,7 @@ class SupabaseFormService {
         createdBy: createdBy,
       );
     } catch (e) {
-      throw Exception('Error duplicating form template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -279,7 +279,7 @@ class SupabaseFormService {
           .order('created_at', ascending: false);
       return response.map<FormTemplate>((row) => _toFormTemplate(row)).toList();
     } catch (e) {
-      throw Exception('Error fetching workspace form templates: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -309,7 +309,7 @@ class SupabaseFormService {
       if (response == null) return null;
       return _toFormSubmission(response);
     } catch (e) {
-      throw Exception('Error fetching submission: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -343,7 +343,7 @@ class SupabaseFormService {
 
       return _toFormSubmission(response);
     } catch (e) {
-      throw Exception('Error submitting form: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -352,7 +352,7 @@ class SupabaseFormService {
     try {
       await _supabase.from('form_submissions').delete().eq('id', submissionId);
     } catch (e) {
-      throw Exception('Error deleting submission: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

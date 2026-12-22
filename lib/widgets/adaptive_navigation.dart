@@ -1300,7 +1300,8 @@ class _MobileScaffoldState extends State<_MobileScaffold>
         authProvider.effectivePermissions.hasModuleAccess(module, 'read');
 
     final moreIndices = <int>{
-      if (!isClient && canAccess('work_orders')) ...[29, 30, 25, 24, 27, 26, 28],
+      if (!isClient && canAccess('work_orders')) ...[29, 25, 24, 27, 26, 28],
+      if (!isClient && canAccess('work_orders') && !authProvider.isFieldMode) 30,
       if (!isClient && canAccess('knowledge')) 31,
       if (!isClient && canAccess('budget')) 32,
       if (!isClient && canAccess('inventory')) 20,
@@ -1392,10 +1393,10 @@ class _MobileScaffoldState extends State<_MobileScaffold>
                       child: authProvider.isFieldMode
                           ? _buildNavItem(
                               context,
-                              28,
-                              Icons.hub_outlined,
-                              Icons.hub,
-                              'Red',
+                              30,
+                              Icons.engineering_outlined,
+                              Icons.engineering,
+                              'Mi trabajo',
                             )
                           : _buildNavItem(
                               context,

@@ -56,7 +56,7 @@ class SupabaseVendorSubdivisionService {
       return response['id'] as String;
     } catch (e) {
       AppLogger.error('Error creating vendor subdivision', error: e);
-      throw Exception('Error creating subdivision: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -77,7 +77,7 @@ class SupabaseVendorSubdivisionService {
       );
     } catch (e) {
       AppLogger.error('Error updating vendor subdivision', error: e);
-      throw Exception('Error updating subdivision: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -98,7 +98,7 @@ class SupabaseVendorSubdivisionService {
       );
     } catch (e) {
       AppLogger.error('Error archiving vendor subdivision', error: e);
-      throw Exception('Error archiving subdivision: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

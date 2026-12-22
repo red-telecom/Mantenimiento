@@ -641,7 +641,7 @@ class SupabaseWorkspaceService {
         error: e,
         metadata: {'workspaceId': workspaceId},
       );
-      throw Exception('Failed to upload workspace avatar: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

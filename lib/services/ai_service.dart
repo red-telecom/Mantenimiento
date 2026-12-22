@@ -828,7 +828,7 @@ $promptPrime''';
     }
 
     if (content == null || content.isEmpty) {
-      throw Exception('Empty content in response');
+      throw Exception('Respuesta vacía del servidor');
     }
 
     debugPrint(
@@ -1039,7 +1039,7 @@ $promptPrime''';
   String? _extractOpenAiContent(Map<String, dynamic> responseData) {
     final choices = responseData['choices'] as List<dynamic>?;
     if (choices == null || choices.isEmpty) {
-      throw Exception('No choices in response');
+      throw Exception('Respuesta inesperada del servidor');
     }
 
     final firstChoice = choices[0];
@@ -1395,7 +1395,7 @@ Remember: Output ONLY the JSON array. Start your response with [ and end with ].
           .toList();
     } catch (e) {
       throw JsonParseException(
-        'Failed to parse budget items: $e',
+        'No se ha podido completar la operación: $e',
         rawContent: jsonStr,
       );
     }
@@ -1637,7 +1637,7 @@ Remember: Output ONLY the JSON array. Start your response with [ and end with ].
           .toList();
     } catch (e) {
       throw JsonParseException(
-        'Failed to parse tasks: $e',
+        'No se ha podido completar la operación: $e',
         rawContent: jsonStr,
       );
     }
@@ -2303,7 +2303,7 @@ Remember: Output ONLY the JSON object. Start with { and end with }.''';
       return AiProjectPlan(phases: phases, properties: properties);
     } catch (e) {
       throw JsonParseException(
-        'Failed to parse project plan: $e',
+        'No se ha podido completar la operación: $e',
         rawContent: jsonStr,
       );
     }

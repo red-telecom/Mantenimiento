@@ -89,7 +89,6 @@ const Map<String, String> _crumbLabels = {
   'vendors': 'Contratas',
   'team': 'Equipo',
   'assets': 'Equipos',
-  'vehicles': 'Vehículos',
   'reports': 'Informes',
   'catalog': 'Catálogo',
   'templates': 'Plantillas',

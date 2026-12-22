@@ -606,7 +606,7 @@ class SupabaseStorageService {
           'fileName': fileAttachment.fileName,
         },
       );
-      throw Exception('Failed to delete file: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -757,7 +757,7 @@ class SupabaseStorageService {
         error: e,
         metadata: {'fileId': fileId, 'folderId': folderId},
       );
-      throw Exception('Failed to move file: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -774,7 +774,7 @@ class SupabaseStorageService {
         error: e,
         metadata: {'fileId': fileId, 'tags': tags},
       );
-      throw Exception('Failed to update file tags: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -790,7 +790,7 @@ class SupabaseStorageService {
           .createSignedUrl(path, expiresIn);
       return response;
     } catch (e) {
-      throw Exception('Failed to generate signed URL: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -999,7 +999,7 @@ class SupabaseStorageService {
         error: e,
         metadata: {'fileId': fileId},
       );
-      throw Exception('Failed to update file: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1134,7 +1134,7 @@ class SupabaseStorageService {
         error: e,
         metadata: {'workspaceId': workspaceId, 'documentId': documentId},
       );
-      throw Exception('Failed to upload payment attachment: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -1165,7 +1165,7 @@ class SupabaseStorageService {
         error: e,
         metadata: {'workspaceId': workspaceId, 'documentId': documentId},
       );
-      throw Exception('Failed to upload signature: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 }

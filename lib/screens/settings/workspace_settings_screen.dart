@@ -22,7 +22,6 @@ import '../../utils/timezone_options.dart';
 import '../../theme/theme.dart';
 import '../../widgets/workspace_avatar.dart';
 import '../../widgets/image_upload_options_dialog.dart';
-import '../../widgets/ai_persona_picker.dart';
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
 
 class _WorkspaceSettingsTabConfig {

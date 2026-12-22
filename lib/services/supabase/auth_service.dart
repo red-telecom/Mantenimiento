@@ -158,7 +158,7 @@ class SupabaseAuthService {
       final authState = await _supabase.auth.onAuthStateChange.first;
 
       if (authState.session == null) {
-        throw AuthException('Failed to complete Google sign-in');
+        throw AuthException('No se ha podido iniciar sesión con Google');
       }
 
       final user = authState.session!.user;
@@ -177,7 +177,7 @@ class SupabaseAuthService {
         error: e,
         stackTrace: stackTrace,
       );
-      throw Exception('Failed to sign in with Google: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -306,7 +306,7 @@ class SupabaseAuthService {
         error: e,
         stackTrace: stackTrace,
       );
-      throw Exception('Error fetching user document: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -321,7 +321,7 @@ class SupabaseAuthService {
           })
           .eq('id', userId);
     } catch (e) {
-      throw Exception('Error updating user role: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

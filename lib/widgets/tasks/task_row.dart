@@ -21,7 +21,6 @@ import '../table/tree_row_drop_wrapper.dart';
 import '../task_comments_widget.dart';
 import '../task_form_popup.dart';
 import '../task_assignee_avatars.dart';
-import '../properties/property_detail_view.dart';
 import '../../utils/text_selection_utils.dart';
 
 export '../table/tree_drop_zone.dart' show DropZone;
@@ -677,7 +676,6 @@ class _TaskRowState extends State<TaskRow> {
             constraints: const BoxConstraints(maxWidth: 180),
             child: _buildPropertyShortcutChip(
               label: propertyShortcut.label,
-              onTap: () => _openPropertyDetail(propertyShortcut.property),
             ),
           ),
         ],
@@ -726,12 +724,10 @@ class _TaskRowState extends State<TaskRow> {
 
   Widget _buildPropertyShortcutChip({
     required String label,
-    required VoidCallback onTap,
   }) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
@@ -764,18 +760,6 @@ class _TaskRowState extends State<TaskRow> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  void _openPropertyDetail(Property property) {
-    final project = widget.project;
-    if (project == null) return;
-
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) =>
-            PropertyDetailView(project: project, propertyId: property.id),
       ),
     );
   }

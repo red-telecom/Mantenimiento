@@ -200,7 +200,7 @@ class SupabaseTaskGroupTemplateService {
       );
     } catch (e) {
       AppLogger.error('Failed to create task group template', error: e);
-      throw Exception('Error creating task group template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -311,7 +311,7 @@ class SupabaseTaskGroupTemplateService {
       return rows.length;
     } catch (e) {
       AppLogger.error('Failed to apply task group template', error: e);
-      throw Exception('Error importing task template: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 

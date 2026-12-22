@@ -3,7 +3,7 @@
 # Se permiten los avisos de licencia y los identificadores técnicos internos, que nadie ve en la aplicación.
 set -euo pipefail
 marca='field ?fleet|task ?fleet'
-tecnico='package:taskfleet_ops/|^pubspec.yaml:1:name: taskfleet_ops$|com[./]taskfleet[./](room_scan|taskfleet)|taskfleet/room_scan'
+tecnico='package:taskfleet_ops/|^pubspec.yaml:1:name: taskfleet_ops$|com[./]taskfleet[./]taskfleet'
 aviso='(FieldFleet.*(©|\(c\))|(©|\(c\)).*FieldFleet).*Elastic License 2\.0'
 if [ $# = 0 ]; then
   # Documentos de licencia y de historia del proyecto, y migraciones ya aplicadas (no se reescriben).

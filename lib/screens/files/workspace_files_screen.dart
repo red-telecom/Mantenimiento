@@ -30,7 +30,6 @@ import '../../widgets/projects/project_picker_tile.dart';
 class WorkspaceFilesScreen extends StatefulWidget {
   final String? initialProjectId;
   final String? initialVirtualFolder;
-  final String? initialSelectedDocumentId;
 
   /// When set (via `?fileId=<uuid>` on the `/files` route), the screen lands
   /// on that file's project scope and auto-opens its detail panel — used by
@@ -47,7 +46,6 @@ class WorkspaceFilesScreen extends StatefulWidget {
     super.key,
     this.initialProjectId,
     this.initialVirtualFolder,
-    this.initialSelectedDocumentId,
     this.initialFileId,
     this.initialCommentId,
   });
@@ -674,13 +672,12 @@ class _WorkspaceFilesScreenState extends State<WorkspaceFilesScreen> {
 
     return ProjectFilesScreen(
       key: ValueKey(
-        '$projectId:${widget.initialVirtualFolder ?? ''}:${widget.initialSelectedDocumentId ?? ''}',
+        '$projectId:${widget.initialVirtualFolder ?? ''}',
       ),
       projectId: project.id,
       workspaceId: project.workspaceId,
       project: project,
       initialVirtualFolder: widget.initialVirtualFolder,
-      initialSelectedDocumentId: widget.initialSelectedDocumentId,
     );
   }
 

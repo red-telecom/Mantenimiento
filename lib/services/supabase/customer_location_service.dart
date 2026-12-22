@@ -56,7 +56,7 @@ class SupabaseCustomerLocationService {
       return response['id'] as String;
     } catch (e) {
       AppLogger.error('Error creating customer location', error: e);
-      throw Exception('Error creating location: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -77,7 +77,7 @@ class SupabaseCustomerLocationService {
       );
     } catch (e) {
       AppLogger.error('Error updating customer location', error: e);
-      throw Exception('Error updating location: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
@@ -98,7 +98,7 @@ class SupabaseCustomerLocationService {
       );
     } catch (e) {
       AppLogger.error('Error archiving customer location', error: e);
-      throw Exception('Error archiving location: $e');
+      throw Exception('No se ha podido completar la operación: $e');
     }
   }
 
