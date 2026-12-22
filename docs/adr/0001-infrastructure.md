@@ -28,7 +28,7 @@
 ### Próximo hito: acceso e instalación definitiva
 1. Claude Code configura acceso SSH/MCP dedicado y autorizado, verifica la identidad del VPS con el propietario, recursos, ubicación y ausencia de cargas/datos útiles. No registrar credenciales ni datos de administración en Git.
 2. Actualizar y endurecer el sistema; configurar firewall, acceso SSH con claves y VPN privada.
-3. Revisar y actualizar de forma controlada las imágenes y scripts de `deployment/`; validar migraciones, secretos y permisos.
+3. Revisar y actualizar de forma controlada las imágenes y scripts de `deployment/mantenimientored/`; validar migraciones, secretos y permisos.
 4. Configurar DNS y TLS de los dominios previstos.
 5. Desplegar frontend/backend directamente en el VPS definitivo preoperativo, acceso restringido. Probar con datos sintéticos y credenciales de prueba; retirar fixtures/usuarios de prueba de forma controlada y verificar que no queden accesos antes de activar usuarios reales.
 6. Programar copias externas, probar restauración, monitorizar y documentar el procedimiento de rollback.

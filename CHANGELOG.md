@@ -77,3 +77,12 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Solo un administrador crea espacios de trabajo, salvo el primero de una instalación vacía.
 
 **Verificación:** `supabase/tests/permisos.sql`, 219 casos por rol, la mayoría negativos, en cada CI. **Falta:** validar con Fibraport el reparto propuesto, permisos por zona (MR-015) y buckets públicos (MR-010).
+
+## 2026-12-22 — Identidad propia y correo por SMTP (MR-051)
+
+- Retirada la marca heredada de iconos, identificadores de aplicación, correos, plantillas, ayuda, datos de demostración y enlaces externos. Se eliminan el sitio comercial y los ejemplos de despliegue de origen.
+- Control automático de marca en CI, sobre el código y sobre la web compilada. LICENSE intacta y aviso legal conservado.
+- Correos de invitación, recuperación y avisos en castellano, con plantilla propia.
+- Envío por SMTP configurable con `correo.sh`, sin proveedor contratado ni credenciales en el repositorio. La función de invitaciones ya no acepta peticiones de personas ajenas al espacio de trabajo.
+
+**Verificación:** alta, invitación y recuperación recibidas en un buzón de pruebas durante la instalación limpia de CI. **Falta:** credenciales SMTP reales, validar el icono y revisar pantallas, PDF y exportaciones con sesión iniciada.
