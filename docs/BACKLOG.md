@@ -169,7 +169,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** router, home_screen, field_technician_catalog, componentes y tema; mecanismo l10n y cadenas heredadas.
 - **Aceptación y pruebas:** inventario de cadenas y control de cadenas fijas sin traducir; todos los recorridos habilitados web y móvil, avisos y documentos propios en castellano de España, accesibles y consistentes; pruebas de formatos/validaciones, mensajes traducibles de backend, pantallas ocultas y permisos; cada nuevo módulo debe cumplirlo antes de activación. Excepciones justificadas únicamente por protocolo externo/dato original/licencia o términos técnicos aprobados.
 - **Riesgo/rollback:** clase UI; revertir build/cadenas, mantener persistencia y contratos de datos sin cambios incompatibles.
-- **Evidencia / issue / PR:** Pantallas, correos, plantillas y mensajes en castellano; módulos ajenos (finanzas, vehículos, fichajes, oportunidades, documentos comerciales, IA heredada) fuera del menú y sin ruta. El trabajo `recorrido` entra con sesión en cada CI y revisa más de 40 pantallas en escritorio, móvil y con rol técnico: ningún texto en inglés detectado. Eliminado el código de los módulos ajenos ([PR 31](https://github.com/red-telecom/Mantenimiento/pull/31)) y traducidos los errores de los servicios, la ayuda de comandos y el registro de auditoría ([PR 32](https://github.com/red-telecom/Mantenimiento/pull/32)). Pendiente: ventanas emergentes que el recorrido no abre, PDF y exportaciones, y servir la fuente Inter desde el propio dominio. [PR 9](https://github.com/red-telecom/Mantenimiento/pull/9), [PR 15](https://github.com/red-telecom/Mantenimiento/pull/15), [PR 16](https://github.com/red-telecom/Mantenimiento/pull/16).
+- **Evidencia / issue / PR:** Pantallas, correos, plantillas y mensajes en castellano; módulos ajenos (finanzas, vehículos, fichajes, oportunidades, documentos comerciales, IA heredada) fuera del menú y sin ruta. El trabajo `recorrido` entra con sesión en cada CI y revisa más de 40 pantallas en escritorio, móvil y con rol técnico: ningún texto en inglés detectado. Eliminado el código de los módulos ajenos ([PR 31](https://github.com/red-telecom/Mantenimiento/pull/31)) y traducidos los errores de los servicios, la ayuda de comandos y el registro de auditoría ([PR 32](https://github.com/red-telecom/Mantenimiento/pull/32)). Retirados los restos de finanzas de las pantallas comunes ([PR 33](https://github.com/red-telecom/Mantenimiento/pull/33)). Pendiente: ventanas emergentes que el recorrido no abre, y la fuente Inter en el producto, que corrige los PDF («—», «€», «•» y «−» no se dibujan) y evita pedirla a Google. [PR 9](https://github.com/red-telecom/Mantenimiento/pull/9), [PR 15](https://github.com/red-telecom/Mantenimiento/pull/15), [PR 16](https://github.com/red-telecom/Mantenimiento/pull/16).
 
 ### MR-051 — Identidad visual y de producto MantenimientoRed
 
@@ -326,12 +326,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-030 — Captura técnica, evidencias y mediciones
 
-- [ ] **P1 · Pendiente** · Dependencias: MR-026, MR-029, MR-010, MR-014 · Función propuesta: Flutter/Operaciones.
+- [ ] **P1 · En curso** · Dependencias: MR-026, MR-029, MR-010, MR-014 · Función propuesta: Flutter/Operaciones.
 - **Trabajo:** Adaptar formularios/checklists y evidencias privadas por tipo de activo/actuación; fotos, mediciones, ubicación, firma cuando proceda, validación y borrador; no inventar exigencias.
 - **Candidato de reutilización / diseño:** FieldFormService, field_form_fill_screen, Storage, GPS y widgets de campo.
 - **Aceptación y pruebas:** Parte con medición/evidencia requerida, rechazo si falta, historial y privacidad; casos Backhaul/FTTH con muestras sintéticas.
 - **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Fichas configurables por infraestructura con medidas y límites, opciones, sí o no, texto y fotos privadas. Borrador, entrega, devolución con motivo e historial; sin la ficha obligatoria la orden no se termina. Funciona sin cobertura. Pruebas: `supabase/tests/fichas.sql`, permisos y recorrido sin red. Desplegado `05d9557` el 22/12/2026. Pendiente: fichas reales del operador (Q-002, MR-029) y, si las exige, firma y ubicación. [PR 34](https://github.com/red-telecom/Mantenimiento/pull/34).
 
 ### MR-031 — Consumos, devoluciones y conciliación por trabajo
 
@@ -452,7 +452,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** Inventory, Asset, vehicle, inventory RPC.
 - **Aceptación y pruebas:** Transferencia atómica, no duplicación y permisos; saldo, serie, devolución y ajuste auditados; pruebas concurrentes.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Existencias por almacén y furgoneta, entradas, traslados, recuentos con diferencia explicada y unidades con número de serie. Los movimientos solo entran por funciones de la base, no se repiten, no dejan un almacén en negativo y no se editan ni se borran. Pruebas: `supabase/tests/almacenes.sql` y, con veinte sesiones a la vez, `pruebas/simultaneo.sh`. Pendiente: almacenes reales, lotes si se usan, propiedad según contrato (Q-005), y consulta de contrata. [PR 32](https://github.com/red-telecom/Mantenimiento/pull/32).
+- **Evidencia / issue / PR:** Existencias por almacén y furgoneta, entradas, traslados, recuentos con diferencia explicada y unidades con número de serie. Los movimientos solo entran por funciones de la base, no se repiten, no dejan un almacén en negativo y no se editan ni se borran. Pruebas: `supabase/tests/almacenes.sql` y, con veinte sesiones a la vez, `pruebas/simultaneo.sh`. Desplegado `d2903e9` el 22/12/2026. Pendiente: almacenes reales, lotes si se usan, propiedad según contrato (Q-005), y consulta de contrata. [PR 32](https://github.com/red-telecom/Mantenimiento/pull/32).
 
 ### MR-044 — Panel de operaciones e informes SLA y preventivos
 
@@ -528,12 +528,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-046 — Rendimiento, accesibilidad y regresiones de campo
 
-- [ ] **P1 · Pendiente** · Dependencias: MR-038, MR-039, MR-040, MR-041, MR-042, MR-043, MR-044, MR-045, MR-013, MR-057 · Función propuesta: QA/Plataforma.
+- [ ] **P1 · En curso** · Dependencias: MR-038, MR-039, MR-040, MR-041, MR-042, MR-043, MR-044, MR-045, MR-013, MR-057 · Función propuesta: QA/Plataforma.
 - **Trabajo:** Medir volumen sintético representativo, consultas/mapas/colas, movilidad, UI y permisos; criterios acordados según dispositivos reales; ejecutar regresiones y corregir P0.
 - **Candidato de reutilización / diseño:** tests, UI tokens, Supabase índices y observabilidad.
 - **Aceptación y pruebas:** Protocolos de rendimiento/accesibilidad y pruebas de campo con evidencia; objetivos medidos no inventados, recorrido completo sin regresión crítica.
 - **Riesgo/rollback:** clase QA; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** Medido en el servidor con 15.000 órdenes, 10.000 activos y 5.000 incidencias inventadas: listas, planificación, red y centro de operaciones por debajo de 0,1 s en la base. `supabase/tests/volumen.sql` falla si alguna consulta pasa de 1 s. Pendiente: móviles reales, accesibilidad con lector de pantalla y volumen real. [PR 35](https://github.com/red-telecom/Mantenimiento/pull/35).
 
 ## Fase 5 — Aceptación preoperativa, apertura real y operación
 

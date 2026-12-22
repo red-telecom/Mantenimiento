@@ -189,6 +189,8 @@ class _OrdenScreenState extends State<OrdenScreen> {
       tilePadding: EdgeInsets.zero,
       childrenPadding: const EdgeInsets.only(bottom: AppSpacing.md),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      expandedAlignment: Alignment.centerLeft,
+      shape: const Border(),
       initiallyExpanded: entregada,
       title: Text(f['nombre'] as String),
       subtitle: Text([

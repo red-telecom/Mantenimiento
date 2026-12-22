@@ -159,6 +159,30 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - El coste de un artículo escrito con coma decimal se guardaba como cero. Corregido.
 - El registro de auditoría se lee en castellano.
 
-**Verificación:** `supabase/tests/almacenes.sql`, material y permisos, ensayados sobre la base real con reversión. Despliegue pendiente.
+**Verificación:** `supabase/tests/almacenes.sql`, material y permisos, ensayados sobre la base real con reversión. Desplegado `d2903e9` con copia previa: 587 casos de permisos sin fallos, reglas correctas, restauración con 260 huellas iguales en 25 s y comprobación del servidor sin fallos.
+
+## 2026-12-22 — Retirada de los restos de finanzas (MR-014)
+
+- Fuera presupuestos, facturación, márgenes y pujas de informes, calendario, proyectos, clientes, contratas, plantillas, automatizaciones y alquileres: unas 12.000 líneas menos. Los datos existentes no se tocan.
+- Los proyectos de una contrata salen de sus órdenes de trabajo. Antes dependían de facturas y la lista estaba siempre vacía.
+- Decimales con coma, plurales y nombres de estado corregidos.
+
+**Defecto conocido:** en los PDF, la fuente incluida no dibuja «—», «€», «•» ni «−». Se corrige incorporando la fuente Inter al producto, a la espera del visto bueno del propietario. Con el mismo cambio se dejan de pedir fuentes a Google.
+
+## 2026-12-22 — Fichas técnicas por orden (MR-030)
+
+- La oficina define qué se mide y se fotografía, en general o por infraestructura. No hay ninguna ficha de serie.
+- Cada orden guarda su copia. Las medidas fuera de límites se admiten señaladas; una ficha obligatoria sin entregar impide terminar la orden.
+- Se rellena sin cobertura. La oficina puede devolverla con un motivo y todo queda en el historial.
+- Al pasar de una orden, incidencia, proyecto, cliente o contrata a otra se veía la anterior. Corregido.
+
+**Verificación:** `supabase/tests/fichas.sql` y un recorrido que rellena una ficha sin red y la encuentra después en la oficina. Desplegado `05d9557` con copia previa: 630 casos de permisos sin fallos, reglas correctas, restauración con 263 huellas iguales en 24 s y comprobación del servidor sin fallos.
+
+## 2026-12-22 — Rendimiento con volumen y revisión de ventanas (MR-046, MR-014, MR-051)
+
+- Los permisos de lectura se calculan una vez por consulta y no en cada fila. Con 15.000 órdenes, 10.000 activos y 5.000 incidencias inventadas, las órdenes terminadas pasan de 3,8 s a 19 ms y el centro de operaciones de 2,6 s a 77 ms. Los casos de permisos dan el mismo resultado.
+- El recorrido con sesión abre también ventanas, menús y formularios.
+
+**Verificación:** DESPLIEGUE_VENTANAS
 
 **NEXT:** ficheros de muestra Q-002 a Q-005 para el parte de contrata, las partidas, el fichero final y la propiedad del material.
