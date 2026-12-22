@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import '../services/service_locator.dart';
 import '../services/supabase/search_service.dart';
 import '../theme/theme.dart';
 

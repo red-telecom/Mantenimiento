@@ -329,9 +329,6 @@ class _ProjectCardState extends State<ProjectCard> {
                   if (!isNarrowCard) ...[
                     _buildTeamAvatars(context),
                     const SizedBox(height: 12),
-                  ],
-
-                    const SizedBox(height: 12),
                     _buildBottomMetaRow(),
                   ],
                 ],
