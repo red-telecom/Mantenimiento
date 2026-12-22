@@ -52,3 +52,10 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Copia cifrada diaria y restauración semanal, probadas en CI y en el VPS.
 
 **Verificación:** 11 comprobaciones correctas en el VPS, 297 migraciones, restauración igual al original. Sin usuarios ni datos reales. **Falta:** destino externo de copias, VPN propia, aplicación web y pruebas por rol.
+
+## 2026-12-22 — Copias y comprobaciones estrictas (revisión de Codex)
+
+- La prueba de restauración ignoraba 39 errores de `pg_restore`: la copia no incluía los roles globales. Ahora los incluye, la restauración se detiene al primer error y se compara una huella del contenido, la estructura, los permisos y los secretos, tomada en la misma instantánea que el volcado.
+- `comprobar.sh` falla cuando una consulta o un comando no se puede ejecutar; antes una consulta fallida contaba como resultado vacío y correcto.
+- CI añade datos sintéticos, un fichero subido por Storage y casos que deben fallar: un texto cambiado sin variar el número de filas, un fichero distinto, un volcado incompleto, Docker averiado y base parada.
+- Las copias anteriores a este cambio no superan la prueba: no contienen roles ni huella.

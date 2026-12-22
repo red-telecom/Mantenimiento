@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Restaura la última copia en un PostgreSQL temporal y aislado, y la compara con el original. No toca la base en uso.
+# Cualquier error de restauración o diferencia de contenido termina con error.
 set -euo pipefail
 umask 077
 BASE=${BASE:-/opt/mantenimientored}
@@ -13,18 +14,32 @@ inicio=$SECONDS
 
 restic restore latest -q --tag mantenimientored --target "$tmp"
 copia=$tmp$BASE/copia-en-curso
+for f in base.dump roles.sql huella.txt ficheros.txt postgresql-custom.tar env; do
+  [ -e "$copia/$f" ] || { echo "FALLO: falta $f en la copia"; exit 1; }
+done
+grep -q '^tabla public\.' "$copia/huella.txt" || { echo "FALLO: huella vacía"; exit 1; }
+
+# La clave de Vault viaja en postgresql-custom: sin ella los secretos no se descifran.
+mkdir "$tmp/custom"; tar -xf "$copia/postgresql-custom.tar" -C "$tmp/custom"
 docker rm -f mr-restauracion > /dev/null 2>&1 || true
-docker run -d --name mr-restauracion --network none -e POSTGRES_PASSWORD=temporal -e PGPASSWORD=temporal "$imagen" > /dev/null
-for _ in $(seq 60); do
-  docker logs mr-restauracion 2>&1 | grep -q 'init process complete' && docker exec mr-restauracion pg_isready -q -U postgres -h localhost && break
+docker run -d --name mr-restauracion --network none -v "$tmp/custom:/etc/postgresql-custom" \
+  -e POSTGRES_PASSWORD=temporal "$imagen" > /dev/null
+listo=
+for _ in $(seq 90); do
+  if docker logs mr-restauracion 2>&1 | grep -q 'init process complete' && docker exec mr-restauracion pg_isready -q -U postgres -h localhost; then listo=1; break; fi
   sleep 1
 done
-docker exec -i mr-restauracion pg_restore -U supabase_admin -d postgres --clean --if-exists < "$copia/base.dump" 2> "$tmp/avisos.txt" || true
-"$AQUI/recuento.sh" docker exec -i mr-restauracion > "$tmp/recuento.txt"
+[ -n "$listo" ] || { echo "FALLO: PostgreSQL no arranca"; docker logs --tail 20 mr-restauracion; exit 1; }
 
-if ! diff "$copia/recuento.txt" "$tmp/recuento.txt"; then
-  echo "FALLO: la base restaurada no coincide"; tail -n 20 "$tmp/avisos.txt"; exit 1
-fi
-diff <(cd volumes/storage && find . -type f -exec sha256sum {} + | sort) \
-     <(cd "$tmp$BASE/supabase/volumes/storage" && find . -type f -exec sha256sum {} + | sort)
-echo "Restauración verificada en $((SECONDS - inicio)) s: $(wc -l < "$tmp/recuento.txt") comprobaciones iguales"
+en_copia() { docker exec -i mr-restauracion "$@"; }
+# Los roles que ya trae la imagen no se crean otra vez; sus atributos y contraseñas sí se restauran.
+sed -E "s/^CREATE ROLE (.*);\$/do \\$\\$ begin if to_regrole('\1') is null then create role \1; end if; end \\$\\$;/" "$copia/roles.sql" > "$tmp/roles.sql"
+docker exec -i -e PGOPTIONS=--client-min-messages=warning mr-restauracion psql -X -q -v ON_ERROR_STOP=1 -U supabase_admin -d template1 < "$tmp/roles.sql"
+en_copia psql -X -q -v ON_ERROR_STOP=1 -U supabase_admin -d template1 -c 'drop database postgres with (force)' < /dev/null
+en_copia pg_restore -U supabase_admin -d template1 --create --exit-on-error < "$copia/base.dump"
+en_copia psql -X -q -U supabase_admin -d postgres < "$AQUI/huella.sql" > "$tmp/huella.txt"
+
+diff "$copia/huella.txt" "$tmp/huella.txt" || { echo "FALLO: la base restaurada no coincide"; exit 1; }
+python3 "$AQUI/ficheros.py" "$tmp$BASE/supabase/volumes/storage" > "$tmp/ficheros.txt"
+diff "$copia/ficheros.txt" "$tmp/ficheros.txt" || { echo "FALLO: los ficheros restaurados no coinciden"; exit 1; }
+echo "Restauración verificada en $((SECONDS - inicio)) s: $(wc -l < "$tmp/huella.txt") huellas y $(grep -c . "$tmp/ficheros.txt" || true) ficheros iguales"
