@@ -218,7 +218,7 @@ class SupabaseMessageService {
         .eq('id', conversationId)
         .map((data) {
           if (data.isEmpty) {
-            throw Exception('Conversation not found');
+            throw Exception('No se ha encontrado la conversación');
           }
           return _toConversation(data.first);
         });
@@ -1096,7 +1096,7 @@ class SupabaseMessageService {
         .replaceAll(RegExp(r'\s+'), '-')
         .replaceAll(RegExp(r'[^a-z0-9_\-]'), '');
     if (normalized.isEmpty) {
-      throw ArgumentError('Channel name cannot be empty');
+      throw ArgumentError('El canal necesita un nombre');
     }
 
     final now = DateTime.now();
@@ -1156,7 +1156,7 @@ class SupabaseMessageService {
         .replaceAll(RegExp(r'\s+'), '-')
         .replaceAll(RegExp(r'[^a-z0-9_\-]'), '');
     if (normalized.isEmpty) {
-      throw ArgumentError('Channel name cannot be empty');
+      throw ArgumentError('El canal necesita un nombre');
     }
     await _supabase.from('conversations').update({
       'channel_name': normalized,

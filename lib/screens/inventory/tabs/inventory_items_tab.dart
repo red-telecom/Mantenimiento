@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../utils/etiquetas.dart';
 import '../../../models/inventory/inventory_item.dart';
 import '../../../services/service_locator.dart';
 import '../../../theme/theme.dart';
@@ -104,11 +105,11 @@ class _ItemRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${item.onHandQty.toStringAsFixed(item.onHandQty.truncateToDouble() == item.onHandQty ? 0 : 2)} ${item.unitOfMeasure}',
+                  '${item.onHandQty.toStringAsFixed(item.onHandQty.truncateToDouble() == item.onHandQty ? 0 : 2)} ${etiqueta(item.unitOfMeasure)}',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  '${importe(item.unitCost)} / ${item.unitOfMeasure}',
+                  '${importe(item.unitCost)} / ${etiqueta(item.unitOfMeasure)}',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],

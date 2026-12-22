@@ -44,8 +44,8 @@ async function sesion(tipo, viewport, correo) {
   await pagina.goto(APP); await semantica();
   // Flutter no recoge fill(): hay que entrar en el campo y teclear.
   const escribe = async (campo, valor) => { await pagina.getByLabel(campo).click(); await pagina.waitForTimeout(300); await pagina.keyboard.type(valor, { delay: 20 }); };
-  await escribe('nombre@ejemplo.com', correo);
-  await escribe('••••••••', CLAVE);
+  await escribe(/Correo electrónico/i, correo);
+  await escribe(/Contraseña/i, CLAVE);
   await pagina.screenshot({ path: `salida/${tipo}-acceso.png` });
   await pagina.getByRole('button', { name: 'Entrar' }).click();
   await pagina.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000, waitUntil: 'commit' });

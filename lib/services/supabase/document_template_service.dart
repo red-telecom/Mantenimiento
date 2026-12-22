@@ -199,7 +199,7 @@ class SupabaseDocumentTemplateService {
     try {
       final original = await getTemplate(templateId);
       if (original == null) {
-        throw Exception('Template not found');
+        throw Exception('No se ha encontrado la plantilla');
       }
 
       return await createTemplate(

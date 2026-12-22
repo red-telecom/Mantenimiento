@@ -1609,7 +1609,7 @@ class SupabaseTaskService {
 
       final itemIndex = items.indexWhere((item) => item.id == itemId);
       if (itemIndex == -1) {
-        throw Exception('Checklist item not found');
+        throw Exception('No se ha encontrado el punto de la lista');
       }
 
       items[itemIndex] = items[itemIndex].copyWith(
@@ -1658,7 +1658,7 @@ class SupabaseTaskService {
 
       final itemIndex = items.indexWhere((item) => item.id == itemId);
       if (itemIndex == -1) {
-        throw Exception('Checklist item not found');
+        throw Exception('No se ha encontrado el punto de la lista');
       }
 
       items[itemIndex] = items[itemIndex].copyWith(

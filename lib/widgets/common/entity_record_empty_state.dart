@@ -34,23 +34,18 @@ class EntityRecordEmptyState extends StatelessWidget {
       filteredIcon: Icons.search_off,
       defaultIcon: defaultIcon,
       filteredTitle: isArchivedView
-          ? 'No se han encontrado $entityPluralLabel en el archivo'
-          : 'No se han encontrado $entityPluralLabel',
+          ? 'Sin resultados: $entityPluralLabel en el archivo'
+          : 'Sin resultados: $entityPluralLabel',
       defaultTitle: 'Aún no hay $entityPluralLabel',
       filteredSubtitle: isArchivedView
-          ? 'Prueba a cambiar los filtros o vuelve a $entityPluralLabel en activo'
+          ? 'Prueba a cambiar los filtros o vuelve a la lista activa'
           : 'Prueba a cambiar los filtros o la búsqueda',
-      defaultSubtitle: 'Añade tu primer registro de $entitySingularLabel para empezar',
+      defaultSubtitle: 'Crea el primer registro para empezar',
       onClearFilters: onClearFilters,
       createLabel: isArchivedView
-          ? 'Mostrar ${_capitalize(entityPluralLabel)} en activo'
-          : 'Crear tu primer registro de ${_capitalize(entitySingularLabel)}',
+          ? 'Mostrar $entityPluralLabel en activo'
+          : 'Crear $entitySingularLabel',
       onCreate: isArchivedView ? onShowActive : onCreate,
     );
-  }
-
-  String _capitalize(String value) {
-    if (value.isEmpty) return value;
-    return value[0].toUpperCase() + value.substring(1);
   }
 }

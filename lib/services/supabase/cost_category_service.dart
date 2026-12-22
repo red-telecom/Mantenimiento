@@ -99,7 +99,7 @@ class SupabaseCostCategoryService {
           .maybeSingle();
 
       if (response != null && response['is_default'] == true) {
-        throw Exception('Cannot delete default categories');
+        throw Exception('Las categorías predeterminadas no se pueden eliminar');
       }
 
       await _supabase.from('cost_categories').delete().eq('id', categoryId);

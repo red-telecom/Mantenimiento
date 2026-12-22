@@ -34,7 +34,7 @@ class SupabaseWorkspaceSettingsProfileService
   }) async {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
-      throw Exception('Profile name is required');
+      throw Exception('El perfil necesita un nombre');
     }
 
     final workspace = await _supabase
@@ -103,7 +103,7 @@ class SupabaseWorkspaceSettingsProfileService
   }) async {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
-      throw Exception('Profile name is required');
+      throw Exception('El perfil necesita un nombre');
     }
 
     final previous = await _supabase

@@ -21,15 +21,18 @@ class StackedField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: labelColor,
+        ExcludeSemantics(
+          child: Text(
+            label,
+            style: textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: labelColor,
+            ),
           ),
         ),
         SizedBox(height: spacing),
-        child,
+        // El lector de pantalla anuncia la etiqueta como nombre del campo.
+        Semantics(container: true, label: label, child: child),
       ],
     );
   }

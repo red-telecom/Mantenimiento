@@ -12,7 +12,6 @@ import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
 import '../../widgets/home/authenticated_portal_home.dart';
 import '../../widgets/home/getting_started_widget.dart';
-import '../../widgets/home/master_admin_tier_banner.dart';
 import '../../widgets/home/active_projects_widget.dart';
 import '../../widgets/home/recent_projects_widget.dart';
 import '../../widgets/home/my_tasks_widget.dart';
@@ -71,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              "No tienes acceso a $denied. Pide a un administrador del espacio de trabajo que cambie tus permisos si lo necesitas.",
+              "No tienes acceso a esa pantalla. Pide a un administrador del espacio de trabajo que cambie tus permisos si lo necesitas.",
             ),
             duration: const Duration(seconds: 5),
             backgroundColor: AppColors.warning,
@@ -236,10 +235,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-          MasterAdminTierBanner(
-            userId: userId,
-            isAdmin: authProvider.canManageUsers,
-          ),
           if (isPortalUser)
             Expanded(child: AuthenticatedPortalHome(userId: userId))
           else

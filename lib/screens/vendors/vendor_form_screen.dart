@@ -452,7 +452,9 @@ class _VendorFormContentState extends State<VendorFormContent>
                     if (!hasCat && _selectedCategory.isNotEmpty)
                       DropdownMenuItem(
                         value: _selectedCategory,
-                        child: Text('$_selectedCategory (eliminada)'),
+                        child: Text(_vendorCategories.isEmpty
+                            ? _selectedCategory
+                            : '$_selectedCategory (eliminada)'),
                       ),
                     ..._vendorCategories.map(
                       (c) =>
@@ -486,7 +488,9 @@ class _VendorFormContentState extends State<VendorFormContent>
                     if (!hasType && _selectedType.isNotEmpty)
                       DropdownMenuItem(
                         value: _selectedType,
-                        child: Text('$_selectedType (eliminado)'),
+                        child: Text(_vendorTypes.isEmpty
+                            ? _selectedType
+                            : '$_selectedType (eliminado)'),
                       ),
                     ..._vendorTypes.map(
                       (t) =>

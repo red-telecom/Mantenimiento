@@ -261,12 +261,12 @@ class SupabasePlanService {
     try {
       // Validate PDF file
       if (!pdfFile.path.toLowerCase().endsWith('.pdf')) {
-        throw Exception('File must be a PDF');
+        throw Exception('El archivo debe ser un PDF');
       }
 
       final fileSize = await pdfFile.length();
       if (fileSize > 50 * 1024 * 1024) {
-        throw Exception('File size must be less than 50MB');
+        throw Exception('El archivo debe ocupar menos de 50 MB');
       }
 
       final now = DateTime.now();
@@ -355,11 +355,11 @@ class SupabasePlanService {
     try {
       // Validate PDF
       if (!fileName.toLowerCase().endsWith('.pdf')) {
-        throw Exception('File must be a PDF');
+        throw Exception('El archivo debe ser un PDF');
       }
 
       if (bytes.length > 50 * 1024 * 1024) {
-        throw Exception('File size must be less than 50MB');
+        throw Exception('El archivo debe ocupar menos de 50 MB');
       }
 
       final now = DateTime.now();
