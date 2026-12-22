@@ -42,10 +42,10 @@ async function sesion(tipo, viewport, correo) {
 
   try {
   await pagina.goto(APP); await semantica();
-  await pagina.getByLabel('Correo electrónico').fill(correo);
-  await pagina.getByLabel('Contraseña', { exact: true }).fill(CLAVE);
+  await pagina.getByLabel('nombre@ejemplo.com').fill(correo);
+  await pagina.getByLabel('••••••••').fill(CLAVE);
   await pagina.screenshot({ path: `salida/${tipo}-acceso.png` });
-  await pagina.getByRole('button', { name: 'Iniciar sesión' }).click();
+  await pagina.getByRole('button', { name: 'Entrar' }).click();
   await pagina.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000 });
   await pagina.waitForTimeout(3000);
   } catch (e) { await pagina.screenshot({ path: `salida/${tipo}-fallo.png` }); throw e; }
