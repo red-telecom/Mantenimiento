@@ -157,7 +157,7 @@ class CostItem {
   // Formatted display for quantity
   String get formattedQuantity {
     if (type == CostItemType.labor) {
-      return '${quantity.toStringAsFixed(1)} h';
+      return '${quantity.toStringAsFixed(1).replaceFirst('.', ',')} h';
     }
     return quantity.toStringAsFixed(2);
   }

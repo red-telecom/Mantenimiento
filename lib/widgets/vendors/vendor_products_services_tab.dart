@@ -57,7 +57,7 @@ class VendorProductsServicesTab extends StatelessWidget {
                     icon: Icons.percent_outlined,
                     label: 'Porcentaje de descuento',
                     value:
-                        '${(vendor.discountRate! * 100).toStringAsFixed(1)}%',
+                        '${(vendor.discountRate! * 100).toStringAsFixed(1).replaceFirst('.', ',')}%',
                   ),
                 if (vendor.accountNumber?.trim().isNotEmpty == true)
                   _InfoRow(

@@ -1551,7 +1551,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
                   _selectedProjectIds.toList(),
                   status,
                 ),
-                '$count proyectos actualizados a ${status.name}',
+                '$count proyectos actualizados a «${status.displayName}»',
               );
             },
           ),

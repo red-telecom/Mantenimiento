@@ -316,7 +316,7 @@ class TimeEntry {
     if (distanceFromProject! < 1000) {
       return '${distanceFromProject!.toStringAsFixed(0)}m';
     } else {
-      return '${(distanceFromProject! / 1000).toStringAsFixed(1)}km';
+      return '${(distanceFromProject! / 1000).toStringAsFixed(1).replaceFirst('.', ',')}km';
     }
   }
 

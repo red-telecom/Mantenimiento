@@ -672,7 +672,7 @@ class _PortalDocumentDetailScreenState
             _moneyRow('Subtotal', _currencyFormat.format(subtotal)),
             if (doc.collectTax && doc.taxRate > 0)
               _moneyRow(
-                'Impuestos (${doc.taxRate.toStringAsFixed(1)}%)',
+                'Impuestos (${doc.taxRate.toStringAsFixed(1).replaceFirst('.', ',')}%)',
                 _currencyFormat.format(taxAmount),
               ),
             if (retainagePercent > 0)

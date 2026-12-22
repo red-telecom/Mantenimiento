@@ -1371,7 +1371,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ),
         _MobileCatalogMetric(
           label: 'Margen medio s/coste',
-          value: '${avgMarkup.toStringAsFixed(1)}%',
+          value: '${avgMarkup.toStringAsFixed(1).replaceFirst('.', ',')}%',
         ),
       ];
     }
@@ -1389,7 +1389,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       ),
       _MobileCatalogMetric(
         label: 'Anotaciones',
-        value: '${item.markup.toStringAsFixed(1)}%',
+        value: '${item.markup.toStringAsFixed(1).replaceFirst('.', ',')}%',
         color: item.markup > 0 ? AppColors.success : null,
       ),
     ];
@@ -1882,7 +1882,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         if (_isColumnVisible('markup'))
           TableSummaryCell(
             width: 100,
-            text: '${avgMarkup.toStringAsFixed(1)}%',
+            text: '${avgMarkup.toStringAsFixed(1).replaceFirst('.', ',')}%',
             isBold: true,
           ),
         if (_isColumnVisible('margin'))
@@ -1897,7 +1897,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             padding: const EdgeInsets.only(left: 8),
             child: TableSummaryCell(
               width: 100,
-              text: '${avgMargin.toStringAsFixed(1)}%',
+              text: '${avgMargin.toStringAsFixed(1).replaceFirst('.', ',')}%',
               isBold: true,
             ),
           ),

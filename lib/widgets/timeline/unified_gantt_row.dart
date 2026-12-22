@@ -1094,7 +1094,7 @@ class _UnifiedGanttRowState extends State<UnifiedGanttRow> {
       final effectiveEnd = widget.task.getEffectiveEndDate(widget.allTasks);
       if (effectiveStart != null && effectiveEnd != null) {
         final days = effectiveEnd.difference(effectiveStart).inDays;
-        durationText = '$days días';
+        durationText = days == 1 ? '1 día' : '$days días';
       }
     } else if (widget.task.estimatedDuration != null) {
       durationText =

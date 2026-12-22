@@ -91,7 +91,7 @@ class _DailyLogsView extends StatelessWidget {
             if (l.weatherConditions != null) l.weatherConditions!,
             if (temp != null) temp,
             if (l.crewCount > 0) 'Cuadrilla: ${l.crewCount}',
-            if (l.hoursWorked != null) '${l.hoursWorked!.toStringAsFixed(1)} h',
+            if (l.hoursWorked != null) '${l.hoursWorked!.toStringAsFixed(1).replaceFirst('.', ',')} h',
           ].join('  •  ')),
         trailing: Wrap(spacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           PmStatusChip(label: labelize(l.status), color: pmStatusColor(l.status)),
