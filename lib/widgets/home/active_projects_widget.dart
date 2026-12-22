@@ -74,7 +74,7 @@ class _ActiveProjectsWidgetState extends State<ActiveProjectsWidget> {
                 const SizedBox(width: AppSpacing.iconGap),
                 Expanded(
                   child: Text(
-                    'My $projectTerminology',
+                    'Mis $projectTerminology',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -84,7 +84,7 @@ class _ActiveProjectsWidgetState extends State<ActiveProjectsWidget> {
                 ),
                 TextButton(
                   onPressed: () => context.go('/projects'),
-                  child: const Text('View All'),
+                  child: const Text('Ver todo'),
                 ),
               ],
             ),
@@ -155,7 +155,7 @@ class _ActiveProjectsWidgetState extends State<ActiveProjectsWidget> {
             ),
             const SizedBox(height: AppSpacing.iconGap),
             Text(
-              'No active ${projectTerminology.toLowerCase()}',
+              'No hay ${projectTerminology.toLowerCase()} activos',
               style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 14,
@@ -165,7 +165,7 @@ class _ActiveProjectsWidgetState extends State<ActiveProjectsWidget> {
             TextButton(
               onPressed: () => context.go('/projects/new'),
               child: Text(
-                'Create $singularTerminology',
+                'Crear $singularTerminology',
               ),
             ),
           ],
@@ -244,7 +244,7 @@ class _ProjectMiniCard extends StatelessWidget {
                           child: Text(
                             project.address.isNotEmpty
                                 ? AddressFormatter.condense(project.address)
-                                : 'No location',
+                                : 'Sin ubicación',
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,

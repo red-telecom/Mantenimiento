@@ -55,7 +55,7 @@ class WorkspaceMemberTile extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Updated role to ${template.name}'),
+            content: Text('Rol actualizado a ${template.name}'),
             backgroundColor: AppColors.success,
           ),
         );
@@ -65,7 +65,7 @@ class WorkspaceMemberTile extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: SelectableText(
-              UserFacingError.uiMessage(e, action: 'update the role'),
+              UserFacingError.uiMessage(e, action: 'actualizar el rol'),
               style: const TextStyle(color: Colors.white),
             ),
             backgroundColor: AppColors.error,
@@ -80,19 +80,19 @@ class WorkspaceMemberTile extends StatelessWidget {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove Member'),
+        title: const Text('Quitar miembro'),
         content: const Text(
-          'Are you sure you want to remove this user from the workspace?',
+          '¿Seguro que quieres quitar a este usuario del espacio de trabajo?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Remove'),
+            child: const Text('Quitar'),
           ),
         ],
       ),
@@ -107,7 +107,7 @@ class WorkspaceMemberTile extends StatelessWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('Member removed successfully'),
+              content: const Text('Miembro quitado'),
               backgroundColor: AppColors.success,
             ),
           );
@@ -117,7 +117,7 @@ class WorkspaceMemberTile extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: SelectableText(
-                UserFacingError.uiMessage(e, action: 'remove the member'),
+                UserFacingError.uiMessage(e, action: 'quitar al miembro'),
                 style: const TextStyle(color: Colors.white),
               ),
               backgroundColor: AppColors.error,
@@ -243,7 +243,7 @@ class WorkspaceMemberTile extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Full admin access — every module is editable.',
+                          'Acceso de administrador completo: se pueden editar todos los módulos.',
                           style: TextStyle(
                             fontSize: 13,
                             color: AppColors.messageAccent,
@@ -256,7 +256,7 @@ class WorkspaceMemberTile extends StatelessWidget {
                 )
               else ...[
                 Text(
-                  'MODULE ACCESS',
+                  'ACCESO A MÓDULOS',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -284,7 +284,7 @@ class WorkspaceMemberTile extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+            child: const Text('Cerrar'),
           ),
         ],
       ),
@@ -344,12 +344,12 @@ class WorkspaceMemberTile extends StatelessWidget {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Change role to "${next.name}"?'),
+        title: Text('¿Cambiar el rol a «${next.name}»?'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('This user will lose the following access:'),
+            const Text('Este usuario perderá los siguientes accesos:'),
             const SizedBox(height: 12),
             ...losses.map(
               (l) => Padding(
@@ -368,12 +368,12 @@ class WorkspaceMemberTile extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.warning),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Change role'),
+            child: const Text('Cambiar rol'),
           ),
         ],
       ),
@@ -392,7 +392,7 @@ class WorkspaceMemberTile extends StatelessWidget {
     // material downgrade regardless of the module comparison.
     final wasAdmin = _isAdminRole;
     if (wasAdmin) {
-      return const ['Full admin access — including all modules'];
+      return const ['Acceso completo de administración a todos los módulos'];
     }
 
     const rank = {'none': 0, 'read': 1, 'write': 2};
@@ -428,7 +428,7 @@ class WorkspaceMemberTile extends StatelessWidget {
               leading: CircleAvatar(
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              title: Text('Loading...'),
+              title: Text('Cargando...'),
             ),
           );
         }
@@ -514,7 +514,7 @@ class WorkspaceMemberTile extends StatelessWidget {
               )
             : isCurrentUser
             ? const Chip(
-                label: Text('You'),
+                label: Text('Tú'),
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               )
             : canManageUsers
@@ -550,7 +550,7 @@ class WorkspaceMemberTile extends StatelessWidget {
         final items = <PopupMenuEntry<String>>[];
 
         if (systemTemplates.isNotEmpty) {
-          items.add(_buildSectionHeader('System roles'));
+          items.add(_buildSectionHeader('Roles del sistema'));
           items.addAll(systemTemplates.map(_buildTemplateMenuItem));
         }
 
@@ -558,7 +558,7 @@ class WorkspaceMemberTile extends StatelessWidget {
           if (systemTemplates.isNotEmpty) {
             items.add(const PopupMenuDivider());
           }
-          items.add(_buildSectionHeader('Custom roles'));
+          items.add(_buildSectionHeader('Roles personalizados'));
           items.addAll(customTemplates.map(_buildTemplateMenuItem));
         }
 
@@ -572,7 +572,7 @@ class WorkspaceMemberTile extends StatelessWidget {
               children: [
                 Icon(Icons.person_remove, color: AppColors.error),
                 const SizedBox(width: 12),
-                Text('Remove Member', style: TextStyle(color: AppColors.error)),
+                Text('Quitar miembro', style: TextStyle(color: AppColors.error)),
               ],
             ),
           ),

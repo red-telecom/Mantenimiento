@@ -120,7 +120,7 @@ class _PhotoUploadQueueWidgetState extends State<PhotoUploadQueueWidget> {
               child: Row(
                 children: [
                   Text(
-                    'Select $singularTerminology',
+                    'Seleccionar $singularTerminology',
                     style: Theme.of(ctx).textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w700),
                   ),
@@ -186,7 +186,7 @@ class _PhotoUploadQueueWidgetState extends State<PhotoUploadQueueWidget> {
                     Expanded(
                       child: Text(
                         _selectedProjectName ??
-                            'Select a ${singularTerminology.toLowerCase()} first',
+                            'Selecciona primero un ${singularTerminology.toLowerCase()}',
                         style: TextStyle(
                           fontSize: 13,
                           color: _selectedProjectId != null
@@ -213,7 +213,7 @@ class _PhotoUploadQueueWidgetState extends State<PhotoUploadQueueWidget> {
                         ? null
                         : () => _captureAndUpload(ImageSource.camera),
                     icon: const Icon(Icons.camera_alt, size: 18),
-                    label: const Text('Take Photo'),
+                    label: const Text('Hacer foto'),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF4F46E5),
                     ),
@@ -224,7 +224,7 @@ class _PhotoUploadQueueWidgetState extends State<PhotoUploadQueueWidget> {
                   child: OutlinedButton.icon(
                     onPressed: () => _captureAndUpload(ImageSource.gallery),
                     icon: const Icon(Icons.photo_library, size: 18),
-                    label: const Text('Gallery'),
+                    label: const Text('Galería'),
                   ),
                 ),
               ],
@@ -234,7 +234,7 @@ class _PhotoUploadQueueWidgetState extends State<PhotoUploadQueueWidget> {
             if (_recentUploads.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.iconGap),
               const Text(
-                'Recent Uploads',
+                'Subidas recientes',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -297,7 +297,7 @@ class _PhotoUploadQueueWidgetState extends State<PhotoUploadQueueWidget> {
                       ),
                       const SizedBox(height: AppSpacing.iconGap),
                       const Text(
-                        'No photos captured yet',
+                        'Aún no se han hecho fotos',
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 14,
@@ -305,7 +305,7 @@ class _PhotoUploadQueueWidgetState extends State<PhotoUploadQueueWidget> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Capture photos for ${singularTerminology.toLowerCase()} site documentation',
+                        'Haz fotos para documentar el emplazamiento del ${singularTerminology.toLowerCase()}',
                         style: const TextStyle(
                           color: AppColors.textTertiary,
                           fontSize: 12,
@@ -339,7 +339,7 @@ class _PhotoUploadQueueWidgetState extends State<PhotoUploadQueueWidget> {
         const SizedBox(width: AppSpacing.iconGap),
         const Expanded(
           child: Text(
-            'Photo Upload',
+            'Subida de fotos',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -350,7 +350,7 @@ class _PhotoUploadQueueWidgetState extends State<PhotoUploadQueueWidget> {
         if (_recentUploads.isNotEmpty)
           TextButton(
             onPressed: () => context.go('/files'),
-            child: const Text('View All'),
+            child: const Text('Ver todo'),
           ),
       ],
     );
@@ -381,11 +381,11 @@ class _PhotoUploadQueueWidgetState extends State<PhotoUploadQueueWidget> {
   String _labelForStatus(_UploadStatus status) {
     switch (status) {
       case _UploadStatus.uploading:
-        return 'Uploading';
+        return 'Subiendo';
       case _UploadStatus.complete:
-        return 'Done';
+        return 'Terminada';
       case _UploadStatus.failed:
-        return 'Failed';
+        return 'Con error';
     }
   }
 }

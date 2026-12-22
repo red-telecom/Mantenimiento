@@ -272,7 +272,7 @@ class _SnapshotView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final compact = NumberFormat.compactCurrency(symbol: r'$', decimalDigits: 1);
+    final compact = NumberFormat.compactCurrency(symbol: '€', decimalDigits: 1);
     final now = DateTime.now();
 
     // ── Aggregations ───────────────────────────────────────────────────
@@ -722,7 +722,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = loadedAt == null
         ? '—'
-        : DateFormat('MMM d, yyyy · h:mm a').format(loadedAt!);
+        : DateFormat('d MMM yyyy · HH:mm').format(loadedAt!);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [

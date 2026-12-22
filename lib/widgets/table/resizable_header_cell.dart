@@ -180,7 +180,7 @@ class _ResizableHeaderCellState extends State<ResizableHeaderCell> {
                           top: 2,
                           child: _HeaderIconButton(
                             icon: Icons.more_horiz,
-                            tooltip: 'Column options',
+                            tooltip: 'Opciones de columna',
                             onTap: (buttonContext) async {
                               final entries =
                                   widget.moreMenuBuilder?.call(context) ??

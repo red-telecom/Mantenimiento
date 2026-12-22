@@ -16,6 +16,7 @@ import '../../../theme/theme.dart';
 import '../../../utils/user_facing_error.dart';
 import '../../../widgets/forms/po_line_item_dialog.dart';
 import '../../../widgets/forms/signature_dialog.dart';
+import '../../../utils/etiquetas.dart';
 
 class ProjectWorkOrdersTab extends StatefulWidget {
   final Project project;
@@ -47,7 +48,7 @@ class _ProjectWorkOrdersTabState extends State<ProjectWorkOrdersTab> {
   late final Stream<List<WorkOrder>> _stream = ServiceLocator.workOrderService
       .watchByProject(widget.project.id, kind: widget.kind);
 
-  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'USD');
+  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
   final _dateFmt = DateFormat.MMMd();
 
   static const _columns = <WorkOrderStatus>[
@@ -827,7 +828,7 @@ class _WorkOrderDetailSheetState extends State<WorkOrderDetailSheet> {
           for (final r in const ['contractor', 'client', 'vendor', 'witness'])
             SimpleDialogOption(
               onPressed: () => Navigator.of(context).pop(r),
-              child: Text(r[0].toUpperCase() + r.substring(1)),
+              child: Text(etiqueta(r)),
             ),
         ],
       ),
@@ -838,7 +839,7 @@ class _WorkOrderDetailSheetState extends State<WorkOrderDetailSheet> {
     if (!mounted) return;
     await SignatureDialog.show(
       context,
-      title: 'Sign as ${role[0].toUpperCase()}${role.substring(1)}',
+      title: 'Firmar como ${etiqueta(role)}',
       requireEmail: false,
       onSign: (name, email, pngBytes) async {
         final url = await ServiceLocator.storageService.uploadSignature(

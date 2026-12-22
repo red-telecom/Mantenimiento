@@ -1,74 +1,69 @@
 /// List of countries for dropdown selection
 class CountryList {
-  /// Get list of countries with Canada and USA prioritized at the top
+  /// Get list of countries con España y sus vecinos al principio
   static List<CountryOption> getCountries() {
     return [
-      // Priority countries at the top
-      CountryOption(name: 'Canada', code: 'CA'),
-      CountryOption(name: 'United States', code: 'US'),
-      
-      // Divider (represented as a disabled option)
+      CountryOption(name: 'España', code: 'ES'),
+      CountryOption(name: 'Portugal', code: 'PT'),
+      CountryOption(name: 'Francia', code: 'FR'),
       CountryOption(name: '───────────────', code: '', isEnabled: false),
-      
-      // Other countries alphabetically
-      CountryOption(name: 'Afghanistan', code: 'AF'),
+      CountryOption(name: 'Afganistán', code: 'AF'),
       CountryOption(name: 'Albania', code: 'AL'),
-      CountryOption(name: 'Algeria', code: 'DZ'),
+      CountryOption(name: 'Alemania', code: 'DE'),
+      CountryOption(name: 'Arabia Saudí', code: 'SA'),
+      CountryOption(name: 'Argelia', code: 'DZ'),
       CountryOption(name: 'Argentina', code: 'AR'),
       CountryOption(name: 'Australia', code: 'AU'),
       CountryOption(name: 'Austria', code: 'AT'),
-      CountryOption(name: 'Belgium', code: 'BE'),
-      CountryOption(name: 'Brazil', code: 'BR'),
+      CountryOption(name: 'Bélgica', code: 'BE'),
+      CountryOption(name: 'Brasil', code: 'BR'),
       CountryOption(name: 'Bulgaria', code: 'BG'),
+      CountryOption(name: 'Canadá', code: 'CA'),
+      CountryOption(name: 'Chequia', code: 'CZ'),
       CountryOption(name: 'Chile', code: 'CL'),
       CountryOption(name: 'China', code: 'CN'),
       CountryOption(name: 'Colombia', code: 'CO'),
-      CountryOption(name: 'Croatia', code: 'HR'),
-      CountryOption(name: 'Czech Republic', code: 'CZ'),
-      CountryOption(name: 'Denmark', code: 'DK'),
-      CountryOption(name: 'Egypt', code: 'EG'),
-      CountryOption(name: 'Finland', code: 'FI'),
-      CountryOption(name: 'France', code: 'FR'),
-      CountryOption(name: 'Germany', code: 'DE'),
-      CountryOption(name: 'Greece', code: 'GR'),
+      CountryOption(name: 'Corea del Sur', code: 'KR'),
+      CountryOption(name: 'Croacia', code: 'HR'),
+      CountryOption(name: 'Dinamarca', code: 'DK'),
+      CountryOption(name: 'Egipto', code: 'EG'),
+      CountryOption(name: 'Emiratos Árabes Unidos', code: 'AE'),
+      CountryOption(name: 'Estados Unidos', code: 'US'),
+      CountryOption(name: 'Filipinas', code: 'PH'),
+      CountryOption(name: 'Finlandia', code: 'FI'),
+      CountryOption(name: 'Grecia', code: 'GR'),
       CountryOption(name: 'Hong Kong', code: 'HK'),
-      CountryOption(name: 'Hungary', code: 'HU'),
-      CountryOption(name: 'Iceland', code: 'IS'),
+      CountryOption(name: 'Hungría', code: 'HU'),
       CountryOption(name: 'India', code: 'IN'),
       CountryOption(name: 'Indonesia', code: 'ID'),
-      CountryOption(name: 'Ireland', code: 'IE'),
+      CountryOption(name: 'Irlanda', code: 'IE'),
+      CountryOption(name: 'Islandia', code: 'IS'),
       CountryOption(name: 'Israel', code: 'IL'),
-      CountryOption(name: 'Italy', code: 'IT'),
-      CountryOption(name: 'Japan', code: 'JP'),
-      CountryOption(name: 'Malaysia', code: 'MY'),
-      CountryOption(name: 'Mexico', code: 'MX'),
-      CountryOption(name: 'Netherlands', code: 'NL'),
-      CountryOption(name: 'New Zealand', code: 'NZ'),
-      CountryOption(name: 'Norway', code: 'NO'),
-      CountryOption(name: 'Pakistan', code: 'PK'),
-      CountryOption(name: 'Philippines', code: 'PH'),
-      CountryOption(name: 'Poland', code: 'PL'),
-      CountryOption(name: 'Portugal', code: 'PT'),
-      CountryOption(name: 'Romania', code: 'RO'),
-      CountryOption(name: 'Russia', code: 'RU'),
-      CountryOption(name: 'Saudi Arabia', code: 'SA'),
-      CountryOption(name: 'Singapore', code: 'SG'),
-      CountryOption(name: 'South Africa', code: 'ZA'),
-      CountryOption(name: 'South Korea', code: 'KR'),
-      CountryOption(name: 'Spain', code: 'ES'),
-      CountryOption(name: 'Sweden', code: 'SE'),
-      CountryOption(name: 'Switzerland', code: 'CH'),
-      CountryOption(name: 'Taiwan', code: 'TW'),
-      CountryOption(name: 'Thailand', code: 'TH'),
-      CountryOption(name: 'Turkey', code: 'TR'),
-      CountryOption(name: 'Ukraine', code: 'UA'),
-      CountryOption(name: 'United Arab Emirates', code: 'AE'),
-      CountryOption(name: 'United Kingdom', code: 'GB'),
+      CountryOption(name: 'Italia', code: 'IT'),
+      CountryOption(name: 'Japón', code: 'JP'),
+      CountryOption(name: 'Malasia', code: 'MY'),
+      CountryOption(name: 'México', code: 'MX'),
+      CountryOption(name: 'Noruega', code: 'NO'),
+      CountryOption(name: 'Nueva Zelanda', code: 'NZ'),
+      CountryOption(name: 'Países Bajos', code: 'NL'),
+      CountryOption(name: 'Pakistán', code: 'PK'),
+      CountryOption(name: 'Polonia', code: 'PL'),
+      CountryOption(name: 'Reino Unido', code: 'GB'),
+      CountryOption(name: 'Rumanía', code: 'RO'),
+      CountryOption(name: 'Rusia', code: 'RU'),
+      CountryOption(name: 'Singapur', code: 'SG'),
+      CountryOption(name: 'Sudáfrica', code: 'ZA'),
+      CountryOption(name: 'Suecia', code: 'SE'),
+      CountryOption(name: 'Suiza', code: 'CH'),
+      CountryOption(name: 'Tailandia', code: 'TH'),
+      CountryOption(name: 'Taiwán', code: 'TW'),
+      CountryOption(name: 'Turquía', code: 'TR'),
+      CountryOption(name: 'Ucrania', code: 'UA'),
       CountryOption(name: 'Vietnam', code: 'VN'),
     ];
   }
 
-  /// Find a country ISO code by its name (e.g. 'United States' → 'US')
+  /// Find a country ISO code by its name (p. ej. 'España' → 'ES')
   static String? findCountryCodeByName(String name) {
     final lowerName = name.toLowerCase();
     for (final country in getCountries()) {
@@ -79,7 +74,7 @@ class CountryList {
     return null;
   }
 
-  /// Find a country name by its ISO code (e.g. 'US' → 'United States')
+  /// Find a country name by its ISO code (p. ej. 'ES' → 'España')
   static String? findCountryNameByCode(String code) {
     final upperCode = code.toUpperCase();
     for (final country in getCountries()) {
@@ -91,36 +86,10 @@ class CountryList {
   }
 
   /// Get the state/province label based on country
-  static String getStateLabel(String? country) {
-    if (country == null || country.isEmpty) {
-      return 'State/Province';
-    }
-
-    switch (country) {
-      case 'United States':
-        return 'State';
-      case 'Canada':
-        return 'Province';
-      default:
-        return 'Province';
-    }
-  }
+  static String getStateLabel(String? country) => 'Provincia';
 
   /// Get the postal code label based on country
-  static String getPostalCodeLabel(String? country) {
-    if (country == null || country.isEmpty) {
-      return 'ZIP/Postal Code';
-    }
-    
-    switch (country) {
-      case 'United States':
-        return 'ZIP Code';
-      case 'Canada':
-        return 'Postal Code';
-      default:
-        return 'Postal Code';
-    }
-  }
+  static String getPostalCodeLabel(String? country) => 'Código postal';
 }
 
 /// Represents a country option in the dropdown

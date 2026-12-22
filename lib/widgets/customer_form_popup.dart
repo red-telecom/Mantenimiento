@@ -108,7 +108,7 @@ class _CustomerWizardDialogState extends State<_CustomerWizardDialog> {
               // Header with title and close button
               FormPopupHeader(
                 icon: _isEditMode ? Icons.edit : Icons.person_add,
-                title: _isEditMode ? 'Edit Customer' : 'Create New Customer',
+                title: _isEditMode ? 'Editar cliente' : 'Crear cliente nuevo',
                 onClose: () => Navigator.of(context).pop(),
               ),
               // Wizard content
@@ -162,7 +162,7 @@ class _CustomerFormBottomSheet extends StatelessWidget {
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(20)),
                   icon: Icons.person_add,
-                  title: 'Create New Customer',
+                  title: 'Crear cliente nuevo',
                   onClose: () => Navigator.of(context).pop(),
                 ),
                 Expanded(
@@ -178,7 +178,7 @@ class _CustomerFormBottomSheet extends StatelessWidget {
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(20)),
                   icon: Icons.edit,
-                  title: 'Edit Customer',
+                  title: 'Editar cliente',
                   onClose: () => Navigator.of(context).pop(),
                 ),
                 Expanded(

@@ -51,7 +51,7 @@ class MyTasksWidget extends StatelessWidget {
                 const SizedBox(width: AppSpacing.iconGap),
                 const Expanded(
                   child: Text(
-                    'My Tasks',
+                    'Mis tareas',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -61,7 +61,7 @@ class MyTasksWidget extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () => context.go('/tasks'),
-                  child: const Text('View All'),
+                  child: const Text('Ver todo'),
                 ),
               ],
             ),
@@ -141,7 +141,7 @@ class MyTasksWidget extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        '$overdueCount overdue ${overdueCount == 1 ? 'task' : 'tasks'}',
+                        '$overdueCount ${overdueCount == 1 ? 'tarea vencida' : 'tareas vencidas'}',
                         style: const TextStyle(
                           color: AppColors.errorDark,
                           fontWeight: FontWeight.w600,
@@ -165,7 +165,7 @@ class MyTasksWidget extends StatelessWidget {
             task: task,
             projectName:
                 projectNamesById[task.projectId] ??
-                'Unknown $singularTerminology',
+                '$singularTerminology desconocido',
             customerName: project?.customerName,
             address: project?.address,
           );
@@ -194,7 +194,7 @@ class MyTasksWidget extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.all(AppSpacing.base),
       child: Text(
-        'Unable to load tasks',
+        'No se han podido cargar las tareas',
         style: TextStyle(color: AppColors.textTertiary),
       ),
     );
@@ -209,12 +209,12 @@ class MyTasksWidget extends StatelessWidget {
             const Icon(Icons.task_alt, size: 48, color: AppColors.cardBorder),
             const SizedBox(height: AppSpacing.iconGap),
             const Text(
-              'No tasks assigned to you',
+              'No tienes tareas asignadas',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
             ),
             const SizedBox(height: 4),
             const Text(
-              'You\'re all caught up!',
+              'Estás al día',
               style: TextStyle(color: AppColors.textTertiary, fontSize: 12),
             ),
           ],
@@ -416,13 +416,13 @@ class _TaskMiniCard extends StatelessWidget {
 
     if (dateOnly.isBefore(today)) {
       final days = today.difference(dateOnly).inDays;
-      return days == 1 ? 'Yesterday' : '$days days ago';
+      return days == 1 ? 'Ayer' : 'hace $days días';
     } else if (dateOnly == today) {
-      return 'Today';
+      return 'Hoy';
     } else if (dateOnly == tomorrow) {
-      return 'Tomorrow';
+      return 'Mañana';
     } else {
-      return DateFormat('MMM d').format(date);
+      return DateFormat('d MMM').format(date);
     }
   }
 }

@@ -4,7 +4,6 @@ import '../../config/supabase_config.dart';
 import '../../models/company_type.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/timezone_options.dart';
-import 'field_form_service.dart';
 import 'settings_audit_service.dart';
 
 class SupabaseWorkspaceService {
@@ -27,13 +26,13 @@ class SupabaseWorkspaceService {
     String? companyZipCode,
     String? companyCountry,
     String? website,
-    String currencyCode = 'USD',
+    String currencyCode = 'EUR',
     String timezone = TimezoneOptions.defaultTimezone,
     String unitSystem = 'imperial',
     double? hourlyRate,
     double? weeklyWage,
     bool defaultTaxEnabled = true,
-    String defaultTaxName = 'Tax',
+    String defaultTaxName = 'IVA',
     double? defaultTaxRate,
   }) async {
     try {
@@ -90,7 +89,6 @@ class SupabaseWorkspaceService {
 
       await _seedCoreDocumentTemplates(workspaceId, ownerId);
       await _seedCoreWorkflowTemplates(workspaceId, ownerId);
-      await _seedDefaultFieldFormTemplates(workspaceId, ownerId);
       await _seedCustomerTypes(workspaceId);
       await _seedVendorTypes(workspaceId);
       await _seedCostCategories(workspaceId);
@@ -153,27 +151,6 @@ class SupabaseWorkspaceService {
     }
   }
 
-  Future<void> _seedDefaultFieldFormTemplates(
-    String workspaceId,
-    String createdBy,
-  ) async {
-    try {
-      await FieldFormService().generateDefaultTemplates(
-        workspaceId: workspaceId,
-        createdBy: createdBy,
-      );
-    } catch (e, stackTrace) {
-      AppLogger.warning(
-        'Failed to seed default field form templates',
-        metadata: {
-          'workspaceId': workspaceId,
-          'createdBy': createdBy,
-          'error': e.toString(),
-          'stackTrace': stackTrace.toString(),
-        },
-      );
-    }
-  }
 
   Future<void> _seedCustomerTypes(String workspaceId) async {
     try {
@@ -220,12 +197,12 @@ class SupabaseWorkspaceService {
       if ((existing as List).isNotEmpty) return;
 
       const categories = [
-        ('Materials', '#3B82F6'),
-        ('Labor', '#10B981'),
-        ('Equipment', '#F59E0B'),
-        ('Subcontractor', '#8B5CF6'),
-        ('Permits & Fees', '#EF4444'),
-        ('Overhead', '#6B7280'),
+        ('Materiales', '#3B82F6'),
+        ('Mano de obra', '#10B981'),
+        ('Equipos', '#F59E0B'),
+        ('Subcontrata', '#8B5CF6'),
+        ('Permisos y tasas', '#EF4444'),
+        ('Gastos generales', '#6B7280'),
       ];
 
       final now = DateTime.now().toIso8601String();
@@ -573,7 +550,7 @@ class SupabaseWorkspaceService {
       'hourlyRate': (data['hourly_rate'] as num?)?.toDouble(),
       'weeklyWage': (data['weekly_wage'] as num?)?.toDouble(),
       'defaultTaxEnabled': data['default_tax_enabled'] as bool? ?? true,
-      'defaultTaxName': data['default_tax_name'] as String? ?? 'Tax',
+      'defaultTaxName': data['default_tax_name'] as String? ?? 'IVA',
       'defaultTaxRate': (data['default_tax_rate'] as num?)?.toDouble() ?? 0,
       'aiPersonaName': data['ai_persona_name'],
       'aiPersonaAvatar': data['ai_persona_avatar'],

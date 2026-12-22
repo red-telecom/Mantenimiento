@@ -213,7 +213,7 @@ class CustomerCard extends StatelessWidget {
                             if (lastActivityDate != null && !compact)
                               Flexible(
                                 child: Text(
-                                  'Updated ${timeago.format(lastActivityDate!)}',
+                                  'Actualizado ${timeago.format(lastActivityDate!)}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.end,
@@ -242,7 +242,7 @@ class CustomerCard extends StatelessWidget {
       items.add(
         const EntityCardActionItem(
           value: 'edit',
-          label: 'Edit',
+          label: 'Editar',
           icon: Icons.edit,
         ),
       );
@@ -250,7 +250,7 @@ class CustomerCard extends StatelessWidget {
     items.add(
       const EntityCardActionItem(
         value: 'details',
-        label: 'View details',
+        label: 'Ver detalles',
         icon: Icons.open_in_new,
       ),
     );
@@ -258,7 +258,7 @@ class CustomerCard extends StatelessWidget {
       items.add(
         EntityCardActionItem(
           value: 'archive',
-          label: customer.isActive ? 'Archive' : 'Restore',
+          label: customer.isActive ? 'Archivar' : 'Restaurar',
           icon: customer.isActive ? Icons.archive_outlined : Icons.unarchive,
           isDestructive: customer.isActive,
         ),
@@ -287,7 +287,7 @@ class CustomerCard extends StatelessWidget {
     final primary = customer.getPrimaryContact();
     if (primary == null) {
       return const Text(
-        'No primary contact',
+        'Sin contacto principal',
         style: TextStyle(color: AppColors.textSecondary),
       );
     }
@@ -328,10 +328,10 @@ class CustomerCard extends StatelessWidget {
   Widget _buildAttentionBanner(bool compact) {
     final messages = <String>[];
     if (customer.getPrimaryContact() == null) {
-      messages.add('add primary contact');
+      messages.add('añadir contacto principal');
     }
     if (_addressLine() == null) {
-      messages.add('add address');
+      messages.add('añadir dirección');
     }
 
     return Container(
@@ -352,8 +352,8 @@ class CustomerCard extends StatelessWidget {
           Expanded(
             child: Text(
               compact
-                  ? 'Needs attention'
-                  : 'Needs attention: ${messages.join(' and ')}',
+                  ? 'Requiere atención'
+                  : 'Requiere atención: ${messages.join(' y ')}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -403,14 +403,14 @@ class CustomerCard extends StatelessWidget {
       children: [
         Expanded(
           child: _buildStatTile(
-            label: 'Open',
+            label: 'Abierto',
             value: '$openJobs',
             color: AppColors.primary,
           ),
         ),
         Expanded(
           child: _buildStatTile(
-            label: 'Closed',
+            label: 'Cerrados',
             value: '$closedJobs',
             color: AppColors.textSecondary,
           ),
@@ -418,7 +418,7 @@ class CustomerCard extends StatelessWidget {
         Expanded(
           flex: 2,
           child: _buildStatTile(
-            label: 'Collected',
+            label: 'Cobrado',
             value: collectedText,
             color: AppColors.textPrimary,
           ),

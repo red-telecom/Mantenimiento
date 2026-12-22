@@ -569,10 +569,10 @@ class ReportingService {
           final userName = userDoc.exists
               ? (userDoc.data()?['displayName'] as String? ??
                     userDoc.data()?['email'] as String?)
-              : 'Unknown User';
+              : 'Usuario desconocido';
 
           userStats[timeEntry.workerId] = {
-            'userName': userName ?? 'Unknown',
+            'userName': userName ?? 'Desconocido',
             'totalHours': 0.0,
             'totalCost': 0.0,
           };

@@ -6,6 +6,7 @@ import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
 import '../../widgets/common/list_skeleton.dart';
 import 'vendor_portal_shell.dart';
+import '../../utils/currency_utils.dart';
 
 class VendorPortalWorkOrdersScreen extends StatefulWidget {
   const VendorPortalWorkOrdersScreen({super.key});
@@ -49,7 +50,7 @@ class _VendorPortalWorkOrdersScreenState
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = 'Unable to load work orders.';
+        _error = 'No se han podido cargar las órdenes de trabajo.';
         _loading = false;
       });
     }
@@ -87,14 +88,14 @@ class _VendorPortalWorkOrdersScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:
-              Text(result.accept ? 'Work order accepted' : 'Work order declined'),
+              Text(result.accept ? 'Orden de trabajo aceptada' : 'Orden de trabajo rechazada'),
         ),
       );
       _load();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Acknowledgement failed: $e')),
+        SnackBar(content: Text('No se ha podido confirmar: $e')),
       );
     }
   }
@@ -102,7 +103,7 @@ class _VendorPortalWorkOrdersScreenState
   @override
   Widget build(BuildContext context) {
     return VendorPortalShell(
-      title: 'Work Orders',
+      title: 'Órdenes de trabajo',
       child: RefreshIndicator(
         onRefresh: _load,
         child: _loading
@@ -110,7 +111,7 @@ class _VendorPortalWorkOrdersScreenState
             : _error != null
                 ? Center(child: Text(_error!))
                 : _wos.isEmpty
-                    ? const Center(child: Text('No work orders assigned.'))
+                    ? const Center(child: Text('No tienes órdenes de trabajo asignadas.'))
                     : ListView.separated(
                         padding: const EdgeInsets.all(AppSpacing.base),
                         itemCount: _wos.length,
@@ -169,13 +170,13 @@ class _VendorPortalWorkOrdersScreenState
                                   Row(children: [
                                     if (start != null)
                                       _meta(Icons.event,
-                                          'Start ${fmt.format(DateTime.parse(start).toLocal())}'),
+                                          'Inicio ${fmt.format(DateTime.parse(start).toLocal())}'),
                                     if ((w['location'] as String?)?.isNotEmpty ??
                                         false)
                                       _meta(Icons.place, w['location'] as String),
                                     if ((w['total_amount'] as num?) != null)
                                       _meta(Icons.attach_money,
-                                          '\$${(w['total_amount'] as num).toStringAsFixed(2)}'),
+                                          '${importe(w['total_amount'] as num)}'),
                                   ]),
                                   if (status == 'issued' ||
                                       status == 'on_hold') ...[
@@ -185,13 +186,13 @@ class _VendorPortalWorkOrdersScreenState
                                       children: [
                                         OutlinedButton.icon(
                                           icon: const Icon(Icons.close),
-                                          label: const Text('Decline'),
+                                          label: const Text('Rechazar'),
                                           onPressed: () => _acknowledge(w),
                                         ),
                                         const SizedBox(width: 8),
                                         FilledButton.icon(
                                           icon: const Icon(Icons.check),
-                                          label: const Text('Accept'),
+                                          label: const Text('Aceptar'),
                                           onPressed: () => _acknowledge(w),
                                         ),
                                       ],
@@ -249,7 +250,7 @@ class _AckDialogState extends State<_AckDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Acknowledge ${widget.workOrder['number']}'),
+      title: Text('Confirmar ${widget.workOrder['number']}'),
       content: SizedBox(
         width: 420,
         child: Column(
@@ -260,21 +261,21 @@ class _AckDialogState extends State<_AckDialog> {
               value: true,
               groupValue: _accept,
               dense: true,
-              title: const Text('Accept and start work'),
+              title: const Text('Aceptar y empezar el trabajo'),
               onChanged: (v) => setState(() => _accept = v ?? true),
             ),
             RadioListTile<bool>(
               value: false,
               groupValue: _accept,
               dense: true,
-              title: const Text('Decline (put on hold)'),
+              title: const Text('Rechazar (poner en pausa)'),
               onChanged: (v) => setState(() => _accept = v ?? false),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _signerController,
               decoration: const InputDecoration(
-                labelText: 'Your name',
+                labelText: 'Tu nombre',
                 border: OutlineInputBorder(),
                 isDense: true,
               ),
@@ -284,7 +285,7 @@ class _AckDialogState extends State<_AckDialog> {
               controller: _noteController,
               maxLines: 3,
               decoration: const InputDecoration(
-                labelText: 'Note (optional)',
+                labelText: 'Nota (opcional)',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -294,7 +295,7 @@ class _AckDialogState extends State<_AckDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(
@@ -308,7 +309,7 @@ class _AckDialogState extends State<_AckDialog> {
                   : _noteController.text.trim(),
             ),
           ),
-          child: Text(_accept ? 'Accept' : 'Decline'),
+          child: Text(_accept ? 'Aceptar' : 'Rechazar'),
         ),
       ],
     );

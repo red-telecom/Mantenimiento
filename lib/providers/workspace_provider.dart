@@ -19,7 +19,6 @@ class WorkspaceProvider with ChangeNotifier {
   /// Workspaces whose built-in field form templates have already been
   /// reconciled this app session — keeps the catch-up seed to once per
   /// workspace per launch.
-  final Set<String> _reconciledFieldFormDefaults = {};
 
   List<WorkspaceMembership> get workspaces => _workspaces;
   bool get isLoading => _isLoading;
@@ -35,7 +34,7 @@ class WorkspaceProvider with ChangeNotifier {
 
   String get projectTerminology {
     if (_workspaces.isEmpty) {
-      return 'Projects'; // Default terminology when no workspace loaded yet
+      return 'Proyectos'; // Default terminology when no workspace loaded yet
     }
 
     // Find the workspace matching the current workspace ID
@@ -43,7 +42,7 @@ class WorkspaceProvider with ChangeNotifier {
       (w) => w.workspaceId == _currentWorkspaceId,
       orElse: () => _workspaces.first,
     );
-    return activeWorkspace.projectTerminology ?? 'Projects';
+    return activeWorkspace.projectTerminology ?? 'Proyectos';
   }
 
   List<String> get enabledNavigationTabs {
@@ -60,7 +59,7 @@ class WorkspaceProvider with ChangeNotifier {
 
   String get currentWorkspaceName {
     if (_workspaces.isEmpty) {
-      return 'Projects';
+      return 'Proyectos';
     }
 
     final activeWorkspace = _workspaces.firstWhere(
@@ -96,7 +95,7 @@ class WorkspaceProvider with ChangeNotifier {
 
   String get currencyCode {
     if (_workspaces.isEmpty) {
-      return 'USD';
+      return 'EUR';
     }
 
     final activeWorkspace = _workspaces.firstWhere(
@@ -139,7 +138,7 @@ class WorkspaceProvider with ChangeNotifier {
   }
 
   String get defaultTaxName {
-    if (_workspaces.isEmpty) return 'Tax';
+    if (_workspaces.isEmpty) return 'IVA';
     final activeWorkspace = _workspaces.firstWhere(
       (w) => w.workspaceId == _currentWorkspaceId,
       orElse: () => _workspaces.first,
@@ -190,7 +189,6 @@ class WorkspaceProvider with ChangeNotifier {
       notifyListeners();
 
       _workspaces = await _memberService.getUserWorkspaces(userId);
-      _reconcileDefaultFieldForms(userId);
       if (kDebugMode) {
         print('WorkspaceProvider: Loaded ${_workspaces.length} workspaces');
         for (var ws in _workspaces) {
@@ -211,43 +209,11 @@ class WorkspaceProvider with ChangeNotifier {
     }
   }
 
-  /// Best-effort catch-up: bring each owned/admin workspace's built-in field
-  /// form templates in line with the canonical definitions (insert newly added
-  /// defaults, push version bumps to unedited copies). Fire-and-forget so it
-  /// never blocks workspace loading; runs at most once per workspace per
-  /// session and only for members who can manage the workspace. The underlying
-  /// reconcile is idempotent and leaves edited/user templates untouched.
-  void _reconcileDefaultFieldForms(String userId) {
-    for (final ws in _workspaces) {
-      final role = ws.role;
-      final canManage =
-          role == UserRole.masterAdmin || role == UserRole.admin;
-      if (!canManage) continue;
-      // add() returns false if the id was already present this session.
-      if (!_reconciledFieldFormDefaults.add(ws.workspaceId)) continue;
-      unawaited(
-        ServiceLocator.fieldFormService
-            .generateDefaultTemplates(
-              workspaceId: ws.workspaceId,
-              createdBy: userId,
-            )
-            .catchError((Object e) {
-          // Allow a retry on the next load if it failed.
-          _reconciledFieldFormDefaults.remove(ws.workspaceId);
-          AppLogger.warning(
-            'Failed to reconcile default field form templates',
-            metadata: {'workspaceId': ws.workspaceId, 'error': e.toString()},
-          );
-        }),
-      );
-    }
-  }
 
   void clear() {
     _workspaces = [];
     _error = null;
     _currentWorkspaceId = null;
-    _reconciledFieldFormDefaults.clear();
     notifyListeners();
   }
 }

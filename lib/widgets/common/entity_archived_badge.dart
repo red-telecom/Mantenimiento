@@ -17,7 +17,7 @@ class EntityArchivedBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.full),
       ),
       child: const Text(
-        'Archived',
+        'Archivado',
         style: TextStyle(
           fontSize: 11,
           color: AppColors.errorDark,

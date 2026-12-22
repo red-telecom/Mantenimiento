@@ -27,8 +27,8 @@ class _PortalInvoiceListScreenState extends State<PortalInvoiceListScreen> {
   String? _error;
   List<PortalInvoiceSummary> _invoices = [];
 
-  static final _currencyFormat = NumberFormat.currency(symbol: '\$');
-  static final _dateFormat = DateFormat('MM/dd/yyyy');
+  static final _currencyFormat = NumberFormat.currency(symbol: '€');
+  static final _dateFormat = DateFormat('dd/MM/yyyy');
 
   @override
   void initState() {

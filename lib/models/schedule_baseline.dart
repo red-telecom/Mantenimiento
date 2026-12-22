@@ -22,7 +22,7 @@ class ScheduleBaseline {
       id: json['id'] as String,
       workspaceId: json['workspace_id'] as String,
       projectId: json['project_id'] as String,
-      name: json['name'] as String? ?? 'Baseline',
+      name: json['name'] as String? ?? 'Línea base',
       createdBy: json['created_by'] as String?,
       createdAt: DateTime.parse(json['created_at'] as String),
     );

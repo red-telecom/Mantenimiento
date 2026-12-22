@@ -23,17 +23,17 @@ class FileGalleryWidget extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete File'),
-        content: Text('Are you sure you want to delete "${file.fileName}"?'),
+        title: const Text('Eliminar archivo'),
+        content: Text('¿Seguro que quieres eliminar «${file.fileName}»?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -45,7 +45,7 @@ class FileGalleryWidget extends StatelessWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('File deleted successfully'),
+              content: const Text('Archivo eliminado correctamente'),
               backgroundColor: AppColors.success,
             ),
           );
@@ -55,7 +55,7 @@ class FileGalleryWidget extends StatelessWidget {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'deleting file'),
+                UserFacingError.uiMessage(e, action: 'eliminar el archivo'),
               ),
               backgroundColor: AppColors.error,
             ),
@@ -96,7 +96,7 @@ class FileGalleryWidget extends StatelessWidget {
                     _openEditor(outerContext, file);
                   },
                   style: IconButton.styleFrom(backgroundColor: Colors.black54),
-                  tooltip: 'Edit image',
+                  tooltip: 'Editar imagen',
                 ),
               ),
               Positioned(
@@ -121,7 +121,7 @@ class FileGalleryWidget extends StatelessWidget {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('Could not open file'),
+              content: const Text('No se ha podido abrir el archivo'),
               backgroundColor: AppColors.error,
             ),
           );
@@ -145,7 +145,7 @@ class FileGalleryWidget extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.base),
               child: SelectableText(
-                UserFacingError.uiMessage(snapshot.error, action: 'load files'),
+                UserFacingError.uiMessage(snapshot.error, action: 'cargar los archivos'),
               ),
             ),
           );
@@ -171,7 +171,7 @@ class FileGalleryWidget extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'No files uploaded yet',
+                    'Todavía no se han subido archivos',
                     style: TextStyle(
                       fontSize: 16,
                       color: AppColors.textSecondary,
@@ -196,7 +196,7 @@ class FileGalleryWidget extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.base),
                   child: Text(
-                    'Images (${images.length})',
+                    'Imágenes (${images.length})',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
@@ -228,7 +228,7 @@ class FileGalleryWidget extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.base),
                   child: Text(
-                    'Documents (${documents.length})',
+                    'Documentos (${documents.length})',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
@@ -298,7 +298,7 @@ class _ImageThumbnail extends StatelessWidget {
                 padding: const EdgeInsets.all(AppSpacing.xs),
                 minimumSize: const Size(28, 28),
               ),
-              tooltip: 'Edit image',
+              tooltip: 'Editar imagen',
             ),
           ),
           Positioned(

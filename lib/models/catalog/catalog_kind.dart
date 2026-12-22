@@ -1,13 +1,13 @@
 /// Type of a catalog item. Drives where it is suggested in the UI and what
 /// default document wiring is applied when it is added to a document.
 enum CatalogKind {
-  product('product', 'Product'),
-  service('service', 'Service'),
-  bundle('bundle', 'Bundle'),
-  labor('labor', 'Labor'),
-  expense('expense', 'Expense'),
-  fee('fee', 'Fee'),
-  nonInventory('non_inventory', 'Non-inventory');
+  product('product', 'Producto'),
+  service('service', 'Servicio'),
+  bundle('bundle', 'Paquete'),
+  labor('labor', 'Mano de obra'),
+  expense('expense', 'Gasto'),
+  fee('fee', 'Tarifa'),
+  nonInventory('non_inventory', 'Sin inventario');
 
   final String wire;
   final String label;

@@ -26,11 +26,11 @@ enum SelectionStatus {
       };
 
   String get label => switch (this) {
-        SelectionStatus.pending         => 'Pending',
-        SelectionStatus.awaitingClient  => 'Awaiting Client',
-        SelectionStatus.approved        => 'Approved',
-        SelectionStatus.declined        => 'Declined',
-        SelectionStatus.cancelled       => 'Cancelled',
+        SelectionStatus.pending         => 'Pendiente',
+        SelectionStatus.awaitingClient  => 'Pendiente del cliente',
+        SelectionStatus.approved        => 'Aprobado',
+        SelectionStatus.declined        => 'Rechazada',
+        SelectionStatus.cancelled       => 'Cancelada',
       };
 
   Color get color => switch (this) {

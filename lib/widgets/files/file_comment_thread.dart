@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -66,7 +65,7 @@ class _FileCommentThreadState extends State<FileCommentThread> {
       stream: _commentService.streamComments(widget.file.id),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _errorBox('Could not load comments: ${snapshot.error}');
+          return _errorBox('No se han podido cargar los comentarios: ${snapshot.error}');
         }
         final comments = snapshot.data ?? const <FileComment>[];
         final topLevel =
@@ -101,8 +100,8 @@ class _FileCommentThreadState extends State<FileCommentThread> {
                 const SizedBox(width: 6),
                 Text(
                   comments.isEmpty
-                      ? 'Comments'
-                      : 'Comments (${comments.length})',
+                      ? 'Comentarios'
+                      : 'Comentarios (${comments.length})',
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
@@ -117,7 +116,7 @@ class _FileCommentThreadState extends State<FileCommentThread> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 child: Text(
-                  'No comments yet. Start the conversation below.',
+                  'Todavía no hay comentarios. Inicia la conversación abajo.',
                   style: TextStyle(
                     color: AppColors.textTertiary,
                     fontSize: 12,
@@ -253,7 +252,7 @@ class _CommentTile extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      author?.displayName ?? 'Unknown',
+                      author?.displayName ?? 'Desconocido',
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
@@ -288,11 +287,11 @@ class _CommentTile extends StatelessWidget {
                 Row(
                   children: [
                     if (canReply)
-                      _MiniAction(label: 'Reply', onTap: onReply),
+                      _MiniAction(label: 'Responder', onTap: onReply),
                     if (canDelete) ...[
                       const SizedBox(width: 12),
                       _MiniAction(
-                        label: 'Delete',
+                        label: 'Eliminar',
                         color: AppColors.error,
                         onTap: () => onDelete(comment.id),
                       ),
@@ -313,10 +312,10 @@ class _CommentTile extends StatelessWidget {
   String _formatTime(DateTime dt) {
     final now = DateTime.now();
     final diff = now.difference(dt);
-    if (diff.inMinutes < 1) return 'just now';
-    if (diff.inHours < 1) return '${diff.inMinutes}m ago';
-    if (diff.inDays < 1) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
+    if (diff.inMinutes < 1) return 'ahora mismo';
+    if (diff.inHours < 1) return 'hace ${diff.inMinutes} min';
+    if (diff.inDays < 1) return 'hace ${diff.inHours} h';
+    if (diff.inDays < 7) return 'hace ${diff.inDays} d';
     final local = dt.toLocal();
     final y = local.year.toString().padLeft(4, '0');
     final m = local.month.toString().padLeft(2, '0');
@@ -371,32 +370,15 @@ class _ComposerState extends State<_Composer> {
   final TextEditingController _controller = TextEditingController();
   List<String> _mentioned = const [];
   bool _sending = false;
-  bool _aiBusy = false;
-  String? _aiMessage;
-  bool _aiMessageIsError = false;
-  Timer? _aiMessageTimer;
 
   late final _commentService = ServiceLocator.fileCommentService;
-  late final _aiService = ServiceLocator.aiCopilotService;
 
   @override
   void dispose() {
     _controller.dispose();
-    _aiMessageTimer?.cancel();
     super.dispose();
   }
 
-  void _setAiMessage(String message, {bool isError = false}) {
-    _aiMessageTimer?.cancel();
-    setState(() {
-      _aiMessage = message;
-      _aiMessageIsError = isError;
-    });
-    _aiMessageTimer = Timer(const Duration(seconds: 4), () {
-      if (!mounted) return;
-      setState(() => _aiMessage = null);
-    });
-  }
 
   Future<void> _send() async {
     final body = _controller.text.trim();
@@ -422,7 +404,7 @@ class _ComposerState extends State<_Composer> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not send: $e'),
+          content: Text('No se ha podido enviar: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -431,48 +413,6 @@ class _ComposerState extends State<_Composer> {
     }
   }
 
-  Future<void> _runAi(String op, {String? style, String? tone}) async {
-    final text = _controller.text.trim();
-    if (text.isEmpty) {
-      _setAiMessage('Type a comment first', isError: true);
-      return;
-    }
-    setState(() => _aiBusy = true);
-    try {
-      String result;
-      switch (op) {
-        case 'rewrite':
-          result = await _aiService.rewriteText(
-            workspaceId: widget.file.workspaceId,
-            text: text,
-            style: style ?? 'clear',
-          );
-          break;
-        case 'expand':
-          result = await _aiService.expandText(
-            workspaceId: widget.file.workspaceId,
-            text: text,
-          );
-          break;
-        case 'tone':
-        default:
-          result = await _aiService.toneText(
-            workspaceId: widget.file.workspaceId,
-            text: text,
-            tone: tone ?? 'friendly',
-          );
-          break;
-      }
-      if (!mounted) return;
-      _controller.text = result;
-      _setAiMessage('Updated by AI');
-    } catch (e) {
-      if (!mounted) return;
-      _setAiMessage('AI assist unavailable: $e', isError: true);
-    } finally {
-      if (mounted) setState(() => _aiBusy = false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -491,7 +431,7 @@ class _ComposerState extends State<_Composer> {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'Replying',
+                  'Respondiendo',
                   style: TextStyle(
                     fontSize: 11,
                     color: AppColors.textSecondary,
@@ -501,7 +441,7 @@ class _ComposerState extends State<_Composer> {
                 InkWell(
                   onTap: widget.onCancelReply,
                   child: Text(
-                    'Cancel',
+                    'Cancelar',
                     style: TextStyle(
                       fontSize: 11,
                       color: AppColors.primary,
@@ -516,8 +456,8 @@ class _ComposerState extends State<_Composer> {
           controller: _controller,
           members: widget.members,
           hintText: widget.replyingToId == null
-              ? 'Add a comment — type @ to mention'
-              : 'Reply — type @ to mention',
+              ? 'Añade un comentario; escribe @ para mencionar'
+              : 'Responde; escribe @ para mencionar',
           minLines: 2,
           maxLines: 6,
           onMentionsChanged: (ids) => _mentioned = ids,
@@ -526,97 +466,20 @@ class _ComposerState extends State<_Composer> {
         const SizedBox(height: 8),
         Row(
           children: [
-            _AiChip(
-              label: 'Rewrite',
-              icon: Icons.auto_fix_high,
-              busy: _aiBusy,
-              onTap: () => _runAi('rewrite'),
-            ),
-            const SizedBox(width: 6),
-            _AiChip(
-              label: 'Expand',
-              icon: Icons.unfold_more,
-              busy: _aiBusy,
-              onTap: () => _runAi('expand'),
-            ),
-            const SizedBox(width: 6),
-            _AiChip(
-              label: 'Tone',
-              icon: Icons.tune,
-              busy: _aiBusy,
-              onTap: _pickToneAndRun,
-            ),
-            const SizedBox(width: 6),
             _SendChip(
-              label: widget.replyingToId == null ? 'Send' : 'Reply',
+              label: widget.replyingToId == null ? 'Enviar' : 'Responder',
               busy: _sending,
               onTap: _send,
             ),
           ],
         ),
-        if (_aiMessage != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            _aiMessage!,
-            style: TextStyle(
-              fontSize: 11,
-              color: _aiMessageIsError
-                  ? AppColors.error
-                  : AppColors.textSecondary,
-            ),
-          ),
-        ],
       ],
     );
   }
 
-  Future<void> _pickToneAndRun() async {
-    final tone = await showMenu<String>(
-      context: context,
-      position: const RelativeRect.fromLTRB(0, 0, 0, 0),
-      items: const [
-        PopupMenuItem(value: 'friendly', child: Text('Friendly')),
-        PopupMenuItem(value: 'formal', child: Text('Formal')),
-        PopupMenuItem(value: 'direct', child: Text('Direct')),
-      ],
-    );
-    if (tone == null) return;
-    await _runAi('tone', tone: tone);
-  }
 }
 
-class _AiChip extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool busy;
-  final VoidCallback onTap;
 
-  const _AiChip({
-    required this.label,
-    required this.icon,
-    required this.busy,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ActionChip(
-      avatar: busy
-          ? const SizedBox(
-              width: 12,
-              height: 12,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : Icon(icon, size: 14),
-      label: Text(label, style: const TextStyle(fontSize: 11)),
-      onPressed: busy ? null : onTap,
-      visualDensity: VisualDensity.compact,
-    );
-  }
-}
-
-/// Primary-color twin of [_AiChip] — same dimensions and visual density so
-/// it doesn't tower over the AI chips in the row.
 class _SendChip extends StatelessWidget {
   final String label;
   final bool busy;

@@ -37,8 +37,8 @@ class CustomerFormScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           !_isEditingCustomer
-              ? 'New Company Information'
-              : 'Edit Company Information',
+              ? 'Nueva información de empresa'
+              : 'Editar información de la empresa',
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -59,7 +59,7 @@ class CustomerFormScreen extends StatelessWidget {
                 context.go('/customers');
               }
             },
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
         ],
       ),
@@ -106,7 +106,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
   bool _isSettingAddressFromSuggestion = false;
   String? _workspaceCountryCode;
 
-  String _selectedType = 'Residential';
+  String _selectedType = 'Residencial';
   bool _taxExempt = false;
   bool _isLoading = false;
   List<CustomerContact> _contacts = [];
@@ -262,7 +262,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: SelectableText(
-              'Error loading company information: $e',
+              'No se ha podido cargar la información de la empresa: $e',
               style: const TextStyle(color: Colors.white),
             ),
             backgroundColor: AppColors.error,
@@ -376,7 +376,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
     // Validate contacts
     if (_contacts.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please add at least one contact')),
+        const SnackBar(content: Text('Añade al menos un contacto')),
       );
       return;
     }
@@ -395,7 +395,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
         .length;
     if (primaryCount == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please set one contact as primary')),
+        const SnackBar(content: Text('Marca un contacto como principal')),
       );
       return;
     }
@@ -415,7 +415,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
       final workspaceId = authProvider.appUser?.currentWorkspaceId;
 
       if (workspaceId == null || workspaceId.isEmpty) {
-        throw Exception('No workspace found. Please ensure you are logged in.');
+        throw Exception('No se ha encontrado ningún espacio de trabajo. Comprueba que has iniciado sesión.');
       }
 
       if (!_isEditingCustomer) {
@@ -427,7 +427,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
           );
           if (!canSet) {
             throw Exception(
-              'Invalid parent selection: Would create circular reference',
+              'Empresa matriz no válida: se crearía una referencia circular',
             );
           }
         }
@@ -491,7 +491,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Company information created successfully'),
+              content: Text('Información de la empresa creada'),
             ),
           );
           if (widget.isPopup) {
@@ -509,7 +509,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
           );
           if (!canSet) {
             throw Exception(
-              'Invalid parent selection: Would create circular reference',
+              'Empresa matriz no válida: se crearía una referencia circular',
             );
           }
         }
@@ -572,7 +572,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Company information updated successfully'),
+              content: Text('Información de la empresa actualizada'),
             ),
           );
           if (widget.isPopup) {
@@ -587,7 +587,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'save company information'),
+              UserFacingError.uiMessage(e, action: 'guardar la información de la empresa'),
             ),
           ),
         );
@@ -626,17 +626,17 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                 const SizedBox(height: 24),
 
                 FormSection(
-                  title: 'Classification',
+                  title: 'Clasificación',
                   child: Column(
                     children: [
                       StackedField(
-                        label: 'Status',
+                        label: 'Estado',
                         child: DropdownButtonFormField<CustomerStatus>(
                           borderRadius: AppRadius.cardRadius,
                           initialValue: _selectedStatus,
                           decoration: const InputDecoration(
                             border: OutlineInputBorder(),
-                            helperText: 'Customer relationship status',
+                            helperText: 'Estado de la relación con el cliente',
                           ),
                           items: CustomerStatus.values.map((status) {
                             return DropdownMenuItem(
@@ -653,18 +653,18 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                       ),
                       const SizedBox(height: 16),
                       StackedField(
-                        label: 'Source',
+                        label: 'Origen',
                         child: DropdownButtonFormField<CustomerSource>(
                           borderRadius: AppRadius.cardRadius,
                           initialValue: _selectedSource,
                           decoration: const InputDecoration(
-                            hintText: 'How did you acquire this customer?',
+                            hintText: '¿Cómo conseguiste este cliente?',
                             border: OutlineInputBorder(),
                           ),
                           items: [
                             const DropdownMenuItem<CustomerSource>(
                               value: null,
-                              child: Text('Not specified'),
+                              child: Text('Sin especificar'),
                             ),
                             ...CustomerSource.values.map((source) {
                               return DropdownMenuItem(
@@ -681,11 +681,11 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                       if (_selectedSource == CustomerSource.referral) ...[
                         const SizedBox(height: 16),
                         StackedField(
-                          label: 'Referrer Name',
+                          label: 'Nombre del recomendador',
                           child: TextFormField(
                             controller: _referrerNameController,
                             decoration: const InputDecoration(
-                              hintText: 'Who referred this customer?',
+                              hintText: '¿Quién recomendó a este cliente?',
                               border: OutlineInputBorder(),
                             ),
                           ),
@@ -714,9 +714,9 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                 const SizedBox(height: 24),
 
                 FormSection(
-                  title: 'Assignment',
+                  title: 'Asignación',
                   child: StackedField(
-                    label: 'Account Owner',
+                    label: 'Responsable de la cuenta',
                     child: DropdownButtonFormField<String>(
                       borderRadius: AppRadius.cardRadius,
                       value:
@@ -725,13 +725,13 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                           : null,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
-                        hintText: 'Assign to a team member',
+                        hintText: 'Asignar a un miembro del equipo',
                         prefixIcon: Icon(Icons.person_outline),
                       ),
                       items: [
                         const DropdownMenuItem<String>(
                           value: null,
-                          child: Text('No owner assigned'),
+                          child: Text('Sin responsable asignado'),
                         ),
                         ..._workspaceUsers.map((user) {
                           return DropdownMenuItem<String>(
@@ -748,14 +748,14 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                 const SizedBox(height: 24),
 
                 FormSection(
-                  title: 'Company Information',
+                  title: 'Información de la empresa',
                   child: StackedField(
-                    label: 'Company Name',
+                    label: 'Nombre de la empresa',
                     child: TextFormField(
                       controller: _companyController,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
-                        hintText: 'Optional',
+                        hintText: 'Opcional',
                       ),
                     ),
                   ),
@@ -763,18 +763,18 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                 const SizedBox(height: 24),
 
                 FormSection(
-                  title: 'Address',
+                  title: 'Dirección',
                   child: Column(
                     children: [
                       StackedField(
-                        label: 'Street Address',
+                        label: 'Calle y número',
                         child: Column(
                           children: [
                             TextFormField(
                               controller: _addressController,
                               decoration: const InputDecoration(
                                 border: OutlineInputBorder(),
-                                hintText: 'Start typing to search addresses...',
+                                hintText: 'Empieza a escribir para buscar direcciones...',
                                 prefixIcon: Icon(Icons.location_on),
                               ),
                             ),
@@ -798,7 +798,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                                       ),
                                     ),
                                     SizedBox(width: 10),
-                                    Text('Searching addresses...'),
+                                    Text('Buscando direcciones...'),
                                   ],
                                 ),
                               ),
@@ -856,7 +856,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                           Expanded(
                             flex: 2,
                             child: StackedField(
-                              label: 'City',
+                              label: 'Localidad',
                               child: TextFormField(
                                 controller: _cityController,
                                 decoration: const InputDecoration(
@@ -868,7 +868,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                           const SizedBox(width: 8),
                           Expanded(
                             child: StackedField(
-                              label: 'State',
+                              label: 'Provincia',
                               child: TextFormField(
                                 controller: _stateController,
                                 decoration: const InputDecoration(
@@ -892,13 +892,13 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                       ),
                       const SizedBox(height: 16),
                       StackedField(
-                        label: 'Country',
+                        label: 'País',
                         child: DropdownButtonFormField<String>(
                           borderRadius: AppRadius.cardRadius,
                           initialValue: _selectedCountry,
                           decoration: const InputDecoration(
                             border: OutlineInputBorder(),
-                            hintText: 'Select a country',
+                            hintText: 'Selecciona un país',
                           ),
                           items: CountryList.getCountries().map((country) {
                             return DropdownMenuItem<String>(
@@ -927,11 +927,11 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                 const SizedBox(height: 24),
 
                 FormSection(
-                  title: 'Business Information',
+                  title: 'Información de la empresa',
                   child: Column(
                     children: [
                       StackedField(
-                        label: 'Customer Type',
+                        label: 'Tipo de cliente',
                         child: Builder(
                           builder: (context) {
                             // If current type not in list, include it as an option
@@ -948,7 +948,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                                 if (!hasCurrentType && _selectedType.isNotEmpty)
                                   DropdownMenuItem(
                                     value: _selectedType,
-                                    child: Text('$_selectedType (removed)'),
+                                    child: Text('$_selectedType (eliminado)'),
                                   ),
                                 ..._customerTypes.map((type) {
                                   return DropdownMenuItem(
@@ -968,20 +968,20 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                       ),
                       const SizedBox(height: 16),
                       StackedField(
-                        label: 'Parent Company',
+                        label: 'Empresa matriz',
                         child: DropdownButtonFormField<String>(
                           borderRadius: AppRadius.cardRadius,
                           initialValue: _selectedParentId,
                           decoration: const InputDecoration(
-                            hintText: 'Optional - for sub-companies',
+                            hintText: 'Opcional: para filiales',
                             border: OutlineInputBorder(),
                             helperText:
-                                'Link this company to a parent for consolidated billing',
+                                'Vincula esta empresa a una matriz para la facturación consolidada',
                           ),
                           items: [
                             const DropdownMenuItem<String>(
                               value: null,
-                              child: Text('None (Independent Company)'),
+                              child: Text('Ninguna (empresa independiente)'),
                             ),
                             ..._availableParents.map((parent) {
                               return DropdownMenuItem<String>(
@@ -997,7 +997,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                       ),
                       const SizedBox(height: 16),
                       StackedField(
-                        label: 'Website',
+                        label: 'Sitio web',
                         child: TextFormField(
                           controller: _websiteController,
                           decoration: const InputDecoration(
@@ -1011,14 +1011,14 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                         children: [
                           Expanded(
                             child: StackedField(
-                              label: 'Business Phone',
+                              label: 'Teléfono de la empresa',
                               child: TextFormField(
                                 controller: _businessPhoneController,
                                 keyboardType: TextInputType.phone,
                                 decoration: const InputDecoration(
                                   border: OutlineInputBorder(),
                                   prefixIcon: Icon(Icons.phone),
-                                  hintText: 'Main line for the business',
+                                  hintText: 'Teléfono principal de la empresa',
                                 ),
                               ),
                             ),
@@ -1026,7 +1026,7 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                           const SizedBox(width: 12),
                           Expanded(
                             child: StackedField(
-                              label: 'Business Email',
+                              label: 'Correo de la empresa',
                               child: TextFormField(
                                 controller: _businessEmailController,
                                 keyboardType: TextInputType.emailAddress,
@@ -1042,9 +1042,9 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                       ),
                       const SizedBox(height: 16),
                       CheckboxListTile(
-                        title: const Text('Tax Exempt'),
+                        title: const Text('Exento de impuestos'),
                         subtitle: const Text(
-                          'Company is exempt from sales tax',
+                          'La empresa está exenta de impuesto sobre las ventas',
                         ),
                         value: _taxExempt,
                         onChanged: (value) {
@@ -1059,20 +1059,20 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                 const SizedBox(height: 24),
 
                 FormSection(
-                  title: 'Notes',
+                  title: 'Notas',
                   child: StackedField(
-                    label: 'Internal Notes',
+                    label: 'Notas internas',
                     child: TextFormField(
                       controller: _notesController,
                       decoration: const InputDecoration(
-                        hintText: 'Add notes about this company...',
+                        hintText: 'Añade notas sobre esta empresa...',
                         border: OutlineInputBorder(),
                       ),
                       maxLines: 4,
                       maxLength: 1000,
                       validator: (value) {
                         if (value != null && value.length > 1000) {
-                          return 'Notes must be 1000 characters or less';
+                          return 'Las notas no pueden superar los 1000 caracteres';
                         }
                         return null;
                       },
@@ -1095,8 +1095,8 @@ class _CustomerFormContentState extends State<CustomerFormContent>
                         )
                       : Text(
                           !_isEditingCustomer
-                              ? 'Save Company Information'
-                              : 'Update Company Information',
+                              ? 'Guardar información de la empresa'
+                              : 'Actualizar información de la empresa',
                         ),
                 ),
                 const SizedBox(height: 16),

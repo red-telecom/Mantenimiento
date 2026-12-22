@@ -408,7 +408,7 @@ class SupabaseBudgetService {
     for (final d in docs) {
       docMap[d['id'] as String] = {
         'id': d['id'] as String,
-        'template_name': (d['template_name'] as String?) ?? 'Document',
+        'template_name': (d['template_name'] as String?) ?? 'Documento',
       };
     }
     final result = <String, List<Map<String, String>>>{};
@@ -1221,7 +1221,7 @@ class SupabaseBudgetService {
       ).first;
 
       if (children.isEmpty) {
-        return item.isComplete ? 'Complete' : 'Incomplete';
+        return item.isComplete ? 'Terminado' : 'Incompleto';
       }
 
       final completeCount = children.where((c) => c.isComplete).length;
@@ -2281,7 +2281,7 @@ class SupabaseBudgetService {
         final children = allItems.where((i) => i.parentId == item.id).toList();
 
         if (children.isEmpty) {
-          result[item.id] = item.isComplete ? 'Complete' : 'Incomplete';
+          result[item.id] = item.isComplete ? 'Terminado' : 'Incompleto';
         } else {
           final completeCount = children.where((c) => c.isComplete).length;
           result[item.id] = '$completeCount/${children.length}';
@@ -2780,12 +2780,12 @@ class SupabaseBudgetService {
 
     if (_isBudgetPercentageOverflow(error)) {
       return UserFacingException(
-        'One of the budget percentages is too large to save. Lower the markup or holdback percentage and try again.',
+        'Uno de los porcentajes del presupuesto es demasiado grande para guardarlo. Reduce el margen o la retención e inténtalo de nuevo.',
         cause: error,
       );
     }
 
-    return Exception('Error $action budget item: $error');
+    return Exception('Error al $action la partida del presupuesto: $error');
   }
 
   bool _isBudgetPercentageOverflow(Object error) {

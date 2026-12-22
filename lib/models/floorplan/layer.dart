@@ -24,7 +24,7 @@ class Layer {
 
   const Layer({
     required this.id,
-    this.name = 'Layer',
+    this.name = 'Capa',
     this.order = 0,
     this.visible = true,
     this.opacity = 1.0,
@@ -84,7 +84,7 @@ class Layer {
 
   factory Layer.fromJson(Map<String, dynamic> json) => Layer(
         id: json['id'] as String,
-        name: json['name'] as String? ?? 'Layer',
+        name: json['name'] as String? ?? 'Capa',
         order: (json['order'] as num?)?.toInt() ?? 0,
         visible: json['visible'] as bool? ?? true,
         opacity: (json['opacity'] as num?)?.toDouble() ?? 1.0,

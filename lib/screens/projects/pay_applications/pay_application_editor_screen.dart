@@ -40,7 +40,7 @@ class PayApplicationEditorScreen extends StatefulWidget {
 class _PayApplicationEditorScreenState
     extends State<PayApplicationEditorScreen> {
   final _svc = PayApplicationService();
-  final _money = NumberFormat.currency(symbol: r'$', decimalDigits: 2);
+  final _money = NumberFormat.currency(symbol: '€', decimalDigits: 2);
   final _pct = NumberFormat.decimalPercentPattern(decimalDigits: 1);
 
   bool _loading = true;
@@ -770,7 +770,7 @@ class _G702HeaderCard extends StatelessWidget {
         textAlign: TextAlign.right,
         decoration: InputDecoration(
           labelText: label,
-          prefixText: r'$ ',
+          prefixText: '€ ',
           isDense: true,
           border: const OutlineInputBorder(),
         ),
@@ -1300,7 +1300,7 @@ class _CertificationCardState extends State<_CertificationCard> {
                     textAlign: TextAlign.right,
                     decoration: const InputDecoration(
                       labelText: 'Amount Certified',
-                      prefixText: r'$ ',
+                      prefixText: '€ ',
                       isDense: true,
                       border: OutlineInputBorder(),
                     ),

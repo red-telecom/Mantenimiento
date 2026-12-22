@@ -172,7 +172,7 @@ class _PropertyIssuesTabState extends State<PropertyIssuesTab> {
                         ],
                         const Spacer(),
                         Text(
-                          '${issue.createdAt.month}/${issue.createdAt.day}/${issue.createdAt.year}',
+                          '${issue.createdAt.day}/${issue.createdAt.month}/${issue.createdAt.year}',
                           style: const TextStyle(
                               fontSize: 12, color: AppColors.textTertiary),
                         ),

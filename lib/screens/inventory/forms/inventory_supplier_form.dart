@@ -84,7 +84,7 @@ class _InventorySupplierFormState extends State<InventorySupplierForm> {
       if (mounted) {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Save failed: $e')));
+            .showSnackBar(SnackBar(content: Text('No se ha podido guardar: $e')));
       }
     }
   }
@@ -101,24 +101,24 @@ class _InventorySupplierFormState extends State<InventorySupplierForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              isEdit ? 'Edit supplier' : 'New supplier',
+              isEdit ? 'Editar proveedor' : 'Nuevo proveedor',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _name,
               decoration: const InputDecoration(
-                labelText: 'Name *',
+                labelText: 'Nombre *',
                 border: OutlineInputBorder(),
               ),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  (v == null || v.trim().isEmpty) ? 'Obligatorio' : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _contact,
               decoration: const InputDecoration(
-                labelText: 'Contact name',
+                labelText: 'Nombre del contacto',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -129,7 +129,7 @@ class _InventorySupplierFormState extends State<InventorySupplierForm> {
                   child: TextFormField(
                     controller: _email,
                     decoration: const InputDecoration(
-                      labelText: 'Email',
+                      labelText: 'Correo',
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -139,7 +139,7 @@ class _InventorySupplierFormState extends State<InventorySupplierForm> {
                   child: TextFormField(
                     controller: _phone,
                     decoration: const InputDecoration(
-                      labelText: 'Phone',
+                      labelText: 'Teléfono',
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -150,7 +150,7 @@ class _InventorySupplierFormState extends State<InventorySupplierForm> {
             TextFormField(
               controller: _address,
               decoration: const InputDecoration(
-                labelText: 'Address',
+                labelText: 'Dirección',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -158,7 +158,7 @@ class _InventorySupplierFormState extends State<InventorySupplierForm> {
             TextFormField(
               controller: _website,
               decoration: const InputDecoration(
-                labelText: 'Website',
+                labelText: 'Sitio web',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -166,7 +166,7 @@ class _InventorySupplierFormState extends State<InventorySupplierForm> {
             TextFormField(
               controller: _notes,
               decoration: const InputDecoration(
-                labelText: 'Notes',
+                labelText: 'Notas',
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
@@ -177,12 +177,12 @@ class _InventorySupplierFormState extends State<InventorySupplierForm> {
               children: [
                 TextButton(
                   onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
+                  child: const Text('Cancelar'),
                 ),
                 const SizedBox(width: 8),
                 ElevatedButton(
                   onPressed: _saving ? null : _save,
-                  child: Text(isEdit ? 'Save' : 'Create'),
+                  child: Text(isEdit ? 'Guardar' : 'Crear'),
                 ),
               ],
             ),

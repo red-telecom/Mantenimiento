@@ -47,7 +47,7 @@ class FormFieldPreview extends StatelessWidget {
           enabled: false,
           maxLines: dense ? 3 : 4,
           decoration: InputDecoration(
-            hintText: 'Enter your response...',
+            hintText: 'Escribe tu respuesta...',
             border: const OutlineInputBorder(),
             contentPadding: const EdgeInsets.all(AppSpacing.md),
             isDense: dense,
@@ -58,7 +58,7 @@ class FormFieldPreview extends StatelessWidget {
         return TextField(
           enabled: false,
           decoration: InputDecoration(
-            hintText: 'Enter a number',
+            hintText: 'Introduce un número',
             border: const OutlineInputBorder(),
             contentPadding: EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
@@ -74,7 +74,7 @@ class FormFieldPreview extends StatelessWidget {
           enabled: false,
           readOnly: true,
           decoration: InputDecoration(
-            hintText: 'Select a date',
+            hintText: 'Selecciona una fecha',
             border: const OutlineInputBorder(),
             contentPadding: EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
@@ -90,7 +90,7 @@ class FormFieldPreview extends StatelessWidget {
           enabled: false,
           readOnly: true,
           decoration: InputDecoration(
-            hintText: 'Select date and time',
+            hintText: 'Seleccionar fecha y hora',
             border: const OutlineInputBorder(),
             contentPadding: EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
@@ -111,7 +111,7 @@ class FormFieldPreview extends StatelessWidget {
             ),
             isDense: dense,
           ),
-          hint: const Text('Select an option'),
+          hint: const Text('Selecciona una opción'),
           items: (field.options ?? [])
               .map((o) => DropdownMenuItem(value: o, child: Text(o)))
               .toList(),
@@ -122,7 +122,7 @@ class FormFieldPreview extends StatelessWidget {
         final options = field.options ?? [];
         if (options.isEmpty) {
           return Text(
-            'No options added yet',
+            'Todavía no se han añadido opciones',
             style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
           );
         }
@@ -145,7 +145,7 @@ class FormFieldPreview extends StatelessWidget {
           children: [
             Checkbox(value: false, onChanged: null),
             const SizedBox(width: 8),
-            const Text('Yes'),
+            const Text('Sí'),
           ],
         );
 
@@ -153,14 +153,14 @@ class FormFieldPreview extends StatelessWidget {
         return OutlinedButton.icon(
           onPressed: null,
           icon: const Icon(Icons.upload_file, size: 18),
-          label: const Text('Choose File'),
+          label: const Text('Elegir archivo'),
         );
 
       case FormFieldType.photo:
         return OutlinedButton.icon(
           onPressed: null,
           icon: const Icon(Icons.photo_camera, size: 18),
-          label: const Text('Add Photo'),
+          label: const Text('Añadir foto'),
         );
 
       case FormFieldType.address:
@@ -168,7 +168,7 @@ class FormFieldPreview extends StatelessWidget {
           enabled: false,
           maxLines: dense ? 2 : 3,
           decoration: InputDecoration(
-            hintText: 'Enter address...',
+            hintText: 'Introduce una dirección...',
             border: const OutlineInputBorder(),
             contentPadding: const EdgeInsets.all(AppSpacing.md),
             isDense: dense,
@@ -180,12 +180,12 @@ class FormFieldPreview extends StatelessWidget {
           segments: const [
             ButtonSegment(
               value: 'pass',
-              label: Text('Pass'),
+              label: Text('Correcto'),
               icon: Icon(Icons.check_circle_outline),
             ),
             ButtonSegment(
               value: 'fail',
-              label: Text('Fail'),
+              label: Text('Fallo'),
               icon: Icon(Icons.cancel_outlined),
             ),
             ButtonSegment(
@@ -218,7 +218,7 @@ class FormFieldPreview extends StatelessWidget {
         return OutlinedButton.icon(
           onPressed: null,
           icon: const Icon(Icons.table_chart_outlined, size: 18),
-          label: const Text('Table'),
+          label: const Text('Tabla'),
         );
 
       case FormFieldType.time:
@@ -226,7 +226,7 @@ class FormFieldPreview extends StatelessWidget {
           enabled: false,
           readOnly: true,
           decoration: InputDecoration(
-            hintText: 'Select time',
+            hintText: 'Seleccionar hora',
             border: const OutlineInputBorder(),
             contentPadding: EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
@@ -242,6 +242,6 @@ class FormFieldPreview extends StatelessWidget {
   String _hint() => switch (field.type) {
         FormFieldType.email => 'email@example.com',
         FormFieldType.phone => '(555) 123-4567',
-        _ => 'Enter your response',
+        _ => 'Escribe tu respuesta',
       };
 }

@@ -105,7 +105,7 @@ class _SummaryDashboardWidgetState extends State<SummaryDashboardWidget> {
       children: [
         Expanded(
           child: Text(
-            'Financial Summary',
+            'Resumen financiero',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -113,7 +113,7 @@ class _SummaryDashboardWidgetState extends State<SummaryDashboardWidget> {
         ),
         if (widget.trailing != null) widget.trailing!,
         Tooltip(
-          message: _hidden ? 'Show financial values' : 'Hide for privacy',
+          message: _hidden ? 'Mostrar importes' : 'Ocultar por privacidad',
           child: Switch(
             value: !_hidden,
             onChanged: _prefsLoaded ? (_) => _toggleHidden() : null,
@@ -147,7 +147,7 @@ class _SummaryDashboardWidgetState extends State<SummaryDashboardWidget> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Hidden for privacy. Toggle to reveal.',
+              'Oculto por privacidad. Actívalo para mostrarlo.',
               style: TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary,
@@ -182,9 +182,9 @@ class _SummaryDashboardWidgetState extends State<SummaryDashboardWidget> {
             context,
             icon: Icons.verified_outlined,
             label: widget.project.status.isEstimateApproved
-                ? 'Approved'
-                : 'Estimated Value',
-            value: '\$${NumberFormat('#,##0').format(budget)}',
+                ? 'Aprobado'
+                : 'Valor estimado',
+            value: '${NumberFormat('#,##0').format(budget)} €',
             color: AppColors.info,
             onTap: () =>
                 context.push('/projects/${widget.project.id}/budget'),
@@ -192,8 +192,8 @@ class _SummaryDashboardWidgetState extends State<SummaryDashboardWidget> {
           _buildMetricRow(
             context,
             icon: Icons.trending_up,
-            label: 'Collected',
-            value: '\$${NumberFormat('#,##0').format(collectedRevenue)}',
+            label: 'Cobrado',
+            value: '${NumberFormat('#,##0').format(collectedRevenue)} €',
             color: AppColors.success,
             onTap: () =>
                 context.push('/projects/${widget.project.id}?tab=financials'),
@@ -201,8 +201,8 @@ class _SummaryDashboardWidgetState extends State<SummaryDashboardWidget> {
           _buildMetricRow(
             context,
             icon: Icons.account_balance_wallet,
-            label: 'Profit',
-            value: '\$${NumberFormat('#,##0').format(projectedProfit)}',
+            label: 'Beneficio',
+            value: '${NumberFormat('#,##0').format(projectedProfit)} €',
             color: profitPalette.accent,
             valueColor: profitPalette.value,
             onTap: () =>
@@ -211,9 +211,9 @@ class _SummaryDashboardWidgetState extends State<SummaryDashboardWidget> {
           _buildMetricRow(
             context,
             icon: Icons.account_balance,
-            label: 'Balance',
+            label: 'Saldo',
             value:
-                '\$${NumberFormat('#,##0').format(budget - collectedRevenue)}',
+                '${NumberFormat('#,##0').format(budget - collectedRevenue)} €',
             color: AppColors.messageAccent,
             onTap: () =>
                 context.push('/projects/${widget.project.id}/budget'),
@@ -307,15 +307,15 @@ class _SummaryDashboardWidgetState extends State<SummaryDashboardWidget> {
 
     rows.add(_PricingEntry(
       icon: Icons.sell_outlined,
-      label: 'Price Type',
+      label: 'Tipo de precio',
       value: project.priceType.displayName,
     ));
 
     if (project.estimatedBudget != null) {
       rows.add(_PricingEntry(
         icon: Icons.savings_outlined,
-        label: 'Estimated Budget',
-        value: '\$${NumberFormat('#,##0').format(project.estimatedBudget)}',
+        label: 'Presupuesto estimado',
+        value: '${NumberFormat('#,##0').format(project.estimatedBudget)} €',
       ));
     }
 
@@ -323,8 +323,8 @@ class _SummaryDashboardWidgetState extends State<SummaryDashboardWidget> {
         project.contractAmount != null) {
       rows.add(_PricingEntry(
         icon: Icons.assignment_turned_in_outlined,
-        label: 'Contract Amount',
-        value: '\$${NumberFormat('#,##0').format(project.contractAmount)}',
+        label: 'Importe del contrato',
+        value: '${NumberFormat('#,##0').format(project.contractAmount)} €',
       ));
     }
 
@@ -337,18 +337,18 @@ class _SummaryDashboardWidgetState extends State<SummaryDashboardWidget> {
         label: project.costPlusType!.displayName,
         value: isPercent
             ? '${project.costPlusValue}%'
-            : '\$${NumberFormat('#,##0').format(project.costPlusValue)}',
+            : '${NumberFormat('#,##0').format(project.costPlusValue)} €',
       ));
     }
 
     rows.add(_PricingEntry(
       icon: Icons.inventory_2_outlined,
-      label: 'Material Markup',
+      label: 'Margen de materiales',
       value: '${project.materialMarkupPercent.toStringAsFixed(0)}%',
     ));
     rows.add(_PricingEntry(
       icon: Icons.engineering_outlined,
-      label: 'Labor Markup',
+      label: 'Margen de mano de obra',
       value: '${project.laborMarkupPercent.toStringAsFixed(0)}%',
     ));
 
@@ -358,7 +358,7 @@ class _SummaryDashboardWidgetState extends State<SummaryDashboardWidget> {
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 4),
           child: Text(
-            'PRICING MODEL',
+            'MODELO DE PRECIOS',
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w700,

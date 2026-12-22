@@ -154,7 +154,7 @@ class _MessagingOverlayPanelState extends State<MessagingOverlayPanel> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'Inbox',
+                          'Bandeja de entrada',
                           style:
                               Theme.of(context).textTheme.titleLarge?.copyWith(
                                     color:
@@ -172,12 +172,12 @@ class _MessagingOverlayPanelState extends State<MessagingOverlayPanel> {
                             ),
                             onPressed: widget.onToggleExpand,
                             tooltip:
-                                widget.isExpanded ? 'Collapse' : 'Expand',
+                                widget.isExpanded ? 'Contraer' : 'Expandir',
                           ),
                         IconButton(
                           icon: const Icon(Icons.close),
                           onPressed: widget.onClose,
-                          tooltip: 'Close',
+                          tooltip: 'Cerrar',
                         ),
                       ],
                     ),
@@ -185,7 +185,7 @@ class _MessagingOverlayPanelState extends State<MessagingOverlayPanel> {
                   // Content
                   Expanded(
                     child: _buildContent(workspaceId, appUser.id,
-                        appUser.displayName ?? 'Unknown'),
+                        appUser.displayName ?? 'Desconocido'),
                   ),
                 ],
               ),
@@ -386,7 +386,7 @@ class _MessagingBottomSheetState extends State<_MessagingBottomSheet> {
                                 focusNode: _searchFocusNode,
                                 onChanged: _onSearchChanged,
                                 decoration: InputDecoration(
-                                  hintText: 'Search messages',
+                                  hintText: 'Buscar mensajes',
                                   prefixIcon:
                                       const Icon(Icons.search, size: 20),
                                   prefixIconConstraints: const BoxConstraints(
@@ -432,7 +432,7 @@ class _MessagingBottomSheetState extends State<_MessagingBottomSheet> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Inbox',
+                            'Bandeja de entrada',
                             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -443,7 +443,7 @@ class _MessagingBottomSheetState extends State<_MessagingBottomSheet> {
                               appUser != null)
                             IconButton(
                               icon: const Icon(Icons.search),
-                              tooltip: 'Search messages',
+                              tooltip: 'Buscar mensajes',
                               onPressed: _expandSearch,
                             ),
                           IconButton(
@@ -474,7 +474,7 @@ class _MessagingBottomSheetState extends State<_MessagingBottomSheet> {
                                 workspaceId: workspaceId,
                                 currentUserId: appUser.id,
                                 currentUserName:
-                                    appUser.displayName ?? 'Unknown',
+                                    appUser.displayName ?? 'Desconocido',
                                 onSent: (id) {
                                   setState(() {
                                     _selectedConversationId = id;
@@ -491,7 +491,7 @@ class _MessagingBottomSheetState extends State<_MessagingBottomSheet> {
                                 workspaceId: workspaceId,
                                 currentUserId: appUser.id,
                                 currentUserName:
-                                    appUser.displayName ?? 'Unknown',
+                                    appUser.displayName ?? 'Desconocido',
                                 onClose: () {
                                   setState(() {
                                     _selectedConversationId = null;
@@ -575,8 +575,8 @@ class _MobileConversationList extends StatelessWidget {
                       const SizedBox(height: 16),
                       Text(
                         activeQuery.isNotEmpty
-                            ? 'No results found'
-                            : 'No messages yet',
+                            ? 'No se han encontrado resultados'
+                            : 'Todavía no hay mensajes',
                         style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65)),
                       ),
                     ],
@@ -606,7 +606,7 @@ class _MobileConversationList extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: () => onSelectConversation('new'),
               icon: const Icon(Icons.add),
-              label: const Text('New Message'),
+              label: const Text('Mensaje nuevo'),
             ),
           ),
         ),

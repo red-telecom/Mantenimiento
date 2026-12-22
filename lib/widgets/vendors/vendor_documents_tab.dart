@@ -64,14 +64,14 @@ class _VendorDocumentsTabState extends State<VendorDocumentsTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Documents'),
-        content: Text('Are you sure you want to delete $count document${count == 1 ? '' : 's'}? This cannot be undone.'),
+        title: const Text('Eliminar documentos'),
+        content: Text('¿Seguro que quieres eliminar $count ${count == 1 ? 'documento' : 'documentos'}? No se puede deshacer.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -86,7 +86,7 @@ class _VendorDocumentsTabState extends State<VendorDocumentsTab> {
     );
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Deleted $count document${count == 1 ? '' : 's'}')),
+        SnackBar(content: Text('${count == 1 ? 'Eliminado' : 'Eliminados'} $count ${count == 1 ? 'documento' : 'documentos'}')),
       );
     }
   }
@@ -105,7 +105,7 @@ class _VendorDocumentsTabState extends State<VendorDocumentsTab> {
     );
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Approved $count document${count == 1 ? '' : 's'}')),
+        SnackBar(content: Text('${count == 1 ? 'Aprobado' : 'Aprobados'} $count ${count == 1 ? 'documento' : 'documentos'}')),
       );
     }
   }
@@ -141,7 +141,7 @@ class _VendorDocumentsTabState extends State<VendorDocumentsTab> {
               children: [
                 Expanded(
                   child: AppSearchBar(
-                    hintText: 'Search vendor documents...',
+                    hintText: 'Buscar documentos de la contrata...',
                     onChanged: (value) {
                       setState(() => _searchQuery = value.toLowerCase());
                     },
@@ -155,7 +155,7 @@ class _VendorDocumentsTabState extends State<VendorDocumentsTab> {
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.base),
                   child: Text(
-                    'Showing vendor-order and vendor-bill documents from ${scope.projects.length} related ${projectTerminologyForCount(scope.projects.length, pluralTerminology).toLowerCase()}.',
+                    'Se muestran documentos de pedidos y facturas de la contrata de ${scope.projects.length} ${projectTerminologyForCount(scope.projects.length, pluralTerminology).toLowerCase()} relacionados.',
                     style: TextStyle(
                         color: ChromeColors.of(context).scaffoldTextSecondary),
                   ),
@@ -294,7 +294,7 @@ class _VendorDocumentsTabState extends State<VendorDocumentsTab> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Created ${document.formattedCreatedAt}',
+                                'Creado el ${document.formattedCreatedAt}',
                                 style: TextStyle(
                                   color: AppColors.textSecondary,
                                 ),
@@ -311,7 +311,7 @@ class _VendorDocumentsTabState extends State<VendorDocumentsTab> {
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
-                                        'Sent to ${document.preparedFor?.name ?? document.sentTo}',
+                                        'Enviado a ${document.preparedFor?.name ?? document.sentTo}',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: AppColors.textSecondary,
@@ -334,7 +334,7 @@ class _VendorDocumentsTabState extends State<VendorDocumentsTab> {
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
-                                        'Signed by ${document.signedByName} on ${document.formattedSignedAt}',
+                                        'Firmado por ${document.signedByName} el ${document.formattedSignedAt}',
                                         style: const TextStyle(
                                           fontSize: 12,
                                           color: AppColors.success,
@@ -393,13 +393,13 @@ class _VendorDocumentsTabState extends State<VendorDocumentsTab> {
   Widget _buildNoProjectsState(String pluralTerminology) {
     return ZeroItemsActionEmptyState(
       icon: Icons.description_outlined,
-      title: 'No vendor-linked ${pluralTerminology.toLowerCase()} yet',
+      title: 'Aún no hay ${pluralTerminology.toLowerCase()} vinculados a la contrata',
       subtitle:
-          'Purchase orders, bills, or bid requests need to reference this vendor before vendor documents can be inferred.',
+          'Los pedidos de compra, facturas recibidas o solicitudes de oferta deben hacer referencia a esta contrata para poder deducir sus documentos.',
       ctaLabel: '',
       onTap: null,
       hintText:
-          'Documents will appear automatically once vendor-linked ${pluralTerminology.toLowerCase()} exist',
+          'Los documentos aparecerán automáticamente cuando haya ${pluralTerminology.toLowerCase()} vinculados a la contrata',
     );
   }
 
@@ -409,13 +409,13 @@ class _VendorDocumentsTabState extends State<VendorDocumentsTab> {
   ) {
     return ZeroItemsActionEmptyState(
       icon: Icons.article_outlined,
-      title: 'No generated vendor documents yet',
+      title: 'Aún no se han generado documentos de la contrata',
       subtitle:
-          'Vendor-facing purchase orders and bill documents from related ${pluralTerminology.toLowerCase()} will appear here.',
+          'Aquí aparecerán los pedidos de compra y las facturas recibidas de la contrata de los ${pluralTerminology.toLowerCase()} relacionados.',
       ctaLabel: '',
       onTap: null,
       hintText:
-          'Create a purchase order or bill on a related ${singularTerminology.toLowerCase()} to get started',
+          'Crea un pedido de compra o una factura recibida en un ${singularTerminology.toLowerCase()} relacionado para empezar',
     );
   }
 

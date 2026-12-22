@@ -17,58 +17,58 @@ enum CustomerSource {
   String get displayName {
     switch (this) {
       case CustomerSource.referral:
-        return 'Referral';
+        return 'Recomendación';
       case CustomerSource.google:
-        return 'Google Search';
+        return 'Búsqueda en Google';
       case CustomerSource.facebook:
         return 'Facebook';
       case CustomerSource.instagram:
         return 'Instagram';
       case CustomerSource.website:
-        return 'Website';
+        return 'Sitio web';
       case CustomerSource.walkIn:
-        return 'Walk-in';
+        return 'Visita a la oficina';
       case CustomerSource.billboard:
-        return 'Billboard';
+        return 'Valla publicitaria';
       case CustomerSource.linkedin:
         return 'LinkedIn';
       case CustomerSource.yardSign:
-        return 'Yard Sign';
+        return 'Cartel en obra';
       case CustomerSource.email:
-        return 'Email Campaign';
+        return 'Campaña de correo';
       case CustomerSource.phone:
-        return 'Phone Call';
+        return 'Llamada telefónica';
       case CustomerSource.other:
-        return 'Other';
+        return 'Otros';
     }
   }
 
   String get description {
     switch (this) {
       case CustomerSource.referral:
-        return 'Referred by existing customer or contact';
+        return 'Recomendado por un cliente o contacto';
       case CustomerSource.google:
-        return 'Found via Google search';
+        return 'Encontrado mediante búsqueda en Google';
       case CustomerSource.facebook:
-        return 'Social media - Facebook';
+        return 'Redes sociales: Facebook';
       case CustomerSource.instagram:
-        return 'Social media - Instagram';
+        return 'Redes sociales: Instagram';
       case CustomerSource.website:
-        return 'Direct website inquiry';
+        return 'Consulta directa desde la web';
       case CustomerSource.walkIn:
-        return 'Walked into office';
+        return 'Acudió a la oficina';
       case CustomerSource.billboard:
-        return 'Saw billboard advertisement';
+        return 'Vio una valla publicitaria';
       case CustomerSource.linkedin:
-        return 'Social media - LinkedIn';
+        return 'Redes sociales: LinkedIn';
       case CustomerSource.yardSign:
-        return 'Saw yard sign';
+        return 'Vio un cartel en obra';
       case CustomerSource.email:
-        return 'Email marketing campaign';
+        return 'Campaña de marketing por correo';
       case CustomerSource.phone:
-        return 'Inbound phone call';
+        return 'Llamada entrante';
       case CustomerSource.other:
-        return 'Other source';
+        return 'Otro origen';
     }
   }
 

@@ -55,19 +55,19 @@ class VendorContact {
 
   String? validate() {
     if (name.trim().isEmpty) {
-      return 'Contact name is required';
+      return 'El nombre del contacto es obligatorio';
     }
     if (name.length > 100) {
-      return 'Contact name cannot exceed 100 characters';
+      return 'El nombre del contacto no puede superar los 100 caracteres';
     }
     if (email != null && email!.isNotEmpty) {
       final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
       if (!emailRegex.hasMatch(email!)) {
-        return 'Invalid email format';
+        return 'Formato de correo no válido';
       }
     }
     if (notes != null && notes!.length > 500) {
-      return 'Contact notes cannot exceed 500 characters';
+      return 'Las notas del contacto no pueden superar los 500 caracteres';
     }
     return null;
   }

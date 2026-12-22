@@ -21,14 +21,14 @@ class ProfileAppearanceCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Appearance',
+                'Apariencia',
                 style: Theme.of(
                   context,
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               const Text(
-                'Switch between dark and light mode for the interface.',
+                'Cambia entre el modo oscuro y el claro de la interfaz.',
                 style: TextStyle(color: AppColors.textTertiary, fontSize: 14),
               ),
               const SizedBox(height: 16),
@@ -36,12 +36,12 @@ class ProfileAppearanceCard extends StatelessWidget {
                 segments: const [
                   ButtonSegment(
                     value: true,
-                    label: Text('Dark'),
+                    label: Text('Oscuro'),
                     icon: Icon(Icons.dark_mode),
                   ),
                   ButtonSegment(
                     value: false,
-                    label: Text('Light'),
+                    label: Text('Claro'),
                     icon: Icon(Icons.light_mode),
                   ),
                 ],

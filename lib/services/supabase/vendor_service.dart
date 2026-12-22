@@ -517,8 +517,8 @@ class SupabaseVendorService {
       website: row['website'],
       businessPhone: row['business_phone'] as String?,
       businessEmail: row['business_email'] as String?,
-      category: row['category'] as String? ?? 'Other',
-      vendorType: row['vendor_type'] as String? ?? 'Subcontractor',
+      category: row['category'] as String? ?? 'Otros',
+      vendorType: row['vendor_type'] as String? ?? 'Subcontrata',
       tags: tags,
       taxId: row['tax_id'],
       accountNumber: row['account_number'],
@@ -551,26 +551,26 @@ class SupabaseVendorService {
   /// Get specific validation error for better debugging
   String? _getValidationError(Vendor vendor) {
     if (vendor.companyName.trim().isEmpty) {
-      return 'Company name is required';
+      return 'El nombre de la empresa es obligatorio';
     }
     if (vendor.contacts.isEmpty) {
-      return 'At least one contact is required';
+      return 'Se necesita al menos un contacto';
     }
     final primaryCount = vendor.contacts.where((c) => c.isPrimary).length;
     if (primaryCount == 0) {
-      return 'A primary contact is required';
+      return 'Se necesita un contacto principal';
     }
     if (primaryCount > 1) {
-      return 'Only one primary contact is allowed (found $primaryCount)';
+      return 'Solo puede haber un contacto principal (se han encontrado $primaryCount)';
     }
     for (int i = 0; i < vendor.contacts.length; i++) {
       final contactError = vendor.contacts[i].validate();
       if (contactError != null) {
-        return 'Contact ${i + 1}: $contactError';
+        return 'Contacto ${i + 1}: $contactError';
       }
     }
     if (vendor.notes != null && vendor.notes!.length > 2000) {
-      return 'Notes cannot exceed 2000 characters';
+      return 'Las notas no pueden superar los 2000 caracteres';
     }
     return null;
   }

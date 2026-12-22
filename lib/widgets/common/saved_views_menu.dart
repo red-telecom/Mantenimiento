@@ -41,7 +41,7 @@ class SavedViewsMenu extends StatelessWidget {
     final hasActive = activeSavedViewId != null;
     return ViewIconButton(
       icon: hasActive ? Icons.bookmark : Icons.bookmark_border,
-      tooltip: 'Saved views',
+      tooltip: 'Vistas guardadas',
       isSelected: hasActive,
       onTap: () => _open(context),
     );
@@ -119,7 +119,7 @@ class _SavedViewsDialogState extends State<_SavedViewsDialog> {
                   ),
                   const SizedBox(width: 8),
                   const Text(
-                    'Saved views',
+                    'Vistas guardadas',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   const Spacer(),
@@ -137,8 +137,7 @@ class _SavedViewsDialogState extends State<_SavedViewsDialog> {
                   ? const Padding(
                       padding: EdgeInsets.all(AppSpacing.xl),
                       child: Text(
-                        'No saved views yet. Apply some filters or sorting, '
-                        'then tap "Save current view" to create one.',
+                        'Todavía no hay vistas guardadas. Aplica filtros u orden y toca «Guardar vista actual» para crear una.',
                         style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
@@ -194,12 +193,12 @@ class _SavedViewsDialogState extends State<_SavedViewsDialog> {
                         ? widget.onSaveCurrentView
                         : null,
                     icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                    label: const Text('Save current view'),
+                    label: const Text('Guardar vista actual'),
                   ),
                   const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Close'),
+                    child: const Text('Cerrar'),
                   ),
                 ],
               ),
@@ -215,13 +214,13 @@ class _SavedViewsDialogState extends State<_SavedViewsDialog> {
 /// trimmed name, or null if cancelled / empty.
 Future<String?> promptSavedViewName(
   BuildContext context, {
-  String hintText = 'e.g. My active jobs',
+  String hintText = 'p. ej., Mis proyectos activos',
 }) async {
   final controller = TextEditingController();
   return showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Save current view'),
+      title: const Text('Guardar vista actual'),
       content: TextField(
         controller: controller,
         autofocus: true,
@@ -236,7 +235,7 @@ Future<String?> promptSavedViewName(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         FilledButton(
           onPressed: () {
@@ -244,7 +243,7 @@ Future<String?> promptSavedViewName(
             if (trimmed.isEmpty) return;
             Navigator.of(context).pop(trimmed);
           },
-          child: const Text('Save'),
+          child: const Text('Guardar'),
         ),
       ],
     ),

@@ -114,11 +114,11 @@ class _AiScheduleOptimizerCardState extends State<AiScheduleOptimizerCard> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Apply'),
+            child: const Text('Aplicar'),
           ),
         ],
       ),

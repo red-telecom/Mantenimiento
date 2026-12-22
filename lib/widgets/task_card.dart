@@ -558,6 +558,6 @@ class TaskCard extends StatelessWidget {
     if (diff == 1) return 'Tomorrow';
     if (diff == -1) return 'Yesterday';
 
-    return '${date.month}/${date.day}/${date.year}';
+    return '${date.day}/${date.month}/${date.year}';
   }
 }

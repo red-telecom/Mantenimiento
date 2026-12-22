@@ -13,7 +13,7 @@ import 'supabase/holdback_service.dart' show HoldbackSummary;
 ///  * [buildRelease]    — Release of Holdback document: the formal release
 ///    notice for one [HoldbackRelease].
 class HoldbackPdfService {
-  static final _money = NumberFormat.currency(symbol: r'$', decimalDigits: 2);
+  static final _money = NumberFormat.currency(symbol: '€', decimalDigits: 2);
   static final _pct = NumberFormat.decimalPercentPattern(decimalDigits: 1);
   static final _date = DateFormat.yMMMd();
 
@@ -31,7 +31,7 @@ class HoldbackPdfService {
     final doc = pw.Document();
     doc.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.letter,
+        pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(36),
         header: (ctx) => _statementHeader(projectName, customerName),
         build: (ctx) => [
@@ -169,7 +169,7 @@ class HoldbackPdfService {
     final doc = pw.Document();
     doc.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.letter,
+        pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(36),
         header: (ctx) => _releaseHeader(release, projectName, customerName),
         build: (ctx) => [

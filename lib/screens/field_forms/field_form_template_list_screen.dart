@@ -40,13 +40,13 @@ class _FieldFormTemplateListScreenState
         children: [
           ModuleHeader(
             icon: Icons.assignment_outlined,
-            title: 'Field Forms',
+            title: 'Formularios de campo',
             description:
-                'Field-collected inspections, checklists and submissions.',
+                'Inspecciones, listas de comprobación y envíos recogidos en campo.',
             trailing: [
               IconButton(
                 icon: const Icon(Icons.add),
-                tooltip: 'New Template',
+                tooltip: 'Plantilla nueva',
                 onPressed: () => context.push('/field-forms/new'),
               ),
             ],
@@ -54,7 +54,7 @@ class _FieldFormTemplateListScreenState
           _buildSearchAndFilter(context),
           Expanded(
             child: workspaceId == null
-                ? const Center(child: Text('No workspace selected'))
+                ? const Center(child: Text('No hay ningún espacio de trabajo seleccionado'))
                 : StreamBuilder<List<FieldFormTemplate>>(
                     stream: _service.getTemplates(workspaceId),
                     builder: (context, snapshot) {
@@ -92,7 +92,7 @@ class _FieldFormTemplateListScreenState
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/field-forms/new'),
         icon: const Icon(Icons.add),
-        label: const Text('New Template'),
+        label: const Text('Plantilla nueva'),
       ),
     );
   }
@@ -106,7 +106,7 @@ class _FieldFormTemplateListScreenState
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search templates…',
+                hintText: 'Buscar plantillas…',
                 prefixIcon: const Icon(Icons.search, size: 20),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
@@ -127,14 +127,14 @@ class _FieldFormTemplateListScreenState
           ),
           const SizedBox(width: 8),
           PopupMenuButton<FieldFormCategory?>(
-            tooltip: 'Filter by category',
+            tooltip: 'Filtrar por categoría',
             icon: Badge(
               isLabelVisible: _filterCategory != null,
               child: const Icon(Icons.filter_list),
             ),
             onSelected: (cat) => setState(() => _filterCategory = cat),
             itemBuilder: (_) => [
-              const PopupMenuItem(value: null, child: Text('All categories')),
+              const PopupMenuItem(value: null, child: Text('Todas las categorías')),
               ...FieldFormCategory.values.map(
                 (c) => PopupMenuItem(value: c, child: Text(c.displayName)),
               ),
@@ -173,15 +173,15 @@ class _FieldFormTemplateListScreenState
             const SizedBox(height: 16),
             Text(
               noTemplatesAtAll
-                  ? 'No field form templates yet'
-                  : 'No templates match your filters',
+                  ? 'Aún no hay plantillas de formularios de campo'
+                  : 'Ninguna plantilla coincide con los filtros',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             Text(
               noTemplatesAtAll
-                  ? 'Create a template for inspections, completions, safety checklists, and more.'
-                  : 'Try clearing filters or searching something else.',
+                  ? 'Crea una plantilla para inspecciones, finalizaciones, listas de seguridad y mucho más.'
+                  : 'Prueba a borrar los filtros o a buscar otra cosa.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary),
             ),
@@ -190,7 +190,7 @@ class _FieldFormTemplateListScreenState
               ElevatedButton.icon(
                 onPressed: () => context.push('/field-forms/new'),
                 icon: const Icon(Icons.add),
-                label: const Text('Create Template'),
+                label: const Text('Crear plantilla'),
               ),
             ],
           ],
@@ -209,7 +209,7 @@ class _FieldFormTemplateListScreenState
           templateId: template.id, createdBy: userId);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Duplicated "${template.name}"')),
+          SnackBar(content: Text('Se ha duplicado «${template.name}»')),
         );
       }
     } catch (e) {
@@ -225,17 +225,17 @@ class _FieldFormTemplateListScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Delete Template'),
-        content: Text('Delete "${template.name}"? This cannot be undone.'),
+        title: const Text('Eliminar plantilla'),
+        content: Text('¿Eliminar «${template.name}»? No se puede deshacer.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -245,7 +245,7 @@ class _FieldFormTemplateListScreenState
       await _service.deleteTemplate(template.id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Deleted "${template.name}"')),
+          SnackBar(content: Text('Se ha eliminado «${template.name}»')),
         );
       }
     } catch (e) {
@@ -295,7 +295,7 @@ class _TemplateCard extends StatelessWidget {
                 _CategoryChip(template.category),
                 const SizedBox(width: 8),
                 Text(
-                  '${template.fieldCount} field${template.fieldCount == 1 ? '' : 's'}',
+                  '${template.fieldCount} ${template.fieldCount == 1 ? 'campo' : 'campos'}',
                   style:
                       TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
@@ -304,7 +304,7 @@ class _TemplateCard extends StatelessWidget {
                   const Icon(Icons.draw_outlined,
                       size: 14, color: AppColors.textSecondary),
                   const SizedBox(width: 2),
-                  Text('Signatures',
+                  Text('Firmas',
                       style: TextStyle(
                           fontSize: 12, color: AppColors.textSecondary)),
                 ],
@@ -336,13 +336,13 @@ class _TemplateCard extends StatelessWidget {
             }
           },
           itemBuilder: (_) => const [
-            PopupMenuItem(value: 'fill', child: Text('Fill Form')),
-            PopupMenuItem(value: 'edit', child: Text('Edit Template')),
-            PopupMenuItem(value: 'duplicate', child: Text('Duplicate')),
+            PopupMenuItem(value: 'fill', child: Text('Rellenar formulario')),
+            PopupMenuItem(value: 'edit', child: Text('Editar plantilla')),
+            PopupMenuItem(value: 'duplicate', child: Text('Duplicar')),
             PopupMenuDivider(),
             PopupMenuItem(
               value: 'delete',
-              child: Text('Delete', style: TextStyle(color: AppColors.error)),
+              child: Text('Eliminar', style: TextStyle(color: AppColors.error)),
             ),
           ],
         ),

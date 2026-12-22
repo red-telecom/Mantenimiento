@@ -5,9 +5,9 @@ enum CostPlusType {
   String get displayName {
     switch (this) {
       case CostPlusType.percentage:
-        return 'Percentage Fee';
+        return 'Honorarios porcentuales';
       case CostPlusType.fixedFee:
-        return 'Fixed Fee';
+        return 'Honorarios fijos';
     }
   }
 

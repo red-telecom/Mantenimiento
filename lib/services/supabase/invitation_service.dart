@@ -353,7 +353,7 @@ class SupabaseInvitationService {
           .maybeSingle();
 
       final workspaceName =
-          workspaceResponse?['name'] as String? ?? 'Workspace';
+          workspaceResponse?['name'] as String? ?? 'Espacio de trabajo';
 
       // Get inviter name
       final inviterResponse = await _supabase
@@ -365,7 +365,7 @@ class SupabaseInvitationService {
       final inviterName =
           inviterResponse?['display_name'] as String? ??
           inviterResponse?['email'] as String? ??
-          'A team member';
+          'Un miembro del equipo';
 
       // Call edge function
       final session = _supabase.auth.currentSession;

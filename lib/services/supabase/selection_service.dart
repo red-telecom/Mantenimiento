@@ -343,7 +343,7 @@ class SupabaseSelectionService {
     await _supabase.rpc('approve_selection_and_apply_budget', params: {
       'p_selection_id': selectionId,
       'p_option_id': option.id,
-      'p_actor_name': actorName ?? 'Team',
+      'p_actor_name': actorName ?? 'Equipo',
     });
   }
 }

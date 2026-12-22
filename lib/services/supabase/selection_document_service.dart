@@ -102,7 +102,7 @@ class SelectionDocumentService {
         await _supabase.rpc('approve_selection_and_apply_budget', params: {
           'p_selection_id': selectionId,
           'p_option_id': optionId,
-          'p_actor_name': actorName ?? 'Client',
+          'p_actor_name': actorName ?? 'Cliente',
         });
       } catch (_) {
         failed.add(selectionId);

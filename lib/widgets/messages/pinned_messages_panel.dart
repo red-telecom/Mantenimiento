@@ -40,7 +40,7 @@ class PinnedMessagesPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'No pinned messages yet',
+                    'Todavía no hay mensajes fijados',
                     style: TextStyle(
                       fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -48,7 +48,7 @@ class PinnedMessagesPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Long-press any message and choose "Pin to conversation".',
+                    'Mantén pulsado cualquier mensaje y elige «Fijar en la conversación».',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
@@ -84,12 +84,12 @@ class PinnedMessagesPanel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    DateFormat('MMM d').format(m.timestamp),
+                    DateFormat('d MMM').format(m.timestamp),
                     style: const TextStyle(fontSize: 11),
                   ),
                   IconButton(
                     icon: const Icon(Icons.push_pin, size: 18),
-                    tooltip: 'Unpin',
+                    tooltip: 'Desfijar',
                     onPressed: () =>
                         ServiceLocator.messageService.unpinMessage(m.id),
                   ),

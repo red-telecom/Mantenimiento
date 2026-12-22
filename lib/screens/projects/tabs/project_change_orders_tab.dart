@@ -87,7 +87,7 @@ class ProjectChangeOrdersTab extends StatefulWidget {
 }
 
 class _ProjectChangeOrdersTabState extends State<ProjectChangeOrdersTab> {
-  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'USD');
+  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
   final _dateFmt = DateFormat.MMMd();
 
   Stream<List<GeneratedDocument>>? _stream;

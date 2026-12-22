@@ -62,7 +62,7 @@ class _ConversationDetailsPanelState extends State<ConversationDetailsPanel> {
                   children: [
                     _QuickAction(
                       icon: isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-                      label: isPinned ? 'Unpin' : 'Pin',
+                      label: isPinned ? 'Desfijar' : 'Fijar',
                       isActive: isPinned,
                       onTap: () async {
                         final svc = ServiceLocator.messageService;
@@ -83,7 +83,7 @@ class _ConversationDetailsPanelState extends State<ConversationDetailsPanel> {
                       icon: isMuted
                           ? Icons.notifications
                           : Icons.notifications_off_outlined,
-                      label: isMuted ? 'Unmute' : 'Mute',
+                      label: isMuted ? 'Activar sonido' : 'Silenciar',
                       isActive: isMuted,
                       onTap: () async {
                         final svc = ServiceLocator.messageService;
@@ -102,7 +102,7 @@ class _ConversationDetailsPanelState extends State<ConversationDetailsPanel> {
                     ),
                     _QuickAction(
                       icon: isArchived ? Icons.unarchive : Icons.archive_outlined,
-                      label: isArchived ? 'Unarchive' : 'Archive',
+                      label: isArchived ? 'Desarchivar' : 'Archivar',
                       onTap: () async {
                         final svc = ServiceLocator.messageService;
                         if (isArchived) {
@@ -114,20 +114,20 @@ class _ConversationDetailsPanelState extends State<ConversationDetailsPanel> {
                           final confirmed = await showDialog<bool>(
                             context: context,
                             builder: (ctx) => AlertDialog(
-                              title: const Text('Archive conversation?'),
+                              title: const Text('¿Archivar la conversación?'),
                               content: const Text(
-                                'You can unarchive it at any time from the conversation details.',
+                                'Puedes desarchivarla cuando quieras desde los detalles de la conversación.',
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () =>
                                       Navigator.of(ctx).pop(false),
-                                  child: const Text('Cancel'),
+                                  child: const Text('Cancelar'),
                                 ),
                                 FilledButton(
                                   onPressed: () =>
                                       Navigator.of(ctx).pop(true),
-                                  child: const Text('Archive'),
+                                  child: const Text('Archivar'),
                                 ),
                               ],
                             ),
@@ -153,7 +153,7 @@ class _ConversationDetailsPanelState extends State<ConversationDetailsPanel> {
                 child: Row(
                   children: [
                     Text(
-                      'Participants (${conversation.participantIds.length})',
+                      'Participantes (${conversation.participantIds.length})',
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -171,14 +171,14 @@ class _ConversationDetailsPanelState extends State<ConversationDetailsPanel> {
           delegate: SliverChildBuilderDelegate(
             (context, index) {
               final id = conversation.participantIds[index];
-              final name = conversation.participantNames[id] ?? 'Unknown';
+              final name = conversation.participantNames[id] ?? 'Desconocido';
               final isCurrentUser = id == widget.currentUserId;
 
               return ListTile(
                 dense: true,
                 leading: _buildParticipantAvatar(colorScheme, id, name),
                 title: Text(
-                  isCurrentUser ? '$name (you)' : name,
+                  isCurrentUser ? '$name (tú)' : name,
                   style: const TextStyle(fontSize: 13),
                 ),
               );
@@ -204,7 +204,7 @@ class _ConversationDetailsPanelState extends State<ConversationDetailsPanel> {
                       const SizedBox(width: 12),
                       const Expanded(
                         child: Text(
-                          'Shared media & files',
+                          'Archivos y multimedia compartidos',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -235,7 +235,7 @@ class _ConversationDetailsPanelState extends State<ConversationDetailsPanel> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Created ${timeago.format(conversation.createdAt)}',
+                      'Creada ${timeago.format(conversation.createdAt)}',
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textTertiary,
@@ -244,7 +244,7 @@ class _ConversationDetailsPanelState extends State<ConversationDetailsPanel> {
                     if (conversation.scope != 'direct') ...[
                       const SizedBox(height: 4),
                       Text(
-                        'Scope: ${conversation.scope}',
+                        'Ámbito: ${conversation.scope}',
                         style: TextStyle(
                           fontSize: 12,
                           color: AppColors.textTertiary,
@@ -262,7 +262,7 @@ class _ConversationDetailsPanelState extends State<ConversationDetailsPanel> {
 
     if (widget.isModal) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Conversation info')),
+        appBar: AppBar(title: const Text('Información de la conversación')),
         body: content,
       );
     }

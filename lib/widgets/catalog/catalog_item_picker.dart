@@ -4,6 +4,7 @@ import '../../models/catalog/catalog_kind.dart';
 import '../../models/catalog_item.dart';
 import '../../services/supabase/catalog_service.dart';
 import '../../theme/theme.dart';
+import '../../utils/currency_utils.dart';
 
 /// Result handed back from the picker. The chosen [item] is non-null when the
 /// user picked something from the catalog. The optional [unitPrice] override
@@ -186,7 +187,7 @@ class _CatalogItemPickerState extends State<CatalogItemPicker> {
   }
 
   Widget _itemTile(CatalogItem item, ThemeData theme) {
-    final priceText = '\$${item.unitPrice.toStringAsFixed(2)}';
+    final priceText = '${importe(item.unitPrice)}';
     final subtitleParts = <String>[
       if (item.sku?.isNotEmpty == true) 'SKU ${item.sku}',
       if (item.unit?.isNotEmpty == true) 'per ${item.unit}',

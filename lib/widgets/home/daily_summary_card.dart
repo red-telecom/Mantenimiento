@@ -86,7 +86,7 @@ class _DailySummaryCardState extends State<DailySummaryCard> {
   }
 
   String _formatUpdatedAt(DailyAiSummary summary) {
-    return DateFormat('MMM d, yyyy h:mm a').format(summary.generatedAt);
+    return DateFormat('d MMM yyyy HH:mm').format(summary.generatedAt);
   }
 
   @override

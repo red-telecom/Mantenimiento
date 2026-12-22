@@ -97,13 +97,13 @@ class _DesktopInboxLayoutState extends State<DesktopInboxLayout> {
           ? _buildComposePane(
               workspaceId,
               appUser.id,
-              appUser.displayName ?? 'Unknown',
+              appUser.displayName ?? 'Desconocido',
             )
           : _buildConversationPane(
               _selectedConversationId!,
               workspaceId,
               appUser.id,
-              appUser.displayName ?? 'Unknown',
+              appUser.displayName ?? 'Desconocido',
             );
     } else {
       // Split: list on left, thread on right
@@ -116,13 +116,13 @@ class _DesktopInboxLayoutState extends State<DesktopInboxLayout> {
                 ? _buildComposePane(
                     workspaceId,
                     appUser.id,
-                    appUser.displayName ?? 'Unknown',
+                    appUser.displayName ?? 'Desconocido',
                   )
                 : _buildConversationPane(
                     _selectedConversationId!,
                     workspaceId,
                     appUser.id,
-                    appUser.displayName ?? 'Unknown',
+                    appUser.displayName ?? 'Desconocido',
                   ),
           ),
         ],
@@ -135,9 +135,9 @@ class _DesktopInboxLayoutState extends State<DesktopInboxLayout> {
         children: [
           const ModuleHeader(
             icon: Icons.forum_outlined,
-            title: 'Messages',
+            title: 'Mensajes',
             description:
-                'Conversations with teammates, customers and vendors.',
+                'Conversaciones con compañeros, clientes y contratas.',
           ),
           Expanded(child: body),
         ],

@@ -109,7 +109,7 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not load equipment: $e')),
+            SnackBar(content: Text('No se han podido cargar los equipos: $e')),
           );
         }
       }
@@ -147,7 +147,7 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
     if (!_formKey.currentState!.validate()) return;
     if (_assetId == null || _projectId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pick equipment and a job first')),
+        const SnackBar(content: Text('Elige primero el equipo y el proyecto')),
       );
       return;
     }
@@ -195,13 +195,13 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
       if (mounted) {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Save failed: $e')));
+            .showSnackBar(SnackBar(content: Text('No se ha podido guardar: $e')));
       }
     }
   }
 
   String _fmt(DateTime? d) => d == null
-      ? 'Open'
+      ? 'Abierto'
       : '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   @override
@@ -217,7 +217,7 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                isEdit ? 'Edit rental' : 'Start equipment rental',
+                isEdit ? 'Editar alquiler' : 'Iniciar alquiler de equipo',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
@@ -229,8 +229,7 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: const Text(
-                    'No equipment in this workspace yet. Add one from the '
-                    'Assets tab and you can rent it from here.',
+                    'Todavía no hay equipos en este espacio de trabajo. Añade uno en la pestaña Equipos y podrás alquilarlo desde aquí.',
                   ),
                 )
               else if (!_isAssetLeasable(_assetId))
@@ -241,8 +240,7 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: const Text(
-                    'This equipment is not flagged "Available for rental" yet. '
-                    'Saving will turn that on and store the rates below.',
+                    'Este equipo todavía no está marcado como «Disponible para alquiler». Al guardar se marcará y se almacenarán las tarifas indicadas abajo.',
                   ),
                 ),
               const SizedBox(height: 12),
@@ -250,7 +248,7 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
                 initialValue: _assetId,
                 isExpanded: true,
                 decoration: const InputDecoration(
-                  labelText: 'Equipment *',
+                  labelText: 'Equipo *',
                   border: OutlineInputBorder(),
                 ),
                 items: _allAssets
@@ -269,7 +267,7 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
                                   padding:
                                       const EdgeInsets.only(left: 8),
                                   child: Text(
-                                    'not flagged',
+                                    'sin marcar',
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: Theme.of(context)
@@ -292,13 +290,13 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
                     _monthly.text = a.monthlyRentalRate?.toString() ?? '';
                   });
                 },
-                validator: (_) => _assetId == null ? 'Required' : null,
+                validator: (_) => _assetId == null ? 'Obligatorio' : null,
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _projectId,
                 decoration: const InputDecoration(
-                  labelText: 'Job / project *',
+                  labelText: 'Proyecto *',
                   border: OutlineInputBorder(),
                 ),
                 items: _projects
@@ -306,14 +304,14 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
                         DropdownMenuItem(value: p.id, child: Text(p.name)))
                     .toList(),
                 onChanged: (v) => setState(() => _projectId = v),
-                validator: (_) => _projectId == null ? 'Required' : null,
+                validator: (_) => _projectId == null ? 'Obligatorio' : null,
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
                     child: ListTile(
-                      title: const Text('Start date'),
+                      title: const Text('Fecha de inicio'),
                       subtitle: Text(_fmt(_startDate)),
                       trailing: const Icon(Icons.calendar_today),
                       onTap: () => _pickDate(true),
@@ -327,7 +325,7 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: ListTile(
-                      title: const Text('End date'),
+                      title: const Text('Fecha de fin'),
                       subtitle: Text(_fmt(_endDate)),
                       trailing: Wrap(
                         children: [
@@ -356,8 +354,8 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
                     child: TextFormField(
                       controller: _daily,
                       decoration: const InputDecoration(
-                        labelText: 'Daily rate',
-                        prefixText: '\$ ',
+                        labelText: 'Tarifa diaria',
+                        prefixText: '€ ',
                         border: OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.number,
@@ -368,8 +366,8 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
                     child: TextFormField(
                       controller: _weekly,
                       decoration: const InputDecoration(
-                        labelText: 'Weekly',
-                        prefixText: '\$ ',
+                        labelText: 'Semanal',
+                        prefixText: '€ ',
                         border: OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.number,
@@ -380,8 +378,8 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
                     child: TextFormField(
                       controller: _monthly,
                       decoration: const InputDecoration(
-                        labelText: 'Monthly',
-                        prefixText: '\$ ',
+                        labelText: 'Mensual',
+                        prefixText: '€ ',
                         border: OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.number,
@@ -392,10 +390,9 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
               const SizedBox(height: 12),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Bill back to job'),
+                title: const Text('Facturar al proyecto'),
                 subtitle: const Text(
-                  'Closing the rental writes a cost line to the job '
-                  'Financials at the rate above.',
+                  'Al cerrar el alquiler se anota una línea de coste en las finanzas del proyecto con la tarifa anterior.',
                 ),
                 value: _isBillable,
                 onChanged: (v) => setState(() => _isBillable = v),
@@ -404,7 +401,7 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
               TextFormField(
                 controller: _notes,
                 decoration: const InputDecoration(
-                  labelText: 'Notes',
+                  labelText: 'Notas',
                   border: OutlineInputBorder(),
                 ),
                 maxLines: 3,
@@ -416,12 +413,12 @@ class _EquipmentRentalFormState extends State<EquipmentRentalForm> {
                   TextButton(
                     onPressed:
                         _saving ? null : () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
                     onPressed: _saving ? null : _save,
-                    child: Text(isEdit ? 'Save' : 'Start rental'),
+                    child: Text(isEdit ? 'Guardar' : 'Iniciar alquiler'),
                   ),
                 ],
               ),

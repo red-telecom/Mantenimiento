@@ -172,7 +172,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'loading document'),
+              UserFacingError.uiMessage(e, action: 'cargar el documento'),
             ),
           ),
         );
@@ -183,28 +183,28 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
   Future<void> _exportPdf() async {
     if (_document == null || _workspace == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Document not ready for export')),
+        const SnackBar(content: Text('El documento no está listo para exportar')),
       );
       return;
     }
 
     setState(() {
       _isExportingPdf = true;
-      _pdfExportStatus = 'Preparing…';
+      _pdfExportStatus = 'Preparando…';
     });
 
     try {
       // Fetch logo bytes if workspace has an avatar
       Uint8List? logoBytes;
       if (_workspace!.avatarUrl != null && _workspace!.avatarUrl!.isNotEmpty) {
-        if (mounted) setState(() => _pdfExportStatus = 'Loading logo…');
+        if (mounted) setState(() => _pdfExportStatus = 'Cargando logotipo…');
         logoBytes = await PDFService.fetchImageBytes(_workspace!.avatarUrl!);
       }
 
       // Fetch signature image bytes if document is signed
       Uint8List? signatureBytes;
       if (_document!.isSigned && _document!.signatureUrl != null) {
-        if (mounted) setState(() => _pdfExportStatus = 'Loading signature…');
+        if (mounted) setState(() => _pdfExportStatus = 'Cargando firma…');
         signatureBytes = await PDFService.fetchImageBytes(
           _document!.signatureUrl!,
         );
@@ -218,7 +218,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         if (mounted) {
           setState(
             () => _pdfExportStatus =
-                'Loading $photoCount photo${photoCount == 1 ? '' : 's'}…',
+                'Cargando $photoCount ${photoCount == 1 ? 'foto' : 'fotos'}…',
           );
         }
         final allFiles = await _storageService
@@ -230,7 +230,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       }
 
       // Generate PDF
-      if (mounted) setState(() => _pdfExportStatus = 'Generating PDF…');
+      if (mounted) setState(() => _pdfExportStatus = 'Generando PDF…');
       final pdfBytes = await _pdfService.generateDocumentPDF(
         document: _document!,
         workspace: _workspace!,
@@ -246,7 +246,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('PDF exported successfully')),
+          const SnackBar(content: Text('PDF exportado correctamente')),
         );
       }
     } catch (e) {
@@ -254,7 +254,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'exporting PDF'),
+              UserFacingError.uiMessage(e, action: 'exportar el PDF'),
             ),
           ),
         );
@@ -476,8 +476,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ChainNextStep(
             type: DocumentType.invoice,
-            label: 'Create Invoice',
-            hint: 'Bill the customer for this work',
+            label: 'Crear factura',
+            hint: 'Facturar este trabajo al cliente',
             onTap: () => _showQuickConvertDialog(DocumentType.invoice),
             primary: true,
           ),
@@ -488,8 +488,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ChainNextStep(
             type: DocumentType.changeOrder,
-            label: 'Create Change Order',
-            hint: 'Document scope or price changes',
+            label: 'Crear modificación de contrato',
+            hint: 'Cambios de alcance o de precio en el documento',
             onTap: () => _createDerivedDocument(DocumentType.changeOrder),
           ),
         );
@@ -499,8 +499,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ChainNextStep(
             type: DocumentType.requestForBid,
-            label: 'Create RFB',
-            hint: 'Request vendor pricing',
+            label: 'Crear solicitud de oferta',
+            hint: 'Pedir precios a la contrata',
             onTap: () => _createDerivedDocument(DocumentType.requestForBid),
           ),
         );
@@ -515,8 +515,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       steps.add(
         _ChainNextStep(
           type: DocumentType.purchaseOrder,
-          label: 'Convert to PO',
-          hint: 'Accept this bid and issue a purchase order',
+          label: 'Convertir en pedido de compra',
+          hint: 'Aceptar esta oferta y emitir un pedido de compra',
           onTap: () => _createDerivedDocument(DocumentType.purchaseOrder),
           primary: true,
         ),
@@ -530,8 +530,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       steps.add(
         _ChainNextStep(
           type: DocumentType.bill,
-          label: 'Convert to Bill',
-          hint: 'Record the vendor bill for this PO',
+          label: 'Convertir en factura recibida',
+          hint: 'Registrar la factura de la contrata para este pedido',
           onTap: () => _createDerivedDocument(DocumentType.bill),
           primary: true,
         ),
@@ -557,10 +557,10 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ChainNextStep(
             customIcon: Icons.payments_outlined,
-            label: customerPayable ? 'Receive Payment' : 'Pay Bill',
+            label: customerPayable ? 'Registrar cobro' : 'Pagar factura',
             hint: customerPayable
-                ? 'Record a payment received for this invoice'
-                : 'Record a payment made to this vendor',
+                ? 'Registrar un cobro recibido de esta factura'
+                : 'Registrar un pago realizado a esta contrata',
             onTap: () => _showReceivePaymentDialog(document),
             primary: true,
           ),
@@ -580,7 +580,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
     final category = document.documentType.category;
     final isVendorRecipient = category == TemplateCategory.vendorOrder ||
         category == TemplateCategory.vendorBill;
-    final recipientLabel = isVendorRecipient ? 'Vendor' : 'Customer';
+    final recipientLabel = isVendorRecipient ? 'Contrata' : 'Cliente';
     final recipientLower = recipientLabel.toLowerCase();
     final customerPayable = document.documentType == DocumentType.invoice ||
         document.documentType == DocumentType.progressInvoice ||
@@ -601,9 +601,9 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         _ActionNextStep(
           icon: Icons.warning_amber,
           label:
-              'Overdue — $daysOverdue ${daysOverdue == 1 ? 'day' : 'days'} past $label',
+              'Vencida: $daysOverdue ${daysOverdue == 1 ? 'día' : 'días'} de retraso respecto a $label',
           hint:
-              '$label: ${DateFormat('MMM d, yyyy').format(document.dueDate!)}',
+              '$label: ${DateFormat('d MMM yyyy').format(document.dueDate!)}',
           isInfo: true,
         ),
       );
@@ -616,10 +616,10 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       steps.add(
         _ActionNextStep(
           icon: Icons.payments_outlined,
-          label: customerPayable ? 'Awaiting Payment' : 'Payment Due',
+          label: customerPayable ? 'Pendiente de pago' : 'Pago pendiente',
           hint: customerPayable
-              ? 'No customer payment has been recorded'
-              : 'No vendor payment has been recorded',
+              ? 'No se ha registrado ningún pago del cliente'
+              : 'No se ha registrado ningún pago a la contrata',
           onTap: () => _showReceivePaymentDialog(document),
           primary: true,
         ),
@@ -634,8 +634,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       steps.add(
         _ActionNextStep(
           icon: Icons.contact_mail,
-          label: 'No Recipient Email',
-          hint: 'Add a $recipientLower email to send this document',
+          label: 'Sin correo del destinatario',
+          hint: 'Añade un correo de $recipientLower para enviar este documento',
           onTap: () => _editDocument(context, document),
         ),
       );
@@ -649,8 +649,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ActionNextStep(
             icon: Icons.verified,
-            label: 'Approve Document',
-            hint: 'Approve this document internally',
+            label: 'Aprobar documento',
+            hint: 'Aprobar este documento internamente',
             onTap: () => _approveDocument(context),
             primary: true,
           ),
@@ -658,16 +658,16 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ActionNextStep(
             icon: Icons.send,
-            label: 'Send to $recipientLabel',
-            hint: 'Email this document for review or signing',
+            label: 'Enviar a $recipientLabel',
+            hint: 'Enviar este documento por correo para revisarlo o firmarlo',
             onTap: () => _showSendDialog(context),
           ),
         );
         steps.add(
           _ActionNextStep(
             icon: Icons.picture_as_pdf,
-            label: 'Download PDF',
-            hint: 'Export and share a PDF copy',
+            label: 'Descargar PDF',
+            hint: 'Exportar y compartir una copia en PDF',
             onTap: _isExportingPdf ? null : _exportPdf,
           ),
         );
@@ -675,8 +675,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ActionNextStep(
             icon: Icons.send,
-            label: 'Send to $recipientLabel',
-            hint: 'Email this document for review or signing',
+            label: 'Enviar a $recipientLabel',
+            hint: 'Enviar este documento por correo para revisarlo o firmarlo',
             onTap: () => _showSendDialog(context),
             primary: true,
           ),
@@ -684,8 +684,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ActionNextStep(
             icon: Icons.picture_as_pdf,
-            label: 'Download PDF',
-            hint: 'Export and share a PDF copy',
+            label: 'Descargar PDF',
+            hint: 'Exportar y compartir una copia en PDF',
             onTap: _isExportingPdf ? null : _exportPdf,
           ),
         );
@@ -693,24 +693,24 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ActionNextStep(
             icon: Icons.hourglass_top,
-            label: 'Waiting for $recipientLabel',
-            hint: 'Document has been sent and is awaiting a response',
+            label: 'Esperando a $recipientLabel',
+            hint: 'El documento se ha enviado y está pendiente de respuesta',
             isInfo: true,
           ),
         );
         steps.add(
           _ActionNextStep(
             icon: Icons.send,
-            label: 'Resend to $recipientLabel',
-            hint: 'Follow up by resending this document',
+            label: 'Reenviar a $recipientLabel',
+            hint: 'Hacer seguimiento reenviando este documento',
             onTap: () => _showSendDialog(context),
           ),
         );
         steps.add(
           _ActionNextStep(
             icon: Icons.picture_as_pdf,
-            label: 'Download PDF',
-            hint: 'Export and share a PDF copy',
+            label: 'Descargar PDF',
+            hint: 'Exportar y compartir una copia en PDF',
             onTap: _isExportingPdf ? null : _exportPdf,
           ),
         );
@@ -718,24 +718,24 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ActionNextStep(
             icon: Icons.visibility,
-            label: '$recipientLabel Viewed',
-            hint: 'The $recipientLower has opened this document',
+            label: '$recipientLabel: visto',
+            hint: 'Documento abierto por: $recipientLower',
             isInfo: true,
           ),
         );
         steps.add(
           _ActionNextStep(
             icon: Icons.send,
-            label: 'Resend to $recipientLabel',
-            hint: 'Follow up if the $recipientLower hasn\'t responded',
+            label: 'Reenviar a $recipientLabel',
+            hint: 'Haz seguimiento si no hay respuesta de: $recipientLower',
             onTap: () => _showSendDialog(context),
           ),
         );
         steps.add(
           _ActionNextStep(
             icon: Icons.picture_as_pdf,
-            label: 'Download PDF',
-            hint: 'Export and share a PDF copy',
+            label: 'Descargar PDF',
+            hint: 'Exportar y compartir una copia en PDF',
             onTap: _isExportingPdf ? null : _exportPdf,
           ),
         );
@@ -743,18 +743,18 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ActionNextStep(
             icon: Icons.block,
-            label: '$recipientLabel Denied',
+            label: '$recipientLabel: rechazado',
             hint: document.denialReason != null
-                ? 'Reason: ${document.denialReason}'
-                : 'The $recipientLower has denied this document',
+                ? 'Motivo: ${document.denialReason}'
+                : 'Documento rechazado por: $recipientLower',
             isInfo: true,
           ),
         );
         steps.add(
           _ActionNextStep(
             icon: Icons.edit,
-            label: 'Edit Document',
-            hint: 'Revise the document before resending',
+            label: 'Editar documento',
+            hint: 'Revisa el documento antes de reenviarlo',
             onTap: () => _editDocument(context, document),
             primary: true,
           ),
@@ -762,8 +762,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ActionNextStep(
             icon: Icons.send,
-            label: 'Resend to $recipientLabel',
-            hint: 'Send the document again as-is',
+            label: 'Reenviar a $recipientLabel',
+            hint: 'Volver a enviar el documento tal cual',
             onTap: () => _showSendDialog(context),
           ),
         );
@@ -771,16 +771,16 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ActionNextStep(
             icon: Icons.rate_review,
-            label: 'Changes Requested',
-            hint: 'The $recipientLower has requested changes to this document',
+            label: 'Cambios solicitados',
+            hint: 'Cambios solicitados en este documento por: $recipientLower',
             isInfo: true,
           ),
         );
         steps.add(
           _ActionNextStep(
             icon: Icons.edit,
-            label: 'Edit Document',
-            hint: 'Revise the document before resending',
+            label: 'Editar documento',
+            hint: 'Revisa el documento antes de reenviarlo',
             onTap: () => _editDocument(context, document),
             primary: true,
           ),
@@ -788,8 +788,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ActionNextStep(
             icon: Icons.send,
-            label: 'Resend to $recipientLabel',
-            hint: 'Send the document again as-is',
+            label: 'Reenviar a $recipientLabel',
+            hint: 'Volver a enviar el documento tal cual',
             onTap: () => _showSendDialog(context),
           ),
         );
@@ -803,8 +803,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         steps.add(
           _ActionNextStep(
             icon: Icons.mark_email_read,
-            label: 'Bid Received',
-            hint: 'Vendor has submitted a bid — review and apply to budget',
+            label: 'Oferta recibida',
+            hint: 'La contrata ha enviado una oferta: revísala y aplícala al presupuesto',
             isInfo: true,
           ),
         );
@@ -849,7 +849,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                   Icon(Icons.lightbulb_outline, size: 20, color: statusColor),
                   const SizedBox(width: 8),
                   Text(
-                    'Next Steps',
+                    'Siguientes pasos',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
@@ -1006,7 +1006,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Document Workflow',
+                    'Flujo del documento',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           color: chrome.isDark ? chrome.textActive : null,
                         ),
@@ -1025,7 +1025,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () => _showUpdateBudgetDialog(document),
                     icon: const Icon(Icons.sync, size: 18),
-                    label: const Text('Update Budget from Document'),
+                    label: const Text('Actualizar el presupuesto desde el documento'),
                   ),
                 ),
               ],
@@ -1052,12 +1052,12 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
     (String, Color) badge() {
       switch (fulfillment) {
         case PoFulfillment.received:
-          return ('Received', AppColors.successDark);
+          return ('Recibido', AppColors.successDark);
         case PoFulfillment.partial:
-          return ('Partial', AppColors.warningDark);
+          return ('Parcial', AppColors.warningDark);
         case PoFulfillment.none:
         case null:
-          return ('Not received', AppColors.textSecondary);
+          return ('No recibido', AppColors.textSecondary);
       }
     }
 
@@ -1081,7 +1081,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Receiving',
+                    'Recepción',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           color: chrome.isDark ? chrome.textActive : null,
                         ),
@@ -1120,7 +1120,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                           children: [
                             Text(line.name),
                             Text(
-                              'Received ${line.formattedQuantityReceived} of ${line.formattedQuantity}',
+                              'Recibido ${line.formattedQuantityReceived} de ${line.formattedQuantity}',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: AppColors.textSecondary,
@@ -1134,7 +1134,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                             ? null
                             : () => _receivePoLine(document, line),
                         icon: const Icon(Icons.add_box_outlined, size: 18),
-                        label: Text(fullyReceived ? 'Done' : 'Receive'),
+                        label: Text(fullyReceived ? 'Terminada' : 'Recibir'),
                       ),
                     ],
                   ),
@@ -1157,12 +1157,12 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
     final qty = await showDialog<double>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text('Receive ${line.name}'),
+        title: Text('Recibir ${line.name}'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Ordered: ${line.formattedQuantity}'),
-            Text('Already received: ${line.formattedQuantityReceived}'),
+            Text('Pedido: ${line.formattedQuantity}'),
+            Text('Ya recibido: ${line.formattedQuantityReceived}'),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
@@ -1170,7 +1170,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                 decimal: true,
               ),
               decoration: const InputDecoration(
-                labelText: 'Quantity received now',
+                labelText: 'Cantidad recibida ahora',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -1179,12 +1179,12 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(null),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context)
                 .pop(double.tryParse(controller.text.trim())),
-            child: const Text('Receive'),
+            child: const Text('Recibir'),
           ),
         ],
       ),
@@ -1199,13 +1199,13 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       if (mounted) await _loadDocument();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Received ${qty.toString()} × ${line.name}')),
+          SnackBar(content: Text('Recibido: ${qty.toString()} × ${line.name}')),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to receive: $e')),
+          SnackBar(content: Text('No se ha podido registrar la recepción: $e')),
         );
       }
     }
@@ -1259,7 +1259,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
   }) {
     final chrome = ChromeColors.of(context);
     final statusColor = _getStatusColor(doc.status);
-    final dateStr = DateFormat('MMM d').format(doc.createdAt);
+    final dateStr = DateFormat('d MMM').format(doc.createdAt);
     final isInactive = doc.status == DocumentStatus.draft && !isCurrent;
 
     return Padding(
@@ -1466,7 +1466,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
   }) {
     final chrome = ChromeColors.of(context);
     final paidColor = AppColors.success;
-    final dateStr = DateFormat('MMM d').format(doc.paidDate!);
+    final dateStr = DateFormat('d MMM').format(doc.paidDate!);
 
     return Padding(
       padding: EdgeInsets.only(left: depth * 22.0, bottom: 4),
@@ -1505,7 +1505,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Payment received',
+                      'Cobro recibido',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -1536,7 +1536,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
   Future<void> _showReceivePaymentDialog(GeneratedDocument document) async {
     final isVendorPayable = document.documentType == DocumentType.bill ||
         document.documentType == DocumentType.expense;
-    final currency = _workspace?.currencyCode ?? 'USD';
+    final currency = _workspace?.currencyCode ?? 'EUR';
     final balance = (document.totalAmount - document.amountPaid)
         .clamp(0.0, double.infinity);
     final result = await showDialog<
@@ -1549,8 +1549,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         })>(
       context: context,
       builder: (ctx) => _ReceivePaymentDialog(
-        title: isVendorPayable ? 'Record Vendor Payment' : 'Receive Payment',
-        amountLabel: isVendorPayable ? 'Amount to Pay' : 'Amount',
+        title: isVendorPayable ? 'Registrar pago a la contrata' : 'Registrar cobro',
+        amountLabel: isVendorPayable ? 'Importe a pagar' : 'Importe',
         existingDate: document.paidDate,
         existingMethod: document.paymentMethod,
         existingReference: document.paymentReference,
@@ -1605,7 +1605,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Failed to ${removing ? 'remove' : 'record'} payment: $e',
+              'No se ha podido ${removing ? 'quitar' : 'registrar'} el pago: $e',
             ),
           ),
         );
@@ -1626,7 +1626,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Failed to update: $e')));
+        ).showSnackBar(SnackBar(content: Text('No se ha podido actualizar: $e')));
       }
     }
   }
@@ -1636,7 +1636,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
     ProjectInvoiceSummary summary,
   ) {
     final chrome = ChromeColors.of(context);
-    final currencyCode = _workspace?.currencyCode ?? 'USD';
+    final currencyCode = _workspace?.currencyCode ?? 'EUR';
     String fmt(double amount) =>
         CurrencyUtils.formatCurrency(amount, currencyCode);
 
@@ -1678,8 +1678,8 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                   const SizedBox(width: 8),
                   Text(
                     document.documentType == DocumentType.progressInvoice
-                        ? 'Progress Billing Summary'
-                        : 'Billing Summary',
+                        ? 'Resumen de certificaciones'
+                        : 'Resumen de facturación',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           color: chrome.isDark ? chrome.textActive : null,
                         ),
@@ -1689,13 +1689,13 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
               const SizedBox(height: 16),
 
               _billingSummaryRow(
-                'Approved Contract Amount',
+                'Importe del contrato aprobado',
                 fmt(summary.approvedAmount),
                 chrome: chrome,
               ),
               const SizedBox(height: 8),
               _billingSummaryRow(
-                'Previously Invoiced',
+                'Facturado anteriormente',
                 summary.previouslyInvoiced > 0
                     ? '-${fmt(summary.previouslyInvoiced)}'
                     : fmt(0),
@@ -1706,7 +1706,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
               ),
               const SizedBox(height: 8),
               _billingSummaryRow(
-                'This Invoice',
+                'Esta factura',
                 fmt(thisInvoice),
                 chrome: chrome,
                 bold: true,
@@ -1714,7 +1714,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
               if (depositAmount > 0) ...[
                 const SizedBox(height: 8),
                 _billingSummaryRow(
-                  'Less Deposit${appliedDeposit?.documentNumber != null ? ' (${appliedDeposit!.documentNumber})' : ''}',
+                  'Menos anticipo${appliedDeposit?.documentNumber != null ? ' (${appliedDeposit!.documentNumber})' : ''}',
                   '-${fmt(depositAmount)}',
                   chrome: chrome,
                   valueColor: AppColors.textSecondary,
@@ -1722,7 +1722,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
               ],
               Divider(height: 20, color: chrome.isDark ? chrome.divider : null),
               _billingSummaryRow(
-                'Remaining to Invoice',
+                'Pendiente de facturar',
                 fmt(remaining.clamp(0, double.infinity)),
                 chrome: chrome,
                 bold: true,
@@ -1735,14 +1735,14 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
               if (document.amountPaid > 0 || document.paidDate != null) ...[
                 const SizedBox(height: 8),
                 _billingSummaryRow(
-                  'Paid to Date',
+                  'Pagado hasta la fecha',
                   fmt(document.amountPaid),
                   chrome: chrome,
                   valueColor: AppColors.success,
                 ),
                 const SizedBox(height: 8),
                 _billingSummaryRow(
-                  'Balance Due',
+                  'Saldo pendiente',
                   fmt((document.totalAmount - document.amountPaid)
                       .clamp(0, double.infinity)),
                   chrome: chrome,
@@ -1823,7 +1823,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
     String Function(double) fmt, {
     bool canEdit = true,
   }) {
-    final label = deposit?.documentNumber ?? 'Deposit';
+    final label = deposit?.documentNumber ?? 'Anticipo';
     final amount =
         (document.metadata['applied_deposit_amount'] as num?)?.toDouble() ?? 0;
     return Row(
@@ -1832,7 +1832,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            '$label applied (${fmt(amount)})',
+            '$label aplicado (${fmt(amount)})',
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
           ),
         ),
@@ -1840,7 +1840,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
           TextButton.icon(
             onPressed: () => _removeDeposit(document),
             icon: const Icon(Icons.close, size: 16),
-            label: const Text('Remove'),
+            label: const Text('Quitar'),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.error,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
@@ -1861,7 +1861,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       child: OutlinedButton.icon(
         onPressed: () => _showApplyDepositDialog(document, deposits, fmt),
         icon: const Icon(Icons.account_balance_wallet, size: 18),
-        label: const Text('Apply Deposit'),
+        label: const Text('Aplicar anticipo'),
       ),
     );
   }
@@ -1882,7 +1882,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
               color: AppColors.primary,
             ),
             const SizedBox(width: 10),
-            const Text('Apply Deposit'),
+            const Text('Aplicar anticipo'),
           ],
         ),
         content: SizedBox(
@@ -1891,14 +1891,14 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Select a deposit to apply to this invoice.',
+                'Selecciona un anticipo para aplicarlo a esta factura.',
                 style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 16),
               ...deposits.map(
                 (d) => ListTile(
                   leading: const Icon(Icons.account_balance_wallet),
-                  title: Text(d.documentNumber ?? 'Deposit'),
+                  title: Text(d.documentNumber ?? 'Anticipo'),
                   subtitle: Text(fmt(d.amount)),
                   trailing: const Icon(Icons.chevron_right),
                   shape: RoundedRectangleBorder(
@@ -1911,7 +1911,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   child: Text(
-                    'No deposits available for this project.',
+                    'No hay anticipos disponibles para este proyecto.',
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ),
@@ -1921,7 +1921,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
         ],
       ),
@@ -1947,7 +1947,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Failed to apply deposit: $e')));
+        ).showSnackBar(SnackBar(content: Text('No se ha podido aplicar el anticipo: $e')));
       }
     }
   }
@@ -1963,7 +1963,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Failed to remove deposit: $e')));
+        ).showSnackBar(SnackBar(content: Text('No se ha podido quitar el anticipo: $e')));
       }
     }
   }
@@ -1987,7 +1987,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
     if (docAmounts.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No budget item amounts to update')),
+          const SnackBar(content: Text('No hay importes de partidas del presupuesto que actualizar')),
         );
       }
       return;
@@ -2003,7 +2003,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load budget items: $e')),
+          SnackBar(content: Text('No se han podido cargar las partidas del presupuesto: $e')),
         );
       }
       return;
@@ -2018,7 +2018,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         document.documentType == DocumentType.vendorCredit ||
         document.documentType == DocumentType.expense ||
         document.documentType == DocumentType.vendorRefund;
-    final fieldLabel = isVendorDoc ? 'Committed Cost' : 'Approved Price';
+    final fieldLabel = isVendorDoc ? 'Coste comprometido' : 'Precio aprobado';
 
     // Build diff items — only show items where amounts differ
     final diffs = <_BudgetDiffItem>[];
@@ -2041,7 +2041,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
     if (diffs.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Budget items are already up to date')),
+          const SnackBar(content: Text('Las partidas del presupuesto ya están actualizadas')),
         );
       }
       return;
@@ -2069,7 +2069,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Updated ${selectedDiffs.length} budget item${selectedDiffs.length == 1 ? '' : 's'}',
+              '${selectedDiffs.length == 1 ? 'Actualizada' : 'Actualizadas'} ${selectedDiffs.length} ${selectedDiffs.length == 1 ? 'partida' : 'partidas'} del presupuesto',
             ),
           ),
         );
@@ -2078,7 +2078,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Failed to update budget: $e')));
+        ).showSnackBar(SnackBar(content: Text('No se ha podido actualizar el presupuesto: $e')));
       }
     }
   }
@@ -2098,7 +2098,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'No default ${targetType.displayName} template found. Create one in Templates.',
+              'No se ha encontrado ninguna plantilla predeterminada de ${targetType.displayName}. Crea una en Plantillas.',
             ),
           ),
         );
@@ -2168,7 +2168,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
 
     try {
       final now = DateTime.now();
-      final dateFormat = DateFormat('MM/dd/yyyy');
+      final dateFormat = DateFormat('dd/MM/yyyy');
       final dateSuffix = now.millisecondsSinceEpoch.toString().substring(7);
 
       // Carry forward visible line items from source
@@ -2195,7 +2195,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
           'day': now.day.toString(),
           'month': DateFormat('MMMM').format(now),
           'year': now.year.toString(),
-          'time': DateFormat('hh:mm a').format(now),
+          'time': DateFormat('HH:mm').format(now),
         },
         'user': {
           'name': authProvider.appUser?.displayName ?? '',
@@ -2264,10 +2264,9 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         preparedBy: preparedBy,
         preparedFor: source.preparedFor,
         footerContent: source.footerContent,
-        emailSubject: '${targetType.displayName} for your review',
+        emailSubject: '${targetType.displayName} para tu revisión',
         emailMessage:
-            'Please review and sign the attached document at your earliest convenience.\n\n'
-            'Click the link below to view and sign the document.',
+            'Revisa y firma el documento adjunto en cuanto puedas.\n\nPulsa el enlace de abajo para ver y firmar el documento.',
         budgetItemAmounts: source.budgetItemAmounts,
         lineItems: lineItems,
         lineItemVisibility: source.lineItemVisibility,
@@ -2289,7 +2288,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '${targetType.displayName} created from ${source.templateName}',
+              '${targetType.displayName}: documento creado a partir de ${source.templateName}',
             ),
           ),
         );
@@ -2302,7 +2301,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
             content: Text(
               UserFacingError.uiMessage(
                 e,
-                action: 'creating ${targetType.displayName}',
+                action: 'crear ${targetType.displayName}',
               ),
             ),
           ),
@@ -2329,7 +2328,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'No default ${targetType.displayName} template found. Create one in Templates.',
+                'No se ha encontrado ninguna plantilla predeterminada de ${targetType.displayName}. Crea una en Plantillas.',
               ),
             ),
           );
@@ -2370,7 +2369,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Could not start conversion: $e')));
+      ).showSnackBar(SnackBar(content: Text('No se ha podido iniciar la conversión: $e')));
     }
   }
 
@@ -2382,32 +2381,25 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         if (document.status == DocumentStatus.pending)
           IconButton(
             icon: const Icon(Icons.verified),
-            tooltip: 'Approve Document',
+            tooltip: 'Aprobar documento',
             onPressed: () => _approveDocument(context),
           ),
         IconButton(
           icon: const Icon(Icons.edit),
-          tooltip: 'Edit Document',
+          tooltip: 'Editar documento',
           onPressed: () => _editDocument(context, document),
         ),
         IconButton(
           icon: const Icon(Icons.draw),
-          tooltip: 'Sign Document',
+          tooltip: 'Firmar documento',
           onPressed: () => _showSignatureDialog(context),
         ),
         IconButton(
           icon: const Icon(Icons.send),
-          tooltip: 'Send',
+          tooltip: 'Enviar',
           onPressed: () => _showSendDialog(context),
         ),
       ],
-      if (_linkedBudgetItems.isNotEmpty && document.projectId != null)
-        IconButton(
-          icon: const Icon(Icons.table_view),
-          tooltip: 'Open $_projectTerminologySingular Budget',
-          onPressed: () =>
-              context.push('/projects/${document.projectId}/budget'),
-        ),
       IconButton(
         icon: _isExportingPdf
             ? const SizedBox(
@@ -2416,7 +2408,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : const Icon(Icons.picture_as_pdf),
-        tooltip: _isExportingPdf ? _pdfExportStatus : 'Export PDF',
+        tooltip: _isExportingPdf ? _pdfExportStatus : 'Exportar PDF',
         onPressed: _isExportingPdf ? null : _exportPdf,
       ),
       PopupMenuButton<String>(
@@ -2434,7 +2426,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
               children: [
                 Icon(Icons.delete, size: 20, color: AppColors.error),
                 SizedBox(width: 12),
-                Text('Delete', style: TextStyle(color: AppColors.error)),
+                Text('Eliminar', style: TextStyle(color: AppColors.error)),
               ],
             ),
           ),
@@ -2518,7 +2510,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Created ${document.formattedCreatedAt}',
+              'Creado el ${document.formattedCreatedAt}',
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
@@ -2604,7 +2596,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
               ),
               const SizedBox(width: 10),
               const Text(
-                'Workflow & details',
+                'Flujo y detalles',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -2619,11 +2611,11 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
               Card(
                 margin: EdgeInsets.zero,
                 child: SwitchListTile(
-                  title: const Text('Exclude from Budget'),
+                  title: const Text('Excluir del presupuesto'),
                   subtitle: Text(
                     document.excludeFromBudget
-                        ? 'This document is excluded from budget calculations'
-                        : 'This document contributes to budget totals',
+                        ? 'Este documento está excluido de los cálculos del presupuesto'
+                        : 'Este documento cuenta en los totales del presupuesto',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -2718,11 +2710,11 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
           padding: const EdgeInsets.only(bottom: 16),
           child: Card(
             child: SwitchListTile(
-              title: const Text('Exclude from Budget'),
+              title: const Text('Excluir del presupuesto'),
               subtitle: Text(
                 document.excludeFromBudget
-                    ? 'This document is excluded from budget calculations'
-                    : 'This document contributes to budget totals',
+                    ? 'Este documento está excluido de los cálculos del presupuesto'
+                    : 'Este documento cuenta en los totales del presupuesto',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
@@ -2779,14 +2771,14 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       footerContent: document.footerContent,
       showSignaturePlaceholder: false,
       collectTax: document.collectTax,
-      taxName: document.taxName ?? 'Tax',
+      taxName: document.taxName ?? 'IVA',
       taxRate: document.taxRate,
       discountAmount: document.discountAmount,
       depositAmount:
           (document.metadata['applied_deposit_amount'] as num?)?.toDouble() ??
               0,
       depositLabel: document.metadata['applied_deposit_document_id'] != null
-          ? 'Less Deposit'
+          ? 'Menos anticipo'
           : null,
       retainagePercent: document.retainagePercent,
       retainageAmount: document.retainageAmount,
@@ -2834,7 +2826,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Created ${document.formattedCreatedAt}',
+                        'Creado el ${document.formattedCreatedAt}',
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 12,
@@ -2845,7 +2837,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                   if (document.sentTo != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'Sent to ${document.preparedFor?.name ?? document.sentTo} on ${document.formattedSentAt}',
+                      'Enviado a ${document.preparedFor?.name ?? document.sentTo} el ${document.formattedSentAt}',
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,
@@ -2855,7 +2847,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                   if (document.isApproved) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'Approved by ${document.approvedBy} on ${document.formattedApprovedAt}',
+                      'Aprobado por ${document.approvedBy} el ${document.formattedApprovedAt}',
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,
@@ -2867,7 +2859,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                       document.signedAt != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'Signed by ${document.signedByName} on ${document.formattedSignedAt}',
+                      'Firmado por ${document.signedByName} el ${document.formattedSignedAt}',
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,
@@ -2896,7 +2888,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                 Icon(Icons.verified, color: AppColors.successDark),
                 const SizedBox(width: 8),
                 Text(
-                  'Document Signed',
+                  'Documento firmado',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: AppColors.successDark,
@@ -2914,7 +2906,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Signed by:',
+                        'Firmado por:',
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 12,
@@ -2922,7 +2914,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        document.signedByName ?? 'Unknown',
+                        document.signedByName ?? 'Desconocido',
                         style: const TextStyle(fontWeight: FontWeight.w500),
                       ),
                       if (document.signedByEmail != null) ...[
@@ -2937,7 +2929,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                       ],
                       const SizedBox(height: 8),
                       Text(
-                        'Date: ${document.formattedSignedAt}',
+                        'Fecha: ${document.formattedSignedAt}',
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 12,
@@ -2989,11 +2981,11 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
 
     if (_document == null) {
       if (widget.embedded) {
-        return const Center(child: Text('Document not found'));
+        return const Center(child: Text('No se ha encontrado el documento'));
       }
       return Scaffold(
-        appBar: AppBar(title: const Text('Document Not Found')),
-        body: const Center(child: Text('Document not found')),
+        appBar: AppBar(title: const Text('Documento no encontrado')),
+        body: const Center(child: Text('No se ha encontrado el documento')),
       );
     }
 
@@ -3053,7 +3045,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                       children: [
                         CircularProgressIndicator(),
                         SizedBox(height: 16),
-                        Text('Signing document...'),
+                        Text('Firmando documento...'),
                       ],
                     ),
                   ),
@@ -3080,7 +3072,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                 IconButton(
                   icon: const Icon(Icons.arrow_back),
                   onPressed: widget.onBack,
-                  tooltip: 'Back to documents',
+                  tooltip: 'Volver a documentos',
                 ),
                 if (widget.onToggleExpand != null)
                   IconButton(
@@ -3091,7 +3083,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
                       size: 18,
                     ),
                     onPressed: widget.onToggleExpand,
-                    tooltip: widget.isExpanded ? 'Collapse' : 'Expand',
+                    tooltip: widget.isExpanded ? 'Contraer' : 'Expandir',
                   ),
                 Expanded(
                   child: Text(
@@ -3120,9 +3112,9 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
     try {
       await SignatureDialog.show(
         context,
-        title: 'Sign Document',
+        title: 'Firmar documento',
         disclaimer:
-            'By signing, you agree to the terms and conditions outlined in this document.',
+            'Al firmar, aceptas los términos y condiciones descritos en este documento.',
         onSign: (name, email, pngBytes) async {
           final signatureUrl = await _uploadSignature(pngBytes);
 
@@ -3148,14 +3140,14 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
           await _loadDocument();
 
           if (mounted) {
-            String message = 'Document signed successfully!';
+            String message = 'Documento firmado correctamente';
             if (preSignStatus != null && preSignStatus.isPipeline) {
               try {
                 final project = await _projectService.getProject(projectId!);
                 if (project != null &&
                     project.status == ProjectStatus.awarded) {
                   message =
-                      'Document signed — ${project.name} updated to Awarded';
+                      'Documento firmado: ${project.name} pasa a Adjudicado';
                 }
               } catch (_) {}
             }
@@ -3173,7 +3165,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'signing document'),
+              UserFacingError.uiMessage(e, action: 'firmar el documento'),
             ),
           ),
         );
@@ -3188,7 +3180,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
     final workspaceId = authProvider.appUser?.currentWorkspaceId;
 
     if (workspaceId == null) {
-      throw Exception('No workspace selected');
+      throw Exception('No hay ningún espacio de trabajo seleccionado');
     }
 
     return await _storageService.uploadSignature(
@@ -3212,14 +3204,14 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Document approved')));
+        ).showSnackBar(const SnackBar(content: Text('Documento aprobado')));
         await _loadDocument();
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Error approving document: $e')));
+        ).showSnackBar(SnackBar(content: Text('Error al aprobar el documento: $e')));
       }
     }
   }
@@ -3262,7 +3254,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
       );
       await _loadDocument();
       if (mounted) {
-        String snackMessage = 'Document sent to $email';
+        String snackMessage = 'Documento enviado a $email';
         // Check if project was auto-advanced to Proposal Sent
         if (preSendStatus != null &&
             (preSendStatus == ProjectStatus.lead ||
@@ -3272,7 +3264,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
             if (project != null &&
                 project.status == ProjectStatus.proposalSent) {
               snackMessage =
-                  'Document sent — ${project.name} updated to Proposal Sent';
+                  'Documento enviado: ${project.name} pasa a Propuesta enviada';
             }
           } catch (_) {}
         }
@@ -3288,7 +3280,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'sending document'),
+              UserFacingError.uiMessage(e, action: 'enviar el documento'),
             ),
           ),
         );
@@ -3307,17 +3299,17 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Document'),
-        content: const Text('Are you sure you want to delete this document?'),
+        title: const Text('Eliminar documento'),
+        content: const Text('¿Seguro que quieres eliminar este documento?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -3329,7 +3321,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
         if (context.mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(const SnackBar(content: Text('Document deleted')));
+          ).showSnackBar(const SnackBar(content: Text('Documento eliminado')));
           if (widget.embedded && widget.onBack != null) {
             widget.onBack!();
           } else if (GoRouter.of(context).canPop()) {
@@ -3343,7 +3335,7 @@ class _DocumentDetailScreenState extends State<DocumentDetailScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'deleting document'),
+                UserFacingError.uiMessage(e, action: 'eliminar el documento'),
               ),
             ),
           );
@@ -3364,7 +3356,7 @@ class _LinkedBudgetItemDisplay {
     required this.amount,
   });
 
-  String get formattedAmount => '\$${amount.toStringAsFixed(2)}';
+  String get formattedAmount => '${importe(amount)}';
 }
 
 class _BudgetDiffItem {
@@ -3422,7 +3414,7 @@ class _UpdateBudgetDialogState extends State<_UpdateBudgetDialog> {
     final selectedCount = _diffs.where((d) => d.selected).length;
 
     return AlertDialog(
-      title: const Text('Update Budget Items'),
+      title: const Text('Actualizar partidas del presupuesto'),
       content: SizedBox(
         width: 500,
         child: Column(
@@ -3430,8 +3422,7 @@ class _UpdateBudgetDialogState extends State<_UpdateBudgetDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'The following budget items have different amounts in this document. '
-              'Select which items to update.',
+              'Las siguientes partidas del presupuesto tienen importes distintos en este documento. Selecciona las que quieras actualizar.',
               style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 16),
@@ -3444,7 +3435,7 @@ class _UpdateBudgetDialogState extends State<_UpdateBudgetDialog> {
                   const Expanded(
                     flex: 3,
                     child: Text(
-                      'Item',
+                      'Elemento',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 12,
@@ -3454,7 +3445,7 @@ class _UpdateBudgetDialogState extends State<_UpdateBudgetDialog> {
                   Expanded(
                     flex: 2,
                     child: Text(
-                      'Current ${widget.fieldLabel}',
+                      '${widget.fieldLabel} actual',
                       textAlign: TextAlign.right,
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
@@ -3466,7 +3457,7 @@ class _UpdateBudgetDialogState extends State<_UpdateBudgetDialog> {
                   const Expanded(
                     flex: 2,
                     child: Text(
-                      'Document Amount',
+                      'Importe del documento',
                       textAlign: TextAlign.right,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
@@ -3557,7 +3548,7 @@ class _UpdateBudgetDialogState extends State<_UpdateBudgetDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         FilledButton(
           onPressed: selectedCount == 0
@@ -3566,7 +3557,7 @@ class _UpdateBudgetDialogState extends State<_UpdateBudgetDialog> {
                     context,
                   ).pop(_diffs.where((d) => d.selected).toList()),
           child: Text(
-            'Update $selectedCount item${selectedCount == 1 ? '' : 's'}',
+            'Actualizar $selectedCount ${selectedCount == 1 ? 'partida' : 'partidas'}',
           ),
         ),
       ],
@@ -3657,7 +3648,7 @@ class _QuickConvertDialogState extends State<_QuickConvertDialog> {
         children: [
           Icon(Icons.receipt_long, size: 22, color: AppColors.primary),
           const SizedBox(width: 10),
-          Expanded(child: Text('Create ${widget.targetType.displayName}')),
+          Expanded(child: Text('Crear ${widget.targetType.displayName}')),
         ],
       ),
       content: SizedBox(
@@ -3678,7 +3669,7 @@ class _QuickConvertDialogState extends State<_QuickConvertDialog> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'From',
+                    'De',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -3700,21 +3691,21 @@ class _QuickConvertDialogState extends State<_QuickConvertDialog> {
 
             // Summary rows
             if (widget.customerName.isNotEmpty)
-              _summaryRow('Customer', widget.customerName),
+              _summaryRow('Cliente', widget.customerName),
             if (widget.projectName.isNotEmpty)
               _summaryRow(_projectTerminologySingular, widget.projectName),
             _summaryRow(
-              'Line items',
-              '${widget.lineItemCount} item${widget.lineItemCount == 1 ? '' : 's'}',
+              'Conceptos',
+              '${widget.lineItemCount} ${widget.lineItemCount == 1 ? 'artículo' : 'artículos'}',
             ),
-            _summaryRow('Template', widget.templateName),
+            _summaryRow('Plantilla', widget.templateName),
             const Divider(height: 24),
 
             // Financial summary
             _summaryRow('Subtotal', _fmt(widget.subtotal)),
             if (widget.taxAmount > 0)
               _summaryRow(
-                'Tax (${source.taxName ?? 'Tax'} ${source.taxRate.toStringAsFixed(1)}%)',
+                '${source.taxName ?? 'IVA'} (${source.taxRate.toStringAsFixed(1)} %)',
                 _fmt(widget.taxAmount),
               ),
             Padding(
@@ -3764,14 +3755,14 @@ class _QuickConvertDialogState extends State<_QuickConvertDialog> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Due Date',
+                            'Fecha límite',
                             style: TextStyle(
                               fontSize: 11,
                               color: AppColors.textSecondary,
                             ),
                           ),
                           Text(
-                            DateFormat('MMM d, yyyy').format(_dueDate),
+                            DateFormat('d MMM yyyy').format(_dueDate),
                             style: const TextStyle(fontSize: 14),
                           ),
                         ],
@@ -3790,14 +3781,14 @@ class _QuickConvertDialogState extends State<_QuickConvertDialog> {
           onPressed: () => Navigator.of(
             context,
           ).pop(_QuickConvertResult(customize: true, dueDate: _dueDate)),
-          child: const Text('Customize...'),
+          child: const Text('Personalizar...'),
         ),
         FilledButton.icon(
           onPressed: () => Navigator.of(
             context,
           ).pop(_QuickConvertResult(customize: false, dueDate: _dueDate)),
           icon: const Icon(Icons.receipt_long, size: 18),
-          label: Text('Create ${widget.targetType.displayName}'),
+          label: Text('Crear ${widget.targetType.displayName}'),
         ),
       ],
     );
@@ -3918,12 +3909,12 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
   bool _isUploading = false;
 
   static const _methods = [
-    'Cash',
-    'Check',
-    'Bank Transfer',
-    'Credit Card',
-    'E-Transfer',
-    'Other',
+    'Efectivo',
+    'Cheque',
+    'Transferencia bancaria',
+    'Tarjeta de crédito',
+    'Transferencia electrónica',
+    'Otros',
   ];
 
   @override
@@ -3964,7 +3955,7 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
       return normalized.substring(slashIndex + 1);
     }
 
-    return 'Attachment';
+    return 'Adjunto';
   }
 
   Future<void> _pickAndUploadFile() async {
@@ -4008,7 +3999,7 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
         setState(() => _isUploading = false);
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Failed to upload file: $e')));
+        ).showSnackBar(SnackBar(content: Text('No se ha podido subir el archivo: $e')));
       }
     }
   }
@@ -4030,13 +4021,12 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
     final raw = _amountController.text.trim().replaceAll(',', '');
     final amount = double.tryParse(raw);
     if (amount == null || amount <= 0) {
-      setState(() => _amountError = 'Enter a valid amount.');
+      setState(() => _amountError = 'Introduce un importe válido.');
       return;
     }
     if (amount > widget.balance + 0.005) {
       setState(
-        () => _amountError = 'Amount exceeds the outstanding balance '
-            '(${CurrencyUtils.formatCurrency(widget.balance, widget.currencyCode)}).',
+        () => _amountError = 'El importe supera el saldo pendiente (${CurrencyUtils.formatCurrency(widget.balance, widget.currencyCode)}).',
       );
       return;
     }
@@ -4062,10 +4052,7 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
           children: [
             if (widget.amountPaid > 0) ...[
               Text(
-                'Already paid '
-                '${CurrencyUtils.formatCurrency(widget.amountPaid, widget.currencyCode)}'
-                ' of '
-                '${CurrencyUtils.formatCurrency(widget.totalAmount, widget.currencyCode)}',
+                'Ya se han pagado ${CurrencyUtils.formatCurrency(widget.amountPaid, widget.currencyCode)} de ${CurrencyUtils.formatCurrency(widget.totalAmount, widget.currencyCode)}',
                 style: TextStyle(
                   fontSize: 12,
                   color: Theme.of(context).hintColor,
@@ -4075,8 +4062,7 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
             ],
             if (widget.balance > 0.005) ...[
               Text(
-                '${widget.amountLabel} — balance '
-                '${CurrencyUtils.formatCurrency(widget.balance, widget.currencyCode)}',
+                '${widget.amountLabel}: saldo ${CurrencyUtils.formatCurrency(widget.balance, widget.currencyCode)}',
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
@@ -4097,8 +4083,7 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
                   ),
                   errorText: _amountError,
                   helperText:
-                      'Leave as the balance to pay in full, or enter a partial '
-                      'amount.',
+                      'Deja el saldo para pagarlo todo o introduce un importe parcial.',
                 ),
                 onChanged: (_) {
                   if (_amountError != null) {
@@ -4108,7 +4093,7 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
               ),
             ] else
               Text(
-                'Paid in full.',
+                'Pagado por completo.',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -4117,7 +4102,7 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
               ),
             const SizedBox(height: 16),
             const Text(
-              'Payment Date',
+              'Fecha de pago',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 6),
@@ -4145,21 +4130,21 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
                   children: [
                     const Icon(Icons.calendar_today, size: 16),
                     const SizedBox(width: 8),
-                    Text(DateFormat('MMM d, yyyy').format(_selectedDate)),
+                    Text(DateFormat('d MMM yyyy').format(_selectedDate)),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 16),
             const Text(
-              'Payment Method (optional)',
+              'Forma de pago (opcional)',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
               borderRadius: AppRadius.cardRadius,
               initialValue: _selectedMethod,
-              hint: const Text('Select method'),
+              hint: const Text('Seleccionar forma de pago'),
               decoration: InputDecoration(
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md,
@@ -4177,14 +4162,14 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Reference # (optional)',
+              'N.º de referencia (opcional)',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 6),
             TextField(
               controller: _referenceController,
               decoration: InputDecoration(
-                hintText: 'e.g. Check #, Wire transfer ID',
+                hintText: 'p. ej., n.º de cheque o ID de transferencia',
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md,
                   vertical: 10,
@@ -4197,7 +4182,7 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Attachment (optional)',
+              'Adjunto (opcional)',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 6),
@@ -4219,7 +4204,7 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                     SizedBox(width: 8),
-                    Text('Uploading...'),
+                    Text('Subiendo...'),
                   ],
                 ),
               )
@@ -4239,7 +4224,7 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        _attachmentFileName ?? 'Attachment',
+                        _attachmentFileName ?? 'Adjunto',
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 13),
                       ),
@@ -4260,7 +4245,7 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
               OutlinedButton.icon(
                 onPressed: _pickAndUploadFile,
                 icon: const Icon(Icons.upload_file, size: 18),
-                label: const Text('Upload File'),
+                label: const Text('Subir archivo'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 40),
                 ),
@@ -4282,7 +4267,7 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
               reference: null,
               attachmentUrl: null,
             )),
-            child: const Text('Remove'),
+            child: const Text('Quitar'),
           )
         else
           const SizedBox.shrink(),
@@ -4291,13 +4276,13 @@ class _ReceivePaymentDialogState extends State<_ReceivePaymentDialog> {
           children: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             const SizedBox(width: 8),
             FilledButton(
               onPressed: _isUploading ? null : _submitPayment,
               child: Text(
-                widget.existingDate != null ? 'Update' : 'Record Payment',
+                widget.existingDate != null ? 'Actualizar' : 'Registrar pago',
               ),
             ),
           ],

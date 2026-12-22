@@ -73,8 +73,8 @@ class PortalPreviewBanner extends StatelessWidget {
               Expanded(
                 child: Text(
                   customerName == null
-                      ? 'Preview mode — you are viewing the portal as this customer.'
-                      : 'Preview mode — viewing the portal as $customerName.',
+                      ? 'Modo de vista previa: estás viendo el portal como este cliente.'
+                      : 'Modo de vista previa: viendo el portal como $customerName.',
                   style: const TextStyle(
                     color: Color(0xFF6B5400),
                     fontWeight: FontWeight.w600,
@@ -84,7 +84,7 @@ class PortalPreviewBanner extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                child: const Text('Exit preview',
+                child: const Text('Salir de la vista previa',
                     style: TextStyle(color: Color(0xFF8A6D00))),
               ),
             ],

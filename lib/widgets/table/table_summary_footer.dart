@@ -14,7 +14,7 @@ class TableSummaryFooter extends StatelessWidget {
 
   const TableSummaryFooter({
     super.key,
-    this.label = 'TOTALS',
+    this.label = 'TOTALES',
     required this.children,
     this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.base),
   });

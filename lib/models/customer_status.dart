@@ -11,30 +11,30 @@ enum CustomerStatus {
   String get displayName {
     switch (this) {
       case CustomerStatus.lead:
-        return 'Lead';
+        return 'Cliente potencial';
       case CustomerStatus.active:
-        return 'Active';
+        return 'Activo';
       case CustomerStatus.dormant:
-        return 'Dormant';
+        return 'Inactivo';
       case CustomerStatus.lost:
-        return 'Lost';
+        return 'Perdido';
       case CustomerStatus.internal:
-        return 'Internal';
+        return 'Interno';
     }
   }
 
   String get description {
     switch (this) {
       case CustomerStatus.lead:
-        return 'Potential customer, not yet quoted';
+        return 'Posible cliente, aún sin oferta';
       case CustomerStatus.active:
-        return 'Active customer with recent projects';
+        return 'Cliente activo con proyectos recientes';
       case CustomerStatus.dormant:
-        return 'No activity in 90+ days';
+        return 'Sin actividad en más de 90 días';
       case CustomerStatus.lost:
-        return 'Lost to competitor or declined services';
+        return 'Se fue a la competencia o rechazó los servicios';
       case CustomerStatus.internal:
-        return 'Internal or testing customer';
+        return 'Cliente interno o de pruebas';
     }
   }
 

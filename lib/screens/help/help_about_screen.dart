@@ -33,27 +33,27 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
     final parsed = DateTime.tryParse(isoDate);
     if (parsed == null) return isoDate;
     const weekdays = <String>[
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-      'Sunday',
+      'lunes',
+      'martes',
+      'miércoles',
+      'jueves',
+      'viernes',
+      'sábado',
+      'domingo',
     ];
     const months = <String>[
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
+      'enero',
+      'febrero',
+      'marzo',
+      'abril',
+      'mayo',
+      'junio',
+      'julio',
+      'agosto',
+      'septiembre',
+      'octubre',
+      'noviembre',
+      'diciembre',
     ];
     final weekdayName = weekdays[parsed.weekday - 1];
     final monthName = months[parsed.month - 1];
@@ -199,7 +199,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'MantenimientoRed Sponsor Commit Updates',
+                      'Novedades de commits para patrocinadores de MantenimientoRed',
                       style: textTheme.titleMedium?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
@@ -207,7 +207,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Daily AI summaries of development commits.',
+                      'Resúmenes diarios con IA de los commits de desarrollo.',
                       style: textTheme.bodySmall?.copyWith(
                         color: const Color(0xFFD7E9FF),
                       ),
@@ -216,7 +216,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
-                          'Generated: ${feed.generatedAt}',
+                          'Generado: ${feed.generatedAt}',
                           style: textTheme.bodySmall?.copyWith(
                             color: const Color(0xFFD7E9FF),
                           ),
@@ -231,15 +231,15 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
                 runSpacing: 10,
                 children: [
                   _buildStatTile(
-                    label: 'Coverage start',
+                    label: 'Inicio de la cobertura',
                     value: feed.since.isNotEmpty ? feed.since : 'n/a',
                   ),
                   _buildStatTile(
-                    label: 'Days covered',
+                    label: 'Días cubiertos',
                     value: '${feed.days.length}',
                   ),
                   _buildStatTile(
-                    label: 'Total commits',
+                    label: 'Commits totales',
                     value: '$totalCommits',
                   ),
                 ],
@@ -312,7 +312,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
-                            'Summary source: ${day.summarySource}',
+                            'Origen del resumen: ${day.summarySource}',
                             style: textTheme.bodySmall?.copyWith(
                               color: mutedColor,
                             ),
@@ -320,25 +320,25 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
                         ),
                       _buildBulletedSection(
                         context,
-                        'Client Impact',
+                        'Impacto para el cliente',
                         day.clientImpact.isNotEmpty
                             ? day.clientImpact
                             : const <String>[
-                                'General product quality and reliability improvements.',
+                                'Mejoras generales de calidad y fiabilidad del producto.',
                               ],
                       ),
                       _buildBulletedSection(
                         context,
-                        'Highlights',
+                        'Aspectos destacados',
                         day.highlights.isNotEmpty
                             ? day.highlights
                             : const <String>[
-                                'No specific highlights available.',
+                                'No hay aspectos destacados.',
                               ],
                       ),
                       _buildBulletedSection(
                         context,
-                        'Risks / Watchouts',
+                        'Riesgos y puntos de atención',
                         day.risks.isNotEmpty
                             ? day.risks
                             : const <String>['No explicit risks noted.'],
@@ -354,7 +354,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
                               tilePadding: EdgeInsets.zero,
                               childrenPadding: const EdgeInsets.only(bottom: 8),
                               title: Text(
-                                'View commit list',
+                                'Ver la lista de commits',
                                 style: textTheme.titleSmall?.copyWith(
                                   color: brandColor,
                                   fontWeight: FontWeight.w700,
@@ -444,7 +444,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
           padding: const EdgeInsets.all(AppSpacing.base),
           children: [
             Text(
-              'Help & About',
+              'Ayuda y acerca de',
               style: textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: chrome.textActive,
@@ -452,14 +452,14 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Support links, release details, and current build information.',
+              'Enlaces de soporte, detalles de la versión e información de la compilación actual.',
               style: textTheme.bodyMedium?.copyWith(
                 color: chrome.text,
               ),
             ),
             const SizedBox(height: 16),
             _InfoCard(
-              title: 'Need Help?',
+              title: '¿Necesitas ayuda?',
               child: Wrap(
                 spacing: 10,
                 runSpacing: 10,
@@ -467,7 +467,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
                   OutlinedButton.icon(
                     onPressed: () => showFeedbackDialog(context),
                     icon: const Icon(Icons.feedback_outlined),
-                    label: const Text('Send Feedback'),
+                    label: const Text('Enviar comentarios'),
                   ),
                 ],
               ),
@@ -484,7 +484,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
             ),
             const SizedBox(height: 12),
             _InfoCard(
-              title: 'What\'s New',
+              title: 'Novedades',
               child: FutureBuilder<_CommitUpdatesFeed?>(
                 future: _whatsNewFeed,
                 builder: (context, snapshot) {
@@ -498,7 +498,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
                   final feed = snapshot.data;
                   if (feed == null || feed.days.isEmpty) {
                     return Text(
-                      'No recent updates to show yet — check back soon.',
+                      'Aún no hay novedades recientes; vuelve pronto.',
                       style: textTheme.bodyMedium,
                     );
                   }
@@ -509,7 +509,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
             ),
             const SizedBox(height: 12),
             _InfoCard(
-              title: 'Build Indicator',
+              title: 'Indicador de compilación',
               child: SelectableText(
                 BuildInfo.fullLabel,
                 style: textTheme.bodyMedium?.copyWith(fontFamily: 'monospace'),

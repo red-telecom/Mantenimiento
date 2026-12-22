@@ -57,14 +57,14 @@ class SupabaseWorkspaceSettingsProfileService
               workspace['enabled_navigation_tabs'] ?? <String>[],
           'show_business_days_only':
               workspace['show_business_days_only'] ?? false,
-          'currency_code': workspace['currency_code'] ?? 'USD',
+          'currency_code': workspace['currency_code'] ?? 'EUR',
           'timezone': workspace['timezone'] ?? 'UTC',
           'hourly_rate': workspace['hourly_rate'],
           'weekly_wage': workspace['weekly_wage'],
           'default_tax_enabled':
               workspace['default_tax_enabled'] ?? true,
           'default_tax_name':
-              workspace['default_tax_name'] ?? 'Tax',
+              workspace['default_tax_name'] ?? 'IVA',
           'default_tax_rate': workspace['default_tax_rate'] ?? 0,
           'created_by': _supabase.auth.currentUser?.id,
         })
@@ -193,12 +193,12 @@ class SupabaseWorkspaceSettingsProfileService
         'enabled_navigation_tabs':
             profile['enabled_navigation_tabs'] ?? <String>[],
         'show_business_days_only': profile['show_business_days_only'] ?? false,
-        'currency_code': profile['currency_code'] ?? 'USD',
+        'currency_code': profile['currency_code'] ?? 'EUR',
         'timezone': profile['timezone'] ?? 'UTC',
         'hourly_rate': profile['hourly_rate'],
         'weekly_wage': profile['weekly_wage'],
         'default_tax_enabled': profile['default_tax_enabled'] ?? true,
-        'default_tax_name': profile['default_tax_name'] ?? 'Tax',
+        'default_tax_name': profile['default_tax_name'] ?? 'IVA',
         'default_tax_rate': profile['default_tax_rate'] ?? 0,
         'updated_at': DateTime.now().toIso8601String(),
       };

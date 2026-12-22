@@ -28,12 +28,12 @@ enum WorkOrderStatus {
       };
 
   String get label => switch (this) {
-        WorkOrderStatus.draft      => 'Draft',
-        WorkOrderStatus.issued     => 'Issued',
-        WorkOrderStatus.inProgress => 'In Progress',
-        WorkOrderStatus.onHold     => 'On Hold',
-        WorkOrderStatus.completed  => 'Completed',
-        WorkOrderStatus.cancelled  => 'Cancelled',
+        WorkOrderStatus.draft      => 'Borrador',
+        WorkOrderStatus.issued     => 'Emitida',
+        WorkOrderStatus.inProgress => 'En curso',
+        WorkOrderStatus.onHold     => 'En pausa',
+        WorkOrderStatus.completed  => 'Terminado',
+        WorkOrderStatus.cancelled  => 'Cancelada',
       };
 
   Color get color => switch (this) {
@@ -68,10 +68,10 @@ enum WorkOrderPriority {
       };
 
   String get label => switch (this) {
-        WorkOrderPriority.low    => 'Low',
+        WorkOrderPriority.low    => 'Baja',
         WorkOrderPriority.normal => 'Normal',
-        WorkOrderPriority.high   => 'High',
-        WorkOrderPriority.urgent => 'Urgent',
+        WorkOrderPriority.high   => 'Alta',
+        WorkOrderPriority.urgent => 'Urgente',
       };
 
   Color get color => switch (this) {
@@ -164,10 +164,10 @@ class WorkOrderSignature {
       );
 
   String get roleLabel => switch (role) {
-        'contractor' => 'Contractor',
-        'client'     => 'Client',
-        'vendor'     => 'Vendor',
-        'witness'    => 'Witness',
+        'contractor' => 'Contrata',
+        'client'     => 'Cliente',
+        'vendor'     => 'Contrata',
+        'witness'    => 'Testigo',
         _ => role,
       };
 }

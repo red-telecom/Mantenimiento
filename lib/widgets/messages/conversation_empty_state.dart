@@ -13,12 +13,12 @@ class ConversationEmptyState extends StatelessWidget {
           Icon(Icons.forum, size: 64, color: AppColors.textTertiary),
           const SizedBox(height: 16),
           Text(
-            'Select a conversation',
+            'Selecciona una conversación',
             style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 8),
           Text(
-            'or start a new one',
+            'o empieza una nueva',
             style: TextStyle(color: AppColors.textTertiary),
           ),
         ],

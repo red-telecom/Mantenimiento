@@ -176,7 +176,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
         _file = _file.copyWith(title: () => previousTitle);
         _savingTitle = false;
       });
-      _showError('Could not save title: $e');
+      _showError('No se ha podido guardar el título: $e');
     }
   }
 
@@ -204,7 +204,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
         _file = _file.copyWith(description: () => previousDescription);
         _savingDescription = false;
       });
-      _showError('Could not save description: $e');
+      _showError('No se ha podido guardar la descripción: $e');
     }
   }
 
@@ -222,7 +222,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
         _file = _file.copyWith(folderId: () => folderId);
       });
     } catch (e) {
-      _showError('Could not move file: $e');
+      _showError('No se ha podido mover el archivo: $e');
     }
   }
 
@@ -242,7 +242,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _tags = previous);
-      _showError('Could not remove tag: $e');
+      _showError('No se ha podido quitar la etiqueta: $e');
     }
   }
 
@@ -257,7 +257,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
       if (_tags.any((t) => t.id == tag.id)) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('"${tag.name}" is already attached')),
+          SnackBar(content: Text('«${tag.name}» ya está añadida')),
         );
         return;
       }
@@ -275,7 +275,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
         }
       });
     } catch (e) {
-      _showError('Could not add tag: $e');
+      _showError('No se ha podido añadir la etiqueta: $e');
     }
   }
 
@@ -284,7 +284,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
   Future<void> _downloadOriginal() async {
     final uri = Uri.tryParse(_file.fileUrl);
     if (uri == null) {
-      _showError('Invalid file URL');
+      _showError('URL de archivo no válida');
       return;
     }
     await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -299,7 +299,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
     await Clipboard.setData(ClipboardData(text: deepLink));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Link copied to clipboard')),
+      const SnackBar(content: Text('Enlace copiado al portapapeles')),
     );
   }
 
@@ -307,7 +307,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
     await Clipboard.setData(ClipboardData(text: _file.fileUrl));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Direct URL copied to clipboard')),
+      const SnackBar(content: Text('URL directa copiada al portapapeles')),
     );
   }
 
@@ -315,19 +315,19 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete file?'),
+        title: const Text('¿Eliminar el archivo?'),
         content: Text(
-          'This will permanently remove "${_file.fileName}". This cannot be undone.',
+          'Se eliminará de forma permanente «${_file.fileName}». No se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -343,7 +343,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _deleting = false);
-      _showError('Could not delete file: $e');
+      _showError('No se ha podido eliminar el archivo: $e');
     }
   }
 
@@ -499,7 +499,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
           value: 'open',
           child: ListTile(
             leading: Icon(Icons.open_in_new),
-            title: Text('Open original'),
+            title: Text('Abrir original'),
           ),
         ),
         if (widget.onEditImage != null && _file.isImage)
@@ -507,30 +507,30 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
             value: 'edit',
             child: ListTile(
               leading: Icon(Icons.edit),
-              title: Text('Edit image'),
+              title: Text('Editar imagen'),
             ),
           ),
         const PopupMenuItem(
           value: 'download',
           child: ListTile(
             leading: Icon(Icons.download),
-            title: Text('Download'),
+            title: Text('Descargar'),
           ),
         ),
         const PopupMenuItem(
           value: 'copy',
           child: ListTile(
             leading: Icon(Icons.link),
-            title: Text('Copy link'),
-            subtitle: Text('Share within MantenimientoRed'),
+            title: Text('Copiar enlace'),
+            subtitle: Text('Compartir dentro de MantenimientoRed'),
           ),
         ),
         const PopupMenuItem(
           value: 'copyUrl',
           child: ListTile(
             leading: Icon(Icons.public),
-            title: Text('Copy direct URL'),
-            subtitle: Text('Unexpiring public link'),
+            title: Text('Copiar URL directa'),
+            subtitle: Text('Enlace público sin caducidad'),
           ),
         ),
         if (widget.canDelete)
@@ -538,7 +538,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
             value: 'delete',
             child: ListTile(
               leading: Icon(Icons.delete, color: AppColors.error),
-              title: Text('Delete', style: TextStyle(color: AppColors.error)),
+              title: Text('Eliminar', style: TextStyle(color: AppColors.error)),
             ),
           ),
       ],
@@ -576,8 +576,8 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
           TextField(
             controller: _titleController,
             decoration: InputDecoration(
-              labelText: 'Title',
-              hintText: 'Add a title',
+              labelText: 'Título',
+              hintText: 'Añadir un título',
               suffixIcon: _savingTitle
                   ? const Padding(
                       padding: EdgeInsets.all(AppSpacing.md),
@@ -596,8 +596,8 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
             minLines: 3,
             maxLines: 6,
             decoration: InputDecoration(
-              labelText: 'Description',
-              hintText: 'Add details…',
+              labelText: 'Descripción',
+              hintText: 'Añadir detalles…',
               alignLabelWithHint: true,
               suffixIcon: _savingDescription
                   ? const Padding(
@@ -618,10 +618,10 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
           const SizedBox(height: 20),
           const Divider(),
           const SizedBox(height: 8),
-          _metaRow('Uploaded', _formatDate(_file.uploadedAt)),
-          _metaRow('Size', _file.formattedSize),
-          _metaRow('Type', _file.mimeType),
-          _metaRow('File name', _file.fileName),
+          _metaRow('Subido', _formatDate(_file.uploadedAt)),
+          _metaRow('Tamaño', _file.formattedSize),
+          _metaRow('Tipo', _file.mimeType),
+          _metaRow('Nombre del archivo', _file.fileName),
           const SizedBox(height: 20),
           const Divider(),
           const SizedBox(height: 12),
@@ -647,7 +647,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.delete_outline),
-              label: const Text('Delete file'),
+              label: const Text('Eliminar archivo'),
               style: TextButton.styleFrom(foregroundColor: AppColors.error),
             ),
           ],
@@ -661,11 +661,11 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
 
     return DropdownButtonFormField<String?>(
       initialValue: _file.folderId,
-      decoration: const InputDecoration(labelText: 'Folder'),
+      decoration: const InputDecoration(labelText: 'Carpeta'),
       // Indent nested folders visually in the open dropdown list, but render
       // just the folder name in the closed field (selectedItemBuilder).
       selectedItemBuilder: (_) => [
-        const Text('— Unfiled —'),
+        const Text('— Sin carpeta —'),
         ...entries.map(
           (e) => Text(e.folder.displayName, overflow: TextOverflow.ellipsis),
         ),
@@ -673,7 +673,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
       items: [
         const DropdownMenuItem<String?>(
           value: null,
-          child: Text('— Unfiled —'),
+          child: Text('— Sin carpeta —'),
         ),
         ...entries.map(
           (e) => DropdownMenuItem<String?>(
@@ -728,7 +728,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Tags',
+          'Etiquetas',
           style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 12,
@@ -762,7 +762,7 @@ class _FileDetailPanelState extends State<FileDetailPanel> {
   Widget _buildAddTagChip() {
     return ActionChip(
       avatar: const Icon(Icons.add, size: 16),
-      label: const Text('Add tag'),
+      label: const Text('Añadir etiqueta'),
       onPressed: _openAddTagSheet,
       visualDensity: VisualDensity.compact,
     );
@@ -912,7 +912,7 @@ class _AddTagSheetState extends State<_AddTagSheet> {
               controller: _controller,
               autofocus: true,
               decoration: const InputDecoration(
-                hintText: 'Search or create tag',
+                hintText: 'Buscar o crear etiqueta',
                 prefixIcon: Icon(Icons.label_outline),
               ),
               onChanged: (_) => setState(() {}),
@@ -928,7 +928,7 @@ class _AddTagSheetState extends State<_AddTagSheet> {
                     ListTile(
                       dense: true,
                       leading: const Icon(Icons.add),
-                      title: Text('Create "$query"'),
+                      title: Text('Crear «$query»'),
                       onTap: () => Navigator.of(context).pop(query),
                     ),
                   ...suggestions.map(

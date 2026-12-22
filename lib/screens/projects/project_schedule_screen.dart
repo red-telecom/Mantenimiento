@@ -73,7 +73,7 @@ class _ProjectScheduleScreenState extends State<ProjectScheduleScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = UserFacingError.uiMessage(e, action: 'load this project');
+          _error = UserFacingError.uiMessage(e, action: 'cargar este proyecto');
           _isLoading = false;
         });
       }
@@ -105,18 +105,18 @@ class _ProjectScheduleScreenState extends State<ProjectScheduleScreen> {
             const Icon(Icons.error_outline, size: 64, color: AppColors.error),
             const SizedBox(height: 16),
             Text(
-              _error ?? '$singular not found',
+              _error ?? '$singular no encontrado',
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 16),
-            ElevatedButton(onPressed: _loadProject, child: const Text('Retry')),
+            ElevatedButton(onPressed: _loadProject, child: const Text('Reintentar')),
           ],
         ),
       );
     }
 
     if (workspaceId == null) {
-      return const Center(child: Text('No workspace found'));
+      return const Center(child: Text('No se ha encontrado ningún espacio de trabajo'));
     }
 
     return Column(
@@ -142,7 +142,7 @@ class _ProjectScheduleScreenState extends State<ProjectScheduleScreen> {
                       Text(
                         UserFacingError.uiMessage(
                           snapshot.error,
-                          action: 'load tasks',
+                          action: 'cargar las tareas',
                         ),
                         style: Theme.of(context).textTheme.bodyLarge,
                       ),
@@ -204,7 +204,7 @@ class _ProjectScheduleScreenState extends State<ProjectScheduleScreen> {
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to update task: $e')),
+                        SnackBar(content: Text('No se ha podido actualizar la tarea: $e')),
                       );
                     }
                   }
@@ -231,7 +231,7 @@ class _ProjectScheduleScreenState extends State<ProjectScheduleScreen> {
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to create task: $e')),
+                        SnackBar(content: Text('No se ha podido crear la tarea: $e')),
                       );
                     }
                   }
@@ -242,19 +242,19 @@ class _ProjectScheduleScreenState extends State<ProjectScheduleScreen> {
                     final confirmed = await showDialog<bool>(
                       context: context,
                       builder: (context) => AlertDialog(
-                        title: const Text('Delete Task'),
+                        title: const Text('Eliminar tarea'),
                         content: Text(
-                          'Are you sure you want to delete "${task.title}"?',
+                          '¿Seguro que quieres eliminar «${task.title}»?',
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.of(context).pop(false),
-                            child: const Text('Cancel'),
+                            child: const Text('Cancelar'),
                           ),
                           TextButton(
                             onPressed: () => Navigator.of(context).pop(true),
                             child: const Text(
-                              'Delete',
+                              'Eliminar',
                               style: TextStyle(color: AppColors.error),
                             ),
                           ),
@@ -268,7 +268,7 @@ class _ProjectScheduleScreenState extends State<ProjectScheduleScreen> {
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to delete task: $e')),
+                        SnackBar(content: Text('No se ha podido eliminar la tarea: $e')),
                       );
                     }
                   }
@@ -278,13 +278,13 @@ class _ProjectScheduleScreenState extends State<ProjectScheduleScreen> {
                     await ServiceLocator.taskService.createTask(
                       workspaceId: _project!.workspaceId,
                       projectId: widget.projectId,
-                      title: 'New Task',
+                      title: 'Tarea nueva',
                       taskType: TaskType.standard,
                     );
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to create task: $e')),
+                        SnackBar(content: Text('No se ha podido crear la tarea: $e')),
                       );
                     }
                   }
@@ -294,12 +294,12 @@ class _ProjectScheduleScreenState extends State<ProjectScheduleScreen> {
                     await ServiceLocator.taskService.createGroup(
                       workspaceId: _project!.workspaceId,
                       projectId: widget.projectId,
-                      title: 'New Group',
+                      title: 'Grupo nuevo',
                     );
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to create group: $e')),
+                        SnackBar(content: Text('No se ha podido crear el grupo: $e')),
                       );
                     }
                   }
@@ -315,7 +315,7 @@ class _ProjectScheduleScreenState extends State<ProjectScheduleScreen> {
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to create group: $e')),
+                        SnackBar(content: Text('No se ha podido crear el grupo: $e')),
                       );
                     }
                   }
@@ -329,7 +329,7 @@ class _ProjectScheduleScreenState extends State<ProjectScheduleScreen> {
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to convert task: $e')),
+                        SnackBar(content: Text('No se ha podido convertir la tarea: $e')),
                       );
                     }
                   }

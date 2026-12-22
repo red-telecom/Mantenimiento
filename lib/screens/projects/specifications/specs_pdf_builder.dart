@@ -40,18 +40,18 @@ Future<Uint8List> buildSpecsPdf({
     }
   }
 
-  final doc = pw.Document(title: 'Specifications — ${project.name}');
+  final doc = pw.Document(title: 'Especificaciones — ${project.name}');
 
   doc.addPage(
     pw.MultiPage(
-      pageFormat: PdfPageFormat.letter,
+      pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.fromLTRB(36, 36, 36, 36),
       header: (ctx) => ctx.pageNumber == 1
           ? pw.SizedBox()
           : pw.Padding(
               padding: const pw.EdgeInsets.only(bottom: 8),
               child: pw.Text(
-                'Project Specifications — ${project.name}',
+                'Especificaciones del proyecto — ${project.name}',
                 style: pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
               ),
             ),
@@ -65,7 +65,7 @@ Future<Uint8List> buildSpecsPdf({
               style: pw.TextStyle(fontSize: 9, color: PdfColors.grey),
             ),
             pw.Text(
-              'Page ${ctx.pageNumber} of ${ctx.pagesCount}',
+              'Página ${ctx.pageNumber} de ${ctx.pagesCount}',
               style: pw.TextStyle(fontSize: 9, color: PdfColors.grey),
             ),
           ],
@@ -87,7 +87,7 @@ pw.Widget _headerBlock(Project project, int selectedCount) {
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
       pw.Text(
-        'Project Specifications',
+        'Especificaciones del proyecto',
         style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold),
       ),
       pw.SizedBox(height: 4),
@@ -102,14 +102,12 @@ pw.Widget _headerBlock(Project project, int selectedCount) {
         ),
       pw.SizedBox(height: 4),
       pw.Text(
-        'Generated ${_formatDate(DateTime.now())} · '
-        '$selectedCount item${selectedCount == 1 ? '' : 's'}',
+        'Generado el ${_formatDate(DateTime.now())} · $selectedCount ${selectedCount == 1 ? 'artículo' : 'artículos'}',
         style: pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
       ),
       pw.SizedBox(height: 6),
       pw.Text(
-        'Quantities and units are shown for scope reference. '
-        'Pricing is intentionally omitted.',
+        'Las cantidades y unidades se muestran como referencia del alcance. Los precios se omiten a propósito.',
         style: pw.TextStyle(
           fontSize: 10,
           color: PdfColors.grey700,
@@ -130,9 +128,9 @@ pw.Widget _table(
     pw.TableRow(
       decoration: const pw.BoxDecoration(color: PdfColors.grey200),
       children: [
-        _headerCell('Item / Description'),
-        _headerCell('Qty', align: pw.TextAlign.right),
-        _headerCell('Unit'),
+        _headerCell('Artículo / Descripción'),
+        _headerCell('Cant.', align: pw.TextAlign.right),
+        _headerCell('Unidad'),
       ],
     ),
   );
@@ -226,7 +224,7 @@ pw.TableRow _itemRow(BudgetItem node, int depth) {
               pw.Padding(
                 padding: const pw.EdgeInsets.only(top: 2),
                 child: pw.Text(
-                  'Note: ${node.notes!}',
+                  'Nota: ${node.notes!}',
                   style: pw.TextStyle(
                     fontSize: 9,
                     color: PdfColors.grey700,
@@ -281,18 +279,18 @@ String _fmtQty(double q) {
 
 String _formatDate(DateTime d) {
   const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'mayo',
+    'jun',
+    'jul',
+    'ago',
+    'sept',
+    'oct',
+    'nov',
+    'dic',
   ];
-  return '${months[d.month - 1]} ${d.day}, ${d.year}';
+  return '${d.day} ${months[d.month - 1]} ${d.year}';
 }

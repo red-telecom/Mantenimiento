@@ -233,7 +233,7 @@ class SupabaseFormService {
     try {
       final original = await getFormTemplate(formId);
       if (original == null) {
-        throw Exception('Form not found');
+        throw Exception('Formulario no encontrado');
       }
 
       return await createFormTemplate(
@@ -361,7 +361,7 @@ class SupabaseFormService {
       FormTemplate form, List<FormSubmission> submissions) {
     final buffer = StringBuffer();
 
-    final headers = ['Submitted At', 'Email', 'Name'];
+    final headers = ['Enviado el', 'Correo', 'Nombre'];
     headers.addAll(form.fields.map((f) => f.label));
     buffer.writeln(headers.map(_csvCell).join(','));
 

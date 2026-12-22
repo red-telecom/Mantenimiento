@@ -140,13 +140,13 @@ class _RolesAndPermissionsScreenState extends State<RolesAndPermissionsScreen>
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            tooltip: 'Back',
+            tooltip: 'Atrás',
             onPressed: _handleBack,
           ),
-          title: const Text('Roles & Permissions'),
+          title: const Text('Roles y permisos'),
           actions: [
             IconButton(
-              tooltip: 'Refresh',
+              tooltip: 'Actualizar',
               icon: const Icon(Icons.refresh),
               onPressed: _refreshActiveTab,
             ),
@@ -155,7 +155,7 @@ class _RolesAndPermissionsScreenState extends State<RolesAndPermissionsScreen>
                 padding: const EdgeInsets.only(right: 8),
                 child: TextButton.icon(
                   icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Create role'),
+                  label: const Text('Crear rol'),
                   onPressed: _triggerCreateRole,
                 ),
               ),
@@ -163,7 +163,7 @@ class _RolesAndPermissionsScreenState extends State<RolesAndPermissionsScreen>
           bottom: TabBar(
             controller: _tabController,
             tabs: [
-              const Tab(icon: Icon(Icons.table_chart_outlined), text: 'Matrix'),
+              const Tab(icon: Icon(Icons.table_chart_outlined), text: 'Matriz'),
               Tab(
                 icon: const Icon(Icons.rule_folder_outlined),
                 child: ValueListenableBuilder<bool>(
@@ -177,7 +177,7 @@ class _RolesAndPermissionsScreenState extends State<RolesAndPermissionsScreen>
                         if (dirty) ...[
                           const SizedBox(width: 6),
                           Tooltip(
-                            message: 'Unsaved changes',
+                            message: 'Cambios sin guardar',
                             child: Container(
                               width: 7,
                               height: 7,
@@ -200,7 +200,7 @@ class _RolesAndPermissionsScreenState extends State<RolesAndPermissionsScreen>
             ? const Center(
                 child: Padding(
                   padding: EdgeInsets.all(AppSpacing.xl),
-                  child: Text('Only workspace admins can manage roles.'),
+                  child: Text('Solo los administradores del espacio de trabajo pueden gestionar los roles.'),
                 ),
               )
             : TabBarView(

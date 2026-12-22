@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'time_entry_status.dart';
 import 'overtime_rules.dart';
+import '../utils/currency_utils.dart';
 
 class TimeEntry {
   final String id;
@@ -166,14 +167,14 @@ class TimeEntry {
 
   /// Validate time entry data
   String? validate() {
-    if (workerId.isEmpty) return 'Worker ID is required';
-    if (projectId.isEmpty) return 'Project ID is required';
-    if (date.isAfter(DateTime.now())) return 'Date cannot be in the future';
+    if (workerId.isEmpty) return 'El ID del trabajador es obligatorio';
+    if (projectId.isEmpty) return 'El ID del proyecto es obligatorio';
+    if (date.isAfter(DateTime.now())) return 'La fecha no puede ser futura';
     if (clockOut != null && clockOut!.isBefore(clockIn)) {
-      return 'Clock out time must be after clock in time';
+      return 'La hora de salida debe ser posterior a la de entrada';
     }
-    if (breakDuration < 0) return 'Break duration cannot be negative';
-    if (hourlyRate <= 0) return 'Hourly rate must be greater than zero';
+    if (breakDuration < 0) return 'La duración del descanso no puede ser negativa';
+    if (hourlyRate <= 0) return 'La tarifa por hora debe ser mayor que cero';
     return null;
   }
 
@@ -301,7 +302,7 @@ class TimeEntry {
     return '${hours}h ${minutes}m';
   }
 
-  String get formattedTotalCost => '\$${totalCost.toStringAsFixed(2)}';
+  String get formattedTotalCost => '${importe(totalCost)}';
 
   // GPS Helper getters
   bool get hasClockInLocation =>
@@ -311,7 +312,7 @@ class TimeEntry {
   bool get hasAnyLocation => hasClockInLocation || hasClockOutLocation;
 
   String get formattedDistanceFromProject {
-    if (distanceFromProject == null) return 'Unknown';
+    if (distanceFromProject == null) return 'Desconocido';
     if (distanceFromProject! < 1000) {
       return '${distanceFromProject!.toStringAsFixed(0)}m';
     } else {
@@ -320,7 +321,7 @@ class TimeEntry {
   }
 
   String get formattedLocationAccuracy {
-    if (locationAccuracy == null) return 'Unknown';
+    if (locationAccuracy == null) return 'Desconocido';
     return '±${locationAccuracy!.toStringAsFixed(0)}m';
   }
 

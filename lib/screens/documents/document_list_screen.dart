@@ -32,7 +32,7 @@ class _DocumentListScreenState extends State<DocumentListScreen> {
     final workspaceId = authProvider.appUser?.currentWorkspaceId;
 
     if (workspaceId == null) {
-      return const Center(child: Text('Error: No workspace found'));
+      return const Center(child: Text('Error: no se ha encontrado ningún espacio de trabajo'));
     }
 
     _ensureStream(workspaceId);
@@ -42,9 +42,9 @@ class _DocumentListScreenState extends State<DocumentListScreen> {
         children: [
           const ModuleHeader(
             icon: Icons.description_outlined,
-            title: 'Documents',
+            title: 'Documentos',
             description:
-                'Estimates, contracts, change orders and signed paperwork.',
+                'Presupuestos, contratos, modificaciones de contrato y documentación firmada.',
           ),
           Expanded(
             child: DocumentListPanel(
@@ -56,7 +56,7 @@ class _DocumentListScreenState extends State<DocumentListScreen> {
                   icon: Icons.article_outlined,
                   isSelected: false,
                   onTap: () => context.go('/documents/templates'),
-                  tooltip: 'Templates',
+                  tooltip: 'Plantillas',
                 ),
               ],
             ),

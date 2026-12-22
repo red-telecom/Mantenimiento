@@ -13,6 +13,7 @@ import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
 import '../../utils/app_time_formatter.dart';
 import '../../utils/user_facing_error.dart';
+import '../../utils/currency_utils.dart';
 
 /// Landing surface for authenticated portal users (role=client or vendor
 /// on workspace_members). Reuses the main app chrome but replaces the
@@ -92,7 +93,7 @@ class _AuthenticatedPortalHomeState extends State<AuthenticatedPortalHome> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _error = UserFacingError.uiMessage(e, action: 'load your portal');
+        _error = UserFacingError.uiMessage(e, action: 'cargar tu portal');
       });
     }
   }
@@ -248,7 +249,7 @@ class _AuthenticatedPortalHomeState extends State<AuthenticatedPortalHome> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-              'RECENT PURCHASE ORDERS',
+              'PEDIDOS DE COMPRA RECIENTES',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -265,7 +266,7 @@ class _AuthenticatedPortalHomeState extends State<AuthenticatedPortalHome> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-              'RECENT BILLS',
+              'FACTURAS RECIBIDAS RECIENTES',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -298,7 +299,7 @@ class _AuthenticatedPortalHomeState extends State<AuthenticatedPortalHome> {
     if (num.isNotEmpty && name.isNotEmpty) return '$num · $name';
     if (num.isNotEmpty) return num;
     if (name.isNotEmpty) return name;
-    return 'Document';
+    return 'Documento';
   }
 
   Widget _buildPendingActionsSection() {
@@ -321,8 +322,7 @@ class _AuthenticatedPortalHomeState extends State<AuthenticatedPortalHome> {
               ),
               const SizedBox(width: 8),
               Text(
-                '${_pendingActionDocs.length} document'
-                '${_pendingActionDocs.length == 1 ? '' : 's'} waiting for you',
+                '${_pendingActionDocs.length} ${_pendingActionDocs.length == 1 ? 'documento pendiente' : 'documentos pendientes'} de tu parte',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -366,7 +366,7 @@ class _AuthenticatedPortalHomeState extends State<AuthenticatedPortalHome> {
 
   Widget _buildHeader(AuthProvider authProvider, bool isVendor) {
     final roleColor = isVendor ? AppColors.messageAccent : AppColors.success;
-    final roleLabel = isVendor ? 'Vendor Portal' : 'Customer Portal';
+    final roleLabel = isVendor ? 'Portal de contratas' : 'Portal del cliente';
     final displayName = authProvider.appUser?.displayName ??
         authProvider.appUser?.email ??
         'there';
@@ -396,14 +396,14 @@ class _AuthenticatedPortalHomeState extends State<AuthenticatedPortalHome> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Welcome back, $displayName',
+            'Hola de nuevo, $displayName',
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
             isVendor
-                ? 'Your bid requests, purchase orders, and bills in one place.'
-                : 'Your jobs, invoices, and shared documents in one place.',
+                ? 'Tus solicitudes de oferta, pedidos de compra y facturas en un solo sitio.'
+                : 'Tus trabajos, facturas y documentos compartidos en un solo sitio.',
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
         ],
@@ -419,7 +419,7 @@ class _AuthenticatedPortalHomeState extends State<AuthenticatedPortalHome> {
       children: [
         Expanded(
           child: _StatTile(
-            label: isVendor ? 'Pending Bids' : 'My Jobs',
+            label: isVendor ? 'Ofertas pendientes' : 'Mis trabajos',
             value: isVendor
                 ? pendingBidCount.toString()
                 : _projects.length.toString(),
@@ -432,7 +432,7 @@ class _AuthenticatedPortalHomeState extends State<AuthenticatedPortalHome> {
         const SizedBox(width: 12),
         Expanded(
           child: _StatTile(
-            label: 'Shared Documents',
+            label: 'Documentos compartidos',
             value: _documentCount.toString(),
             icon: Icons.description_outlined,
             color: isVendor ? AppColors.messageAccent : AppColors.success,
@@ -460,8 +460,7 @@ class _AuthenticatedPortalHomeState extends State<AuthenticatedPortalHome> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'No bid requests yet. When the workspace invites you to bid, '
-                'they\'ll appear here.',
+                'Aún no hay solicitudes de oferta. Cuando el espacio de trabajo te invite a ofertar, aparecerán aquí.',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
@@ -478,7 +477,7 @@ class _AuthenticatedPortalHomeState extends State<AuthenticatedPortalHome> {
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(
-            'BID REQUESTS',
+            'SOLICITUDES DE OFERTA',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -514,15 +513,15 @@ class _AuthenticatedPortalHomeState extends State<AuthenticatedPortalHome> {
             const SizedBox(height: 8),
             Text(
               isVendor
-                  ? 'No bid requests or projects yet'
-                  : 'No jobs linked to your account yet',
+                  ? 'Aún no hay solicitudes de oferta ni proyectos'
+                  : 'Aún no hay trabajos vinculados a tu cuenta',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             Text(
               isVendor
-                  ? 'Your workspace admin will notify you when a bid is ready.'
-                  : 'Your workspace admin will share job details here as work begins.',
+                  ? 'El administrador del espacio de trabajo te avisará cuando haya una solicitud de oferta lista.'
+                  : 'El administrador del espacio de trabajo compartirá aquí los detalles cuando empiecen los trabajos.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
@@ -539,7 +538,7 @@ class _AuthenticatedPortalHomeState extends State<AuthenticatedPortalHome> {
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(
-            isVendor ? 'PROJECTS' : 'YOUR JOBS',
+            isVendor ? 'PROYECTOS' : 'TUS TRABAJOS',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -647,14 +646,14 @@ class _PortalWelcomeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final bullets = isVendor
         ? const [
-            'Bid requests from this workspace — and only the ones assigned to you',
-            'Purchase orders and bills where you are the vendor',
-            'Documents shared with you on those projects',
+            'Solicitudes de oferta de este espacio de trabajo, y solo las que se te han asignado',
+            'Pedidos de compra y facturas en los que eres la contrata',
+            'Documentos de esos proyectos compartidos contigo',
           ]
         : const [
-            'Jobs linked to your customer account — nobody else\'s',
-            'Invoices and change orders for your jobs',
-            'Documents shared with you by the workspace',
+            'Trabajos vinculados a tu cuenta de cliente, de nadie más',
+            'Facturas y modificaciones de contrato de tus trabajos',
+            'Documentos que el espacio de trabajo ha compartido contigo',
           ];
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
@@ -673,7 +672,7 @@ class _PortalWelcomeCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'What you can see here',
+                  'Qué puedes ver aquí',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -701,7 +700,7 @@ class _PortalWelcomeCard extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Dismiss',
+            tooltip: 'Cerrar',
             iconSize: 18,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -754,15 +753,15 @@ class _BidRequestSummary {
   String get vendorFacingLabel {
     switch (status.toLowerCase()) {
       case 'sent':
-        return 'Needs response';
+        return 'Pendiente de respuesta';
       case 'responded':
-        return 'Bid submitted';
+        return 'Oferta enviada';
       case 'accepted':
-        return 'Awarded to you';
+        return 'Adjudicada a ti';
       case 'declined':
-        return 'Not selected';
+        return 'No seleccionada';
       case 'expired':
-        return 'Closed';
+        return 'Cerrados';
       default:
         return status;
     }
@@ -783,7 +782,7 @@ class _BidRequestSummary {
       vendorId: json['vendor_id'] as String?,
       requestNumber: json['request_number'] as String?,
       status: (json['status'] as String?) ?? 'unknown',
-      projectName: (project?['name'] as String?) ?? 'Project',
+      projectName: (project?['name'] as String?) ?? 'Proyecto',
       sentDate: parseDate(json['sent_date']),
       dueDate: parseDate(json['due_date']),
       vendorBidAmount: json['vendor_bid_amount'] as num?,
@@ -822,7 +821,7 @@ class _BidRequestTile extends StatelessWidget {
     if (bid.requestNumber != null) subtitleParts.add('#${bid.requestNumber}');
     if (bid.dueDate != null) {
       subtitleParts.add(
-        'Due ${AppTimeFormatter.formatDate(bid.dueDate!)}',
+        'Vence el ${AppTimeFormatter.formatDate(bid.dueDate!)}',
       );
     }
     return Card(
@@ -874,7 +873,7 @@ class _BidRequestTile extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
-                          'This bid was not selected. Thanks for bidding.',
+                          'Esta oferta no ha sido seleccionada. Gracias por participar.',
                           style: TextStyle(
                             fontSize: 11,
                             fontStyle: FontStyle.italic,
@@ -987,7 +986,7 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
       if (row == null) {
         setState(() {
           _loading = false;
-          _error = 'Could not find the bid request document.';
+          _error = 'No se ha encontrado el documento de la solicitud de oferta.';
         });
         return;
       }
@@ -1025,7 +1024,7 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
         _loading = false;
         _error = UserFacingError.uiMessage(
           e,
-          action: 'load the bid request',
+          action: 'cargar la solicitud de oferta',
         );
       });
     }
@@ -1056,7 +1055,7 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
         price = double.tryParse(priceText.replaceAll(',', ''));
         if (price == null || price < 0) {
           setState(
-            () => _error = 'Enter a valid price for "${item.name}"',
+            () => _error = 'Introduce un precio válido para «${item.name}»',
           );
           return;
         }
@@ -1069,7 +1068,7 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
     }
 
     if (bids.every((b) => b['vendorBidPrice'] == null)) {
-      setState(() => _error = 'Enter at least one bid price before submitting');
+      setState(() => _error = 'Introduce al menos un precio antes de enviar');
       return;
     }
 
@@ -1089,7 +1088,7 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = UserFacingError.uiMessage(e, action: 'submit your bid');
+        _error = UserFacingError.uiMessage(e, action: 'enviar tu oferta');
       });
     }
   }
@@ -1147,7 +1146,7 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Respond to bid',
+                'Responder a la solicitud',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               Text(
@@ -1159,7 +1158,7 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
               ),
               if (widget.bid.dueDate != null)
                 Text(
-                  'Due ${AppTimeFormatter.formatDate(widget.bid.dueDate!)}',
+                  'Vence el ${AppTimeFormatter.formatDate(widget.bid.dueDate!)}',
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textTertiary,
@@ -1181,7 +1180,7 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
         child: Text(
-          'This bid request has no line items to price.',
+          'Esta solicitud de oferta no tiene líneas que valorar.',
           style: TextStyle(color: AppColors.textSecondary),
         ),
       );
@@ -1196,8 +1195,8 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
           controller: _overallNotesController,
           maxLines: 3,
           decoration: const InputDecoration(
-            labelText: 'Overall notes (optional)',
-            hintText: 'Timeline, exclusions, references…',
+            labelText: 'Notas generales (opcional)',
+            hintText: 'Plazos, exclusiones, referencias…',
             border: OutlineInputBorder(),
             isDense: true,
           ),
@@ -1207,11 +1206,11 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const Text(
-              'Bid total',
+              'Total de la oferta',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             Text(
-              '\$${total.toStringAsFixed(2)}',
+              '${importe(total)}',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -1251,8 +1250,7 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
                         ),
                       ),
                     Text(
-                      'Qty ${item.formattedQuantity}'
-                      '${item.unit != null ? ' ${item.unit}' : ''}',
+                      'Cant. ${item.formattedQuantity}${item.unit != null ? ' ${item.unit}' : ''}',
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textTertiary,
@@ -1270,8 +1268,8 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
                     decimal: true,
                   ),
                   decoration: const InputDecoration(
-                    labelText: 'Bid price',
-                    prefixText: r'$ ',
+                    labelText: 'Precio ofertado',
+                    prefixText: '€ ',
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -1284,7 +1282,7 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
           TextField(
             controller: _noteControllers[item.id],
             decoration: const InputDecoration(
-              hintText: 'Note for this line (optional)',
+              hintText: 'Nota de esta línea (opcional)',
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -1300,7 +1298,7 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
       children: [
         TextButton(
           onPressed: _submitting ? null : () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         const SizedBox(width: 8),
         FilledButton.icon(
@@ -1314,7 +1312,7 @@ class _BidResponseSheetState extends State<_BidResponseSheet> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.send, size: 16),
-          label: const Text('Submit bid'),
+          label: const Text('Enviar oferta'),
         ),
       ],
     );
@@ -1353,7 +1351,7 @@ class _FinancialSummary {
       id: json['id'] as String,
       number: json[numberColumn] as String?,
       status: (json['status'] as String?) ?? 'unknown',
-      projectName: (project?['name'] as String?) ?? 'Project',
+      projectName: (project?['name'] as String?) ?? 'Proyecto',
       total: json['total'] as num?,
       dueDate: parseDate(json['due_date']),
     );
@@ -1372,11 +1370,11 @@ class _FinancialTile extends StatelessWidget {
       subtitleParts.add('#${summary.number}');
     }
     if (summary.dueDate != null) {
-      subtitleParts.add('Due ${AppTimeFormatter.formatDate(summary.dueDate!)}');
+      subtitleParts.add('Vence el ${AppTimeFormatter.formatDate(summary.dueDate!)}');
     }
     final totalLabel = summary.total == null
         ? null
-        : '\$${summary.total!.toStringAsFixed(2)}';
+        : '${importe(summary.total!)}';
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       clipBehavior: Clip.antiAlias,

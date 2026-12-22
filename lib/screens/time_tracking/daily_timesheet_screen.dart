@@ -15,6 +15,7 @@ import 'widgets/time_entry_quick_form.dart';
 import 'widgets/time_entry_gps_pin.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
+import '../../utils/currency_utils.dart';
 
 class DailyTimesheetScreen extends StatefulWidget {
   final String? projectId;
@@ -208,7 +209,7 @@ class _DailyTimesheetScreenState extends State<DailyTimesheetScreen> {
             child: Row(
               children: [
                 Text(
-                  DateFormat('EEEE, MMM d, yyyy').format(_selectedDate),
+                  DateFormat('EEEE, d MMM yyyy').format(_selectedDate),
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -279,7 +280,7 @@ class _DailyTimesheetScreenState extends State<DailyTimesheetScreen> {
                 ),
                 _buildSummaryItem(
                   'Total Cost',
-                  '\$${totalCost.toStringAsFixed(2)}',
+                  '${importe(totalCost)}',
                   Icons.attach_money,
                   AppColors.success,
                 ),
@@ -755,7 +756,7 @@ class _DailyTimesheetScreenState extends State<DailyTimesheetScreen> {
   }
 
   String _formatTime(DateTime time) {
-    return DateFormat('h:mm a').format(time);
+    return DateFormat('HH:mm').format(time);
   }
 
   Future<void> _showEditTimeEntryDialog(TimeEntry entry) async {

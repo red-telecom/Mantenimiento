@@ -11,7 +11,7 @@ Future<VendorContact?> showVendorContactFormDialog(
   return showFormPopup<VendorContact>(
     context,
     icon: existingContact == null ? Icons.person_add : Icons.edit,
-    title: existingContact == null ? 'Add Contact' : 'Edit Contact',
+    title: existingContact == null ? 'Añadir contacto' : 'Editar contacto',
     width: 480,
     builder: (ctx, scrollController) => _VendorContactFormContent(
       existingContact: existingContact,
@@ -80,7 +80,7 @@ class _VendorContactFormContentState extends State<_VendorContactFormContent> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   StackedField(
-                    label: 'Name *',
+                    label: 'Nombre *',
                     child: TextFormField(
                       controller: _nameController,
                       decoration: const InputDecoration(
@@ -89,7 +89,7 @@ class _VendorContactFormContentState extends State<_VendorContactFormContent> {
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Name is required';
+                          return 'El nombre es obligatorio';
                         }
                         return null;
                       },
@@ -98,20 +98,20 @@ class _VendorContactFormContentState extends State<_VendorContactFormContent> {
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Title / Role',
+                    label: 'Cargo / función',
                     child: TextFormField(
                       controller: _titleController,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.badge),
-                        hintText: 'e.g., Sales Rep, Account Manager',
+                        hintText: 'p. ej., Comercial, gestor de cuenta',
                       ),
                       textCapitalization: TextCapitalization.words,
                     ),
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Email',
+                    label: 'Correo',
                     child: TextFormField(
                       controller: _emailController,
                       decoration: const InputDecoration(
@@ -125,7 +125,7 @@ class _VendorContactFormContentState extends State<_VendorContactFormContent> {
                             r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
                           );
                           if (!emailRegex.hasMatch(value)) {
-                            return 'Invalid email format';
+                            return 'Formato de correo no válido';
                           }
                         }
                         return null;
@@ -134,7 +134,7 @@ class _VendorContactFormContentState extends State<_VendorContactFormContent> {
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Office Phone',
+                    label: 'Teléfono de oficina',
                     child: TextFormField(
                       controller: _phoneController,
                       decoration: const InputDecoration(
@@ -146,7 +146,7 @@ class _VendorContactFormContentState extends State<_VendorContactFormContent> {
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Mobile Phone',
+                    label: 'Teléfono móvil',
                     child: TextFormField(
                       controller: _mobilePhoneController,
                       decoration: const InputDecoration(
@@ -163,7 +163,7 @@ class _VendorContactFormContentState extends State<_VendorContactFormContent> {
         ),
         FormPopupFooter(
           onSubmit: _saveContact,
-          submitLabel: 'Save',
+          submitLabel: 'Guardar',
         ),
       ],
     );

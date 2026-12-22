@@ -98,7 +98,7 @@ class _SourceSheet extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Add photo',
+                'Añadir foto',
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
               ),
             ),
@@ -117,7 +117,7 @@ class _SourceSheet extends StatelessWidget {
                   color: AppColors.secondary,
                 ),
               ),
-              title: const Text('Take photo'),
+              title: const Text('Hacer foto'),
               onTap: () => Navigator.of(context).pop(ImageSource.camera),
             ),
           ListTile(
@@ -132,7 +132,7 @@ class _SourceSheet extends StatelessWidget {
                 color: AppColors.info,
               ),
             ),
-            title: const Text('Choose from gallery'),
+            title: const Text('Elegir de la galería'),
             onTap: () => Navigator.of(context).pop(ImageSource.gallery),
           ),
           const SizedBox(height: 16),
@@ -279,7 +279,7 @@ class _PhotoAssignSheetState extends State<_PhotoAssignSheet> {
       if (mounted) {
         setState(() {
           _uploading = false;
-          _error = 'Upload failed. Please try again.';
+          _error = 'No se ha podido subir. Inténtalo de nuevo.';
         });
       }
     }
@@ -332,7 +332,7 @@ class _PhotoAssignSheetState extends State<_PhotoAssignSheet> {
             ),
             const SizedBox(height: 10),
             Text(
-              '${images.length} photos selected',
+              '${images.length} fotos seleccionadas',
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -401,7 +401,7 @@ class _PhotoAssignSheetState extends State<_PhotoAssignSheet> {
             child: Row(
               children: [
                 Text(
-                  widget.images.length == 1 ? 'Save photo' : 'Save photos',
+                  widget.images.length == 1 ? 'Guardar foto' : 'Guardar fotos',
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -428,7 +428,7 @@ class _PhotoAssignSheetState extends State<_PhotoAssignSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Project',
+                  'Proyecto',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -464,7 +464,7 @@ class _PhotoAssignSheetState extends State<_PhotoAssignSheet> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            _project?.name ?? 'Select a ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)}…',
+                            _project?.name ?? 'Selecciona un ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)}…',
                             style: TextStyle(
                               color: _project == null ? Colors.grey : null,
                             ),
@@ -486,7 +486,7 @@ class _PhotoAssignSheetState extends State<_PhotoAssignSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Assign to task (optional)',
+                    'Asignar a una tarea (opcional)',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -526,12 +526,12 @@ class _PhotoAssignSheetState extends State<_PhotoAssignSheet> {
                               ),
                             ),
                           ),
-                          hint: Text('No task — save to $projectTermLower files'),
+                          hint: Text('Sin tarea: guardar en los archivos del $projectTermLower'),
                           items: [
                             DropdownMenuItem<Task?>(
                               value: null,
                               child:
-                                  Text('No task — save to $projectTermLower files'),
+                                  Text('Sin tarea: guardar en los archivos del $projectTermLower'),
                             ),
                             if (_tasks != null)
                               for (final t in _tasks!)
@@ -576,8 +576,8 @@ class _PhotoAssignSheetState extends State<_PhotoAssignSheet> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       widget.images.length == 1
-                          ? 'Uploading photo...'
-                          : 'Uploading ${_uploadingIndex + 1} of ${widget.images.length}...',
+                          ? 'Subiendo foto...'
+                          : 'Subiendo ${_uploadingIndex + 1} de ${widget.images.length}...',
                       style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ),
@@ -607,8 +607,8 @@ class _PhotoAssignSheetState extends State<_PhotoAssignSheet> {
                     )
                   : Text(
                       widget.images.length == 1
-                          ? 'Save photo'
-                          : 'Save ${widget.images.length} photos',
+                          ? 'Guardar foto'
+                          : 'Guardar ${widget.images.length} fotos',
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,

@@ -21,6 +21,7 @@ import '../../../theme/theme.dart';
 import '../../../utils/user_facing_error.dart';
 import '../../../widgets/forms/po_line_item_dialog.dart';
 import '../../../widgets/forms/signature_dialog.dart';
+import '../../../utils/etiquetas.dart';
 
 class ProjectSubcontractsTab extends StatefulWidget {
   final Project project;
@@ -35,7 +36,7 @@ class _ProjectSubcontractsTabState extends State<ProjectSubcontractsTab> {
   late final Stream<List<Subcontract>> _stream =
       ServiceLocator.subcontractService.watchByProject(widget.project.id);
 
-  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'USD');
+  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
   final _dateFmt = DateFormat.MMMd();
 
   Map<String, Vendor> _vendorsById = {};
@@ -884,7 +885,7 @@ class _SubcontractDetailSheetState extends State<SubcontractDetailSheet> {
           for (final r in const ['contractor', 'vendor', 'client', 'witness'])
             SimpleDialogOption(
               onPressed: () => Navigator.of(context).pop(r),
-              child: Text(r[0].toUpperCase() + r.substring(1)),
+              child: Text(etiqueta(r)),
             ),
         ],
       ),
@@ -894,7 +895,7 @@ class _SubcontractDetailSheetState extends State<SubcontractDetailSheet> {
     await SignatureDialog.show(
       context,
       title:
-          'Sign as ${pickedRole[0].toUpperCase()}${pickedRole.substring(1)}',
+          'Firmar como ${etiqueta(pickedRole)}',
       requireEmail: false,
       onSign: (name, email, pngBytes) async {
         final url = await ServiceLocator.storageService.uploadSignature(

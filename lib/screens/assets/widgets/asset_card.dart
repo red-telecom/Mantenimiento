@@ -18,6 +18,7 @@ import '../../../widgets/asset_form_popup.dart';
 import '../../../widgets/common/card_placeholder_background.dart';
 import '../../../widgets/common/entity_card_actions_menu.dart';
 import '../../../widgets/common/status_chip.dart';
+import '../../../utils/etiquetas.dart';
 
 class AssetCard extends StatefulWidget {
   final Asset asset;
@@ -160,7 +161,7 @@ class _AssetCardState extends State<AssetCard> {
                       Text(
                         asset.description?.isNotEmpty == true
                             ? asset.description!
-                            : 'No description',
+                            : 'Sin descripción',
                         style: const TextStyle(color: AppColors.textSecondary),
                         maxLines: compact ? 1 : 2,
                         overflow: TextOverflow.ellipsis,
@@ -302,12 +303,12 @@ class _AssetCardState extends State<AssetCard> {
     final items = <EntityCardActionItem>[
       const EntityCardActionItem(
         value: 'edit',
-        label: 'Edit',
+        label: 'Editar',
         icon: Icons.edit,
       ),
       const EntityCardActionItem(
         value: 'details',
-        label: 'View details',
+        label: 'Ver detalles',
         icon: Icons.open_in_new,
       ),
     ];
@@ -316,7 +317,7 @@ class _AssetCardState extends State<AssetCard> {
       items.add(
         const EntityCardActionItem(
           value: 'retire',
-          label: 'Mark retired',
+          label: 'Marcar como retirado',
           icon: Icons.archive_outlined,
           isDestructive: true,
         ),
@@ -331,7 +332,7 @@ class _AssetCardState extends State<AssetCard> {
       icon: Icons.tag,
       label: asset.serialNumber?.isNotEmpty == true
           ? asset.serialNumber!
-          : 'No serial',
+          : 'Sin n.º de serie',
     );
   }
 
@@ -395,14 +396,14 @@ class _AssetCardState extends State<AssetCard> {
       final projectTerminology =
           context.read<WorkspaceProvider>().projectTerminology;
       final singular = singularProjectTerminology(projectTerminology);
-      return 'Assigned to ${singular.toLowerCase()}';
+      return 'Asignado a ${singular.toLowerCase()}';
     }
     if ((asset.assignedToUserId ?? '').isNotEmpty) {
       return resolvedName != null && resolvedName.isNotEmpty
           ? resolvedName
-          : 'Assigned to team member';
+          : 'Asignado a un miembro del equipo';
     }
-    return 'Unassigned';
+    return 'Sin asignar';
   }
 
   String? _categorySummary() {
@@ -459,7 +460,7 @@ class _AssetCardState extends State<AssetCard> {
       );
     }
     if (parts.isEmpty) {
-      return 'No purchase details';
+      return 'Sin datos de compra';
     }
     return parts.join(' • ');
   }
@@ -481,20 +482,20 @@ class _AssetCardState extends State<AssetCard> {
 
     final (message, foreground, background, border) = isOverdue
         ? (
-            'Service overdue',
+            'Revisión vencida',
             AppColors.error,
             AppColors.error.withValues(alpha: 0.10),
             AppColors.error.withValues(alpha: 0.35),
           )
         : isInMaintenance
             ? (
-                'In maintenance',
+                'En mantenimiento',
                 AppColors.warningDark,
                 AppColors.warningLight,
                 AppColors.warning.withValues(alpha: 0.35),
               )
             : (
-                'Add serial number',
+                'Añadir número de serie',
                 AppColors.warningDark,
                 AppColors.warningLight,
                 AppColors.warning.withValues(alpha: 0.35),
@@ -517,7 +518,7 @@ class _AssetCardState extends State<AssetCard> {
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              compact ? message : 'Needs attention: $message',
+              compact ? message : 'Requiere atención: $message',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -533,7 +534,7 @@ class _AssetCardState extends State<AssetCard> {
   }
 
   String _formatDate(DateTime date) {
-    return '${date.month}/${date.day}/${date.year}';
+    return '${date.day}/${date.month}/${date.year}';
   }
 }
 
@@ -640,8 +641,8 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = status.isEmpty
-        ? 'Unknown'
-        : status[0].toUpperCase() + status.substring(1);
+        ? 'Desconocido'
+        : etiqueta(status);
     return StatusChip(label: label, color: _statusColor(status));
   }
 

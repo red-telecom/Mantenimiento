@@ -25,7 +25,7 @@ class UndatedProjectsBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '$count project${count == 1 ? '' : 's'} not shown (no dates set)',
+              '$count ${count == 1 ? 'proyecto no mostrado' : 'proyectos no mostrados'} (sin fechas)',
               style: TextStyle(
                 fontSize: 12,
                 color: AppColors.warningDark,

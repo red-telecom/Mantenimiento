@@ -115,7 +115,7 @@ class _ProjectCalendarWidgetState extends State<ProjectCalendarWidget>
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'No ${context.read<WorkspaceProvider>().projectTerminology} for this day',
+                          'No hay ${context.read<WorkspaceProvider>().projectTerminology} para este día',
                           style: TextStyle(color: AppColors.textSecondary),
                         ),
                       ],
@@ -138,7 +138,7 @@ class _ProjectCalendarWidgetState extends State<ProjectCalendarWidget>
             bottom: 16,
             child: FloatingActionButton.small(
               onPressed: () => widget.onAddProjectForDate?.call(date),
-              tooltip: 'Add ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)}',
+              tooltip: 'Añadir ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)}',
               child: const Icon(Icons.add),
             ),
           ),
@@ -194,7 +194,7 @@ class _ProjectCalendarWidgetState extends State<ProjectCalendarWidget>
                         if (metrics != null && metrics.totalCount > 0) ...[
                           const SizedBox(width: 8),
                           Text(
-                            '${metrics.completedCount}/${metrics.totalCount} tasks',
+                            '${metrics.completedCount}/${metrics.totalCount} tareas',
                             style: TextStyle(
                               fontSize: 11,
                               color: AppColors.textSecondary,
@@ -307,7 +307,7 @@ class _ProjectCalendarWidgetState extends State<ProjectCalendarWidget>
                   });
                 },
                 child: Text(
-                  '+${projectsForDay.length - 5} more',
+                  '+${projectsForDay.length - 5} más',
                   style: TextStyle(
                     fontSize: 9,
                     color: Theme.of(context).colorScheme.primary,

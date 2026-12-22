@@ -80,14 +80,14 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Documents'),
-        content: Text('Are you sure you want to delete $count document${count == 1 ? '' : 's'}? This cannot be undone.'),
+        title: const Text('Eliminar documentos'),
+        content: Text('¿Seguro que quieres eliminar $count ${count == 1 ? 'documento' : 'documentos'}? No se puede deshacer.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -102,7 +102,7 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
     );
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Deleted $count document${count == 1 ? '' : 's'}')),
+        SnackBar(content: Text('${count == 1 ? 'Eliminado' : 'Eliminados'} $count ${count == 1 ? 'documento' : 'documentos'}')),
       );
     }
   }
@@ -122,12 +122,12 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
     );
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Approved $count document${count == 1 ? '' : 's'}')),
+        SnackBar(content: Text('${count == 1 ? 'Aprobado' : 'Aprobados'} $count ${count == 1 ? 'documento' : 'documentos'}')),
       );
     }
   }
 
-  static final _dateTimeFormat = DateFormat('MM/dd/yyyy h:mm a');
+  static final _dateTimeFormat = DateFormat('dd/MM/yyyy HH:mm');
 
   String _singularTerminology(BuildContext context) {
     final plural = context.read<WorkspaceProvider>().projectTerminology;
@@ -288,7 +288,7 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
         ?.currentWorkspaceId;
 
     if (workspaceId == null) {
-      return const Center(child: Text('Error: No workspace found'));
+      return const Center(child: Text('Error: no se ha encontrado ningún espacio de trabajo'));
     }
 
     return Column(
@@ -297,7 +297,7 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
           children: [
             Expanded(
               child: AppSearchBar(
-                hintText: 'Search documents...',
+                hintText: 'Buscar documentos...',
                 onChanged: (value) {
                   setState(() {
                     _searchQuery = value.toLowerCase();
@@ -312,7 +312,7 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
                 );
               },
               icon: const Icon(Icons.add),
-              label: const Text('Create Document'),
+              label: const Text('Crear documento'),
             ),
           ],
         ),
@@ -323,12 +323,12 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
               PopupMenuButton<DocumentType?>(
                 icon: Icon(Icons.category,
                     color: ChromeColors.of(context).scaffoldText),
-                tooltip: 'Filter by type',
+                tooltip: 'Filtrar por tipo',
                 onSelected: (type) {
                   setState(() => _filterType = type);
                 },
                 itemBuilder: (context) => [
-                  const PopupMenuItem(value: null, child: Text('All Types')),
+                  const PopupMenuItem(value: null, child: Text('Todos los tipos')),
                   ...DocumentType.values.map(
                     (type) => PopupMenuItem(
                       value: type,
@@ -350,12 +350,12 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
               PopupMenuButton<DocumentStatus?>(
                 icon: Icon(Icons.filter_list,
                     color: ChromeColors.of(context).scaffoldText),
-                tooltip: 'Filter by status',
+                tooltip: 'Filtrar por estado',
                 onSelected: (status) {
                   setState(() => _filterStatus = status);
                 },
                 itemBuilder: (context) => [
-                  const PopupMenuItem(value: null, child: Text('All Statuses')),
+                  const PopupMenuItem(value: null, child: Text('Todos los estados')),
                   ...DocumentStatus.values.map(
                     (status) => PopupMenuItem(
                       value: status,
@@ -373,7 +373,7 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
                       _filterStatus = null;
                     });
                   },
-                  child: const Text('Clear Filters'),
+                  child: const Text('Borrar filtros'),
                 ),
               ],
             ],
@@ -403,7 +403,7 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
                     child: Text(
                       UserFacingError.uiMessage(
                         snapshot.error,
-                        action: 'load customer documents',
+                        action: 'cargar los documentos del cliente',
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -511,7 +511,7 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
                         children: [
                           const SizedBox(height: 4),
                           Text(
-                            'Created ${document.formattedCreatedAt}',
+                            'Creado el ${document.formattedCreatedAt}',
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
@@ -553,7 +553,7 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
                                 const SizedBox(width: 4),
                                 Expanded(
                                   child: Text(
-                                    'Sent ${_dateTimeFormat.format(document.sentAt!.toLocal())}${document.sentTo != null ? ' to ${document.preparedFor?.name ?? document.sentTo}' : ''}',
+                                    'Enviado el ${_dateTimeFormat.format(document.sentAt!.toLocal())}${document.sentTo != null ? ' a ${document.preparedFor?.name ?? document.sentTo}' : ''}',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: AppColors.textSecondary,
@@ -576,7 +576,7 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
                                 const SizedBox(width: 4),
                                 Expanded(
                                   child: Text(
-                                    'Viewed ${_dateTimeFormat.format(viewedAt)}',
+                                    'Visto el ${_dateTimeFormat.format(viewedAt)}',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: AppColors.secondary,
@@ -599,7 +599,7 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
                                 const SizedBox(width: 4),
                                 Expanded(
                                   child: Text(
-                                    'Signed by ${document.signedByName} on ${document.formattedSignedAt}',
+                                    'Firmado por ${document.signedByName} el ${document.formattedSignedAt}',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: AppColors.success,
@@ -654,10 +654,10 @@ class _CustomerDocumentsTabState extends State<CustomerDocumentsTab> {
   Widget _buildEmptyState(BuildContext context) {
     return ZeroItemsActionEmptyState(
       icon: Icons.description_outlined,
-      title: 'No customer documents yet',
+      title: 'Aún no hay documentos del cliente',
       subtitle:
-          'Create a document linked to ${widget.customer.displayName}.',
-      ctaLabel: 'Create Document',
+          'Crea un documento vinculado a ${widget.customer.displayName}.',
+      ctaLabel: 'Crear documento',
       onTap: () {
         context.go(
           '/documents/create?customerId=${widget.customer.id}',

@@ -7,6 +7,7 @@ import '../../../theme/theme.dart';
 import '../../../widgets/table/hover_action_row.dart';
 import '../../../widgets/table/table_view_styles.dart';
 import '../../../widgets/user_avatar.dart';
+import '../../../utils/currency_utils.dart';
 
 // Column widths
 const double kEmployeeTimeColCheckbox = 36.0;
@@ -332,7 +333,7 @@ class EmployeeTimeTableRow extends StatelessWidget {
       );
     }
     return Text(
-      '\$${rate.toStringAsFixed(2)}/hr',
+      '${importe(rate)}/hr',
       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
     );
   }
@@ -389,7 +390,7 @@ class EmployeeTimeTableRow extends StatelessWidget {
       );
     }
     return Text(
-      '\$${summary.totalCost.toStringAsFixed(2)}',
+      '${importe(summary.totalCost)}',
       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
     );
   }

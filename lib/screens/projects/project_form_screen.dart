@@ -50,7 +50,7 @@ class ProjectFormScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          projectId == null ? 'New $singular' : 'Edit $singular',
+          projectId == null ? 'Nuevo $singular' : 'Editar $singular',
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -71,7 +71,7 @@ class ProjectFormScreen extends StatelessWidget {
                 context.go('/projects');
               }
             },
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
         ],
       ),
@@ -291,7 +291,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'loading project'),
+              UserFacingError.uiMessage(e, action: 'cargar el proyecto'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -362,7 +362,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
   }
 
   String _formatDate(DateTime date) {
-    return '${date.month}/${date.day}/${date.year}';
+    return '${date.day}/${date.month}/${date.year}';
   }
 
   int? _calculateDuration() {
@@ -381,7 +381,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
               content: Text(
-                  'Location permission denied. Enable it in your browser/device settings to set the geofence pin.')));
+                  'Permiso de ubicación denegado. Actívalo en los ajustes del navegador o del dispositivo para fijar el punto de la geovalla.')));
         }
         return;
       }
@@ -390,7 +390,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
               content: Text(
-                  'Unable to read your GPS location. Try again outdoors or check device permissions.')));
+                  'No se ha podido leer tu ubicación GPS. Vuelve a intentarlo al aire libre o revisa los permisos del dispositivo.')));
         }
         return;
       }
@@ -401,7 +401,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(
-                'Geofence pin set to your current location (±${pos.accuracy.toStringAsFixed(0)}m). Save the project to apply.')));
+                'Punto de la geovalla fijado en tu ubicación actual (±${pos.accuracy.toStringAsFixed(0)} m). Guarda el proyecto para aplicarlo.')));
       }
     } finally {
       if (mounted) setState(() => _capturingGeofenceLocation = false);
@@ -428,25 +428,23 @@ class _ProjectFormContentState extends State<ProjectFormContent>
               children: [
                 Icon(Icons.my_location, color: AppColors.textSecondary),
                 const SizedBox(width: 8),
-                Text('GPS & Geofence',
+                Text('GPS y geovalla',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600)),
               ],
             ),
             const SizedBox(height: 4),
             const Text(
-              'Capture worker GPS on clock-in/out and enforce a radius around '
-              'the project site. The pin is derived from the address by '
-              'default — use "Set pin from here" on site for best accuracy.',
+              'Registra el GPS del trabajador al fichar entrada y salida y aplica un radio alrededor del emplazamiento del proyecto. El punto se obtiene de la dirección de forma predeterminada; usa «Fijar punto desde aquí» en el emplazamiento para mayor precisión.',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 12),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: const Text('Require GPS check on clock-in/out'),
+              title: const Text('Exigir comprobación GPS al fichar entrada y salida'),
               subtitle: const Text(
-                  'Workers must have GPS available; their distance is recorded.',
+                  'Los trabajadores deben tener GPS disponible; se registra su distancia.',
                   style: TextStyle(fontSize: 12)),
               value: _requireGeofenceValidation,
               onChanged: (v) =>
@@ -456,9 +454,9 @@ class _ProjectFormContentState extends State<ProjectFormContent>
               contentPadding: EdgeInsets.zero,
               dense: true,
               title: const Text(
-                  'Allow clock-in from outside the geofence (with warning)'),
+                  'Permitir fichar fuera de la geovalla (con aviso)'),
               subtitle: const Text(
-                  'Off = strict; workers outside the radius cannot clock in.',
+                  'Desactivado = estricto; los trabajadores fuera del radio no pueden fichar.',
                   style: TextStyle(fontSize: 12)),
               value: _allowClockInOutsideGeofence,
               onChanged: _requireGeofenceValidation
@@ -468,7 +466,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
             const SizedBox(height: 8),
             Row(
               children: [
-                const Text('Radius',
+                const Text('Radio',
                     style: TextStyle(fontWeight: FontWeight.w500)),
                 const Spacer(),
                 Text(
@@ -497,10 +495,8 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                 Expanded(
                   child: Text(
                     hasPin
-                        ? 'Pin: ${effectiveLat.toStringAsFixed(5)}, ${effectiveLng.toStringAsFixed(5)}'
-                            '${_geofenceLatitudeOverride != null ? "  (overrides address)" : "  (from address)"}'
-                        : 'No pin set — geofence checks will be skipped until a pin exists. '
-                            'A pin will be derived from the address on save.',
+                        ? 'Punto: ${effectiveLat.toStringAsFixed(5)}, ${effectiveLng.toStringAsFixed(5)}${_geofenceLatitudeOverride != null ? "  (sustituye a la dirección)" : "  (según la dirección)"}'
+                        : 'No hay punto fijado: no se comprobará la geovalla hasta que exista uno. Al guardar se obtendrá a partir de la dirección.',
                     style: TextStyle(
                       fontSize: 12,
                       color: hasPin
@@ -521,7 +517,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                           height: 14,
                           child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.gps_fixed, size: 16),
-                  label: const Text('Set pin from here'),
+                  label: const Text('Fijar punto desde aquí'),
                 ),
                 if (_geofenceLatitudeOverride != null) ...[
                   const SizedBox(width: 4),
@@ -530,7 +526,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                       _geofenceLatitudeOverride = null;
                       _geofenceLongitudeOverride = null;
                     }),
-                    child: const Text('Clear'),
+                    child: const Text('Borrar'),
                   ),
                 ],
               ],
@@ -647,7 +643,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
       final workspaceId = authProvider.appUser?.currentWorkspaceId;
 
       if (workspaceId == null) {
-        throw Exception('No workspace found');
+        throw Exception('No se ha encontrado ningún espacio de trabajo');
       }
 
       final estimatedBudget = _budgetController.text.trim().isNotEmpty
@@ -866,7 +862,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'saving project'),
+              UserFacingError.uiMessage(e, action: 'guardar el proyecto'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -895,11 +891,11 @@ class _ProjectFormContentState extends State<ProjectFormContent>
       final file = result.files.first;
       final bytes = file.bytes;
       if (bytes == null) {
-        throw Exception('Selected file has no readable bytes');
+        throw Exception('El archivo seleccionado no tiene datos legibles');
       }
       const maxPhotoSizeBytes = 10 * 1024 * 1024;
       if (bytes.length > maxPhotoSizeBytes) {
-        throw Exception('Photo size must be less than 10MB');
+        throw Exception('La foto debe ocupar menos de 10MB');
       }
 
       if (!mounted) return;
@@ -913,7 +909,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
         late final String downloadUrl;
 
         if (workspaceId == null || workspaceId.isEmpty) {
-          throw Exception('No active workspace found for image upload');
+          throw Exception('No hay ningún espacio de trabajo activo para subir la imagen');
         }
         final storagePath =
             '$workspaceId/projects/$projectId/photo_$timestamp.jpg';
@@ -950,7 +946,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Photo uploaded successfully!'),
+              content: Text('Foto subida'),
               backgroundColor: AppColors.success,
             ),
           );
@@ -962,7 +958,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'uploading photo'),
+                UserFacingError.uiMessage(e, action: 'subir la foto'),
               ),
               backgroundColor: AppColors.error,
             ),
@@ -974,7 +970,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'selecting photo'),
+              UserFacingError.uiMessage(e, action: 'seleccionar la foto'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -1007,7 +1003,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     StackedField(
-                      label: '$singular Name',
+                      label: 'Nombre del $singular',
                       child: TextFormField(
                         controller: _nameController,
                         decoration: InputDecoration(
@@ -1016,7 +1012,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter a name';
+                            return 'Introduce un nombre';
                           }
                           return null;
                         },
@@ -1024,7 +1020,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                     ),
                     const SizedBox(height: 16),
                     StackedField(
-                      label: 'Address',
+                      label: 'Dirección',
                       child: TextFormField(
                         controller: _addressController,
                         decoration: const InputDecoration(
@@ -1034,7 +1030,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                         maxLines: 2,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter an address';
+                            return 'Introduce una dirección';
                           }
                           return null;
                         },
@@ -1042,7 +1038,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                     ),
                     const SizedBox(height: 16),
                     StackedField(
-                      label: 'Description (Optional)',
+                      label: 'Descripción (opcional)',
                       child: TextFormField(
                         controller: _descriptionController,
                         decoration: const InputDecoration(
@@ -1062,7 +1058,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '$singular Photo (Optional)',
+                          'Foto del $singular (opcional)',
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
@@ -1127,8 +1123,8 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                                 : const Icon(Icons.add_photo_alternate),
                             label: Text(
                               _isUploadingPhoto
-                                  ? 'Uploading...'
-                                  : 'Upload Photo',
+                                  ? 'Subiendo...'
+                                  : 'Subir foto',
                             ),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 50),
@@ -1142,7 +1138,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                     _isLoadingUsers
                         ? const Center(child: CircularProgressIndicator())
                         : StackedField(
-                            label: '$singular Manager (Optional)',
+                            label: 'Jefe de $singular (opcional)',
                             child: DropdownButtonFormField<String>(
                               borderRadius: AppRadius.cardRadius,
                               value: _selectedProjectManagerId,
@@ -1153,7 +1149,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                               items: [
                                 const DropdownMenuItem<String>(
                                   value: null,
-                                  child: Text('No manager assigned'),
+                                  child: Text('Sin jefe asignado'),
                                 ),
                                 ..._workspaceUsers.map((user) {
                                   return DropdownMenuItem<String>(
@@ -1185,7 +1181,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                     _isLoadingUsers
                         ? const Center(child: CircularProgressIndicator())
                         : StackedField(
-                            label: 'Supervisor (Optional)',
+                            label: 'Supervisor (opcional)',
                             child: DropdownButtonFormField<String>(
                               borderRadius: AppRadius.cardRadius,
                               value: _selectedSupervisorId,
@@ -1196,7 +1192,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                               items: [
                                 const DropdownMenuItem<String>(
                                   value: null,
-                                  child: Text('No supervisor assigned'),
+                                  child: Text('Sin supervisor asignado'),
                                 ),
                                 ..._workspaceUsers.map((user) {
                                   return DropdownMenuItem<String>(
@@ -1239,7 +1235,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'Team Members (${_selectedTeamMemberIds.length} selected)',
+                              'Miembros del equipo (${_selectedTeamMemberIds.length} seleccionados)',
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
@@ -1259,8 +1255,8 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                                 (u) => u.id == userId,
                                 orElse: () => AppUser(
                                   id: userId,
-                                  email: 'Unknown User',
-                                  displayName: 'Unknown User',
+                                  email: 'Usuario desconocido',
+                                  displayName: 'Usuario desconocido',
                                   workspaceId: '',
                                   role: UserRole.fieldTechnician,
                                   createdAt: DateTime.now(),
@@ -1300,7 +1296,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                               borderRadius: AppRadius.cardRadius,
                               value: null,
                               decoration: const InputDecoration(
-                                hintText: 'Add team member...',
+                                hintText: 'Añadir miembro del equipo...',
                                 border: InputBorder.none,
                                 contentPadding: EdgeInsets.symmetric(
                                   horizontal: AppSpacing.md,
@@ -1346,7 +1342,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
 
                     // Job Type Dropdown
                     StackedField(
-                      label: 'Job Type (Optional)',
+                      label: 'Tipo de trabajo (opcional)',
                       child: DropdownButtonFormField<JobType>(
                         borderRadius: AppRadius.cardRadius,
                         value: _selectedJobType,
@@ -1358,7 +1354,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                           DropdownMenuItem<JobType>(
                             value: null,
                             child: Text(
-                              '— None —',
+                              '— Ninguno —',
                               style: TextStyle(color: AppColors.textTertiary),
                             ),
                           ),
@@ -1403,7 +1399,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                             : null;
 
                         return StackedField(
-                          label: 'Customer (Optional)',
+                          label: 'Cliente (opcional)',
                           child: DropdownButtonFormField<String>(
                             borderRadius: AppRadius.cardRadius,
                             isExpanded: true,
@@ -1411,12 +1407,12 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(),
                               prefixIcon: Icon(Icons.person),
-                              helperText: 'Required for creating invoices',
+                              helperText: 'Obligatorio para crear facturas',
                             ),
                             items: [
                               const DropdownMenuItem<String>(
                                 value: null,
-                                child: Text('No customer selected'),
+                                child: Text('Ningún cliente seleccionado'),
                               ),
                               const DropdownMenuItem<String>(
                                 value: '__add_new__',
@@ -1425,7 +1421,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                                     Icon(Icons.add_circle, size: 20),
                                     SizedBox(width: 8),
                                     Text(
-                                      '+ Add New Customer',
+                                      '+ Añadir cliente nuevo',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -1530,7 +1526,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 16),
                             child: StackedField(
-                              label: 'Location (Optional)',
+                              label: 'Ubicación (opcional)',
                               child: DropdownButtonFormField<String?>(
                                 borderRadius: AppRadius.cardRadius,
                                 value: validatedLocationId,
@@ -1538,12 +1534,12 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                                   border: OutlineInputBorder(),
                                   prefixIcon: Icon(Icons.location_on_outlined),
                                   helperText:
-                                      'Select a customer location to auto-fill the address',
+                                      'Selecciona una ubicación del cliente para rellenar la dirección automáticamente',
                                 ),
                                 items: [
                                   const DropdownMenuItem<String?>(
                                     value: null,
-                                    child: Text('No location selected'),
+                                    child: Text('No hay ubicación seleccionada'),
                                   ),
                                   ...locations.map((loc) {
                                     final subtitle = loc.fullAddress != null
@@ -1603,7 +1599,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: StackedField(
-                            label: 'Vendor (Optional)',
+                            label: 'Contrata (opcional)',
                             child: DropdownButtonFormField<String>(
                               borderRadius: AppRadius.cardRadius,
                               value: validatedVendorId,
@@ -1614,7 +1610,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                               items: [
                                 const DropdownMenuItem<String>(
                                   value: null,
-                                  child: Text('No vendor selected'),
+                                  child: Text('Ninguna contrata seleccionada'),
                                 ),
                                 const DropdownMenuItem<String>(
                                   value: '__add_new_vendor__',
@@ -1623,7 +1619,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                                       Icon(Icons.add_circle, size: 20),
                                       SizedBox(width: 8),
                                       Text(
-                                        '+ Add New Vendor',
+                                        '+ Añadir contrata',
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -1722,7 +1718,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 16),
                             child: StackedField(
-                              label: 'Subdivision (Optional)',
+                              label: 'Subdivisión (opcional)',
                               child: DropdownButtonFormField<String?>(
                                 borderRadius: AppRadius.cardRadius,
                                 value: validatedSubdivisionId,
@@ -1730,12 +1726,12 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                                   border: OutlineInputBorder(),
                                   prefixIcon: Icon(Icons.location_on_outlined),
                                   helperText:
-                                      'Select a subdivision to auto-fill the address',
+                                      'Selecciona una subdivisión para rellenar la dirección automáticamente',
                                 ),
                                 items: [
                                   const DropdownMenuItem<String?>(
                                     value: null,
-                                    child: Text('No subdivision selected'),
+                                    child: Text('Ninguna subdivisión seleccionada'),
                                   ),
                                   ...subdivisions.map((sub) {
                                     final subtitle = sub.fullAddress != null
@@ -1778,7 +1774,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                     _isLoadingUsers
                         ? const Center(child: CircularProgressIndicator())
                         : StackedField(
-                            label: 'Salesperson (Optional)',
+                            label: 'Comercial (opcional)',
                             child: DropdownButtonFormField<String>(
                               borderRadius: AppRadius.cardRadius,
                               value: _selectedSalespersonId,
@@ -1789,7 +1785,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                               items: [
                                 const DropdownMenuItem<String>(
                                   value: null,
-                                  child: Text('No salesperson assigned'),
+                                  child: Text('Sin comercial asignado'),
                                 ),
                                 ..._workspaceUsers.map((user) {
                                   return DropdownMenuItem<String>(
@@ -1818,7 +1814,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                           ),
                     const SizedBox(height: 16),
                     StackedField(
-                      label: '$singular Status',
+                      label: 'Estado del $singular',
                       child: DropdownButtonFormField<ProjectStatus>(
                         borderRadius: AppRadius.cardRadius,
                         initialValue: _selectedStatus,
@@ -1890,7 +1886,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
 
                     // Purchase Order Number
                     StackedField(
-                      label: 'Purchase Order Number (Optional)',
+                      label: 'Número de pedido de compra (opcional)',
                       child: TextFormField(
                         controller: _purchaseOrderController,
                         decoration: const InputDecoration(
@@ -1904,12 +1900,12 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                     const Divider(),
                     const SizedBox(height: 8),
                     Text(
-                      'Pricing Model',
+                      'Modelo de precios',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 16),
                     StackedField(
-                      label: 'Price Type',
+                      label: 'Tipo de precio',
                       child: DropdownButtonFormField<PriceType>(
                         borderRadius: AppRadius.cardRadius,
                         initialValue: _selectedPriceType,
@@ -1956,7 +1952,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                     // Conditional fields based on price type
                     if (_selectedPriceType == PriceType.fixedPrice) ...[
                       StackedField(
-                        label: 'Contract Amount',
+                        label: 'Importe del contrato',
                         child: TextFormField(
                           controller: _contractAmountController,
                           keyboardType: const TextInputType.numberWithOptions(
@@ -1965,7 +1961,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                           decoration: const InputDecoration(
                             border: OutlineInputBorder(),
                             prefixIcon: Icon(Icons.attach_money),
-                            helperText: 'Total fixed price agreed with customer',
+                            helperText: 'Precio cerrado total acordado con el cliente',
                           ),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
@@ -1973,7 +1969,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                             }
                             final number = double.tryParse(value);
                             if (number == null || number <= 0) {
-                              return 'Please enter a valid positive number';
+                              return 'Introduce un número positivo válido';
                             }
                             return null;
                           },
@@ -1982,7 +1978,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                     ],
                     if (_selectedPriceType == PriceType.costPlus) ...[
                       StackedField(
-                        label: 'Cost Plus Type',
+                        label: 'Tipo de coste más margen',
                         child: DropdownButtonFormField<CostPlusType>(
                           borderRadius: AppRadius.cardRadius,
                           initialValue: _selectedCostPlusType,
@@ -2008,8 +2004,8 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                       const SizedBox(height: 16),
                       StackedField(
                         label: _selectedCostPlusType == CostPlusType.percentage
-                            ? 'Fee Percentage'
-                            : 'Fixed Fee Amount',
+                            ? 'Porcentaje de honorarios'
+                            : 'Importe fijo de honorarios',
                         child: TextFormField(
                           controller: _costPlusValueController,
                           keyboardType: const TextInputType.numberWithOptions(
@@ -2024,16 +2020,16 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                             ),
                             helperText:
                                 _selectedCostPlusType == CostPlusType.percentage
-                                ? 'Percentage to add to total costs'
-                                : 'Fixed fee to add to total costs',
+                                ? 'Porcentaje que se añade a los costes totales'
+                                : 'Importe fijo que se añade a los costes totales',
                           ),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Fee is required for cost plus projects';
+                              return 'El importe fijo es obligatorio en proyectos de coste más margen';
                             }
                             final number = double.tryParse(value);
                             if (number == null || number <= 0) {
-                              return 'Please enter a valid positive number';
+                              return 'Introduce un número positivo válido';
                             }
                             return null;
                           },
@@ -2044,7 +2040,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                     const Divider(),
                     const SizedBox(height: 8),
                     Text(
-                      '$singular Timeline (Optional)',
+                      'Plazos del $singular (opcional)',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 16),
@@ -2053,8 +2049,8 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                       icon: const Icon(Icons.event),
                       label: Text(
                         _selectedStartDate == null
-                            ? 'Set Start Date (optional)'
-                            : 'Start: ${_formatDate(_selectedStartDate!)}',
+                            ? 'Fijar fecha de inicio (opcional)'
+                            : 'Inicio: ${_formatDate(_selectedStartDate!)}',
                       ),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
@@ -2070,7 +2066,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                           });
                         },
                         icon: const Icon(Icons.clear),
-                        label: const Text('Clear Start Date'),
+                        label: const Text('Borrar fecha de inicio'),
                       ),
                     ],
                     const SizedBox(height: 16),
@@ -2079,8 +2075,8 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                       icon: const Icon(Icons.calendar_today),
                       label: Text(
                         _selectedCompletionDate == null
-                            ? 'Set Target Completion Date (optional)'
-                            : 'Target: ${_formatDate(_selectedCompletionDate!)}',
+                            ? 'Fijar fecha objetivo de finalización (opcional)'
+                            : 'Objetivo: ${_formatDate(_selectedCompletionDate!)}',
                       ),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
@@ -2096,7 +2092,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                           });
                         },
                         icon: const Icon(Icons.clear),
-                        label: const Text('Clear Completion Date'),
+                        label: const Text('Borrar fecha de finalización'),
                       ),
                     ],
                     if (_calculateDuration() != null) ...[
@@ -2116,7 +2112,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              '$singular duration: ${_calculateDuration()} days',
+                              'Duración del $singular: ${_calculateDuration()} días',
                               style: const TextStyle(color: AppColors.info),
                             ),
                           ],
@@ -2127,12 +2123,12 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                     const Divider(),
                     const SizedBox(height: 8),
                     Text(
-                      'Budget & Costs (Optional)',
+                      'Presupuesto y costes (opcional)',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 16),
                     StackedField(
-                      label: 'Estimated Budget',
+                      label: 'Presupuesto estimado',
                       child: TextFormField(
                         controller: _budgetController,
                         keyboardType: const TextInputType.numberWithOptions(
@@ -2142,13 +2138,13 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.attach_money),
                           helperText:
-                              'Optional: Customer-approved budget for this project',
+                              'Opcional: presupuesto aprobado por el cliente para este proyecto',
                         ),
                         validator: (value) {
                           if (value != null && value.trim().isNotEmpty) {
                             final number = double.tryParse(value);
                             if (number == null || number < 0) {
-                              return 'Please enter a valid positive number';
+                              return 'Introduce un número positivo válido';
                             }
                           }
                           return null;
@@ -2160,7 +2156,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                       children: [
                         Expanded(
                           child: StackedField(
-                            label: 'Material Markup %',
+                            label: 'Margen de material %',
                             child: TextFormField(
                               controller: _materialMarkupController,
                               keyboardType:
@@ -2170,15 +2166,15 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                               decoration: const InputDecoration(
                                 border: OutlineInputBorder(),
                                 prefixIcon: Icon(Icons.percent),
-                                helperText: 'Markup on materials',
+                                helperText: 'Margen sobre materiales',
                               ),
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
-                                  return 'Required';
+                                  return 'Obligatorio';
                                 }
                                 final number = double.tryParse(value);
                                 if (number == null || number < 0) {
-                                  return 'Invalid';
+                                  return 'No válido';
                                 }
                                 return null;
                               },
@@ -2188,7 +2184,7 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                         const SizedBox(width: 16),
                         Expanded(
                           child: StackedField(
-                            label: 'Labor Markup %',
+                            label: 'Margen de mano de obra %',
                             child: TextFormField(
                               controller: _laborMarkupController,
                               keyboardType:
@@ -2198,15 +2194,15 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                               decoration: const InputDecoration(
                                 border: OutlineInputBorder(),
                                 prefixIcon: Icon(Icons.percent),
-                                helperText: 'Markup on labor',
+                                helperText: 'Margen sobre mano de obra',
                               ),
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
-                                  return 'Required';
+                                  return 'Obligatorio';
                                 }
                                 final number = double.tryParse(value);
                                 if (number == null || number < 0) {
-                                  return 'Invalid';
+                                  return 'No válido';
                                 }
                                 return null;
                               },
@@ -2258,8 +2254,8 @@ class _ProjectFormContentState extends State<ProjectFormContent>
                                   const SizedBox(width: 8),
                                   Text(
                                     widget.projectId == null
-                                        ? 'Create $singular'
-                                        : 'Update $singular',
+                                        ? 'Crear $singular'
+                                        : 'Actualizar $singular',
                                     style: const TextStyle(fontSize: 16),
                                   ),
                                 ],

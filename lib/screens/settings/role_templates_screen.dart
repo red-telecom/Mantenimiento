@@ -157,7 +157,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            UserFacingError.uiMessage(e, action: 'load role templates'),
+            UserFacingError.uiMessage(e, action: 'cargar las plantillas de rol'),
           ),
           backgroundColor: AppColors.error,
         ),
@@ -184,20 +184,19 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Leave without saving?'),
+        title: const Text('¿Salir sin guardar?'),
         content: const Text(
-          'Your changes to this role have not been saved. '
-          'Leaving will discard them.',
+          'No has guardado los cambios de este rol. Si sales, se descartarán.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep editing'),
+            child: const Text('Seguir editando'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.warning),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Leave without saving'),
+            child: const Text('Salir sin guardar'),
           ),
         ],
       ),
@@ -218,7 +217,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
     if (name.isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Role name is required')));
+      ).showSnackBar(const SnackBar(content: Text('El nombre del rol es obligatorio')));
       return;
     }
 
@@ -246,13 +245,13 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Role saved')));
+        ).showSnackBar(const SnackBar(content: Text('Rol guardado')));
       }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(UserFacingError.uiMessage(e, action: 'save the role')),
+          content: Text(UserFacingError.uiMessage(e, action: 'guardar el rol')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -272,27 +271,23 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
     if (!mounted) return false;
     final members = memberCount == 1 ? 'member' : 'members';
     final body = memberCount > 0
-        ? 'Turning off admin on "${template.name}" will remove admin '
-              'access from $memberCount $members assigned to this role. '
-              'Continue?'
-        : 'Turning off admin on "${template.name}" will remove admin '
-              'access from anyone assigned to this role in the future. '
-              'Continue?';
+        ? 'Al desactivar administrador en «${template.name}», se quitará el acceso de administrador a $memberCount $members con este rol. ¿Continuar?'
+        : 'Al desactivar administrador en «${template.name}», se quitará el acceso de administrador a quienes reciban este rol en el futuro. ¿Continuar?';
 
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove admin access?'),
+        title: const Text('¿Quitar acceso de administrador?'),
         content: Text(body),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove admin'),
+            child: const Text('Quitar administrador'),
           ),
         ],
       ),
@@ -336,7 +331,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            UserFacingError.uiMessage(e, action: 'create the role'),
+            UserFacingError.uiMessage(e, action: 'crear el rol'),
           ),
           backgroundColor: AppColors.error,
         ),
@@ -347,7 +342,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
   }
 
   Future<_NewRoleResult?> _showNewRoleDialog() async {
-    final nameController = TextEditingController(text: _uniqueName('New Role'));
+    final nameController = TextEditingController(text: _uniqueName('Nuevo rol'));
     _RolePreset selectedPreset = _RolePreset.fieldTech;
     String? nameError;
 
@@ -360,7 +355,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
               bool validate() {
                 final trimmed = nameController.text.trim();
                 if (trimmed.isEmpty) {
-                  setDialogState(() => nameError = 'Name is required');
+                  setDialogState(() => nameError = 'El nombre es obligatorio');
                   return false;
                 }
                 final existing = _templates
@@ -368,7 +363,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                     .toSet();
                 if (existing.contains(trimmed.toLowerCase())) {
                   setDialogState(
-                    () => nameError = 'A role with this name already exists',
+                    () => nameError = 'Ya existe un rol con este nombre',
                   );
                   return false;
                 }
@@ -376,7 +371,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
               }
 
               return AlertDialog(
-                title: const Text('Create New Role'),
+                title: const Text('Crear nuevo rol'),
                 content: SizedBox(
                   width: 420,
                   child: Column(
@@ -387,7 +382,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                         controller: nameController,
                         autofocus: true,
                         decoration: InputDecoration(
-                          labelText: 'Role name',
+                          labelText: 'Nombre del rol',
                           border: const OutlineInputBorder(),
                           isDense: true,
                           errorText: nameError,
@@ -400,7 +395,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                       ),
                       const SizedBox(height: 20),
                       Text(
-                        'Start from preset',
+                        'Empezar desde un preajuste',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -433,7 +428,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(dialogContext, null),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   FilledButton(
                     onPressed: () {
@@ -446,7 +441,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                         ),
                       );
                     },
-                    child: const Text('Create'),
+                    child: const Text('Crear'),
                   ),
                 ],
               );
@@ -479,7 +474,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(UserFacingError.uiMessage(e, action: 'clone the role')),
+          content: Text(UserFacingError.uiMessage(e, action: 'clonar el rol')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -512,17 +507,17 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Delete Role?'),
-          content: Text('Delete "${target.name}" permanently?'),
+          title: const Text('¿Eliminar rol?'),
+          content: Text('¿Eliminar «${target.name}» definitivamente?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppColors.error),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Delete'),
+              child: const Text('Eliminar'),
             ),
           ],
         ),
@@ -550,7 +545,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            UserFacingError.uiMessage(e, action: 'delete the role'),
+            UserFacingError.uiMessage(e, action: 'eliminar el rol'),
           ),
           backgroundColor: AppColors.error,
         ),
@@ -569,10 +564,9 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Cannot delete role'),
+          title: const Text('No se puede eliminar el rol'),
           content: const Text(
-            'There are no other roles to reassign these members to. '
-            'Create another role first, then try deleting.',
+            'No hay otros roles a los que reasignar estos miembros. Crea primero otro rol y vuelve a intentar eliminarlo.',
           ),
           actions: [
             TextButton(
@@ -593,7 +587,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
         return StatefulBuilder(
           builder: (ctx, setDialogState) {
             return AlertDialog(
-              title: Text('Delete "${target.name}"?'),
+              title: Text('¿Eliminar «${target.name}»?'),
               content: SizedBox(
                 width: 460,
                 child: Column(
@@ -601,9 +595,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${members.length} member${members.length == 1 ? '' : 's'} '
-                      'currently assigned to this role. Pick a new role for '
-                      'them before deleting.',
+                      '${members.length} ${members.length == 1 ? 'miembro tiene' : 'miembros tienen'} este rol actualmente. Elige un nuevo rol para ${members.length == 1 ? 'él' : 'ellos'} antes de eliminarlo.',
                       style: const TextStyle(fontSize: 13),
                     ),
                     const SizedBox(height: 16),
@@ -651,7 +643,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Reassign to',
+                      'Reasignar a',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -704,14 +696,14 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, null),
-                  child: const Text('Cancel'),
+                  child: const Text('Cancelar'),
                 ),
                 FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.error,
                   ),
                   onPressed: () => Navigator.pop(dialogContext, selectedId),
-                  child: const Text('Reassign and delete'),
+                  child: const Text('Reasignar y eliminar'),
                 ),
               ],
             );
@@ -750,7 +742,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
         ? const Center(
             child: Padding(
               padding: EdgeInsets.all(AppSpacing.xl),
-              child: Text('Only workspace admins can manage roles.'),
+              child: Text('Solo los administradores del espacio de trabajo pueden gestionar los roles.'),
             ),
           )
         : isWide
@@ -761,7 +753,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Roles & Permissions'),
+        title: const Text('Roles y permisos'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () async {
@@ -788,7 +780,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
               ? _buildRoleEditor()
               : const Center(
                   child: Text(
-                    'Select a role to edit',
+                    'Selecciona un rol para editarlo',
                     style: TextStyle(color: AppColors.textTertiary),
                   ),
                 ),
@@ -844,7 +836,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
               const Spacer(),
               IconButton(
                 icon: const Icon(Icons.add, size: 20),
-                tooltip: 'Create Role',
+                tooltip: 'Crear rol',
                 onPressed: _isSaving ? null : _createRole,
               ),
             ],
@@ -855,24 +847,24 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             children: [
               if (systemRoles.isNotEmpty) ...[
-                _buildSectionLabel('System Roles'),
+                _buildSectionLabel('Roles del sistema'),
                 ...systemRoles.map(_buildRoleTile),
               ],
               if (customRoles.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                _buildSectionLabel('Custom Roles'),
+                _buildSectionLabel('Roles personalizados'),
                 ...customRoles.map(_buildRoleTile),
               ],
               if (customRoles.isEmpty) ...[
                 const SizedBox(height: 12),
-                _buildSectionLabel('Custom Roles'),
+                _buildSectionLabel('Roles personalizados'),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.base,
                     vertical: AppSpacing.sm,
                   ),
                   child: Text(
-                    'No custom roles yet',
+                    'Todavía no hay roles personalizados',
                     style: TextStyle(
                       color: AppColors.textTertiary,
                       fontSize: 13,
@@ -949,7 +941,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                 borderRadius: BorderRadius.circular(AppRadius.xs),
               ),
               child: Text(
-                'ADMIN',
+                'ADMINISTRADOR',
                 style: TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.w700,
@@ -962,7 +954,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
           if (showsLiveEdits) ...[
             const SizedBox(width: 6),
             Tooltip(
-              message: 'Unsaved changes',
+              message: 'Cambios sin guardar',
               child: Container(
                 width: 6,
                 height: 6,
@@ -1018,7 +1010,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'Edit Role',
+                          'Editar rol',
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ],
@@ -1026,7 +1018,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                   ),
 
                 Text(
-                  'EDIT ${template.name.toUpperCase()} ROLE',
+                  'EDITAR EL ROL ${template.name.toUpperCase()}',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -1037,7 +1029,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                 const SizedBox(height: 20),
 
                 // Name
-                _buildFieldLabel('Name'),
+                _buildFieldLabel('Nombre'),
                 const SizedBox(height: 6),
                 TextField(
                   controller: _nameController,
@@ -1053,12 +1045,12 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text(
-                    'Full admin access',
+                    'Acceso total de administrador',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: template.isSystem && template.isAdmin
                       ? const Text(
-                          'Cannot be disabled on the system Admin role',
+                          'No se puede desactivar en el rol de administrador del sistema',
                           style: TextStyle(fontSize: 12),
                         )
                       : null,
@@ -1074,14 +1066,14 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                 const SizedBox(height: 12),
 
                 // Description
-                _buildFieldLabel('Description'),
+                _buildFieldLabel('Descripción'),
                 const SizedBox(height: 6),
                 TextField(
                   controller: _descriptionController,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
                     isDense: true,
-                    hintText: 'Optional description for this role',
+                    hintText: 'Descripción opcional de este rol',
                   ),
                   maxLines: 2,
                   onChanged: (_) => _markChanged(),
@@ -1089,7 +1081,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                 const SizedBox(height: 24),
 
                 // Module Permissions
-                _buildFieldLabel('Module Permissions'),
+                _buildFieldLabel('Permisos por módulo'),
                 const SizedBox(height: 4),
                 if (_editIsAdmin)
                   Container(
@@ -1116,7 +1108,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Full admin access is enabled',
+                                'El acceso total de administrador está activado',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -1125,9 +1117,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'All modules are granted Edit access regardless of '
-                                'the per-module settings below. Disable "Full admin '
-                                'access" above to use these settings.',
+                                'Se concede acceso de edición a todos los módulos, sin importar los ajustes por módulo de abajo. Desactiva «Acceso total de administrador» arriba para usar esos ajustes.',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textSecondary,
@@ -1159,7 +1149,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                   onPressed: _isSaving ? null : _deleteTemplate,
                   icon: Icon(Icons.delete_outline, color: AppColors.error),
                   label: Text(
-                    'Delete',
+                    'Eliminar',
                     style: TextStyle(color: AppColors.error),
                   ),
                   style: OutlinedButton.styleFrom(
@@ -1172,14 +1162,14 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
               TextButton.icon(
                 onPressed: _isSaving ? null : _cloneTemplate,
                 icon: const Icon(Icons.copy_outlined),
-                label: const Text('Clone'),
+                label: const Text('Clonar'),
               ),
               const SizedBox(width: 8),
               if (_hasUnsavedChanges)
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
                   child: Text(
-                    'Unsaved changes',
+                    'Cambios sin guardar',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.warning,
@@ -1191,7 +1181,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                 onPressed: _hasUnsavedChanges && !_isSaving
                     ? () => _selectTemplate(template)
                     : null,
-                child: const Text('Cancel'),
+                child: const Text('Cancelar'),
               ),
               const SizedBox(width: 12),
               FilledButton(
@@ -1207,7 +1197,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text('Save'),
+                    : const Text('Guardar'),
               ),
             ],
           ),
@@ -1356,7 +1346,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
           if (_editIsAdmin) ...[
             const SizedBox(width: 8),
             Tooltip(
-              message: 'Overridden by Full admin access',
+              message: 'Anulado por el acceso total de administrador',
               child: Icon(
                 Icons.lock_outline,
                 size: 18,
@@ -1372,11 +1362,11 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
   String _shortLevelLabel(String level) {
     switch (level) {
       case 'write':
-        return 'Edit';
+        return 'Editar';
       case 'read':
-        return 'View';
+        return 'Ver';
       default:
-        return 'None';
+        return 'Ninguno';
     }
   }
 
@@ -1404,38 +1394,38 @@ enum _RolePreset {
   String get title {
     switch (this) {
       case _RolePreset.masterAdmin:
-        return 'Master Admin — owner tier';
+        return 'Administrador principal: nivel propietario';
       case _RolePreset.admin:
-        return 'Admin — full access';
+        return 'Administrador: acceso total';
       case _RolePreset.projectManager:
-        return 'Project Manager';
+        return 'Coordinación';
       case _RolePreset.fieldTech:
-        return 'Field Technician';
+        return 'Técnico';
       case _RolePreset.client:
-        return 'Customer';
+        return 'Cliente';
       case _RolePreset.vendor:
-        return 'Vendor / Subcontractor';
+        return 'Contrata / subcontrata';
       case _RolePreset.blank:
-        return 'Blank — no access';
+        return 'En blanco: sin acceso';
     }
   }
 
   String get subtitle {
     switch (this) {
       case _RolePreset.masterAdmin:
-        return 'Manages users, billing, and every module';
+        return 'Gestiona usuarios, facturación y todos los módulos';
       case _RolePreset.admin:
-        return 'Full operational access. Cannot manage users or billing';
+        return 'Acceso operativo total. No puede gestionar usuarios ni facturación';
       case _RolePreset.projectManager:
-        return 'Manages assigned jobs, schedules, and team coordination';
+        return 'Gestiona los proyectos asignados, las planificaciones y la coordinación del equipo';
       case _RolePreset.fieldTech:
-        return 'On-site work, time logging, limited office access';
+        return 'Trabajo en campo, registro de tiempo y acceso limitado de oficina';
       case _RolePreset.client:
-        return 'External portal — read-only view of their job';
+        return 'Portal externo: vista de solo lectura de su proyecto';
       case _RolePreset.vendor:
-        return 'External portal — bid requests and own bills';
+        return 'Portal externo: solicitudes de oferta y sus facturas recibidas';
       case _RolePreset.blank:
-        return 'Start from scratch — no permissions set';
+        return 'Empezar de cero: sin permisos definidos';
     }
   }
 

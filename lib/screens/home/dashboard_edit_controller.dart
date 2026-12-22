@@ -586,8 +586,7 @@ class DashboardEditController extends ChangeNotifier {
         if (freshUpdatedAt != null &&
             freshUpdatedAt.isAfter(_baselineUpdatedAt!)) {
           _saveError =
-              'Another window edited this dashboard. Reload the page to see '
-              'the latest layout.';
+              'Otra ventana ha editado este panel. Recarga la página para ver la disposición más reciente.';
           return;
         }
       }

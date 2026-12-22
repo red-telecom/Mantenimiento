@@ -37,7 +37,7 @@ class _FormDetailScreenState extends State<FormDetailScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Export Form JSON'),
+        title: const Text('Exportar formulario en JSON'),
         content: SizedBox(
           width: 600,
           height: 400,
@@ -53,14 +53,14 @@ class _FormDetailScreenState extends State<FormDetailScreen> {
             onPressed: () {
               Clipboard.setData(ClipboardData(text: json));
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Copied to clipboard')),
+                const SnackBar(content: Text('Copiado al portapapeles')),
               );
             },
-            child: const Text('Copy'),
+            child: const Text('Copiar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: const Text('Cerrar'),
           ),
         ],
       ),
@@ -85,7 +85,7 @@ class _FormDetailScreenState extends State<FormDetailScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(UserFacingError.uiMessage(e, action: 'loading form')),
+            content: Text(UserFacingError.uiMessage(e, action: 'cargar el formulario')),
           ),
         );
       }
@@ -100,8 +100,8 @@ class _FormDetailScreenState extends State<FormDetailScreen> {
 
     if (_form == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Form Not Found')),
-        body: const Center(child: Text('Form not found')),
+        appBar: AppBar(title: const Text('Formulario no encontrado')),
+        body: const Center(child: Text('Formulario no encontrado')),
       );
     }
 
@@ -115,7 +115,7 @@ class _FormDetailScreenState extends State<FormDetailScreen> {
           if (canManageForms)
             IconButton(
               icon: const Icon(Icons.edit),
-              tooltip: 'Edit Form',
+              tooltip: 'Editar formulario',
               onPressed: () => context.go('/forms/${form.id}/edit'),
             ),
         ],
@@ -168,14 +168,14 @@ class _FormDetailScreenState extends State<FormDetailScreen> {
                     const Divider(height: 32),
                     Row(
                       children: [
-                        _buildStat('Fields', form.fieldCount.toString()),
+                        _buildStat('Campos', form.fieldCount.toString()),
                         const SizedBox(width: 32),
                         _buildStat(
-                          'Required',
+                          'Obligatorio',
                           form.requiredFieldCount.toString(),
                         ),
                         const SizedBox(width: 32),
-                        _buildStat('Submissions', _submissionCount.toString()),
+                        _buildStat('Envíos', _submissionCount.toString()),
                       ],
                     ),
                   ],
@@ -197,7 +197,7 @@ class _FormDetailScreenState extends State<FormDetailScreen> {
                           Icon(Icons.public, color: AppColors.success),
                           const SizedBox(width: 8),
                           Text(
-                            'Public Link',
+                            'Enlace público',
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ],
@@ -222,7 +222,7 @@ class _FormDetailScreenState extends State<FormDetailScreen> {
                             ),
                             IconButton(
                               icon: const Icon(Icons.copy),
-                              tooltip: 'Copy Link',
+                              tooltip: 'Copiar enlace',
                               onPressed: () {
                                 Clipboard.setData(
                                   ClipboardData(
@@ -232,7 +232,7 @@ class _FormDetailScreenState extends State<FormDetailScreen> {
                                 );
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('Link copied to clipboard'),
+                                    content: Text('Enlace copiado al portapapeles'),
                                   ),
                                 );
                               },
@@ -255,18 +255,18 @@ class _FormDetailScreenState extends State<FormDetailScreen> {
                 ElevatedButton.icon(
                   onPressed: () => context.go('/forms/${form.id}/submissions'),
                   icon: const Icon(Icons.list_alt),
-                  label: Text('View Submissions ($_submissionCount)'),
+                  label: Text('Ver envíos ($_submissionCount)'),
                 ),
                 if (canManageForms)
                   OutlinedButton.icon(
                     onPressed: () => context.go('/forms/${form.id}/edit'),
                     icon: const Icon(Icons.edit),
-                    label: const Text('Edit Form'),
+                    label: const Text('Editar formulario'),
                   ),
                 OutlinedButton.icon(
                   onPressed: () => _exportJson(context),
                   icon: const Icon(Icons.download_outlined),
-                  label: const Text('Export JSON'),
+                  label: const Text('Exportar JSON'),
                 ),
                 if (canManageForms)
                   OutlinedButton.icon(
@@ -281,15 +281,15 @@ class _FormDetailScreenState extends State<FormDetailScreen> {
                           SnackBar(
                             content: Text(
                               form.isPublic
-                                  ? 'Form is now private'
-                                  : 'Form is now public',
+                                  ? 'El formulario ahora es privado'
+                                  : 'El formulario ahora es público',
                             ),
                           ),
                         );
                       }
                     },
                     icon: Icon(form.isPublic ? Icons.lock : Icons.public),
-                    label: Text(form.isPublic ? 'Make Private' : 'Make Public'),
+                    label: Text(form.isPublic ? 'Hacer privado' : 'Hacer público'),
                   ),
               ],
             ),
@@ -297,7 +297,7 @@ class _FormDetailScreenState extends State<FormDetailScreen> {
 
             // Form Preview
             Text(
-              'Form Preview',
+              'Vista previa del formulario',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),

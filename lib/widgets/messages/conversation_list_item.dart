@@ -98,7 +98,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  isArchived ? 'Unarchive' : 'Archive',
+                  isArchived ? 'Desarchivar' : 'Archivar',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -126,7 +126,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  isPinned ? 'Unpin' : 'Pin',
+                  isPinned ? 'Desfijar' : 'Fijar',
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -150,7 +150,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  isMuted ? 'Unmute' : 'Mute',
+                  isMuted ? 'Activar sonido' : 'Silenciar',
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -169,7 +169,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
                 Icon(Icons.delete_outline, size: 22),
                 SizedBox(height: 4),
                 Text(
-                  'Delete',
+                  'Eliminar',
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                 ),
               ],
@@ -486,7 +486,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
     final lastMessage = widget.conversation.lastMessage?.trim();
     final safeMessage = (lastMessage != null && lastMessage.isNotEmpty)
         ? lastMessage
-        : 'No messages yet';
+        : 'Todavía no hay mensajes';
 
     if (widget.conversation.type == 'group') {
       return safeMessage;
@@ -494,7 +494,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
     if (widget.conversation.subject != null) {
       final senderId = widget.conversation.lastMessageSenderId;
       final senderLabel = (senderId == widget.currentUserId)
-          ? 'You'
+          ? 'Tú'
           : otherParticipantName;
       return '$senderLabel: $safeMessage';
     }
@@ -506,12 +506,12 @@ class _ConversationListItemState extends State<ConversationListItem> {
       case 'project':
         return singular;
       case 'vendor':
-        return 'Vendor';
+        return 'Contrata';
       case 'customer':
-        return 'Customer';
+        return 'Cliente';
       case 'direct':
       default:
-        return 'Direct';
+        return 'Directo';
     }
   }
 
@@ -532,7 +532,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
     // Single participant - show larger avatar
     if (otherParticipantIds.length == 1) {
       final id = otherParticipantIds[0];
-      final name = participantNames[id] ?? 'Unknown';
+      final name = participantNames[id] ?? 'Desconocido';
       return _buildLiveCircleAvatar(id, name, 20);
     }
 
@@ -566,7 +566,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
                 ),
                 child: _buildLiveCircleAvatar(
                   visibleIds[i],
-                  participantNames[visibleIds[i]] ?? 'Unknown',
+                  participantNames[visibleIds[i]] ?? 'Desconocido',
                   avatarSize / 2,
                 ),
               ),

@@ -20,23 +20,23 @@ enum CustomFieldType {
   String get displayName {
     switch (this) {
       case CustomFieldType.text:
-        return 'Text';
+        return 'Texto';
       case CustomFieldType.longText:
-        return 'Long Text';
+        return 'Texto largo';
       case CustomFieldType.number:
-        return 'Number';
+        return 'Número';
       case CustomFieldType.date:
-        return 'Date';
+        return 'Fecha';
       case CustomFieldType.picklist:
-        return 'Dropdown';
+        return 'Lista desplegable';
       case CustomFieldType.multiSelect:
-        return 'Multi-Select';
+        return 'Selección múltiple';
       case CustomFieldType.checkbox:
-        return 'Checkbox';
+        return 'Casilla de verificación';
       case CustomFieldType.file:
-        return 'File';
+        return 'Archivo';
       case CustomFieldType.photo:
-        return 'Photo';
+        return 'Foto';
     }
   }
 

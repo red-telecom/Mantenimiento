@@ -103,7 +103,7 @@ class SupabaseAssetCategoryService {
     required String workspaceId,
     required String id,
     required String name,
-    String reassignTo = 'Other',
+    String reassignTo = 'Otros',
   }) async {
     try {
       final remaining = await _supabase

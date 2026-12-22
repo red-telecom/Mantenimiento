@@ -36,7 +36,7 @@ class ReplyPreviewBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Replying to ${message.senderName}',
+                  'Respondiendo a ${message.senderName}',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -44,7 +44,7 @@ class ReplyPreviewBar extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  message.isDeleted ? 'This message was deleted' : message.content,
+                  message.isDeleted ? 'Este mensaje se ha eliminado' : message.content,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

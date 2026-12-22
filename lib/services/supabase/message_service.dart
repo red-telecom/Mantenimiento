@@ -352,7 +352,7 @@ class SupabaseMessageService {
       if (content.isEmpty) {
         if (attachments.length == 1) {
           final name = (attachments.first['fileName'] as String?)?.trim() ?? '';
-          lastMessagePreview = name.isNotEmpty ? '📎 $name' : '📎 Attachment';
+          lastMessagePreview = name.isNotEmpty ? '📎 $name' : '📎 Adjunto';
         } else {
           lastMessagePreview = '📎 ${attachments.length} Attachments';
         }
@@ -405,7 +405,7 @@ class SupabaseMessageService {
     final notificationService = SupabaseNotificationService();
     final isGroup = conversationType == 'group';
     final title = isGroup && conversationSubject != null && conversationSubject.isNotEmpty
-        ? '$senderName in $conversationSubject'
+        ? '$senderName en $conversationSubject'
         : senderName;
     final metadata = <String, dynamic>{
       'conversation_id': conversationId,
@@ -837,7 +837,7 @@ class SupabaseMessageService {
         for (final presence in entry.presences) {
           final data = presence.payload;
           if (data['user_id'] != userId && data['is_typing'] == true) {
-            typingNames.add(data['user_name'] as String? ?? 'Someone');
+            typingNames.add(data['user_name'] as String? ?? 'Alguien');
           }
         }
       }

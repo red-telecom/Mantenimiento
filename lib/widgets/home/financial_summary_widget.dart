@@ -119,7 +119,7 @@ class _FinancialSummaryWidgetState extends State<FinancialSummaryWidget> {
   }
 
   Widget _buildMetrics(KpiDashboardData data) {
-    final currencyFormat = NumberFormat.compactCurrency(symbol: '\$');
+    final currencyFormat = NumberFormat.compactCurrency(symbol: '€');
     final percentFormat = NumberFormat('0.#');
 
     return Wrap(

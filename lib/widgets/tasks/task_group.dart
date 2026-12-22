@@ -171,28 +171,28 @@ class _TaskGroupState extends State<TaskGroup> {
     final statusBadges = <CompositionBadge>[
       if ((statusCounts['stuck'] ?? 0) > 0)
         CompositionBadge(
-          label: 'Stuck',
+          label: 'Atascada',
           count: statusCounts['stuck']!,
           total: widget.tasks.length,
           color: AppColors.error,
         ),
       if ((statusCounts['not_started'] ?? 0) > 0)
         CompositionBadge(
-          label: 'Not Started',
+          label: 'Sin empezar',
           count: statusCounts['not_started']!,
           total: widget.tasks.length,
           color: AppColors.textTertiary,
         ),
       if ((statusCounts['working_on_it'] ?? 0) > 0)
         CompositionBadge(
-          label: 'Working',
+          label: 'Trabajando',
           count: statusCounts['working_on_it']!,
           total: widget.tasks.length,
           color: AppColors.info,
         ),
       if ((statusCounts['done'] ?? 0) > 0)
         CompositionBadge(
-          label: 'Done',
+          label: 'Terminada',
           count: statusCounts['done']!,
           total: widget.tasks.length,
           color: AppColors.success,

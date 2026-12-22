@@ -30,6 +30,7 @@ import '../../widgets/common/entity_archive_actions.dart';
 import '../../widgets/common/entity_archived_badge.dart';
 import '../../widgets/adaptive_map_widget.dart';
 import '../../services/geocoding_service.dart';
+import '../../utils/currency_utils.dart';
 
 class CustomerDetailScreen extends StatefulWidget {
   final String customerId;
@@ -129,7 +130,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: SelectableText(
-              'Error loading customer: $e',
+              'No se ha podido cargar el cliente: $e',
               style: const TextStyle(color: Colors.white),
             ),
             backgroundColor: AppColors.error,
@@ -152,8 +153,8 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
 
     if (_customer == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Customer')),
-        body: const Center(child: Text('Customer not found')),
+        appBar: AppBar(title: const Text('Cliente')),
+        body: const Center(child: Text('Cliente no encontrado')),
       );
     }
 
@@ -172,14 +173,14 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                   actions: [
                     IconButton(
                       icon: const Icon(Icons.visibility_outlined),
-                      tooltip: 'Preview customer portal',
+                      tooltip: 'Vista previa del portal de clientes',
                       onPressed: () => context.push(
                         '/portal/dashboard?preview=${widget.customerId}',
                       ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.link),
-                      tooltip: 'Send Portal Access',
+                      tooltip: 'Enviar acceso al portal',
                       onPressed: () => _showSendPortalAccessDialog(),
                     ),
                     IconButton(
@@ -199,8 +200,8 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                             : Icons.unarchive,
                       ),
                       tooltip: _customer!.isActive
-                          ? 'Archive customer'
-                          : 'Restore customer',
+                          ? 'Archivar cliente'
+                          : 'Restaurar cliente',
                       onPressed: _toggleCustomerArchive,
                     ),
                   ],
@@ -209,12 +210,12 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                     padding: EdgeInsets.zero,
                     tabAlignment: TabAlignment.start,
                     tabs: [
-                      const Tab(icon: Icon(Icons.badge_outlined), text: 'Details'),
-                      const Tab(icon: Icon(Icons.inbox_outlined), text: 'Inbox'),
-                      const Tab(icon: Icon(Icons.description_outlined), text: 'Documents'),
-                      const Tab(icon: Icon(Icons.folder_outlined), text: 'Files'),
-                      const Tab(icon: Icon(Icons.sticky_note_2_outlined), text: 'Notes'),
-                      const Tab(icon: Icon(Icons.place_outlined), text: 'Locations'),
+                      const Tab(icon: Icon(Icons.badge_outlined), text: 'Detalles'),
+                      const Tab(icon: Icon(Icons.inbox_outlined), text: 'Bandeja de entrada'),
+                      const Tab(icon: Icon(Icons.description_outlined), text: 'Documentos'),
+                      const Tab(icon: Icon(Icons.folder_outlined), text: 'Archivos'),
+                      const Tab(icon: Icon(Icons.sticky_note_2_outlined), text: 'Notas'),
+                      const Tab(icon: Icon(Icons.place_outlined), text: 'Ubicaciones'),
                       Tab(icon: const Icon(Icons.work_outline), text: projectTerminology),
                     ],
                   ),
@@ -223,7 +224,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                   child: BreadcrumbBar(
                     items: [
                       BreadcrumbItem(
-                        label: 'Customers',
+                        label: 'Clientes',
                         onTap: () => context.go('/customers'),
                       ),
                       BreadcrumbItem(
@@ -316,11 +317,11 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
         const SizedBox(height: 16),
         _buildContactsSection(activeContacts),
         const SizedBox(height: 16),
-        const EntityDetailSectionHeader(title: 'Customer Access'),
+        const EntityDetailSectionHeader(title: 'Acceso del cliente'),
         const SizedBox(height: 12),
         _buildClientAccessCard(contactsWithEmail),
         const SizedBox(height: 16),
-        const EntityDetailSectionHeader(title: 'Activity'),
+        const EntityDetailSectionHeader(title: 'Actividad'),
         const SizedBox(height: 12),
         _buildActivityCard(projectTerminology),
       ],
@@ -329,82 +330,82 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
 
   Widget _buildBusinessInformationCard() {
     return EntityDetailCard(
-      title: 'Business Information',
+      title: 'Información de la empresa',
       icon: Icons.business_center_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildCompactInfoItem(
             icon: Icons.account_balance,
-            label: 'Tax Status',
-            value: _customer!.taxExempt ? 'Tax Exempt' : 'Taxable',
+            label: 'Situación fiscal',
+            value: _customer!.taxExempt ? 'Exento de impuestos' : 'Sujeto a impuestos',
           ),
           const SizedBox(height: 8),
           if (_customer!.businessPhone != null &&
               _customer!.businessPhone!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.phone_outlined,
-              label: 'Business Phone',
+              label: 'Teléfono de la empresa',
               value: _customer!.businessPhone!,
               onTap: () => _launchUri(
                 Uri(scheme: 'tel', path: _customer!.businessPhone!),
               ),
               actionIcon: Icons.call_outlined,
-              actionTooltip: 'Call business phone',
+              actionTooltip: 'Llamar al teléfono de empresa',
             ),
           if (_customer!.businessEmail != null &&
               _customer!.businessEmail!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.email_outlined,
-              label: 'Business Email',
+              label: 'Correo de la empresa',
               value: _customer!.businessEmail!,
               onTap: () => _launchUri(
                 Uri(scheme: 'mailto', path: _customer!.businessEmail!),
               ),
               actionIcon: Icons.email_outlined,
-              actionTooltip: 'Email business contact',
+              actionTooltip: 'Enviar correo al contacto de empresa',
             ),
           if (_customer!.website != null &&
               _customer!.website!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.language,
-              label: 'Website',
+              label: 'Sitio web',
               value: _customer!.website!,
               maxLines: 1,
               onTap: () => _launchWebsite(_customer!.website!),
               actionIcon: Icons.open_in_new,
-              actionTooltip: 'Open website',
+              actionTooltip: 'Abrir sitio web',
             ),
           if (_customer!.source != null)
             EntityDetailInfoRow(
               icon: _customer!.source!.icon,
-              label: 'Source',
+              label: 'Origen',
               value: _customer!.source!.displayName,
             ),
           if (_customer!.referrerName != null &&
               _customer!.referrerName!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.person_outline,
-              label: 'Referred By',
+              label: 'Recomendado por',
               value: _customer!.referrerName!,
             ),
           if (_customer!.accountOwnerId != null &&
               _customer!.accountOwnerId!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.manage_accounts_outlined,
-              label: 'Account Owner',
+              label: 'Responsable de la cuenta',
               value: _customer!.accountOwnerId!,
             ),
           if (_parentCustomer != null)
             EntityDetailInfoRow(
               icon: Icons.account_tree_outlined,
-              label: 'Parent Company',
+              label: 'Empresa matriz',
               value: _parentCustomer!.businessDisplayName,
             ),
           if (_childCustomers.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.apartment_outlined,
-              label: 'Sub-Companies',
+              label: 'Empresas filiales',
               value: _childCustomers
                   .map((c) => c.businessDisplayName)
                   .join(', '),
@@ -412,7 +413,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
           if (_customer!.notes != null && _customer!.notes!.isNotEmpty) ...[
             const Divider(height: 24),
             Text(
-              'Notes',
+              'Notas',
               style: TextStyle(
                 fontSize: 12,
                 color: _surfaceMutedText,
@@ -467,11 +468,11 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
         _customer!.fullAddress!.trim().isNotEmpty;
 
     return EntityDetailCard(
-      title: 'Business Location',
+      title: 'Ubicación de la empresa',
       icon: Icons.location_on_outlined,
       trailing: IconButton(
         onPressed: () => DefaultTabController.of(context).animateTo(4),
-        tooltip: 'Open Locations tab',
+        tooltip: 'Abrir la pestaña Ubicaciones',
         icon: const Icon(Icons.place_outlined, size: 18),
         visualDensity: VisualDensity.compact,
       ),
@@ -481,14 +482,14 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
           if (hasAddress)
             EntityDetailInfoRow(
               icon: Icons.home_work_outlined,
-              label: 'Business Address',
+              label: 'Dirección de la empresa',
               value: _customer!.fullAddress!,
             )
           else
             EntityDetailInfoRow(
               icon: Icons.home_work_outlined,
-              label: 'Business Address',
-              value: 'No business address added',
+              label: 'Dirección de la empresa',
+              value: 'No se ha añadido la dirección de la empresa',
             ),
           if (hasAddress) ...[
             const SizedBox(height: 12),
@@ -534,7 +535,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Map preview unavailable for this address.',
+                    'No hay vista previa del mapa para esta dirección.',
                     style: TextStyle(fontSize: 13, color: _surfaceMutedText),
                   ),
                 ),
@@ -567,7 +568,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
       children: [
         Row(
           children: [
-            const EntityDetailSectionHeader(title: 'Contacts'),
+            const EntityDetailSectionHeader(title: 'Contactos'),
             const Spacer(),
             TextButton.icon(
               onPressed: () async {
@@ -579,7 +580,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                 _loadCustomer();
               },
               icon: const Icon(Icons.edit, size: 16),
-              label: const Text('Manage'),
+              label: const Text('Gestionar'),
             ),
           ],
         ),
@@ -611,7 +612,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     final canRevokePortal = canManage && isLinked && contact.id != null;
     final canCancelPendingInvite = canManage && isInvited;
     return EntityDetailCard(
-      title: 'Contact ${index + 1}',
+      title: 'Contacto ${index + 1}',
       icon: Icons.person_outline,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -624,7 +625,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                'Primary',
+                'Principal',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -636,26 +637,26 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
             const SizedBox(width: 6),
             _PortalStatusChip(
               icon: Icons.verified_user_outlined,
-              label: 'Portal user',
+              label: 'Usuario del portal',
               bg: AppColors.successLight,
               fg: AppColors.successDark,
-              tooltip: 'Linked to a portal user — scoped to this customer',
+              tooltip: 'Vinculado a un usuario del portal, limitado a este cliente',
             ),
           ] else if (isInvited) ...[
             const SizedBox(width: 6),
             _PortalStatusChip(
               icon: Icons.mark_email_read_outlined,
-              label: 'Invited',
+              label: 'Invitado',
               bg: AppColors.warningLight,
               fg: AppColors.warningDark,
               tooltip:
-                  'Portal invite sent — waiting for the contact to accept',
+                  'Invitación al portal enviada, pendiente de que el contacto la acepte',
             ),
           ],
           if (canInviteToPortal) ...[
             const SizedBox(width: 8),
             Tooltip(
-              message: 'Invite this contact to the customer portal',
+              message: 'Invitar a este contacto al portal de clientes',
               child: IconButton(
                 iconSize: 18,
                 icon: const Icon(Icons.send_to_mobile_outlined),
@@ -666,7 +667,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
           if (canRevokePortal || canCancelPendingInvite)
             PopupMenuButton<String>(
               iconSize: 18,
-              tooltip: 'Portal access',
+              tooltip: 'Acceso al portal',
               onSelected: (value) {
                 if (value == 'revoke') {
                   _revokeCustomerPortalAccess(contact);
@@ -678,12 +679,12 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                 if (canRevokePortal)
                   const PopupMenuItem(
                     value: 'revoke',
-                    child: Text('Revoke portal access'),
+                    child: Text('Revocar acceso al portal'),
                   ),
                 if (canCancelPendingInvite)
                   const PopupMenuItem(
                     value: 'cancel_invite',
-                    child: Text('Cancel pending invite'),
+                    child: Text('Cancelar invitación pendiente'),
                   ),
               ],
             ),
@@ -711,27 +712,27 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
           if (contact.phone != null && contact.phone!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.phone_outlined,
-              label: 'Phone',
+              label: 'Teléfono',
               value: contact.phone!,
               onTap: () => _launchUri(Uri(scheme: 'tel', path: contact.phone!)),
               actionIcon: Icons.call_outlined,
-              actionTooltip: 'Call contact',
+              actionTooltip: 'Llamar al contacto',
             ),
           if (contact.mobilePhone != null && contact.mobilePhone!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.phone_android_outlined,
-              label: 'Cell Phone',
+              label: 'Móvil',
               value: contact.mobilePhone!,
               onTap: () => _launchUri(
                 Uri(scheme: 'tel', path: contact.mobilePhone!),
               ),
               actionIcon: Icons.call_outlined,
-              actionTooltip: 'Call contact cell',
+              actionTooltip: 'Llamar al móvil del contacto',
             ),
           if (contact.email != null && contact.email!.isNotEmpty)
             EntityDetailInfoRow(
               icon: Icons.email_outlined,
-              label: 'Email',
+              label: 'Correo',
               value: contact.email!,
               onTap: () =>
                   _launchUri(Uri(scheme: 'mailto', path: contact.email!)),
@@ -743,13 +744,13 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
 
   Widget _buildEmptyContactCard() {
     return EntityDetailCard(
-      title: 'Contact 1',
+      title: 'Contacto 1',
       icon: Icons.person_outline,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'No active contacts',
+            'No hay contactos activos',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -758,7 +759,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Add at least one contact so communication and customer portal access have a clear owner.',
+            'Añade al menos un contacto para que las comunicaciones y el acceso al portal de clientes tengan un responsable claro.',
             style: TextStyle(
               fontSize: 14,
               color: _surfaceMutedText,
@@ -772,7 +773,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
 
   Widget _buildActivityCard(String projectTerminology) {
     return EntityDetailCard(
-      title: 'Activity',
+      title: 'Actividad',
       icon: Icons.timeline_outlined,
       child: FutureBuilder<Map<String, dynamic>>(
         future: _getCustomerActivity(),
@@ -789,23 +790,23 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
             children: [
               EntityDetailInfoRow(
                 icon: Icons.work_outline,
-                label: 'Total $projectTerminology',
+                label: 'Total de $projectTerminology',
                 value: '${activity['projectCount']}',
               ),
               EntityDetailInfoRow(
                 icon: Icons.attach_money_outlined,
-                label: 'Total Revenue',
-                value: '\$${activity['revenue'].toStringAsFixed(2)}',
+                label: 'Ingresos totales',
+                value: '${importe(activity['revenue'])}',
               ),
               EntityDetailInfoRow(
                 icon: Icons.update_outlined,
-                label: 'Customer Updated',
+                label: 'Cliente actualizado',
                 value: timeago.format(_customer!.updatedAt),
               ),
               if (activity['lastActivity'] != null)
                 EntityDetailInfoRow(
                   icon: Icons.history,
-                  label: 'Last Activity',
+                  label: 'Última actividad',
                   value: timeago.format(activity['lastActivity'] as DateTime),
                 ),
             ],
@@ -824,7 +825,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
       projectStream: _customerProjectsStream,
       createProjectCustomerId: widget.customerId,
       createProjectLabel:
-          'Create $singularTerminology for ${_customer!.businessDisplayName}',
+          'Crear $singularTerminology para ${_customer!.businessDisplayName}',
       animatedCreateButton: true,
     );
   }
@@ -842,7 +843,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Give customer contacts secure $singularTerminology access via Customer Portal magic links.',
+              'Da a los contactos del cliente acceso seguro a cada $singularTerminology mediante enlaces mágicos del portal de clientes.',
               style: TextStyle(color: _surfaceMutedText),
             ),
             const SizedBox(height: 12),
@@ -851,7 +852,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                 Icon(Icons.people_outline, size: 18, color: AppColors.info),
                 const SizedBox(width: 8),
                 Text(
-                  '${contactsWithEmail.length} contact${contactsWithEmail.length == 1 ? '' : 's'} with email',
+                  '${contactsWithEmail.length} ${contactsWithEmail.length == 1 ? 'contacto' : 'contactos'} con correo',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ],
@@ -859,7 +860,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
             if (!hasInviteableContacts) ...[
               const SizedBox(height: 8),
               Text(
-                'Add an active customer contact email to enable portal invites.',
+                'Añade el correo de un contacto activo del cliente para poder enviar invitaciones al portal.',
                 style: TextStyle(color: _surfaceMutedText),
               ),
             ],
@@ -869,13 +870,13 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                   ? _showSendPortalAccessDialog
                   : null,
               icon: const Icon(Icons.link),
-              label: const Text('Send Portal Access'),
+              label: const Text('Enviar acceso al portal'),
             ),
             const SizedBox(height: 16),
             const Divider(height: 1),
             const SizedBox(height: 12),
             Text(
-              'Invite History',
+              'Historial de invitaciones',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: _surfaceText,
@@ -893,7 +894,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     final historyFuture = _portalInviteHistoryFuture;
     if (historyFuture == null) {
       return Text(
-        'Invite history unavailable.',
+        'Historial de invitaciones no disponible.',
         style: TextStyle(color: _surfaceMutedText),
       );
     }
@@ -911,7 +912,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
         final history = snapshot.data ?? const <Map<String, dynamic>>[];
         if (history.isEmpty) {
           return Text(
-            'No portal invites sent yet.',
+            'Aún no se han enviado invitaciones al portal.',
             style: TextStyle(color: _surfaceMutedText),
           );
         }
@@ -924,27 +925,27 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
   }
 
   Widget _buildInviteHistoryTile(Map<String, dynamic> entry) {
-    final email = entry['email'] as String? ?? 'Unknown email';
+    final email = entry['email'] as String? ?? 'Correo desconocido';
     final sentAt = _parseHistoryDate(entry['sentAt']);
     final sentByName = entry['sentByName'] as String?;
     final lastLoginAt = _parseHistoryDate(entry['lastLoginAt']);
 
     final sentAtLabel = sentAt != null
         ? timeago.format(sentAt)
-        : 'unknown time';
+        : 'hora desconocida';
     final sentByLabel = sentByName?.trim().isNotEmpty == true
         ? sentByName!
-        : 'Unknown sender';
+        : 'Remitente desconocido';
     final loginLabel = lastLoginAt != null
-        ? 'Last login ${timeago.format(lastLoginAt)}'
-        : 'Never logged in';
+        ? 'Último acceso ${timeago.format(lastLoginAt)}'
+        : 'Nunca ha iniciado sesión';
 
     return ListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.mark_email_read_outlined, size: 20),
       title: Text(email),
-      subtitle: Text('Sent $sentAtLabel by $sentByLabel • $loginLabel'),
+      subtitle: Text('Enviado $sentAtLabel por $sentByLabel • $loginLabel'),
     );
   }
 
@@ -1047,7 +1048,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     if (contactsWithEmail.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('No contacts with email addresses found'),
+          content: Text('No se han encontrado contactos con correo'),
           backgroundColor: AppColors.warning,
         ),
       );
@@ -1080,7 +1081,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
       restore: () => _customerService.restoreCustomer(widget.customerId),
       afterToggle: _loadCustomer,
       confirm: true,
-      errorAction: 'updating customer',
+      errorAction: 'actualizar el cliente',
     );
   }
 
@@ -1115,14 +1116,14 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
             ..remove(contactId);
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Portal invite cancelled')),
+          const SnackBar(content: Text('Invitación al portal cancelada')),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not cancel invite: $e'),
+            content: Text('No se ha podido cancelar la invitación: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1136,20 +1137,19 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Revoke portal access?'),
+        title: const Text('¿Revocar el acceso al portal?'),
         content: Text(
-          '${contact.name} will immediately lose access to the customer '
-          'portal. They can be re-invited later if needed.',
+          '${contact.name} perderá de inmediato el acceso al portal de clientes. Se le puede volver a invitar más adelante si hace falta.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Revoke access'),
+            child: const Text('Revocar acceso'),
           ),
         ],
       ),
@@ -1162,7 +1162,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Portal access revoked for ${contact.name}')),
+          SnackBar(content: Text('Acceso al portal revocado para ${contact.name}')),
         );
         await _loadCustomer();
       }
@@ -1170,7 +1170,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not revoke access: $e'),
+            content: Text('No se ha podido revocar el acceso: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1186,20 +1186,18 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Invite to customer portal?'),
+        title: const Text('¿Invitar al portal de clientes?'),
         content: Text(
-          '${contact.name} (${contact.email}) will receive an email with a '
-          'link to sign up. Once they accept, they\'ll only see projects and '
-          'invoices tied to this customer.',
+          '${contact.name} (${contact.email}) recibirá un correo con un enlace para crear su cuenta. Cuando acepte, solo verá los proyectos y facturas vinculados a este cliente.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Send invite'),
+            child: const Text('Enviar invitación'),
           ),
         ],
       ),
@@ -1213,14 +1211,14 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Portal invite sent to ${contact.email}')),
+          SnackBar(content: Text('Invitación al portal enviada a ${contact.email}')),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not send invite: $e'),
+            content: Text('No se ha podido enviar la invitación: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -1276,7 +1274,7 @@ class _SendPortalAccessDialogState extends State<_SendPortalAccessDialog> {
         children: [
           Icon(Icons.link, color: AppColors.info),
           const SizedBox(width: 8),
-          const Expanded(child: Text('Send Portal Access')),
+          const Expanded(child: Text('Enviar acceso al portal')),
         ],
       ),
       content: SizedBox(
@@ -1286,7 +1284,7 @@ class _SendPortalAccessDialogState extends State<_SendPortalAccessDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Select contacts to send a portal access link to:',
+              'Selecciona los contactos a los que enviar un enlace de acceso al portal:',
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -1337,7 +1335,7 @@ class _SendPortalAccessDialogState extends State<_SendPortalAccessDialog> {
                         size: 16,
                       ),
                       Text(
-                        ' Sent',
+                        ' Enviado',
                         style: TextStyle(
                           color: AppColors.success,
                           fontSize: 12,
@@ -1365,7 +1363,7 @@ class _SendPortalAccessDialogState extends State<_SendPortalAccessDialog> {
       actions: [
         TextButton(
           onPressed: _isSending ? null : () => Navigator.of(context).pop(),
-          child: const Text('Close'),
+          child: const Text('Cerrar'),
         ),
         ElevatedButton.icon(
           onPressed: _isSending || _selectedEmails.isEmpty
@@ -1378,7 +1376,7 @@ class _SendPortalAccessDialogState extends State<_SendPortalAccessDialog> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.send),
-          label: Text(_isSending ? 'Sending...' : 'Send Invites'),
+          label: Text(_isSending ? 'Enviando...' : 'Enviar invitaciones'),
         ),
       ],
     );
@@ -1413,7 +1411,7 @@ class _SendPortalAccessDialogState extends State<_SendPortalAccessDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Portal access link(s) sent to ${_sentEmails.length} contact(s)',
+              'Enlaces de acceso al portal enviados a ${_sentEmails.length} contacto(s)',
             ),
             backgroundColor: AppColors.success,
           ),
@@ -1421,7 +1419,7 @@ class _SendPortalAccessDialogState extends State<_SendPortalAccessDialog> {
       }
     } catch (e) {
       setState(() {
-        _error = 'Failed to send invite: $e';
+        _error = 'No se ha podido enviar la invitación: $e';
         _isSending = false;
       });
     }

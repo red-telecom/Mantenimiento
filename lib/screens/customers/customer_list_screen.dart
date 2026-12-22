@@ -197,14 +197,14 @@ class _CustomerListScreenState extends State<CustomerListScreen>
                           color: AppColors.error,
                         ),
                         const SizedBox(height: 16),
-                        const Text('Error loading customers'),
+                        const Text('No se han podido cargar los clientes'),
                         const SizedBox(height: 8),
                         Padding(
                           padding: const EdgeInsets.all(AppSpacing.base),
                           child: Text(
                             UserFacingError.uiMessage(
                               snapshot.error,
-                              action: 'load customers',
+                              action: 'cargar los clientes',
                             ),
                             style: const TextStyle(fontSize: 12),
                           ),
@@ -215,7 +215,7 @@ class _CustomerListScreenState extends State<CustomerListScreen>
                               // Force rebuild to retry
                             });
                           },
-                          child: const Text('Retry'),
+                          child: const Text('Reintentar'),
                         ),
                       ],
                     ),
@@ -318,8 +318,8 @@ class _CustomerListScreenState extends State<CustomerListScreen>
                           _recordFilter == CustomerRecordFilter.archived
                           ? null
                           : (context, cardWidth) => EntityCreateCard(
-                              title: 'Create New Customer',
-                              subtitle: kIsWeb ? 'Click to add a new customer' : 'Tap to add a new customer',
+                              title: 'Crear cliente nuevo',
+                              subtitle: kIsWeb ? 'Haz clic para añadir un cliente' : 'Toca para añadir un cliente',
                               size: EntityCreateCardSize.compact,
                               minHeight: _getCreateCardHeight(cardWidth),
                               onTap: () => showCustomerFormPopup(context),
@@ -348,11 +348,11 @@ class _CustomerListScreenState extends State<CustomerListScreen>
         children: [
           const ModuleHeader(
             icon: Icons.people_outline,
-            title: 'Customers',
-            description: 'Manage clients, contacts and customer relationships.',
+            title: 'Clientes',
+            description: 'Gestiona clientes, contactos y relaciones comerciales.',
           ),
           ViewToolbar(
-            searchHint: 'Search customers...',
+            searchHint: 'Buscar clientes...',
             searchQuery: _searchQuery,
             onSearch: (query) => setState(() {
               _searchQuery = query;
@@ -360,7 +360,6 @@ class _CustomerListScreenState extends State<CustomerListScreen>
             }),
             centerSlot: _buildViewIcons(),
             quickToggles: [
-              _buildPipelineButton(),
               _buildRecordToggle(),
               _buildTypesButton(),
             ],
@@ -378,7 +377,7 @@ class _CustomerListScreenState extends State<CustomerListScreen>
       children: [
         ViewIconButton(
           icon: Icons.grid_view,
-          tooltip: 'Cards',
+          tooltip: 'Tarjetas',
           isSelected: _viewType == CustomerViewType.card,
           onTap: () {
             setState(() {
@@ -390,7 +389,7 @@ class _CustomerListScreenState extends State<CustomerListScreen>
         ),
         ViewIconButton(
           icon: Icons.view_list,
-          tooltip: 'Table',
+          tooltip: 'Tabla',
           isSelected: _viewType == CustomerViewType.table,
           onTap: () {
             setState(() {
@@ -408,7 +407,7 @@ class _CustomerListScreenState extends State<CustomerListScreen>
     final isArchived = _recordFilter == CustomerRecordFilter.archived;
     return _ToggleIconButton(
       icon: Icons.inventory_2_outlined,
-      tooltip: isArchived ? 'Showing Archived' : 'Show Archived',
+      tooltip: isArchived ? 'Mostrando archivados' : 'Mostrar archivados',
       isActive: isArchived,
       onTap: () {
         setState(() {
@@ -424,20 +423,12 @@ class _CustomerListScreenState extends State<CustomerListScreen>
   Widget _buildTypesButton() {
     return _ToggleIconButton(
       icon: Icons.settings_outlined,
-      tooltip: 'Customer Types',
+      tooltip: 'Tipos de cliente',
       isActive: false,
       onTap: () => context.go('/settings/customer-types'),
     );
   }
 
-  Widget _buildPipelineButton() {
-    return _ToggleIconButton(
-      icon: Icons.trending_up,
-      tooltip: 'Opportunity Pipeline',
-      isActive: false,
-      onTap: () => context.go('/opportunities'),
-    );
-  }
 
   void _showCustomerFilterDialog() {
     showDialog(
@@ -510,11 +501,11 @@ class _CustomerListScreenState extends State<CustomerListScreen>
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Save current view'),
+        title: const Text('Guardar vista actual'),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'e.g. Archived leads'),
+          decoration: const InputDecoration(hintText: 'p. ej., Contactos potenciales archivados'),
           onSubmitted: (value) {
             final trimmed = value.trim();
             if (trimmed.isNotEmpty) {
@@ -525,7 +516,7 @@ class _CustomerListScreenState extends State<CustomerListScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () {
@@ -533,7 +524,7 @@ class _CustomerListScreenState extends State<CustomerListScreen>
               if (trimmed.isEmpty) return;
               Navigator.of(context).pop(trimmed);
             },
-            child: const Text('Save'),
+            child: const Text('Guardar'),
           ),
         ],
       ),
@@ -634,70 +625,70 @@ class _CustomerListScreenState extends State<CustomerListScreen>
   static const _tableColumns = [
     TableColumnSchema(
       id: 'name',
-      label: 'Name',
+      label: 'Nombre',
       defaultWidth: _colName,
       minWidth: 100,
       maxWidth: 400,
     ),
     TableColumnSchema(
       id: 'phone',
-      label: 'Phone',
+      label: 'Teléfono',
       defaultWidth: _colContact,
       minWidth: 100,
       maxWidth: 300,
     ),
     TableColumnSchema(
       id: 'email',
-      label: 'Email',
+      label: 'Correo',
       defaultWidth: _colPhone,
       minWidth: 100,
       maxWidth: 300,
     ),
     TableColumnSchema(
       id: 'status',
-      label: 'Status',
+      label: 'Estado',
       defaultWidth: _colStatus,
       minWidth: 80,
       maxWidth: 200,
     ),
     TableColumnSchema(
       id: 'source',
-      label: 'Source',
+      label: 'Origen',
       defaultWidth: _colSource,
       minWidth: 80,
       maxWidth: 200,
     ),
     TableColumnSchema(
       id: 'city',
-      label: 'City',
+      label: 'Localidad',
       defaultWidth: _colCity,
       minWidth: 80,
       maxWidth: 250,
     ),
     TableColumnSchema(
       id: 'openJobs',
-      label: 'Open Jobs',
+      label: 'Trabajos abiertos',
       defaultWidth: _colJobsCount,
       minWidth: 60,
       maxWidth: 140,
     ),
     TableColumnSchema(
       id: 'closedJobs',
-      label: 'Closed Jobs',
+      label: 'Trabajos cerrados',
       defaultWidth: _colJobsCount,
       minWidth: 60,
       maxWidth: 140,
     ),
     TableColumnSchema(
       id: 'collected',
-      label: 'Collected Invoices',
+      label: 'Facturas cobradas',
       defaultWidth: _colCollected,
       minWidth: 100,
       maxWidth: 220,
     ),
     TableColumnSchema(
       id: 'updated',
-      label: 'Updated',
+      label: 'Actualizado',
       defaultWidth: _colUpdated,
       minWidth: 80,
       maxWidth: 200,
@@ -810,11 +801,11 @@ class _CustomerListScreenState extends State<CustomerListScreen>
         PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert, size: 20),
           itemBuilder: (_) => [
-            const PopupMenuItem(value: 'details', child: Text('View details')),
-            const PopupMenuItem(value: 'edit', child: Text('Edit')),
+            const PopupMenuItem(value: 'details', child: Text('Ver detalles')),
+            const PopupMenuItem(value: 'edit', child: Text('Editar')),
             PopupMenuItem(
               value: 'archive',
-              child: Text(customer.isActive ? 'Archive' : 'Restore'),
+              child: Text(customer.isActive ? 'Archivar' : 'Restaurar'),
             ),
           ],
           onSelected: (value) {
@@ -995,20 +986,20 @@ class _CustomerListScreenState extends State<CustomerListScreen>
 
   String _formatDate(DateTime date) {
     const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'mayo',
+      'jun',
+      'jul',
+      'ago',
+      'sept',
+      'oct',
+      'nov',
+      'dic',
     ];
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
   double _getCreateCardHeight(double cardWidth) {
@@ -1078,7 +1069,7 @@ class _CustomerSavedView {
 
     return _CustomerSavedView(
       id: map['id'] as String? ?? '',
-      name: map['name'] as String? ?? 'Saved view',
+      name: map['name'] as String? ?? 'Vista guardada',
       searchQuery: map['search_query'] as String? ?? '',
       viewType: viewType,
       recordFilter: recordFilter,
@@ -1220,7 +1211,7 @@ class _CustomerFilterDialogState extends State<_CustomerFilterDialog> {
               child: Row(
                 children: [
                   const Text(
-                    'Filters',
+                    'Filtros',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                   const Spacer(),
@@ -1232,7 +1223,7 @@ class _CustomerFilterDialogState extends State<_CustomerFilterDialog> {
                           _source = null;
                         });
                       },
-                      child: const Text('Clear all'),
+                      child: const Text('Borrar todo'),
                     ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
@@ -1253,22 +1244,22 @@ class _CustomerFilterDialogState extends State<_CustomerFilterDialog> {
                   // ── Status ──
                   _buildSection(
                     icon: Icons.flag_outlined,
-                    title: 'Status',
-                    subtitle: _status?.displayName ?? 'Any',
+                    title: 'Estado',
+                    subtitle: _status?.displayName ?? 'Cualquiera',
                     isActive: _status != null,
                     child: SearchableFilterChips(
                       items: CustomerStatus.values
                           .map((s) => (id: s.name, label: s.displayName))
                           .toList(),
                       selectedId: _status?.name,
-                      allLabel: 'Any',
+                      allLabel: 'Cualquiera',
                       onAllSelected: () => setState(() => _status = null),
                       onItemSelected: (id) => setState(
                         () => _status = CustomerStatus.values.firstWhere(
                           (s) => s.name == id,
                         ),
                       ),
-                      searchHint: 'Search statuses...',
+                      searchHint: 'Buscar estados...',
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1276,22 +1267,22 @@ class _CustomerFilterDialogState extends State<_CustomerFilterDialog> {
                   // ── Source ──
                   _buildSection(
                     icon: Icons.source_outlined,
-                    title: 'Source',
-                    subtitle: _source?.displayName ?? 'Any',
+                    title: 'Origen',
+                    subtitle: _source?.displayName ?? 'Cualquiera',
                     isActive: _source != null,
                     child: SearchableFilterChips(
                       items: CustomerSource.values
                           .map((s) => (id: s.name, label: s.displayName))
                           .toList(),
                       selectedId: _source?.name,
-                      allLabel: 'Any',
+                      allLabel: 'Cualquiera',
                       onAllSelected: () => setState(() => _source = null),
                       onItemSelected: (id) => setState(
                         () => _source = CustomerSource.values.firstWhere(
                           (s) => s.name == id,
                         ),
                       ),
-                      searchHint: 'Search sources...',
+                      searchHint: 'Buscar orígenes...',
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1299,20 +1290,20 @@ class _CustomerFilterDialogState extends State<_CustomerFilterDialog> {
                   // ── Record type ──
                   _buildSection(
                     icon: Icons.inventory_outlined,
-                    title: 'Record Type',
+                    title: 'Tipo de registro',
                     subtitle: _recordFilter == CustomerRecordFilter.active
-                        ? 'Active'
-                        : 'Archived',
+                        ? 'Activo'
+                        : 'Archivado',
                     isActive: _recordFilter == CustomerRecordFilter.archived,
                     child: SegmentedButton<CustomerRecordFilter>(
                       segments: const [
                         ButtonSegment(
                           value: CustomerRecordFilter.active,
-                          label: Text('Active'),
+                          label: Text('Activo'),
                         ),
                         ButtonSegment(
                           value: CustomerRecordFilter.archived,
-                          label: Text('Archived'),
+                          label: Text('Archivado'),
                         ),
                       ],
                       selected: {_recordFilter},
@@ -1334,7 +1325,7 @@ class _CustomerFilterDialogState extends State<_CustomerFilterDialog> {
                         ),
                         const SizedBox(width: 8),
                         const Text(
-                          'Saved Views',
+                          'Vistas guardadas',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -1391,18 +1382,18 @@ class _CustomerFilterDialogState extends State<_CustomerFilterDialog> {
                     onPressed: () =>
                         widget.onSaveView(_status, _source, _recordFilter),
                     icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                    label: const Text('Save View'),
+                    label: const Text('Guardar vista'),
                   ),
                   const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
                     onPressed: () =>
                         widget.onApply(_status, _source, _recordFilter),
-                    child: const Text('Apply'),
+                    child: const Text('Aplicar'),
                   ),
                 ],
               ),

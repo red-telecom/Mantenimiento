@@ -33,7 +33,7 @@ class _AssetCategoryManagementScreenState
     final result = await showFormPopup<_CategoryEditorResult>(
       context,
       icon: existing == null ? Icons.category : Icons.edit,
-      title: existing == null ? 'New category' : 'Edit category',
+      title: existing == null ? 'Nueva categoría' : 'Editar categoría',
       width: 480,
       builder: (popupContext, scrollController) => _CategoryEditorDialog(
         existing: existing,
@@ -67,15 +67,15 @@ class _AssetCategoryManagementScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:
-              Text(existing == null ? 'Category created' : 'Category updated'),
+              Text(existing == null ? 'Categoría creada' : 'Categoría actualizada'),
         ),
       );
     } catch (e) {
       if (!mounted) return;
       final msg = e.toString().contains('duplicate key') ||
               e.toString().contains('unique constraint')
-          ? 'A category with that name already exists'
-          : UserFacingError.uiMessage(e, action: 'save category');
+          ? 'Ya existe una categoría con ese nombre'
+          : UserFacingError.uiMessage(e, action: 'guardar la categoría');
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
@@ -86,20 +86,19 @@ class _AssetCategoryManagementScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Delete "${category.name}"?'),
+        title: Text('¿Eliminar «${category.name}»?'),
         content: const Text(
-          'Any equipment in this category will be reassigned to "Other". '
-          'This cannot be undone.',
+          'Los equipos de esta categoría pasarán a «Otros». No se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -113,13 +112,13 @@ class _AssetCategoryManagementScreenState
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Category deleted')));
+          .showSnackBar(const SnackBar(content: Text('Categoría eliminada')));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:
-              Text(UserFacingError.uiMessage(e, action: 'delete category')),
+              Text(UserFacingError.uiMessage(e, action: 'eliminar la categoría')),
         ),
       );
     }
@@ -148,17 +147,17 @@ class _AssetCategoryManagementScreenState
     final workspaceId = _workspaceId;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Equipment Categories'),
+        title: const Text('Categorías de equipos'),
         actions: [
           IconButton(
-            tooltip: 'Add category',
+            tooltip: 'Añadir categoría',
             icon: const Icon(Icons.add),
             onPressed: workspaceId == null ? null : () => _showEditor(),
           ),
         ],
       ),
       body: workspaceId == null
-          ? const Center(child: Text('No active workspace'))
+          ? const Center(child: Text('No hay ningún espacio de trabajo activo'))
           : StreamBuilder<List<AssetCategoryConfig>>(
               stream: _service.streamCategories(workspaceId),
               builder: (context, snapshot) {
@@ -167,7 +166,7 @@ class _AssetCategoryManagementScreenState
                     child: SelectableText(
                       UserFacingError.uiMessage(
                         snapshot.error,
-                        action: 'load categories',
+                        action: 'cargar las categorías',
                       ),
                     ),
                   );
@@ -178,7 +177,7 @@ class _AssetCategoryManagementScreenState
                 final categories = snapshot.data ?? const [];
                 if (categories.isEmpty) {
                   return const Center(
-                    child: Text('No categories yet. Tap + to add one.'),
+                    child: Text('Todavía no hay categorías. Toca + para añadir una.'),
                   );
                 }
                 return ReorderableListView.builder(
@@ -202,7 +201,7 @@ class _AssetCategoryManagementScreenState
                       title: Text(c.name),
                       subtitle: c.isDefault
                           ? const Text(
-                              'Default',
+                              'Predeterminado',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: AppColors.textTertiary,
@@ -214,7 +213,7 @@ class _AssetCategoryManagementScreenState
                         children: [
                           IconButton(
                             icon: const Icon(Icons.edit_outlined),
-                            tooltip: 'Edit',
+                            tooltip: 'Editar',
                             onPressed: () => _showEditor(existing: c),
                           ),
                           IconButton(
@@ -222,7 +221,7 @@ class _AssetCategoryManagementScreenState
                               Icons.delete_outline,
                               color: AppColors.error,
                             ),
-                            tooltip: 'Delete',
+                            tooltip: 'Eliminar',
                             onPressed: () => _confirmDelete(c),
                           ),
                           const Icon(Icons.drag_handle),
@@ -310,9 +309,9 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                   controller: _nameController,
                   autofocus: true,
                   decoration: const InputDecoration(
-                    labelText: 'Name',
+                    labelText: 'Nombre',
                     border: OutlineInputBorder(),
-                    hintText: 'e.g. Power tools',
+                    hintText: 'p. ej., Herramientas eléctricas',
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -347,7 +346,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
                 ),
                 const SizedBox(height: 16),
                 const Text(
-                  'Icon',
+                  'Icono',
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                 ),
                 const SizedBox(height: 8),
@@ -401,7 +400,7 @@ class _CategoryEditorDialogState extends State<_CategoryEditorDialog> {
               ),
             );
           },
-          submitLabel: isEdit ? 'Save' : 'Create',
+          submitLabel: isEdit ? 'Guardar' : 'Crear',
         ),
       ],
     );

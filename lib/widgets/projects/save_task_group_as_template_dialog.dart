@@ -70,7 +70,7 @@ class _SaveTaskGroupAsTemplateDialogState
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter a template name'),
+          content: Text('Introduce un nombre para la plantilla'),
           backgroundColor: AppColors.warning,
         ),
       );
@@ -81,7 +81,7 @@ class _SaveTaskGroupAsTemplateDialogState
 
     try {
       final userId = context.read<AuthProvider>().appUser?.id;
-      if (userId == null) throw Exception('User not authenticated');
+      if (userId == null) throw Exception('Usuario no autenticado');
 
       final template =
           await ServiceLocator.taskGroupTemplateService.createTemplateFromGroup(
@@ -103,8 +103,7 @@ class _SaveTaskGroupAsTemplateDialogState
         messenger.showSnackBar(
           SnackBar(
             content: Text(
-              'Saved "$name" (${template.taskCount} '
-              'task${template.taskCount == 1 ? '' : 's'})',
+              'Se ha guardado «$name» (${template.taskCount} ${template.taskCount == 1 ? 'tarea' : 'tareas'})',
             ),
           ),
         );
@@ -115,7 +114,7 @@ class _SaveTaskGroupAsTemplateDialogState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content:
-                Text(UserFacingError.uiMessage(e, action: 'saving template')),
+                Text(UserFacingError.uiMessage(e, action: 'guardar la plantilla')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -131,7 +130,7 @@ class _SaveTaskGroupAsTemplateDialogState
           Icon(Icons.bookmark_add,
               color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 12),
-          const Expanded(child: Text('Save Group as Template')),
+          const Expanded(child: Text('Guardar grupo como plantilla')),
         ],
       ),
       content: SizedBox(
@@ -142,17 +141,16 @@ class _SaveTaskGroupAsTemplateDialogState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Save "${widget.rootTask.title}" and everything under it as a '
-                'reusable template. Import it into any project later.',
+                'Guarda «${widget.rootTask.title}» y todo lo que contiene como plantilla reutilizable. Podrás importarla después en cualquier proyecto.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
               const SizedBox(height: 20),
               StackedField(
-                label: 'Template Name',
+                label: 'Nombre de la plantilla',
                 child: TextField(
                   controller: _nameController,
                   decoration: const InputDecoration(
-                    hintText: 'e.g., Quotation Phase',
+                    hintText: 'p. ej., Fase de ofertas',
                   ),
                   autofocus: true,
                   onSubmitted: (_) => _save(),
@@ -160,11 +158,11 @@ class _SaveTaskGroupAsTemplateDialogState
               ),
               const SizedBox(height: 16),
               StackedField(
-                label: 'Description (optional)',
+                label: 'Descripción (opcional)',
                 child: TextField(
                   controller: _descriptionController,
                   decoration: const InputDecoration(
-                    hintText: 'What this set of tasks is for',
+                    hintText: 'Para qué sirve este conjunto de tareas',
                   ),
                   maxLines: 2,
                 ),
@@ -177,9 +175,9 @@ class _SaveTaskGroupAsTemplateDialogState
                 value: _includeAssignees,
                 onChanged: (v) =>
                     setState(() => _includeAssignees = v ?? true),
-                title: const Text('Keep assignees'),
+                title: const Text('Conservar responsables'),
                 subtitle: Text(
-                  'Carry over assigned users',
+                  'Mantener los usuarios asignados',
                   style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
                 ),
               ),
@@ -190,9 +188,9 @@ class _SaveTaskGroupAsTemplateDialogState
                 value: _includeChecklists,
                 onChanged: (v) =>
                     setState(() => _includeChecklists = v ?? true),
-                title: const Text('Keep checklists'),
+                title: const Text('Conservar listas de comprobación'),
                 subtitle: Text(
-                  'Carry over checklist items (reset to unchecked)',
+                  'Mantener los elementos de la lista de comprobación (se desmarcan)',
                   style: TextStyle(fontSize: 12, color: AppColors.textTertiary),
                 ),
               ),
@@ -203,7 +201,7 @@ class _SaveTaskGroupAsTemplateDialogState
       actions: [
         TextButton(
           onPressed: _isSaving ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         ElevatedButton.icon(
           onPressed: _isSaving ? null : _save,
@@ -214,7 +212,7 @@ class _SaveTaskGroupAsTemplateDialogState
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.save, size: 18),
-          label: Text(_isSaving ? 'Saving...' : 'Save Template'),
+          label: Text(_isSaving ? 'Guardando...' : 'Guardar plantilla'),
         ),
       ],
     );

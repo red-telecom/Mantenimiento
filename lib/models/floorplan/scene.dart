@@ -29,7 +29,7 @@ class Scene {
 
   const Scene({
     required this.id,
-    this.name = 'Untitled Floorplan',
+    this.name = 'Plano sin título',
     this.unit = 'cm',
     this.width = 2000,
     this.height = 2000,
@@ -95,7 +95,7 @@ class Scene {
     });
     return Scene(
       id: json['id'] as String,
-      name: json['name'] as String? ?? 'Untitled Floorplan',
+      name: json['name'] as String? ?? 'Plano sin título',
       unit: json['unit'] as String? ?? 'cm',
       width: (json['width'] as num?)?.toDouble() ?? 2000,
       height: (json['height'] as num?)?.toDouble() ?? 2000,

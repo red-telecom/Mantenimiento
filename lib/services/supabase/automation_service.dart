@@ -619,7 +619,7 @@ class SupabaseAutomationService {
         workspaceId: workspaceId,
         type: 'automation',
         title: _interpolate(
-          title?.isNotEmpty == true ? title! : 'Automation alert',
+          title?.isNotEmpty == true ? title! : 'Alerta de automatización',
           context,
         ),
         body: body == null || body.isEmpty ? null : _interpolate(body, context),

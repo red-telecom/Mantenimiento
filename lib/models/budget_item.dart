@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import '../utils/currency_utils.dart';
 
 enum BudgetItemType { group, item }
 
@@ -19,13 +20,13 @@ enum BudgetCostType {
   String get displayLabel {
     switch (this) {
       case BudgetCostType.labor:
-        return 'Labor';
+        return 'Mano de obra';
       case BudgetCostType.material:
         return 'Material';
       case BudgetCostType.other:
-        return 'Other';
+        return 'Otros';
       case BudgetCostType.subcontractor:
-        return 'Sub';
+        return 'Subcontrata';
     }
   }
 
@@ -474,40 +475,40 @@ class BudgetItem {
 
   /// Formatted holdback amount
   String get formattedHoldbackAmount =>
-      '\$${holdbackAmount.toStringAsFixed(2)}';
+      '${importe(holdbackAmount)}';
 
   /// Formatted collectible amount
   String get formattedCollectibleAmount =>
-      '\$${collectibleAmount.toStringAsFixed(2)}';
+      '${importe(collectibleAmount)}';
 
   /// Get formatted approved price
-  String get formattedApprovedPrice => '\$${approvedPrice.toStringAsFixed(2)}';
+  String get formattedApprovedPrice => '${importe(approvedPrice)}';
 
   /// Get formatted projected cost
-  String get formattedProjectedCost => '\$${projectedCost.toStringAsFixed(2)}';
+  String get formattedProjectedCost => '${importe(projectedCost)}';
 
   /// Get formatted unit cost
-  String get formattedUnitCost => '\$${unitCost.toStringAsFixed(2)}';
+  String get formattedUnitCost => '${importe(unitCost)}';
 
   /// Get formatted unit price
-  String get formattedUnitPrice => '\$${unitPrice.toStringAsFixed(2)}';
+  String get formattedUnitPrice => '${importe(unitPrice)}';
 
   /// Get formatted committed cost
-  String get formattedCommittedCost => '\$${committedCost.toStringAsFixed(2)}';
+  String get formattedCommittedCost => '${importe(committedCost)}';
 
   /// Get formatted final cost
-  String get formattedFinalCost => '\$${finalCost.toStringAsFixed(2)}';
+  String get formattedFinalCost => '${importe(finalCost)}';
 
   /// Get formatted projected profit
   String get formattedProjectedProfit {
     final profit = projectedProfit;
-    return '${profit >= 0 ? '' : '-'}\$${profit.abs().toStringAsFixed(2)}';
+    return '${profit >= 0 ? '' : '-'}${importe(profit.abs())}';
   }
 
   /// Get formatted actual profit
   String formattedActualProfit(double actualCost) {
     final profit = actualProfit(actualCost);
-    return '${profit >= 0 ? '' : '-'}\$${profit.abs().toStringAsFixed(2)}';
+    return '${profit >= 0 ? '' : '-'}${importe(profit.abs())}';
   }
 
   /// Get formatted projected margin
@@ -525,10 +526,10 @@ class BudgetItem {
   double get extendedPrice => quantity * unitPrice;
 
   /// Get formatted extended price
-  String get formattedExtendedPrice => '\$${extendedPrice.toStringAsFixed(2)}';
+  String get formattedExtendedPrice => '${importe(extendedPrice)}';
 
   /// Get item type name (Group or Item based on itemType)
   String get hierarchyLevelName {
-    return itemType == BudgetItemType.group ? 'Group' : 'Item';
+    return itemType == BudgetItemType.group ? 'Grupo' : 'Elemento';
   }
 }

@@ -22,19 +22,18 @@ class _ProfileSecurityCardState extends State<ProfileSecurityCard> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Sign out everywhere?'),
+        title: const Text('¿Cerrar sesión en todas partes?'),
         content: const Text(
-          'This signs you out on every browser and device. You will need to '
-          'sign in again on each one.',
+          'Se cerrará tu sesión en todos los navegadores y dispositivos. Tendrás que volver a iniciar sesión en cada uno.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sign out everywhere'),
+            child: const Text('Cerrar sesión en todas partes'),
           ),
         ],
       ),
@@ -54,7 +53,7 @@ class _ProfileSecurityCardState extends State<ProfileSecurityCard> {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'sign out everywhere'),
+              UserFacingError.uiMessage(e, action: 'cerrar sesión en todas partes'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -74,40 +73,39 @@ class _ProfileSecurityCardState extends State<ProfileSecurityCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Security',
+              'Seguridad',
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             const Text(
-              'Manage how you sign in to your account.',
+              'Gestiona cómo inicias sesión en tu cuenta.',
               style: TextStyle(color: AppColors.textTertiary, fontSize: 14),
             ),
             const SizedBox(height: 16),
             if (hasPassword)
               _SecurityActionRow(
                 icon: Icons.lock_outline,
-                title: 'Change password',
-                subtitle: 'Update the password used to sign in with email.',
-                buttonLabel: 'Change',
+                title: 'Cambiar contraseña',
+                subtitle: 'Actualiza la contraseña con la que inicias sesión con el correo.',
+                buttonLabel: 'Cambiar',
                 onPressed: () => ChangePasswordDialog.show(context),
               )
             else
               const _SecurityActionRow(
                 icon: Icons.shield_outlined,
-                title: 'Password',
+                title: 'Contraseña',
                 subtitle:
-                    'Your account signs in with a federated provider — '
-                    'manage your password there.',
+                    'Tu cuenta inicia sesión con un proveedor externo; gestiona la contraseña desde allí.',
               ),
             const Divider(height: 32),
             _SecurityActionRow(
               icon: Icons.logout,
               iconColor: AppColors.error,
-              title: 'Sign out everywhere',
-              subtitle: 'Revoke active sessions on all browsers and devices.',
-              buttonLabel: 'Sign out',
+              title: 'Cerrar sesión en todas partes',
+              subtitle: 'Revocar las sesiones activas en todos los navegadores y dispositivos.',
+              buttonLabel: 'Cerrar sesión',
               destructive: true,
               busy: _signingOutEverywhere,
               onPressed: _confirmSignOutEverywhere,

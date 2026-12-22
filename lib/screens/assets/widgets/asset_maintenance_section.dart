@@ -37,7 +37,7 @@ class AssetMaintenanceSection extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  'Maintenance',
+                  'Mantenimiento',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -46,7 +46,7 @@ class AssetMaintenanceSection extends StatelessWidget {
                 TextButton.icon(
                   onPressed: () => _showLogDialog(context, service),
                   icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Log maintenance'),
+                  label: const Text('Registrar mantenimiento'),
                 ),
               ],
             ),
@@ -60,7 +60,7 @@ class AssetMaintenanceSection extends StatelessWidget {
                     child: SelectableText(
                       UserFacingError.uiMessage(
                         snapshot.error,
-                        action: 'load maintenance',
+                        action: 'cargar el mantenimiento',
                       ),
                     ),
                   );
@@ -82,7 +82,7 @@ class AssetMaintenanceSection extends StatelessWidget {
                   return const Padding(
                     padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
                     child: Text(
-                      'No maintenance logged yet.',
+                      'Todavía no hay mantenimientos registrados.',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
                   );
@@ -139,7 +139,7 @@ class AssetMaintenanceSection extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            existing == null ? 'Maintenance logged' : 'Maintenance updated',
+            existing == null ? 'Mantenimiento registrado' : 'Mantenimiento actualizado',
           ),
         ),
       );
@@ -148,7 +148,7 @@ class AssetMaintenanceSection extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            UserFacingError.uiMessage(e, action: 'save maintenance'),
+            UserFacingError.uiMessage(e, action: 'guardar el mantenimiento'),
           ),
         ),
       );
@@ -163,19 +163,19 @@ class AssetMaintenanceSection extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete maintenance log?'),
-        content: Text('Remove "${log.description}" from this equipment\'s history?'),
+        title: const Text('¿Eliminar registro de mantenimiento?'),
+        content: Text('¿Quitar «${log.description}» del historial de este equipo?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.error,
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -188,7 +188,7 @@ class AssetMaintenanceSection extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            UserFacingError.uiMessage(e, action: 'delete maintenance'),
+            UserFacingError.uiMessage(e, action: 'eliminar el mantenimiento'),
           ),
         ),
       );
@@ -205,7 +205,7 @@ class _NextServiceBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final overdue = date.isBefore(DateTime.now());
     final color = overdue ? AppColors.error : AppColors.info;
-    final label = overdue ? 'Service overdue' : 'Next service';
+    final label = overdue ? 'Revisión vencida' : 'Próxima revisión';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
       decoration: BoxDecoration(
@@ -301,8 +301,8 @@ class _LogRow extends StatelessWidget {
               }
             },
             itemBuilder: (_) => const [
-              PopupMenuItem(value: 'edit', child: Text('Edit')),
-              PopupMenuItem(value: 'delete', child: Text('Delete')),
+              PopupMenuItem(value: 'edit', child: Text('Editar')),
+              PopupMenuItem(value: 'delete', child: Text('Eliminar')),
             ],
           ),
         ],
@@ -380,7 +380,7 @@ class _MaintenanceLogDialogState extends State<_MaintenanceLogDialog> {
       context.read<WorkspaceProvider>().currencyCode,
     );
     return AlertDialog(
-      title: Text(isEdit ? 'Edit maintenance' : 'Log maintenance'),
+      title: Text(isEdit ? 'Editar mantenimiento' : 'Registrar mantenimiento'),
       content: SizedBox(
         width: 480,
         child: SingleChildScrollView(
@@ -389,7 +389,7 @@ class _MaintenanceLogDialogState extends State<_MaintenanceLogDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               StackedField(
-                label: 'Type',
+                label: 'Tipo',
                 child: DropdownButtonFormField<String>(
                   initialValue: _type,
                   decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -405,7 +405,7 @@ class _MaintenanceLogDialogState extends State<_MaintenanceLogDialog> {
               ),
               const SizedBox(height: 12),
               StackedField(
-                label: 'Description *',
+                label: 'Descripción *',
                 child: TextField(
                   controller: _descriptionController,
                   decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -415,7 +415,7 @@ class _MaintenanceLogDialogState extends State<_MaintenanceLogDialog> {
               const SizedBox(height: 12),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Date'),
+                title: const Text('Fecha'),
                 subtitle: Text(_formatDate(_date)),
                 trailing: const Icon(Icons.calendar_today, size: 18),
                 onTap: () async {
@@ -430,9 +430,9 @@ class _MaintenanceLogDialogState extends State<_MaintenanceLogDialog> {
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Next service due'),
+                title: const Text('Próxima revisión prevista'),
                 subtitle: Text(
-                  _nextDate == null ? 'Not set' : _formatDate(_nextDate!),
+                  _nextDate == null ? 'Sin definir' : _formatDate(_nextDate!),
                 ),
                 trailing: _nextDate == null
                     ? const Icon(Icons.calendar_today, size: 18)
@@ -453,7 +453,7 @@ class _MaintenanceLogDialogState extends State<_MaintenanceLogDialog> {
               ),
               const SizedBox(height: 12),
               StackedField(
-                label: 'Cost',
+                label: 'Coste',
                 child: TextField(
                   controller: _costController,
                   decoration: InputDecoration(
@@ -465,12 +465,12 @@ class _MaintenanceLogDialogState extends State<_MaintenanceLogDialog> {
               ),
               const SizedBox(height: 12),
               StackedField(
-                label: 'Performed by',
+                label: 'Realizado por',
                 child: TextField(
                   controller: _performedByController,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
-                    hintText: 'Vendor or team member',
+                    hintText: 'Contrata o miembro del equipo',
                   ),
                 ),
               ),
@@ -481,14 +481,14 @@ class _MaintenanceLogDialogState extends State<_MaintenanceLogDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         FilledButton(
           onPressed: () {
             final description = _descriptionController.text.trim();
             if (description.isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Description is required')),
+                const SnackBar(content: Text('La descripción es obligatoria')),
               );
               return;
             }
@@ -509,7 +509,7 @@ class _MaintenanceLogDialogState extends State<_MaintenanceLogDialog> {
             );
             Navigator.of(context).pop(log);
           },
-          child: Text(isEdit ? 'Save' : 'Add'),
+          child: Text(isEdit ? 'Guardar' : 'Añadir'),
         ),
       ],
     );
@@ -519,13 +519,13 @@ class _MaintenanceLogDialogState extends State<_MaintenanceLogDialog> {
 String _typeLabel(String type) {
   switch (type) {
     case 'oil_change':
-      return 'Oil change';
+      return 'Cambio de aceite';
     case 'repair':
-      return 'Repair';
+      return 'Reparación';
     case 'inspection':
-      return 'Inspection';
+      return 'Inspección';
     default:
-      return 'Other';
+      return 'Otros';
   }
 }
 

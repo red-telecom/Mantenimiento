@@ -32,12 +32,12 @@ class _TypingIndicatorState extends State<TypingIndicator>
   String _buildLabel() {
     if (widget.typingUserNames.isEmpty) return '';
     if (widget.typingUserNames.length == 1) {
-      return '${widget.typingUserNames[0]} is typing';
+      return '${widget.typingUserNames[0]} está escribiendo';
     }
     if (widget.typingUserNames.length == 2) {
-      return '${widget.typingUserNames[0]} and ${widget.typingUserNames[1]} are typing';
+      return '${widget.typingUserNames[0]} y ${widget.typingUserNames[1]} están escribiendo';
     }
-    return 'Several people are typing';
+    return 'Varias personas están escribiendo';
   }
 
   @override

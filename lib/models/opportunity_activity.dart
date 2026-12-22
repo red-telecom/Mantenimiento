@@ -20,14 +20,14 @@ enum OpportunityActivityKind {
       };
 
   String get displayName => switch (this) {
-        OpportunityActivityKind.note => 'Note',
-        OpportunityActivityKind.call => 'Call',
-        OpportunityActivityKind.email => 'Email',
-        OpportunityActivityKind.meeting => 'Meeting',
-        OpportunityActivityKind.followUp => 'Follow-up',
-        OpportunityActivityKind.stageChange => 'Stage change',
-        OpportunityActivityKind.won => 'Won',
-        OpportunityActivityKind.lost => 'Lost',
+        OpportunityActivityKind.note => 'Nota',
+        OpportunityActivityKind.call => 'Llamada',
+        OpportunityActivityKind.email => 'Correo',
+        OpportunityActivityKind.meeting => 'Reunión',
+        OpportunityActivityKind.followUp => 'Seguimiento',
+        OpportunityActivityKind.stageChange => 'Cambio de etapa',
+        OpportunityActivityKind.won => 'Ganada',
+        OpportunityActivityKind.lost => 'Perdido',
       };
 
   static OpportunityActivityKind fromDb(String? v) {

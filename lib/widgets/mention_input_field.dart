@@ -23,7 +23,7 @@ class MentionInputField extends StatefulWidget {
     super.key,
     required this.controller,
     required this.members,
-    this.hintText = 'Add a comment...',
+    this.hintText = 'Añade un comentario...',
     this.maxLines = 3,
     this.minLines = 1,
     this.onSubmit,
@@ -159,7 +159,7 @@ class MentionInputFieldState extends State<MentionInputField> {
       return Padding(
         padding: const EdgeInsets.all(AppSpacing.base),
         child: Text(
-          'No members found',
+          'No se han encontrado miembros',
           style: TextStyle(color: AppColors.textTertiary, fontSize: 13),
         ),
       );

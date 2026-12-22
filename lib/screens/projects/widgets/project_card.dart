@@ -263,8 +263,6 @@ class _ProjectCardState extends State<ProjectCard> {
                   _buildProgressRow(context),
                   const SizedBox(height: AppSpacing.md),
 
-                  // Financial row
-                  _buildFinancialRow(),
                 ],
               ),
             ),
@@ -330,12 +328,6 @@ class _ProjectCardState extends State<ProjectCard> {
                   // Team avatars (hide on narrow cards)
                   if (!isNarrowCard) ...[
                     _buildTeamAvatars(context),
-                    const SizedBox(height: 12),
-                  ],
-
-                  // Financial row (hide on narrow)
-                  if (!isNarrowCard) ...[
-                    _buildFinancialRow(),
                     const SizedBox(height: 12),
                     _buildBottomMetaRow(),
                   ],
@@ -602,7 +594,7 @@ class _ProjectCardState extends State<ProjectCard> {
 
     if (widget.customerFuture == null) {
       return Text(
-        fallbackName.isNotEmpty ? fallbackName : 'No Customer',
+        fallbackName.isNotEmpty ? fallbackName : 'Sin cliente',
         style: textStyle,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -618,7 +610,7 @@ class _ProjectCardState extends State<ProjectCard> {
           customer: snapshot.data,
         );
         return Text(
-          customerName.isNotEmpty ? customerName : 'No Customer',
+          customerName.isNotEmpty ? customerName : 'Sin cliente',
           style: textStyle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -735,10 +727,10 @@ class _ProjectCardState extends State<ProjectCard> {
       overdueTasks: overdueTasks,
     );
     final label = score.overallScore >= 70
-        ? 'ON TRACK'
+        ? 'EN PLAZO'
         : score.overallScore >= 40
-        ? 'AT RISK'
-        : 'CRITICAL';
+        ? 'EN RIESGO'
+        : 'CRÍTICO';
     final labelColor = score.overallScore >= 70
         ? AppColors.success
         : score.overallScore >= 40
@@ -842,16 +834,7 @@ class _ProjectCardState extends State<ProjectCard> {
     required int completedTasks,
     required int overdueTasks,
   }) {
-    return 'AI Health Score Inputs\n'
-        'Schedule: ${score.scheduleScore}/100 (30%)\n'
-        'Budget: ${score.budgetScore}/100 (25%)\n'
-        'Task Velocity: ${score.taskVelocityScore}/100 (25%)\n'
-        'Overdue Tasks: ${score.overdueTasksScore}/100 (20%)\n'
-        '\n'
-        'Tasks: $completedTasks/$totalTasks complete\n'
-        'Open overdue: $overdueTasks\n'
-        '\n'
-        'Weighted total: ${score.overallScore}/100';
+    return 'Datos de la puntuación de salud de IA\nPlanificación: ${score.scheduleScore}/100 (30%)\nPresupuesto: ${score.budgetScore}/100 (25%)\nRitmo de tareas: ${score.taskVelocityScore}/100 (25%)\nTareas vencidas: ${score.overdueTasksScore}/100 (20%)\n\nTareas: $completedTasks/$totalTasks terminadas\nVencidas abiertas: $overdueTasks\n\nTotal ponderado: ${score.overallScore}/100';
   }
 
   /// Next Best Action driven by highest priority active alert.
@@ -887,7 +870,7 @@ class _ProjectCardState extends State<ProjectCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      hasActiveAlert ? 'ACTIVE ALERT' : 'NEXT BEST ACTION',
+                      hasActiveAlert ? 'ALERTA ACTIVA' : 'SIGUIENTE MEJOR ACCIÓN',
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
@@ -942,138 +925,25 @@ class _ProjectCardState extends State<ProjectCard> {
 
   String _nextActionCopy(ProjectAlert? alert) {
     if (alert == null) {
-      return 'No active alerts. Review upcoming milestones.';
+      return 'No hay alertas activas. Revisa los próximos hitos.';
     }
 
     switch (alert.type) {
       case AlertType.overdue:
-        return 'Resolve schedule risk: ${alert.message}';
+        return 'Resolver el riesgo de planificación: ${alert.message}';
       case AlertType.budgetOverrun:
       case AlertType.lowBudgetRemaining:
       case AlertType.noBudget:
       case AlertType.laborOverBudget:
       case AlertType.laborNearBudget:
-        return 'Review budget controls: ${alert.message}';
+        return 'Revisar el control del presupuesto: ${alert.message}';
       case AlertType.behindSchedule:
-        return 'Plan timeline recovery: ${alert.message}';
+        return 'Planificar la recuperación de plazos: ${alert.message}';
     }
   }
 
-  /// Financial row showing Approved/Estimate, Profit and Margin in separate boxes
-  Widget _buildFinancialRow() {
-    if (_financials == null) return const SizedBox.shrink();
 
-    final amount = _financials!.approvedPrice;
-    final margin = _financials!.projectedMargin;
-    final profit = _financials!.projectedProfit;
-    final marginVisual = _getMarginCardColors(margin);
-    final profitVisual = _getProfitCardColors(profit);
-    final formattedAmount = '\$${_formatBudget(amount)}';
-    final formattedProfit =
-        '${profit < 0 ? '-\$' : '\$'}${_formatBudget(profit.abs())}';
 
-    final isPreAward =
-        project.status == ProjectStatus.lead ||
-        project.status == ProjectStatus.bidding ||
-        project.status == ProjectStatus.proposalSent;
-
-    return InkWell(
-      onTap: _onFinancialRowTap,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      child: Row(
-        children: [
-          // Approved / Estimate box
-          Expanded(
-            child: _buildFinancialBox(
-              label: isPreAward ? 'ESTIMATE' : 'APPROVED',
-              value: formattedAmount,
-              colors: AppSeverityTheme.colors(AppSeverity.neutral),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Profit box
-          Expanded(
-            child: _buildFinancialBox(
-              label: 'PROFIT',
-              value: formattedProfit,
-              colors: profitVisual,
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Margin box
-          Expanded(
-            child: _buildFinancialBox(
-              label: 'MARGIN',
-              value: '${margin.toStringAsFixed(1)}%',
-              colors: marginVisual,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _onFinancialRowTap() async {
-    try {
-      final rows = await Supabase.instance.client
-          .from('generated_documents')
-          .select('id')
-          .eq('project_id', project.id)
-          .order('created_at', ascending: false)
-          .limit(1);
-
-      if (!mounted) return;
-
-      if (rows.isNotEmpty) {
-        context.go('/documents/${rows.first['id']}');
-      } else {
-        context.go('/projects/${project.id}/budget');
-      }
-    } catch (_) {
-      if (!mounted) return;
-      context.go('/projects/${project.id}/budget');
-    }
-  }
-
-  Widget _buildFinancialBox({
-    required String label,
-    required String value,
-    required AppSeverityColors colors,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: colors.background,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: colors.border, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: colors.label,
-              letterSpacing: 0.5,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: colors.value,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
 
   AppSeverityColors _getMarginCardColors(double margin) {
     if (margin < 0) {
@@ -1199,7 +1069,7 @@ class _ProjectCardState extends State<ProjectCard> {
       child: PopupMenuButton<String>(
         icon: Icon(Icons.more_horiz, size: iconSize, color: Colors.white),
         padding: EdgeInsets.zero,
-        tooltip: 'More actions',
+        tooltip: 'Más acciones',
         color: Colors.white,
         itemBuilder: (context) => const [
           PopupMenuItem(
@@ -1208,7 +1078,7 @@ class _ProjectCardState extends State<ProjectCard> {
               children: [
                 Icon(Icons.edit, size: 18),
                 SizedBox(width: 12),
-                Text('Edit'),
+                Text('Editar'),
               ],
             ),
           ),
@@ -1218,7 +1088,7 @@ class _ProjectCardState extends State<ProjectCard> {
               children: [
                 Icon(Icons.delete, size: 18, color: AppColors.error),
                 SizedBox(width: 12),
-                Text('Delete', style: TextStyle(color: AppColors.error)),
+                Text('Eliminar', style: TextStyle(color: AppColors.error)),
               ],
             ),
           ),
@@ -1247,7 +1117,7 @@ class _ProjectCardState extends State<ProjectCard> {
           children: [
             const Expanded(
               child: Text(
-                'Task Progress',
+                'Progreso de las tareas',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
@@ -1319,20 +1189,20 @@ class _ProjectCardState extends State<ProjectCard> {
 
   String _formatDateShort(DateTime date) {
     final months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'mayo',
+      'jun',
+      'jul',
+      'ago',
+      'sept',
+      'oct',
+      'nov',
+      'dic',
     ];
-    return '${months[date.month - 1]} ${date.day}';
+    return '${date.day} ${months[date.month - 1]}';
   }
 
   Widget _buildTopSection(BuildContext context) {
@@ -1374,7 +1244,7 @@ class _ProjectCardState extends State<ProjectCard> {
                         child: Text(
                           project.address.isNotEmpty
                               ? AddressFormatter.condense(project.address)
-                              : 'No Address Added',
+                              : 'Sin dirección',
                           style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
@@ -1446,7 +1316,7 @@ class _ProjectCardState extends State<ProjectCard> {
         children: [
           _buildSoftBadge(
             label: '',
-            value: '$openTasks tasks',
+            value: '$openTasks tareas',
             backgroundColor: AppColors.errorLight,
             textColor: AppColors.error,
             dotColor: AppColors.error,
@@ -1460,7 +1330,7 @@ class _ProjectCardState extends State<ProjectCard> {
                 borderRadius: BorderRadius.circular(AppRadius.xs),
               ),
               child: Text(
-                '\$${_formatBudget(project.contractAmount ?? project.estimatedBudget!)}',
+                '${_formatBudget(project.contractAmount ?? project.estimatedBudget!)} €',
                 style: const TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
@@ -1475,13 +1345,13 @@ class _ProjectCardState extends State<ProjectCard> {
     final statChildren = <Widget>[
       _buildStatBox(
         value: openTasks.toString(),
-        label: 'Open',
+        label: 'Abierto',
         onTap: () => _openTaskMetricView('open'),
       ),
       const SizedBox(width: 8),
       _buildStatBox(
         value: overdueTasks.toString(),
-        label: 'Overdue',
+        label: 'Vencido',
         isHighlighted: overdueTasks > 0,
         highlightColor: AppColors.error,
         onTap: () => _openTaskMetricView('overdue'),
@@ -1489,7 +1359,7 @@ class _ProjectCardState extends State<ProjectCard> {
       const SizedBox(width: 8),
       _buildStatBox(
         value: dueTasks.toString(),
-        label: 'Due',
+        label: 'Fecha límite',
         isHighlighted: dueTasks > 0,
         highlightColor: AppColors.info,
         onTap: () => _openTaskMetricView('due'),
@@ -1635,7 +1505,7 @@ class _ProjectCardState extends State<ProjectCard> {
             child: Text(
               project.startDate != null
                   ? _formatDateShort(project.startDate!)
-                  : 'No date',
+                  : 'Sin fecha',
               style: const TextStyle(fontSize: 9, color: AppColors.textPrimary),
               overflow: TextOverflow.ellipsis,
             ),
@@ -1648,7 +1518,7 @@ class _ProjectCardState extends State<ProjectCard> {
             child: Text(
               project.targetCompletionDate != null
                   ? _formatDateShort(project.targetCompletionDate!)
-                  : 'No date',
+                  : 'Sin fecha',
               style: const TextStyle(fontSize: 9, color: AppColors.textPrimary),
               overflow: TextOverflow.ellipsis,
             ),
@@ -1665,7 +1535,7 @@ class _ProjectCardState extends State<ProjectCard> {
         Text(
           project.startDate != null
               ? _formatDateShort(project.startDate!)
-              : 'No date',
+              : 'Sin fecha',
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w500,
@@ -1683,7 +1553,7 @@ class _ProjectCardState extends State<ProjectCard> {
         Text(
           project.targetCompletionDate != null
               ? _formatDateShort(project.targetCompletionDate!)
-              : 'No date',
+              : 'Sin fecha',
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w500,
@@ -1721,7 +1591,7 @@ class _ProjectCardState extends State<ProjectCard> {
               Row(
                 children: [
                   Text(
-                    'Task Progress',
+                    'Progreso de las tareas',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -1791,7 +1661,7 @@ class _ProjectCardState extends State<ProjectCard> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Progress',
+                'Progreso',
                 style: const TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
@@ -1827,7 +1697,7 @@ class _ProjectCardState extends State<ProjectCard> {
     return Row(
       children: [
         Text(
-          'Task Progress',
+          'Progreso de las tareas',
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
@@ -1877,19 +1747,19 @@ class _ProjectCardState extends State<ProjectCard> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete $singular'),
+        title: Text('Eliminar $singular'),
         content: Text(
-          'Are you sure you want to delete "${project.name}"? This action cannot be undone.',
+          '¿Seguro que quieres eliminar «${project.name}»? Esta acción no se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -1901,14 +1771,14 @@ class _ProjectCardState extends State<ProjectCard> {
         if (context.mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text('$singular deleted')));
+          ).showSnackBar(SnackBar(content: Text('$singular eliminado')));
         }
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'deleting project'),
+                UserFacingError.uiMessage(e, action: 'eliminar el proyecto'),
               ),
               backgroundColor: AppColors.error,
             ),
@@ -1940,7 +1810,7 @@ class _ProjectCardState extends State<ProjectCard> {
         return Row(
           children: [
             Text(
-              'Team',
+              'Equipo',
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,

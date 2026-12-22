@@ -43,7 +43,7 @@ class ErrorScreen extends StatelessWidget {
 
                 // Title
                 Text(
-                  'Oops! Something went wrong',
+                  'Vaya, algo ha fallado',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: theme.colorScheme.onSurface,
                     fontWeight: FontWeight.bold,
@@ -55,8 +55,7 @@ class ErrorScreen extends StatelessWidget {
                 // Friendly message
                 Text(
                   friendlyMessage ??
-                      'We encountered an unexpected error. '
-                          'Please try again or return to the home screen.',
+                      'Se ha producido un error inesperado. Inténtalo de nuevo o vuelve a la pantalla de inicio.',
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -74,7 +73,7 @@ class ErrorScreen extends StatelessWidget {
                       FilledButton.icon(
                         onPressed: onRetry,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Try Again'),
+                        label: const Text('Reintentar'),
                       ),
                     OutlinedButton.icon(
                       onPressed: () {
@@ -82,7 +81,7 @@ class ErrorScreen extends StatelessWidget {
                         context.go('/');
                       },
                       icon: const Icon(Icons.home),
-                      label: const Text('Go Home'),
+                      label: const Text('Ir al inicio'),
                     ),
                   ],
                 ),
@@ -95,7 +94,7 @@ class ErrorScreen extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Debug Information',
+                      'Información de depuración',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -119,7 +118,7 @@ class ErrorScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   ExpansionTile(
-                    title: const Text('Stack Trace'),
+                    title: const Text('Traza de la pila'),
                     children: [
                       Container(
                         width: double.infinity,

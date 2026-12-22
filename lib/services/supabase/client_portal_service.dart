@@ -271,7 +271,7 @@ class SupabaseClientPortalService {
     try {
       final session = _supabase.auth.currentSession;
       if (session == null) {
-        throw Exception('User not authenticated');
+        throw Exception('Usuario no autenticado');
       }
 
       final response = await http.post(
@@ -748,7 +748,7 @@ class SupabaseClientPortalService {
           senderNames[id] =
               (row['display_name'] as String?) ??
               (row['email'] as String?) ??
-              'Unknown user';
+              'Usuario desconocido';
         }
       }
 
@@ -851,7 +851,7 @@ class SupabaseClientPortalService {
     return Project(
       id: row['id'] as String,
       workspaceId: row['workspace_id'] as String,
-      name: (row['name'] as String?) ?? 'Project',
+      name: (row['name'] as String?) ?? 'Proyecto',
       address: (row['address'] as String?) ?? '',
       status: _parseProjectStatus(row['status'] as String?),
       clientId: row['client_id'] as String?,
@@ -886,7 +886,7 @@ class SupabaseClientPortalService {
       projectId: row['project_id'] as String?,
       customerId: row['customer_id'] as String?,
       templateId: '',
-      templateName: (row['template_name'] as String?) ?? 'Document',
+      templateName: (row['template_name'] as String?) ?? 'Documento',
       documentType: DocumentTypeExtension.fromStoredValue(
         row['document_type'] as String?,
       ),
@@ -936,7 +936,7 @@ class SupabaseClientPortalService {
       projectId: row['project_id'] as String?,
       customerId: row['customer_id'] as String?,
       templateId: '',
-      templateName: (row['template_name'] as String?) ?? 'Document',
+      templateName: (row['template_name'] as String?) ?? 'Documento',
       documentType: DocumentTypeExtension.fromStoredValue(
         row['document_type'] as String?,
       ),
@@ -978,7 +978,7 @@ class SupabaseClientPortalService {
       projectId: row['project_id'] as String?,
       customerId: row['customer_id'] as String?,
       templateId: '',
-      templateName: 'Invoice',
+      templateName: 'Factura',
       documentType: DocumentTypeExtension.fromStoredValue(
         row['document_type'] as String?,
       ),

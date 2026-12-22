@@ -14,6 +14,8 @@ import '../../../utils/project_terminology.dart';
 import '../../../utils/user_facing_error.dart';
 import '../../inventory/forms/equipment_rental_form.dart';
 import 'project_materials_tab.dart';
+import '../../../utils/currency_utils.dart';
+import '../../../utils/etiquetas.dart';
 
 /// Combined Inventory tab for the project detail screen.
 /// Houses two sub-tabs that mirror the sidebar Inventory module:
@@ -48,8 +50,8 @@ class _ProjectInventoryTabState extends State<ProjectInventoryTab>
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             tabs: [
-              projectSubTab(icon: Icons.warehouse_outlined, label: 'Materials'),
-              projectSubTab(icon: Icons.handyman_outlined, label: 'Equipment'),
+              projectSubTab(icon: Icons.warehouse_outlined, label: 'Materiales'),
+              projectSubTab(icon: Icons.handyman_outlined, label: 'Equipos'),
             ],
           ),
         ),
@@ -107,19 +109,18 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Return equipment?'),
+        title: const Text('¿Devolver el equipo?'),
         content: Text(
-          'Closes this rental as of today. '
-          '${r.isBillable ? 'A cost line for ${r.daysBilled()} day(s) will be added to financials.' : ''}',
+          'Cierra este alquiler a fecha de hoy. ${r.isBillable ? 'Se añadirá a las finanzas una partida de coste por ${r.daysBilled()} día(s).' : ''}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Return'),
+            child: const Text('Devolver'),
           ),
         ],
       ),
@@ -130,7 +131,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Close failed: $e')),
+          SnackBar(content: Text('No se ha podido cerrar: $e')),
         );
       }
     }
@@ -167,7 +168,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
         return StatefulBuilder(
           builder: (ctx, setDialogState) {
             return AlertDialog(
-              title: const Text('Assign Equipment'),
+              title: const Text('Asignar equipo'),
               content: SizedBox(
                 width: 560,
                 child: Column(
@@ -177,7 +178,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                     TextField(
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.search),
-                        hintText: 'Search available equipment',
+                        hintText: 'Buscar equipos disponibles',
                       ),
                       onChanged: (v) => setDialogState(
                           () => searchQuery = v.trim().toLowerCase()),
@@ -196,7 +197,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                             return Center(
                                 child: Text(UserFacingError.uiMessage(
                                     snapshot.error,
-                                    action: 'load equipment')));
+                                    action: 'cargar los equipos')));
                           }
                           final available = (snapshot.data ?? []).where((a) {
                             if (assignedIds.contains(a.id)) return false;
@@ -217,7 +218,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                           if (available.isEmpty) {
                             return const Center(
                                 child: Text(
-                                    'No available equipment matches this search.'));
+                                    'Ningún equipo disponible coincide con la búsqueda.'));
                           }
                           return ListView.separated(
                             shrinkWrap: true,
@@ -240,7 +241,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                                 subtitle: Text(
                                     a.serialNumber?.isNotEmpty == true
                                         ? a.serialNumber!
-                                        : 'No serial number'),
+                                        : 'Sin número de serie'),
                                 secondary:
                                     const Icon(Icons.inventory_2_outlined),
                               );
@@ -255,7 +256,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogCtx).pop(),
-                  child: const Text('Cancel'),
+                  child: const Text('Cancelar'),
                 ),
                 FilledButton(
                   onPressed: selectedIds.isEmpty
@@ -273,21 +274,21 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                                 .projectTerminology;
                             ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
                               content: Text(selectedIds.length == 1
-                                  ? 'Equipment assigned to ${singularProjectTerminology(projTerm).toLowerCase()}'
-                                  : '${selectedIds.length} equipment items assigned to ${singularProjectTerminology(projTerm).toLowerCase()}'),
+                                  ? 'Equipo asignado al ${singularProjectTerminology(projTerm).toLowerCase()}'
+                                  : '${selectedIds.length} equipos asignados al ${singularProjectTerminology(projTerm).toLowerCase()}'),
                             ));
                           } catch (e) {
                             if (!ctx.mounted) return;
                             ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
                               content: Text(UserFacingError.uiMessage(e,
-                                  action: 'assign equipment')),
+                                  action: 'asignar el equipo')),
                               backgroundColor: AppColors.error,
                             ));
                           }
                         },
                   child: Text(selectedIds.isEmpty
-                      ? 'Assign'
-                      : 'Assign (${selectedIds.length})'),
+                      ? 'Asignar'
+                      : 'Asignar (${selectedIds.length})'),
                 ),
               ],
             );
@@ -313,7 +314,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
         if (snapshot.hasError) {
           return Center(
               child: Text(UserFacingError.uiMessage(snapshot.error,
-                  action: 'load equipment')));
+                  action: 'cargar los equipos')));
         }
         final assets = snapshot.data ?? [];
 
@@ -330,10 +331,10 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Assigned equipment',
+                        Text('Equipos asignados',
                             style: Theme.of(context).textTheme.titleMedium),
                         Text(
-                          'Owned equipment tied to this job.',
+                          'Equipos propios vinculados a este trabajo.',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
@@ -345,7 +346,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                         : () => _showAssignDialog(context,
                             workspaceId: workspaceId, assignedAssets: assets),
                     icon: const Icon(Icons.add),
-                    label: const Text('Assign equipment'),
+                    label: const Text('Asignar equipo'),
                   ),
                 ],
               ),
@@ -361,13 +362,13 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'No equipment assigned to this ${singularProjectTerminology(projTerm).toLowerCase()} yet.',
+                            'Aún no hay equipos asignados a este ${singularProjectTerminology(projTerm).toLowerCase()}.',
                           ),
                         ),
                         const SizedBox(width: 12),
                         OutlinedButton(
                           onPressed: () => context.push('/inventory'),
-                          child: const Text('Go to Inventory'),
+                          child: const Text('Ir a Inventario'),
                         ),
                       ],
                     ),
@@ -398,8 +399,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                             Row(
                               children: [
                                 Chip(
-                                  label: Text(asset.status[0].toUpperCase() +
-                                      asset.status.substring(1)),
+                                  label: Text(etiqueta(asset.status)),
                                   backgroundColor:
                                       statusColor.withValues(alpha: 0.2),
                                   labelStyle: TextStyle(
@@ -410,7 +410,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                                 if (asset.purchasePrice != null) ...[
                                   const SizedBox(width: 8),
                                   Text(
-                                    '\$${asset.purchasePrice!.toStringAsFixed(2)}',
+                                    '${importe(asset.purchasePrice!)}',
                                     style: const TextStyle(
                                         color: AppColors.textSecondary,
                                         fontSize: 12),
@@ -426,7 +426,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                               child: const Row(children: [
                                 Icon(Icons.visibility, size: 20),
                                 SizedBox(width: 8),
-                                Text('View Details'),
+                                Text('Ver detalles'),
                               ]),
                               onTap: () => Future.delayed(Duration.zero,
                                   () => context.push('/equipment/${asset.id}')),
@@ -436,7 +436,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                                 Icon(Icons.close,
                                     size: 20, color: AppColors.errorDark),
                                 SizedBox(width: 8),
-                                Text('Unassign',
+                                Text('Desasignar',
                                     style:
                                         TextStyle(color: AppColors.errorDark)),
                               ]),
@@ -452,7 +452,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                         content: Text(
-                                            '${asset.name} unassigned from ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology).toLowerCase()}')),
+                                            '${asset.name} desasignado del ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology).toLowerCase()}')),
                                   );
                                 }
                               },
@@ -476,10 +476,10 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Equipment on site',
+                        Text('Equipos en el emplazamiento',
                             style: Theme.of(context).textTheme.titleMedium),
                         Text(
-                          'Closing a billable rental writes its rate × days to Financials.',
+                          'Al cerrar un alquiler facturable, se anota en Finanzas su tarifa × días.',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
@@ -488,7 +488,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                   FilledButton.tonalIcon(
                     onPressed: _openRentalDialog,
                     icon: const Icon(Icons.add),
-                    label: const Text('Add rental'),
+                    label: const Text('Añadir alquiler'),
                   ),
                 ],
               ),
@@ -518,7 +518,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                             const SizedBox(width: 12),
                             const Expanded(
                                 child:
-                                    Text('No equipment rentals on this job.')),
+                                    Text('No hay equipos alquilados en este trabajo.')),
                           ],
                         ),
                       ),
@@ -541,16 +541,14 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                             '${_d(r.startDate)} → ${r.endDate == null ? 'Open' : _d(r.endDate!)}',
                           ),
                           subtitle: Text(
-                            '$days day${days == 1 ? '' : 's'}'
-                            ' · \$${r.dailyRate.toStringAsFixed(2)}/day'
-                            ' · ${r.isBillable ? 'Billable' : 'Internal'}',
+                            '$days ${days == 1 ? 'día' : 'días'} · ${importe(r.dailyRate)}/día · ${r.isBillable ? 'Facturable' : 'Interno'}',
                           ),
                           trailing: Wrap(
                             crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: 8,
                             children: [
                               Text(
-                                '\$${billed.toStringAsFixed(2)}',
+                                '${importe(billed)}',
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600),
                               ),
@@ -558,7 +556,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                                 TextButton.icon(
                                   onPressed: () => _closeRental(r),
                                   icon: const Icon(Icons.exit_to_app, size: 18),
-                                  label: const Text('Return'),
+                                  label: const Text('Devolver'),
                                 ),
                             ],
                           ),
@@ -588,7 +586,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Equipment Costs Summary',
+                          Text('Resumen de costes de equipos',
                               style: Theme.of(context)
                                   .textTheme
                                   .titleMedium
@@ -597,8 +595,8 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Purchase Costs:'),
-                              Text('\$${c.purchase.toStringAsFixed(2)}',
+                              const Text('Costes de compra:'),
+                              Text('${importe(c.purchase)}',
                                   style: const TextStyle(
                                       fontWeight: FontWeight.bold)),
                             ],
@@ -607,8 +605,8 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Maintenance Costs:'),
-                              Text('\$${c.maintenance.toStringAsFixed(2)}',
+                              const Text('Costes de mantenimiento:'),
+                              Text('${importe(c.maintenance)}',
                                   style: const TextStyle(
                                       fontWeight: FontWeight.bold)),
                             ],
@@ -617,11 +615,11 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Total Equipment Costs:',
+                              const Text('Coste total de equipos:',
                                   style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16)),
-                              Text('\$${c.total.toStringAsFixed(2)}',
+                              Text('${importe(c.total)}',
                                   style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,

@@ -52,39 +52,39 @@ List<OnboardingGoal> availableGoals([String singularTerminology = 'project']) {
   return [
     OnboardingGoal(
       id: 'scheduling',
-      title: 'Scheduling',
+      title: 'Planificación',
       description:
-          'Plan and track ${singularTerminology.toLowerCase()} timelines',
+          'Planificar y seguir los plazos de ${singularTerminology.toLowerCase()}',
       icon: Icons.calendar_month_outlined,
     ),
     const OnboardingGoal(
       id: 'budgets',
-      title: 'Budget Tracking',
-      description: 'Monitor costs and profitability',
+      title: 'Control del presupuesto',
+      description: 'Controlar costes y rentabilidad',
       icon: Icons.attach_money_outlined,
     ),
     const OnboardingGoal(
       id: 'team',
-      title: 'Team Management',
-      description: 'Coordinate your crew and tasks',
+      title: 'Gestión de equipos',
+      description: 'Coordinar tu cuadrilla y las tareas',
       icon: Icons.groups_outlined,
     ),
     const OnboardingGoal(
       id: 'customers',
-      title: 'Customer Communication',
-      description: 'Keep customers informed on progress',
+      title: 'Comunicación con clientes',
+      description: 'Mantener a los clientes al tanto del avance',
       icon: Icons.chat_outlined,
     ),
     const OnboardingGoal(
       id: 'time',
-      title: 'Time Tracking',
-      description: 'Track hours and labor costs',
+      title: 'Control horario',
+      description: 'Registrar horas y costes de mano de obra',
       icon: Icons.access_time_outlined,
     ),
     const OnboardingGoal(
       id: 'documents',
-      title: 'Document Management',
-      description: 'Store plans, photos, and files',
+      title: 'Gestión documental',
+      description: 'Guardar planos, fotos y archivos',
       icon: Icons.folder_outlined,
     ),
   ];
@@ -142,7 +142,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   bool _isLoadingAddressSuggestions = false;
   bool _isSettingAddressFromSuggestion = false;
   String _selectedTimezone = TimezoneOptions.detectFromDevice();
-  String _selectedCurrencyCode = 'USD';
+  String _selectedCurrencyCode = 'EUR';
 
   // Tax suggestion (shown for confirmation, not silently applied)
   ({String name, double rate})? _taxSuggestion;
@@ -389,18 +389,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   String _validationMessageForStep() {
     switch (_currentStep) {
       case 0:
-        return 'Enter your company name to continue';
+        return 'Escribe el nombre de tu empresa para continuar';
       case 1:
-        return 'Pick at least one goal to continue';
+        return 'Elige al menos un objetivo para continuar';
       case 3:
         if (_businessAddressController.text.trim().isEmpty) {
-          return 'Enter your business address to continue';
+          return 'Escribe la dirección de tu empresa para continuar';
         }
-        return 'Pick a valid timezone to continue';
+        return 'Elige una zona horaria válida para continuar';
       case 4:
-        return 'Pick your team size to continue';
+        return 'Elige el tamaño de tu equipo para continuar';
       default:
-        return 'Complete this step to continue';
+        return 'Completa este paso para continuar';
     }
   }
 
@@ -414,15 +414,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   String _stepLabel(int step) {
     const labels = [
-      'Company Info',
-      'Your Goals',
-      'Company Type',
-      'Location',
-      'Team Size',
-      'AI Persona',
-      'Appearance',
-      'Invite Team',
-      'Get Started',
+      'Datos de la empresa',
+      'Tus objetivos',
+      'Tipo de empresa',
+      'Ubicación',
+      'Tamaño del equipo',
+      'Personalidad de la IA',
+      'Apariencia',
+      'Invitar al equipo',
+      'Empezar',
     ];
     return labels[step];
   }
@@ -449,7 +449,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'picking image'),
+              UserFacingError.uiMessage(e, action: 'seleccionar la imagen'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -516,7 +516,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Warning: Logo upload failed. You can add it later in settings.',
+              'Aviso: no se ha podido subir el logotipo. Puedes añadirlo más tarde en los ajustes.',
             ),
             backgroundColor: AppColors.warning,
           ),
@@ -955,7 +955,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if (widget.isNewWorkspace) {
         // Create a new workspace first
         if (userId == null) {
-          throw Exception('User not authenticated');
+          throw Exception('Usuario no autenticado');
         }
 
         workspaceId = await ServiceLocator.workspaceService.createWorkspace(
@@ -970,7 +970,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
       if (workspaceId == null || workspaceId.isEmpty) {
         throw Exception(
-          'No workspace found. Please try signing out and back in.',
+          'No se ha encontrado ningún espacio de trabajo. Prueba a cerrar sesión y volver a iniciarla.',
         );
       }
 
@@ -1085,7 +1085,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           await context.read<WorkspaceProvider>().loadWorkspaces(userId!);
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Workspace created successfully')),
+            const SnackBar(content: Text('Espacio de trabajo creado')),
           );
         } else if (userId != null) {
           // Standard onboarding (first-time user): we just rewrote
@@ -1104,8 +1104,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               backgroundColor: AppColors.warning,
               duration: const Duration(seconds: 8),
               content: Text(
-                'Could not send invitations to: ${failedInvites.join(', ')}. '
-                'You can retry from workspace settings.',
+                'No se han podido enviar las invitaciones a: ${failedInvites.join(', ')}. Puedes volver a intentarlo desde los ajustes del espacio de trabajo.',
               ),
             ),
           );
@@ -1127,7 +1126,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'complete this action'),
+              UserFacingError.uiMessage(e, action: 'completar esta acción'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -1178,7 +1177,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     ),
                                   ),
                                   onPressed: () => context.go('/'),
-                                  tooltip: 'Cancel',
+                                  tooltip: 'Cancelar',
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(),
                                 ),
@@ -1203,7 +1202,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Step ${_currentStep + 1} of $_totalSteps — ${_stepLabel(_currentStep)}',
+                          'Paso ${_currentStep + 1} de $_totalSteps: ${_stepLabel(_currentStep)}',
                           style: TextStyle(
                             color: AppColors.textOnDark.withValues(alpha: 0.7),
                             fontSize: 14,
@@ -1241,7 +1240,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           TextButton(
                             onPressed: _previousStep,
                             child: Text(
-                              'Back',
+                              'Atrás',
                               style: TextStyle(
                                 color: AppColors.textOnDark.withValues(
                                   alpha: 0.7,
@@ -1262,7 +1261,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ? null
                                   : () => _completeOnboarding(),
                               child: Text(
-                                'Skip setup',
+                                'Omitir configuración',
                                 style: TextStyle(
                                   color: AppColors.textOnDark.withValues(
                                     alpha: 0.7,
@@ -1278,7 +1277,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             child: TextButton(
                               onPressed: _skipStep,
                               child: Text(
-                                'Skip',
+                                'Omitir',
                                 style: TextStyle(
                                   color: AppColors.textOnDark.withValues(
                                     alpha: 0.7,
@@ -1324,7 +1323,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     ),
                                   )
                                 : const Text(
-                                    'Continue',
+                                    'Continuar',
                                     style: TextStyle(
                                       fontWeight: AppTextWeights.semibold,
                                     ),
@@ -1351,8 +1350,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         children: [
           Text(
             widget.isNewWorkspace
-                ? 'Set up your new workspace'
-                : 'Welcome to MantenimientoRed! 👋',
+                ? 'Configura tu nuevo espacio de trabajo'
+                : '¡Te damos la bienvenida a MantenimientoRed! 👋',
             style: const TextStyle(
               color: AppColors.textOnDark,
               fontSize: 28,
@@ -1362,8 +1361,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           const SizedBox(height: 8),
           Text(
             widget.isNewWorkspace
-                ? 'Configure your new workspace in just a few steps.'
-                : 'Let\'s set up your workspace in just a few steps.',
+                ? 'Configura tu nuevo espacio de trabajo en unos pocos pasos.'
+                : 'Vamos a configurar tu espacio de trabajo en unos pocos pasos.',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 16,
@@ -1373,12 +1372,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
           // Company name
           StackedField(
-            label: 'Company Name',
+            label: 'Nombre de la empresa',
             labelColor: AppColors.textOnDark.withValues(alpha: 0.85),
             child: TextField(
               controller: _companyNameController,
               decoration: InputDecoration(
-                hintText: 'Enter your company name',
+                hintText: 'Escribe el nombre de tu empresa',
                 hintStyle: TextStyle(color: AppColors.textSecondary),
                 border: const OutlineInputBorder(
                   borderRadius:
@@ -1395,7 +1394,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           const SizedBox(height: 24),
 
           Text(
-            'Company Logo (optional)',
+            'Logotipo de la empresa (opcional)',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.85),
               fontSize: 15,
@@ -1435,8 +1434,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Expanded(
                     child: Text(
                       _logoBytes != null
-                          ? 'Logo selected${_logoFileName != null ? ': $_logoFileName' : ''}'
-                          : 'Upload your company logo (PNG/JPG)',
+                          ? 'Logotipo seleccionado${_logoFileName != null ? ': $_logoFileName' : ''}'
+                          : 'Sube el logotipo de tu empresa (PNG/JPG)',
                       style: TextStyle(
                         color: AppColors.textOnDark.withValues(alpha: 0.9),
                         fontSize: 14,
@@ -1475,7 +1474,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'What do you want to accomplish?',
+            '¿Qué quieres conseguir?',
             style: TextStyle(
               color: AppColors.textOnDark,
               fontSize: 28,
@@ -1484,7 +1483,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Select all that apply - we\'ll customize your experience',
+            'Selecciona todo lo que corresponda: personalizaremos tu experiencia',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 16,
@@ -1600,7 +1599,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'What type of business?',
+            '¿Qué tipo de negocio?',
             style: TextStyle(
               color: AppColors.textOnDark,
               fontSize: 28,
@@ -1609,7 +1608,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'This helps us customize features for your industry',
+            'Nos ayuda a adaptar las funciones a tu sector',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 16,
@@ -1664,12 +1663,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 24),
           StackedField(
-            label: 'What should this work be called?',
+            label: '¿Cómo quieres llamar a este trabajo?',
             labelColor: AppColors.textOnDark.withValues(alpha: 0.85),
             child: TextField(
               controller: _projectTerminologyController,
               decoration: InputDecoration(
-                hintText: 'e.g. Jobs, Sites, Projects',
+                hintText: 'p. ej., Obras, Emplazamientos, Proyectos',
                 hintStyle: TextStyle(color: AppColors.textSecondary),
                 border: const OutlineInputBorder(
                   borderRadius:
@@ -1690,7 +1689,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ? _selectedCompanyType.defaultProjectTerminology
                   : value.text.trim();
               return Text(
-                'This label will be used throughout the app for $pluralTerminology.',
+                'Esta etiqueta se usará en toda la app para $pluralTerminology.',
                 style: TextStyle(
                   color: AppColors.textOnDark.withValues(alpha: 0.7),
                   fontSize: 13,
@@ -1711,7 +1710,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'What is your business address?',
+            '¿Cuál es la dirección de tu empresa?',
             style: TextStyle(
               color: AppColors.textOnDark,
               fontSize: 28,
@@ -1720,7 +1719,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'We use your location to prefill timezone for schedules and timesheets',
+            'Usamos tu ubicación para rellenar la zona horaria de planificaciones y partes de horas',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 16,
@@ -1728,12 +1727,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 32),
           StackedField(
-            label: 'Business Address',
+            label: 'Dirección de la empresa',
             labelColor: AppColors.textOnDark.withValues(alpha: 0.85),
             child: TextField(
               controller: _businessAddressController,
               decoration: InputDecoration(
-                hintText: '123 Main St, City, ST 00000',
+                hintText: 'Calle Mayor, 1, 28000 Madrid',
                 hintStyle: TextStyle(color: AppColors.textSecondary),
                 border: const OutlineInputBorder(
                   borderRadius:
@@ -1788,7 +1787,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ],
           const SizedBox(height: 16),
           StackedField(
-            label: 'Timezone',
+            label: 'Zona horaria',
             labelColor: AppColors.textOnDark.withValues(alpha: 0.85),
             child: DropdownButtonFormField<String>(
               borderRadius: AppRadius.cardRadius,
@@ -1819,7 +1818,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Timezone is auto-selected from address when possible, and you can always change it.',
+            'La zona horaria se selecciona automáticamente según la dirección cuando es posible, y siempre puedes cambiarla.',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 13,
@@ -1827,7 +1826,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 20),
           StackedField(
-            label: 'Currency',
+            label: 'Moneda',
             labelColor: AppColors.textOnDark.withValues(alpha: 0.85),
             child: DropdownButtonFormField<String>(
               borderRadius: AppRadius.cardRadius,
@@ -1859,7 +1858,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Auto-selected from your address. Used for budgets, invoices, and reports.',
+            'Seleccionada automáticamente según tu dirección. Se usa en presupuestos, facturas e informes.',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 13,
@@ -1885,7 +1884,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'We\'ll set default tax to ${_taxSuggestion!.name} at ${_taxSuggestion!.rate}% based on your location. You can change this in settings.',
+                      'Fijaremos como impuesto predeterminado ${_taxSuggestion!.name} al ${_taxSuggestion!.rate}% según tu ubicación. Puedes cambiarlo en los ajustes.',
                       style: TextStyle(
                         color: AppColors.textOnDark.withValues(alpha: 0.9),
                         fontSize: 13,
@@ -1907,7 +1906,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 pluralTerminology,
               );
               return StackedField(
-                label: 'Starting $singularTerminology Serial Number (Optional)',
+                label: 'Número de serie inicial de $singularTerminology (opcional)',
                 labelColor: AppColors.textOnDark.withValues(alpha: 0.85),
                 child: TextField(
                   controller: _startingSerialNumberController,
@@ -1937,7 +1936,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ? _selectedCompanyType.defaultProjectTerminology
                   : value.text.trim();
               return Text(
-                'Only affects serial numbers for new ${pluralTerminology.toLowerCase()}.',
+                'Solo afecta a los números de serie de los ${pluralTerminology.toLowerCase()} nuevos.',
                 style: TextStyle(
                   color: AppColors.textOnDark.withValues(alpha: 0.7),
                   fontSize: 13,
@@ -1958,7 +1957,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'How big is your team?',
+            '¿Qué tamaño tiene tu equipo?',
             style: TextStyle(
               color: AppColors.textOnDark,
               fontSize: 28,
@@ -1967,7 +1966,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'This helps us set up the right features',
+            'Nos ayuda a preparar las funciones adecuadas',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 16,
@@ -2060,7 +2059,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Meet your AI assistant',
+            'Conoce a tu asistente de IA',
             style: TextStyle(
               color: AppColors.textOnDark,
               fontSize: 28,
@@ -2069,7 +2068,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Optional — give your AI a name and personality',
+            'Opcional: da a tu IA un nombre y una personalidad',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 16,
@@ -2089,7 +2088,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Assistant Profile',
+                  'Perfil del asistente',
                   style: TextStyle(
                     color: AppColors.textOnDark.withValues(alpha: 0.95),
                     fontSize: 15,
@@ -2100,9 +2099,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 TextField(
                   controller: _aiPersonaNameController,
                   decoration: InputDecoration(
-                    hintText: 'e.g., Maria, Atlas, Foreman AI',
+                    hintText: 'p. ej., María, Atlas, Capataz IA',
                     hintStyle: TextStyle(color: AppColors.textSecondary),
-                    labelText: 'AI assistant name (optional)',
+                    labelText: 'Nombre del asistente de IA (opcional)',
                     labelStyle: const TextStyle(color: AppColors.textSecondary),
                     border: const OutlineInputBorder(
                       borderRadius:
@@ -2131,7 +2130,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Choose an avatar',
+                  'Elige un avatar',
                   style: TextStyle(
                     color: AppColors.textOnDark.withValues(alpha: 0.95),
                     fontSize: 15,
@@ -2162,7 +2161,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Personality style',
+                  'Estilo de personalidad',
                   style: TextStyle(
                     color: AppColors.textOnDark.withValues(alpha: 0.95),
                     fontSize: 15,
@@ -2195,7 +2194,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Live preview',
+                  'Vista previa en directo',
                   style: TextStyle(
                     color: AppColors.textOnDark.withValues(alpha: 0.95),
                     fontSize: 15,
@@ -2226,7 +2225,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Make it yours',
+            'Hazlo tuyo',
             style: TextStyle(
               color: AppColors.textOnDark,
               fontSize: 28,
@@ -2235,7 +2234,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Choose how the interface looks — you can change this anytime.',
+            'Elige el aspecto de la interfaz; puedes cambiarlo cuando quieras.',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 16,
@@ -2255,7 +2254,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Appearance',
+                  'Apariencia',
                   style: TextStyle(
                     color: AppColors.textOnDark.withValues(alpha: 0.95),
                     fontSize: 15,
@@ -2264,7 +2263,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Controls the toolbar and header colour scheme.',
+                  'Controla la combinación de colores de la barra de herramientas y la cabecera.',
                   style: TextStyle(
                     color: AppColors.textOnDark.withValues(alpha: 0.55),
                     fontSize: 13,
@@ -2285,12 +2284,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     segments: const [
                       ButtonSegment(
                         value: true,
-                        label: Text('Dark'),
+                        label: Text('Oscuro'),
                         icon: Icon(Icons.dark_mode_outlined),
                       ),
                       ButtonSegment(
                         value: false,
-                        label: Text('Light'),
+                        label: Text('Claro'),
                         icon: Icon(Icons.light_mode_outlined),
                       ),
                     ],
@@ -2315,7 +2314,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Invite your team',
+            'Invita a tu equipo',
             style: TextStyle(
               color: AppColors.textOnDark,
               fontSize: 28,
@@ -2324,7 +2323,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Optional - Add team members to get started together',
+            'Opcional: añade miembros del equipo para empezar juntos',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 16,
@@ -2355,7 +2354,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                       child: TextField(
                         decoration: const InputDecoration(
-                          hintText: 'Email address',
+                          hintText: 'Correo electrónico',
                           border: OutlineInputBorder(
                             borderRadius:
                                 BorderRadius.all(Radius.circular(AppRadius.sm)),
@@ -2434,7 +2433,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 color: AppColors.textOnDark.withValues(alpha: 0.7),
               ),
               label: Text(
-                'Add another',
+                'Añadir otro',
                 style: TextStyle(
                   color: AppColors.textOnDark.withValues(alpha: 0.7),
                 ),
@@ -2458,7 +2457,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'You\'re all set! 🎉',
+            '¡Todo listo! 🎉',
             style: TextStyle(
               color: AppColors.textOnDark,
               fontSize: 28,
@@ -2467,7 +2466,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Choose how you\'d like to get started',
+            'Elige cómo quieres empezar',
             style: TextStyle(
               color: AppColors.textOnDark.withValues(alpha: 0.7),
               fontSize: 16,
@@ -2521,7 +2520,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             final singularTerminology =
                                 singularProjectTerminology(pluralTerminology);
                             return Text(
-                              'Create Your First $singularTerminology',
+                              'Crear tu primer $singularTerminology',
                               style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: AppTextWeights.bold,
@@ -2540,7 +2539,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             final singularTerminology =
                                 singularProjectTerminology(pluralTerminology);
                             return Text(
-                              'Get started right away with a new ${singularTerminology.toLowerCase()}',
+                              'Empieza ya con un nuevo ${singularTerminology.toLowerCase()}',
                               style: const TextStyle(
                                 fontSize: 14,
                                 color: AppColors.textSecondary,
@@ -2594,7 +2593,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Skip & Explore First',
+                          'Omitir y explorar primero',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: AppTextWeights.bold,
@@ -2603,7 +2602,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Look around before creating your first ${getStartedSingular.toLowerCase()}',
+                          'Echa un vistazo antes de crear tu primer ${getStartedSingular.toLowerCase()}',
                           style: TextStyle(
                             fontSize: 14,
                             color: AppColors.textOnDark.withValues(alpha: 0.7),

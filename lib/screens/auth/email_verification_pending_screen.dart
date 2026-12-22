@@ -208,7 +208,7 @@ class _EmailVerificationPendingScreenState
     try {
       final email = _resolvedEmail;
       if (email.isEmpty) {
-        throw Exception('No email available for verification resend');
+        throw Exception('No hay ningún correo al que reenviar la verificación');
       }
 
       await ServiceLocator.authService.resendVerificationEmail(email: email);

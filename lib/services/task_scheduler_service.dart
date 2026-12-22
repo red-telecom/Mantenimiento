@@ -146,7 +146,7 @@ class TaskSchedulerService {
       task: task,
       proposedAssigneeId: candidate.userId,
       proposedAssigneeName:
-          userDisplayNames[candidate.userId] ?? 'Unknown',
+          userDisplayNames[candidate.userId] ?? 'Desconocido',
       skillMatchScore: candidate.skillScore,
       availabilityScore: candidate.availabilityScore,
       combinedScore: candidate.combined,

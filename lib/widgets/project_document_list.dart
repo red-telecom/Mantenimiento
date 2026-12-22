@@ -234,7 +234,7 @@ class _ProjectDocumentListWidgetState extends State<ProjectDocumentListWidget> {
     final personName = document.preparedFor?.name;
     final personRole = document.preparedFor?.organization;
     final isSelected = _selectedDocumentIds.contains(document.id);
-    final dateFormat = DateFormat('MMM dd, yyyy');
+    final dateFormat = DateFormat('d MMM yyyy');
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),

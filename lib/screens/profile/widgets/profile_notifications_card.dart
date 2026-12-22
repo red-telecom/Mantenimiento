@@ -33,19 +33,19 @@ class ProfileNotificationsCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Notification Preferences',
+              'Preferencias de notificaciones',
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             const Text(
-              'Choose which notifications you want to receive',
+              'Elige qué notificaciones quieres recibir',
               style: TextStyle(color: AppColors.textTertiary, fontSize: 14),
             ),
             const SizedBox(height: 16),
             _NotificationRow(
-              title: 'Task Assignments',
+              title: 'Asignaciones de tareas',
               icon: Icons.assignment,
               emailEnabled: preferences.taskAssignmentsEmail,
               pushEnabled: preferences.taskAssignmentsPush,
@@ -58,7 +58,7 @@ class ProfileNotificationsCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _NotificationRow(
-              title: 'Task Completions',
+              title: 'Tareas terminadas',
               icon: Icons.check_circle,
               emailEnabled: preferences.taskCompletionsEmail,
               pushEnabled: preferences.taskCompletionsPush,
@@ -71,7 +71,7 @@ class ProfileNotificationsCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _NotificationRow(
-              title: '$projectTerminology Updates',
+              title: 'Novedades de $projectTerminology',
               icon: Icons.folder,
               emailEnabled: preferences.projectUpdatesEmail,
               pushEnabled: preferences.projectUpdatesPush,
@@ -84,7 +84,7 @@ class ProfileNotificationsCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _NotificationRow(
-              title: 'Mentions',
+              title: 'Menciones',
               icon: Icons.alternate_email,
               emailEnabled: preferences.mentionsEmail,
               pushEnabled: preferences.mentionsPush,
@@ -96,7 +96,7 @@ class ProfileNotificationsCard extends StatelessWidget {
             const Divider(),
             const SizedBox(height: 12),
             Text(
-              'Email Cadence',
+              'Frecuencia de correo',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -105,7 +105,7 @@ class ProfileNotificationsCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             const Text(
-              'How often we email you. Push notifications are unaffected.',
+              'Con qué frecuencia te enviamos correos. No afecta a las notificaciones push.',
               style: TextStyle(color: AppColors.textTertiary, fontSize: 13),
             ),
             const SizedBox(height: 8),
@@ -116,15 +116,15 @@ class ProfileNotificationsCard extends StatelessWidget {
               segments: const [
                 ButtonSegment(
                   value: EmailDigestMode.immediate,
-                  label: Text('Immediate'),
+                  label: Text('Inmediata'),
                 ),
                 ButtonSegment(
                   value: EmailDigestMode.hourly,
-                  label: Text('Hourly'),
+                  label: Text('Por hora'),
                 ),
                 ButtonSegment(
                   value: EmailDigestMode.daily,
-                  label: Text('Daily'),
+                  label: Text('Diaria'),
                 ),
               ],
               selected: {preferences.digestMode},
@@ -183,7 +183,7 @@ class _NotificationRow extends StatelessWidget {
                   child: CheckboxListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Email', style: TextStyle(fontSize: 14)),
+                    title: const Text('Correo', style: TextStyle(fontSize: 14)),
                     value: emailEnabled,
                     onChanged: (value) =>
                         onChanged(value ?? false, pushEnabled),

@@ -60,14 +60,14 @@ class ProfitLossReportWidget extends StatelessWidget {
               String value;
 
               if (rodIndex == 0) {
-                label = 'Revenue';
-                value = NumberFormat.currency(symbol: '\$').format(report.totalInvoiced);
+                label = 'Ingresos';
+                value = NumberFormat.currency(symbol: '€').format(report.totalInvoiced);
               } else if (rodIndex == 1) {
-                label = 'Cost';
-                value = NumberFormat.currency(symbol: '\$').format(report.totalLaborCost);
+                label = 'Coste';
+                value = NumberFormat.currency(symbol: '€').format(report.totalLaborCost);
               } else {
-                label = 'Profit';
-                value = NumberFormat.currency(symbol: '\$').format(report.profit);
+                label = 'Beneficio';
+                value = NumberFormat.currency(symbol: '€').format(report.profit);
               }
 
               return BarTooltipItem(
@@ -148,11 +148,11 @@ class ProfitLossReportWidget extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _legendDot(AppColors.info, 'Revenue', chrome),
+        _legendDot(AppColors.info, 'Ingresos', chrome),
         const SizedBox(width: 16),
-        _legendDot(AppColors.error, 'Cost', chrome),
+        _legendDot(AppColors.error, 'Coste', chrome),
         const SizedBox(width: 16),
-        _legendDot(AppColors.success, 'Profit', chrome),
+        _legendDot(AppColors.success, 'Beneficio', chrome),
       ],
     );
   }
@@ -219,13 +219,13 @@ class ProfitLossReportWidget extends StatelessWidget {
   String _formatAxisCurrency(double value) {
     final abs = value.abs();
     if (abs >= 1000) {
-      return NumberFormat.compactCurrency(symbol: '\$').format(value);
+      return NumberFormat.compactCurrency(symbol: '€').format(value);
     }
-    return NumberFormat.currency(symbol: '\$', decimalDigits: 0).format(value);
+    return NumberFormat.currency(symbol: '€', decimalDigits: 0).format(value);
   }
 
   Widget _buildDataTable(BuildContext context) {
-    final currencyFormat = NumberFormat.currency(symbol: '\$');
+    final currencyFormat = NumberFormat.currency(symbol: '€');
 
     return Card(
       child: Padding(
@@ -234,7 +234,7 @@ class ProfitLossReportWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Detailed Breakdown',
+              'Desglose detallado',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -245,10 +245,10 @@ class ProfitLossReportWidget extends StatelessWidget {
               child: DataTable(
                 columns: [
                   DataColumn(label: Text(singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology))),
-                  const DataColumn(label: Text('Revenue'), numeric: true),
-                  const DataColumn(label: Text('Cost'), numeric: true),
-                  const DataColumn(label: Text('Profit'), numeric: true),
-                  const DataColumn(label: Text('Margin'), numeric: true),
+                  const DataColumn(label: Text('Ingresos'), numeric: true),
+                  const DataColumn(label: Text('Coste'), numeric: true),
+                  const DataColumn(label: Text('Beneficio'), numeric: true),
+                  const DataColumn(label: Text('Margen'), numeric: true),
                 ],
                 rows: reports.map((report) {
                   final margin = report.totalInvoiced > 0
@@ -303,7 +303,7 @@ class ProfitLossReportWidget extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No profit/loss data available',
+              'No hay datos de pérdidas y ganancias',
               style: TextStyle(
                 fontSize: 18,
                 color: chrome.scaffoldText,
@@ -311,7 +311,7 @@ class ProfitLossReportWidget extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Create ${context.watch<WorkspaceProvider>().projectTerminology.toLowerCase()} and invoices to see profit/loss reports',
+              'Crea ${context.watch<WorkspaceProvider>().projectTerminology.toLowerCase()} y facturas para ver los informes de pérdidas y ganancias',
               style: TextStyle(
                 fontSize: 14,
                 color: chrome.scaffoldTextSecondary,

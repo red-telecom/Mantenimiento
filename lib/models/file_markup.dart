@@ -74,7 +74,7 @@ sealed class MarkupShape {
         // would be cleaner but requires the caller to filter; keeping this
         // as a recoverable free-draw stub would be worse. Throw — callers
         // already catch during JSON decode.
-        throw FormatException('Unknown markup shape type: $type');
+        throw FormatException('Tipo de forma de marcado desconocido: $type');
     }
   }
 

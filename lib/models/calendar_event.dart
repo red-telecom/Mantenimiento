@@ -14,19 +14,19 @@ extension CalendarEventTypeX on CalendarEventType {
   String get label {
     switch (this) {
       case CalendarEventType.task:
-        return 'Task';
+        return 'Tarea';
       case CalendarEventType.project:
-        return 'Project';
+        return 'Proyecto';
       case CalendarEventType.invoice:
-        return 'Invoice';
+        return 'Factura';
       case CalendarEventType.bill:
-        return 'Bill';
+        return 'Factura recibida';
       case CalendarEventType.bidPackage:
-        return 'Bid';
+        return 'Oferta';
       case CalendarEventType.rental:
-        return 'Rental';
+        return 'Alquiler';
       case CalendarEventType.purchaseOrder:
-        return 'Purchase Order';
+        return 'Pedido de compra';
     }
   }
 

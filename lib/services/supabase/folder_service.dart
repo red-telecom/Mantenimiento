@@ -170,16 +170,16 @@ class SupabaseFolderService {
   /// Inspections, Punch List, Warranties, Plans and Specifications are
   /// module sections that used to be top-level project tabs.
   static const List<Map<String, String>> _defaultVirtualFolders = [
-    {'name': 'Task Files', 'virtualType': 'tasks'},
-    {'name': 'Message Files', 'virtualType': 'messages'},
-    {'name': 'Forms', 'virtualType': 'forms'},
-    {'name': 'Financials', 'virtualType': 'documents'},
-    {'name': 'Plans', 'virtualType': 'plans'},
-    {'name': 'Daily Logs', 'virtualType': 'daily-logs'},
-    {'name': 'Inspections', 'virtualType': 'inspections'},
-    {'name': 'Specifications', 'virtualType': 'specifications'},
-    {'name': 'Punch List', 'virtualType': 'punch-list'},
-    {'name': 'Warranties', 'virtualType': 'warranties'},
+    {'name': 'Archivos de tareas', 'virtualType': 'tasks'},
+    {'name': 'Archivos de mensajes', 'virtualType': 'messages'},
+    {'name': 'Formularios', 'virtualType': 'forms'},
+    {'name': 'Finanzas', 'virtualType': 'documents'},
+    {'name': 'Planos', 'virtualType': 'plans'},
+    {'name': 'Partes diarios', 'virtualType': 'daily-logs'},
+    {'name': 'Inspecciones', 'virtualType': 'inspections'},
+    {'name': 'Especificaciones', 'virtualType': 'specifications'},
+    {'name': 'Lista de remates', 'virtualType': 'punch-list'},
+    {'name': 'Garantías', 'virtualType': 'warranties'},
   ];
 
   /// Backfills any missing entries from [_defaultVirtualFolders] for a
@@ -214,7 +214,7 @@ class SupabaseFolderService {
           .select('id')
           .eq('workspace_id', workspaceId)
           .eq('project_id', projectId)
-          .eq('name', 'Content')
+          .eq('name', 'Contenido')
           .eq('is_virtual', false)
           .limit(1);
       final contentFolderId =
@@ -276,7 +276,7 @@ class SupabaseFolderService {
       final contentResult = await _supabase.from('file_folders').insert({
         'workspace_id': workspaceId,
         'project_id': projectId,
-        'name': 'Content',
+        'name': 'Contenido',
         'is_virtual': false,
         'created_by': createdBy,
         'created_at': now.toIso8601String(),

@@ -108,7 +108,7 @@ class _ProjectMessagingSummaryWidgetState
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              '$singular Messages',
+                              'Mensajes del $singular',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -126,7 +126,7 @@ class _ProjectMessagingSummaryWidgetState
                                 borderRadius: BorderRadius.circular(AppRadius.xl),
                               ),
                               child: Text(
-                                '$totalUnread unread',
+                                '$totalUnread sin leer',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,
@@ -143,7 +143,7 @@ class _ProjectMessagingSummaryWidgetState
                       else if (conversations.isEmpty)
                         Center(
                           child: Text(
-                            'No ${singular.toLowerCase()} messages yet',
+                            'Aún no hay mensajes del ${singular.toLowerCase()}',
                             style: TextStyle(color: AppColors.textSecondary),
                           ),
                         )
@@ -185,7 +185,7 @@ class _ProjectMessagingSummaryWidgetState
                           alignment: Alignment.centerRight,
                           child: TextButton(
                             onPressed: () => showMessagingPopup(context),
-                            child: const Text('View All'),
+                            child: const Text('Ver todo'),
                           ),
                         ),
                     ],

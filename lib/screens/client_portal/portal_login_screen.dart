@@ -62,14 +62,14 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
       } else if (mounted) {
         setState(() {
           _error =
-              'This link is invalid or has expired. Please request a new one.';
+              'Este enlace no es válido o ha caducado. Solicita uno nuevo.';
           _isLoading = false;
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Unable to validate your link. Please try again.';
+          _error = 'No se ha podido validar tu enlace. Inténtalo de nuevo.';
           _isLoading = false;
         });
       }
@@ -96,7 +96,7 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Unable to send login link. Please try again.';
+          _error = 'No se ha podido enviar el enlace de acceso. Inténtalo de nuevo.';
           _isLoading = false;
         });
       }
@@ -156,7 +156,7 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
       children: [
         const CircularProgressIndicator(),
         const SizedBox(height: 24),
-        const Text('Verifying your access...', style: TextStyle(fontSize: 16)),
+        const Text('Verificando tu acceso...', style: TextStyle(fontSize: 16)),
         if (_error != null) ...[
           const SizedBox(height: 16),
           Text(
@@ -187,12 +187,12 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
         ),
         const SizedBox(height: 24),
         const Text(
-          'Check Your Email',
+          'Revisa tu correo',
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         Text(
-          'We sent a login link to\n${_emailController.text}',
+          'Hemos enviado un enlace de acceso a\n${_emailController.text}',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 16, color: AppColors.textTertiary),
         ),
@@ -203,7 +203,7 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
               _emailSent = false;
             });
           },
-          child: const Text('Use a different email'),
+          child: const Text('Usar otro correo'),
         ),
       ],
     );
@@ -220,13 +220,13 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
           const Icon(Icons.home_work, size: 48, color: Color(0xFF667eea)),
           const SizedBox(height: 16),
           const Text(
-            'Customer Portal',
+            'Portal del cliente',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           const Text(
-            'Enter your email to access your projects',
+            'Introduce tu correo para acceder a tus proyectos',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: AppColors.textTertiary),
           ),
@@ -258,7 +258,7 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
 
           // Email field
           StackedField(
-            label: 'Email Address',
+            label: 'Correo',
             child: TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
@@ -268,12 +268,12 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Please enter your email';
+                  return 'Introduce tu correo';
                 }
                 if (!RegExp(
                   r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
                 ).hasMatch(value)) {
-                  return 'Please enter a valid email';
+                  return 'Introduce un correo válido';
                 }
                 return null;
               },
@@ -302,7 +302,7 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
                     ),
                   )
                 : const Text(
-                    'Send Login Link',
+                    'Enviar enlace de acceso',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
           ),
@@ -313,12 +313,12 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
             children: [
               TextButton(
                 onPressed: () => context.go('/vendor-portal'),
-                child: const Text('Vendor login'),
+                child: const Text('Acceso de contratas'),
               ),
               const Text('·'),
               TextButton(
                 onPressed: () => context.go('/login'),
-                child: const Text('Staff login →'),
+                child: const Text('Acceso del personal →'),
               ),
             ],
           ),

@@ -45,9 +45,9 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
   String? _errorMessage;
 
   String get _modeLabel => switch (_importMode) {
-        CatalogCsvImportMode.createAndUpdate => 'Create + Update',
-        CatalogCsvImportMode.createOnly => 'Create Only',
-        CatalogCsvImportMode.updateOnly => 'Update Only',
+        CatalogCsvImportMode.createAndUpdate => 'Crear + actualizar',
+        CatalogCsvImportMode.createOnly => 'Solo crear',
+        CatalogCsvImportMode.updateOnly => 'Solo actualizar',
       };
 
   bool _hasRowIssue(CatalogCsvReportRow row) => row.warnings.isNotEmpty;
@@ -72,7 +72,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = UserFacingError.uiMessage(e, action: 'reading CSV');
+        _errorMessage = UserFacingError.uiMessage(e, action: 'leer el CSV');
       });
     }
   }
@@ -81,7 +81,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
     if (file.bytes != null) {
       return utf8.decode(file.bytes!, allowMalformed: true);
     }
-    throw Exception('The selected file could not be read as CSV bytes.');
+    throw Exception('No se han podido leer los datos CSV del archivo seleccionado.');
   }
 
   Future<void> _loadPreview() async {
@@ -107,7 +107,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = UserFacingError.uiMessage(e, action: 'previewing CSV');
+        _errorMessage = UserFacingError.uiMessage(e, action: 'previsualizar el CSV');
       });
     } finally {
       if (mounted) {
@@ -153,7 +153,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Imported ${result.processedCount} catalog row${result.processedCount == 1 ? '' : 's'} (${result.createdCount} created, ${result.updatedCount} updated)${reportExportError != null ? '. Report export failed.' : shouldExportReport ? '. Issues report download started.' : ''}',
+            '${result.processedCount} ${result.processedCount == 1 ? 'fila del catálogo importada' : 'filas del catálogo importadas'} (${result.createdCount} creadas, ${result.updatedCount} actualizadas)${reportExportError != null ? '. No se ha podido exportar el informe.' : shouldExportReport ? '. Descarga del informe de incidencias iniciada.' : ''}',
           ),
         ),
       );
@@ -161,7 +161,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
       if (!mounted) return;
       setState(() {
         _isImporting = false;
-        _errorMessage = UserFacingError.uiMessage(e, action: 'importing CSV');
+        _errorMessage = UserFacingError.uiMessage(e, action: 'importar el CSV');
       });
     }
   }
@@ -182,12 +182,12 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Catalog import preview report started')),
+        const SnackBar(content: Text('Informe de vista previa de la importación del catálogo iniciado')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to export preview report: $e')),
+        SnackBar(content: Text('No se ha podido exportar el informe de vista previa: $e')),
       );
     }
   }
@@ -212,13 +212,13 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Catalog import issues-only report started'),
+          content: Text('Informe de incidencias de la importación del catálogo iniciado'),
         ),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to export issues report: $e')),
+        SnackBar(content: Text('No se ha podido exportar el informe de incidencias: $e')),
       );
     }
   }
@@ -289,7 +289,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
     await platform_export.exportCsv(
       csv,
       'catalog_import_$reportType${issuesOnly ? '_issues' : ''}_$timestamp.csv',
-      'MantenimientoRed Catalog Import ${reportType == 'preview' ? 'Preview' : 'Result'}${issuesOnly ? ' Issues' : ''}',
+      'MantenimientoRed: importación del catálogo, ${reportType == 'preview' ? 'vista previa' : 'resultado'}${issuesOnly ? ' (incidencias)' : ''}',
     );
   }
 
@@ -323,9 +323,9 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
                         _loadPreview();
                       },
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Allow hierarchy changes for existing items'),
+                title: const Text('Permitir cambios de jerarquía en artículos existentes'),
                 subtitle: const Text(
-                  'Required if a matching CSV row would move to a different parent or change between item and group.',
+                  'Obligatorio si una fila del CSV que coincide pasaría a otro elemento superior o cambiaría entre artículo y grupo.',
                 ),
               ),
             if (_importMode != CatalogCsvImportMode.createOnly &&
@@ -341,9 +341,9 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
                         _loadPreview();
                       },
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Skip hierarchy conflicts'),
+                title: const Text('Omitir conflictos de jerarquía'),
                 subtitle: const Text(
-                  'Conflicting update rows will be skipped instead of blocking the import.',
+                  'Las filas de actualización en conflicto se omitirán en lugar de bloquear la importación.',
                 ),
               ),
             const SizedBox(height: 8),
@@ -367,12 +367,12 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Import Catalog CSV',
+              'Importar CSV del catálogo',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 4),
             Text(
-              'Upload a catalog CSV to create or update company catalog items.',
+              'Sube un CSV de catálogo para crear o actualizar artículos del catálogo de la empresa.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
             ),
           ],
@@ -403,7 +403,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _fileName ?? 'No CSV selected',
+                  _fileName ?? 'No se ha seleccionado ningún CSV',
                   style: Theme.of(
                     context,
                   ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -411,8 +411,8 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
                 const SizedBox(height: 4),
                 Text(
                   _fileName == null
-                      ? 'Use the catalog export or template format for best results.'
-                      : 'Preview is generated from the selected file before import.',
+                      ? 'Usa el formato de exportación o de plantilla del catálogo para obtener mejores resultados.'
+                      : 'La vista previa se genera a partir del archivo seleccionado antes de importar.',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -424,7 +424,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
           FilledButton.icon(
             onPressed: _isLoadingPreview || _isImporting ? null : _pickCsvFile,
             icon: const Icon(Icons.attach_file, size: 18),
-            label: Text(_fileName == null ? 'Choose CSV' : 'Replace CSV'),
+            label: Text(_fileName == null ? 'Elegir CSV' : 'Sustituir CSV'),
           ),
         ],
       ),
@@ -436,7 +436,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Import mode',
+          'Modo de importación',
           style: Theme.of(
             context,
           ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -446,17 +446,17 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
           segments: const [
             ButtonSegment<CatalogCsvImportMode>(
               value: CatalogCsvImportMode.createAndUpdate,
-              label: Text('Create + Update'),
+              label: Text('Crear + actualizar'),
               icon: Icon(Icons.sync_alt, size: 16),
             ),
             ButtonSegment<CatalogCsvImportMode>(
               value: CatalogCsvImportMode.createOnly,
-              label: Text('Create Only'),
+              label: Text('Solo crear'),
               icon: Icon(Icons.add_box_outlined, size: 16),
             ),
             ButtonSegment<CatalogCsvImportMode>(
               value: CatalogCsvImportMode.updateOnly,
-              label: Text('Update Only'),
+              label: Text('Solo actualizar'),
               icon: Icon(Icons.system_update_alt, size: 16),
             ),
           ],
@@ -479,11 +479,11 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
         Text(
             switch (_importMode) {
               CatalogCsvImportMode.createAndUpdate =>
-                'Create new rows and update matching existing IDs.',
+                'Crear filas nuevas y actualizar los ID existentes que coincidan.',
               CatalogCsvImportMode.createOnly =>
-                'Only create rows that do not already exist. Matching IDs are skipped.',
+                'Crear solo las filas que aún no existan. Los ID coincidentes se omiten.',
               CatalogCsvImportMode.updateOnly =>
-                'Only update rows with matching existing IDs. New rows are skipped.',
+                'Actualizar solo las filas con ID existentes que coincidan. Las filas nuevas se omiten.',
             },
             style:
                 const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
@@ -504,7 +504,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
     if (_csvContent == null) {
       return Center(
         child: Text(
-          'Choose a CSV file to preview the import.',
+          'Elige un archivo CSV para previsualizar la importación.',
           style: TextStyle(color: AppColors.textSecondary),
         ),
       );
@@ -524,26 +524,26 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
             spacing: 12,
             runSpacing: 12,
             children: [
-              _buildStatCard('Rows', '${preview.totalRows}'),
-              _buildStatCard('Create', '${preview.createCount}'),
-              _buildStatCard('Update', '${preview.updateCount}'),
-              _buildStatCard('Groups', '${preview.groupCount}'),
-              _buildStatCard('Items', '${preview.itemCount}'),
+              _buildStatCard('Filas', '${preview.totalRows}'),
+              _buildStatCard('Crear', '${preview.createCount}'),
+              _buildStatCard('Actualizar', '${preview.updateCount}'),
+              _buildStatCard('Grupos', '${preview.groupCount}'),
+              _buildStatCard('Artículos', '${preview.itemCount}'),
               _buildStatCard(
-                'Unresolved Parents',
+                'Elementos superiores sin resolver',
                 '${preview.unresolvedParentCount}',
               ),
               _buildStatCard(
-                'Hierarchy Conflicts',
+                'Conflictos de jerarquía',
                 '${preview.hierarchyConflictCount}',
               ),
-              _buildStatCard('Skipped', '${preview.skippedCount}'),
-              _buildStatCard('Flagged', '$issueCount'),
+              _buildStatCard('Omitidas', '${preview.skippedCount}'),
+              _buildStatCard('Marcadas', '$issueCount'),
             ],
           ),
           const SizedBox(height: 16),
           Text(
-            'Detected columns',
+            'Columnas detectadas',
             style: Theme.of(
               context,
             ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -559,7 +559,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
           if (preview.warnings.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text(
-              'Warnings',
+              'Advertencias',
               style: Theme.of(
                 context,
               ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -587,7 +587,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
           ],
           const SizedBox(height: 16),
           Text(
-            'Row preview',
+            'Vista previa de filas',
             style: Theme.of(
               context,
             ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -604,14 +604,14 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
                       ? null
                       : _exportPreviewReport,
                   icon: const Icon(Icons.download_outlined, size: 18),
-                  label: const Text('Export Full Report'),
+                  label: const Text('Exportar informe completo'),
                 ),
                 OutlinedButton.icon(
                   onPressed: issueCount == 0 || _isImporting
                       ? null
                       : _exportPreviewIssuesReport,
                   icon: const Icon(Icons.report_problem_outlined, size: 18),
-                  label: const Text('Export Issues Only'),
+                  label: const Text('Exportar solo incidencias'),
                 ),
               ],
             ),
@@ -630,7 +630,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     child: Text(
-                      '${preview.additionalRowCount} more row${preview.additionalRowCount == 1 ? '' : 's'} not shown in preview',
+                      '${preview.additionalRowCount} ${preview.additionalRowCount == 1 ? 'fila más no mostrada' : 'filas más no mostradas'} en la vista previa',
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -712,9 +712,9 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
                       ),
                       decoration: BoxDecoration(
                         color: switch (row.actionLabel) {
-                          'Update' => AppColors.info.withValues(alpha: 0.12),
-                          'Skip' => AppColors.warning.withValues(alpha: 0.14),
-                          'Conflict' => AppColors.error.withValues(alpha: 0.10),
+                          'Actualizar' => AppColors.info.withValues(alpha: 0.12),
+                          'Omitir' => AppColors.warning.withValues(alpha: 0.14),
+                          'Conflicto' => AppColors.error.withValues(alpha: 0.10),
                           _ => AppColors.success.withValues(alpha: 0.12),
                         },
                         borderRadius: BorderRadius.circular(999),
@@ -725,9 +725,9 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: switch (row.actionLabel) {
-                            'Update' => AppColors.infoDark,
-                            'Skip' => AppColors.warningDark,
-                            'Conflict' => AppColors.errorDark,
+                            'Actualizar' => AppColors.infoDark,
+                            'Omitir' => AppColors.warningDark,
+                            'Conflicto' => AppColors.errorDark,
                             _ => AppColors.success,
                           },
                         ),
@@ -737,7 +737,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Row ${row.rowNumber} • ${isGroup ? 'Group' : 'Item'} • ${row.parentLabel}',
+                  'Fila ${row.rowNumber} • ${isGroup ? 'Grupo' : 'Artículo'} • ${row.parentLabel}',
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -781,16 +781,16 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
           Expanded(
             child: Text(
               preview.createCount + preview.updateCount == 0
-                  ? 'No rows will be imported with the current mode.'
+                  ? 'Con el modo actual no se importará ninguna fila.'
                   : preview.hierarchyConflictCount > 0 &&
                           !_allowHierarchyChanges &&
                           !_skipHierarchyConflicts
-                      ? 'Enable hierarchy changes or skip conflicts to import ${preview.hierarchyConflictCount} conflicting row${preview.hierarchyConflictCount == 1 ? '' : 's'}.'
+                      ? 'Activa los cambios de jerarquía u omite los conflictos para importar ${preview.hierarchyConflictCount} ${preview.hierarchyConflictCount == 1 ? 'fila en conflicto' : 'filas en conflicto'}.'
                       : _skipHierarchyConflicts &&
                               preview.hierarchyConflictCount > 0 &&
                               !_allowHierarchyChanges
-                          ? 'Conflicting hierarchy updates will be skipped.'
-                          : 'This import will process ${preview.createCount + preview.updateCount} row${preview.createCount + preview.updateCount == 1 ? '' : 's'}.',
+                          ? 'Las actualizaciones de jerarquía en conflicto se omitirán.'
+                          : 'Esta importación procesará ${preview.createCount + preview.updateCount} ${preview.createCount + preview.updateCount == 1 ? 'fila' : 'filas'}.',
               style: TextStyle(
                 color: (preview.createCount + preview.updateCount == 0) ||
                         (preview.hierarchyConflictCount > 0 &&
@@ -805,7 +805,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
         if (preview == null) const Spacer(),
         TextButton(
           onPressed: _isImporting ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         const SizedBox(width: 8),
         FilledButton.icon(
@@ -817,7 +817,7 @@ class _CatalogCsvImportDialogState extends State<CatalogCsvImportDialog> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.download_outlined, size: 18),
-          label: Text(_isImporting ? 'Importing...' : 'Import CSV'),
+          label: Text(_isImporting ? 'Importando...' : 'Importar CSV'),
         ),
       ],
     );

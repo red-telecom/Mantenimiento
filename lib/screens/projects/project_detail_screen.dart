@@ -36,13 +36,10 @@ import '../time_tracking/weekly_timesheet_screen.dart';
 import '../time_tracking/widgets/time_tracking_view_bar.dart';
 import '../plans/plans_list_screen.dart';
 import 'budget_view_screen.dart';
-import '../../widgets/task_scheduler_wizard.dart';
-import '../../widgets/ai_task_generator_wizard.dart';
 
 import '../../models/property.dart';
 import '../../providers/workspace_provider.dart';
 import '../../utils/project_terminology.dart';
-import '../../widgets/ai/ai_project_setup_wizard.dart';
 import '../../widgets/budget_document_wizard.dart';
 import '../../widgets/common/searchable_filter_chips.dart';
 import '../../theme/theme.dart';
@@ -54,7 +51,6 @@ class ProjectDetailScreen extends StatefulWidget {
   final String? initialTaskId;
   final String? initialTaskView;
   final String? initialTaskMetric;
-  final bool showAiSetup;
 
   const ProjectDetailScreen({
     super.key,
@@ -63,7 +59,6 @@ class ProjectDetailScreen extends StatefulWidget {
     this.initialTaskId,
     this.initialTaskView,
     this.initialTaskMetric,
-    this.showAiSetup = false,
   });
 
   @override
@@ -87,8 +82,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
   DateTime? _taskDueDateStart;
   DateTime? _taskDueDateEnd;
   List<String> _enabledTabs = []; // Currently enabled tabs
-  String _projectTerminology = 'Projects';
-  bool _aiSetupShown = false;
+  String _projectTerminology = 'Proyectos';
   bool _initialTaskOpened = false;
   StreamSubscription<Map<String, dynamic>?>? _workspaceSubscription;
   String? _subscribedWorkspaceId;
@@ -126,16 +120,12 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
   // All available tabs with their display names and icons
   // Note: 'documents' and 'forms' have been merged into 'files'.
   static const _allTabDefinitions = {
-    'overview': {'name': 'Overview', 'icon': Icons.dashboard},
-    'info': {'name': 'Properties', 'icon': Icons.home_work_outlined},
-    'tasks': {'name': 'Tasks', 'icon': Icons.task},
-    'budget': {'name': 'Financials', 'icon': Icons.attach_money},
-    'inventory': {'name': 'Inventory', 'icon': Icons.warehouse_outlined},
-    'messages': {'name': 'Messages', 'icon': Icons.message},
-    'time-tracking': {'name': 'Time', 'icon': Icons.access_time},
-    'plans': {'name': 'Plans', 'icon': Icons.map},
-    'files': {'name': 'Files', 'icon': Icons.attach_file},
-    'notes': {'name': 'Notes', 'icon': Icons.sticky_note_2},
+    'overview': {'name': 'Resumen', 'icon': Icons.dashboard},
+    'tasks': {'name': 'Tareas', 'icon': Icons.task},
+    'inventory': {'name': 'Inventario', 'icon': Icons.warehouse_outlined},
+    'messages': {'name': 'Mensajes', 'icon': Icons.message},
+    'files': {'name': 'Archivos', 'icon': Icons.attach_file},
+    'notes': {'name': 'Notas', 'icon': Icons.sticky_note_2},
     // 'daily-logs', 'inspections', 'punch-list', 'warranties' moved
     // into Files (rendered as virtual-folder sections under Content).
   };
@@ -144,17 +134,9 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
   // 'documents' and 'forms' removed — they are now sections within 'files'.
   static const _allTabsOrdered = [
     'overview',
-    'info',
     'tasks',
-    // Financials hosts the Budget / Purchase Orders / Bills/Expenses /
-    // Invoices / etc. sub-views via its in-tab dropdown selector.
-    // Purchase Orders used to be a top-level tab but is now a sub-view
-    // of Financials, ordered between Budget and Bills/Expenses.
-    'budget',
     'inventory',
     'messages',
-    'time-tracking',
-    'plans',
     'files',
     'notes',
   ];
@@ -226,7 +208,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
         .getWorkspace(workspaceId)
         .listen((data) {
           if (!mounted) return;
-          final term = (data?['projectTerminology'] as String?) ?? 'Projects';
+          final term = (data?['projectTerminology'] as String?) ?? 'Proyectos';
           if (term != _projectTerminology) {
             setState(() => _projectTerminology = term);
           }
@@ -251,7 +233,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
         messenger?.showSnackBar(
           SnackBar(
             content: Text(
-              'Switched workspace to view "${project.name}"',
+              'Se ha cambiado de espacio de trabajo para ver «${project.name}»',
             ),
             duration: const Duration(seconds: 3),
           ),
@@ -593,7 +575,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
                 UserFacingError.uiMessage(
                   snapshot.error,
                   action:
-                      'load this ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology).toLowerCase()}',
+                      'cargar este ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology).toLowerCase()}',
                 ),
               ),
             ),
@@ -609,7 +591,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
         if (project == null) {
           return Center(
             child: SelectableText(
-              '${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology)} not found',
+              '${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology)} no encontrado',
             ),
           );
         }
@@ -636,18 +618,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
 
         _tryOpenInitialTask();
 
-        // Show AI setup wizard if requested (after project creation)
-        if (widget.showAiSetup && !_aiSetupShown) {
-          _aiSetupShown = true;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            showAiProjectSetupWizard(
-              context,
-              project: project,
-              workspaceId: project.workspaceId,
-            );
-          });
-        }
 
         return Scaffold(
           body: NestedScrollView(
@@ -799,7 +769,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
       case 'notes':
         return ProjectNotesTab(project: project);
       default:
-        return Center(child: Text('Unknown tab: $tabId'));
+        return Center(child: Text('Pestaña desconocida: $tabId'));
     }
   }
 
@@ -813,7 +783,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
     return Column(
       children: [
         ViewToolbar(
-          searchHint: 'Search tasks...',
+          searchHint: 'Buscar tareas...',
           searchQuery: _taskSearchQuery,
           onSearch: (value) =>
               setState(() => _taskSearchQuery = value.toLowerCase()),
@@ -821,7 +791,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
           showBottomBorder: false,
           filterCount: _taskFilterCount,
           onFilterTap: () => _showProjectTaskFilterDialog(project),
-          quickToggles: [_buildScheduleButton(project)],
         ),
         Expanded(child: _buildTasksContent(project)),
       ],
@@ -829,12 +798,12 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
   }
 
   static const _taskViewConfig = <String, (IconData, String)>{
-    'cards': (Icons.grid_view, 'Cards'),
-    'list': (Icons.view_list, 'List'),
-    'month': (Icons.calendar_month, 'Calendar'),
+    'cards': (Icons.grid_view, 'Tarjetas'),
+    'list': (Icons.view_list, 'Lista'),
+    'month': (Icons.calendar_month, 'Calendario'),
     'gantt': (Icons.view_timeline, 'Gantt'),
-    'board': (Icons.view_kanban, 'Board'),
-    'availability': (Icons.groups, 'Team'),
+    'board': (Icons.view_kanban, 'Tablero'),
+    'availability': (Icons.groups, 'Equipo'),
   };
 
   // On mobile only show 3 views: cards, board, calendar — gantt/team/list are too
@@ -861,56 +830,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
     );
   }
 
-  Widget _buildScheduleButton(Project project) {
-    return PopupMenuButton<String>(
-      tooltip: 'AI Tools',
-      offset: const Offset(0, 40),
-      onSelected: (value) {
-        final workspaceId =
-            context.read<AuthProvider>().appUser?.currentWorkspaceId ?? '';
-        switch (value) {
-          case 'schedule':
-            showTaskSchedulerWizard(
-              context,
-              project: project,
-              workspaceId: workspaceId,
-            );
-          case 'generate':
-            showAiTaskGeneratorWizard(
-              context,
-              projectId: project.id,
-              workspaceId: project.workspaceId,
-              project: project,
-            );
-        }
-      },
-      itemBuilder: (context) => [
-        const PopupMenuItem(
-          value: 'schedule',
-          child: ListTile(
-            leading: Icon(Icons.auto_awesome, color: AppColors.secondaryDark),
-            title: Text('Schedule Tasks'),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-          ),
-        ),
-        const PopupMenuItem(
-          value: 'generate',
-          child: ListTile(
-            leading: Icon(Icons.auto_awesome, color: AppColors.secondaryDark),
-            title: Text('Generate Tasks'),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-          ),
-        ),
-      ],
-      child: const Icon(
-        Icons.auto_awesome,
-        size: 21,
-        color: AppColors.secondaryDark,
-      ),
-    );
-  }
 
   void _showProjectTaskFilterDialog(Project project) {
     final workspaceId =
@@ -1155,7 +1074,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          UserFacingError.uiMessage(e, action: 'updating task'),
+                          UserFacingError.uiMessage(e, action: 'actualizar la tarea'),
                         ),
                         backgroundColor: AppColors.error,
                       ),
@@ -1302,7 +1221,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen>
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          UserFacingError.uiMessage(e, action: 'updating task'),
+                          UserFacingError.uiMessage(e, action: 'actualizar la tarea'),
                         ),
                         backgroundColor: AppColors.error,
                       ),
@@ -1519,7 +1438,7 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
               child: Row(
                 children: [
                   const Text(
-                    'Filters',
+                    'Filtros',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                   const Spacer(),
@@ -1536,7 +1455,7 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
                           _hideDone = true;
                         });
                       },
-                      child: const Text('Clear all'),
+                      child: const Text('Borrar todo'),
                     ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
@@ -1574,7 +1493,7 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
                             : AppColors.textSecondary,
                       ),
                       title: Text(
-                        'My tasks only',
+                        'Solo mis tareas',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
@@ -1599,7 +1518,7 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
                             : AppColors.textSecondary,
                       ),
                       title: Text(
-                        'Hide done tasks',
+                        'Ocultar tareas terminadas',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
@@ -1625,9 +1544,9 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
                       const SizedBox(height: 12),
                       _buildFilterSection(
                         icon: Icons.location_on_outlined,
-                        title: 'Location',
+                        title: 'Ubicación',
                         subtitle: _propertyId == null
-                            ? 'All Locations'
+                            ? 'Todas las ubicaciones'
                             : _getPropertyLabel(_propertyId!),
                         isActive: _propertyId != null,
                         child: SearchableFilterChips(
@@ -1640,12 +1559,12 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
                             return (id: p.id, label: label);
                           }).toList(),
                           selectedId: _propertyId,
-                          allLabel: 'All Locations',
+                          allLabel: 'Todas las ubicaciones',
                           onAllSelected: () =>
                               setState(() => _propertyId = null),
                           onItemSelected: (id) =>
                               setState(() => _propertyId = id),
-                          searchHint: 'Search locations...',
+                          searchHint: 'Buscar ubicaciones...',
                         ),
                       ),
                     ],
@@ -1655,9 +1574,9 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
                       const SizedBox(height: 12),
                       _buildFilterSection(
                         icon: Icons.person_outline,
-                        title: 'Assignee',
+                        title: 'Responsable',
                         subtitle: _assigneeId == null
-                            ? 'Anyone'
+                            ? 'Cualquiera'
                             : _usersMap[_assigneeId]?.displayName ??
                                   _usersMap[_assigneeId]?.email ??
                                   '',
@@ -1672,12 +1591,12 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
                               )
                               .toList(),
                           selectedId: _assigneeId,
-                          allLabel: 'Anyone',
+                          allLabel: 'Cualquiera',
                           onAllSelected: () =>
                               setState(() => _assigneeId = null),
                           onItemSelected: (id) =>
                               setState(() => _assigneeId = id),
-                          searchHint: 'Search team members...',
+                          searchHint: 'Buscar miembros del equipo...',
                         ),
                       ),
                     ],
@@ -1694,7 +1613,7 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
@@ -1707,7 +1626,7 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
                       _myTasksOnly,
                       _hideDone,
                     ),
-                    child: const Text('Apply'),
+                    child: const Text('Aplicar'),
                   ),
                 ],
               ),
@@ -1728,9 +1647,9 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
 
   Widget _buildPrioritySection() {
     const priorities = [
-      ('high', 'High', Icons.keyboard_arrow_up, AppColors.error),
-      ('medium', 'Medium', Icons.remove, AppColors.warning),
-      ('low', 'Low', Icons.keyboard_arrow_down, AppColors.info),
+      ('high', 'Alta', Icons.keyboard_arrow_up, AppColors.error),
+      ('medium', 'Media', Icons.remove, AppColors.warning),
+      ('low', 'Baja', Icons.keyboard_arrow_down, AppColors.info),
     ];
     return Container(
       decoration: BoxDecoration(
@@ -1759,7 +1678,7 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
               ),
               const SizedBox(width: 12),
               Text(
-                'Priority',
+                'Prioridad',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -1831,7 +1750,7 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
               ),
               const SizedBox(width: 12),
               Text(
-                'Due Date',
+                'Fecha límite',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -1860,7 +1779,7 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
             children: [
               Expanded(
                 child: _buildDateButton(
-                  label: 'From',
+                  label: 'De',
                   date: _dueDateStart,
                   onTap: () => _pickDate(true),
                 ),
@@ -1875,7 +1794,7 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
               ),
               Expanded(
                 child: _buildDateButton(
-                  label: 'To',
+                  label: 'Hasta',
                   date: _dueDateEnd,
                   onTap: () => _pickDate(false),
                 ),
@@ -1906,7 +1825,7 @@ class _ProjectTaskFilterDialogState extends State<_ProjectTaskFilterDialog> {
           children: [
             Expanded(
               child: Text(
-                date != null ? '${date.month}/${date.day}/${date.year}' : label,
+                date != null ? '${date.day}/${date.month}/${date.year}' : label,
                 style: TextStyle(
                   fontSize: 13,
                   color: date != null

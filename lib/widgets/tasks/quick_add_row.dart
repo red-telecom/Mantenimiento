@@ -126,7 +126,7 @@ class QuickAddRowState extends State<QuickAddRow> {
                     color: _isDragTarget ? AppColors.info : AppColors.textTertiary),
                 const SizedBox(width: 8),
                 Text(
-                  _isDragTarget ? 'Drop here' : 'Add a task',
+                  _isDragTarget ? 'Suelta aquí' : 'Añadir una tarea',
                   style: TextStyle(
                     fontSize: 13,
                     color: _isDragTarget ? AppColors.info : AppColors.textTertiary,
@@ -195,7 +195,7 @@ class QuickAddRowState extends State<QuickAddRow> {
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.only(top: 8, bottom: 8, left: 4),
-                hintText: 'Task name...',
+                hintText: 'Nombre de la tarea...',
                 hintStyle: TextStyle(
                   color: AppColors.textTertiary,
                   fontSize: 13,

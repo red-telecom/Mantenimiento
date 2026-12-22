@@ -183,14 +183,14 @@ class _KpiDashboardWidgetState extends State<KpiDashboardWidget> {
                       SelectableText(
                         UserFacingError.uiMessage(
                           snapshot.error,
-                          action: 'load KPI data',
+                          action: 'cargar los datos de indicadores',
                         ),
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
                         onPressed: _refresh,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Retry'),
+                        label: const Text('Reintentar'),
                       ),
                     ],
                   ),
@@ -201,7 +201,7 @@ class _KpiDashboardWidgetState extends State<KpiDashboardWidget> {
             final data = snapshot.data;
             if (data == null) {
               return const _NoDataState(
-                message: 'No KPI data available for this range.',
+                message: 'No hay datos de indicadores para este intervalo.',
               );
             }
 
@@ -220,8 +220,8 @@ class _KpiDashboardWidgetState extends State<KpiDashboardWidget> {
 
   Widget _buildHeader() {
     final subtitle = _lastUpdatedAt == null
-        ? 'Last updated: --'
-        : 'Last updated: ${DateFormat('MMM d, h:mm a').format(_lastUpdatedAt!)}';
+        ? 'Última actualización: --'
+        : 'Última actualización: ${DateFormat('d MMM, H:mm').format(_lastUpdatedAt!)}';
 
     return Row(
       children: [
@@ -230,7 +230,7 @@ class _KpiDashboardWidgetState extends State<KpiDashboardWidget> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Financial Overview',
+                'Resumen financiero',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -258,7 +258,7 @@ class _KpiDashboardWidgetState extends State<KpiDashboardWidget> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.refresh, size: 18),
-          tooltip: 'Refresh',
+          tooltip: 'Actualizar',
           visualDensity: VisualDensity.compact,
         ),
       ],
@@ -278,8 +278,8 @@ class _KpiDashboardWidgetState extends State<KpiDashboardWidget> {
         _selectedRange.isCustom &&
             _selectedRange.customStart != null &&
             _selectedRange.customEnd != null
-        ? '${DateFormat('M/d').format(_selectedRange.customStart!)}-${DateFormat('M/d').format(_selectedRange.customEnd!)}'
-        : 'Custom';
+        ? '${DateFormat('d/M').format(_selectedRange.customStart!)}-${DateFormat('d/M').format(_selectedRange.customEnd!)}'
+        : 'Personalizado';
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -340,9 +340,9 @@ class _KpiDashboardWidgetState extends State<KpiDashboardWidget> {
 
   Widget _buildSectionSelector() {
     const sections = [
-      (_KpiSection.revenue, 'Revenue', AppColors.financialAccent),
-      (_KpiSection.profitability, 'Profitability', AppColors.success),
-      (_KpiSection.pipeline, 'Pipeline', AppColors.secondary),
+      (_KpiSection.revenue, 'Ingresos', AppColors.financialAccent),
+      (_KpiSection.profitability, 'Rentabilidad', AppColors.success),
+      (_KpiSection.pipeline, 'Cartera', AppColors.secondary),
     ];
 
     return Row(
@@ -410,25 +410,25 @@ List<_GridItem> _revenueItems(KpiDashboardData data) {
     _GridItem(
       colSpan: 2,
       child: _StatPanel(
-        label: 'Total Revenue',
+        label: 'Ingresos totales',
         value: _formatCurrency(data.revenue.totalRevenue),
         size: _StatSize.hero,
         accentColor: AppColors.financialAccent,
         tooltip:
-            'Sum of paid invoice totals whose paid date falls within the selected range.',
+            'Suma de los totales de las facturas pagadas cuya fecha de pago está dentro del intervalo seleccionado.',
         buckets: trend,
       ),
     ),
     _GridItem(
       child: _StatPanel(
-        label: 'Avg / Period',
+        label: 'Media / periodo',
         value: _formatCurrency(average),
         size: _StatSize.compact,
       ),
     ),
     _GridItem(
       child: _StatPanel(
-        label: 'Best Period',
+        label: 'Mejor periodo',
         value: _formatCurrency(bestBucket),
         size: _StatSize.compact,
       ),
@@ -436,13 +436,13 @@ List<_GridItem> _revenueItems(KpiDashboardData data) {
     _GridItem(
       colSpan: 4,
       child: _ChartPanel(
-        title: 'Revenue Trend',
+        title: 'Evolución de ingresos',
         dotColor: AppColors.financialAccent,
         chart: _TrendChart(
-          title: 'Revenue Trend',
+          title: 'Evolución de ingresos',
           primaryColor: AppColors.financialAccent,
           primary: trend,
-          primaryLabel: 'Revenue',
+          primaryLabel: 'Ingresos',
         ),
       ),
     ),
@@ -453,56 +453,56 @@ List<_GridItem> _profitItems(KpiDashboardData data) {
   return [
     _GridItem(
       child: _StatPanel(
-        label: 'Gross Profit',
+        label: 'Beneficio bruto',
         value: _formatCurrency(data.profit.grossProfit),
         size: _StatSize.hero,
         accentColor: AppColors.success,
         tooltip:
-            'Paid revenue minus approved time-entry labor and all cost items in the selected range.',
+            'Ingresos cobrados menos la mano de obra de las horas aprobadas y todas las partidas de coste del intervalo seleccionado.',
         buckets: data.profit.grossTrend,
       ),
     ),
     _GridItem(
       child: _StatPanel(
-        label: 'Gross Margin',
+        label: 'Margen bruto',
         value: '${data.profit.grossMarginPercent.toStringAsFixed(1)}%',
         size: _StatSize.compact,
-        tooltip: 'Gross profit divided by paid revenue for the selected range.',
+        tooltip: 'Beneficio bruto dividido entre los ingresos cobrados del intervalo seleccionado.',
       ),
     ),
     _GridItem(
       child: _StatPanel(
-        label: 'Forecast Profit',
+        label: 'Beneficio previsto',
         value: _formatCurrency(data.profit.forecastProfit),
         size: _StatSize.hero,
         accentColor: AppColors.primary,
         tooltip:
-            'Paid revenue minus projected cost from top-level budget items.',
+            'Ingresos cobrados menos el coste proyectado de las partidas principales del presupuesto.',
         buckets: data.profit.forecastTrend,
       ),
     ),
     _GridItem(
       child: _StatPanel(
-        label: 'Forecast Margin',
+        label: 'Margen previsto',
         value: '${data.profit.forecastMarginPercent.toStringAsFixed(1)}%',
         size: _StatSize.compact,
         tooltip:
-            'Forecast profit divided by paid revenue for the selected range.',
+            'Beneficio previsto dividido entre los ingresos cobrados del intervalo seleccionado.',
       ),
     ),
     _GridItem(
       colSpan: 4,
       child: _ChartPanel(
-        title: 'Gross vs Forecast Profit',
+        title: 'Beneficio bruto frente a previsto',
         dotColor: AppColors.success,
         chart: _TrendChart(
-          title: 'Gross vs Forecast Profit',
+          title: 'Beneficio bruto frente a previsto',
           primaryColor: AppColors.success,
           secondaryColor: AppColors.primary,
           primary: data.profit.grossTrend,
           secondary: data.profit.forecastTrend,
-          primaryLabel: 'Gross Profit',
-          secondaryLabel: 'Forecast',
+          primaryLabel: 'Beneficio bruto',
+          secondaryLabel: 'Previsión',
         ),
       ),
     ),
@@ -514,39 +514,39 @@ List<_GridItem> _pipelineItems(KpiDashboardData data) {
     _GridItem(
       colSpan: 4,
       child: _StatPanel(
-        label: 'Closing Rate',
+        label: 'Tasa de cierre',
         value: '${data.jobs.closingRatePercent.toStringAsFixed(1)}%',
         size: _StatSize.hero,
         accentColor: AppColors.secondary,
         tooltip:
-            'Converted opportunities (active + complete) divided by opportunities created in the selected range.',
+            'Oportunidades convertidas (activas + terminadas) divididas entre las oportunidades creadas en el intervalo seleccionado.',
         buckets: data.jobs.closingRateTrend,
       ),
     ),
     _GridItem(
       child: _StatPanel(
-        label: 'Created',
+        label: 'Creadas',
         value: data.jobs.createdOpportunities.toString(),
         size: _StatSize.compact,
       ),
     ),
     _GridItem(
       child: _StatPanel(
-        label: 'Converted',
+        label: 'Convertidas',
         value: data.jobs.convertedOpportunities.toString(),
         size: _StatSize.compact,
       ),
     ),
     _GridItem(
       child: _StatPanel(
-        label: 'Open',
+        label: 'Abierto',
         value: data.jobs.openOpportunities.toString(),
         size: _StatSize.compact,
       ),
     ),
     _GridItem(
       child: _StatPanel(
-        label: 'Completed',
+        label: 'Terminado',
         value: data.jobs.completedJobs.toString(),
         size: _StatSize.compact,
       ),
@@ -554,13 +554,13 @@ List<_GridItem> _pipelineItems(KpiDashboardData data) {
     _GridItem(
       colSpan: 4,
       child: _ChartPanel(
-        title: 'Closing Rate Trend',
+        title: 'Evolución de la tasa de cierre',
         dotColor: AppColors.secondary,
         chart: _TrendChart(
-          title: 'Closing Rate Trend',
+          title: 'Evolución de la tasa de cierre',
           primaryColor: AppColors.secondary,
           primary: data.jobs.closingRateTrend,
-          primaryLabel: 'Closing Rate',
+          primaryLabel: 'Tasa de cierre',
           isPercentage: true,
         ),
       ),
@@ -840,7 +840,7 @@ class _TrendChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (primary.isEmpty) {
-      return const _NoDataState(message: 'No data in selected range.');
+      return const _NoDataState(message: 'No hay datos en el intervalo seleccionado.');
     }
 
     final labels = primary.map((p) => p.periodStart).toList();
@@ -884,7 +884,7 @@ class _TrendChart extends StatelessWidget {
               const SizedBox(width: 12),
               _LegendDot(
                 color: secondaryColor ?? AppColors.secondary,
-                label: secondaryLabel ?? 'Secondary',
+                label: secondaryLabel ?? 'Secundario',
               ),
             ],
           ),
@@ -944,13 +944,13 @@ class _TrendChart extends StatelessWidget {
                       if (isPercentage) {
                         text = '${value.toStringAsFixed(0)}%';
                       } else if (value.abs() >= 1000) {
-                        text = NumberFormat.compactCurrency(symbol: '\$').format(value);
+                        text = NumberFormat.compactCurrency(symbol: '€').format(value);
                       } else {
                         // compactCurrency adds `.00` only below 100, producing
                         // an axis ladder like `$120 / $100 / $80.00 / $60.00`.
                         // Use a no-decimal currency format under the K
                         // threshold so the ticks read consistently.
-                        text = NumberFormat.currency(symbol: '\$', decimalDigits: 0).format(value);
+                        text = NumberFormat.currency(symbol: '€', decimalDigits: 0).format(value);
                       }
                       return Text(
                         text,
@@ -969,17 +969,17 @@ class _TrendChart extends StatelessWidget {
                     return touchedSpots.map((spot) {
                       final index = spot.x.toInt();
                       final dateStr = index >= 0 && index < labels.length
-                          ? DateFormat('MMM d, y').format(labels[index])
+                          ? DateFormat('d MMM y').format(labels[index])
                           : '';
                       final valueStr = isPercentage
                           ? '${spot.y.toStringAsFixed(1)}%'
                           : NumberFormat.currency(
-                              symbol: '\$',
+                              symbol: '€',
                               decimalDigits: 0,
                             ).format(spot.y);
                       final seriesLabel = spot.barIndex == 0
                           ? primaryLabel
-                          : (secondaryLabel ?? 'Secondary');
+                          : (secondaryLabel ?? 'Secundario');
                       return LineTooltipItem(
                         '$dateStr\n$seriesLabel: $valueStr',
                         TextStyle(
@@ -1136,5 +1136,5 @@ class _NoDataState extends StatelessWidget {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 String _formatCurrency(double value) {
-  return NumberFormat.currency(symbol: '\$', decimalDigits: 0).format(value);
+  return NumberFormat.currency(symbol: '€', decimalDigits: 0).format(value);
 }

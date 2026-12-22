@@ -36,10 +36,10 @@ String _buildFlutterErrorDiagnosticLog(FlutterErrorDetails details) {
   final buffer = StringBuffer();
   buffer.writeln(details.exceptionAsString());
   if (details.library != null) {
-    buffer.writeln('library: ${details.library}');
+    buffer.writeln('biblioteca: ${details.library}');
   }
   if (details.context != null) {
-    buffer.writeln('context: ${details.context}');
+    buffer.writeln('contexto: ${details.context}');
   }
 
   final info = details.informationCollector?.call();
@@ -196,7 +196,7 @@ void main() async {
           home: ErrorScreen(
             errorDetails: details,
             friendlyMessage:
-                'An unexpected error occurred. Please restart the app.',
+                'Se ha producido un error inesperado. Reinicia la app.',
           ),
         );
       };
@@ -302,7 +302,7 @@ class _MyAppState extends State<MyApp> {
         // Show snackbar message
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Press back again to exit'),
+            content: Text('Pulsa atrás otra vez para salir'),
             duration: Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,
           ),

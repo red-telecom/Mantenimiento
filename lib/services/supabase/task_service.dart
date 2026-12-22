@@ -287,7 +287,7 @@ class SupabaseTaskService {
       return null;
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'fetching task'),
+        UserFacingError.operationMessage(e, 'obtener la tarea'),
         cause: e,
       );
     }
@@ -417,7 +417,7 @@ class SupabaseTaskService {
       return createdTask;
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'creating task'),
+        UserFacingError.operationMessage(e, 'crear la tarea'),
         cause: e,
       );
     }
@@ -577,7 +577,7 @@ class SupabaseTaskService {
           final currentUserId = _supabase.auth.currentUser?.id;
           _notifyAssignedUsers(
             assignedUserIds: newlyAssigned,
-            taskTitle: taskTitle ?? title ?? 'a task',
+            taskTitle: taskTitle ?? title ?? 'una tarea',
             taskId: taskId,
             projectId: taskProjectId ?? '',
             workspaceId: taskWorkspaceId,
@@ -589,7 +589,7 @@ class SupabaseTaskService {
               workspaceId: taskWorkspaceId,
               taskId: taskId,
               projectId: taskProjectId!,
-              taskTitle: taskTitle ?? title ?? 'a task',
+              taskTitle: taskTitle ?? title ?? 'una tarea',
               assignedUserIds: newlyAssigned,
               actorUserId: currentUserId ?? 'system',
               eventKey: 'task_assigned:$taskId:${updates['updated_at']}:update',
@@ -609,7 +609,7 @@ class SupabaseTaskService {
           workspaceId: taskWorkspaceId,
           taskId: taskId,
           projectId: taskProjectId!,
-          taskTitle: taskTitle ?? title ?? 'a task',
+          taskTitle: taskTitle ?? title ?? 'una tarea',
           fromStatus: oldStatus,
           toStatus: newStatus,
           actorUserId: currentUserId ?? 'system',
@@ -623,7 +623,7 @@ class SupabaseTaskService {
         metadata: {'taskId': taskId},
       );
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'updating task'),
+        UserFacingError.operationMessage(e, 'actualizar la tarea'),
         cause: e,
       );
     }
@@ -644,7 +644,7 @@ class SupabaseTaskService {
       });
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'adding progress update'),
+        UserFacingError.operationMessage(e, 'añadir la actualización de avance'),
         cause: e,
       );
     }
@@ -720,7 +720,7 @@ class SupabaseTaskService {
       }
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'toggling task completion'),
+        UserFacingError.operationMessage(e, 'cambiar el estado de finalización de la tarea'),
         cause: e,
       );
     }
@@ -783,7 +783,7 @@ class SupabaseTaskService {
           userId: userId,
           workspaceId: workspaceId,
           type: 'task_assignment',
-          title: 'You were assigned to "$taskTitle"',
+          title: 'Se te ha asignado «$taskTitle»',
           metadata: {
             'target_type': 'task',
             'task_id': taskId,
@@ -818,7 +818,7 @@ class SupabaseTaskService {
           userId: userId,
           workspaceId: workspaceId,
           type: 'task_completion',
-          title: '"$taskTitle" was marked complete',
+          title: '«$taskTitle» se ha marcado como terminada',
           metadata: {
             'target_type': 'task',
             'task_id': taskId,
@@ -926,7 +926,7 @@ class SupabaseTaskService {
       await _supabase.from('tasks').delete().eq('id', taskId);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'deleting task'),
+        UserFacingError.operationMessage(e, 'eliminar la tarea'),
         cause: e,
       );
     }
@@ -945,7 +945,7 @@ class SupabaseTaskService {
       return result.count;
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'getting task count'),
+        UserFacingError.operationMessage(e, 'obtener el número de tareas'),
         cause: e,
       );
     }
@@ -971,7 +971,7 @@ class SupabaseTaskService {
       return result.count;
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'getting incomplete task count'),
+        UserFacingError.operationMessage(e, 'obtener el número de tareas sin terminar'),
         cause: e,
       );
     }
@@ -1112,7 +1112,7 @@ class SupabaseTaskService {
           .eq('id', taskId);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'updating task expansion'),
+        UserFacingError.operationMessage(e, 'actualizar el despliegue de la tarea'),
         cause: e,
       );
     }
@@ -1124,7 +1124,7 @@ class SupabaseTaskService {
       await updateTask(taskId: taskId, status: newStatus);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'updating task status'),
+        UserFacingError.operationMessage(e, 'actualizar el estado de la tarea'),
         cause: e,
       );
     }
@@ -1142,7 +1142,7 @@ class SupabaseTaskService {
           .eq('id', taskId);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'updating task priority'),
+        UserFacingError.operationMessage(e, 'actualizar la prioridad de la tarea'),
         cause: e,
       );
     }
@@ -1160,7 +1160,7 @@ class SupabaseTaskService {
           .eq('id', taskId);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'updating task type'),
+        UserFacingError.operationMessage(e, 'actualizar el tipo de tarea'),
         cause: e,
       );
     }
@@ -1172,7 +1172,7 @@ class SupabaseTaskService {
       await updateTask(taskId: taskId, progress: progress);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'updating task progress'),
+        UserFacingError.operationMessage(e, 'actualizar el avance de la tarea'),
         cause: e,
       );
     }
@@ -1250,7 +1250,7 @@ class SupabaseTaskService {
       return clonedTask;
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'cloning task'),
+        UserFacingError.operationMessage(e, 'duplicar la tarea'),
         cause: e,
       );
     }
@@ -1506,7 +1506,7 @@ class SupabaseTaskService {
       throw UserFacingException(
         UserFacingError.operationMessage(
           e,
-          'updating user task expansion preference',
+          'actualizar la preferencia de despliegue de tareas del usuario',
         ),
         cause: e,
       );
@@ -1530,7 +1530,7 @@ class SupabaseTaskService {
       throw UserFacingException(
         UserFacingError.operationMessage(
           e,
-          'updating user task expansion preferences',
+          'actualizar las preferencias de despliegue de tareas del usuario',
         ),
         cause: e,
       );
@@ -1578,7 +1578,7 @@ class SupabaseTaskService {
       return item;
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'adding checklist item'),
+        UserFacingError.operationMessage(e, 'añadir el elemento a la lista de comprobación'),
         cause: e,
       );
     }
@@ -1632,7 +1632,7 @@ class SupabaseTaskService {
           .eq('id', taskId);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'updating checklist item'),
+        UserFacingError.operationMessage(e, 'actualizar el elemento de la lista de comprobación'),
         cause: e,
       );
     }
@@ -1680,7 +1680,7 @@ class SupabaseTaskService {
           .eq('id', taskId);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'toggling checklist item'),
+        UserFacingError.operationMessage(e, 'marcar o desmarcar el elemento de la lista de comprobación'),
         cause: e,
       );
     }
@@ -1728,7 +1728,7 @@ class SupabaseTaskService {
           .eq('id', taskId);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'deleting checklist item'),
+        UserFacingError.operationMessage(e, 'eliminar el elemento de la lista de comprobación'),
         cause: e,
       );
     }
@@ -1755,7 +1755,7 @@ class SupabaseTaskService {
           .eq('id', taskId);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'reordering checklist items'),
+        UserFacingError.operationMessage(e, 'reordenar los elementos de la lista de comprobación'),
         cause: e,
       );
     }

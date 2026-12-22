@@ -26,11 +26,11 @@ class _VendorMessagesTabState extends State<VendorMessagesTab> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final userId = authProvider.appUser?.id;
-    final userName = authProvider.appUser?.displayName ?? 'Unknown';
+    final userName = authProvider.appUser?.displayName ?? 'Desconocido';
     final workspaceId = authProvider.appUser?.currentWorkspaceId;
 
     if (userId == null || workspaceId == null) {
-      return const Center(child: Text('Please log in to view messages'));
+      return const Center(child: Text('Inicia sesión para ver los mensajes'));
     }
 
     return LayoutBuilder(
@@ -90,7 +90,7 @@ class _VendorMessagesTabState extends State<VendorMessagesTab> {
       currentUserId: userId,
       scope: 'vendor',
       scopeReferenceId: widget.vendor.id,
-      title: 'Vendor Inbox',
+      title: 'Bandeja de la contrata',
       compact: compact,
       selectedConversation: _selectedConversation,
       onSelectConversation: (conversation) {

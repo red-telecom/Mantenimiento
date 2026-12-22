@@ -65,11 +65,11 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
   void initState() {
     super.initState();
     _subjectController = TextEditingController(
-      text: widget.document.emailSubject ?? 'Document for your signature',
+      text: widget.document.emailSubject ?? 'Documento para tu firma',
     );
     _messageController = TextEditingController(
       text: widget.document.emailMessage ??
-          'Please review and sign the attached document at your earliest convenience.',
+          'Revisa y firma el documento adjunto en cuanto puedas.',
     );
 
     // Pre-fill first recipient from preparedFor email, or start with an empty row
@@ -132,7 +132,7 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
 
     if (validRecipients.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please add at least one recipient')),
+        const SnackBar(content: Text('Añade al menos un destinatario')),
       );
       return;
     }
@@ -144,7 +144,7 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
         .toList();
     if (invalidEmails.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Invalid email: ${invalidEmails.first}')),
+        SnackBar(content: Text('Correo no válido: ${invalidEmails.first}')),
       );
       return;
     }
@@ -177,8 +177,8 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
     } else {
       setState(() => _isSending = false);
       final msg = succeeded > 0
-          ? 'Sent to $succeeded recipient(s), but failed for: ${failed.join(", ")}'
-          : 'Failed to send to: ${failed.join(", ")}';
+          ? 'Enviado a $succeeded destinatario(s), pero ha fallado para: ${failed.join(", ")}'
+          : 'No se ha podido enviar a: ${failed.join(", ")}';
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
@@ -186,7 +186,7 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Send Document'),
+      title: const Text('Enviar documento'),
       content: SizedBox(
         width: 560,
         child: SingleChildScrollView(
@@ -196,7 +196,7 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
             children: [
               // Recipients section
               const Text(
-                'Recipients',
+                'Destinatarios',
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
               const SizedBox(height: 8),
@@ -219,7 +219,7 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
                           suffixIcon: IconButton(
                             icon: const Icon(Icons.close, size: 18),
                             onPressed: () => _removeRecipient(index),
-                            tooltip: 'Remove',
+                            tooltip: 'Quitar',
                           ),
                         ),
                         keyboardType: TextInputType.emailAddress,
@@ -235,7 +235,7 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
                             },
                             visualDensity: VisualDensity.compact,
                           ),
-                          const Text('Signature',
+                          const Text('Firma',
                               style: TextStyle(fontSize: 12)),
                         ],
                       ),
@@ -251,7 +251,7 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
                     child: TextField(
                       controller: _newRecipientController,
                       decoration: const InputDecoration(
-                        hintText: 'Add a recipient...',
+                        hintText: 'Añadir un destinatario...',
                         border: OutlineInputBorder(),
                         isDense: true,
                         prefixIcon: Icon(Icons.person_add, size: 18),
@@ -264,7 +264,7 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
                   IconButton(
                     icon: const Icon(Icons.add_circle_outline),
                     onPressed: _addFromField,
-                    tooltip: 'Add recipient',
+                    tooltip: 'Añadir destinatario',
                   ),
                 ],
               ),
@@ -276,7 +276,7 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
                 child: TextButton.icon(
                   onPressed: () => _addRecipient(),
                   icon: const Icon(Icons.add, size: 16),
-                  label: const Text('Add another recipient'),
+                  label: const Text('Añadir otro destinatario'),
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                     textStyle: const TextStyle(fontSize: 13),
@@ -288,7 +288,7 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
 
               // Email Message section
               StackedField(
-                label: 'Subject',
+                label: 'Asunto',
                 child: TextField(
                   controller: _subjectController,
                   decoration: const InputDecoration(
@@ -299,7 +299,7 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
               ),
               const SizedBox(height: 16),
               StackedField(
-                label: 'Message',
+                label: 'Mensaje',
                 child: TextField(
                   controller: _messageController,
                   decoration: const InputDecoration(
@@ -316,7 +316,7 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
       actions: [
         TextButton(
           onPressed: _isSending ? null : () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         OutlinedButton.icon(
           onPressed: _isSending ? null : _send,
@@ -327,7 +327,7 @@ class _SendDocumentDialogState extends State<SendDocumentDialog> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.send),
-          label: Text(_isSending ? 'Sending...' : 'Send'),
+          label: Text(_isSending ? 'Enviando...' : 'Enviar'),
         ),
       ],
     );

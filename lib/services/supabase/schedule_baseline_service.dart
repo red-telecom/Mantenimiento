@@ -18,7 +18,7 @@ class ScheduleBaselineService {
     required String workspaceId,
     required String projectId,
     required List<Task> tasks,
-    String name = 'Baseline',
+    String name = 'Línea base',
     String? createdBy,
   }) async {
     final baselineRow = await _supabase

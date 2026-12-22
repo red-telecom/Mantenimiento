@@ -46,7 +46,7 @@ class EntityArchiveActions {
           content: Text(
             UserFacingError.uiMessage(
               error,
-              action: errorAction ?? 'update $entityLabel',
+              action: errorAction ?? 'actualizar $entityLabel',
             ),
           ),
         ),
@@ -56,7 +56,7 @@ class EntityArchiveActions {
 
   static String successMessage(String entityLabel, bool isActive) {
     final title = _capitalize(entityLabel);
-    return isActive ? '$title archived' : '$title restored';
+    return isActive ? '$title archivado' : '$title restaurado';
   }
 
   static Future<bool?> _confirmToggle({
@@ -68,16 +68,16 @@ class EntityArchiveActions {
     return showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(isActive ? 'Archive $title' : 'Restore $title'),
+        title: Text(isActive ? 'Archivar $title' : 'Restaurar $title'),
         content: Text(
           isActive
-              ? 'Archive this $entityLabel? You can restore it later.'
-              : 'Restore this $entityLabel to make it active again?',
+              ? '¿Archivar este $entityLabel? Podrás restaurarlo más adelante.'
+              : '¿Restaurar este $entityLabel para que vuelva a estar activo?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -86,7 +86,7 @@ class EntityArchiveActions {
                   ? Theme.of(dialogContext).colorScheme.error
                   : Theme.of(dialogContext).colorScheme.primary,
             ),
-            child: Text(isActive ? 'Archive' : 'Restore'),
+            child: Text(isActive ? 'Archivar' : 'Restaurar'),
           ),
         ],
       ),

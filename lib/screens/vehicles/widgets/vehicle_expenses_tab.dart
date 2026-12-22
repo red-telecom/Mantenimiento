@@ -9,6 +9,7 @@ import '../../../theme/theme.dart';
 import '../../../widgets/common/list_skeleton.dart';
 import '../../../widgets/forms/stacked_field.dart';
 import '../../../utils/numeric_input.dart';
+import '../../../utils/currency_utils.dart';
 
 class VehicleExpensesTab extends StatefulWidget {
   final Vehicle vehicle;
@@ -77,7 +78,7 @@ class _VehicleExpensesTabState extends State<VehicleExpensesTab> {
                 ),
                 if (expenses.isNotEmpty)
                   Text(
-                    'Total: \$${total.toStringAsFixed(2)}',
+                    'Total: ${importe(total)}',
                     style: const TextStyle(
                         fontSize: 12, color: AppColors.textSecondary),
                   ),
@@ -115,7 +116,7 @@ class _VehicleExpensesTabState extends State<VehicleExpensesTab> {
           Expanded(
             child: _SummaryCard(
               label: 'This Month',
-              value: '\$${monthTotal.toStringAsFixed(0)}',
+              value: '${importe(monthTotal, 0)}',
               color: AppColors.info,
             ),
           ),
@@ -123,7 +124,7 @@ class _VehicleExpensesTabState extends State<VehicleExpensesTab> {
           Expanded(
             child: _SummaryCard(
               label: 'This Year',
-              value: '\$${yearTotal.toStringAsFixed(0)}',
+              value: '${importe(yearTotal, 0)}',
               color: AppColors.warning,
             ),
           ),
@@ -131,7 +132,7 @@ class _VehicleExpensesTabState extends State<VehicleExpensesTab> {
           Expanded(
             child: _SummaryCard(
               label: 'All Time',
-              value: '\$${allTotal.toStringAsFixed(0)}',
+              value: '${importe(allTotal, 0)}',
               color: AppColors.primary,
             ),
           ),
@@ -380,7 +381,7 @@ class _ExpenseCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '\$${expense.amount.toStringAsFixed(2)}',
+                '${importe(expense.amount)}',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 16,
@@ -435,7 +436,7 @@ class _ExpenseCard extends StatelessWidget {
     );
   }
 
-  String _formatDate(DateTime d) => '${d.month}/${d.day}/${d.year}';
+  String _formatDate(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
   static Color _categoryColor(String cat) {
     switch (cat) {
@@ -588,7 +589,7 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
                                 keyboardType: NumericInput.keyboard,
                                 inputFormatters: NumericInput.currency,
                                 decoration: const InputDecoration(
-                                    prefixText: '\$ '),
+                                    prefixText: '€ '),
                                 validator: (v) {
                                   if (v == null || v.trim().isEmpty) {
                                     return 'Required';
@@ -776,5 +777,5 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
     }
   }
 
-  String _formatDate(DateTime d) => '${d.month}/${d.day}/${d.year}';
+  String _formatDate(DateTime d) => '${d.day}/${d.month}/${d.year}';
 }

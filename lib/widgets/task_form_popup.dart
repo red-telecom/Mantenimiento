@@ -99,7 +99,7 @@ class _TaskFormBottomSheetState extends State<_TaskFormBottomSheet> {
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(20)),
                   icon: widget.taskId == null ? Icons.add_task : Icons.edit,
-                  title: widget.taskId == null ? 'Create New Task' : 'Edit Task',
+                  title: widget.taskId == null ? 'Crear tarea nueva' : 'Editar tarea',
                   onClose: () =>
                       maybeCloseForm(context, isDirty: _dirty.value),
                 ),
@@ -183,7 +183,7 @@ class _TaskFormDialogState extends State<_TaskFormDialog> {
             // Header
             FormPopupHeader(
               icon: widget.taskId == null ? Icons.add_task : Icons.edit,
-              title: widget.taskId == null ? 'Create New Task' : 'Edit Task',
+              title: widget.taskId == null ? 'Crear tarea nueva' : 'Editar tarea',
               onClose: () => maybeCloseForm(context, isDirty: _dirty.value),
             ),
             // Form content

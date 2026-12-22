@@ -70,8 +70,8 @@ class _AssetFormBottomSheetState extends State<_AssetFormBottomSheet> {
                       const BorderRadius.vertical(top: Radius.circular(20)),
                   icon: widget.assetId == null ? Icons.inventory_2 : Icons.edit,
                   title: widget.assetId == null
-                      ? 'Create New Equipment'
-                      : 'Edit Equipment',
+                      ? 'Crear equipo'
+                      : 'Editar equipo',
                   onClose: () =>
                       maybeCloseForm(context, isDirty: _dirty.value),
                 ),
@@ -138,8 +138,8 @@ class _AssetFormDialogState extends State<_AssetFormDialog> {
                     const BorderRadius.vertical(top: Radius.circular(16)),
                 icon: widget.assetId == null ? Icons.inventory_2 : Icons.edit,
                 title: widget.assetId == null
-                    ? 'Create New Equipment'
-                    : 'Edit Equipment',
+                    ? 'Crear equipo'
+                    : 'Editar equipo',
                 onClose: () =>
                     maybeCloseForm(context, isDirty: _dirty.value),
               ),

@@ -23,7 +23,7 @@ class WorkspaceService {
     String? companyState,
     String? companyZipCode,
     String? companyCountry,
-    String currencyCode = 'USD',
+    String currencyCode = 'EUR',
     String timezone = TimezoneOptions.defaultTimezone,
     double? hourlyRate,
     double? weeklyWage,

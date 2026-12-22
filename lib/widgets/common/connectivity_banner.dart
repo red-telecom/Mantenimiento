@@ -137,7 +137,7 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
                   const Icon(Icons.wifi_off, size: 14, color: Colors.white70),
                   const SizedBox(width: 8),
                   const Text(
-                    'No internet connection',
+                    'Sin conexión a internet',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 13,

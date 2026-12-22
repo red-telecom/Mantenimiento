@@ -31,13 +31,13 @@ class KpiRange {
       case KpiRangePreset.thirtyDays:
         return '30D';
       case KpiRangePreset.quarterToDate:
-        return 'QTD';
+        return 'Trimestre actual';
       case KpiRangePreset.yearToDate:
-        return 'YTD';
+        return 'Año actual';
       case KpiRangePreset.twelveMonths:
         return '12M';
       case KpiRangePreset.custom:
-        return 'Custom';
+        return 'Personalizado';
     }
   }
 }

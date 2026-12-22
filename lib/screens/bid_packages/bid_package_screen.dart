@@ -36,7 +36,7 @@ class _BidPackageScreenState extends State<BidPackageScreen> {
   bool _busy = false;
   String? _error;
 
-  final _currencyFormatter = NumberFormat.currency(symbol: r'$');
+  final _currencyFormatter = NumberFormat.currency(symbol: '€');
 
   @override
   void initState() {

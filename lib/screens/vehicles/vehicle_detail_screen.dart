@@ -12,6 +12,7 @@ import 'widgets/vehicle_expenses_tab.dart';
 import 'widgets/vehicle_maintenance_tab.dart';
 import 'widgets/vehicle_obd_tab.dart';
 import 'widgets/vehicle_overview_tab.dart';
+import '../../utils/etiquetas.dart';
 
 class VehicleDetailScreen extends StatefulWidget {
   final String vehicleId;
@@ -229,8 +230,8 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen>
   Widget _buildStatusChip(String status) {
     final color = _statusColor(status);
     final label = status.isEmpty
-        ? 'Unknown'
-        : status[0].toUpperCase() + status.substring(1);
+        ? 'Desconocido'
+        : etiqueta(status);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.xs),

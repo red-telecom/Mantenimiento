@@ -5,25 +5,25 @@ import '../theme/theme.dart';
 /// grow without a migration; this file owns the canonical metadata
 /// (label, icon, accent color) used to render and filter.
 enum AssetCategory {
-  powerTool('power_tool', 'Power tool', Icons.electric_bolt, AppColors.info),
-  handTool('hand_tool', 'Hand tool', Icons.handyman_outlined, AppColors.warning),
+  powerTool('power_tool', 'Herramienta eléctrica', Icons.electric_bolt, AppColors.info),
+  handTool('hand_tool', 'Herramienta manual', Icons.handyman_outlined, AppColors.warning),
   heavyEquipment(
     'heavy_equipment',
-    'Heavy equipment',
+    'Maquinaria pesada',
     Icons.precision_manufacturing_outlined,
     AppColors.warningDark,
   ),
-  ladder('ladder', 'Ladder', Icons.height, AppColors.error),
-  safety('safety', 'Safety gear', Icons.health_and_safety_outlined, AppColors.success),
-  electronics('electronics', 'Electronics', Icons.devices_outlined, AppColors.primary),
-  furniture('furniture', 'Furniture', Icons.chair_outlined, AppColors.textSecondary),
+  ladder('ladder', 'Escalera', Icons.height, AppColors.error),
+  safety('safety', 'Equipo de seguridad', Icons.health_and_safety_outlined, AppColors.success),
+  electronics('electronics', 'Electrónica', Icons.devices_outlined, AppColors.primary),
+  furniture('furniture', 'Mobiliario', Icons.chair_outlined, AppColors.textSecondary),
   vehicleAttachment(
     'vehicle_attachment',
-    'Vehicle attachment',
+    'Accesorio para vehículo',
     Icons.rv_hookup_outlined,
     AppColors.info,
   ),
-  other('other', 'Other', Icons.category_outlined, AppColors.textTertiary);
+  other('other', 'Otros', Icons.category_outlined, AppColors.textTertiary);
 
   final String id;
   final String label;

@@ -17,46 +17,46 @@ enum ProjectStatus {
   String get displayName {
     switch (this) {
       case ProjectStatus.lead:
-        return 'Lead';
+        return 'Cliente potencial';
       case ProjectStatus.bidding:
-        return 'Bidding';
+        return 'En licitación';
       case ProjectStatus.proposalSent:
-        return 'Proposal Sent';
+        return 'Propuesta enviada';
       case ProjectStatus.awarded:
-        return 'Awarded';
+        return 'Adjudicado';
       case ProjectStatus.active:
-        return 'Active';
+        return 'Activo';
       case ProjectStatus.onHold:
-        return 'On Hold';
+        return 'En pausa';
       case ProjectStatus.complete:
-        return 'Complete';
+        return 'Terminado';
       case ProjectStatus.lost:
-        return 'Lost';
+        return 'Perdido';
       case ProjectStatus.canceled:
-        return 'Canceled';
+        return 'Cancelado';
     }
   }
 
   String get shortDescription {
     switch (this) {
       case ProjectStatus.lead:
-        return 'New opportunity';
+        return 'Nueva oportunidad';
       case ProjectStatus.bidding:
-        return 'Preparing pricing';
+        return 'Preparando precios';
       case ProjectStatus.proposalSent:
-        return 'Quote sent';
+        return 'Oferta enviada';
       case ProjectStatus.awarded:
-        return 'Won, not started';
+        return 'Ganado, sin empezar';
       case ProjectStatus.active:
-        return 'Work in progress';
+        return 'Trabajo en curso';
       case ProjectStatus.onHold:
-        return 'Temporarily paused';
+        return 'Pausado temporalmente';
       case ProjectStatus.complete:
-        return 'Work finished';
+        return 'Trabajo terminado';
       case ProjectStatus.lost:
-        return 'Opportunity not won';
+        return 'Oportunidad no ganada';
       case ProjectStatus.canceled:
-        return 'Stopped or withdrawn';
+        return 'Detenido o retirado';
     }
   }
 
@@ -95,7 +95,7 @@ enum ProjectStatus {
       case 'canceled':
         return ProjectStatus.canceled;
       default:
-        throw ArgumentError('Invalid project status: $status');
+        throw ArgumentError('Estado de proyecto no válido: $status');
     }
   }
 

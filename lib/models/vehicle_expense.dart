@@ -39,22 +39,22 @@ class VehicleExpense {
   static String categoryLabel(String category) {
     switch (category) {
       case 'fuel':
-        return 'Fuel';
+        return 'Combustible';
       case 'repair':
-        return 'Repair';
+        return 'Reparación';
       case 'toll':
-        return 'Toll';
+        return 'Peaje';
       case 'parking':
-        return 'Parking';
+        return 'Aparcamiento';
       case 'insurance':
-        return 'Insurance';
+        return 'Seguro';
       case 'registration':
-        return 'Registration';
+        return 'Matriculación';
       case 'wash':
-        return 'Car Wash';
+        return 'Lavado';
       case 'other':
       default:
-        return 'Other';
+        return 'Otros';
     }
   }
 

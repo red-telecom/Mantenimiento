@@ -1,0 +1,80 @@
+// Solo CI: recorre la aplicación con sesión iniciada, guarda una captura por pantalla y revisa fallos e idioma.
+import { chromium } from 'playwright-core';
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+const APP = 'https://app.localhost', P = 'dddddddd-0000-4000-8000-0000000000';
+const { CORREO, CORREO_TECNICO, CLAVE } = process.env;
+const visibles = {
+  inicio: '/', proyectos: '/projects', proyecto: `/projects/${P}03`, 'proyecto-tareas': `/projects/${P}03?tab=tasks`,
+  'proyecto-inventario': `/projects/${P}03?tab=inventory`, 'proyecto-archivos': `/projects/${P}03?tab=files`, 'proyecto-notas': `/projects/${P}03?tab=notes`,
+  'proyecto-nuevo': '/projects/new', tareas: '/tasks', 'tarea-editar': `/projects/${P}03/tasks/${P}04/edit`, calendario: '/calendar', ordenes: '/work-orders',
+  clientes: '/customers', cliente: `/customers/${P}02`, 'cliente-nuevo': '/customers/new', contratas: '/vendors', contrata: `/vendors/${P}06`, 'contrata-nueva': '/vendors/new',
+  equipo: '/team', inventario: '/inventory', equipos: '/equipment', 'equipo-nuevo': '/equipment/new', catalogo: '/catalog', 'catalogo-nuevo': '/catalog/item/new',
+  plantillas: '/templates', formularios: '/field-forms', 'formulario-nuevo': '/field-forms/new', archivos: '/files', 'documento-nuevo': '/documents/create',
+  informes: '/reports', mensajes: '/messages', avisos: '/notifications', perfil: '/profile', ayuda: '/help', ajustes: '/workspaces/settings',
+  invitar: '/settings/invite', auditoria: '/settings/audit', roles: '/settings/role-templates', permisos: '/settings/permission-matrix',
+  automatizaciones: '/settings/automations', 'campos-propios': '/settings/custom-fields', numeracion: '/settings/document-numbering',
+};
+const ocultas = ['/financials', '/vehicles', '/time-tracking', '/opportunities', '/ai-assistant', `/projects/${P}03/budget`, `/projects/${P}03/plans`, '/settings/api-keys'];
+const ingles = /\b(the|and|with|your|you|this|for|from|not|are|has|add|new|create|edit|delete|save|cancel|search|loading|settings|team|tasks?|projects?|customers?|vendors?|files?|status|due|details|overview|unknown|failed|select|view|all|none|no \w+ yet)\b/i;
+
+const navegador = await chromium.launch({ channel: 'chrome', args: ['--ignore-certificate-errors'] });
+const fallos = [], enIngles = {};
+mkdirSync('salida', { recursive: true });
+
+async function sesion(tipo, viewport, correo) {
+  const ctx = await navegador.newContext({ ignoreHTTPSErrors: true, viewport, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+  const pagina = await ctx.newPage();
+  let donde = 'acceso';
+  const anota = (t) => fallos.push(`${tipo} · ${donde} · ${t}`.slice(0, 400));
+  pagina.on('pageerror', (e) => anota(`excepción: ${e.message}`));
+  pagina.on('console', (m) => { if (m.type() === 'error' || /exception|overflowed/i.test(m.text())) anota(`consola: ${m.text()}`); });
+  pagina.on('response', (r) => { if (r.status() >= 400) anota(`HTTP ${r.status()} ${r.request().method()} ${r.url().replace(/\?.*/, '')}`); });
+  pagina.on('request', (r) => { const h = new URL(r.url()).hostname; if (h && !h.endsWith('localhost')) anota(`petición a terceros: ${h}`); });
+  const semantica = async () => { await pagina.locator('flt-semantics-placeholder').dispatchEvent('click', {}, { timeout: 30000 }); };
+  const texto = () => pagina.evaluate(() => [...document.querySelectorAll('flt-semantics, flt-semantics *')]
+    .flatMap((e) => [e.getAttribute('aria-label'), ...[...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data)]).filter(Boolean));
+  const abre = async (ruta) => { // sin recargar: la sesión y la aplicación siguen vivas
+    await pagina.evaluate((r) => { history.pushState(null, '', r); dispatchEvent(new PopStateEvent('popstate', { state: null })); }, ruta);
+    await pagina.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+    await pagina.waitForTimeout(900);
+  };
+
+  try {
+  await pagina.goto(APP); await semantica();
+  // Flutter no recoge fill(): hay que entrar en el campo y teclear.
+  const escribe = async (campo, valor) => { await pagina.getByLabel(campo).click(); await pagina.waitForTimeout(300); await pagina.keyboard.type(valor, { delay: 20 }); };
+  await escribe('nombre@ejemplo.com', correo);
+  await escribe('••••••••', CLAVE);
+  await pagina.screenshot({ path: `salida/${tipo}-acceso.png` });
+  await pagina.getByRole('button', { name: 'Entrar' }).click();
+  await pagina.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000, waitUntil: 'commit' });
+  await pagina.waitForTimeout(3000);
+  } catch (e) { await pagina.screenshot({ path: `salida/${tipo}-fallo.png` }); throw e; }
+  return { ctx, pagina, abre, texto, en: (d) => { donde = d; } };
+}
+
+async function recorre(tipo, viewport, correo) {
+  const s = await sesion(tipo, viewport, correo);
+  for (const [nombre, ruta] of Object.entries(visibles)) {
+    s.en(nombre); await s.abre(ruta);
+    await s.pagina.screenshot({ path: `salida/${tipo}-${nombre}.png` });
+    for (const t of await s.texto()) if (ingles.test(t)) (enIngles[t.slice(0, 160)] ??= new Set()).add(nombre);
+  }
+  for (const ruta of ocultas) {
+    s.en(ruta); await s.abre(ruta);
+    const final = new URL(s.pagina.url()).pathname;
+    if (final !== '/') fallos.push(`${tipo} · módulo oculto accesible: ${ruta} → ${final}`);
+  }
+  await s.ctx.close();
+}
+
+const pases = [['escritorio', { width: 1440, height: 900 }, CORREO], ['movil', { width: 390, height: 844 }, CORREO], ['tecnico', { width: 390, height: 844 }, CORREO_TECNICO]];
+const res = await Promise.allSettled(pases.map((p) => recorre(...p)));
+res.forEach((r, i) => { if (r.status === 'rejected') fallos.push(`${pases[i][0]} · recorrido interrumpido: ${r.reason}`); });
+await navegador.close();
+const cuenta = {}; for (const f of fallos) cuenta[f] = (cuenta[f] ?? 0) + 1;
+const informe = ['# Fallos', ...Object.entries(cuenta).map(([f, n]) => `- ${f}${n > 1 ? ` (×${n})` : ''}`), '', '# Textos en inglés',
+  ...Object.entries(enIngles).map(([t, d]) => `- ${JSON.stringify(t)} — ${[...d].join(', ')}`)].join('\n');
+writeFileSync('salida/informe.md', informe); console.log(informe);
+if (res.some((r) => r.status === 'rejected')) process.exit(1);

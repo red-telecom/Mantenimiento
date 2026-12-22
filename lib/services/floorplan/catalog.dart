@@ -51,7 +51,7 @@ class Catalog {
 final Catalog defaultCatalog = Catalog([
   CatalogElement(
     prototype: 'sofa',
-    name: 'Sofa',
+    name: 'Sofá',
     icon: Icons.weekend_outlined,
     defaultWidth: 200,
     defaultHeight: 90,
@@ -59,7 +59,7 @@ final Catalog defaultCatalog = Catalog([
   ),
   CatalogElement(
     prototype: 'chair',
-    name: 'Chair',
+    name: 'Silla',
     icon: Icons.chair_outlined,
     defaultWidth: 50,
     defaultHeight: 50,
@@ -67,7 +67,7 @@ final Catalog defaultCatalog = Catalog([
   ),
   CatalogElement(
     prototype: 'table',
-    name: 'Table',
+    name: 'Tabla',
     icon: Icons.table_restaurant_outlined,
     defaultWidth: 160,
     defaultHeight: 90,
@@ -75,7 +75,7 @@ final Catalog defaultCatalog = Catalog([
   ),
   CatalogElement(
     prototype: 'bed',
-    name: 'Bed',
+    name: 'Cama',
     icon: Icons.bed_outlined,
     defaultWidth: 200,
     defaultHeight: 160,
@@ -83,7 +83,7 @@ final Catalog defaultCatalog = Catalog([
   ),
   CatalogElement(
     prototype: 'sink',
-    name: 'Sink',
+    name: 'Lavabo',
     icon: Icons.kitchen_outlined,
     defaultWidth: 60,
     defaultHeight: 50,
@@ -91,7 +91,7 @@ final Catalog defaultCatalog = Catalog([
   ),
   CatalogElement(
     prototype: 'toilet',
-    name: 'Toilet',
+    name: 'Inodoro',
     icon: Icons.wc_outlined,
     defaultWidth: 50,
     defaultHeight: 70,
@@ -99,7 +99,7 @@ final Catalog defaultCatalog = Catalog([
   ),
   CatalogElement(
     prototype: 'stove',
-    name: 'Stove',
+    name: 'Cocina',
     icon: Icons.local_fire_department_outlined,
     defaultWidth: 60,
     defaultHeight: 60,

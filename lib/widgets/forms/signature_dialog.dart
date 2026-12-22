@@ -111,22 +111,22 @@ class _SignatureDialogState extends State<SignatureDialog> {
     final email = _emailController.text.trim();
 
     if (name.isEmpty) {
-      _showSnack('Please enter your name');
+      _showSnack('Introduce tu nombre');
       return;
     }
     if (widget.requireEmail && email.isEmpty) {
-      _showSnack('Please enter your email');
+      _showSnack('Introduce tu correo');
       return;
     }
     if (_signatureController.isEmpty) {
-      _showSnack('Please draw your signature');
+      _showSnack('Dibuja tu firma');
       return;
     }
 
     setState(() => _isSigning = true);
     try {
       final pngBytes = await _signatureController.toPngBytes();
-      if (pngBytes == null) throw Exception('Failed to export signature');
+      if (pngBytes == null) throw Exception('No se ha podido exportar la firma');
       await widget.onSign(name, email, pngBytes);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
@@ -154,11 +154,11 @@ class _SignatureDialogState extends State<SignatureDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             StackedField(
-              label: 'Your Name *',
+              label: 'Tu nombre *',
               child: TextField(
                 controller: _nameController,
                 decoration: const InputDecoration(
-                  hintText: 'Enter your full name',
+                  hintText: 'Introduce tu nombre completo',
                   border: OutlineInputBorder(),
                 ),
                 textCapitalization: TextCapitalization.words,
@@ -166,11 +166,11 @@ class _SignatureDialogState extends State<SignatureDialog> {
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: widget.requireEmail ? 'Your Email *' : 'Your Email',
+              label: widget.requireEmail ? 'Tu correo *' : 'Tu correo',
               child: TextField(
                 controller: _emailController,
                 decoration: const InputDecoration(
-                  hintText: 'Enter your email address',
+                  hintText: 'Introduce tu dirección de correo',
                   border: OutlineInputBorder(),
                 ),
                 keyboardType: TextInputType.emailAddress,
@@ -178,7 +178,7 @@ class _SignatureDialogState extends State<SignatureDialog> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Signature',
+              'Firma',
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: 8),
@@ -205,7 +205,7 @@ class _SignatureDialogState extends State<SignatureDialog> {
                     ? null
                     : () => setState(() => _signatureController.clear()),
                 icon: const Icon(Icons.refresh, size: 16),
-                label: const Text('Clear'),
+                label: const Text('Borrar'),
               ),
             ),
             if (widget.disclaimer != null) ...[
@@ -224,7 +224,7 @@ class _SignatureDialogState extends State<SignatureDialog> {
       actions: [
         TextButton(
           onPressed: _isSigning ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         ElevatedButton.icon(
           onPressed: _isSigning ? null : _handleSign,
@@ -235,7 +235,7 @@ class _SignatureDialogState extends State<SignatureDialog> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.check),
-          label: Text(_isSigning ? 'Signing…' : 'Sign'),
+          label: Text(_isSigning ? 'Firmando…' : 'Firmar'),
         ),
       ],
     );

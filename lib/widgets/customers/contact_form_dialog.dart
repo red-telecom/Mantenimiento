@@ -14,7 +14,7 @@ Future<CustomerContact?> showContactFormDialog(
   return showFormPopup<CustomerContact>(
     context,
     icon: existingContact == null ? Icons.person_add : Icons.edit,
-    title: existingContact == null ? 'Add Contact' : 'Edit Contact',
+    title: existingContact == null ? 'Añadir contacto' : 'Editar contacto',
     width: 480,
     builder: (ctx, scrollController) => _ContactFormContent(
       existingContact: existingContact,
@@ -92,7 +92,7 @@ class _ContactFormContentState extends State<_ContactFormContent> {
                 children: [
                   // Name field
                   StackedField(
-                    label: 'Name *',
+                    label: 'Nombre *',
                     child: TextFormField(
                       controller: _nameController,
                       decoration: const InputDecoration(
@@ -101,7 +101,7 @@ class _ContactFormContentState extends State<_ContactFormContent> {
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Name is required';
+                          return 'El nombre es obligatorio';
                         }
                         return null;
                       },
@@ -112,13 +112,13 @@ class _ContactFormContentState extends State<_ContactFormContent> {
 
                   // Title field
                   StackedField(
-                    label: 'Title / Role',
+                    label: 'Cargo / función',
                     child: TextFormField(
                       controller: _titleController,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.badge),
-                        hintText: 'e.g., Owner, Project Manager',
+                        hintText: 'p. ej., Propietario, Jefe de proyecto',
                       ),
                       textCapitalization: TextCapitalization.words,
                     ),
@@ -127,7 +127,7 @@ class _ContactFormContentState extends State<_ContactFormContent> {
 
                   // Phone field
                   StackedField(
-                    label: 'Phone',
+                    label: 'Teléfono',
                     child: TextFormField(
                       controller: _phoneController,
                       decoration: const InputDecoration(
@@ -139,7 +139,7 @@ class _ContactFormContentState extends State<_ContactFormContent> {
                         if (value != null && value.isNotEmpty) {
                           final phoneRegex = RegExp(r'^[0-9\s\-\(\)\+]+$');
                           if (!phoneRegex.hasMatch(value)) {
-                            return 'Invalid phone format';
+                            return 'Formato de teléfono no válido';
                           }
                         }
                         return null;
@@ -149,7 +149,7 @@ class _ContactFormContentState extends State<_ContactFormContent> {
                   const SizedBox(height: 16),
 
                   StackedField(
-                    label: 'Cell Phone',
+                    label: 'Móvil',
                     child: TextFormField(
                       controller: _mobilePhoneController,
                       decoration: const InputDecoration(
@@ -161,7 +161,7 @@ class _ContactFormContentState extends State<_ContactFormContent> {
                         if (value != null && value.isNotEmpty) {
                           final phoneRegex = RegExp(r'^[0-9\s\-\(\)\+]+$');
                           if (!phoneRegex.hasMatch(value)) {
-                            return 'Invalid phone format';
+                            return 'Formato de teléfono no válido';
                           }
                         }
                         return null;
@@ -172,7 +172,7 @@ class _ContactFormContentState extends State<_ContactFormContent> {
 
                   // Email field
                   StackedField(
-                    label: 'Email',
+                    label: 'Correo',
                     child: TextFormField(
                       controller: _emailController,
                       decoration: const InputDecoration(
@@ -186,7 +186,7 @@ class _ContactFormContentState extends State<_ContactFormContent> {
                             r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
                           );
                           if (!emailRegex.hasMatch(value)) {
-                            return 'Invalid email format';
+                            return 'Formato de correo no válido';
                           }
                         }
                         return null;
@@ -204,9 +204,9 @@ class _ContactFormContentState extends State<_ContactFormContent> {
                           _isPrimary = value ?? false;
                         });
                       },
-                      title: const Text('Set as Primary Contact'),
+                      title: const Text('Establecer como contacto principal'),
                       subtitle: const Text(
-                        'This will be the default contact for this customer',
+                        'Será el contacto predeterminado de este cliente',
                       ),
                       contentPadding: EdgeInsets.zero,
                     ),
@@ -217,7 +217,7 @@ class _ContactFormContentState extends State<_ContactFormContent> {
         ),
         FormPopupFooter(
           onSubmit: _saveContact,
-          submitLabel: 'Save',
+          submitLabel: 'Guardar',
         ),
       ],
     );

@@ -21,7 +21,7 @@ class AllWorkOrdersScreen extends StatefulWidget {
 }
 
 class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
-  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'USD');
+  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
   final _dateFmt = DateFormat.MMMd();
   WorkOrderStatus? _statusFilter;
 
@@ -31,19 +31,19 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
         context.watch<AuthProvider>().appUser?.currentWorkspaceId;
     if (workspaceId == null) {
       return const Scaffold(
-          body: Center(child: Text('No workspace selected.')));
+          body: Center(child: Text('No hay ningún espacio de trabajo seleccionado.')));
     }
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Work Orders'),
+        title: const Text('Órdenes de trabajo'),
         actions: [
           PopupMenuButton<WorkOrderStatus?>(
             icon: const Icon(Icons.filter_alt_outlined),
-            tooltip: 'Filter status',
+            tooltip: 'Filtrar estado',
             onSelected: (s) => setState(() => _statusFilter = s),
             itemBuilder: (_) => [
-              const PopupMenuItem(value: null, child: Text('All')),
+              const PopupMenuItem(value: null, child: Text('Todas')),
               for (final s in WorkOrderStatus.values)
                 PopupMenuItem(value: s, child: Text(s.label)),
             ],
@@ -56,7 +56,7 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
           if (snap.hasError) {
             return Center(
                 child: Text(UserFacingError.uiMessage(snap.error,
-                    action: 'load work orders')));
+                    action: 'cargar las órdenes de trabajo')));
           }
           if (!snap.hasData) {
             return const ListSkeleton();
@@ -66,7 +66,7 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
               : snap.data!.where((w) => w.status == _statusFilter).toList();
           if (filtered.isEmpty) {
             return const Center(
-                child: Text('No work orders yet.',
+                child: Text('Aún no hay órdenes de trabajo.',
                     style: TextStyle(color: AppColors.textTertiary)));
           }
           return ListView.separated(
@@ -142,7 +142,7 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
                               color: AppColors.info.withOpacity(0.12),
                               borderRadius: BorderRadius.circular(3),
                             ),
-                            child: const Text('Rental',
+                            child: const Text('Alquiler',
                                 style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,

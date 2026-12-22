@@ -8,6 +8,7 @@ import 'base_calendar_grid.dart';
 export 'base_calendar_grid.dart' show CalendarRange;
 import 'task_calendar_card.dart';
 import 'task_calendar_color_resolver.dart';
+import '../../utils/etiquetas.dart';
 
 /// Calendar view for displaying tasks on a calendar grid.
 ///
@@ -158,7 +159,7 @@ class _MonthlyCalendarWidgetState extends State<MonthlyCalendarWidget>
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'No tasks for this day',
+                          'No hay tareas para este día',
                           style: TextStyle(color: AppColors.textSecondary),
                         ),
                       ],
@@ -181,7 +182,7 @@ class _MonthlyCalendarWidgetState extends State<MonthlyCalendarWidget>
             bottom: 16,
             child: FloatingActionButton.small(
               onPressed: () => widget.onAddTaskForDate?.call(date),
-              tooltip: 'Add task',
+              tooltip: 'Añadir tarea',
               child: const Icon(Icons.add),
             ),
           ),
@@ -397,7 +398,7 @@ class _MonthlyCalendarWidgetState extends State<MonthlyCalendarWidget>
               child: GestureDetector(
                 onTap: () => widget.onShowMoreTasks?.call(date, tasksForDay),
                 child: Text(
-                  '+${tasksForDay.length - 5} more',
+                  '+${tasksForDay.length - 5} más',
                   style: TextStyle(
                     fontSize: 9,
                     color: Theme.of(context).colorScheme.primary,
@@ -489,19 +490,19 @@ class _MonthlyCalendarWidgetState extends State<MonthlyCalendarWidget>
       case 'working on it':
       case 'in_progress':
       case 'in progress':
-        return 'Working on it';
+        return 'En ello';
       case 'not_started':
       case 'not started':
-        return 'Not started';
+        return 'Sin empezar';
       case 'done':
       case 'complete':
       case 'completed':
-        return 'Done';
+        return 'Terminada';
       case 'stuck':
       case 'blocked':
-        return 'Stuck';
+        return 'Atascada';
       default:
-        return status.replaceAll('_', ' ');
+        return etiqueta(status);
     }
   }
 }

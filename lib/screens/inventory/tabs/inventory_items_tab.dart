@@ -5,6 +5,7 @@ import '../../../services/service_locator.dart';
 import '../../../theme/theme.dart';
 import '../../../widgets/common/list_skeleton.dart';
 import '../forms/inventory_item_form.dart';
+import '../../../utils/currency_utils.dart';
 
 /// Stock tab — lists every consumable / supply tracked in the workspace
 /// with on-hand qty, unit, reorder threshold, and a per-row action menu
@@ -31,10 +32,9 @@ class InventoryItemsTab extends StatelessWidget {
             if (items.isEmpty)
               const _EmptyState(
                 icon: Icons.inventory,
-                title: 'No inventory items yet',
+                title: 'Todavía no hay artículos en el inventario',
                 subtitle:
-                    'Add the consumables and supplies your crews use on jobs '
-                    '— drywall mud, plastic sheeting, antimicrobial, etc.',
+                    'Añade los consumibles y suministros que tus cuadrillas usan en los proyectos: conectores, bridas, fundas de empalme, etc.',
               )
             else
               ListView.separated(
@@ -52,7 +52,7 @@ class InventoryItemsTab extends StatelessWidget {
               child: FloatingActionButton.extended(
                 heroTag: 'inventory_items_fab',
                 icon: const Icon(Icons.add),
-                label: const Text('New item'),
+                label: const Text('Nuevo artículo'),
                 onPressed: () => _openForm(context, workspaceId, null),
               ),
             ),
@@ -92,7 +92,7 @@ class _ItemRow extends StatelessWidget {
           [
             _categoryLabel(item.category),
             if (item.sku != null && item.sku!.isNotEmpty) 'SKU ${item.sku}',
-            if (low) 'Below reorder',
+            if (low) 'Bajo el punto de reposición',
           ].join(' · '),
         ),
         trailing: Wrap(
@@ -108,7 +108,7 @@ class _ItemRow extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  '\$${item.unitCost.toStringAsFixed(2)} / ${item.unitOfMeasure}',
+                  '${importe(item.unitCost)} / ${item.unitOfMeasure}',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -123,8 +123,8 @@ class _ItemRow extends StatelessWidget {
                 }
               },
               itemBuilder: (_) => const [
-                PopupMenuItem(value: 'edit', child: Text('Edit')),
-                PopupMenuItem(value: 'delete', child: Text('Delete')),
+                PopupMenuItem(value: 'edit', child: Text('Editar')),
+                PopupMenuItem(value: 'delete', child: Text('Eliminar')),
               ],
             ),
           ],
@@ -137,36 +137,36 @@ class _ItemRow extends StatelessWidget {
 String _categoryLabel(String key) {
   switch (key) {
     case 'antimicrobial':
-      return 'Antimicrobial';
+      return 'Antimicrobiano';
     case 'ppe':
-      return 'PPE';
+      return 'EPI';
     case 'plastic_sheeting':
-      return 'Plastic sheeting';
+      return 'Láminas de plástico';
     case 'drywall':
-      return 'Drywall';
+      return 'Pladur';
     case 'lumber':
-      return 'Lumber';
+      return 'Madera';
     case 'fasteners':
-      return 'Fasteners';
+      return 'Tornillería';
     case 'cleaning':
-      return 'Cleaning';
+      return 'Limpieza';
     case 'tools_consumable':
-      return 'Tools (consumable)';
+      return 'Herramientas (consumibles)';
     default:
-      return 'Other';
+      return 'Otros';
   }
 }
 
 const inventoryCategoryOptions = <MapEntry<String, String>>[
-  MapEntry('antimicrobial', 'Antimicrobial'),
-  MapEntry('ppe', 'PPE'),
-  MapEntry('plastic_sheeting', 'Plastic sheeting'),
-  MapEntry('drywall', 'Drywall'),
-  MapEntry('lumber', 'Lumber'),
-  MapEntry('fasteners', 'Fasteners'),
-  MapEntry('cleaning', 'Cleaning'),
-  MapEntry('tools_consumable', 'Tools (consumable)'),
-  MapEntry('other', 'Other'),
+  MapEntry('antimicrobial', 'Antimicrobiano'),
+  MapEntry('ppe', 'EPI'),
+  MapEntry('plastic_sheeting', 'Láminas de plástico'),
+  MapEntry('drywall', 'Pladur'),
+  MapEntry('lumber', 'Madera'),
+  MapEntry('fasteners', 'Tornillería'),
+  MapEntry('cleaning', 'Limpieza'),
+  MapEntry('tools_consumable', 'Herramientas (consumibles)'),
+  MapEntry('other', 'Otros'),
 ];
 
 void _openForm(BuildContext context, String workspaceId, InventoryItem? item) {

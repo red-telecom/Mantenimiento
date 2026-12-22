@@ -199,10 +199,10 @@ class _PropertyAreaSelectorState extends State<PropertyAreaSelector> {
                         const SizedBox(width: 8),
                         Text(
                           _properties.isEmpty
-                              ? 'No properties available'
+                              ? 'No hay inmuebles disponibles'
                               : hasSelections
-                                  ? 'Change locations...'
-                                  : 'Link to property/area...',
+                                  ? 'Cambiar ubicaciones...'
+                                  : 'Vincular a inmueble/zona...',
                           style: TextStyle(
                             color: _properties.isEmpty
                                 ? AppColors.textTertiary
@@ -403,7 +403,7 @@ class _MultiLocationPickerSheetState
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
-                  'Select Locations',
+                  'Seleccionar ubicaciones',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
@@ -415,7 +415,7 @@ class _MultiLocationPickerSheetState
                   widget.onDone(_selectedPropertyIds, _selectedAreaIds);
                   Navigator.pop(context);
                 },
-                child: const Text('Done'),
+                child: const Text('Terminada'),
               ),
             ],
           ),
@@ -423,7 +423,7 @@ class _MultiLocationPickerSheetState
           // Search
           TextField(
             decoration: InputDecoration(
-              hintText: 'Search properties...',
+              hintText: 'Buscar inmuebles...',
               prefixIcon: const Icon(Icons.search, size: 20),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -439,7 +439,7 @@ class _MultiLocationPickerSheetState
           if (_selectedPropertyIds.isNotEmpty)
             ListTile(
               leading: Icon(Icons.clear, color: AppColors.error),
-              title: const Text('Clear all selections'),
+              title: const Text('Borrar toda la selección'),
               dense: true,
               onTap: () {
                 setState(() {
@@ -455,8 +455,8 @@ class _MultiLocationPickerSheetState
                 ? Center(
                     child: Text(
                       _searchQuery.isEmpty
-                          ? 'No properties available'
-                          : 'No matching properties',
+                          ? 'No hay inmuebles disponibles'
+                          : 'No hay inmuebles que coincidan',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
                   )
@@ -495,7 +495,7 @@ class _MultiLocationPickerSheetState
                               ),
                             ),
                             subtitle: property.floor != null
-                                ? Text('Floor: ${property.floor}')
+                                ? Text('Planta: ${property.floor}')
                                 : null,
                             controlAffinity: ListTileControlAffinity.trailing,
                           ),
@@ -512,7 +512,7 @@ class _MultiLocationPickerSheetState
                                     padding:
                                         const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                                     child: Text(
-                                      'Areas (optional):',
+                                      'Zonas (opcional):',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: AppColors.textSecondary,
@@ -574,7 +574,7 @@ class _MultiLocationPickerSheetState
                               padding: const EdgeInsets.only(
                                   left: 72, top: 4, bottom: 8),
                               child: Text(
-                                'No areas defined for this property',
+                                'No hay zonas definidas para este inmueble',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textTertiary,

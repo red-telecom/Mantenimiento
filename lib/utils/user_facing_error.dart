@@ -16,10 +16,10 @@ class UserFacingError {
       }
 
       if (error != null && _isConnectivityOrRefreshError(error)) {
-        return 'Unable to continue while offline. Reconnect and try again.';
+        return 'No se puede continuar sin conexión. Vuelve a conectarte e inténtalo de nuevo.';
       }
 
-      return 'There was a problem $action. Please try again.';
+      return 'Ha habido un problema al $action. Inténtalo de nuevo.';
     }
 
     if (error is UserFacingException) {
@@ -27,26 +27,26 @@ class UserFacingError {
     }
 
     if (error != null && _isConnectivityOrRefreshError(error)) {
-      return 'Unable to $action while offline. Reconnect and try again.';
+      return 'No se ha podido $action sin conexión. Vuelve a conectarte e inténtalo de nuevo.';
     }
 
-    return 'Unable to $action right now. Please try again.';
+    return 'No se ha podido $action en este momento. Inténtalo de nuevo.';
   }
 
   static String operationMessage(Object error, String operation) {
     if (_isConnectivityOrRefreshError(error)) {
-      return 'Unable to continue while offline. Reconnect and try again.';
+      return 'No se puede continuar sin conexión. Vuelve a conectarte e inténtalo de nuevo.';
     }
 
-    return 'There was a problem $operation. Please try again.';
+    return 'Ha habido un problema al $operation. Inténtalo de nuevo.';
   }
 
   static String projectLoadMessage(Object error) {
     if (_isConnectivityOrRefreshError(error)) {
-      return 'Unable to load this project while offline. Reconnect and try again.';
+      return 'No se ha podido cargar este proyecto sin conexión. Vuelve a conectarte e inténtalo de nuevo.';
     }
 
-    return 'Unable to load this project right now. Please try again.';
+    return 'No se ha podido cargar este proyecto en este momento. Inténtalo de nuevo.';
   }
 
   static bool _isConnectivityOrRefreshError(Object error) {

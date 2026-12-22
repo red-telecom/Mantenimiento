@@ -10,13 +10,13 @@ enum TimeEntryStatus {
   String get displayName {
     switch (this) {
       case TimeEntryStatus.draft:
-        return 'Draft';
+        return 'Borrador';
       case TimeEntryStatus.submitted:
-        return 'Submitted';
+        return 'Enviado';
       case TimeEntryStatus.approved:
-        return 'Approved';
+        return 'Aprobado';
       case TimeEntryStatus.rejected:
-        return 'Rejected';
+        return 'Rechazado';
     }
   }
 

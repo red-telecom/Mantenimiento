@@ -119,19 +119,18 @@ class _VendorPortalLoginScreenState extends State<VendorPortalLoginScreen> {
                 size: 48, color: AppColors.success),
           ),
           const SizedBox(height: 24),
-          const Text('Check Your Email',
+          const Text('Revisa tu correo',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           Text(
-            'If ${_emailController.text} is registered as a vendor contact, '
-            'a login link is on its way. The link expires in 1 hour.',
+            'Si ${_emailController.text} está registrado como contacto de contrata, te llegará un enlace de acceso. El enlace caduca en 1 hora.',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 14, color: AppColors.textTertiary),
           ),
           const SizedBox(height: 24),
           TextButton(
             onPressed: () => setState(() => _emailSent = false),
-            child: const Text('Use a different email'),
+            child: const Text('Usar otro correo'),
           ),
         ],
       );
@@ -144,12 +143,12 @@ class _VendorPortalLoginScreenState extends State<VendorPortalLoginScreen> {
           children: [
             const Icon(Icons.construction, size: 48, color: Color(0xFF0F766E)),
             const SizedBox(height: 16),
-            const Text('Vendor Portal',
+            const Text('Portal de contratas',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             const Text(
-              'Enter your email to respond to bids, work orders, and submit bills.',
+              'Introduce tu correo para responder a ofertas y órdenes de trabajo y enviar facturas.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: AppColors.textTertiary),
             ),
@@ -175,7 +174,7 @@ class _VendorPortalLoginScreenState extends State<VendorPortalLoginScreen> {
               const SizedBox(height: 16),
             ],
             StackedField(
-              label: 'Email Address',
+              label: 'Correo',
               child: TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
@@ -184,10 +183,10 @@ class _VendorPortalLoginScreenState extends State<VendorPortalLoginScreen> {
                   border: OutlineInputBorder(),
                 ),
                 validator: (v) {
-                  if (v == null || v.isEmpty) return 'Please enter your email';
+                  if (v == null || v.isEmpty) return 'Introduce tu correo';
                   if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
                       .hasMatch(v)) {
-                    return 'Please enter a valid email';
+                    return 'Introduce un correo válido';
                   }
                   return null;
                 },
@@ -211,7 +210,7 @@ class _VendorPortalLoginScreenState extends State<VendorPortalLoginScreen> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white),
                     )
-                  : const Text('Send Login Link',
+                  : const Text('Enviar enlace de acceso',
                       style:
                           TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ),
@@ -221,12 +220,12 @@ class _VendorPortalLoginScreenState extends State<VendorPortalLoginScreen> {
               children: [
                 TextButton(
                   onPressed: () => context.go('/portal'),
-                  child: const Text('Customer login'),
+                  child: const Text('Acceso de clientes'),
                 ),
                 const Text('·', style: TextStyle(color: AppColors.textTertiary)),
                 TextButton(
                   onPressed: () => context.go('/login'),
-                  child: const Text('Staff login'),
+                  child: const Text('Acceso del personal'),
                 ),
               ],
             ),

@@ -604,7 +604,7 @@ class _ProjectPropertiesTabState extends State<ProjectPropertiesTab> {
   }
 
   Widget _buildTableView(BuildContext context, List<Property> properties) {
-    final dateFormat = DateFormat('MMM d, yyyy');
+    final dateFormat = DateFormat('d MMM yyyy');
     final headerStyle = TableViewStyles.headerLabelStyle(context);
     const selectionColumnWidth = 40.0;
 
@@ -1554,7 +1554,7 @@ class _ProjectPropertiesTabState extends State<ProjectPropertiesTab> {
   }
 
   Widget _buildPropertyCard(BuildContext context, Property property) {
-    final dateFormat = DateFormat('MMM d');
+    final dateFormat = DateFormat('d MMM');
 
     return Card(
       clipBehavior: Clip.antiAlias,

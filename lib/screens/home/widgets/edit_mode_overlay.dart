@@ -169,7 +169,7 @@ class _ResizeChip extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             Text(
-              isHalf ? 'Half' : 'Full',
+              isHalf ? 'Medio' : 'Completo',
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,

@@ -29,6 +29,7 @@ import '../../widgets/table/table_column_schema.dart';
 import '../../widgets/table/table_header_cells_builder.dart';
 import '../../widgets/table/table_view_styles.dart';
 import '../../widgets/table/hover_action_row.dart';
+import '../../utils/etiquetas.dart';
 
 enum VehicleViewType { table, card }
 
@@ -669,8 +670,7 @@ class _VehicleListScreenState extends State<VehicleListScreen>
                 SizedBox(
                   width: _colW('status', _colStatus),
                   child: Text(
-                    vehicle.status[0].toUpperCase() +
-                        vehicle.status.substring(1),
+                    etiqueta(vehicle.status),
                     style: const TextStyle(fontSize: 13),
                   ),
                 ),
@@ -736,7 +736,7 @@ class _VehicleListScreenState extends State<VehicleListScreen>
                       label: 'Cost',
                       child: TextField(
                         controller: costController,
-                        decoration: const InputDecoration(prefixText: '\$ '),
+                        decoration: const InputDecoration(prefixText: '€ '),
                         keyboardType: TextInputType.number,
                       ),
                     ),

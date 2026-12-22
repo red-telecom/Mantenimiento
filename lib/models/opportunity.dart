@@ -16,12 +16,12 @@ enum OpportunityStage {
       };
 
   String get displayName => switch (this) {
-        OpportunityStage.newLead => 'New',
-        OpportunityStage.qualified => 'Qualified',
-        OpportunityStage.proposal => 'Proposal',
-        OpportunityStage.negotiation => 'Negotiation',
-        OpportunityStage.won => 'Won',
-        OpportunityStage.lost => 'Lost',
+        OpportunityStage.newLead => 'Nueva',
+        OpportunityStage.qualified => 'Cualificada',
+        OpportunityStage.proposal => 'Propuesta',
+        OpportunityStage.negotiation => 'Negociación',
+        OpportunityStage.won => 'Ganada',
+        OpportunityStage.lost => 'Perdido',
       };
 
   bool get isClosed =>

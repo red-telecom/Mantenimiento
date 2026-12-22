@@ -62,8 +62,8 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
   final _websiteController = TextEditingController();
 
   // Step 2: Classification
-  String _selectedCategory = 'Other';
-  String _selectedVendorType = 'Other';
+  String _selectedCategory = 'Otros';
+  String _selectedVendorType = 'Otros';
   List<CustomerTypeConfig> _vendorTypes = [];
   List<CustomerTypeConfig> _vendorCategories = [];
   dynamic _vendorTypeSub;
@@ -116,49 +116,49 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
 
   // Edit mode tab labels (5 tabs, no Review step)
   static const List<String> _editTabLabels = [
-    'Company Info',
-    'Classification',
-    'Contacts',
-    'Business Details',
-    'Subdivisions',
+    'Datos de la empresa',
+    'Clasificación',
+    'Contactos',
+    'Datos del negocio',
+    'Delegaciones',
   ];
 
   // Step configuration
   static const List<_StepConfig> _steps = [
     _StepConfig(
       number: 1,
-      title: 'Company Info',
-      subtitle: "Let's start with the company details",
+      title: 'Datos de la empresa',
+      subtitle: "Empecemos por los datos de la empresa",
       icon: Icons.business,
     ),
     _StepConfig(
       number: 2,
-      title: 'Classification',
-      subtitle: "What type of vendor is this?",
+      title: 'Clasificación',
+      subtitle: "¿Qué tipo de contrata es?",
       icon: Icons.category,
     ),
     _StepConfig(
       number: 3,
-      title: 'Contacts',
-      subtitle: "Who should we reach out to?",
+      title: 'Contactos',
+      subtitle: "¿Con quién debemos contactar?",
       icon: Icons.people,
     ),
     _StepConfig(
       number: 4,
-      title: 'Business Details',
-      subtitle: 'Address and payment information',
+      title: 'Datos del negocio',
+      subtitle: 'Dirección e información de pago',
       icon: Icons.location_on,
     ),
     _StepConfig(
       number: 5,
-      title: 'Subdivisions',
-      subtitle: 'Add office or service locations',
+      title: 'Delegaciones',
+      subtitle: 'Añade oficinas o centros de servicio',
       icon: Icons.store_outlined,
     ),
     _StepConfig(
       number: 6,
-      title: 'Review & Create',
-      subtitle: "Review the details before creating",
+      title: 'Revisar y crear',
+      subtitle: "Revisa los datos antes de crear",
       icon: Icons.check_circle,
     ),
   ];
@@ -266,7 +266,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'loading vendor'),
+              UserFacingError.uiMessage(e, action: 'cargar la contrata'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -386,7 +386,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
         if (_companyNameController.text.trim().isEmpty) {
           setState(() {
             _showFieldErrors = true;
-            _validationMessage = 'Company name is required';
+            _validationMessage = 'El nombre de la empresa es obligatorio';
           });
           _shakeController.forward(from: 0);
           return false;
@@ -404,7 +404,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
         if (_contacts.isEmpty) {
           setState(() {
             _showFieldErrors = true;
-            _validationMessage = 'Please add at least one contact';
+            _validationMessage = 'Añade al menos un contacto';
           });
           _shakeController.forward(from: 0);
           return false;
@@ -413,7 +413,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
         if (!hasPrimary) {
           setState(() {
             _showFieldErrors = true;
-            _validationMessage = 'Please set one contact as primary';
+            _validationMessage = 'Marca un contacto como principal';
           });
           _shakeController.forward(from: 0);
           return false;
@@ -524,7 +524,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
       final userId = authProvider.appUser?.id;
 
       if (workspaceId == null || userId == null) {
-        throw Exception('No workspace found');
+        throw Exception('No se ha encontrado ningún espacio de trabajo');
       }
 
       final vendor = Vendor(
@@ -609,8 +609,8 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
 
       if (mounted) {
         final msg = _pendingSubdivisions.isNotEmpty
-            ? 'Vendor and ${_pendingSubdivisions.length} subdivision${_pendingSubdivisions.length == 1 ? '' : 's'} created successfully!'
-            : 'Vendor created successfully!';
+            ? 'Se han creado la contrata y ${_pendingSubdivisions.length} ${_pendingSubdivisions.length == 1 ? 'delegación' : 'delegaciones'}'
+            : 'Contrata creada';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(msg), backgroundColor: AppColors.success),
         );
@@ -625,7 +625,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'creating vendor'),
+              UserFacingError.uiMessage(e, action: 'crear la contrata'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -646,7 +646,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
     if (_companyNameController.text.trim().isEmpty) {
       setState(() {
         _showFieldErrors = true;
-        _validationMessage = 'Company name is required';
+        _validationMessage = 'El nombre de la empresa es obligatorio';
       });
       _shakeController.forward(from: 0);
       return;
@@ -654,7 +654,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
     if (_contacts.isEmpty) {
       setState(() {
         _showFieldErrors = true;
-        _validationMessage = 'Please add at least one contact';
+        _validationMessage = 'Añade al menos un contacto';
       });
       _shakeController.forward(from: 0);
       return;
@@ -668,7 +668,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
     if (!_contacts.any((c) => c.isPrimary && c.isActive)) {
       setState(() {
         _showFieldErrors = true;
-        _validationMessage = 'Please set one contact as primary';
+        _validationMessage = 'Marca un contacto como principal';
       });
       _shakeController.forward(from: 0);
       return;
@@ -735,7 +735,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Vendor updated successfully'),
+            content: const Text('Contrata actualizada'),
             backgroundColor: AppColors.success,
           ),
         );
@@ -745,7 +745,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
     } catch (e) {
       if (mounted) {
         _showValidationError(
-          UserFacingError.uiMessage(e, action: 'saving vendor'),
+          UserFacingError.uiMessage(e, action: 'guardar la contrata'),
         );
       }
     } finally {
@@ -768,13 +768,13 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
   Future<bool> _addOrUpdateContact({required bool promptForPrimary}) async {
     final name = _contactNameController.text.trim();
     if (name.isEmpty) {
-      _showValidationError('Contact name is required');
+      _showValidationError('El nombre del contacto es obligatorio');
       return false;
     }
 
     final email = _contactEmailController.text.trim();
     if (email.isNotEmpty && !_isValidEmail(email)) {
-      _showValidationError('Please enter a valid email address');
+      _showValidationError('Introduce un correo válido');
       return false;
     }
 
@@ -1041,7 +1041,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                 widget.onCancel?.call();
                 Navigator.of(context).pop();
               },
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             const Spacer(),
             AnimatedBuilder(
@@ -1064,7 +1064,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                         ),
                       )
                     : const Icon(Icons.check),
-                label: const Text('Save Changes'),
+                label: const Text('Guardar cambios'),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.xl,
@@ -1211,7 +1211,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
             TextButton.icon(
               onPressed: _previousStep,
               icon: const Icon(Icons.chevron_left),
-              label: const Text('Back'),
+              label: const Text('Atrás'),
             )
           else
             TextButton(
@@ -1219,7 +1219,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                 widget.onCancel?.call();
                 Navigator.of(context).pop();
               },
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
           const Spacer(),
           // Next/Create button
@@ -1248,7 +1248,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                           : Icons.arrow_forward,
                     ),
               label: Text(
-                _currentStep == _totalSteps - 1 ? 'Create Vendor' : 'Next',
+                _currentStep == _totalSteps - 1 ? 'Crear contrata' : 'Siguiente',
               ),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(
@@ -1275,27 +1275,27 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
         children: [
           if (_currentStep == 0) _buildValidationBanner(),
           // Company Name
-          _buildFieldLabel('Company Name', required: true),
+          _buildFieldLabel('Nombre de la empresa', required: true),
           const SizedBox(height: 8),
           TextFormField(
             controller: _companyNameController,
             onChanged: (_) => _clearValidationErrors(),
             decoration: InputDecoration(
-              hintText: 'Enter company name',
+              hintText: 'Introduce el nombre de la empresa',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.business),
-              errorText: nameEmpty ? 'Company name is required' : null,
+              errorText: nameEmpty ? 'El nombre de la empresa es obligatorio' : null,
             ),
           ),
           const SizedBox(height: 20),
 
           // DBA
-          _buildFieldLabel('DBA (Doing Business As)', required: false),
+          _buildFieldLabel('Nombre comercial', required: false),
           const SizedBox(height: 8),
           TextFormField(
             controller: _dbaController,
             decoration: const InputDecoration(
-              hintText: 'Enter DBA name if different',
+              hintText: 'Introduce el nombre comercial si es distinto',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.badge),
             ),
@@ -1309,12 +1309,12 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('Business Phone', required: false),
+                    _buildFieldLabel('Teléfono de la empresa', required: false),
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: _businessPhoneController,
                       decoration: const InputDecoration(
-                        hintText: 'Main phone number',
+                        hintText: 'Teléfono principal',
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.phone),
                       ),
@@ -1328,12 +1328,12 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('Business Email', required: false),
+                    _buildFieldLabel('Correo de la empresa', required: false),
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: _businessEmailController,
                       decoration: const InputDecoration(
-                        hintText: 'Main email address',
+                        hintText: 'Correo principal',
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.email),
                       ),
@@ -1347,7 +1347,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
           const SizedBox(height: 20),
 
           // Website
-          _buildFieldLabel('Website', required: false),
+          _buildFieldLabel('Sitio web', required: false),
           const SizedBox(height: 8),
           TextFormField(
             controller: _websiteController,
@@ -1372,7 +1372,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Vendor Type
-          _buildFieldLabel('Vendor Type', required: true),
+          _buildFieldLabel('Tipo de contrata', required: true),
           const SizedBox(height: 8),
           Builder(
             builder: (context) {
@@ -1390,7 +1390,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                   if (!hasType && _selectedVendorType.isNotEmpty)
                     DropdownMenuItem(
                       value: _selectedVendorType,
-                      child: Text('$_selectedVendorType (removed)'),
+                      child: Text('$_selectedVendorType (eliminado)'),
                     ),
                   ..._vendorTypes.map(
                     (t) => DropdownMenuItem(value: t.name, child: Text(t.name)),
@@ -1407,7 +1407,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
           const SizedBox(height: 20),
 
           // Category
-          _buildFieldLabel('Category', required: true),
+          _buildFieldLabel('Categoría', required: true),
           const SizedBox(height: 8),
           Builder(
             builder: (context) {
@@ -1425,7 +1425,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                   if (!hasCat && _selectedCategory.isNotEmpty)
                     DropdownMenuItem(
                       value: _selectedCategory,
-                      child: Text('$_selectedCategory (removed)'),
+                      child: Text('$_selectedCategory (eliminada)'),
                     ),
                   ..._vendorCategories.map(
                     (c) => DropdownMenuItem(value: c.name, child: Text(c.name)),
@@ -1469,7 +1469,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        _isEditingContact ? 'Edit Contact' : 'Add Contact',
+                        _isEditingContact ? 'Editar contacto' : 'Añadir contacto',
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
@@ -1485,7 +1485,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                             borderRadius: BorderRadius.circular(AppRadius.xs),
                           ),
                           child: Text(
-                            'Required',
+                            'Obligatorio',
                             style: TextStyle(
                               fontSize: 11,
                               color: AppColors.warningDark,
@@ -1498,11 +1498,11 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Name *',
+                    label: 'Nombre *',
                     child: TextFormField(
                       controller: _contactNameController,
                       decoration: const InputDecoration(
-                        hintText: 'Contact name',
+                        hintText: 'Nombre del contacto',
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.person),
                       ),
@@ -1510,11 +1510,11 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                   ),
                   const SizedBox(height: 12),
                   StackedField(
-                    label: 'Title / Role',
+                    label: 'Cargo / función',
                     child: TextFormField(
                       controller: _contactTitleController,
                       decoration: const InputDecoration(
-                        hintText: 'e.g., Sales Rep, Account Manager',
+                        hintText: 'p. ej., Comercial, gestor de cuenta',
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.work),
                       ),
@@ -1522,7 +1522,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                   ),
                   const SizedBox(height: 12),
                   StackedField(
-                    label: 'Email',
+                    label: 'Correo',
                     child: TextFormField(
                       controller: _contactEmailController,
                       keyboardType: TextInputType.emailAddress,
@@ -1535,7 +1535,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                   ),
                   const SizedBox(height: 12),
                   StackedField(
-                    label: 'Office Phone',
+                    label: 'Teléfono de oficina',
                     child: TextFormField(
                       controller: _contactPhoneController,
                       keyboardType: TextInputType.phone,
@@ -1548,7 +1548,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                   ),
                   const SizedBox(height: 12),
                   StackedField(
-                    label: 'Cell Phone',
+                    label: 'Móvil',
                     child: TextFormField(
                       controller: _contactMobileController,
                       keyboardType: TextInputType.phone,
@@ -1566,7 +1566,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                       if (_isEditingContact)
                         TextButton(
                           onPressed: _clearContactForm,
-                          child: const Text('Cancel'),
+                          child: const Text('Cancelar'),
                         ),
                       const SizedBox(width: 8),
                       FilledButton.icon(
@@ -1575,7 +1575,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                         },
                         icon: Icon(_isEditingContact ? Icons.save : Icons.add),
                         label: Text(
-                          _isEditingContact ? 'Update Contact' : 'Add Contact',
+                          _isEditingContact ? 'Actualizar contacto' : 'Añadir contacto',
                         ),
                       ),
                     ],
@@ -1591,14 +1591,14 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
             Row(
               children: [
                 Text(
-                  'Contacts (${_contacts.length})',
+                  'Contactos (${_contacts.length})',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const Spacer(),
                 Text(
-                  '★ = Primary Contact',
+                  '★ = Contacto principal',
                   style: TextStyle(
                     fontSize: 12,
                     color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
@@ -1641,7 +1641,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                             borderRadius: BorderRadius.circular(AppRadius.xs),
                           ),
                           child: Text(
-                            'Primary',
+                            'Principal',
                             style: TextStyle(
                               fontSize: 10,
                               color: AppColors.warningDark,
@@ -1685,7 +1685,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                             children: [
                               Icon(Icons.star, size: 18),
                               SizedBox(width: 8),
-                              Text('Set as Primary'),
+                              Text('Marcar como principal'),
                             ],
                           ),
                         ),
@@ -1695,7 +1695,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                           children: [
                             Icon(Icons.edit, size: 18),
                             SizedBox(width: 8),
-                            Text('Edit'),
+                            Text('Editar'),
                           ],
                         ),
                       ),
@@ -1710,7 +1710,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'Delete',
+                              'Eliminar',
                               style: TextStyle(color: AppColors.error),
                             ),
                           ],
@@ -1750,20 +1750,20 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
         children: [
           // Address Section
           Text(
-            'Address',
+            'Dirección',
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           StackedField(
-            label: 'Street Address',
+            label: 'Calle y número',
             child: Column(
               children: [
                 TextFormField(
                   controller: _addressController,
                   decoration: const InputDecoration(
-                    hintText: 'Start typing to search addresses...',
+                    hintText: 'Empieza a escribir para buscar direcciones...',
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.location_on),
                   ),
@@ -1784,7 +1784,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                         SizedBox(width: 10),
-                        Text('Searching addresses...'),
+                        Text('Buscando direcciones...'),
                       ],
                     ),
                   ),
@@ -1832,7 +1832,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
               Expanded(
                 flex: 2,
                 child: StackedField(
-                  label: 'City',
+                  label: 'Localidad',
                   child: TextFormField(
                     controller: _cityController,
                     decoration: const InputDecoration(
@@ -1844,7 +1844,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
               const SizedBox(width: 12),
               Expanded(
                 child: StackedField(
-                  label: 'State',
+                  label: 'Provincia',
                   child: TextFormField(
                     controller: _stateController,
                     decoration: const InputDecoration(
@@ -1873,7 +1873,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
               Expanded(
                 flex: 2,
                 child: StackedField(
-                  label: 'Country',
+                  label: 'País',
                   child: DropdownButtonFormField<String>(
                     borderRadius: AppRadius.cardRadius,
                     value: _selectedCountry,
@@ -1906,7 +1906,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
 
           // Payment Info Section
           Text(
-            'Payment Information',
+            'Información de pago',
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -1916,7 +1916,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
             children: [
               Expanded(
                 child: StackedField(
-                  label: 'Tax ID / EIN',
+                  label: 'NIF / CIF',
                   child: TextFormField(
                     controller: _taxIdController,
                     decoration: const InputDecoration(
@@ -1930,11 +1930,11 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
               const SizedBox(width: 12),
               Expanded(
                 child: StackedField(
-                  label: 'Our Account #',
+                  label: 'Nuestro n.º de cuenta',
                   child: TextFormField(
                     controller: _accountNumberController,
                     decoration: const InputDecoration(
-                      hintText: 'Your account number with them',
+                      hintText: 'Tu número de cuenta con ellos',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.account_circle),
                     ),
@@ -1945,7 +1945,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
           ),
           const SizedBox(height: 12),
           StackedField(
-            label: 'Payment Terms',
+            label: 'Condiciones de pago',
             child: DropdownButtonFormField<PaymentTerms>(
               borderRadius: AppRadius.cardRadius,
               value: _selectedPaymentTerms,
@@ -1956,7 +1956,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
               items: [
                 const DropdownMenuItem<PaymentTerms>(
                   value: null,
-                  child: Text('Not specified'),
+                  child: Text('Sin especificar'),
                 ),
                 ...PaymentTerms.values.map((terms) {
                   return DropdownMenuItem(
@@ -1974,9 +1974,9 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
 
           // Preferred Vendor
           CheckboxListTile(
-            title: const Text('Preferred Vendor'),
+            title: const Text('Contrata preferente'),
             subtitle: const Text(
-              'Mark this vendor as preferred for their category',
+              'Marcar esta contrata como preferente en su categoría',
             ),
             value: _isPreferred,
             onChanged: (value) {
@@ -1988,12 +1988,12 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
           const SizedBox(height: 16),
 
           // Notes
-          _buildFieldLabel('Notes', required: false),
+          _buildFieldLabel('Notas', required: false),
           const SizedBox(height: 8),
           TextFormField(
             controller: _notesController,
             decoration: const InputDecoration(
-              hintText: 'Add any internal notes about this vendor...',
+              hintText: 'Añade notas internas sobre esta contrata...',
               border: OutlineInputBorder(),
             ),
             maxLines: 3,
@@ -2013,7 +2013,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'You can add subdivisions now or later from the vendor detail page.',
+            'Puedes añadir delegaciones ahora o más adelante desde la ficha de la contrata.',
             style: TextStyle(
               fontSize: 13,
               color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
@@ -2031,7 +2031,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                 onRemove: () =>
                     setState(() => _pendingSubdivisions.removeAt(entry.key)),
                 removeIcon: Icons.close,
-                removeTooltip: 'Remove',
+                removeTooltip: 'Quitar',
               ),
             ),
             const SizedBox(height: 12),
@@ -2041,7 +2041,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
             child: OutlinedButton.icon(
               onPressed: () => _showAddSubdivisionDialog(isCreateMode: true),
               icon: const Icon(Icons.add_business_outlined, size: 18),
-              label: const Text('Add Subdivision'),
+              label: const Text('Añadir delegación'),
             ),
           ),
         ],
@@ -2074,7 +2074,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                     onEdit: () => _showEditExistingSubdivision(sub),
                     onRemove: () => _archiveSubdivision(sub),
                     removeIcon: Icons.archive_outlined,
-                    removeTooltip: 'Archive',
+                    removeTooltip: 'Archivar',
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -2085,7 +2085,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                   onPressed: () =>
                       _showAddSubdivisionDialog(isCreateMode: false),
                   icon: const Icon(Icons.add_business_outlined, size: 18),
-                  label: const Text('Add Subdivision'),
+                  label: const Text('Añadir delegación'),
                 ),
               ),
             ],
@@ -2104,7 +2104,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
             Icon(Icons.store_outlined, size: 48, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45)),
             const SizedBox(height: 12),
             Text(
-              'No subdivisions yet',
+              'Aún no hay delegaciones',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -2113,7 +2113,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
             ),
             const SizedBox(height: 4),
             Text(
-              'Add offices or service locations for this vendor.',
+              'Añade oficinas o centros de servicio de esta contrata.',
               style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45)),
             ),
           ],
@@ -2184,7 +2184,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
             IconButton(
               icon: const Icon(Icons.edit_outlined, size: 18),
               onPressed: onEdit,
-              tooltip: 'Edit',
+              tooltip: 'Editar',
               visualDensity: VisualDensity.compact,
             ),
             IconButton(
@@ -2272,14 +2272,14 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Archive Subdivision'),
+        title: const Text('Archivar delegación'),
         content: Text(
-          'Are you sure you want to archive "${subdivision.name}"?',
+          '¿Seguro que quieres archivar «${subdivision.name}»?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () async {
@@ -2287,7 +2287,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
               await _subdivisionService.deleteSubdivision(subdivision.id);
             },
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Archive'),
+            child: const Text('Archivar'),
           ),
         ],
       ),
@@ -2366,7 +2366,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                'Preferred',
+                                'Preferida',
                                 style: TextStyle(
                                   color: AppColors.warningDark,
                                   fontWeight: FontWeight.w600,
@@ -2383,7 +2383,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                   // Classification Section
                   _buildReviewSection(
                     icon: Icons.category,
-                    title: 'Classification',
+                    title: 'Clasificación',
                     content: '$_selectedVendorType • $_selectedCategory',
                   ),
                   const SizedBox(height: 16),
@@ -2391,9 +2391,9 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                   // Contacts Section
                   _buildReviewSection(
                     icon: Icons.people,
-                    title: 'Contacts (${_contacts.length})',
+                    title: 'Contactos (${_contacts.length})',
                     content: _contacts.isEmpty
-                        ? 'No contacts added'
+                        ? 'No se han añadido contactos'
                         : _contacts
                               .map((c) {
                                 final info = [
@@ -2416,7 +2416,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                     const SizedBox(height: 16),
                     _buildReviewSection(
                       icon: Icons.location_on,
-                      title: 'Address',
+                      title: 'Dirección',
                       content: [
                         _addressController.text,
                         [
@@ -2436,14 +2436,14 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                     const SizedBox(height: 16),
                     _buildReviewSection(
                       icon: Icons.payment,
-                      title: 'Payment Info',
+                      title: 'Datos de pago',
                       content: [
                         if (_selectedPaymentTerms != null)
-                          'Terms: ${_selectedPaymentTerms!.displayName}',
+                          'Condiciones: ${_selectedPaymentTerms!.displayName}',
                         if (_taxIdController.text.isNotEmpty)
-                          'Tax ID: ${_taxIdController.text}',
+                          'NIF: ${_taxIdController.text}',
                         if (_accountNumberController.text.isNotEmpty)
-                          'Account #: ${_accountNumberController.text}',
+                          'N.º de cuenta: ${_accountNumberController.text}',
                       ].join('\n'),
                     ),
                   ],
@@ -2453,7 +2453,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                     const SizedBox(height: 16),
                     _buildReviewSection(
                       icon: Icons.store_outlined,
-                      title: 'Subdivisions (${_pendingSubdivisions.length})',
+                      title: 'Subdivisiones (${_pendingSubdivisions.length})',
                       content: _pendingSubdivisions
                           .map((s) {
                             final addr = s.fullAddress;
@@ -2470,7 +2470,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                     const SizedBox(height: 16),
                     _buildReviewSection(
                       icon: Icons.notes,
-                      title: 'Notes',
+                      title: 'Notas',
                       content: _notesController.text,
                     ),
                   ],
@@ -2483,7 +2483,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
           // Edit hint
           Center(
             child: Text(
-              'Click "Back" to make any changes before creating',
+              'Pulsa «Atrás» para hacer cambios antes de crear',
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
                 fontStyle: FontStyle.italic,

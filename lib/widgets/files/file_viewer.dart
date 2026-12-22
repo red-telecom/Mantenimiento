@@ -91,7 +91,7 @@ class _FileViewerState extends State<FileViewer> {
     );
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not start download')),
+        const SnackBar(content: Text('No se ha podido iniciar la descarga')),
       );
     }
   }
@@ -109,13 +109,13 @@ class _FileViewerState extends State<FileViewer> {
       if (!mounted) return;
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Shareable link copied (valid for 7 days)'),
+          content: Text('Enlace para compartir copiado (válido durante 7 días)'),
         ),
       );
     } catch (e) {
       if (!mounted) return;
       messenger.showSnackBar(
-        SnackBar(content: Text('Could not create share link: $e')),
+        SnackBar(content: Text('No se ha podido crear el enlace para compartir: $e')),
       );
     }
   }
@@ -256,7 +256,7 @@ class _FileViewerState extends State<FileViewer> {
             ElevatedButton.icon(
               onPressed: _download,
               icon: const Icon(Icons.open_in_new),
-              label: const Text('Open original'),
+              label: const Text('Abrir original'),
             ),
           ],
         ),
@@ -310,11 +310,11 @@ class _FileViewerState extends State<FileViewer> {
             IconButton(
               color: Colors.white,
               icon: const Icon(Icons.close),
-              tooltip: 'Close',
+              tooltip: 'Cerrar',
               onPressed: () => Navigator.of(context).maybePop(),
             ),
             Text(
-              '${_index + 1} of ${_files.length}',
+              '${_index + 1} de ${_files.length}',
               style: const TextStyle(color: Colors.white, fontSize: 13),
             ),
             const Spacer(),
@@ -322,19 +322,19 @@ class _FileViewerState extends State<FileViewer> {
               IconButton(
                 color: Colors.white,
                 icon: const Icon(Icons.info_outline),
-                tooltip: 'Details',
+                tooltip: 'Detalles',
                 onPressed: _openDetails,
               ),
             IconButton(
               color: Colors.white,
               icon: const Icon(Icons.link),
-              tooltip: 'Copy link',
+              tooltip: 'Copiar enlace',
               onPressed: _copyLink,
             ),
             IconButton(
               color: Colors.white,
               icon: const Icon(Icons.download),
-              tooltip: 'Download',
+              tooltip: 'Descargar',
               onPressed: _download,
             ),
             _buildOverflow(),
@@ -379,14 +379,14 @@ class _FileViewerState extends State<FileViewer> {
             value: 'edit',
             child: ListTile(
               leading: Icon(Icons.brush),
-              title: Text('Mark up'),
+              title: Text('Anotar'),
             ),
           ),
         const PopupMenuItem(
           value: 'delete',
           child: ListTile(
             leading: Icon(Icons.delete, color: AppColors.error),
-            title: Text('Delete', style: TextStyle(color: AppColors.error)),
+            title: Text('Eliminar', style: TextStyle(color: AppColors.error)),
           ),
         ),
       ],
@@ -397,19 +397,19 @@ class _FileViewerState extends State<FileViewer> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete file?'),
+        title: const Text('¿Eliminar el archivo?'),
         content: Text(
-          'This will permanently remove "${_current.fileName}". This cannot be undone.',
+          'Se eliminará de forma permanente «${_current.fileName}». No se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -431,7 +431,7 @@ class _FileViewerState extends State<FileViewer> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not delete: $e'),
+          content: Text('No se ha podido eliminar: $e'),
           backgroundColor: AppColors.error,
         ),
       );

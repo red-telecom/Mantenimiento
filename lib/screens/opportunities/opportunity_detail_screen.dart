@@ -11,6 +11,7 @@ import '../../services/supabase/opportunity_service.dart';
 import '../../theme/theme.dart';
 import '../../utils/project_terminology.dart';
 import '../../widgets/common/async_state_view.dart';
+import '../../utils/currency_utils.dart';
 
 class OpportunityDetailScreen extends StatefulWidget {
   final String opportunityId;
@@ -278,7 +279,7 @@ class _SummaryCard extends StatelessWidget {
               children: [
                 Chip(label: Text(opp.stage.displayName)),
                 const Spacer(),
-                Text('\$${opp.estimatedValue.toStringAsFixed(0)} '
+                Text('${importe(opp.estimatedValue, 0)} '
                     '· ${opp.probability}%'),
               ],
             ),

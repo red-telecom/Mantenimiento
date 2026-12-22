@@ -313,7 +313,7 @@ class AuthProvider with ChangeNotifier {
       // User cancelled the OAuth flow
       if (result == null) {
         _isLoading = false;
-        _errorMessage = 'Google sign-in was cancelled';
+        _errorMessage = 'Se ha cancelado el inicio de sesión con Google';
         notifyListeners();
         return;
       }
@@ -337,7 +337,7 @@ class AuthProvider with ChangeNotifier {
 
       final userId = _currentUserId;
       if (userId == null || _appUser == null) {
-        throw Exception('User not authenticated');
+        throw Exception('Usuario no autenticado');
       }
 
       await supabase.Supabase.instance.client

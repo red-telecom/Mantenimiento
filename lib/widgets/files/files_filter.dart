@@ -36,10 +36,10 @@ enum FileTypeFilter {
 extension FileTypeFilterLabel on FileTypeFilter {
   String get label => switch (this) {
         FileTypeFilter.pdf => 'PDF',
-        FileTypeFilter.image => 'Image',
-        FileTypeFilter.video => 'Video',
-        FileTypeFilter.document => 'Document',
-        FileTypeFilter.other => 'Other',
+        FileTypeFilter.image => 'Imagen',
+        FileTypeFilter.video => 'Vídeo',
+        FileTypeFilter.document => 'Documento',
+        FileTypeFilter.other => 'Otros',
       };
 
   IconData get icon => switch (this) {
@@ -66,10 +66,10 @@ enum DateRangeFilter { today, thisWeek, thisMonth, last90Days }
 
 extension DateRangeFilterLabel on DateRangeFilter {
   String get label => switch (this) {
-        DateRangeFilter.today => 'Today',
-        DateRangeFilter.thisWeek => 'This week',
-        DateRangeFilter.thisMonth => 'This month',
-        DateRangeFilter.last90Days => 'Last 90 days',
+        DateRangeFilter.today => 'Hoy',
+        DateRangeFilter.thisWeek => 'Esta semana',
+        DateRangeFilter.thisMonth => 'Este mes',
+        DateRangeFilter.last90Days => 'Últimos 90 días',
       };
 
   bool matches(DateTime uploaded) {
@@ -241,10 +241,10 @@ class _FilesFilterSheetState extends State<_FilesFilterSheet> {
                   TextButton(
                     onPressed: () =>
                         setState(() => _draft = FilesFilter.empty),
-                    child: const Text('Clear all'),
+                    child: const Text('Borrar todo'),
                   ),
                   const Text(
-                    'Filters',
+                    'Filtros',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -252,7 +252,7 @@ class _FilesFilterSheetState extends State<_FilesFilterSheet> {
                   ),
                   FilledButton(
                     onPressed: () => Navigator.pop(context, _draft),
-                    child: const Text('Apply'),
+                    child: const Text('Aplicar'),
                   ),
                 ],
               ),
@@ -265,7 +265,7 @@ class _FilesFilterSheetState extends State<_FilesFilterSheet> {
                     const EdgeInsets.symmetric(horizontal: AppSpacing.base, vertical: AppSpacing.sm),
                 children: [
                   _section(
-                    title: 'Customer',
+                    title: 'Cliente',
                     icon: Icons.business_outlined,
                     hasValue: _draft.customerId != null,
                     subtitle: _draft.customerId != null
@@ -273,8 +273,8 @@ class _FilesFilterSheetState extends State<_FilesFilterSheet> {
                                 .where((c) => c.id == _draft.customerId)
                                 .firstOrNull
                                 ?.businessDisplayName ??
-                            'Selected'
-                        : 'All',
+                            'Seleccionados'
+                        : 'Todas',
                     child: SearchableFilterChips(
                       items: widget.customers
                           .map((c) => (
@@ -287,12 +287,12 @@ class _FilesFilterSheetState extends State<_FilesFilterSheet> {
                           _draft = _draft.copyWith(customerId: () => null)),
                       onItemSelected: (id) => setState(() =>
                           _draft = _draft.copyWith(customerId: () => id)),
-                      searchHint: 'Search customers...',
+                      searchHint: 'Buscar clientes...',
                     ),
                   ),
                   const SizedBox(height: 12),
                   _section(
-                    title: 'Vendor',
+                    title: 'Contrata',
                     icon: Icons.local_shipping_outlined,
                     hasValue: _draft.vendorId != null,
                     subtitle: _draft.vendorId != null
@@ -300,8 +300,8 @@ class _FilesFilterSheetState extends State<_FilesFilterSheet> {
                                 .where((v) => v.id == _draft.vendorId)
                                 .firstOrNull
                                 ?.companyName ??
-                            'Selected'
-                        : 'All',
+                            'Seleccionados'
+                        : 'Todas',
                     child: SearchableFilterChips(
                       items: widget.vendors
                           .map((v) => (
@@ -314,12 +314,12 @@ class _FilesFilterSheetState extends State<_FilesFilterSheet> {
                           _draft = _draft.copyWith(vendorId: () => null)),
                       onItemSelected: (id) => setState(() =>
                           _draft = _draft.copyWith(vendorId: () => id)),
-                      searchHint: 'Search vendors...',
+                      searchHint: 'Buscar contratas...',
                     ),
                   ),
                   const SizedBox(height: 12),
                   _section(
-                    title: 'Project',
+                    title: 'Proyecto',
                     icon: Icons.folder_outlined,
                     hasValue: _draft.projectId != null,
                     subtitle: _draft.projectId != null
@@ -327,8 +327,8 @@ class _FilesFilterSheetState extends State<_FilesFilterSheet> {
                                 .where((p) => p.id == _draft.projectId)
                                 .firstOrNull
                                 ?.name ??
-                            'Selected'
-                        : 'All',
+                            'Seleccionados'
+                        : 'Todas',
                     child: SearchableFilterChips(
                       items: widget.projects
                           .map((p) => (
@@ -341,12 +341,12 @@ class _FilesFilterSheetState extends State<_FilesFilterSheet> {
                           _draft = _draft.copyWith(projectId: () => null)),
                       onItemSelected: (id) => setState(() =>
                           _draft = _draft.copyWith(projectId: () => id)),
-                      searchHint: 'Search projects...',
+                      searchHint: 'Buscar proyectos...',
                     ),
                   ),
                   const SizedBox(height: 12),
                   _section(
-                    title: 'Tag',
+                    title: 'Etiqueta',
                     icon: Icons.label_outline,
                     hasValue: _draft.tagId != null,
                     subtitle: _draft.tagId != null
@@ -354,8 +354,8 @@ class _FilesFilterSheetState extends State<_FilesFilterSheet> {
                                 .where((t) => t.id == _draft.tagId)
                                 .firstOrNull
                                 ?.name ??
-                            'Selected'
-                        : 'All',
+                            'Seleccionados'
+                        : 'Todas',
                     child: SearchableFilterChips(
                       items: widget.tags
                           .map((t) => (
@@ -368,21 +368,21 @@ class _FilesFilterSheetState extends State<_FilesFilterSheet> {
                           _draft = _draft.copyWith(tagId: () => null)),
                       onItemSelected: (id) => setState(() =>
                           _draft = _draft.copyWith(tagId: () => id)),
-                      searchHint: 'Search tags...',
+                      searchHint: 'Buscar etiquetas...',
                     ),
                   ),
                   const SizedBox(height: 12),
                   _section(
-                    title: 'File type',
+                    title: 'Tipo de archivo',
                     icon: Icons.category_outlined,
                     hasValue: _draft.fileType != null,
-                    subtitle: _draft.fileType?.label ?? 'All',
+                    subtitle: _draft.fileType?.label ?? 'Todas',
                     child: Wrap(
                       spacing: 8,
                       runSpacing: 4,
                       children: [
                         ChoiceChip(
-                          label: const Text('All'),
+                          label: const Text('Todas'),
                           selected: _draft.fileType == null,
                           onSelected: (_) => setState(() =>
                               _draft = _draft.copyWith(fileType: () => null)),
@@ -401,16 +401,16 @@ class _FilesFilterSheetState extends State<_FilesFilterSheet> {
                   ),
                   const SizedBox(height: 12),
                   _section(
-                    title: 'Date uploaded',
+                    title: 'Fecha de subida',
                     icon: Icons.event_outlined,
                     hasValue: _draft.dateRange != null,
-                    subtitle: _draft.dateRange?.label ?? 'Any time',
+                    subtitle: _draft.dateRange?.label ?? 'Cualquier fecha',
                     child: Wrap(
                       spacing: 8,
                       runSpacing: 4,
                       children: [
                         ChoiceChip(
-                          label: const Text('Any time'),
+                          label: const Text('Cualquier fecha'),
                           selected: _draft.dateRange == null,
                           onSelected: (_) => setState(() => _draft =
                               _draft.copyWith(dateRange: () => null)),

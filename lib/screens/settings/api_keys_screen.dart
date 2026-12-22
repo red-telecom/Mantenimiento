@@ -22,7 +22,7 @@ class ApiKeysScreen extends StatefulWidget {
 
 class _ApiKeysScreenState extends State<ApiKeysScreen> {
   final _service = ApiKeyService();
-  static final _dateFormat = DateFormat('MMM d, yyyy');
+  static final _dateFormat = DateFormat('d MMM yyyy');
 
   List<WorkspaceApiKey> _keys = const [];
   bool _loading = true;
@@ -57,7 +57,7 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = UserFacingError.uiMessage(e, action: 'load API keys');
+        _error = UserFacingError.uiMessage(e, action: 'cargar las claves de API');
       });
     }
   }
@@ -73,7 +73,7 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('New API Key'),
+          title: const Text('Nueva clave de API'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,18 +82,17 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
                 controller: nameController,
                 autofocus: true,
                 decoration: const InputDecoration(
-                  labelText: 'Name',
-                  hintText: 'e.g. Claude connector',
+                  labelText: 'Nombre',
+                  hintText: 'p. ej., Conector de Claude',
                   border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Allow writes'),
+                title: const Text('Permitir escritura'),
                 subtitle: const Text(
-                  'Off = read-only (reports, lists). On also allows '
-                  'creating tasks.',
+                  'Desactivado = solo lectura (informes, listas). Activado, también permite crear tareas.',
                 ),
                 value: allowWrite,
                 onChanged: (v) => setDialogState(() => allowWrite = v),
@@ -103,11 +102,11 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Create'),
+              child: const Text('Crear'),
             ),
           ],
         ),
@@ -131,7 +130,7 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:
-              Text(UserFacingError.uiMessage(e, action: 'create the API key')),
+              Text(UserFacingError.uiMessage(e, action: 'crear la clave de API')),
         ),
       );
     }
@@ -142,25 +141,24 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('API Key Created'),
+        title: const Text('Clave de API creada'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Copy this key now — it will not be shown again.',
+              'Copia esta clave ahora: no se volverá a mostrar.',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             _copyableBox(ctx, key),
             const SizedBox(height: 16),
-            const Text('MCP endpoint for your AI assistant:'),
+            const Text('Punto de conexión MCP para tu asistente de IA:'),
             const SizedBox(height: 6),
             _copyableBox(ctx, _mcpEndpoint),
             const SizedBox(height: 10),
             Text(
-              'In Claude (or any MCP client), add a custom connector with '
-              'this URL and the key as the Bearer token.',
+              'En Claude (o cualquier cliente MCP), añade un conector personalizado con esta URL y la clave como token Bearer.',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
           ],
@@ -168,7 +166,7 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Done'),
+            child: const Text('Terminada'),
           ),
         ],
       ),
@@ -193,13 +191,13 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.copy, size: 18),
-            tooltip: 'Copy',
+            tooltip: 'Copiar',
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: value));
               if (ctx.mounted) {
                 ScaffoldMessenger.of(ctx).showSnackBar(
                   const SnackBar(
-                    content: Text('Copied'),
+                    content: Text('Copiado'),
                     duration: Duration(seconds: 1),
                   ),
                 );
@@ -215,20 +213,19 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Revoke "${key.name}"?'),
+        title: Text('¿Revocar «${key.name}»?'),
         content: const Text(
-          'Any AI assistant or integration using this key will immediately '
-          'lose access. This cannot be undone.',
+          'Cualquier asistente de IA o integración que use esta clave perderá el acceso de inmediato. No se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep'),
+            child: const Text('Conservar'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Revoke'),
+            child: const Text('Revocar'),
           ),
         ],
       ),
@@ -242,7 +239,7 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content:
-              Text(UserFacingError.uiMessage(e, action: 'revoke the key')),
+              Text(UserFacingError.uiMessage(e, action: 'revocar la clave')),
         ),
       );
     }
@@ -254,7 +251,7 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('API Keys'),
+        title: const Text('Claves de API'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
@@ -264,12 +261,12 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
           ? FloatingActionButton.extended(
               onPressed: _createKey,
               icon: const Icon(Icons.add),
-              label: const Text('New Key'),
+              label: const Text('Nueva clave'),
             )
           : null,
       body: !isAdmin
           ? const Center(
-              child: Text('Only workspace admins can manage API keys.'),
+              child: Text('Solo los administradores del espacio de trabajo pueden gestionar las claves de API.'),
             )
           : _loading
               ? const Center(child: CircularProgressIndicator())
@@ -286,16 +283,13 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'Connect AI assistants to this workspace',
+                                'Conecta asistentes de IA a este espacio de trabajo',
                                 style:
                                     TextStyle(fontWeight: FontWeight.bold),
                               ),
                               const SizedBox(height: 6),
                               const Text(
-                                'API keys let MCP-capable assistants '
-                                '(Claude, ChatGPT, …) read your jobs, WIP '
-                                'schedule, cash flow, and catalog — and '
-                                'create tasks when given write access.',
+                                'Las claves de API permiten que asistentes compatibles con MCP (Claude, ChatGPT, …) lean tus proyectos, el informe de obra en curso, el flujo de caja y el catálogo, y creen tareas si tienen permiso de escritura.',
                                 style: TextStyle(fontSize: 13),
                               ),
                               const SizedBox(height: 10),
@@ -319,8 +313,7 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
                             padding: EdgeInsets.all(AppSpacing.xl),
                             child: Center(
                               child: Text(
-                                'No API keys yet. Create one to connect an '
-                                'AI assistant.',
+                                'Todavía no hay claves de API. Crea una para conectar un asistente de IA.',
                               ),
                             ),
                           ),
@@ -346,16 +339,15 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
             Flexible(child: Text(key.name)),
             const SizedBox(width: 8),
             if (key.isRevoked)
-              _chip('Revoked', AppColors.error)
+              _chip('Revocada', AppColors.error)
             else if (key.scopes.contains('write'))
-              _chip('Read + Write', AppColors.warning)
+              _chip('Lectura y escritura', AppColors.warning)
             else
-              _chip('Read-only', AppColors.success),
+              _chip('Solo lectura', AppColors.success),
           ],
         ),
         subtitle: Text(
-          '${key.keyPrefix}…  ·  created ${_dateFormat.format(key.createdAt)}'
-          '${key.lastUsedAt != null ? '  ·  last used ${_dateFormat.format(key.lastUsedAt!)}' : '  ·  never used'}',
+          '${key.keyPrefix}…  ·  creada el ${_dateFormat.format(key.createdAt)}${key.lastUsedAt != null ? '  ·  último uso el ${_dateFormat.format(key.lastUsedAt!)}' : '  ·  sin usar'}',
           style: const TextStyle(fontSize: 12),
         ),
         trailing: key.isRevoked
@@ -363,7 +355,7 @@ class _ApiKeysScreenState extends State<ApiKeysScreen> {
             : TextButton(
                 onPressed: () => _revoke(key),
                 style: TextButton.styleFrom(foregroundColor: AppColors.error),
-                child: const Text('Revoke'),
+                child: const Text('Revocar'),
               ),
       ),
     );

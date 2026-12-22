@@ -1188,7 +1188,7 @@ class PlanListTile extends StatelessWidget {
                     ),
                     title: Text(version.version ?? 'Unnamed Version'),
                     subtitle: Text(
-                      'Uploaded ${version.uploadedAt.month}/${version.uploadedAt.day}/${version.uploadedAt.year}',
+                      'Uploaded ${version.uploadedAt.day}/${version.uploadedAt.month}/${version.uploadedAt.year}',
                     ),
                     trailing: version.isCurrentVersion
                         ? Container(
@@ -1315,7 +1315,7 @@ class PlanListTile extends StatelessWidget {
                 Text(plan.fileSizeFormatted),
                 const Text(' • '),
                 Text(
-                  'Uploaded ${plan.uploadedAt.month}/${plan.uploadedAt.day}/${plan.uploadedAt.year}',
+                  'Uploaded ${plan.uploadedAt.day}/${plan.uploadedAt.month}/${plan.uploadedAt.year}',
                 ),
               ],
             ),

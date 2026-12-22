@@ -188,7 +188,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
               ScaffoldMessenger.maybeOf(context)?.showSnackBar(
                 const SnackBar(
                   content: Text(
-                    'Connection lost. Showing the last loaded projects until you reconnect.',
+                    'Se ha perdido la conexión. Se muestran los últimos proyectos cargados hasta que vuelvas a conectarte.',
                   ),
                   behavior: SnackBarBehavior.floating,
                 ),
@@ -429,7 +429,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
             icon: Icons.folder_outlined,
             title: projectTerminology,
             description:
-                'Plan, track and deliver every $singular from estimate to close-out.',
+                'Planifica, sigue y entrega cada $singular desde el presupuesto hasta el cierre.',
           ),
           _buildHeader(context),
           const Divider(height: 1),
@@ -449,7 +449,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
     final terminology =
         context.watch<WorkspaceProvider>().projectTerminology.toLowerCase();
     return ViewToolbar(
-      searchHint: 'Search $terminology...',
+      searchHint: 'Buscar $terminology...',
       searchQuery: _searchQuery,
       onSearch: (query) {
         setState(() {
@@ -471,19 +471,19 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       children: [
         ViewIconButton(
           icon: Icons.grid_view,
-          tooltip: 'Cards',
+          tooltip: 'Tarjetas',
           isSelected: _currentView == ProjectViewType.card,
           onTap: () => _setViewType(ProjectViewType.card),
         ),
         ViewIconButton(
           icon: Icons.view_list,
-          tooltip: 'Table',
+          tooltip: 'Tabla',
           isSelected: _currentView == ProjectViewType.table,
           onTap: () => _setViewType(ProjectViewType.table),
         ),
         ViewIconButton(
           icon: Icons.calendar_month,
-          tooltip: 'Calendar',
+          tooltip: 'Calendario',
           isSelected: _currentView == ProjectViewType.calendar,
           onTap: () => _setViewType(ProjectViewType.calendar),
         ),
@@ -495,7 +495,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
         ),
         ViewIconButton(
           icon: Icons.view_kanban,
-          tooltip: 'Board',
+          tooltip: 'Tablero',
           isSelected: _currentView == ProjectViewType.board,
           onTap: () => _setViewType(ProjectViewType.board),
         ),
@@ -518,7 +518,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
         });
         _persistView();
       },
-      tooltip: 'Sort',
+      tooltip: 'Ordenar',
       position: PopupMenuPosition.under,
       constraints: const BoxConstraints(minWidth: 180),
       child: Builder(
@@ -710,14 +710,14 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Save current view'),
+          title: const Text('Guardar vista actual'),
           content: StackedField(
-            label: 'View name',
+            label: 'Nombre de la vista',
             child: TextField(
               controller: controller,
               autofocus: true,
               decoration: const InputDecoration(
-                hintText: 'e.g. Active - High Budget',
+                hintText: 'p. ej., Activos - Presupuesto alto',
               ),
               onSubmitted: (value) {
                 if (value.trim().isNotEmpty) {
@@ -729,7 +729,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             FilledButton(
               onPressed: () {
@@ -737,7 +737,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
                 if (value.isEmpty) return;
                 Navigator.of(context).pop(value);
               },
-              child: const Text('Save'),
+              child: const Text('Guardar'),
             ),
           ],
         );
@@ -794,7 +794,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
     final workspaceId = authProvider.appUser?.currentWorkspaceId;
 
     if (workspaceId == null) {
-      return const Center(child: Text('No workspace selected'));
+      return const Center(child: Text('No hay ningún espacio de trabajo seleccionado'));
     }
 
     if (_isProjectsLoading) {
@@ -808,7 +808,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
             const CircularProgressIndicator(),
             const SizedBox(height: 16),
             Text(
-              'Loading ${context.watch<WorkspaceProvider>().projectTerminology.toLowerCase()}…',
+              'Cargando ${context.watch<WorkspaceProvider>().projectTerminology.toLowerCase()}…',
             ),
           ],
         ),
@@ -825,7 +825,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
             SelectableText(
               UserFacingError.uiMessage(
                 _projectsLoadError,
-                action: 'load projects',
+                action: 'cargar los proyectos',
               ),
             ),
             const SizedBox(height: 12),
@@ -835,7 +835,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
                 if (wid != null) _subscribeToProjects(wid);
               },
               icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Retry'),
+              label: const Text('Reintentar'),
             ),
           ],
         ),
@@ -1076,56 +1076,56 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
     ),
     const TableColumnSchema(
       id: 'customer',
-      label: 'Customer',
+      label: 'Cliente',
       defaultWidth: kProjectTableColCustomer,
       minWidth: 100,
       maxWidth: 400,
     ),
     const TableColumnSchema(
       id: 'status',
-      label: 'Status',
+      label: 'Estado',
       defaultWidth: kProjectTableColStatus,
       minWidth: 80,
       maxWidth: 200,
     ),
     const TableColumnSchema(
       id: 'budget',
-      label: 'Budget',
+      label: 'Presupuesto',
       defaultWidth: kProjectTableColBudget,
       minWidth: 80,
       maxWidth: 200,
     ),
     const TableColumnSchema(
       id: 'margin',
-      label: 'Margin',
+      label: 'Margen',
       defaultWidth: kProjectTableColMargin,
       minWidth: 80,
       maxWidth: 200,
     ),
     const TableColumnSchema(
       id: 'profit',
-      label: 'Profit',
+      label: 'Beneficio',
       defaultWidth: kProjectTableColProfit,
       minWidth: 80,
       maxWidth: 200,
     ),
     const TableColumnSchema(
       id: 'tasks',
-      label: 'Tasks',
+      label: 'Tareas',
       defaultWidth: kProjectTableColTasks,
       minWidth: 80,
       maxWidth: 200,
     ),
     const TableColumnSchema(
       id: 'timeline',
-      label: 'Dates',
+      label: 'Fechas',
       defaultWidth: kProjectTableColTimeline,
       minWidth: 100,
       maxWidth: 300,
     ),
     const TableColumnSchema(
       id: 'progress',
-      label: 'Progress',
+      label: 'Progreso',
       defaultWidth: kProjectTableColProgress,
       minWidth: 80,
       maxWidth: 250,
@@ -1163,19 +1163,18 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
           final confirmed = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
-              title: Text('Move to ${newStatus.displayName}?'),
+              title: Text('¿Pasar a ${newStatus.displayName}?'),
               content: Text(
-                'Are you sure you want to mark "${project.name}" '
-                'as ${newStatus.displayName}?',
+                '¿Seguro que quieres marcar «${project.name}» como ${newStatus.displayName}?',
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Cancel'),
+                  child: const Text('Cancelar'),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Confirm'),
+                  child: const Text('Confirmar'),
                 ),
               ],
             ),
@@ -1193,7 +1192,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
             ScaffoldMessenger.maybeOf(context)?.showSnackBar(
               SnackBar(
                 content: Text(
-                  UserFacingError.uiMessage(e, action: 'update project status'),
+                  UserFacingError.uiMessage(e, action: 'actualizar el estado del proyecto'),
                 ),
                 behavior: SnackBarBehavior.floating,
               ),
@@ -1302,7 +1301,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
             Icon(Icons.add, size: 16, color: AppColors.textTertiary),
             const SizedBox(width: 8),
             Text(
-              'New ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)}',
+              'Nuevo ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)}',
               style: TextStyle(fontSize: 13, color: AppColors.textTertiary),
             ),
           ],
@@ -1374,10 +1373,10 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       ),
       trailingBuilder: canCreateProjects
           ? (context, cardWidth) => EntityCreateCard(
-              title: 'Create New ${_getSingularTerminology(context)}',
+              title: 'Crear ${_getSingularTerminology(context)}',
               subtitle: kIsWeb
-                  ? 'Click to start a new ${_getSingularTerminology(context)}'
-                  : 'Tap to start a new ${_getSingularTerminology(context)}',
+                  ? 'Haz clic para empezar un nuevo ${_getSingularTerminology(context)}'
+                  : 'Toca para empezar un nuevo ${_getSingularTerminology(context)}',
               minHeight: _getCreateCardHeight(cardWidth),
               onTap: () => showProjectFormPopup(
                 context,
@@ -1454,8 +1453,8 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
           ),
           Text(
             hasFilters
-                ? 'No ${context.watch<WorkspaceProvider>().projectTerminology.toLowerCase()} found'
-                : 'No ${context.watch<WorkspaceProvider>().projectTerminology.toLowerCase()} yet',
+                ? 'No se han encontrado ${context.watch<WorkspaceProvider>().projectTerminology.toLowerCase()}'
+                : 'Aún no hay ${context.watch<WorkspaceProvider>().projectTerminology.toLowerCase()}',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -1465,8 +1464,8 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
           const SizedBox(height: 4),
           Text(
             hasFilters
-                ? 'Try adjusting your filters or search query'
-                : 'Create your first ${_getSingularTerminology(context)} to get started',
+                ? 'Prueba a cambiar los filtros o la búsqueda'
+                : 'Crea tu primer ${_getSingularTerminology(context)} para empezar',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 18),
@@ -1490,12 +1489,12 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
                 });
               },
               icon: const Icon(Icons.clear_all),
-              label: const Text('Clear Filters'),
+              label: const Text('Borrar filtros'),
             ),
           ] else ...[
             AnimatedEmptyStateCta(
               animation: _pulseAnimation,
-              label: 'Create Your First ${_getSingularTerminology(context)}',
+              label: 'Crear tu primer ${_getSingularTerminology(context)}',
               onTap: () {
                 showProjectFormPopup(
                   context,
@@ -1506,8 +1505,8 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
             const SizedBox(height: 10),
             Text(
               kIsWeb
-                  ? 'Click "Create Your First ${_getSingularTerminology(context)}" to begin'
-                  : 'Tap "Create Your First ${_getSingularTerminology(context)}" to begin',
+                  ? 'Haz clic en «Crear tu primer ${_getSingularTerminology(context)}» para empezar'
+                  : 'Toca «Crear tu primer ${_getSingularTerminology(context)}» para empezar',
               style: TextStyle(
                 fontSize: 12,
                 color: AppColors.textTertiary,
@@ -1561,7 +1560,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'complete this action'),
+              UserFacingError.uiMessage(e, action: 'completar esta acción'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -1580,22 +1579,22 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
       child: Row(
         children: [
           Text(
-            '${_selectedProjectIds.length} selected',
+            '${_selectedProjectIds.length} seleccionados',
             style: TextStyle(
               fontWeight: FontWeight.w600,
               color: Theme.of(context).colorScheme.primary,
             ),
           ),
           const SizedBox(width: 12),
-          TextButton(onPressed: _exitSelectionMode, child: const Text('Clear')),
+          TextButton(onPressed: _exitSelectionMode, child: const Text('Borrar')),
           const Spacer(),
 
           // Status dropdown
           PopupMenuButton<ProjectStatus>(
-            tooltip: 'Change Status',
+            tooltip: 'Cambiar estado',
             child: Chip(
               avatar: const Icon(Icons.flag_outlined, size: 16),
-              label: const Text('Status'),
+              label: const Text('Estado'),
               padding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
             ),
@@ -1612,7 +1611,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
                   _selectedProjectIds.toList(),
                   status,
                 ),
-                'Updated $count projects to ${status.name}',
+                '$count proyectos actualizados a ${status.name}',
               );
             },
           ),
@@ -1621,7 +1620,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
           // Reassign PM
           ActionChip(
             avatar: const Icon(Icons.person_outline, size: 16),
-            label: const Text('Reassign PM'),
+            label: const Text('Reasignar jefe de proyecto'),
             visualDensity: VisualDensity.compact,
             onPressed: () => _showPmPickerDialog(context),
           ),
@@ -1635,7 +1634,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
               color: AppColors.error,
             ),
             label: const Text(
-              'Delete',
+              'Eliminar',
               style: TextStyle(color: AppColors.error),
             ),
             visualDensity: VisualDensity.compact,
@@ -1665,7 +1664,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
           selectedIds,
           chosenUserId,
         ),
-        'Reassigned PM for $count projects',
+        'Jefe de proyecto reasignado en $count proyectos',
       );
     }
   }
@@ -1680,19 +1679,19 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete $projectTerminology'),
+        title: Text('Eliminar $projectTerminology'),
         content: Text(
-          'Are you sure you want to delete $count project${count == 1 ? '' : 's'}? This action cannot be undone.',
+          '¿Seguro que quieres eliminar $count ${count == 1 ? 'proyecto' : 'proyectos'}? Esta acción no se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -1701,7 +1700,7 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
     if (confirmed == true && mounted) {
       _executeBulkAction(
         () => ServiceLocator.projectService.bulkDelete(ids),
-        'Deleted $count projects',
+        '$count proyectos eliminados',
       );
     }
   }
@@ -1804,7 +1803,7 @@ class _SavedProjectView {
 
     return _SavedProjectView(
       id: map['id'] as String? ?? '',
-      name: map['name'] as String? ?? 'Saved view',
+      name: map['name'] as String? ?? 'Vista guardada',
       searchQuery: map['search_query'] as String? ?? '',
       status: parsedStatus,
       customerId: map['customer_id'] as String?,
@@ -1896,7 +1895,7 @@ class _PmPickerDialogState extends State<_PmPickerDialog> {
       context.watch<WorkspaceProvider>().projectTerminology,
     );
     return AlertDialog(
-      title: Text('Reassign $singular Manager'),
+      title: Text('Reasignar jefe de $singular'),
       content: SizedBox(
         width: 360,
         child: _isLoading
@@ -1905,7 +1904,7 @@ class _PmPickerDialogState extends State<_PmPickerDialog> {
                 child: Center(child: CircularProgressIndicator()),
               )
             : _members.isEmpty
-            ? const Text('No workspace members found.')
+            ? const Text('No se han encontrado miembros del espacio de trabajo.')
             : SingleChildScrollView(
                 child: RadioGroup<String>(
                   groupValue: _selectedUserId,
@@ -1928,13 +1927,13 @@ class _PmPickerDialogState extends State<_PmPickerDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         TextButton(
           onPressed: _selectedUserId != null
               ? () => Navigator.pop(context, _selectedUserId)
               : null,
-          child: const Text('Assign'),
+          child: const Text('Asignar'),
         ),
       ],
     );
@@ -2106,7 +2105,7 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
               child: Row(
                 children: [
                   const Text(
-                    'Filters',
+                    'Filtros',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                   const Spacer(),
@@ -2123,7 +2122,7 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                           _priceType = null;
                         });
                       },
-                      child: const Text('Clear all'),
+                      child: const Text('Borrar todo'),
                     ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
@@ -2144,12 +2143,12 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                   // ── Status section ──
                   _buildSection(
                     icon: Icons.flag_outlined,
-                    title: 'Status',
-                    subtitle: _status?.displayName ?? 'All',
+                    title: 'Estado',
+                    subtitle: _status?.displayName ?? 'Todas',
                     isActive: _status != null,
                     children: [
                       ChoiceChip(
-                        label: const Text('All'),
+                        label: const Text('Todas'),
                         selected: _status == null,
                         onSelected: (_) => setState(() => _status = null),
                       ),
@@ -2178,7 +2177,7 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                   // ── Project Manager section ──
                   _buildUserSection(
                     icon: Icons.manage_accounts_outlined,
-                    title: '$singular Manager',
+                    title: 'Jefe de $singular',
                     selectedId: _pmId,
                     onSelected: (id) => setState(() => _pmId = id),
                     filterToIds: widget.projectManagerIds,
@@ -2198,7 +2197,7 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                   // ── Salesperson section ──
                   _buildUserSection(
                     icon: Icons.badge_outlined,
-                    title: 'Sales Person',
+                    title: 'Comercial',
                     selectedId: _salespersonId,
                     onSelected: (id) => setState(() => _salespersonId = id),
                   ),
@@ -2207,12 +2206,12 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                   // ── Job type section ──
                   _buildSection(
                     icon: Icons.handyman_outlined,
-                    title: 'Job Type',
-                    subtitle: _jobType?.displayName ?? 'All',
+                    title: 'Tipo de proyecto',
+                    subtitle: _jobType?.displayName ?? 'Todas',
                     isActive: _jobType != null,
                     children: [
                       ChoiceChip(
-                        label: const Text('All'),
+                        label: const Text('Todas'),
                         selected: _jobType == null,
                         onSelected: (_) => setState(() => _jobType = null),
                       ),
@@ -2231,12 +2230,12 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                   // ── Price type section ──
                   _buildSection(
                     icon: Icons.payments_outlined,
-                    title: 'Price Type',
-                    subtitle: _priceType?.displayName ?? 'All',
+                    title: 'Tipo de precio',
+                    subtitle: _priceType?.displayName ?? 'Todas',
                     isActive: _priceType != null,
                     children: [
                       ChoiceChip(
-                        label: const Text('All'),
+                        label: const Text('Todas'),
                         selected: _priceType == null,
                         onSelected: (_) => setState(() => _priceType = null),
                       ),
@@ -2264,7 +2263,7 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                         ),
                         const SizedBox(width: 8),
                         const Text(
-                          'Saved Views',
+                          'Vistas guardadas',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -2329,18 +2328,18 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                       _priceType,
                     ),
                     icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                    label: const Text('Save View'),
+                    label: const Text('Guardar vista'),
                   ),
                   const SizedBox(width: 4),
                   TextButton.icon(
                     onPressed: widget.onResetToDefaults,
                     icon: const Icon(Icons.restart_alt, size: 18),
-                    label: const Text('Reset'),
+                    label: const Text('Restablecer'),
                   ),
                   const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
@@ -2355,7 +2354,7 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                         _priceType,
                       );
                     },
-                    child: const Text('Apply'),
+                    child: const Text('Aplicar'),
                   ),
                 ],
               ),
@@ -2440,11 +2439,11 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                 : AppColors.textSecondary,
           ),
           title: const Text(
-            'Customer',
+            'Cliente',
             style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
           ),
           subtitle: Text(
-            _customerId != null ? 'Selected' : 'All',
+            _customerId != null ? 'Seleccionados' : 'Todas',
             style: const TextStyle(
               fontSize: 12,
               color: AppColors.textSecondary,
@@ -2470,7 +2469,7 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                     selectedId: _customerId,
                     onAllSelected: () => setState(() => _customerId = null),
                     onItemSelected: (id) => setState(() => _customerId = id),
-                    searchHint: 'Search customers...',
+                    searchHint: 'Buscar clientes...',
                   );
                 },
               ),
@@ -2516,8 +2515,8 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
           ),
           subtitle: Text(
             selectedId != null
-                ? (_userDisplayName(selectedId) ?? 'Selected')
-                : 'All',
+                ? (_userDisplayName(selectedId) ?? 'Seleccionados')
+                : 'Todas',
             style: const TextStyle(
               fontSize: 12,
               color: AppColors.textSecondary,
@@ -2549,7 +2548,7 @@ class _ProjectFilterDialogState extends State<_ProjectFilterDialog> {
                       selectedId: selectedId,
                       onAllSelected: () => onSelected(null),
                       onItemSelected: (id) => onSelected(id),
-                      searchHint: 'Search...',
+                      searchHint: 'Buscar...',
                     ),
             ),
           ],

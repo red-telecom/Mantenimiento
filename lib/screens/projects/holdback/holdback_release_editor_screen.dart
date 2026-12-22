@@ -34,7 +34,7 @@ class HoldbackReleaseEditorScreen extends StatefulWidget {
 class _HoldbackReleaseEditorScreenState
     extends State<HoldbackReleaseEditorScreen> {
   final _svc = HoldbackService();
-  final _money = NumberFormat.currency(symbol: r'$', decimalDigits: 2);
+  final _money = NumberFormat.currency(symbol: '€', decimalDigits: 2);
 
   bool _loading = true;
   bool _saving = false;
@@ -455,7 +455,7 @@ class _HoldbackReleaseEditorScreenState
                 isDense: true,
                 border: OutlineInputBorder(),
                 labelText: 'Released',
-                prefixText: r'$',
+                prefixText: '€',
               ),
               textAlign: TextAlign.right,
               onChanged: (_) => setState(() {}),

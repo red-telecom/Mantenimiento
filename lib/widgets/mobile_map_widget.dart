@@ -40,7 +40,7 @@ class MobileMapWidget extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      markerTitle ?? 'Location',
+                      markerTitle ?? 'Ubicación',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -59,7 +59,7 @@ class MobileMapWidget extends StatelessWidget {
               ],
               const SizedBox(height: 8),
               Text(
-                'Coordinates: ${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}',
+                'Coordenadas: ${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -70,7 +70,7 @@ class MobileMapWidget extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: () => _openInGoogleMaps(),
                   icon: const Icon(Icons.directions),
-                  label: const Text('Get Directions in Google Maps'),
+                  label: const Text('Cómo llegar en Google Maps'),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
                   ),
@@ -84,7 +84,7 @@ class MobileMapWidget extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
                   ),
-                  child: const Text('Close'),
+                  child: const Text('Cerrar'),
                 ),
               ),
             ],

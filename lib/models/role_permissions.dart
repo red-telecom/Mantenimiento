@@ -124,7 +124,7 @@ class RolePermissions {
   }) {
     return RolePermissions(
       roleTemplateId: json['id'] as String?,
-      roleName: (json['name'] as String?) ?? 'Unknown',
+      roleName: (json['name'] as String?) ?? 'Desconocido',
       isAdmin: json['is_admin'] as bool? ?? false,
       modulePermissions: normalizeModulePermissions(
         json['module_permissions'] != null

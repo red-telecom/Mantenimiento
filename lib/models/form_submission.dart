@@ -59,7 +59,7 @@ class FormSubmission {
   }
 
   String get formattedSubmittedAt {
-    return DateFormat('MM/dd/yyyy hh:mm a').format(submittedAt);
+    return DateFormat('dd/MM/yyyy HH:mm').format(submittedAt);
   }
 
   String getFieldValue(String fieldId) {

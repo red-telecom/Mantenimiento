@@ -32,14 +32,14 @@ class EditToolbarActions extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: controller.canUndo ? controller.undo : null,
           icon: const Icon(Icons.undo, size: 16),
-          label: const Text('Undo'),
+          label: const Text('Deshacer'),
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.xs),
             textStyle: const TextStyle(fontSize: 12),
           ),
         ),
         Tooltip(
-          message: 'Show or hide widgets',
+          message: 'Mostrar u ocultar widgets',
           child: OutlinedButton.icon(
             onPressed: onManage,
             icon: const Icon(Icons.widgets_outlined, size: 16),
@@ -48,7 +48,7 @@ class EditToolbarActions extends StatelessWidget {
             label: Text(
               controller.hiddenWidgets.isEmpty
                   ? 'Widgets'
-                  : 'Widgets · ${controller.hiddenWidgets.length} hidden',
+                  : 'Widgets · ${controller.hiddenWidgets.length} ocultos',
             ),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(
@@ -60,7 +60,7 @@ class EditToolbarActions extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: onReset,
           icon: const Icon(Icons.restore, size: 16),
-          label: const Text('Reset'),
+          label: const Text('Restablecer'),
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.xs),
             textStyle: const TextStyle(fontSize: 12),
@@ -79,7 +79,7 @@ class EditToolbarActions extends StatelessWidget {
                     ),
                   )
                 : const Icon(Icons.check, size: 16),
-            label: Text(controller.saving ? 'Saving…' : 'Done'),
+            label: Text(controller.saving ? 'Guardando…' : 'Terminada'),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.xs),
               textStyle: const TextStyle(fontSize: 12),
@@ -111,7 +111,7 @@ class _BreakpointPicker extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         PopupMenuButton<GridBreakpoint?>(
-          tooltip: 'Preview at size',
+          tooltip: 'Vista previa por tamaño',
           onSelected: controller.setPreviewBreakpoint,
           itemBuilder: (context) => [
             const PopupMenuItem<GridBreakpoint?>(
@@ -119,7 +119,7 @@ class _BreakpointPicker extends StatelessWidget {
               child: ListTile(
                 dense: true,
                 leading: Icon(Icons.devices, size: 18),
-                title: Text('Auto (current size)'),
+                title: Text('Automático (tamaño actual)'),
               ),
             ),
             const PopupMenuItem<GridBreakpoint?>(
@@ -127,7 +127,7 @@ class _BreakpointPicker extends StatelessWidget {
               child: ListTile(
                 dense: true,
                 leading: Icon(Icons.smartphone, size: 18),
-                title: Text('Mobile (4 cols)'),
+                title: Text('Móvil (4 col.)'),
               ),
             ),
             const PopupMenuItem<GridBreakpoint?>(
@@ -135,7 +135,7 @@ class _BreakpointPicker extends StatelessWidget {
               child: ListTile(
                 dense: true,
                 leading: Icon(Icons.tablet_mac, size: 18),
-                title: Text('Tablet (8 cols)'),
+                title: Text('Tableta (8 col.)'),
               ),
             ),
             const PopupMenuItem<GridBreakpoint?>(
@@ -143,7 +143,7 @@ class _BreakpointPicker extends StatelessWidget {
               child: ListTile(
                 dense: true,
                 leading: Icon(Icons.desktop_windows, size: 18),
-                title: Text('Desktop (12 cols)'),
+                title: Text('Ordenador (12 col.)'),
               ),
             ),
           ],
@@ -190,7 +190,7 @@ class _BreakpointPicker extends StatelessWidget {
         ),
         if (isPreviewing)
           Tooltip(
-            message: 'Exit preview',
+            message: 'Salir de la vista previa',
             child: InkWell(
               onTap: () => controller.setPreviewBreakpoint(null),
               borderRadius: const BorderRadius.only(
@@ -242,13 +242,13 @@ class _BreakpointPicker extends StatelessWidget {
   String _labelFor(GridBreakpoint? bp) {
     switch (bp) {
       case GridBreakpoint.mobile:
-        return 'Mobile';
+        return 'Móvil';
       case GridBreakpoint.tablet:
-        return 'Tablet';
+        return 'Tableta';
       case GridBreakpoint.desktop:
-        return 'Desktop';
+        return 'Ordenador';
       case null:
-        return 'Auto';
+        return 'Automático';
     }
   }
 }
@@ -263,7 +263,7 @@ void showSaveErrorIfAny(BuildContext context, DashboardEditController c) {
     if (!context.mounted) return;
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(
-        content: Text('Failed to save dashboard: $err'),
+        content: Text('No se ha podido guardar el panel: $err'),
         backgroundColor: AppColors.error,
         duration: const Duration(seconds: 4),
       ),

@@ -455,7 +455,7 @@ class _BudgetItemFormContentState extends State<_BudgetItemFormContent> {
                                       NumericInput.selectAll(_pricing.cost),
                                   decoration: const InputDecoration(
                                     border: OutlineInputBorder(),
-                                    prefixText: '\$ ',
+                                    prefixText: '€ ',
                                   ),
                                   keyboardType: NumericInput.keyboard,
                                   inputFormatters: NumericInput.currency,
@@ -480,7 +480,7 @@ class _BudgetItemFormContentState extends State<_BudgetItemFormContent> {
                                       NumericInput.selectAll(_pricing.price),
                                   decoration: const InputDecoration(
                                     border: OutlineInputBorder(),
-                                    prefixText: '\$ ',
+                                    prefixText: '€ ',
                                   ),
                                   keyboardType: NumericInput.keyboard,
                                   inputFormatters: NumericInput.currency,
@@ -544,7 +544,7 @@ class _BudgetItemFormContentState extends State<_BudgetItemFormContent> {
                                   controller: _projectedCostController,
                                   decoration: const InputDecoration(
                                     border: OutlineInputBorder(),
-                                    prefixText: '\$ ',
+                                    prefixText: '€ ',
                                     helperText: 'Qty × Unit Cost',
                                   ),
                                   readOnly: true,
@@ -562,7 +562,7 @@ class _BudgetItemFormContentState extends State<_BudgetItemFormContent> {
                                   controller: _approvedPriceController,
                                   decoration: InputDecoration(
                                     border: const OutlineInputBorder(),
-                                    prefixText: '\$ ',
+                                    prefixText: '€ ',
                                     helperText:
                                         (widget.existingItem?.isApproved ??
                                                 false)

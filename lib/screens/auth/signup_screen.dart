@@ -60,29 +60,29 @@ class _SignupScreenState extends State<SignupScreen> {
 
   String get _signupTitle {
     if (widget.isInvitation) {
-      return 'Join Your Workspace';
+      return 'Únete a tu espacio de trabajo';
     }
     if (widget.allowSignup) {
-      return 'Creator Access';
+      return 'Acceso de creador';
     }
-    return 'Private Beta';
+    return 'Beta privada';
   }
 
   String get _signupSubtitle {
     if (widget.isInvitation) {
-      return 'Create your account to accept this workspace invitation.';
+      return 'Crea tu cuenta para aceptar esta invitación al espacio de trabajo.';
     }
     if (widget.allowSignup) {
-      return 'This signup link is reserved for approved creator accounts.';
+      return 'Este enlace de registro está reservado para cuentas de creador aprobadas.';
     }
-    return 'MantenimientoRed signups are currently closed while the product remains in beta.';
+    return 'El registro en MantenimientoRed está cerrado mientras el producto siga en beta.';
   }
 
   void _showSignupClosedMessage() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
-          'MantenimientoRed is in private beta. New accounts require an invitation or a private creator link.',
+          'MantenimientoRed está en beta privada. Las cuentas nuevas requieren una invitación o un enlace privado de creador.',
         ),
         backgroundColor: AppColors.warning,
       ),
@@ -132,7 +132,7 @@ class _SignupScreenState extends State<SignupScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text(
-                  'An account with this email already exists. Please log in instead.',
+                  'Ya existe una cuenta con este correo. Inicia sesión.',
                 ),
               ),
             );
@@ -153,7 +153,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(authProvider.errorMessage ?? 'Signup failed'),
+              content: Text(authProvider.errorMessage ?? 'No se ha podido crear la cuenta'),
               backgroundColor: AppColors.error,
             ),
           );
@@ -172,11 +172,11 @@ class _SignupScreenState extends State<SignupScreen> {
     try {
       await authProvider.signInWithGoogle();
 
-      if (authProvider.errorMessage == 'Google sign-in was cancelled') {
+      if (authProvider.errorMessage == 'Se ha cancelado el inicio de sesión con Google') {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Sign-up cancelled'),
+              content: Text('Registro cancelado'),
               duration: Duration(seconds: 2),
             ),
           );
@@ -198,7 +198,7 @@ class _SignupScreenState extends State<SignupScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(authProvider.errorMessage ?? 'Google sign-up failed'),
+            content: Text(authProvider.errorMessage ?? 'No se ha podido crear la cuenta con Google'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -299,7 +299,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
                                 // Name field
                                 StackedField(
-                                  label: 'Full Name',
+                                  label: 'Nombre completo',
                                   child: TextFormField(
                                     controller: _nameController,
                                     textCapitalization:
@@ -310,7 +310,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                     ),
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
-                                        return 'Please enter your name';
+                                        return 'Introduce tu nombre';
                                       }
                                       return null;
                                     },
@@ -320,7 +320,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
                                 // Email field
                                 StackedField(
-                                  label: 'Email',
+                                  label: 'Correo',
                                   child: TextFormField(
                                     controller: _emailController,
                                     keyboardType: TextInputType.emailAddress,
@@ -330,10 +330,10 @@ class _SignupScreenState extends State<SignupScreen> {
                                     ),
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
-                                        return 'Please enter your email';
+                                        return 'Introduce tu correo';
                                       }
                                       if (!value.contains('@')) {
-                                        return 'Please enter a valid email';
+                                        return 'Introduce un correo válido';
                                       }
                                       return null;
                                     },
@@ -343,7 +343,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
                                 // Password field
                                 StackedField(
-                                  label: 'Password',
+                                  label: 'Contraseña',
                                   child: TextFormField(
                                     // Stable key so the conditional
                                     // PasswordStrengthIndicator below doesn't
@@ -373,10 +373,10 @@ class _SignupScreenState extends State<SignupScreen> {
                                     ),
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
-                                        return 'Please enter a password';
+                                        return 'Introduce una contraseña';
                                       }
                                       if (value.length < 6) {
-                                        return 'Password must be at least 6 characters';
+                                        return 'La contraseña debe tener al menos 6 caracteres';
                                       }
                                       return null;
                                     },
@@ -394,7 +394,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
                                 // Confirm password field
                                 StackedField(
-                                  label: 'Confirm Password',
+                                  label: 'Confirmar contraseña',
                                   child: TextFormField(
                                     // Same reason as the password field above:
                                     // the conditional strength indicator was
@@ -429,10 +429,10 @@ class _SignupScreenState extends State<SignupScreen> {
                                     ),
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
-                                        return 'Please confirm your password';
+                                        return 'Confirma tu contraseña';
                                       }
                                       if (value != _passwordController.text) {
-                                        return 'Passwords do not match';
+                                        return 'Las contraseñas no coinciden';
                                       }
                                       return null;
                                     },
@@ -467,8 +467,8 @@ class _SignupScreenState extends State<SignupScreen> {
                                             )
                                           : Text(
                                               widget.isInvitation
-                                                  ? 'Create Account'
-                                                  : 'Create Creator Account',
+                                                  ? 'Crear cuenta'
+                                                  : 'Crear cuenta de creador',
                                               style: const TextStyle(
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w600,
@@ -486,12 +486,12 @@ class _SignupScreenState extends State<SignupScreen> {
                                     children: [
                                       _buildTrustIndicator(
                                         Icons.check_circle_outline,
-                                        'Workspace invitation',
+                                        'Invitación al espacio de trabajo',
                                       ),
                                       const SizedBox(width: 16),
                                       _buildTrustIndicator(
                                         Icons.mail_outline,
-                                        'Email verification required',
+                                        'Hay que verificar el correo',
                                       ),
                                     ],
                                   ),
@@ -541,7 +541,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                               ),
                                             )
                                           : _googleAuthIcon(),
-                                      label: const Text('Sign up with Google'),
+                                      label: const Text('Crear cuenta con Google'),
                                     );
                                   },
                                 ),
@@ -553,7 +553,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                     context.go('/login');
                                   },
                                   child: const Text(
-                                    'Already have an account? Login',
+                                    '¿Ya tienes cuenta? Inicia sesión',
                                   ),
                                 ),
                               ],
@@ -615,7 +615,7 @@ class _SignupScreenState extends State<SignupScreen> {
             border: Border.all(color: AppColors.cardBorder),
           ),
           child: Text(
-            'If you already have an account, log in as usual. Team creators can still sign up using their private link with the `${BetaSignupConfig.creatorSignupQueryParam}` access code.',
+            'Si ya tienes una cuenta, inicia sesión como siempre. Los creadores de equipos pueden seguir creando la cuenta con su enlace privado que incluye el código de acceso `${BetaSignupConfig.creatorSignupQueryParam}`.',
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
@@ -633,7 +633,7 @@ class _SignupScreenState extends State<SignupScreen> {
             foregroundColor: Colors.white,
           ),
           child: const Text(
-            'Back to Login',
+            'Volver al inicio de sesión',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ),

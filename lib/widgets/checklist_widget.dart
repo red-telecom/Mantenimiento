@@ -53,7 +53,7 @@ class _ChecklistWidgetState extends State<ChecklistWidget> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'adding checklist item'),
+              UserFacingError.uiMessage(e, action: 'añadir el elemento a la lista de comprobación'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -85,7 +85,7 @@ class _ChecklistWidgetState extends State<ChecklistWidget> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'toggling item'),
+              UserFacingError.uiMessage(e, action: 'marcar el elemento'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -103,7 +103,7 @@ class _ChecklistWidgetState extends State<ChecklistWidget> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'deleting item'),
+              UserFacingError.uiMessage(e, action: 'eliminar el elemento'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -126,7 +126,7 @@ class _ChecklistWidgetState extends State<ChecklistWidget> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'updating item'),
+              UserFacingError.uiMessage(e, action: 'actualizar el elemento'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -151,7 +151,7 @@ class _ChecklistWidgetState extends State<ChecklistWidget> {
           Row(
             children: [
               Text(
-                'Progress: $completedCount/$totalCount',
+                'Progreso: $completedCount/$totalCount',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: AppColors.textSecondary,
                 ),
@@ -200,7 +200,7 @@ class _ChecklistWidgetState extends State<ChecklistWidget> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      UserFacingError.uiMessage(e, action: 'reordering items'),
+                      UserFacingError.uiMessage(e, action: 'reordenar los elementos'),
                     ),
                     backgroundColor: AppColors.error,
                   ),
@@ -253,7 +253,7 @@ class _ChecklistWidgetState extends State<ChecklistWidget> {
             ),
             const SizedBox(width: 8),
             Text(
-              'Add item',
+              'Añadir elemento',
               style: TextStyle(
                 color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.w500,
@@ -287,7 +287,7 @@ class _ChecklistWidgetState extends State<ChecklistWidget> {
               focusNode: _newItemFocusNode,
               style: const TextStyle(fontSize: 14),
               decoration: const InputDecoration(
-                hintText: 'Add a checklist item...',
+                hintText: 'Añadir un elemento a la lista...',
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.sm),

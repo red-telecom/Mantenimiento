@@ -85,7 +85,7 @@ class _CustomerLocationsTabState extends State<CustomerLocationsTab> {
           _MapEntry(
             id: loc.id,
             title: loc.name,
-            subtitle: 'Location',
+            subtitle: 'Ubicación',
             address: addr,
             icon: Icons.location_on_outlined,
             latitude: loc.latitude,
@@ -101,7 +101,7 @@ class _CustomerLocationsTabState extends State<CustomerLocationsTab> {
       addEntry(
         _MapEntry(
           title: widget.customer.displayName,
-          subtitle: 'Customer address',
+          subtitle: 'Dirección del cliente',
           address: customerAddr,
           icon: Icons.business_outlined,
         ),
@@ -114,8 +114,8 @@ class _CustomerLocationsTabState extends State<CustomerLocationsTab> {
         if (project.address.trim().isEmpty) continue;
         final locationSubtitle =
             project.locationDetails?.trim().isNotEmpty == true
-            ? '$singularTerminology site \u2022 ${project.locationDetails!.trim()}'
-            : '$singularTerminology site';
+            ? 'Emplazamiento del $singularTerminology \u2022 ${project.locationDetails!.trim()}'
+            : 'Emplazamiento del $singularTerminology';
         addEntry(
           _MapEntry(
             title: project.name,
@@ -273,7 +273,7 @@ class _CustomerLocationsTabState extends State<CustomerLocationsTab> {
       padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
       children: [
         Text(
-          '$count location${count == 1 ? '' : 's'}',
+          '$count ${count == 1 ? 'ubicación' : 'ubicaciones'}',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w500,
@@ -288,7 +288,7 @@ class _CustomerLocationsTabState extends State<CustomerLocationsTab> {
               size: 20,
               color: _showMap ? activeControlColor : chrome.text,
             ),
-            tooltip: _showMap ? 'List view' : 'Map view',
+            tooltip: _showMap ? 'Vista de lista' : 'Vista de mapa',
             onPressed: () => setState(() => _showMap = !_showMap),
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
@@ -296,7 +296,7 @@ class _CustomerLocationsTabState extends State<CustomerLocationsTab> {
           ),
         IconButton(
           icon: Icon(Icons.add, size: 20, color: chrome.text),
-          tooltip: 'Create Location',
+          tooltip: 'Crear ubicación',
           onPressed: () => _showLocationForm(workspaceId),
           visualDensity: VisualDensity.compact,
           padding: EdgeInsets.zero,
@@ -350,10 +350,10 @@ class _CustomerLocationsTabState extends State<CustomerLocationsTab> {
   Widget _buildEmptyState(String workspaceId) {
     return ZeroItemsActionEmptyState(
       icon: Icons.location_off_outlined,
-      title: 'No locations yet',
+      title: 'Todavía no hay ubicaciones',
       subtitle:
-          'Add locations to track multiple service sites for this customer.',
-      ctaLabel: 'Create Location',
+          'Añade ubicaciones para hacer seguimiento de varios emplazamientos de servicio de este cliente.',
+      ctaLabel: 'Crear ubicación',
       onTap: () => _showLocationForm(workspaceId),
     );
   }
@@ -388,15 +388,14 @@ class _CustomerLocationsTabState extends State<CustomerLocationsTab> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Archive Location'),
+        title: const Text('Archivar ubicación'),
         content: Text(
-          'Are you sure you want to archive "${location.name}"? '
-          'Existing jobs linked to this location will not be affected.',
+          '¿Seguro que quieres archivar «${location.name}»? Los trabajos vinculados a esta ubicación no se verán afectados.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () async {
@@ -404,7 +403,7 @@ class _CustomerLocationsTabState extends State<CustomerLocationsTab> {
               await _locationService.deleteLocation(location.id);
             },
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Archive'),
+            child: const Text('Archivar'),
           ),
         ],
       ),
@@ -494,8 +493,8 @@ class _LocationCardState extends State<_LocationCard> {
                       if (v == 'archive') widget.onArchive();
                     },
                     itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'edit', child: Text('Edit')),
-                      PopupMenuItem(value: 'archive', child: Text('Archive')),
+                      PopupMenuItem(value: 'edit', child: Text('Editar')),
+                      PopupMenuItem(value: 'archive', child: Text('Archivar')),
                     ],
                   ),
                 ],
@@ -567,13 +566,13 @@ class _LocationCardState extends State<_LocationCard> {
                   if (address != null && address.isNotEmpty)
                     _CompactButton(
                       icon: Icons.map_outlined,
-                      label: 'Map',
+                      label: 'Mapa',
                       onTap: () => _openMap(address),
                     ),
                   const SizedBox(width: 4),
                   _CompactButton(
                     icon: _expanded ? Icons.expand_less : Icons.work_outline,
-                    label: _expanded ? 'Hide' : widget.singularTerminology,
+                    label: _expanded ? 'Ocultar' : widget.singularTerminology,
                     onTap: () {
                       setState(() => _expanded = !_expanded);
                       if (_expanded) _loadLinkedProjects();
@@ -600,7 +599,7 @@ class _LocationCardState extends State<_LocationCard> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                     child: Text(
-                      'No ${widget.singularTerminology.toLowerCase()}s linked to this location.',
+                      'No hay ${widget.singularTerminology.toLowerCase()}s vinculados a esta ubicación.',
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textTertiary,

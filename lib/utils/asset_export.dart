@@ -23,23 +23,23 @@ class AssetExport {
     String fileLabel = 'assets',
   }) async {
     if (assets.isEmpty) {
-      throw Exception('No assets to export');
+      throw Exception('No hay equipos que exportar');
     }
 
     final rows = <List<dynamic>>[
       [
-        'Name',
-        'Serial',
-        'Status',
-        'Category',
-        'Location',
-        'Tags',
-        'Assigned to',
-        'Assignment type',
-        'Purchase date',
-        'Purchase price',
-        'Description',
-        'Notes',
+        'Nombre',
+        'N.º de serie',
+        'Estado',
+        'Categoría',
+        'Ubicación',
+        'Etiquetas',
+        'Asignado a',
+        'Tipo de asignación',
+        'Fecha de compra',
+        'Precio de compra',
+        'Descripción',
+        'Notas',
       ],
     ];
 
@@ -76,7 +76,7 @@ class AssetExport {
     final fileName =
         '${safeLabel}_${DateTime.now().millisecondsSinceEpoch}.csv';
 
-    await platform_export.exportCsv(csv, fileName, 'Asset Export – $fileLabel');
+    await platform_export.exportCsv(csv, fileName, 'Exportación de equipos – $fileLabel');
   }
 
   (String assignee, String type) _resolveAssignment(

@@ -22,7 +22,7 @@ class HoldbackReleasesListScreen extends StatefulWidget {
 class _HoldbackReleasesListScreenState
     extends State<HoldbackReleasesListScreen> {
   final _svc = HoldbackService();
-  final _money = NumberFormat.currency(symbol: r'$', decimalDigits: 2);
+  final _money = NumberFormat.currency(symbol: '€', decimalDigits: 2);
   final _date = DateFormat.yMMMd();
 
   Future<_ListData>? _future;

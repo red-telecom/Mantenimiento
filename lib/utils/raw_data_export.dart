@@ -18,19 +18,19 @@ extension RawDataExportTypeX on RawDataExportType {
   String get label {
     switch (this) {
       case RawDataExportType.projects:
-        return 'Projects';
+        return 'Proyectos';
       case RawDataExportType.budgets:
-        return 'Budgets';
+        return 'Presupuestos';
       case RawDataExportType.catalog:
-        return 'Catalog';
+        return 'Catálogo';
       case RawDataExportType.tasks:
-        return 'Tasks';
+        return 'Tareas';
       case RawDataExportType.customers:
-        return 'Customers';
+        return 'Clientes';
       case RawDataExportType.invoices:
-        return 'Invoices';
+        return 'Facturas';
       case RawDataExportType.timeEntries:
-        return 'Time Entries';
+        return 'Registros de tiempo';
     }
   }
 
@@ -85,7 +85,7 @@ class RawDataExportService {
     await platform_export.exportCsv(
       csv.content,
       csv.fileName,
-      'MantenimientoRed ${type.label} Export',
+      'MantenimientoRed: exportación de ${type.label}',
     );
   }
 
@@ -98,8 +98,8 @@ class RawDataExportService {
 
     await platform_export.exportMultipleCsv(
       files,
-      'MantenimientoRed Raw Data Export',
-      'Raw CSV exports for projects, budgets, catalog, tasks, customers, invoices, and time entries.',
+      'MantenimientoRed: exportación de datos sin procesar',
+      'Exportaciones CSV sin procesar de proyectos, presupuestos, catálogo, tareas, clientes, facturas y registros de tiempo.',
     );
   }
 
@@ -108,7 +108,7 @@ class RawDataExportService {
     await platform_export.exportCsv(
       csv.content,
       csv.fileName,
-      'MantenimientoRed ${type.label} Import Template',
+      'MantenimientoRed: plantilla de importación de ${type.label}',
     );
   }
 
@@ -120,8 +120,8 @@ class RawDataExportService {
     }
     await platform_export.exportMultipleCsv(
       files,
-      'MantenimientoRed Import Templates',
-      'CSV templates with headers and sample rows for projects, budgets, catalog, tasks, customers, invoices, and time entries.',
+      'Plantillas de importación de MantenimientoRed',
+      'Plantillas CSV con encabezados y filas de ejemplo para proyectos, presupuestos, catálogo, tareas, clientes, facturas y registros de tiempo.',
     );
   }
 
@@ -129,169 +129,169 @@ class RawDataExportService {
     switch (type) {
       case RawDataExportType.projects:
         return const [
-          CsvColumnGuide('id', 'Unique project identifier in MantenimientoRed.'),
-          CsvColumnGuide('name', 'Project name shown in the app.'),
+          CsvColumnGuide('id', 'Identificador único del proyecto en MantenimientoRed.'),
+          CsvColumnGuide('name', 'Nombre del proyecto que se muestra en la app.'),
           CsvColumnGuide(
             'status',
-            'Project stage (bidding, active, complete).',
+            'Etapa del proyecto (bidding, active, complete).',
           ),
-          CsvColumnGuide('customer_id', 'Linked customer ID (client_id).'),
-          CsvColumnGuide('customer_name', 'Readable customer/company name.'),
-          CsvColumnGuide('address', 'Project site address.'),
+          CsvColumnGuide('customer_id', 'ID del cliente vinculado (client_id).'),
+          CsvColumnGuide('customer_name', 'Nombre legible del cliente o empresa.'),
+          CsvColumnGuide('address', 'Dirección del emplazamiento del proyecto.'),
           CsvColumnGuide(
             'start_date',
-            'Planned project start date/time (ISO).',
+            'Fecha y hora previstas de inicio del proyecto (ISO).',
           ),
           CsvColumnGuide(
             'target_completion_date',
-            'Planned target completion date/time (ISO).',
+            'Fecha y hora previstas de finalización (ISO).',
           ),
-          CsvColumnGuide('estimated_budget', 'Estimated budget amount.'),
+          CsvColumnGuide('estimated_budget', 'Importe presupuestado estimado.'),
           CsvColumnGuide(
             'contract_amount',
-            'Contract amount for fixed-price jobs.',
+            'Importe del contrato en proyectos a precio cerrado.',
           ),
-          CsvColumnGuide('created_at', 'Record creation timestamp (ISO UTC).'),
-          CsvColumnGuide('updated_at', 'Last update timestamp (ISO UTC).'),
+          CsvColumnGuide('created_at', 'Marca de tiempo de creación del registro (ISO UTC).'),
+          CsvColumnGuide('updated_at', 'Marca de tiempo de la última actualización (ISO UTC).'),
         ];
       case RawDataExportType.budgets:
         return const [
-          CsvColumnGuide('id', 'Unique budget line item identifier.'),
+          CsvColumnGuide('id', 'Identificador único de la partida de presupuesto.'),
           CsvColumnGuide(
             'project_id',
-            'Parent project ID for the budget line.',
+            'ID del proyecto al que pertenece la partida.',
           ),
-          CsvColumnGuide('project_name', 'Readable project name.'),
-          CsvColumnGuide('parent_id', 'Parent budget line ID for hierarchy.'),
-          CsvColumnGuide('hierarchy_level', 'Hierarchy level (0,1,2...).'),
-          CsvColumnGuide('item_type', 'Type of line item/group.'),
-          CsvColumnGuide('name', 'Budget line title.'),
-          CsvColumnGuide('description', 'Line item notes/description.'),
-          CsvColumnGuide('quantity', 'Planned quantity.'),
-          CsvColumnGuide('unit', 'Unit label (ea, hr, ft, etc).'),
-          CsvColumnGuide('unit_cost', 'Base cost per unit.'),
-          CsvColumnGuide('markup_pct', 'Markup percentage.'),
-          CsvColumnGuide('approved_price', 'Approved sell price.'),
-          CsvColumnGuide('projected_cost', 'Projected cost amount.'),
-          CsvColumnGuide('committed_cost', 'Committed cost amount.'),
-          CsvColumnGuide('final_cost', 'Final cost once completed.'),
-          CsvColumnGuide('is_complete', 'Whether line is complete.'),
-          CsvColumnGuide('created_at', 'Record creation timestamp (ISO UTC).'),
-          CsvColumnGuide('updated_at', 'Last update timestamp (ISO UTC).'),
+          CsvColumnGuide('project_name', 'Nombre legible del proyecto.'),
+          CsvColumnGuide('parent_id', 'ID de la partida superior, para la jerarquía.'),
+          CsvColumnGuide('hierarchy_level', 'Nivel de jerarquía (0,1,2...).'),
+          CsvColumnGuide('item_type', 'Tipo de partida o grupo.'),
+          CsvColumnGuide('name', 'Título de la partida de presupuesto.'),
+          CsvColumnGuide('description', 'Notas o descripción de la partida.'),
+          CsvColumnGuide('quantity', 'Cantidad prevista.'),
+          CsvColumnGuide('unit', 'Etiqueta de la unidad (ea, hr, ft, etc).'),
+          CsvColumnGuide('unit_cost', 'Coste base por unidad.'),
+          CsvColumnGuide('markup_pct', 'Porcentaje de margen sobre coste.'),
+          CsvColumnGuide('approved_price', 'Precio de venta aprobado.'),
+          CsvColumnGuide('projected_cost', 'Importe de coste proyectado.'),
+          CsvColumnGuide('committed_cost', 'Importe de coste comprometido.'),
+          CsvColumnGuide('final_cost', 'Coste final una vez terminado.'),
+          CsvColumnGuide('is_complete', 'Indica si la partida está terminada.'),
+          CsvColumnGuide('created_at', 'Marca de tiempo de creación del registro (ISO UTC).'),
+          CsvColumnGuide('updated_at', 'Marca de tiempo de la última actualización (ISO UTC).'),
         ];
       case RawDataExportType.catalog:
         return const [
-          CsvColumnGuide('id', 'Unique catalog item identifier.'),
-          CsvColumnGuide('name', 'Catalog item name.'),
-          CsvColumnGuide('description', 'Catalog item description.'),
-          CsvColumnGuide('sku', 'SKU/code used for lookup.'),
-          CsvColumnGuide('category', 'Catalog category label.'),
-          CsvColumnGuide('unit', 'Unit label for pricing.'),
-          CsvColumnGuide('base_cost', 'Default cost per unit.'),
-          CsvColumnGuide('default_price', 'Default sell price per unit.'),
-          CsvColumnGuide('markup', 'Markup percentage for this item.'),
-          CsvColumnGuide('margin', 'Margin percentage for this item.'),
-          CsvColumnGuide('taxable', 'Whether item is taxable (true/false).'),
+          CsvColumnGuide('id', 'Identificador único del artículo del catálogo.'),
+          CsvColumnGuide('name', 'Nombre del artículo del catálogo.'),
+          CsvColumnGuide('description', 'Descripción del artículo del catálogo.'),
+          CsvColumnGuide('sku', 'SKU o código usado para las búsquedas.'),
+          CsvColumnGuide('category', 'Etiqueta de la categoría del catálogo.'),
+          CsvColumnGuide('unit', 'Etiqueta de la unidad para el precio.'),
+          CsvColumnGuide('base_cost', 'Coste predeterminado por unidad.'),
+          CsvColumnGuide('default_price', 'Precio de venta predeterminado por unidad.'),
+          CsvColumnGuide('markup', 'Porcentaje de margen sobre coste de este artículo.'),
+          CsvColumnGuide('margin', 'Porcentaje de margen de este artículo.'),
+          CsvColumnGuide('taxable', 'Indica si el artículo está sujeto a impuestos (true/false).'),
           CsvColumnGuide(
             'cost_type_name',
-            'Optional internal cost type label.',
+            'Etiqueta opcional del tipo de coste interno.',
           ),
           CsvColumnGuide(
             'cost_code_name',
-            'Optional internal cost code label.',
+            'Etiqueta opcional del código de coste interno.',
           ),
-          CsvColumnGuide('image_url', 'Optional image reference URL.'),
-          CsvColumnGuide('item_type', 'Hierarchy item type.'),
-          CsvColumnGuide('parent_id', 'Parent catalog item ID.'),
-          CsvColumnGuide('hierarchy_level', 'Catalog hierarchy depth.'),
+          CsvColumnGuide('image_url', 'URL opcional de la imagen de referencia.'),
+          CsvColumnGuide('item_type', 'Tipo de elemento en la jerarquía.'),
+          CsvColumnGuide('parent_id', 'ID del artículo superior del catálogo.'),
+          CsvColumnGuide('hierarchy_level', 'Profundidad en la jerarquía del catálogo.'),
           CsvColumnGuide(
             'sort_order',
-            'Sibling order within the parent group.',
+            'Orden entre elementos del mismo grupo superior.',
           ),
-          CsvColumnGuide('created_at', 'Record creation timestamp (ISO UTC).'),
-          CsvColumnGuide('updated_at', 'Last update timestamp (ISO UTC).'),
+          CsvColumnGuide('created_at', 'Marca de tiempo de creación del registro (ISO UTC).'),
+          CsvColumnGuide('updated_at', 'Marca de tiempo de la última actualización (ISO UTC).'),
         ];
       case RawDataExportType.tasks:
         return const [
-          CsvColumnGuide('id', 'Unique task identifier.'),
-          CsvColumnGuide('project_id', 'Parent project ID.'),
-          CsvColumnGuide('project_name', 'Readable project name.'),
-          CsvColumnGuide('title', 'Task title.'),
+          CsvColumnGuide('id', 'Identificador único de la tarea.'),
+          CsvColumnGuide('project_id', 'ID del proyecto al que pertenece.'),
+          CsvColumnGuide('project_name', 'Nombre legible del proyecto.'),
+          CsvColumnGuide('title', 'Título de la tarea.'),
           CsvColumnGuide(
             'status',
-            'Task status (not_started, working_on_it, done, stuck).',
+            'Estado de la tarea (not_started, working_on_it, done, stuck).',
           ),
-          CsvColumnGuide('priority', 'Task priority (low, medium, high).'),
-          CsvColumnGuide('assignee_id', 'Primary assigned user ID.'),
-          CsvColumnGuide('assignee_name', 'Primary assigned user name/email.'),
-          CsvColumnGuide('due_date', 'Task due date/time (ISO).'),
-          CsvColumnGuide('start_date', 'Task start date/time (ISO).'),
-          CsvColumnGuide('completed_at', 'Task completion timestamp (ISO).'),
-          CsvColumnGuide('progress', 'Task completion percent (0-100).'),
-          CsvColumnGuide('estimated_hours', 'Estimated duration in hours.'),
-          CsvColumnGuide('created_at', 'Record creation timestamp (ISO UTC).'),
-          CsvColumnGuide('updated_at', 'Last update timestamp (ISO UTC).'),
+          CsvColumnGuide('priority', 'Prioridad de la tarea (low, medium, high).'),
+          CsvColumnGuide('assignee_id', 'ID del usuario responsable principal.'),
+          CsvColumnGuide('assignee_name', 'Nombre o correo del usuario responsable principal.'),
+          CsvColumnGuide('due_date', 'Fecha y hora límite de la tarea (ISO).'),
+          CsvColumnGuide('start_date', 'Fecha y hora de inicio de la tarea (ISO).'),
+          CsvColumnGuide('completed_at', 'Marca de tiempo de finalización de la tarea (ISO).'),
+          CsvColumnGuide('progress', 'Porcentaje de avance de la tarea (0-100).'),
+          CsvColumnGuide('estimated_hours', 'Duración estimada en horas.'),
+          CsvColumnGuide('created_at', 'Marca de tiempo de creación del registro (ISO UTC).'),
+          CsvColumnGuide('updated_at', 'Marca de tiempo de la última actualización (ISO UTC).'),
         ];
       case RawDataExportType.customers:
         return const [
-          CsvColumnGuide('id', 'Unique customer identifier.'),
-          CsvColumnGuide('company_name', 'Customer company name.'),
-          CsvColumnGuide('customer_type', 'Customer type classification.'),
-          CsvColumnGuide('primary_contact_name', 'Primary contact full name.'),
+          CsvColumnGuide('id', 'Identificador único del cliente.'),
+          CsvColumnGuide('company_name', 'Nombre de la empresa cliente.'),
+          CsvColumnGuide('customer_type', 'Clasificación del tipo de cliente.'),
+          CsvColumnGuide('primary_contact_name', 'Nombre completo del contacto principal.'),
           CsvColumnGuide(
             'primary_contact_email',
-            'Primary contact email address.',
+            'Correo del contacto principal.',
           ),
           CsvColumnGuide(
             'primary_contact_phone',
-            'Primary contact phone number.',
+            'Teléfono del contacto principal.',
           ),
-          CsvColumnGuide('address', 'Street address.'),
-          CsvColumnGuide('city', 'City.'),
-          CsvColumnGuide('state', 'State or province.'),
-          CsvColumnGuide('zip_code', 'Postal/ZIP code.'),
-          CsvColumnGuide('is_active', 'Customer active flag (true/false).'),
-          CsvColumnGuide('created_at', 'Record creation timestamp (ISO UTC).'),
-          CsvColumnGuide('updated_at', 'Last update timestamp (ISO UTC).'),
+          CsvColumnGuide('address', 'Dirección postal.'),
+          CsvColumnGuide('city', 'Localidad.'),
+          CsvColumnGuide('state', 'Provincia.'),
+          CsvColumnGuide('zip_code', 'Código postal.'),
+          CsvColumnGuide('is_active', 'Indica si el cliente está activo (true/false).'),
+          CsvColumnGuide('created_at', 'Marca de tiempo de creación del registro (ISO UTC).'),
+          CsvColumnGuide('updated_at', 'Marca de tiempo de la última actualización (ISO UTC).'),
         ];
       case RawDataExportType.invoices:
         return const [
-          CsvColumnGuide('id', 'Unique invoice identifier.'),
-          CsvColumnGuide('project_id', 'Related project ID.'),
-          CsvColumnGuide('project_name', 'Readable project name.'),
-          CsvColumnGuide('invoice_number', 'Invoice number shown to clients.'),
-          CsvColumnGuide('status', 'Invoice status (draft, sent, paid, etc).'),
+          CsvColumnGuide('id', 'Identificador único de la factura.'),
+          CsvColumnGuide('project_id', 'ID del proyecto relacionado.'),
+          CsvColumnGuide('project_name', 'Nombre legible del proyecto.'),
+          CsvColumnGuide('invoice_number', 'Número de factura que ven los clientes.'),
+          CsvColumnGuide('status', 'Estado de la factura (draft, sent, paid, etc).'),
           CsvColumnGuide(
             'issue_date',
-            'Invoice issue timestamp (uses created_at).',
+            'Marca de tiempo de emisión de la factura (usa created_at).',
           ),
-          CsvColumnGuide('due_date', 'Invoice due timestamp (ISO).'),
-          CsvColumnGuide('paid_date', 'Invoice paid timestamp (ISO).'),
-          CsvColumnGuide('subtotal', 'Subtotal before taxes.'),
-          CsvColumnGuide('tax', 'Tax amount.'),
-          CsvColumnGuide('total', 'Invoice total amount.'),
-          CsvColumnGuide('created_at', 'Record creation timestamp (ISO UTC).'),
-          CsvColumnGuide('updated_at', 'Last update timestamp (ISO UTC).'),
+          CsvColumnGuide('due_date', 'Marca de tiempo del vencimiento de la factura (ISO).'),
+          CsvColumnGuide('paid_date', 'Marca de tiempo del pago de la factura (ISO).'),
+          CsvColumnGuide('subtotal', 'Subtotal antes de impuestos.'),
+          CsvColumnGuide('tax', 'Importe de impuestos.'),
+          CsvColumnGuide('total', 'Importe total de la factura.'),
+          CsvColumnGuide('created_at', 'Marca de tiempo de creación del registro (ISO UTC).'),
+          CsvColumnGuide('updated_at', 'Marca de tiempo de la última actualización (ISO UTC).'),
         ];
       case RawDataExportType.timeEntries:
         return const [
-          CsvColumnGuide('id', 'Unique time entry identifier.'),
-          CsvColumnGuide('project_id', 'Related project ID.'),
-          CsvColumnGuide('project_name', 'Readable project name.'),
-          CsvColumnGuide('worker_id', 'User ID for worker.'),
-          CsvColumnGuide('worker_name', 'Worker display name/email.'),
-          CsvColumnGuide('date', 'Work date (ISO).'),
-          CsvColumnGuide('regular_hours', 'Regular hours worked.'),
-          CsvColumnGuide('overtime_hours', 'Overtime hours worked.'),
-          CsvColumnGuide('doubletime_hours', 'Double-time hours worked.'),
-          CsvColumnGuide('hourly_rate', 'Hourly rate used for costing.'),
-          CsvColumnGuide('total_cost', 'Total labor cost for entry.'),
+          CsvColumnGuide('id', 'Identificador único del registro de tiempo.'),
+          CsvColumnGuide('project_id', 'ID del proyecto relacionado.'),
+          CsvColumnGuide('project_name', 'Nombre legible del proyecto.'),
+          CsvColumnGuide('worker_id', 'ID de usuario del trabajador.'),
+          CsvColumnGuide('worker_name', 'Nombre visible o correo del trabajador.'),
+          CsvColumnGuide('date', 'Fecha de trabajo (ISO).'),
+          CsvColumnGuide('regular_hours', 'Horas ordinarias trabajadas.'),
+          CsvColumnGuide('overtime_hours', 'Horas extra trabajadas.'),
+          CsvColumnGuide('doubletime_hours', 'Horas trabajadas a tarifa doble.'),
+          CsvColumnGuide('hourly_rate', 'Tarifa por hora usada para el cálculo de costes.'),
+          CsvColumnGuide('total_cost', 'Coste total de mano de obra del registro.'),
           CsvColumnGuide(
             'status',
-            'Approval status (draft, submitted, approved, rejected).',
+            'Estado de aprobación (draft, submitted, approved, rejected).',
           ),
-          CsvColumnGuide('created_at', 'Record creation timestamp (ISO UTC).'),
-          CsvColumnGuide('updated_at', 'Last update timestamp (ISO UTC).'),
+          CsvColumnGuide('created_at', 'Marca de tiempo de creación del registro (ISO UTC).'),
+          CsvColumnGuide('updated_at', 'Marca de tiempo de la última actualización (ISO UTC).'),
         ];
     }
   }
@@ -832,7 +832,7 @@ class RawDataExportService {
         if (id == null || id.isEmpty) continue;
         map[id] = r['display_name']?.toString() ??
             r['email']?.toString() ??
-            'Unknown User';
+            'Usuario desconocido';
       }
     }
 
@@ -904,11 +904,11 @@ class RawDataExportService {
       case RawDataExportType.projects:
         return [
           'proj_001',
-          'Emergency Water Mitigation - Main St',
+          'Reparación urgente de fibra - Calle Mayor',
           'active',
           'cust_001',
-          'Acme Property Mgmt',
-          '123 Main St, Austin, TX 78701',
+          'Redes Ejemplo S.L.',
+          'Calle Mayor, 1, 28000 Madrid',
           '2026-02-01T08:00:00Z',
           '2026-03-15T17:00:00Z',
           '25000',
@@ -920,12 +920,12 @@ class RawDataExportService {
         return [
           'bud_001',
           'proj_001',
-          'Emergency Water Mitigation - Main St',
+          'Reparación urgente de fibra - Calle Mayor',
           '',
           '0',
           'group',
-          'Drywall Replacement',
-          'Remove and replace wet drywall in affected rooms',
+          'Sustitución de cableado',
+          'Retirar y sustituir el cableado dañado en las zonas afectadas',
           '1',
           'lot',
           '4500',
@@ -941,10 +941,10 @@ class RawDataExportService {
       case RawDataExportType.catalog:
         return [
           'cat_001',
-          'Drywall 1/2 in',
-          'Standard gypsum board 4x8',
+          'Cable de fibra 12 FO',
+          'Cable estándar monomodo G.657',
           'DW-120',
-          'Materials',
+          'Materiales',
           'sheet',
           '14.50',
           '22.00',
@@ -965,12 +965,12 @@ class RawDataExportService {
         return [
           'task_001',
           'proj_001',
-          'Emergency Water Mitigation - Main St',
-          'Set up drying equipment',
+          'Reparación urgente de fibra - Calle Mayor',
+          'Instalar equipos de medición',
           'working_on_it',
           'high',
           'user_001',
-          'Jane Foreman',
+          'Juana Capataz',
           '2026-02-05T17:00:00Z',
           '2026-02-04T08:00:00Z',
           '',
@@ -982,13 +982,13 @@ class RawDataExportService {
       case RawDataExportType.customers:
         return [
           'cust_001',
-          'Acme Property Mgmt',
+          'Redes Ejemplo S.L.',
           'commercial',
-          'Jordan Smith',
+          'Jorge Sánchez',
           'jordan.smith@example.com',
           '+1-555-123-4567',
-          '500 5th Ave',
-          'New York',
+          'Avenida de Ejemplo, 5',
+          'Madrid',
           'NY',
           '10036',
           'true',
@@ -999,7 +999,7 @@ class RawDataExportService {
         return [
           'inv_001',
           'proj_001',
-          'Emergency Water Mitigation - Main St',
+          'Reparación urgente de fibra - Calle Mayor',
           'INV-2026-0001',
           'sent',
           '2026-02-10T12:00:00Z',
@@ -1015,9 +1015,9 @@ class RawDataExportService {
         return [
           'te_001',
           'proj_001',
-          'Emergency Water Mitigation - Main St',
+          'Reparación urgente de fibra - Calle Mayor',
           'user_001',
-          'Jane Foreman',
+          'Juana Capataz',
           '2026-02-04T00:00:00Z',
           '8',
           '1.5',

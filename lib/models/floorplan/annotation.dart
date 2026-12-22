@@ -52,7 +52,7 @@ sealed class Annotation {
           unit: json['unit'] as String? ?? 'cm',
         );
     }
-    throw FormatException('Unknown annotation kind: $kind');
+    throw FormatException('Tipo de anotación desconocido: $kind');
   }
 }
 

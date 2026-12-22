@@ -23,37 +23,37 @@ enum CompanyType {
   String get displayName {
     switch (this) {
       case CompanyType.restoration:
-        return 'Restoration';
+        return 'Restauración';
       case CompanyType.construction:
-        return 'Construction';
+        return 'Construcción';
       case CompanyType.roofing:
-        return 'Roofing';
+        return 'Cubiertas';
       case CompanyType.plumbing:
-        return 'Plumbing';
+        return 'Fontanería';
       case CompanyType.hvac:
-        return 'HVAC';
+        return 'Climatización';
       case CompanyType.electrical:
-        return 'Electrical';
+        return 'Electricidad';
       case CompanyType.painting:
-        return 'Painting';
+        return 'Pintura';
       case CompanyType.flooring:
-        return 'Flooring';
+        return 'Suelos';
       case CompanyType.remodeling:
-        return 'Remodeling';
+        return 'Reformas';
       case CompanyType.landscaping:
-        return 'Landscaping';
+        return 'Paisajismo';
       case CompanyType.propertyManagement:
-        return 'Property Management';
+        return 'Administración de fincas';
       case CompanyType.cleaningServices:
-        return 'Cleaning Services';
+        return 'Servicios de limpieza';
       case CompanyType.pestControl:
-        return 'Pest Control';
+        return 'Control de plagas';
       case CompanyType.poolService:
-        return 'Pool Service';
+        return 'Mantenimiento de piscinas';
       case CompanyType.generalContractor:
-        return 'General Contractor';
+        return 'Contratista general';
       case CompanyType.other:
-        return 'Other';
+        return 'Otros';
     }
   }
 
@@ -70,12 +70,12 @@ enum CompanyType {
       case CompanyType.flooring:
       case CompanyType.remodeling:
       case CompanyType.landscaping:
-        return 'Service Trades';
+        return 'Oficios y servicios';
       case CompanyType.propertyManagement:
       case CompanyType.cleaningServices:
       case CompanyType.pestControl:
       case CompanyType.poolService:
-        return 'Property Services';
+        return 'Servicios para inmuebles';
       case CompanyType.generalContractor:
       case CompanyType.other:
         return 'General';
@@ -86,37 +86,37 @@ enum CompanyType {
   String get description {
     switch (this) {
       case CompanyType.restoration:
-        return 'Water, fire, mold damage restoration';
+        return 'Restauración de daños por agua, fuego y moho';
       case CompanyType.construction:
-        return 'General construction and building';
+        return 'Construcción general y edificación';
       case CompanyType.roofing:
-        return 'Roof installation and repair';
+        return 'Instalación y reparación de cubiertas';
       case CompanyType.plumbing:
-        return 'Plumbing services and repairs';
+        return 'Servicios y reparaciones de fontanería';
       case CompanyType.hvac:
-        return 'Heating, ventilation, and air conditioning';
+        return 'Calefacción, ventilación y aire acondicionado';
       case CompanyType.electrical:
-        return 'Electrical installation and repair';
+        return 'Instalación y reparación eléctrica';
       case CompanyType.painting:
-        return 'Interior and exterior painting';
+        return 'Pintura de interiores y exteriores';
       case CompanyType.flooring:
-        return 'Flooring installation and repair';
+        return 'Instalación y reparación de suelos';
       case CompanyType.remodeling:
-        return 'Home and commercial remodeling';
+        return 'Reformas de viviendas y locales';
       case CompanyType.landscaping:
-        return 'Landscape design and maintenance';
+        return 'Diseño y mantenimiento de jardines';
       case CompanyType.propertyManagement:
-        return 'Property management services';
+        return 'Servicios de administración de fincas';
       case CompanyType.cleaningServices:
-        return 'Commercial and residential cleaning';
+        return 'Limpieza comercial y residencial';
       case CompanyType.pestControl:
-        return 'Pest control and extermination';
+        return 'Control y exterminio de plagas';
       case CompanyType.poolService:
-        return 'Pool maintenance and repair';
+        return 'Mantenimiento y reparación de piscinas';
       case CompanyType.generalContractor:
-        return 'General contracting services';
+        return 'Servicios de contratación general';
       case CompanyType.other:
-        return 'Other business type';
+        return 'Otro tipo de negocio';
     }
   }
 
@@ -187,14 +187,14 @@ extension CompanyTypeDefaults on CompanyType {
       case CompanyType.cleaningServices:
       case CompanyType.pestControl:
       case CompanyType.poolService:
-        return 'Jobs';
+        return 'Trabajos';
       case CompanyType.propertyManagement:
-        return 'Properties';
+        return 'Inmuebles';
       case CompanyType.construction:
       case CompanyType.remodeling:
       case CompanyType.generalContractor:
       case CompanyType.other:
-        return 'Projects';
+        return 'Proyectos';
     }
   }
 

@@ -15,8 +15,8 @@ void showCatalogItemFormPopup(
         ? Icons.travel_explore
         : (isEdit ? Icons.edit : Icons.add_circle_outline),
     title: createAsNew
-        ? 'Review Imported Item'
-        : (isEdit ? 'Edit Catalog Item' : 'Create New Catalog Item'),
+        ? 'Revisar artículo importado'
+        : (isEdit ? 'Editar artículo de catálogo' : 'Crear artículo de catálogo'),
     width: 600,
     fitContent: false,
     heightFactor: 0.8,

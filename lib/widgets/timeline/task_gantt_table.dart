@@ -295,7 +295,7 @@ class _TaskGanttTableState extends State<TaskGanttTable> {
               width: 80,
               child: Text(
                 task.startDate != null
-                    ? DateFormat('MM/dd').format(task.startDate!)
+                    ? DateFormat('dd/MM').format(task.startDate!)
                     : '-',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -315,7 +315,7 @@ class _TaskGanttTableState extends State<TaskGanttTable> {
               width: 80,
               child: Text(
                 task.dueDate != null
-                    ? DateFormat('MM/dd').format(task.dueDate!)
+                    ? DateFormat('dd/MM').format(task.dueDate!)
                     : '-',
                 style: Theme.of(context).textTheme.bodySmall,
               ),

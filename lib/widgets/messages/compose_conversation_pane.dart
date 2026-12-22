@@ -425,7 +425,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Failed to upload ${file.name}: $e'),
+                  content: Text('No se ha podido subir ${file.name}: $e'),
                   backgroundColor: AppColors.error,
                 ),
               );
@@ -482,13 +482,13 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
 
     if (_selectedRecipients.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select at least one recipient')),
+        const SnackBar(content: Text('Selecciona al menos un destinatario')),
       );
       return;
     }
     if (message.isEmpty && _attachments.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a message or attach a file')),
+        const SnackBar(content: Text('Escribe un mensaje o adjunta un archivo')),
       );
       return;
     }
@@ -505,7 +505,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
 
       final subject = _subjectController.text.trim().isNotEmpty
           ? _subjectController.text.trim()
-          : '(No Subject)';
+          : '(Sin asunto)';
 
       final conversation = await _messageService.createConversation(
         workspaceId: widget.workspaceId,
@@ -529,7 +529,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to send: $e'),
+            content: Text('No se ha podido enviar: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -572,7 +572,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
               ),
               const SizedBox(width: 12),
               Text(
-                'New Message',
+                'Mensaje nuevo',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -671,7 +671,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                           controller: _messageController,
                           decoration: MessagingStyles.roundedComposeDecoration(
                             context,
-                            hintText: 'Type your message...',
+                            hintText: 'Escribe tu mensaje...',
                             hintStyle: TextStyle(
                               color: AppColors.textTertiary,
                               fontSize: 15,
@@ -722,7 +722,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                             )
                           : const Icon(Icons.attach_file, size: 20),
                       onPressed: (_isSending || _isUploading) ? null : _pickFiles,
-                      tooltip: 'Attach files',
+                      tooltip: 'Adjuntar archivos',
                     ),
                     if (_effectiveProjectId != null) ...[
                       const SizedBox(width: 4),
@@ -732,7 +732,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                             ? null
                             : _pickProjectPhotos,
                         tooltip:
-                            'Attach ${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology).toLowerCase()} photos',
+                            'Adjuntar fotos del ${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology).toLowerCase()}',
                       ),
                     ],
                     const Spacer(),
@@ -749,7 +749,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                             )
                           : const Icon(Icons.send_rounded, size: 18),
                       label: const Text(
-                        'Send Message',
+                        'Enviar mensaje',
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                       style: FilledButton.styleFrom(
@@ -792,7 +792,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                 child: SizedBox(
                   width: 65,
                   child: Text(
-                    'To:',
+                    'Para:',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
@@ -835,7 +835,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                           focusNode: _searchFocusNode,
                           decoration:
                               MessagingStyles.composeFieldDecoration(
-                            hintText: 'Search people...',
+                            hintText: 'Buscar personas...',
                           ),
                           style: const TextStyle(fontSize: 14),
                           onChanged: (value) {
@@ -858,7 +858,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
             Padding(
               padding: const EdgeInsets.only(left: 65, top: 4),
               child: Text(
-                'No other members in this workspace',
+                'No hay más miembros en este espacio de trabajo',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.textTertiary,
@@ -914,7 +914,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                       child: Text(
-                        'Quick add',
+                        'Añadir rápido',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -932,7 +932,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                           color: Theme.of(context).colorScheme.primary,
                         ),
                         title: Text(
-                          'Add all from ${_selectedProject!['name']}',
+                          'Añadir a todos los de ${_selectedProject!['name']}',
                           style: const TextStyle(fontSize: 13),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -947,7 +947,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                           color: Theme.of(context).colorScheme.primary,
                         ),
                         title: const Text(
-                          'Add your team',
+                          'Añadir a tu equipo',
                           style: TextStyle(fontSize: 13),
                         ),
                         onTap: _addAllWorkspaceUsers,
@@ -961,12 +961,12 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                           color: Theme.of(context).colorScheme.primary,
                         ),
                         title: Text(
-                          'Add ${_customerRecipient!['name']}',
+                          'Añadir a ${_customerRecipient!['name']}',
                           style: const TextStyle(fontSize: 13),
                           overflow: TextOverflow.ellipsis,
                         ),
                         subtitle: const Text(
-                          'Customer',
+                          'Cliente',
                           style: TextStyle(fontSize: 11),
                         ),
                         onTap: () => _addRecipient(_customerRecipient!),
@@ -981,13 +981,13 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                         ),
                         title: Text(
                           _selectedProject != null
-                              ? 'All ${g.roleName} on ${_selectedProject!['name']}'
-                              : 'All ${g.roleName}',
+                              ? 'Todos los ${g.roleName} en ${_selectedProject!['name']}'
+                              : 'Todos los ${g.roleName}',
                           style: const TextStyle(fontSize: 13),
                           overflow: TextOverflow.ellipsis,
                         ),
                         subtitle: Text(
-                          '${g.unadded.length} of ${g.users.length} not added',
+                          '${g.unadded.length} de ${g.users.length} sin añadir',
                           style: const TextStyle(fontSize: 11),
                         ),
                         onTap: () => _addAllWithRole(g.unadded),
@@ -1080,7 +1080,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Project:',
+                        'Proyecto:',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
@@ -1138,7 +1138,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                           decoration:
                               MessagingStyles.composeFieldDecoration(
                             hintText:
-                                'Search ${context.watch<WorkspaceProvider>().projectTerminology.toLowerCase()}...',
+                                'Buscar ${context.watch<WorkspaceProvider>().projectTerminology.toLowerCase()}...',
                           ),
                           style: const TextStyle(fontSize: 14),
                           onChanged: (value) {
@@ -1200,7 +1200,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          '${_teamSuggestions.length} team member${_teamSuggestions.length == 1 ? '' : 's'} added',
+                          '${_teamSuggestions.length} ${_teamSuggestions.length == 1 ? 'miembro del equipo añadido' : 'miembros del equipo añadidos'}',
                           style: TextStyle(
                             fontSize: 11,
                             color: AppColors.textSecondary,
@@ -1212,7 +1212,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Removed from team — tap to re-add:',
+                          'Quitados del equipo; toca para volver a añadirlos:',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
@@ -1260,7 +1260,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
           SizedBox(
             width: 65,
             child: Text(
-              'Subject:',
+              'Asunto:',
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
@@ -1272,7 +1272,7 @@ class _ComposeConversationPaneState extends State<ComposeConversationPane> {
             child: TextField(
               controller: _subjectController,
               decoration: MessagingStyles.composeFieldDecoration(
-                hintText: 'Add a subject...',
+                hintText: 'Añade un asunto...',
               ),
               style: const TextStyle(fontSize: 14),
               enabled: !_isSending,

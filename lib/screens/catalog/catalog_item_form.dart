@@ -239,13 +239,13 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
         _resetForAnotherEntry();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Catalog item saved. Ready for the next one.'),
+            content: Text('Artículo de catálogo guardado. Listo para el siguiente.'),
           ),
         );
       } else {
         if (duplicateAsNew) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Catalog item duplicated')),
+            const SnackBar(content: Text('Artículo de catálogo duplicado')),
           );
         }
         widget.onSaved?.call();
@@ -257,7 +257,7 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(UserFacingError.uiMessage(e, action: 'saving item')),
+            content: Text(UserFacingError.uiMessage(e, action: 'guardar el artículo')),
           ),
         );
       }
@@ -298,34 +298,34 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
             const SizedBox(height: 20),
             _buildSection(
               context,
-              title: 'Core',
+              title: 'Datos principales',
               description:
-                  'Keep the fields people use most for search and quoting up front.',
+                  'Ten a mano los campos que más se usan para buscar y preparar ofertas.',
               child: Column(
                 children: [
                   StackedField(
-                    label: 'Name',
+                    label: 'Nombre',
                     child: TextFormField(
                       controller: _nameController,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
-                        hintText: 'e.g. Interior paint labor',
+                        hintText: 'p. ej., Mano de obra de empalme de fibra',
                       ),
                       validator: (value) =>
                           value == null || value.trim().isEmpty
-                          ? 'Required'
+                          ? 'Obligatorio'
                           : null,
                     ),
                   ),
                   const SizedBox(height: 16),
                   StackedField(
-                    label: 'Description',
+                    label: 'Descripción',
                     child: TextFormField(
                       controller: _descriptionController,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
                         hintText:
-                            'Optional scope notes or installation details',
+                            'Notas de alcance o detalles de instalación (opcional)',
                       ),
                       maxLines: 3,
                     ),
@@ -335,12 +335,12 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
                     children: [
                       Expanded(
                         child: StackedField(
-                          label: 'Unit',
+                          label: 'Unidad',
                           child: TextFormField(
                             controller: _unitController,
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(),
-                              hintText: 'Each, Hour, Lump Sum',
+                              hintText: 'Unidad, hora, tanto alzado',
                             ),
                           ),
                         ),
@@ -353,7 +353,7 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
                             controller: _skuController,
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(),
-                              hintText: 'Internal code',
+                              hintText: 'Código interno',
                             ),
                           ),
                         ),
@@ -365,12 +365,12 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
                     children: [
                       Expanded(
                         child: StackedField(
-                          label: 'Category',
+                          label: 'Categoría',
                           child: TextFormField(
                             controller: _categoryController,
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(),
-                              hintText: 'Painting, Flooring, Demo',
+                              hintText: 'Fibra, obra civil, desmontaje',
                             ),
                           ),
                         ),
@@ -378,8 +378,8 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: SwitchListTile(
-                          title: const Text('Taxable'),
-                          subtitle: const Text('Apply sales tax by default'),
+                          title: const Text('Sujeto a impuestos'),
+                          subtitle: const Text('Aplicar el impuesto por defecto'),
                           value: _isTaxable,
                           onChanged: (value) =>
                               setState(() => _isTaxable = value),
@@ -394,23 +394,23 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
             const SizedBox(height: 20),
             _buildSection(
               context,
-              title: 'Pricing',
+              title: 'Precios',
               description:
-                  'Cost, price, markup, and margin stay linked as you edit.',
+                  'El coste, el precio, el recargo y el margen se mantienen vinculados mientras editas.',
               child: Column(
                 children: [
                   Row(
                     children: [
                       Expanded(
                         child: StackedField(
-                          label: 'Unit Cost',
+                          label: 'Coste unitario',
                           child: TextFormField(
                             controller: _pricing.cost,
                             focusNode: _pricing.costFocus,
                             onTap: () => NumericInput.selectAll(_pricing.cost),
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(),
-                              prefixText: '\$',
+                              prefixText: '€',
                             ),
                             keyboardType: NumericInput.keyboard,
                             inputFormatters: NumericInput.currency,
@@ -420,14 +420,14 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: StackedField(
-                          label: 'Unit Price',
+                          label: 'Precio unitario',
                           child: TextFormField(
                             controller: _pricing.price,
                             focusNode: _pricing.priceFocus,
                             onTap: () => NumericInput.selectAll(_pricing.price),
                             decoration: const InputDecoration(
                               border: OutlineInputBorder(),
-                              prefixText: '\$',
+                              prefixText: '€',
                             ),
                             keyboardType: NumericInput.keyboard,
                             inputFormatters: NumericInput.currency,
@@ -441,7 +441,7 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
                     children: [
                       Expanded(
                         child: StackedField(
-                          label: 'Markup %',
+                          label: '% de recargo',
                           child: TextFormField(
                             controller: _pricing.markup,
                             focusNode: _pricing.markupFocus,
@@ -459,7 +459,7 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: StackedField(
-                          label: 'Margin %',
+                          label: '% de margen',
                           child: TextFormField(
                             controller: _pricing.margin,
                             focusNode: _pricing.marginFocus,
@@ -482,14 +482,14 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
             const SizedBox(height: 20),
             _buildSection(
               context,
-              title: 'Company Metadata',
+              title: 'Metadatos de la empresa',
               description:
-                  'Optional internal fields used to classify and route catalog items.',
+                  'Campos internos opcionales para clasificar y organizar los artículos del catálogo.',
               child: Row(
                 children: [
                   Expanded(
                     child: StackedField(
-                      label: 'Cost Type',
+                      label: 'Tipo de coste',
                       child: DropdownButtonFormField<String>(
                         borderRadius: AppRadius.cardRadius,
                         value: _costTypeController.text.isEmpty
@@ -498,23 +498,23 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
                         decoration: const InputDecoration(
                           border: OutlineInputBorder(),
                         ),
-                        hint: const Text('Select type'),
+                        hint: const Text('Seleccionar tipo'),
                         items: const [
                           DropdownMenuItem(
-                            value: 'Labor',
-                            child: Text('Labor'),
+                            value: 'Mano de obra',
+                            child: Text('Mano de obra'),
                           ),
                           DropdownMenuItem(
                             value: 'Material',
                             child: Text('Material'),
                           ),
                           DropdownMenuItem(
-                            value: 'Subcontractor',
-                            child: Text('Subcontractor'),
+                            value: 'Subcontrata',
+                            child: Text('Subcontrata'),
                           ),
                           DropdownMenuItem(
-                            value: 'Other',
-                            child: Text('Other'),
+                            value: 'Otros',
+                            child: Text('Otros'),
                           ),
                         ],
                         onChanged: (value) {
@@ -528,12 +528,12 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: StackedField(
-                      label: 'Cost Code',
+                      label: 'Código de coste',
                       child: TextFormField(
                         controller: _costCodeController,
                         decoration: const InputDecoration(
                           border: OutlineInputBorder(),
-                          hintText: 'Optional code',
+                          hintText: 'Código opcional',
                         ),
                       ),
                     ),
@@ -566,7 +566,7 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            _isEditing ? 'Edit catalog item' : 'Create catalog item',
+            _isEditing ? 'Editar artículo de catálogo' : 'Crear artículo de catálogo',
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -574,8 +574,8 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
           const SizedBox(height: 6),
           Text(
             _isEditing
-                ? 'Update the company library entry and keep the key pricing fields easy to scan.'
-                : 'Add a reusable company catalog entry that can be pulled into ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology).toLowerCase()} budgets.',
+                ? 'Actualiza la entrada del catálogo de la empresa y mantén a la vista los campos clave de precios.'
+                : 'Añade al catálogo de la empresa una entrada reutilizable para los presupuestos de ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology).toLowerCase()}.',
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: 1.35,
@@ -627,16 +627,16 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
     final usage = widget.item?.usageCount ?? 0;
     return _buildSection(
       context,
-      title: 'Accounting & inventory',
+      title: 'Contabilidad e inventario',
       description:
-          'Make this item the canonical record across invoices, bills, expenses, and inventory.',
+          'Usar este artículo como registro de referencia en facturas, facturas recibidas, gastos e inventario.',
       child: Column(
         children: [
           Row(
             children: [
               Expanded(
                 child: StackedField(
-                  label: 'Item kind',
+                  label: 'Clase de artículo',
                   child: DropdownButtonFormField<CatalogKind>(
                     borderRadius: AppRadius.cardRadius,
                     value: _kind,
@@ -659,8 +659,8 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
               const SizedBox(width: 16),
               Expanded(
                 child: SwitchListTile(
-                  title: const Text('Active'),
-                  subtitle: const Text('Available in pickers and search'),
+                  title: const Text('Activo'),
+                  subtitle: const Text('Disponible en los selectores y en la búsqueda'),
                   value: _isActive,
                   onChanged: (v) => setState(() => _isActive = v),
                   contentPadding: EdgeInsets.zero,
@@ -673,12 +673,12 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
             children: [
               Expanded(
                 child: StackedField(
-                  label: 'Currency',
+                  label: 'Moneda',
                   child: TextFormField(
                     controller: _currencyController,
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
-                      hintText: 'USD',
+                      hintText: 'EUR',
                     ),
                     textCapitalization: TextCapitalization.characters,
                   ),
@@ -687,7 +687,7 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
               const SizedBox(width: 16),
               Expanded(
                 child: StackedField(
-                  label: 'Default tax rate %',
+                  label: '% de impuesto por defecto',
                   child: TextFormField(
                     controller: _defaultTaxRateController,
                     decoration: const InputDecoration(
@@ -702,13 +702,13 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
               const SizedBox(width: 16),
               Expanded(
                 child: StackedField(
-                  label: 'Min price',
+                  label: 'Precio mínimo',
                   child: TextFormField(
                     controller: _minPriceController,
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
-                      prefixText: '\$',
-                      hintText: 'Optional floor',
+                      prefixText: '€',
+                      hintText: 'Mínimo opcional',
                     ),
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
@@ -722,12 +722,12 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
             children: [
               Expanded(
                 child: StackedField(
-                  label: 'Barcode / UPC',
+                  label: 'Código de barras / UPC',
                   child: TextFormField(
                     controller: _barcodeController,
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
-                      hintText: 'Scannable code',
+                      hintText: 'Código escaneable',
                     ),
                   ),
                 ),
@@ -735,13 +735,13 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
               const SizedBox(width: 16),
               Expanded(
                 child: StackedField(
-                  label: 'Purchase cost',
+                  label: 'Coste de compra',
                   child: TextFormField(
                     controller: _purchaseCostController,
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
-                      prefixText: '\$',
-                      hintText: 'From vendor',
+                      prefixText: '€',
+                      hintText: 'De la contrata',
                     ),
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
@@ -752,21 +752,21 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
           ),
           const SizedBox(height: 16),
           StackedField(
-            label: 'Purchase description',
+            label: 'Descripción de compra',
             child: TextFormField(
               controller: _purchaseDescriptionController,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
-                hintText: 'Shown on bills and expense lines',
+                hintText: 'Aparece en las líneas de facturas recibidas y gastos',
               ),
               maxLines: 2,
             ),
           ),
           const SizedBox(height: 8),
           SwitchListTile(
-            title: const Text('Track inventory'),
+            title: const Text('Controlar existencias'),
             subtitle: const Text(
-              'Decrement stock when this item is sold or used',
+              'Descontar existencias cuando se venda o se use este artículo',
             ),
             value: _inventoryTracked,
             onChanged: (v) => setState(() => _inventoryTracked = v),
@@ -789,8 +789,7 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Used $usage time${usage == 1 ? '' : 's'}'
-                      '${widget.item?.lastUsedAt != null ? ' · last on ${_formatDate(widget.item!.lastUsedAt!)}' : ''}',
+                      'Usado $usage ${usage == 1 ? 'vez' : 'veces'}${widget.item?.lastUsedAt != null ? ' · la última el ${_formatDate(widget.item!.lastUsedAt!)}' : ''}',
                       style: TextStyle(
                         color: Theme.of(context)
                             .colorScheme
@@ -830,20 +829,20 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
         tilePadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
         childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
         title: Text(
-          'Advanced',
+          'Avanzado',
           style: Theme.of(
             context,
           ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         subtitle: Text(
-          'Less frequently used fields like image references.',
+          'Campos de uso menos frecuente, como las referencias de imágenes.',
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         children: [
           StackedField(
-            label: 'Image URL',
+            label: 'URL de la imagen',
             child: TextFormField(
               controller: _imageUrlController,
               decoration: const InputDecoration(
@@ -868,13 +867,13 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
           OutlinedButton.icon(
             onPressed: _isSaving ? null : () => _save(duplicateAsNew: true),
             icon: const Icon(Icons.content_copy_outlined, size: 18),
-            label: const Text('Duplicate as New'),
+            label: const Text('Duplicar como nuevo'),
           ),
         if (!_isEditing)
           OutlinedButton.icon(
             onPressed: _isSaving ? null : () => _save(addAnother: true),
             icon: const Icon(Icons.playlist_add_outlined, size: 18),
-            label: const Text('Save and Add Another'),
+            label: const Text('Guardar y añadir otro'),
           ),
         SizedBox(
           height: 48,
@@ -886,7 +885,7 @@ class _CatalogItemFormState extends State<CatalogItemForm> {
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(_isEditing ? 'Update Item' : 'Create Item'),
+                : Text(_isEditing ? 'Actualizar artículo' : 'Crear artículo'),
           ),
         ),
       ],

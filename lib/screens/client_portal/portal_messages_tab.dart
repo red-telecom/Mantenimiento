@@ -110,7 +110,7 @@ class _PortalMessagesTabState extends State<PortalMessagesTab> {
           metadata: {'projectId': widget.projectId});
       if (!mounted) return;
       setState(() {
-        _error = 'Unable to load messages.';
+        _error = 'No se han podido cargar los mensajes.';
         _isLoading = false;
       });
     }
@@ -156,7 +156,7 @@ class _PortalMessagesTabState extends State<PortalMessagesTab> {
       if (!mounted) return;
       setState(() => _isLoadingOlder = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to load older messages.')),
+        const SnackBar(content: Text('No se han podido cargar los mensajes anteriores.')),
       );
     }
   }
@@ -224,7 +224,7 @@ class _PortalMessagesTabState extends State<PortalMessagesTab> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to pick files.')),
+        const SnackBar(content: Text('No se han podido seleccionar los archivos.')),
       );
     }
   }
@@ -247,7 +247,7 @@ class _PortalMessagesTabState extends State<PortalMessagesTab> {
       final uploaded = <Map<String, dynamic>>[];
       if (_pending.isNotEmpty) {
         if (workspaceId == null) {
-          throw StateError('Missing workspace context for upload');
+          throw StateError('Falta el contexto del espacio de trabajo para la subida');
         }
         for (final p in _pending) {
           final att = await _portalService.uploadPortalAttachment(
@@ -273,7 +273,7 @@ class _PortalMessagesTabState extends State<PortalMessagesTab> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to send. Please try again.')),
+        const SnackBar(content: Text('No se ha podido enviar. Inténtalo de nuevo.')),
       );
     } finally {
       if (mounted) setState(() => _isSending = false);
@@ -314,13 +314,13 @@ class _PortalMessagesTabState extends State<PortalMessagesTab> {
       final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!ok && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open attachment.')),
+          const SnackBar(content: Text('No se ha podido abrir el adjunto.')),
         );
       }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open attachment.')),
+        const SnackBar(content: Text('No se ha podido abrir el adjunto.')),
       );
     }
   }
@@ -342,7 +342,7 @@ class _PortalMessagesTabState extends State<PortalMessagesTab> {
             const SizedBox(height: 12),
             Text(_error!),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: _load, child: const Text('Retry')),
+            ElevatedButton(onPressed: _load, child: const Text('Reintentar')),
           ],
         ),
       );
@@ -358,8 +358,8 @@ class _PortalMessagesTabState extends State<PortalMessagesTab> {
               ? Center(
                   child: Text(
                     isPreview
-                        ? 'No messages yet (preview).'
-                        : 'No messages yet. Say hello!',
+                        ? 'Todavía no hay mensajes (vista previa).'
+                        : 'Todavía no hay mensajes. ¡Saluda!',
                     style: const TextStyle(color: AppColors.textTertiary),
                   ),
                 )
@@ -385,7 +385,7 @@ class _PortalMessagesTabState extends State<PortalMessagesTab> {
               children: [
                 IconButton(
                   onPressed: (isPreview || _isSending) ? null : _pickAttachments,
-                  tooltip: 'Attach file',
+                  tooltip: 'Adjuntar archivo',
                   icon: const Icon(Icons.attach_file),
                 ),
                 Expanded(
@@ -396,8 +396,8 @@ class _PortalMessagesTabState extends State<PortalMessagesTab> {
                     maxLines: 5,
                     decoration: InputDecoration(
                       hintText: isPreview
-                          ? 'Sending disabled in preview mode'
-                          : 'Type a message…',
+                          ? 'Envío desactivado en el modo de vista previa'
+                          : 'Escribe un mensaje…',
                       border: const OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -414,7 +414,7 @@ class _PortalMessagesTabState extends State<PortalMessagesTab> {
                               CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.send, size: 18),
-                  label: const Text('Send'),
+                  label: const Text('Enviar'),
                 ),
               ],
             ),
@@ -463,14 +463,14 @@ class _PortalMessagesTabState extends State<PortalMessagesTab> {
             : TextButton.icon(
                 onPressed: _loadOlder,
                 icon: const Icon(Icons.history, size: 16),
-                label: const Text('Load older messages'),
+                label: const Text('Cargar mensajes anteriores'),
               ),
       ),
     );
   }
 
   Widget _bubble(Map<String, dynamic> m) {
-    final sender = (m['sender_name'] as String?) ?? 'Unknown';
+    final sender = (m['sender_name'] as String?) ?? 'Desconocido';
     final content = (m['content'] as String?) ?? '';
     final createdRaw = m['created_at'] as String?;
     DateTime? created;
@@ -538,7 +538,7 @@ class _PortalMessagesTabState extends State<PortalMessagesTab> {
   }
 
   Widget _attachmentChip(Map<String, dynamic> a) {
-    final name = (a['fileName'] as String?) ?? 'Attachment';
+    final name = (a['fileName'] as String?) ?? 'Adjunto';
     final size = a['fileSize'] is int ? a['fileSize'] as int : null;
     final sizeLabel = size == null ? null : _formatFileSize(size);
     return Padding(

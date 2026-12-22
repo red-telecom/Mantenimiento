@@ -92,7 +92,7 @@ class FormRendererState extends State<FormRenderer> {
     if (_uploadingFieldIds.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please wait for file uploads to finish'),
+          content: Text('Espera a que terminen de subirse los archivos'),
           backgroundColor: AppColors.warning,
         ),
       );
@@ -186,7 +186,7 @@ class FormRendererState extends State<FormRenderer> {
     if (!_canUploadFiles) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('File uploads are unavailable for this form'),
+          content: Text('La subida de archivos no está disponible en este formulario'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -212,7 +212,7 @@ class FormRendererState extends State<FormRenderer> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'File is too large ($sizeMB MB). Maximum allowed size is 25 MB.',
+                'El archivo es demasiado grande ($sizeMB MB). El tamaño máximo permitido es 25 MB.',
               ),
               backgroundColor: AppColors.error,
             ),
@@ -230,7 +230,7 @@ class FormRendererState extends State<FormRenderer> {
       if (kIsWeb) {
         final bytes = file.bytes;
         if (bytes == null) {
-          throw Exception('Selected file has no bytes');
+          throw Exception('El archivo seleccionado no tiene contenido');
         }
         attachment = await _storageService.uploadFileBytes(
           bytes: bytes,
@@ -249,7 +249,7 @@ class FormRendererState extends State<FormRenderer> {
       } else {
         final path = file.path;
         if (path == null || path.isEmpty) {
-          throw Exception('Selected file has no path');
+          throw Exception('El archivo seleccionado no tiene ruta');
         }
         attachment = await _storageService.uploadFile(
           file: File(path),
@@ -289,7 +289,7 @@ class FormRendererState extends State<FormRenderer> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to upload file: $e'),
+          content: Text('No se ha podido subir el archivo: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -334,7 +334,7 @@ class FormRendererState extends State<FormRenderer> {
                     width: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(widget.submitLabel ?? 'Submit'),
+                : Text(widget.submitLabel ?? 'Enviar'),
           ),
           SizedBox(height: bottomReserve),
         ],
@@ -427,7 +427,7 @@ class FormRendererState extends State<FormRenderer> {
           ),
           validator: field.isRequired
               ? (value) =>
-                    (value?.isEmpty ?? true) ? 'This field is required' : null
+                    (value?.isEmpty ?? true) ? 'Este campo es obligatorio' : null
               : null,
         );
 
@@ -442,12 +442,12 @@ class FormRendererState extends State<FormRenderer> {
           ),
           validator: (value) {
             if (field.isRequired && (value?.isEmpty ?? true)) {
-              return 'This field is required';
+              return 'Este campo es obligatorio';
             }
             if (value != null &&
                 value.isNotEmpty &&
                 !RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-              return 'Please enter a valid email';
+              return 'Introduce un correo válido';
             }
             return null;
           },
@@ -464,7 +464,7 @@ class FormRendererState extends State<FormRenderer> {
           ),
           validator: field.isRequired
               ? (value) =>
-                    (value?.isEmpty ?? true) ? 'This field is required' : null
+                    (value?.isEmpty ?? true) ? 'Este campo es obligatorio' : null
               : null,
         );
 
@@ -474,12 +474,12 @@ class FormRendererState extends State<FormRenderer> {
           maxLines: 4,
           decoration: const InputDecoration(
             border: OutlineInputBorder(),
-            hintText: 'Enter your response...',
+            hintText: 'Escribe tu respuesta...',
             contentPadding: EdgeInsets.all(AppSpacing.md),
           ),
           validator: field.isRequired
               ? (value) =>
-                    (value?.isEmpty ?? true) ? 'This field is required' : null
+                    (value?.isEmpty ?? true) ? 'Este campo es obligatorio' : null
               : null,
         );
 
@@ -489,17 +489,17 @@ class FormRendererState extends State<FormRenderer> {
           keyboardType: TextInputType.number,
           decoration: const InputDecoration(
             border: OutlineInputBorder(),
-            hintText: 'Enter a number',
+            hintText: 'Introduce un número',
             contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
           ),
           validator: (value) {
             if (field.isRequired && (value?.isEmpty ?? true)) {
-              return 'This field is required';
+              return 'Este campo es obligatorio';
             }
             if (value != null &&
                 value.isNotEmpty &&
                 double.tryParse(value) == null) {
-              return 'Please enter a valid number';
+              return 'Introduce un número válido';
             }
             return null;
           },
@@ -511,7 +511,7 @@ class FormRendererState extends State<FormRenderer> {
           readOnly: true,
           decoration: const InputDecoration(
             border: OutlineInputBorder(),
-            hintText: 'Select a date',
+            hintText: 'Selecciona una fecha',
             contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
             suffixIcon: Icon(Icons.calendar_today),
           ),
@@ -524,12 +524,12 @@ class FormRendererState extends State<FormRenderer> {
             );
             if (date != null) {
               _controllers[field.id]!.text =
-                  '${date.month}/${date.day}/${date.year}';
+                  '${date.day}/${date.month}/${date.year}';
             }
           },
           validator: field.isRequired
               ? (value) =>
-                    (value?.isEmpty ?? true) ? 'This field is required' : null
+                    (value?.isEmpty ?? true) ? 'Este campo es obligatorio' : null
               : null,
         );
 
@@ -541,7 +541,7 @@ class FormRendererState extends State<FormRenderer> {
             border: OutlineInputBorder(),
             contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
           ),
-          hint: const Text('Select an option'),
+          hint: const Text('Selecciona una opción'),
           items: (field.options ?? [])
               .map(
                 (option) =>
@@ -554,7 +554,7 @@ class FormRendererState extends State<FormRenderer> {
             });
           },
           validator: field.isRequired
-              ? (value) => value == null ? 'Please select an option' : null
+              ? (value) => value == null ? 'Selecciona una opción' : null
               : null,
         );
 
@@ -564,7 +564,7 @@ class FormRendererState extends State<FormRenderer> {
           initialValue: selectedOptions,
           validator: (_) {
             if (field.isRequired && selectedOptions.isEmpty) {
-              return 'Please select at least one option';
+              return 'Selecciona al menos una opción';
             }
             return null;
           },
@@ -620,7 +620,7 @@ class FormRendererState extends State<FormRenderer> {
               },
             ),
             const SizedBox(width: 8),
-            const Text('Yes'),
+            const Text('Sí'),
           ],
         );
 
@@ -632,10 +632,10 @@ class FormRendererState extends State<FormRenderer> {
         return FormField<Map<String, dynamic>?>(
           validator: (_) {
             if (!_canUploadFiles && field.isRequired) {
-              return 'File uploads are unavailable for this form';
+              return 'La subida de archivos no está disponible en este formulario';
             }
             if (field.isRequired && fileData == null) {
-              return 'Please upload a file';
+              return 'Sube un archivo';
             }
             return null;
           },
@@ -651,14 +651,14 @@ class FormRendererState extends State<FormRenderer> {
                     fileData == null ? Icons.upload_file : Icons.refresh,
                   ),
                   label: Text(
-                    fileData == null ? 'Choose File' : 'Replace File',
+                    fileData == null ? 'Elegir archivo' : 'Sustituir archivo',
                   ),
                 ),
                 if (!_canUploadFiles)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
-                      'File uploads are only available for ${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology).toLowerCase()}-linked forms.',
+                      'La subida de archivos solo está disponible en formularios vinculados a un ${singularProjectTerminology(context.watch<WorkspaceProvider>().projectTerminology).toLowerCase()}.',
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                         fontSize: 12,
@@ -691,7 +691,7 @@ class FormRendererState extends State<FormRenderer> {
                             children: [
                               Text(
                                 fileData['fileName'] as String? ??
-                                    'Uploaded file',
+                                    'Archivo subido',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -723,7 +723,7 @@ class FormRendererState extends State<FormRenderer> {
                               _formKey.currentState?.validate();
                             },
                             icon: const Icon(Icons.close),
-                            tooltip: 'Remove file',
+                            tooltip: 'Quitar archivo',
                           ),
                       ],
                     ),
@@ -733,7 +733,7 @@ class FormRendererState extends State<FormRenderer> {
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
-                      'File upload required',
+                      'Es obligatorio subir un archivo',
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,
@@ -762,12 +762,12 @@ class FormRendererState extends State<FormRenderer> {
           maxLines: 3,
           decoration: const InputDecoration(
             border: OutlineInputBorder(),
-            hintText: 'Enter address...',
+            hintText: 'Introduce una dirección...',
             contentPadding: EdgeInsets.all(AppSpacing.md),
           ),
           validator: field.isRequired
               ? (value) =>
-                    (value?.isEmpty ?? true) ? 'This field is required' : null
+                    (value?.isEmpty ?? true) ? 'Este campo es obligatorio' : null
               : null,
         );
 
@@ -777,7 +777,7 @@ class FormRendererState extends State<FormRenderer> {
           readOnly: true,
           decoration: const InputDecoration(
             border: OutlineInputBorder(),
-            hintText: 'Select date and time',
+            hintText: 'Seleccionar fecha y hora',
             contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
             suffixIcon: Icon(Icons.schedule),
           ),
@@ -797,12 +797,12 @@ class FormRendererState extends State<FormRenderer> {
             final combined = DateTime(
                 date.year, date.month, date.day, time.hour, time.minute);
             _controllers[field.id]!.text =
-                '${combined.month}/${combined.day}/${combined.year} '
+                '${combined.day}/${combined.month}/${combined.year} '
                 '${time.format(context)}';
           },
           validator: field.isRequired
               ? (value) =>
-                    (value?.isEmpty ?? true) ? 'This field is required' : null
+                    (value?.isEmpty ?? true) ? 'Este campo es obligatorio' : null
               : null,
         );
 
@@ -811,7 +811,7 @@ class FormRendererState extends State<FormRenderer> {
         return FormField<String>(
           initialValue: current,
           validator: field.isRequired
-              ? (v) => (v == null || v.isEmpty) ? 'This field is required' : null
+              ? (v) => (v == null || v.isEmpty) ? 'Este campo es obligatorio' : null
               : null,
           builder: (formFieldState) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -820,12 +820,12 @@ class FormRendererState extends State<FormRenderer> {
                 segments: const [
                   ButtonSegment(
                     value: 'pass',
-                    label: Text('Pass'),
+                    label: Text('Correcto'),
                     icon: Icon(Icons.check_circle_outline),
                   ),
                   ButtonSegment(
                     value: 'fail',
-                    label: Text('Fail'),
+                    label: Text('Fallo'),
                     icon: Icon(Icons.cancel_outlined),
                   ),
                   ButtonSegment(
@@ -862,7 +862,7 @@ class FormRendererState extends State<FormRenderer> {
         return FormField<int>(
           initialValue: currentRating,
           validator: field.isRequired
-              ? (v) => (v == null || v == 0) ? 'Please select a rating' : null
+              ? (v) => (v == null || v == 0) ? 'Selecciona una valoración' : null
               : null,
           builder: (formFieldState) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -908,9 +908,9 @@ class FormRendererState extends State<FormRenderer> {
         return FormField<Map<String, dynamic>?>(
           validator: (_) {
             if (!_canUploadFiles && field.isRequired) {
-              return 'Photo uploads are unavailable for this form';
+              return 'La subida de fotos no está disponible en este formulario';
             }
-            if (field.isRequired && photoData == null) return 'Please add a photo';
+            if (field.isRequired && photoData == null) return 'Añade una foto';
             return null;
           },
           builder: (formFieldState) => Column(
@@ -921,7 +921,7 @@ class FormRendererState extends State<FormRenderer> {
                     ? null
                     : () => _pickAndUploadFile(field),
                 icon: Icon(photoData == null ? Icons.photo_camera : Icons.refresh),
-                label: Text(photoData == null ? 'Add Photo' : 'Replace Photo'),
+                label: Text(photoData == null ? 'Añadir foto' : 'Sustituir foto'),
               ),
               if (isUploading) ...[
                 const SizedBox(height: 12),
@@ -942,7 +942,7 @@ class FormRendererState extends State<FormRenderer> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          photoData['fileName'] as String? ?? 'Photo',
+                          photoData['fileName'] as String? ?? 'Foto',
                           style: const TextStyle(fontWeight: FontWeight.w500),
                         ),
                       ),
@@ -953,7 +953,7 @@ class FormRendererState extends State<FormRenderer> {
                             formFieldState.didChange(null);
                           },
                           icon: const Icon(Icons.close),
-                          tooltip: 'Remove photo',
+                          tooltip: 'Quitar foto',
                         ),
                     ],
                   ),
@@ -981,7 +981,7 @@ class FormRendererState extends State<FormRenderer> {
           controller: _controllers[field.id],
           readOnly: true,
           decoration: InputDecoration(
-            hintText: 'Select time',
+            hintText: 'Seleccionar hora',
             border: const OutlineInputBorder(),
             suffixIcon: const Icon(Icons.access_time),
             contentPadding: const EdgeInsets.symmetric(
@@ -1001,7 +1001,7 @@ class FormRendererState extends State<FormRenderer> {
           },
           validator: (v) {
             if (field.isRequired && (v == null || v.isEmpty)) {
-              return '${field.label} is required';
+              return '${field.label} es obligatorio';
             }
             return null;
           },
@@ -1246,7 +1246,7 @@ class _TableFieldWidgetState extends State<_TableFieldWidget> {
   Widget build(BuildContext context) {
     final columns = widget.field.columns ?? [];
     if (columns.isEmpty) {
-      return const Text('No columns defined for this table.',
+      return const Text('No hay columnas definidas para esta tabla.',
           style: TextStyle(color: AppColors.textSecondary));
     }
 
@@ -1287,7 +1287,7 @@ class _TableFieldWidgetState extends State<_TableFieldWidget> {
                         },
                         visualDensity: VisualDensity.compact,
                         color: AppColors.textTertiary,
-                        tooltip: 'Remove row',
+                        tooltip: 'Quitar fila',
                       ),
                     ),
                   ],
@@ -1305,7 +1305,7 @@ class _TableFieldWidgetState extends State<_TableFieldWidget> {
             widget.onChanged([...rows, newRow]);
           },
           icon: const Icon(Icons.add, size: 16),
-          label: const Text('Add Row'),
+          label: const Text('Añadir fila'),
         ),
       ],
     );
@@ -1337,7 +1337,7 @@ class _TableFieldWidgetState extends State<_TableFieldWidget> {
     if (col.type == 'select' && col.options != null) {
       return DropdownButton<String>(
         value: col.options!.contains(value) ? value : null,
-        hint: const Text('Select', style: TextStyle(fontSize: 12)),
+        hint: const Text('Seleccionar', style: TextStyle(fontSize: 12)),
         underline: const SizedBox.shrink(),
         isDense: true,
         style: TextStyle(fontSize: 12, color: Theme.of(context).textTheme.bodyMedium?.color),
@@ -1380,7 +1380,7 @@ class _TableFieldWidgetState extends State<_TableFieldWidget> {
     if (!_membersLoaded) {
       return const SizedBox(
         width: 140,
-        child: Text('Loading…',
+        child: Text('Cargando…',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
       );
     }
@@ -1392,7 +1392,7 @@ class _TableFieldWidgetState extends State<_TableFieldWidget> {
       width: 160,
       child: DropdownButton<String>(
         value: _members.any((u) => u.id == currentId) ? currentId : null,
-        hint: const Text('Select', style: TextStyle(fontSize: 12)),
+        hint: const Text('Seleccionar', style: TextStyle(fontSize: 12)),
         underline: const SizedBox.shrink(),
         isDense: true,
         isExpanded: true,
@@ -1435,7 +1435,7 @@ class _TableFieldWidgetState extends State<_TableFieldWidget> {
     if (!_areasLoaded) {
       return const SizedBox(
         width: 140,
-        child: Text('Loading…',
+        child: Text('Cargando…',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
       );
     }
@@ -1446,7 +1446,7 @@ class _TableFieldWidgetState extends State<_TableFieldWidget> {
       width: 160,
       child: DropdownButton<String>(
         value: _areas.any((a) => a.id == currentId) ? currentId : null,
-        hint: const Text('Select', style: TextStyle(fontSize: 12)),
+        hint: const Text('Seleccionar', style: TextStyle(fontSize: 12)),
         underline: const SizedBox.shrink(),
         isDense: true,
         isExpanded: true,

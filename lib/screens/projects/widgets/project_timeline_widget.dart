@@ -44,7 +44,7 @@ class ProjectTimelineWidget extends StatelessWidget {
   }
 
   Widget _buildCard(BuildContext context, {required List<Task> tasks}) {
-    final dateFormat = DateFormat('MMM d, yyyy');
+    final dateFormat = DateFormat('d MMM yyyy');
     final now = DateTime.now();
 
     final span = _taskSpan(tasks);
@@ -90,7 +90,7 @@ class ProjectTimelineWidget extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Timeline',
+                  'Cronograma',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -110,7 +110,7 @@ class ProjectTimelineWidget extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      'OVERDUE',
+                      'VENCIDO',
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
@@ -135,7 +135,7 @@ class ProjectTimelineWidget extends StatelessWidget {
                     const SizedBox(width: 6),
                     const Expanded(
                       child: Text(
-                        'Estimated from task dates',
+                        'Estimado a partir de las fechas de las tareas',
                         style: TextStyle(
                           fontSize: 11,
                           fontStyle: FontStyle.italic,
@@ -154,7 +154,7 @@ class ProjectTimelineWidget extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '${(progress * 100).round()}% elapsed',
+                      '${(progress * 100).round()}% transcurrido',
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.textSecondary,
@@ -163,8 +163,8 @@ class ProjectTimelineWidget extends StatelessWidget {
                     Text(
                       remainingDays != null
                           ? (remainingDays >= 0
-                              ? '$remainingDays days left'
-                              : '${-remainingDays} days overdue')
+                              ? 'Quedan $remainingDays días'
+                              : 'Vencido hace ${-remainingDays} días')
                           : '',
                       style: TextStyle(
                         fontSize: 11,
@@ -181,21 +181,21 @@ class ProjectTimelineWidget extends StatelessWidget {
               if (received != null)
                 _buildDateRow(
                   icon: Icons.inbox_outlined,
-                  label: 'Request Received',
+                  label: 'Solicitud recibida',
                   value: dateFormat.format(received),
                   color: AppColors.textSecondary,
                 ),
               if (start != null)
                 _buildDateRow(
                   icon: Icons.play_circle_outline,
-                  label: 'Start Date',
+                  label: 'Fecha de inicio',
                   value: dateFormat.format(start),
                   color: AppColors.info,
                 ),
               if (target != null)
                 _buildDateRow(
                   icon: Icons.flag_outlined,
-                  label: 'Target Completion',
+                  label: 'Fin previsto',
                   value: dateFormat.format(target),
                   color: overdue ? AppColors.error : AppColors.success,
                 ),
@@ -211,7 +211,7 @@ class ProjectTimelineWidget extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
-                    'Duration: $totalDays days',
+                    'Duración: $totalDays días',
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
@@ -239,7 +239,7 @@ class ProjectTimelineWidget extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           const Text(
-            'No dates set for this project',
+            'Este proyecto no tiene fechas',
             style: TextStyle(color: AppColors.textSecondary),
           ),
         ],

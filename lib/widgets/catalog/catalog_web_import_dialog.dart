@@ -47,7 +47,7 @@ class _CatalogWebImportDialogState extends State<_CatalogWebImportDialog> {
   Future<void> _import() async {
     final url = _urlController.text.trim();
     if (url.isEmpty || !url.startsWith('http')) {
-      setState(() => _error = 'Paste a full product page URL (https://…).');
+      setState(() => _error = 'Pega la URL completa de la página del producto (https://…).');
       return;
     }
 
@@ -67,7 +67,7 @@ class _CatalogWebImportDialogState extends State<_CatalogWebImportDialog> {
       final descriptionParts = [
         if ((extracted['description'] as String?)?.trim().isNotEmpty == true)
           (extracted['description'] as String).trim(),
-        'Imported from ${extracted['source_url']}',
+        'Importado desde ${extracted['source_url']}',
       ];
       final draft = CatalogItem(
         id: '',
@@ -98,7 +98,7 @@ class _CatalogWebImportDialogState extends State<_CatalogWebImportDialog> {
         if (details is Map && details['error'] is String) {
           message = details['error'] as String;
         } else {
-          message = 'Import failed (HTTP ${e.status}).';
+          message = 'No se ha podido importar (HTTP ${e.status}).';
         }
       }
       if (!mounted) return;
@@ -116,7 +116,7 @@ class _CatalogWebImportDialogState extends State<_CatalogWebImportDialog> {
         children: [
           Icon(Icons.travel_explore, size: 22),
           SizedBox(width: 8),
-          Text('Import from Web'),
+          Text('Importar desde la web'),
         ],
       ),
       content: SizedBox(
@@ -126,9 +126,7 @@ class _CatalogWebImportDialogState extends State<_CatalogWebImportDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Paste a supplier product page URL (Home Depot, Lowe\'s, '
-              'Ferguson, …). The product name, price, SKU, and image are '
-              'extracted automatically for you to review.',
+              'Pega la URL de la página de un producto de un proveedor. El nombre, el precio, el SKU y la imagen del producto se extraen automáticamente para que los revises.',
               style: TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 12),
@@ -161,7 +159,7 @@ class _CatalogWebImportDialogState extends State<_CatalogWebImportDialog> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                   SizedBox(width: 10),
-                  Text('Fetching and extracting product…'),
+                  Text('Obteniendo y extrayendo el producto…'),
                 ],
               ),
             ],
@@ -171,12 +169,12 @@ class _CatalogWebImportDialogState extends State<_CatalogWebImportDialog> {
       actions: [
         TextButton(
           onPressed: _importing ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         FilledButton.icon(
           onPressed: _importing ? null : _import,
           icon: const Icon(Icons.travel_explore, size: 18),
-          label: const Text('Import'),
+          label: const Text('Importar'),
         ),
       ],
     );

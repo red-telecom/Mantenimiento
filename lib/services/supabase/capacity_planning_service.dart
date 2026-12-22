@@ -511,15 +511,15 @@ class SupabaseCapacityPlanningService {
         final alertKey = '${issue.issueType}:${issue.userId}:$dateKey:$scope';
         final deepLink = '/team?tab=capacity&memberId=${issue.userId}';
         final isOver = issue.issueType == 'over_capacity';
-        final level = isOver ? 'Over capacity' : 'High risk';
+        final level = isOver ? 'Sobrecarga' : 'Riesgo alto';
 
         for (final recipientId in recipients) {
           final isSelf = recipientId == issue.userId;
           final title = isSelf
-              ? '$level on ${issue.date.month}/${issue.date.day}'
-              : '$level: ${issue.displayName} on ${issue.date.month}/${issue.date.day}';
+              ? '$level el ${issue.date.day}/${issue.date.month}'
+              : '$level: ${issue.displayName} el ${issue.date.day}/${issue.date.month}';
           final body =
-              '${issue.committedHours.toStringAsFixed(1)}h committed vs ${issue.capacityHours.toStringAsFixed(1)}h capacity (${(issue.utilizationPct * 100).toStringAsFixed(0)}%)';
+              '${issue.committedHours.toStringAsFixed(1)} h comprometidas frente a ${issue.capacityHours.toStringAsFixed(1)} h de capacidad (${(issue.utilizationPct * 100).toStringAsFixed(0)}%)';
 
           // Dedupe via the unified RPC: the same (recipient, type, alertKey)
           // within a 24h window is suppressed, replacing the prior

@@ -429,7 +429,7 @@ class _PropertyContentsTabState extends State<PropertyContentsTab> {
 
   void _showItemDetails(BuildContext context, PropertyContents item) {
     final area = _areas.where((a) => a.id == item.areaId).firstOrNull;
-    final dateFormat = DateFormat('MMM d, yyyy h:mm a');
+    final dateFormat = DateFormat('d MMM yyyy HH:mm');
 
     showDialog(
       context: context,

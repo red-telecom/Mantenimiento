@@ -162,7 +162,7 @@ class _ScopedConversationListPaneState
                                 color: chrome.textActive,
                               ),
                               decoration: InputDecoration(
-                                hintText: 'Search messages',
+                                hintText: 'Buscar mensajes',
                                 hintStyle:
                                     TextStyle(color: chrome.sectionLabel),
                                 prefixIcon: Icon(
@@ -227,7 +227,7 @@ class _ScopedConversationListPaneState
                         const SizedBox(width: 8),
                         IconButton(
                           icon: Icon(Icons.add, color: chrome.scaffoldText),
-                          tooltip: 'New Conversation',
+                          tooltip: 'Nueva conversación',
                           onPressed: widget.onNewConversation,
                         ),
                       ]
@@ -236,7 +236,7 @@ class _ScopedConversationListPaneState
                             size: 20, color: chrome.scaffoldText),
                         const SizedBox(width: 8),
                         Text(
-                          widget.compact ? 'Inbox' : widget.title,
+                          widget.compact ? 'Bandeja de entrada' : widget.title,
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 16,
@@ -247,13 +247,13 @@ class _ScopedConversationListPaneState
                         IconButton(
                           icon: Icon(Icons.search,
                               color: chrome.scaffoldText),
-                          tooltip: 'Search',
+                          tooltip: 'Buscar',
                           onPressed:
                               conversations.isEmpty ? null : _expandSearch,
                         ),
                         IconButton(
                           icon: Icon(Icons.add, color: chrome.scaffoldText),
-                          tooltip: 'New Conversation',
+                          tooltip: 'Nueva conversación',
                           onPressed: widget.onNewConversation,
                         ),
                       ],
@@ -273,7 +273,7 @@ class _ScopedConversationListPaneState
                         child: Text(
                           UserFacingError.uiMessage(
                             snapshot.error,
-                            action: 'load data',
+                            action: 'cargar los datos',
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -307,7 +307,7 @@ class _ScopedConversationListPaneState
                               ),
                               const SizedBox(height: 16),
                               Text(
-                                'No results found',
+                                'No se han encontrado resultados',
                                 style: TextStyle(
                                     color: AppColors.textSecondary),
                                 textAlign: TextAlign.center,
@@ -330,7 +330,7 @@ class _ScopedConversationListPaneState
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'No conversations yet',
+                              'Aún no hay conversaciones',
                               style:
                                   TextStyle(color: AppColors.textSecondary),
                               textAlign: TextAlign.center,
@@ -339,7 +339,7 @@ class _ScopedConversationListPaneState
                             FilledButton.tonalIcon(
                               onPressed: widget.onNewConversation,
                               icon: const Icon(Icons.edit_outlined, size: 18),
-                              label: const Text('Start a conversation'),
+                              label: const Text('Iniciar una conversación'),
                             ),
                           ],
                         ),

@@ -65,8 +65,8 @@ class _CatalogItemFormScreenState extends State<CatalogItemFormScreen> {
   Widget build(BuildContext context) {
     final isEditing = widget.itemId != null && widget.itemId!.isNotEmpty;
     final title = isEditing
-        ? 'Edit Catalog Item'
-        : (widget.initialIsGroup ? 'New Catalog Group' : 'New Catalog Item');
+        ? 'Editar artículo de catálogo'
+        : (widget.initialIsGroup ? 'Nuevo grupo del catálogo' : 'Nuevo artículo del catálogo');
 
     return Scaffold(
       backgroundColor: AppColors.surfaceAlt,
@@ -92,7 +92,7 @@ class _CatalogItemFormScreenState extends State<CatalogItemFormScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Saved items appear automatically in the catalog list.',
+                        'Los artículos guardados aparecen automáticamente en la lista del catálogo.',
                         style:
                             Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: Theme.of(context)
@@ -105,7 +105,7 @@ class _CatalogItemFormScreenState extends State<CatalogItemFormScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close window',
+                  tooltip: 'Cerrar ventana',
                   icon: const Icon(Icons.close),
                   onPressed: () {
                     if (Navigator.of(context).canPop()) {
@@ -129,10 +129,10 @@ class _CatalogItemFormScreenState extends State<CatalogItemFormScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_error != null) {
-      return Center(child: SelectableText('Failed to load: $_error'));
+      return Center(child: SelectableText('No se ha podido cargar: $_error'));
     }
     if (isEditing && _loaded == null) {
-      return const Center(child: Text('Item not found.'));
+      return const Center(child: Text('Artículo no encontrado.'));
     }
     return Center(
       child: ConstrainedBox(

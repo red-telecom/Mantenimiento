@@ -16,7 +16,7 @@ class NewConversationScreen extends StatelessWidget {
       body: ComposeConversationPane(
         workspaceId: appUser.currentWorkspaceId,
         currentUserId: appUser.id,
-        currentUserName: appUser.displayName ?? 'Unknown',
+        currentUserName: appUser.displayName ?? 'Desconocido',
         onSent: (_) => Navigator.of(context).pop(),
       ),
     );

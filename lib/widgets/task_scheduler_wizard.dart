@@ -1482,7 +1482,7 @@ class _TaskSchedulerWizardState extends State<_TaskSchedulerWizard> {
 
   String _formatDateRange(DateTime? start, DateTime? end) {
     String fmt(DateTime d) =>
-        '${d.month}/${d.day}/${d.year.toString().substring(2)}';
+        '${d.day}/${d.month}/${d.year.toString().substring(2)}';
     if (start != null && end != null) return '${fmt(start)} – ${fmt(end)}';
     if (start != null) return 'Starts ${fmt(start)}';
     if (end != null) return 'Due ${fmt(end)}';

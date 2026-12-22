@@ -42,7 +42,7 @@ void main() {
         'technician': {'name': 'Dana'},
       });
 
-      expect(rendered, contains('**Equipment/System:** Air Handler'));
+      expect(rendered, contains('**Equipo/sistema:** Air Handler'));
       expect(rendered, contains('- [ ] Replace filter - Open'));
       expect(rendered, contains('| Filter | 1 |'));
     });

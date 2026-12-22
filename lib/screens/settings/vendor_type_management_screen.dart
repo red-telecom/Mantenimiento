@@ -79,19 +79,19 @@ class _VendorTypeManagementScreenState
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     StackedField(
-                      label: 'Name',
+                      label: 'Nombre',
                       child: TextField(
                         controller: nameCtrl,
-                        decoration: const InputDecoration(hintText: 'e.g., Plumbing Contractor'),
+                        decoration: const InputDecoration(hintText: 'p. ej., Contrata de fibra óptica'),
                         autofocus: existingName == null,
                       ),
                     ),
                     const SizedBox(height: 16),
                     StackedField(
-                      label: 'Description (Optional)',
+                      label: 'Descripción (opcional)',
                       child: TextField(
                         controller: descCtrl,
-                        decoration: const InputDecoration(hintText: 'Describe this type'),
+                        decoration: const InputDecoration(hintText: 'Describe este tipo'),
                         maxLines: 2,
                       ),
                     ),
@@ -111,7 +111,7 @@ class _VendorTypeManagementScreenState
                   });
                 }
               },
-              submitLabel: existingName == null ? 'Create' : 'Save',
+              submitLabel: existingName == null ? 'Crear' : 'Guardar',
             ),
           ],
         ),
@@ -171,7 +171,7 @@ class _VendorTypeManagementScreenState
   // ── Vendor Types tab ──────────────────────────────────────────────────
 
   Future<void> _createVendorType() async {
-    final result = await _showCreateOrEditDialog(title: 'Create Vendor Type');
+    final result = await _showCreateOrEditDialog(title: 'Crear tipo de contrata');
     if (result == null || _workspaceId == null) return;
     try {
       await _service.createVendorType(
@@ -180,15 +180,15 @@ class _VendorTypeManagementScreenState
         color: result['color'],
         description: result['description'].isEmpty ? null : result['description'],
       );
-      if (mounted) _showSnack('Vendor type created');
+      if (mounted) _showSnack('Tipo de contrata creado');
     } catch (e) {
-      if (mounted) _showSnack(_duplicateOrError(e, 'creating vendor type'));
+      if (mounted) _showSnack(_duplicateOrError(e, 'crear el tipo de contrata'));
     }
   }
 
   Future<void> _editVendorType(CustomerTypeConfig type) async {
     final result = await _showCreateOrEditDialog(
-      title: 'Edit Vendor Type',
+      title: 'Editar tipo de contrata',
       existingName: type.name,
       existingDescription: type.description,
       existingColor: _parseHex(type.color),
@@ -201,9 +201,9 @@ class _VendorTypeManagementScreenState
         color: result['color'] as String,
         description: (result['description'] as String).isNotEmpty ? result['description'] as String : null,
       );
-      if (mounted) _showSnack('Vendor type updated');
+      if (mounted) _showSnack('Tipo de contrata actualizado');
     } catch (e) {
-      if (mounted) _showSnack(_duplicateOrError(e, 'updating vendor type'));
+      if (mounted) _showSnack(_duplicateOrError(e, 'actualizar el tipo de contrata'));
     }
   }
 
@@ -215,16 +215,16 @@ class _VendorTypeManagementScreenState
     if (ok != true) return;
     try {
       await _service.deleteVendorType(_workspaceId!, type.id);
-      if (mounted) _showSnack('Vendor type deleted');
+      if (mounted) _showSnack('Tipo de contrata eliminado');
     } catch (e) {
-      if (mounted) _showSnack(UserFacingError.uiMessage(e, action: 'deleting vendor type'));
+      if (mounted) _showSnack(UserFacingError.uiMessage(e, action: 'eliminar el tipo de contrata'));
     }
   }
 
   // ── Vendor Categories tab ─────────────────────────────────────────────
 
   Future<void> _createVendorCategory() async {
-    final result = await _showCreateOrEditDialog(title: 'Create Vendor Category');
+    final result = await _showCreateOrEditDialog(title: 'Crear categoría de contrata');
     if (result == null || _workspaceId == null) return;
     try {
       await _service.createVendorCategory(
@@ -233,15 +233,15 @@ class _VendorTypeManagementScreenState
         color: result['color'],
         description: result['description'].isEmpty ? null : result['description'],
       );
-      if (mounted) _showSnack('Vendor category created');
+      if (mounted) _showSnack('Categoría de contrata creada');
     } catch (e) {
-      if (mounted) _showSnack(_duplicateOrError(e, 'creating vendor category'));
+      if (mounted) _showSnack(_duplicateOrError(e, 'crear la categoría de contrata'));
     }
   }
 
   Future<void> _editVendorCategory(CustomerTypeConfig cat) async {
     final result = await _showCreateOrEditDialog(
-      title: 'Edit Vendor Category',
+      title: 'Editar categoría de contrata',
       existingName: cat.name,
       existingDescription: cat.description,
       existingColor: _parseHex(cat.color),
@@ -254,9 +254,9 @@ class _VendorTypeManagementScreenState
         color: result['color'] as String,
         description: (result['description'] as String).isNotEmpty ? result['description'] as String : null,
       );
-      if (mounted) _showSnack('Vendor category updated');
+      if (mounted) _showSnack('Categoría de contrata actualizada');
     } catch (e) {
-      if (mounted) _showSnack(_duplicateOrError(e, 'updating vendor category'));
+      if (mounted) _showSnack(_duplicateOrError(e, 'actualizar la categoría de contrata'));
     }
   }
 
@@ -268,9 +268,9 @@ class _VendorTypeManagementScreenState
     if (ok != true) return;
     try {
       await _service.deleteVendorCategory(_workspaceId!, cat.id);
-      if (mounted) _showSnack('Vendor category deleted');
+      if (mounted) _showSnack('Categoría de contrata eliminada');
     } catch (e) {
-      if (mounted) _showSnack(UserFacingError.uiMessage(e, action: 'deleting vendor category'));
+      if (mounted) _showSnack(UserFacingError.uiMessage(e, action: 'eliminar la categoría de contrata'));
     }
   }
 
@@ -282,7 +282,7 @@ class _VendorTypeManagementScreenState
   String _duplicateOrError(Object e, String action) {
     final s = e.toString();
     if (s.contains('duplicate key') || s.contains('unique constraint')) {
-      return 'A type with that name already exists';
+      return 'Ya existe un tipo con ese nombre';
     }
     return UserFacingError.uiMessage(e, action: action);
   }
@@ -291,18 +291,18 @@ class _VendorTypeManagementScreenState
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete'),
+        title: const Text('Eliminar'),
         content: Text(
           usageCount > 0
-              ? '"$name" is used by $usageCount vendor(s). Deleting it removes it from the dropdown but existing vendors keep their current value.'
-              : 'Delete "$name"?',
+              ? '«$name» está en uso en $usageCount contratas. Al eliminarlo desaparece del desplegable, pero las contratas existentes conservan su valor actual.'
+              : '¿Eliminar «$name»?',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: Colors.white),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -318,7 +318,7 @@ class _VendorTypeManagementScreenState
   }) {
     final workspaceId = _workspaceId;
     if (workspaceId == null) {
-      return const Center(child: Text('No workspace found'));
+      return const Center(child: Text('No se ha encontrado ningún espacio de trabajo'));
     }
 
     return StreamBuilder<List<CustomerTypeConfig>>(
@@ -329,7 +329,7 @@ class _VendorTypeManagementScreenState
         }
         if (snapshot.hasError) {
           return Center(
-            child: Text(UserFacingError.uiMessage(snapshot.error, action: 'load data')),
+            child: Text(UserFacingError.uiMessage(snapshot.error, action: 'cargar los datos')),
           );
         }
         final items = snapshot.data ?? [];
@@ -376,7 +376,7 @@ class _VendorTypeManagementScreenState
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(color: AppColors.cardBorder, borderRadius: BorderRadius.circular(AppRadius.xs)),
-                      child: Text('Default', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                      child: Text('Predeterminado', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
                     ),
                   ],
                 ]),
@@ -384,8 +384,8 @@ class _VendorTypeManagementScreenState
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    IconButton(icon: const Icon(Icons.edit), onPressed: () => onEdit(item), tooltip: 'Edit'),
-                    IconButton(icon: const Icon(Icons.delete), color: AppColors.error, onPressed: () => onDelete(item), tooltip: 'Delete'),
+                    IconButton(icon: const Icon(Icons.edit), onPressed: () => onEdit(item), tooltip: 'Editar'),
+                    IconButton(icon: const Icon(Icons.delete), color: AppColors.error, onPressed: () => onDelete(item), tooltip: 'Eliminar'),
                   ],
                 ),
               ),
@@ -402,17 +402,17 @@ class _VendorTypeManagementScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manage Vendor Types'),
+        title: const Text('Gestionar tipos de contrata'),
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
-            Tab(text: 'Types'),
-            Tab(text: 'Categories'),
+            Tab(text: 'Tipos'),
+            Tab(text: 'Categorías'),
           ],
         ),
       ),
       body: workspaceId == null
-          ? const Center(child: Text('No workspace found'))
+          ? const Center(child: Text('No se ha encontrado ningún espacio de trabajo'))
           : Column(
               children: [
                 Padding(
@@ -429,7 +429,7 @@ class _VendorTypeManagementScreenState
                           }
                         },
                         icon: const Icon(Icons.add),
-                        label: const Text('New'),
+                        label: const Text('Nueva'),
                       ),
                     ],
                   ),
@@ -441,14 +441,14 @@ class _VendorTypeManagementScreenState
                     children: [
                       _buildTypeList(
                         stream: _service.getVendorTypes(workspaceId),
-                        emptyLabel: 'No vendor types yet',
+                        emptyLabel: 'Todavía no hay tipos de contrata',
                         getUsage: (name) => _service.getVendorTypeUsageCount(workspaceId, name),
                         onEdit: _editVendorType,
                         onDelete: _deleteVendorType,
                       ),
                       _buildTypeList(
                         stream: _service.getVendorCategories(workspaceId),
-                        emptyLabel: 'No vendor categories yet',
+                        emptyLabel: 'Todavía no hay categorías de contrata',
                         getUsage: (name) => _service.getVendorCategoryUsageCount(workspaceId, name),
                         onEdit: _editVendorCategory,
                         onDelete: _deleteVendorCategory,

@@ -60,10 +60,10 @@ class _KanbanBoardViewState extends State<KanbanBoardView> {
   final TextEditingController _searchController = TextEditingController();
 
   static const _statusColumns = [
-    ('not_started', 'Not Started', AppColors.textTertiary),
-    ('working_on_it', 'Working on it', AppColors.info),
-    ('stuck', 'Stuck', AppColors.warning),
-    ('done', 'Done', AppColors.success),
+    ('not_started', 'Sin empezar', AppColors.textTertiary),
+    ('working_on_it', 'En ello', AppColors.info),
+    ('stuck', 'Atascada', AppColors.warning),
+    ('done', 'Terminada', AppColors.success),
   ];
 
   bool get _isHierarchyEnabled =>
@@ -105,7 +105,7 @@ class _KanbanBoardViewState extends State<KanbanBoardView> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: 'Search tasks...',
+                        hintText: 'Buscar tareas...',
                         prefixIcon: const Icon(Icons.search, size: 18),
                         suffixIcon: _searchQuery.isNotEmpty
                             ? IconButton(
@@ -145,7 +145,7 @@ class _KanbanBoardViewState extends State<KanbanBoardView> {
               ],
               if (widget.externalMyTasksOnly == null) ...[
                 ChoiceChip(
-                  label: Text(_showMyTasks ? 'My Tasks' : 'All Tasks'),
+                  label: Text(_showMyTasks ? 'Mis tareas' : 'Todas las tareas'),
                   selected: _showMyTasks,
                   onSelected: (selected) {
                     setState(() => _showMyTasks = selected);
@@ -356,8 +356,8 @@ class _KanbanBoardViewState extends State<KanbanBoardView> {
                                     const SizedBox(width: 8),
                                     Text(
                                       isActive
-                                          ? 'Release to move out of group'
-                                          : 'Move out of group',
+                                          ? 'Suelta para sacar del grupo'
+                                          : 'Sacar del grupo',
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
@@ -717,7 +717,7 @@ class _KanbanColumnState extends State<_KanbanColumn> {
                         child: Padding(
                           padding: const EdgeInsets.all(AppSpacing.xl),
                           child: Text(
-                            'No tasks',
+                            'No hay tareas',
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColors.textTertiary,

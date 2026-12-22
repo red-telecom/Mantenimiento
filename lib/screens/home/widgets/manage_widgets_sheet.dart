@@ -45,14 +45,14 @@ void showManageWidgetsSheet(
                   child: Row(
                     children: [
                       Text(
-                        'Manage Widgets',
+                        'Gestionar widgets',
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const Spacer(),
                       IconButton(
                         icon: const Icon(Icons.close),
-                        tooltip: 'Close',
+                        tooltip: 'Cerrar',
                         onPressed: () => Navigator.of(ctx).pop(),
                       ),
                     ],
@@ -65,7 +65,7 @@ void showManageWidgetsSheet(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (shown.isNotEmpty)
-                          _SectionHeader(label: 'Shown', count: shown.length),
+                          _SectionHeader(label: 'Visibles', count: shown.length),
                         for (final id in shown)
                           _WidgetToggleTile(
                             controller: controller,
@@ -74,7 +74,7 @@ void showManageWidgetsSheet(
                           ),
                         if (hidden.isNotEmpty)
                           _SectionHeader(
-                            label: 'Hidden',
+                            label: 'Ocultos',
                             count: hidden.length,
                           ),
                         for (final id in hidden)
@@ -101,26 +101,26 @@ void showManageWidgetsSheet(
 void showResetDashboardConfirmation(
   BuildContext context,
   DashboardEditController controller, {
-  String title = 'Reset Dashboard',
+  String title = 'Restablecer panel',
 }) {
   showDialog(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),
       content: const Text(
-        'This will restore all widgets and their positions to the defaults.',
+        'Se restaurarán todos los widgets y sus posiciones predeterminadas.',
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         FilledButton(
           onPressed: () {
             controller.resetDefaults();
             Navigator.of(ctx).pop();
           },
-          child: const Text('Reset'),
+          child: const Text('Restablecer'),
         ),
       ],
     ),
@@ -181,17 +181,16 @@ class _WidgetToggleTile extends StatelessWidget {
     final maxW = meta.maxW;
     final maxH = meta.maxH;
     final maxInfo = (maxW != null && maxH != null)
-        ? ' · Max $maxW×$maxH'
+        ? ' · Máx. $maxW×$maxH'
         : maxW != null
-            ? ' · Max width $maxW'
+            ? ' · Ancho máx. $maxW'
             : maxH != null
-                ? ' · Max height $maxH'
+                ? ' · Altura máx. $maxH'
                 : '';
     // autoHeight cells track their content height until the user sets an
     // explicit height — worth naming, since it reads like a size cap.
-    final autoInfo = meta.autoHeight ? ' · Height fits content' : '';
-    final sizeInfo = 'Default ${meta.desktopDefaultW}×${meta.desktopDefaultH}'
-        ' · Min ${meta.minW}×${meta.minH}$maxInfo$autoInfo';
+    final autoInfo = meta.autoHeight ? ' · La altura se ajusta al contenido' : '';
+    final sizeInfo = 'Predeterminado ${meta.desktopDefaultW}×${meta.desktopDefaultH} · Mín. ${meta.minW}×${meta.minH}$maxInfo$autoInfo';
     return SwitchListTile(
       secondary: CircleAvatar(
         backgroundColor:

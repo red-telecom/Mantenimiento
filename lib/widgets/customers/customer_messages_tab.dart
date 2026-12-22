@@ -26,11 +26,11 @@ class _CustomerMessagesTabState extends State<CustomerMessagesTab> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final userId = authProvider.appUser?.id;
-    final userName = authProvider.appUser?.displayName ?? 'Unknown';
+    final userName = authProvider.appUser?.displayName ?? 'Desconocido';
     final workspaceId = authProvider.appUser?.currentWorkspaceId;
 
     if (userId == null || workspaceId == null) {
-      return const Center(child: Text('Please log in to view messages'));
+      return const Center(child: Text('Inicia sesión para ver los mensajes'));
     }
 
     return LayoutBuilder(
@@ -90,7 +90,7 @@ class _CustomerMessagesTabState extends State<CustomerMessagesTab> {
       currentUserId: userId,
       scope: 'customer',
       scopeReferenceId: widget.customer.id,
-      title: 'Customer Inbox',
+      title: 'Bandeja del cliente',
       compact: compact,
       selectedConversation: _selectedConversation,
       onSelectConversation: (conversation) {

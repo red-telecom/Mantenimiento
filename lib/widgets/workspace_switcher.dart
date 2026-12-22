@@ -71,7 +71,7 @@ class _WorkspaceSwitcherState extends State<WorkspaceSwitcher> {
         .firstOrNull;
 
     final currentWorkspaceName =
-        currentMembership?.workspaceName ?? 'Current Workspace';
+        currentMembership?.workspaceName ?? 'Espacio de trabajo actual';
 
     // If only one workspace, show static display without dropdown
     if (workspaceProvider.workspaces.length <= 1 &&
@@ -109,7 +109,7 @@ class _WorkspaceSwitcherState extends State<WorkspaceSwitcher> {
     return PopupMenuButton<String>(
       offset: const Offset(0, 40),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
-      tooltip: 'Switch Workspace',
+      tooltip: 'Cambiar de espacio de trabajo',
       itemBuilder: (context) {
         if (workspaceProvider.isLoading) {
           return [
@@ -124,7 +124,7 @@ class _WorkspaceSwitcherState extends State<WorkspaceSwitcher> {
           return [
             const PopupMenuItem(
               enabled: false,
-              child: Text('No other workspaces'),
+              child: Text('No hay otros espacios de trabajo'),
             ),
           ];
         }
@@ -133,7 +133,7 @@ class _WorkspaceSwitcherState extends State<WorkspaceSwitcher> {
           const PopupMenuItem(
             enabled: false,
             child: Text(
-              'SWITCH WORKSPACE',
+              'CAMBIAR DE ESPACIO DE TRABAJO',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
@@ -200,7 +200,7 @@ class _WorkspaceSwitcherState extends State<WorkspaceSwitcher> {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    'Invite Members',
+                    'Invitar miembros',
                     style: TextStyle(
                       color: Theme.of(context).primaryColor,
                       fontWeight: FontWeight.w500,
@@ -216,7 +216,7 @@ class _WorkspaceSwitcherState extends State<WorkspaceSwitcher> {
                 children: [
                   Icon(Icons.settings, size: 20),
                   SizedBox(width: 12),
-                  Text('Workspace Settings'),
+                  Text('Ajustes del espacio de trabajo'),
                 ],
               ),
             ),
@@ -226,7 +226,7 @@ class _WorkspaceSwitcherState extends State<WorkspaceSwitcher> {
               children: [
                 Icon(Icons.add, size: 20),
                 SizedBox(width: 12),
-                Text('Create New Workspace'),
+                Text('Crear espacio de trabajo'),
               ],
             ),
           ),
@@ -248,7 +248,7 @@ class _WorkspaceSwitcherState extends State<WorkspaceSwitcher> {
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Switched workspace successfully'),
+                  content: Text('Se ha cambiado de espacio de trabajo'),
                 ),
               );
             }
@@ -257,7 +257,7 @@ class _WorkspaceSwitcherState extends State<WorkspaceSwitcher> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: SelectableText(
-                    'Error switching workspace: $e',
+                    'Error al cambiar de espacio de trabajo: $e',
                     style: const TextStyle(color: Colors.white),
                   ),
                   backgroundColor: AppColors.error,

@@ -60,7 +60,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
   final _zipCodeController = TextEditingController();
   final _websiteController = TextEditingController();
   String? _selectedCountry;
-  String _selectedCurrencyCode = 'USD';
+  String _selectedCurrencyCode = 'EUR';
   String _selectedTimezone = TimezoneOptions.defaultTimezone;
   String _selectedUnitSystem = 'imperial';
 
@@ -101,14 +101,11 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
   // resolve via the tab normalizer but no longer surface as configurable
   // top-level tabs.
   static const _availableTabs = {
-    'overview': 'Overview',
-    'info': 'Properties',
-    'tasks': 'Tasks',
-    'financials': 'Financials',
-    'selections': 'Selections',
-    'inventory': 'Inventory',
-    'messages': 'Messages',
-    'files': 'Files',
+    'overview': 'Resumen',
+    'tasks': 'Tareas',
+    'inventory': 'Inventario',
+    'messages': 'Mensajes',
+    'files': 'Archivos',
   };
 
   // Legacy tab IDs → consolidated settings ID. Mirrors the runtime
@@ -171,17 +168,14 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
 
   // Available navigation tabs (id -> display name)
   static const _availableNavigationTabs = {
-    'projects': 'Projects',
-    'tasks': 'Tasks',
-    'customers': 'Customers',
-    'financials': 'Financials',
-    'vendors': 'Vendors',
-    'timesheets': 'Time',
-    'team': 'Team',
-    'assets': 'Assets',
-    'vehicles': 'Vehicles',
-    'reports': 'Reports',
-    'catalog': 'Catalog',
+    'projects': 'Proyectos',
+    'tasks': 'Tareas',
+    'customers': 'Clientes',
+    'vendors': 'Contratas',
+    'team': 'Equipo',
+    'assets': 'Equipos',
+    'reports': 'Informes',
+    'catalog': 'Catálogo',
   };
 
   // Enabled tabs state (empty list means all enabled)
@@ -214,7 +208,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Could not determine tax rate for this location'),
+          content: Text('No se ha podido determinar el tipo impositivo de esta ubicación'),
         ),
       );
     }
@@ -252,7 +246,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       final workspaceId = authProvider.appUser?.currentWorkspaceId;
 
       if (workspaceId == null) {
-        throw Exception('No active workspace');
+        throw Exception('No hay ningún espacio de trabajo activo');
       }
 
       // Cancel existing subscription before creating a new one
@@ -277,7 +271,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                     ? CompanyType.fromString(data['companyType'] as String)
                     : null;
                 _projectTerminologyController.text =
-                    data['projectTerminology'] ?? 'Projects';
+                    data['projectTerminology'] ?? 'Proyectos';
                 _startingSerialNumberController.text =
                     data['startingProjectSerialNumber']?.toString() ?? '';
                 // Load enabled tabs (empty list means all enabled). The
@@ -303,7 +297,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 _selectedCountry = data['companyCountry'] as String?;
                 _websiteController.text = data['website'] ?? '';
                 _selectedCurrencyCode =
-                    data['currencyCode'] as String? ?? 'USD';
+                    data['currencyCode'] as String? ?? 'EUR';
                 final workspaceTimezone = data['timezone'] as String?;
                 _selectedTimezone = TimezoneOptions.isValid(workspaceTimezone)
                     ? workspaceTimezone!
@@ -318,7 +312,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 // Default tax settings
                 _defaultTaxEnabled = data['defaultTaxEnabled'] as bool? ?? true;
                 _defaultTaxNameController.text =
-                    data['defaultTaxName'] as String? ?? 'Tax';
+                    data['defaultTaxName'] as String? ?? 'IVA';
                 _defaultTaxRateController.text =
                     (data['defaultTaxRate'] as num?)?.toString() ?? '0';
                 // AI Persona fields
@@ -351,7 +345,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: SelectableText(
-              'Error loading workspace: $e',
+              'Error al cargar el espacio de trabajo: $e',
               style: const TextStyle(color: Colors.white),
             ),
             backgroundColor: AppColors.error,
@@ -427,7 +421,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to update AI flag: $e'),
+          content: Text('No se ha podido actualizar el indicador de IA: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -445,7 +439,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
 
     if (_dirtyFields.isEmpty) {
       _showWorkspaceSnackBar(
-        const Text('No changes to save'),
+        const Text('No hay cambios que guardar'),
         icon: Icons.info_outline,
         backgroundColor: AppColors.infoLight,
         foregroundColor: AppColors.infoDark,
@@ -484,7 +478,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         ? null
         : double.tryParse(_weeklyWageController.text.trim());
     final defaultTaxName = _defaultTaxNameController.text.trim().isEmpty
-        ? 'Tax'
+        ? 'IVA'
         : _defaultTaxNameController.text.trim();
     final defaultTaxRate = _defaultTaxRateController.text.trim().isEmpty
         ? null
@@ -579,7 +573,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       if (!mounted) return;
 
       _showWorkspaceSnackBar(
-        const Text('Workspace updated successfully'),
+        const Text('Espacio de trabajo actualizado'),
         icon: Icons.check_circle_outline,
         backgroundColor: AppColors.successLight,
         foregroundColor: AppColors.successDark,
@@ -589,7 +583,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       if (mounted) {
         _showWorkspaceSnackBar(
           SelectableText(
-            'Error updating workspace: $e',
+            'Error al actualizar el espacio de trabajo: $e',
             style: const TextStyle(color: Colors.white),
           ),
           icon: Icons.error_outline,
@@ -631,7 +625,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       if (mounted) {
         setState(() => _isUploadingImage = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Workspace avatar updated')),
+          const SnackBar(content: Text('Avatar del espacio de trabajo actualizado')),
         );
 
         // Refresh workspace list in provider
@@ -648,7 +642,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'uploading image'),
+              UserFacingError.uiMessage(e, action: 'subir la imagen'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -674,7 +668,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       if (mounted) {
         setState(() => _isUploadingImage = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Workspace avatar removed')),
+          const SnackBar(content: Text('Avatar del espacio de trabajo quitado')),
         );
 
         // Refresh workspace list in provider
@@ -691,7 +685,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'removing avatar'),
+              UserFacingError.uiMessage(e, action: 'quitar el avatar'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -839,18 +833,18 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Discard changes?'),
+        title: const Text('¿Descartar los cambios?'),
         content: const Text(
-          'You have unsaved changes that will be lost if you leave.',
+          'Tienes cambios sin guardar que se perderán si sales.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep editing'),
+            child: const Text('Seguir editando'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Discard'),
+            child: const Text('Descartar'),
           ),
         ],
       ),
@@ -958,7 +952,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         _buildTabHeader(
           title: 'General',
           description:
-              'Your workspace identity, company type, and terminology.',
+              'La identidad de tu espacio de trabajo, el tipo de empresa y la terminología.',
         ),
         // Avatar
         Center(
@@ -976,7 +970,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                           avatarUrl: _workspaceData?['avatarUrl'] as String?,
                           workspaceName: _nameController.text.isNotEmpty
                               ? _nameController.text
-                              : 'Workspace',
+                              : 'Espacio de trabajo',
                           size: WorkspaceAvatarSize.large,
                         ),
                   Positioned(
@@ -1014,11 +1008,11 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Workspace logo',
+                'Logotipo del espacio de trabajo',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
               ),
               Text(
-                'Recommended: 256 × 256 px or larger',
+                'Recomendado: 256 × 256 px o más',
                 style: TextStyle(color: AppColors.textTertiary, fontSize: 11),
               ),
             ],
@@ -1033,17 +1027,17 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 StackedField(
-                  label: 'Workspace Name',
+                  label: 'Nombre del espacio de trabajo',
                   child: TextFormField(
                     controller: _nameController,
                     decoration: const InputDecoration(
-                      hintText: 'e.g. Acme Corp',
+                      hintText: 'p. ej., Redes Ejemplo',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.business),
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Please enter a workspace name';
+                        return 'Introduce un nombre para el espacio de trabajo';
                       }
                       return null;
                     },
@@ -1054,14 +1048,14 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 ),
                 const SizedBox(height: 16),
                 StackedField(
-                  label: 'Company Type',
+                  label: 'Tipo de empresa',
                   child: DropdownButtonFormField<CompanyType>(
                     borderRadius: AppRadius.cardRadius,
                     initialValue: _selectedCompanyType,
                     decoration: const InputDecoration(
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.business_center),
-                      helperText: 'Type of company or business',
+                      helperText: 'Tipo de empresa o negocio',
                     ),
                     items: _buildCompanyTypeItems(),
                     onChanged: (value) {
@@ -1074,15 +1068,15 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 ),
                 const SizedBox(height: 16),
                 StackedField(
-                  label: 'Project Terminology',
+                  label: 'Terminología de proyectos',
                   child: TextFormField(
                     controller: _projectTerminologyController,
                     decoration: const InputDecoration(
-                      hintText: 'e.g. Projects, Jobs, Sites',
+                      hintText: 'p. ej., Proyectos, Obras, Emplazamientos',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.folder),
                       helperText:
-                          'Customize what you call projects in your workspace',
+                          'Personaliza cómo llamas a los proyectos en tu espacio de trabajo',
                     ),
                     onChanged: (_) => setState(() {
                       _markFieldDirty('projectTerminology');
@@ -1103,7 +1097,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Workspace Owner',
+                    'Propietario del espacio de trabajo',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
@@ -1113,8 +1107,8 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                       const SizedBox(width: 8),
                       Text(
                         _workspaceData!['ownerId'] == currentUser?.id
-                            ? 'You'
-                            : _workspaceData!['ownerId'] ?? 'Unknown',
+                            ? 'Tú'
+                            : _workspaceData!['ownerId'] ?? 'Desconocido',
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
@@ -1129,7 +1123,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'Created: ${_formatDate(_workspaceData!['createdAt'], _selectedTimezone)}',
+                          'Creado: ${_formatDate(_workspaceData!['createdAt'], _selectedTimezone)}',
                           style: TextStyle(color: AppColors.textSecondary),
                         ),
                       ],
@@ -1138,8 +1132,8 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                   const SizedBox(height: 8),
                   Text(
                     _workspaceData!['ownerId'] == currentUser?.id
-                        ? 'As owner you have full administrative access. Contact support to transfer ownership.'
-                        : 'Contact the workspace owner to change permissions or transfer ownership.',
+                        ? 'Como propietario tienes acceso total de administración. Contacta con soporte para transferir la propiedad.'
+                        : 'Contacta con el propietario del espacio de trabajo para cambiar permisos o transferir la propiedad.',
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,
@@ -1162,14 +1156,14 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                     const Icon(Icons.flag_outlined),
                     const SizedBox(width: 8),
                     Text(
-                      'Goals & Team',
+                      'Objetivos y equipo',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'What you want to accomplish and how big your team is. This helps us customize your experience.',
+                  'Lo que quieres conseguir y el tamaño de tu equipo. Nos ayuda a personalizar tu experiencia.',
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
@@ -1177,7 +1171,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 ),
                 const Divider(),
                 const SizedBox(height: 8),
-                Text('Goals', style: Theme.of(context).textTheme.titleSmall),
+                Text('Objetivos', style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -1210,7 +1204,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 ),
                 const SizedBox(height: 16),
                 StackedField(
-                  label: 'Team Size',
+                  label: 'Tamaño del equipo',
                   child: DropdownButtonFormField<TeamSize>(
                     borderRadius: AppRadius.cardRadius,
                     initialValue: _selectedTeamSize,
@@ -1237,28 +1231,27 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        _buildAiAssistantCard(),
         const SizedBox(height: 16),
         // Advanced settings — collapsed by default
         Card(
           child: ExpansionTile(
             leading: const Icon(Icons.settings_outlined),
-            title: const Text('Advanced'),
+            title: const Text('Avanzado'),
             subtitle: Text(
-              'Developer settings',
+              'Ajustes para desarrolladores',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             children: [
               StackedField(
-                label: 'Workspace ID',
+                label: 'ID del espacio de trabajo',
                 child: TextFormField(
                   initialValue: _currentWorkspaceId ?? '',
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.fingerprint),
                     helperText:
-                        'Read-only — used when integrating with the API',
+                        'Solo lectura: se usa al integrar con la API',
                   ),
                   readOnly: true,
                   enabled: false,
@@ -1283,20 +1276,20 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 const Icon(Icons.payments_outlined),
                 const SizedBox(width: 8),
                 Text(
-                  'Default Wages',
+                  'Salarios predeterminados',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Fallback wages used when a team member does not have a specific rate set.',
+              'Salarios que se usan cuando un miembro del equipo no tiene una tarifa propia.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
             const Divider(),
             const SizedBox(height: 8),
             StackedField(
-              label: 'Default Hourly Wage (Optional)',
+              label: 'Salario por hora predeterminado (opcional)',
               child: TextFormField(
                 controller: _hourlyRateController,
                 decoration: const InputDecoration(
@@ -1311,7 +1304,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                   if (value != null && value.trim().isNotEmpty) {
                     final number = double.tryParse(value.trim());
                     if (number == null || number < 0) {
-                      return 'Please enter a valid positive number';
+                      return 'Introduce un número positivo válido';
                     }
                   }
                   return null;
@@ -1321,7 +1314,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Default Weekly Wage (Optional)',
+              label: 'Salario semanal predeterminado (opcional)',
               child: TextFormField(
                 controller: _weeklyWageController,
                 decoration: const InputDecoration(
@@ -1336,7 +1329,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                   if (value != null && value.trim().isNotEmpty) {
                     final number = double.tryParse(value.trim());
                     if (number == null || number < 0) {
-                      return 'Please enter a valid positive number';
+                      return 'Introduce un número positivo válido';
                     }
                   }
                   return null;
@@ -1360,20 +1353,20 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 const Icon(Icons.receipt_long),
                 const SizedBox(width: 8),
                 Text(
-                  'Default Tax Settings',
+                  'Ajustes de impuestos predeterminados',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Applied to new documents. Can be changed per document.',
+              'Se aplican a los documentos nuevos. Se pueden cambiar en cada documento.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
             const Divider(),
             SwitchListTile(
-              title: const Text('Collect Tax by Default'),
-              subtitle: const Text('Show tax fields when creating documents'),
+              title: const Text('Aplicar impuestos de forma predeterminada'),
+              subtitle: const Text('Mostrar los campos de impuestos al crear documentos'),
               value: _defaultTaxEnabled,
               contentPadding: EdgeInsets.zero,
               onChanged: (value) {
@@ -1384,11 +1377,11 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
             if (_defaultTaxEnabled) ...[
               const SizedBox(height: 8),
               StackedField(
-                label: 'Tax Name',
+                label: 'Nombre del impuesto',
                 child: TextFormField(
                   controller: _defaultTaxNameController,
                   decoration: const InputDecoration(
-                    hintText: 'e.g. Sales Tax, VAT, GST',
+                    hintText: 'p. ej., IVA, IGIC, IPSI',
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.label_outline),
                   ),
@@ -1397,7 +1390,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
               ),
               const SizedBox(height: 16),
               StackedField(
-                label: 'Tax Rate',
+                label: 'Tipo impositivo',
                 child: TextFormField(
                   controller: _defaultTaxRateController,
                   decoration: InputDecoration(
@@ -1410,7 +1403,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                             (_selectedCountry != null &&
                                 _selectedCountry!.isNotEmpty)
                         ? Tooltip(
-                            message: 'Suggest from location',
+                            message: 'Sugerir según la ubicación',
                             child: IconButton(
                               icon: const Icon(Icons.auto_fix_high),
                               onPressed: _suggestTaxFromLocation,
@@ -1425,7 +1418,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                     if (value != null && value.trim().isNotEmpty) {
                       final number = double.tryParse(value.trim());
                       if (number == null || number < 0) {
-                        return 'Please enter a valid positive number';
+                        return 'Introduce un número positivo válido';
                       }
                     }
                     return null;
@@ -1450,20 +1443,20 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 const Icon(Icons.location_on),
                 const SizedBox(width: 8),
                 Text(
-                  'Company Address',
+                  'Dirección de la empresa',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Your company address for invoices and documents.',
+              'La dirección de tu empresa para facturas y documentos.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
             const Divider(),
             const SizedBox(height: 8),
             StackedField(
-              label: 'Street Address',
+              label: 'Calle y número',
               child: TextFormField(
                 controller: _addressController,
                 decoration: const InputDecoration(
@@ -1479,7 +1472,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 Expanded(
                   flex: 2,
                   child: StackedField(
-                    label: 'City',
+                    label: 'Localidad',
                     child: TextFormField(
                       controller: _cityController,
                       decoration: const InputDecoration(
@@ -1523,7 +1516,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 Expanded(
                   flex: 2,
                   child: StackedField(
-                    label: 'Country',
+                    label: 'País',
                     child: DropdownButtonFormField<String>(
                       borderRadius: AppRadius.cardRadius,
                       initialValue: _selectedCountry,
@@ -1565,7 +1558,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Website',
+              label: 'Sitio web',
               child: TextFormField(
                 controller: _websiteController,
                 decoration: const InputDecoration(
@@ -1591,20 +1584,20 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 const Icon(Icons.attach_money),
                 const SizedBox(width: 8),
                 Text(
-                  'Currency & Timezone',
+                  'Moneda y zona horaria',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Used across budgets, invoices, reports, and scheduling.',
+              'Se usa en presupuestos, facturas, informes y planificación.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
             const Divider(),
             const SizedBox(height: 8),
             StackedField(
-              label: 'Currency',
+              label: 'Moneda',
               child: DropdownButtonFormField<String>(
                 borderRadius: AppRadius.cardRadius,
                 initialValue: _selectedCurrencyCode,
@@ -1632,7 +1625,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Timezone',
+              label: 'Zona horaria',
               child: DropdownButtonFormField<String>(
                 borderRadius: AppRadius.cardRadius,
                 initialValue: _selectedTimezone,
@@ -1657,7 +1650,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Units',
+              label: 'Unidades',
               child: DropdownButtonFormField<String>(
                 borderRadius: AppRadius.cardRadius,
                 initialValue: _selectedUnitSystem,
@@ -1665,7 +1658,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.straighten),
                   helperText:
-                      'Used for temperature labels and other measurements on field forms.',
+                      'Se usan en las etiquetas de temperatura y otras medidas de los formularios de campo.',
                 ),
                 items: const [
                   DropdownMenuItem<String>(
@@ -1674,7 +1667,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                   ),
                   DropdownMenuItem<String>(
                     value: 'metric',
-                    child: Text('Metric (°C)'),
+                    child: Text('Métrico (°C)'),
                   ),
                 ],
                 onChanged: (value) {
@@ -1694,18 +1687,18 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     return _buildCenteredTabBody(
       children: [
         _buildTabHeader(
-          title: 'Finance & Region',
+          title: 'Finanzas y región',
           description:
-              'Default wages, tax settings, company address, currency, and timezone.',
+              'Salarios predeterminados, impuestos, dirección de la empresa, moneda y zona horaria.',
         ),
         _buildCardRow(wagesCard, taxCard),
         const SizedBox(height: 24),
         Card(
           child: ListTile(
             leading: const Icon(Icons.numbers),
-            title: const Text('Document Numbering'),
+            title: const Text('Numeración de documentos'),
             subtitle: const Text(
-              'Customize prefixes and sequence numbers for invoices, POs, bills, etc.',
+              'Personaliza los prefijos y la numeración de facturas, pedidos de compra, facturas recibidas, etc.',
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/settings/document-numbering'),
@@ -1729,14 +1722,14 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 const Icon(Icons.navigation),
                 const SizedBox(width: 8),
                 Text(
-                  'Main Navigation',
+                  'Navegación principal',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Choose which sections appear in the main sidebar. If none are selected, all sections are shown.',
+              'Elige qué secciones aparecen en la barra lateral principal. Si no seleccionas ninguna, se muestran todas.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
             const Divider(),
@@ -1787,19 +1780,18 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     return _buildCenteredTabBody(
       children: [
         _buildTabHeader(
-          title: 'Navigation',
+          title: 'Navegación',
           description:
-              'Control which sidebar sections are visible and manage workspace-wide vocabulary.',
+              'Controla qué secciones de la barra lateral se ven y gestiona el vocabulario de todo el espacio de trabajo.',
         ),
         navigationTabsCard,
         const SizedBox(height: 24),
         Card(
           child: ListTile(
             leading: const Icon(Icons.label_outline),
-            title: const Text('File Tags'),
+            title: const Text('Etiquetas de archivos'),
             subtitle: const Text(
-              'Manage the workspace-wide tag vocabulary used on files. Set '
-              'colors and restrict certain tags to specific roles.',
+              'Gestiona las etiquetas de archivos de todo el espacio de trabajo. Asigna colores y limita algunas etiquetas a roles concretos.',
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/settings/file-tags'),
@@ -1817,17 +1809,17 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     return _buildCenteredTabBody(
       children: [
         _buildTabHeader(
-          title: 'Team & Access',
+          title: 'Equipo y accesos',
           description:
-              'Manage members, roles, permissions, and workspace integrations.',
+              'Gestiona miembros, roles, permisos e integraciones del espacio de trabajo.',
         ),
         Card(
           child: Column(
             children: [
               ListTile(
                 leading: const Icon(Icons.people),
-                title: const Text('Team Members'),
-                subtitle: const Text('Invite and manage workspace members'),
+                title: const Text('Miembros del equipo'),
+                subtitle: const Text('Invitar y gestionar miembros del espacio de trabajo'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
                   context.push(
@@ -1838,9 +1830,9 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
               const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.build_circle_outlined),
-                title: const Text('Skills'),
+                title: const Text('Competencias'),
                 subtitle: const Text(
-                  'Define skills for team members and tasks',
+                  'Definir competencias de los miembros del equipo y las tareas',
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
@@ -1851,8 +1843,8 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.history),
-                  title: const Text('Audit Log'),
-                  subtitle: const Text('Review workspace settings changes'),
+                  title: const Text('Registro de auditoría'),
+                  subtitle: const Text('Revisar los cambios en los ajustes del espacio de trabajo'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     context.push('/settings/audit');
@@ -1863,9 +1855,9 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.rule_folder_outlined),
-                  title: const Text('Roles & Permissions'),
+                  title: const Text('Roles y permisos'),
                   subtitle: const Text(
-                    'Review the permission matrix and configure role presets',
+                    'Revisar la matriz de permisos y configurar preajustes de roles',
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
@@ -1875,9 +1867,9 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.tune_outlined),
-                  title: const Text('Settings Profiles'),
+                  title: const Text('Perfiles de ajustes'),
                   subtitle: const Text(
-                    'Save and apply reusable workspace setting bundles',
+                    'Guardar y aplicar conjuntos de ajustes reutilizables',
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
@@ -1889,26 +1881,13 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.auto_awesome_motion_outlined),
-                  title: const Text('Automation Rules'),
+                  title: const Text('Reglas de automatización'),
                   subtitle: const Text(
-                    'Create workflow rules for notifications and task actions',
+                    'Crear reglas de flujo de trabajo para notificaciones y acciones sobre tareas',
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     context.push('/settings/automations');
-                  },
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.key_outlined),
-                  title: const Text('API Keys'),
-                  subtitle: const Text(
-                    'Connect AI assistants (MCP) and integrations to this '
-                    'workspace',
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    context.push('/settings/api-keys');
                   },
                 ),
               ],
@@ -1919,97 +1898,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     );
   }
 
-  Widget _buildAiAssistantCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.smart_toy_outlined),
-                const SizedBox(width: 8),
-                Text(
-                  'AI Assistant',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Personalize your AI assistant name and personality.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-            ),
-            const Divider(),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _aiPersonaNameController,
-              onChanged: (_) => setState(() {
-                _markFieldDirty('aiPersonaName');
-              }),
-              decoration: const InputDecoration(
-                labelText: 'Assistant name (optional)',
-                hintText: 'e.g., Max, Aria, Atlas',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text('Avatar', style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: 8),
-            PersonaAvatarPicker(
-              selectedAvatar: _aiPersonaAvatar,
-              onAvatarSelected: (slug) => setState(() {
-                _aiPersonaAvatar = slug;
-                _markFieldDirty('aiPersonaAvatar');
-              }),
-            ),
-            const SizedBox(height: 16),
-            Text('Personality', style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: 8),
-            PersonaStylePicker(
-              selectedStyle: _aiPersonaStyle,
-              onStyleSelected: (slug) => setState(() {
-                _aiPersonaStyle = slug;
-                _markFieldDirty('aiPersonaStyle');
-              }),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Workspace context (optional)',
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                TextButton.icon(
-                  onPressed: _autoFillPersonaContext,
-                  icon: const Icon(Icons.auto_fix_high, size: 16),
-                  label: const Text('Auto-fill'),
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            TextField(
-              controller: _aiPersonaContextController,
-              maxLines: 3,
-              onChanged: (_) => setState(() {
-                _markFieldDirty('aiPersonaContext');
-              }),
-              decoration: const InputDecoration(
-                hintText:
-                    'e.g., We specialize in water damage restoration. Primary markets: Pacific Northwest. Typical job size \$15k-\$80k.',
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _buildProjectsTab({required bool canManageAiFlags}) {
     final projectTerminology = context
@@ -2031,20 +1919,20 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 const Icon(Icons.numbers),
                 const SizedBox(width: 8),
                 Text(
-                  '$singular Numbering',
+                  'Numeración de $singular',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Control how $pluralLower are numbered when created.',
+              'Controla cómo se numeran los $pluralLower al crearlos.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
             const Divider(),
             const SizedBox(height: 8),
             StackedField(
-              label: 'Starting $singular Number (Optional)',
+              label: 'Número inicial de $singular (opcional)',
               child: TextFormField(
                 controller: _startingSerialNumberController,
                 decoration: InputDecoration(
@@ -2052,14 +1940,14 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                   border: const OutlineInputBorder(),
                   prefixIcon: const Icon(Icons.numbers),
                   helperText:
-                      'Override the first number assigned to new $pluralLower. Useful when migrating from another system.',
+                      'Cambia el primer número que se asigna a los nuevos $pluralLower. Útil si migras desde otro sistema.',
                 ),
                 keyboardType: TextInputType.number,
                 validator: (value) {
                   if (value != null && value.trim().isNotEmpty) {
                     final number = int.tryParse(value.trim());
                     if (number == null || number < 1) {
-                      return 'Please enter a positive number';
+                      return 'Introduce un número positivo';
                     }
                   }
                   return null;
@@ -2084,14 +1972,14 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 const Icon(Icons.tab),
                 const SizedBox(width: 8),
                 Text(
-                  '$singular Tabs',
+                  'Pestañas de $singular',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Choose which tabs appear in $singularLower views. If none are selected, all tabs are shown.',
+              'Elige qué pestañas aparecen en las vistas de $singularLower. Si no seleccionas ninguna, se muestran todas.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
             const Divider(),
@@ -2147,14 +2035,14 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 const Icon(Icons.calendar_view_week),
                 const SizedBox(width: 8),
                 Text(
-                  'Schedule View',
+                  'Vista de planificación',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'Customize how the schedule and Gantt chart views display.',
+              'Personaliza cómo se muestran las vistas de planificación y el diagrama de Gantt.',
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
@@ -2162,8 +2050,8 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
             ),
             const Divider(),
             SwitchListTile(
-              title: const Text('Business Days Only'),
-              subtitle: const Text('Hide weekends in schedule views'),
+              title: const Text('Solo días laborables'),
+              subtitle: const Text('Ocultar los fines de semana en las vistas de planificación'),
               value: _showBusinessDaysOnly,
               onChanged: (value) {
                 setState(() {
@@ -2180,79 +2068,26 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     final customFieldsCard = Card(
       child: ListTile(
         leading: const Icon(Icons.dynamic_form),
-        title: const Text('Custom Fields'),
+        title: const Text('Campos personalizados'),
         subtitle: Text(
-          'Add ad-hoc fields to $pluralLower beyond the built-in schema — '
-          'permits, lot size, HOA contact, etc.',
+          'Añade a los $pluralLower campos a medida además de los incluidos: licencias, tamaño de la parcela, contacto de la comunidad, etc.',
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push('/settings/custom-fields'),
       ),
     );
 
-    final copilotFlagsCard = Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.auto_awesome_outlined),
-                const SizedBox(width: 8),
-                Text(
-                  'AI Copilot Features',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Enable experimental AI features. These are in early access and may change.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-            ),
-            const Divider(),
-            if (_isLoadingAiFlags)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: LinearProgressIndicator(minHeight: 2),
-              )
-            else ...[
-              _buildAiFlagTile(
-                title: 'Risk Score',
-                subtitle: '$singular AI risk assessment cards',
-                flagKey: AiCopilotFlags.riskV1,
-              ),
-              _buildAiFlagTile(
-                title: 'Schedule Optimizer',
-                subtitle: 'AI dependency/order suggestions',
-                flagKey: AiCopilotFlags.scheduleV1,
-              ),
-              _buildAiFlagTile(
-                title: 'Weekly Digest',
-                subtitle: 'Weekly $singularLower summary cards',
-                flagKey: AiCopilotFlags.weeklyDigestV1,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
 
     return _buildCenteredTabBody(
       children: [
         _buildTabHeader(
           title: plural,
           description:
-              'Configure how $pluralLower work in your workspace — numbering, tabs, schedule, and custom fields.',
+              'Configura cómo funcionan los $pluralLower en tu espacio de trabajo: numeración, pestañas, planificación y campos personalizados.',
         ),
         _buildCardRow(numberingCard, projectTabsCard),
         const SizedBox(height: 24),
         _buildCardRow(scheduleViewCard, customFieldsCard),
-        if (canManageAiFlags) ...[
-          const SizedBox(height: 24),
-          copilotFlagsCard,
-        ],
       ],
     );
   }
@@ -2276,7 +2111,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
 
     final tabs = <_WorkspaceSettingsTabConfig>[
       _WorkspaceSettingsTabConfig(
-        label: 'Workspace',
+        label: 'Espacio de trabajo',
         icon: Icons.business,
         child: _buildWorkspaceIdentityTab(currentUser),
       ),
@@ -2286,17 +2121,17 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         child: _buildProjectsTab(canManageAiFlags: canManageAiFlags),
       ),
       _WorkspaceSettingsTabConfig(
-        label: 'Finance & Region',
+        label: 'Finanzas y región',
         icon: Icons.public,
         child: _buildLocaleAndRatesTab(),
       ),
       _WorkspaceSettingsTabConfig(
-        label: 'Navigation',
+        label: 'Navegación',
         icon: Icons.view_sidebar_outlined,
         child: _buildNavigationAndViewsTab(),
       ),
       _WorkspaceSettingsTabConfig(
-        label: 'Team',
+        label: 'Equipo',
         icon: Icons.group_outlined,
         child: _buildTeamAndAccessTab(
           canViewAuditLog: canViewAuditLog,
@@ -2403,7 +2238,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Unsaved changes',
+                        'Cambios sin guardar',
                         style: TextStyle(
                           color: chrome.scaffoldTextSecondary,
                           fontSize: 12,
@@ -2413,7 +2248,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                     const Spacer(),
                     OutlinedButton(
                       onPressed: _isSaving ? null : _handleCancel,
-                      child: const Text('Cancel'),
+                      child: const Text('Cancelar'),
                     ),
                     const SizedBox(width: 12),
                     FilledButton(
@@ -2427,7 +2262,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text('Save Changes'),
+                          : const Text('Guardar cambios'),
                     ),
                   ],
                 ),
@@ -2493,7 +2328,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              'Unsaved changes',
+                              'Cambios sin guardar',
                               style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 12,
@@ -2510,7 +2345,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
                             ),
-                            child: const Text('Cancel'),
+                            child: const Text('Cancelar'),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -2529,7 +2364,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                                       color: Colors.white,
                                     ),
                                   )
-                                : const Text('Save Changes'),
+                                : const Text('Guardar cambios'),
                           ),
                         ),
                       ],
@@ -2549,9 +2384,9 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     if (_workspaceData == null) return;
     final parts = <String>[];
     final companyType = _selectedCompanyType?.displayName;
-    if (companyType != null) parts.add('Company type: $companyType.');
+    if (companyType != null) parts.add('Tipo de empresa: $companyType.');
     final timezone = _selectedTimezone;
-    if (timezone.isNotEmpty) parts.add('Timezone: $timezone.');
+    if (timezone.isNotEmpty) parts.add('Zona horaria: $timezone.');
     final goals = _workspaceData!['goals'];
     if (goals is List && goals.isNotEmpty) {
       parts.add('Focus areas: ${goals.join(', ')}.');
@@ -2564,36 +2399,10 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
     }
   }
 
-  Widget _buildAiFlagTile({
-    required String title,
-    required String subtitle,
-    required String flagKey,
-  }) {
-    final saving = _savingAiFlagKeys.contains(flagKey);
-    final enabled = _aiFlagValues[flagKey] == true;
-
-    return SwitchListTile(
-      title: Text(title),
-      subtitle: Text(subtitle),
-      value: enabled,
-      onChanged: saving
-          ? null
-          : (value) {
-              _setAiFlag(flagKey: flagKey, enabled: value);
-            },
-      secondary: saving
-          ? const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : const Icon(Icons.flag_outlined),
-    );
-  }
 
   String _formatDate(dynamic timestamp, String timezone) {
     try {
-      if (timestamp == null) return 'Unknown';
+      if (timestamp == null) return 'Desconocido';
       DateTime date;
       if (timestamp is String) {
         // Supabase returns ISO8601 strings
@@ -2604,7 +2413,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
       }
       return AppTimeFormatter.formatDate(date, timezone: timezone);
     } catch (e) {
-      return 'Unknown';
+      return 'Desconocido';
     }
   }
 }

@@ -167,11 +167,11 @@ class _ProjectWizardDialogState extends State<_ProjectWizardDialog> {
                   onBack: (_showWizard && !_isEditMode) ? _goBackToChoice : null,
                   title: showWizard
                       ? (_selectedTemplate != null
-                            ? 'From Template: ${_selectedTemplate!.name}'
+                            ? 'Desde la plantilla: ${_selectedTemplate!.name}'
                             : (_isEditMode
-                                  ? 'Edit ${_getSingularTerminology(context)}'
-                                  : 'Create New ${_getSingularTerminology(context)}'))
-                      : 'Create New ${_getSingularTerminology(context)}',
+                                  ? 'Editar ${_getSingularTerminology(context)}'
+                                  : 'Crear ${_getSingularTerminology(context)}'))
+                      : 'Crear ${_getSingularTerminology(context)}',
                   onClose: () =>
                       maybeCloseForm(context, isDirty: _dirty.value),
                 ),
@@ -225,7 +225,7 @@ class _ProjectCreationChoice extends StatelessWidget {
           // GoogleFonts inter default body color would otherwise sit dark
           // on dark).
           Text(
-            'How would you like to start?',
+            '¿Cómo quieres empezar?',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w600,
               color: Theme.of(context).colorScheme.onSurface,
@@ -233,7 +233,7 @@ class _ProjectCreationChoice extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Start from scratch or use a saved template',
+            'Empieza desde cero o usa una plantilla guardada',
             style: TextStyle(
               color: Theme.of(context)
                   .colorScheme
@@ -252,8 +252,8 @@ class _ProjectCreationChoice extends StatelessWidget {
                 fit: FlexFit.tight,
                 child: _ChoiceCard(
                   icon: Icons.add_circle_outline,
-                  title: 'Start Fresh',
-                  subtitle: 'Create from scratch with the setup wizard',
+                  title: 'Empezar de cero',
+                  subtitle: 'Crear desde cero con el asistente',
                   color: Theme.of(context).colorScheme.primary,
                   onTap: onStartFresh,
                 ),
@@ -263,8 +263,8 @@ class _ProjectCreationChoice extends StatelessWidget {
                 fit: FlexFit.tight,
                 child: _ChoiceCard(
                   icon: Icons.content_copy,
-                  title: 'Start from Template',
-                  subtitle: 'Use a saved template with pre-configured settings',
+                  title: 'Empezar desde una plantilla',
+                  subtitle: 'Usa una plantilla guardada con la configuración ya preparada',
                   color: AppColors.success,
                   onTap: () => _showTemplatePicker(context, workspaceId),
                 ),
@@ -290,7 +290,7 @@ class _ProjectCreationChoice extends StatelessWidget {
     // Just scroll or focus attention there. For simplicity, we do nothing
     // extra since the list is already visible.
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Select a template from the list below')),
+      const SnackBar(content: Text('Selecciona una plantilla de la lista')),
     );
   }
 }
@@ -367,7 +367,7 @@ class _TemplateList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (workspaceId.isEmpty) {
-      return const Center(child: Text('No workspace selected'));
+      return const Center(child: Text('No hay ningún espacio de trabajo seleccionado'));
     }
 
     final onSurface = Theme.of(context).colorScheme.onSurface;
@@ -383,7 +383,7 @@ class _TemplateList extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              'Saved Templates',
+              'Plantillas guardadas',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -417,7 +417,7 @@ class _TemplateList extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'No templates yet',
+                        'Todavía no hay plantillas',
                         style: TextStyle(
                           color: onSurface.withValues(alpha: 0.65),
                           fontSize: 14,
@@ -425,7 +425,7 @@ class _TemplateList extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Save any ${_getSingularTerminology(context).toLowerCase()} as a template from its menu',
+                        'Guarda cualquier ${_getSingularTerminology(context).toLowerCase()} como plantilla desde su menú',
                         style: TextStyle(
                           color: onSurface.withValues(alpha: 0.45),
                           fontSize: 12,
@@ -530,7 +530,7 @@ class _TemplateCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              '${template.tasks.length} tasks',
+                              '${template.tasks.length} tareas',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: onSurface.withValues(alpha: 0.45),
@@ -546,7 +546,7 @@ class _TemplateCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              '${template.budgetItems.length} budget items',
+                              '${template.budgetItems.length} partidas de presupuesto',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: onSurface.withValues(alpha: 0.45),
@@ -660,9 +660,9 @@ class _ProjectFormBottomSheetState extends State<_ProjectFormBottomSheet> {
                     onBack: showWizard ? _goBackToChoice : null,
                     title: showWizard
                         ? (_selectedTemplate != null
-                              ? 'From Template: ${_selectedTemplate!.name}'
-                              : 'Create New ${_getSingularTerminology(context)}')
-                        : 'Create New ${_getSingularTerminology(context)}',
+                              ? 'Desde la plantilla: ${_selectedTemplate!.name}'
+                              : 'Crear ${_getSingularTerminology(context)}')
+                        : 'Crear ${_getSingularTerminology(context)}',
                     onClose: () =>
                         maybeCloseForm(context, isDirty: _dirty.value),
                   ),
@@ -688,7 +688,7 @@ class _ProjectFormBottomSheetState extends State<_ProjectFormBottomSheet> {
                     borderRadius:
                         const BorderRadius.vertical(top: Radius.circular(20)),
                     icon: Icons.edit,
-                    title: 'Edit ${_getSingularTerminology(context)}',
+                    title: 'Editar ${_getSingularTerminology(context)}',
                     onClose: () =>
                         maybeCloseForm(context, isDirty: _dirty.value),
                   ),

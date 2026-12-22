@@ -69,7 +69,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
         ?.currentWorkspaceId;
     if (workspaceId == null || workspaceId.isEmpty) {
       setState(() {
-        _error = 'No workspace selected';
+        _error = 'No hay ningún espacio de trabajo seleccionado';
       });
       return;
     }
@@ -96,7 +96,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = 'Failed to load audit events: $e';
+        _error = 'No se han podido cargar los eventos de auditoría: $e';
       });
     } finally {
       if (mounted) {
@@ -139,7 +139,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to load more: $e'),
+          content: Text('No se ha podido cargar más: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -199,14 +199,14 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SelectableText('Actor: ${event.actorDisplayName}'),
-                SelectableText('Target: ${event.targetType}:${event.targetId}'),
+                SelectableText('Autor: ${event.actorDisplayName}'),
+                SelectableText('Destino: ${event.targetType}:${event.targetId}'),
                 SelectableText(
-                  'At: ${AppTimeFormatter.formatDateTime(event.createdAt, timezone: timezone)}',
+                  'Fecha: ${AppTimeFormatter.formatDateTime(event.createdAt, timezone: timezone)}',
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'Before',
+                  'Antes',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
@@ -216,7 +216,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'After',
+                  'Después',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
@@ -231,7 +231,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
+            child: const Text('Cerrar'),
           ),
         ],
       ),
@@ -247,10 +247,10 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
 
     if (!canView) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Audit Log')),
+        appBar: AppBar(title: const Text('Registro de auditoría')),
         body: const Center(
           child: Text(
-            'You do not have permission to view the workspace audit log.',
+            'No tienes permiso para ver el registro de auditoría del espacio de trabajo.',
           ),
         ),
       );
@@ -259,7 +259,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
     final actorOptions = _actorOptions();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Workspace Audit Log')),
+      appBar: AppBar(title: const Text('Registro de auditoría del espacio de trabajo')),
       body: Column(
         children: [
           Padding(
@@ -272,7 +272,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
                 SizedBox(
                   width: 260,
                   child: StackedField(
-                    label: 'Event Type',
+                    label: 'Tipo de evento',
                     child: DropdownButtonFormField<String>(
                       borderRadius: AppRadius.cardRadius,
                       initialValue: _selectedEventType,
@@ -282,7 +282,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
                       items: [
                         const DropdownMenuItem<String>(
                           value: '',
-                          child: Text('All events'),
+                          child: Text('Todos los eventos'),
                         ),
                         ..._eventTypes.map(
                           (eventType) => DropdownMenuItem<String>(
@@ -303,7 +303,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
                 SizedBox(
                   width: 260,
                   child: StackedField(
-                    label: 'Actor',
+                    label: 'Autor de la acción',
                     child: DropdownButtonFormField<String>(
                       borderRadius: AppRadius.cardRadius,
                       initialValue: _selectedActorUserId,
@@ -313,7 +313,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
                       items: [
                         const DropdownMenuItem<String>(
                           value: '',
-                          child: Text('All actors'),
+                          child: Text('Todos los autores'),
                         ),
                         ...actorOptions.entries.map(
                           (entry) => DropdownMenuItem<String>(
@@ -336,7 +336,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
                   icon: const Icon(Icons.event),
                   label: Text(
                     _dateFrom == null
-                        ? 'From'
+                        ? 'De'
                         : DateFormat('yyyy-MM-dd').format(_dateFrom!),
                   ),
                 ),
@@ -345,7 +345,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
                   icon: const Icon(Icons.event_available),
                   label: Text(
                     _dateTo == null
-                        ? 'To'
+                        ? 'Hasta'
                         : DateFormat('yyyy-MM-dd').format(_dateTo!),
                   ),
                 ),
@@ -359,7 +359,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
                     });
                     await _loadInitial();
                   },
-                  child: const Text('Clear Filters'),
+                  child: const Text('Borrar filtros'),
                 ),
               ],
             ),
@@ -371,7 +371,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
                 : _error != null
                 ? Center(child: SelectableText(_error!))
                 : _events.isEmpty
-                ? const Center(child: Text('No audit events found'))
+                ? const Center(child: Text('No se han encontrado eventos de auditoría'))
                 : ListView.separated(
                     itemCount: _events.length + (_nextCursor != null ? 1 : 0),
                     separatorBuilder: (_, __) => const Divider(height: 1),
@@ -383,7 +383,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
                                 ? const CircularProgressIndicator()
                                 : OutlinedButton(
                                     onPressed: _loadMore,
-                                    child: const Text('Load More'),
+                                    child: const Text('Cargar más'),
                                   ),
                           ),
                         );

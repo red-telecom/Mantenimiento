@@ -963,7 +963,7 @@ class SupabaseDocumentService {
     try {
       final document = await getDocument(documentId);
       if (document == null) {
-        throw Exception('Document not found');
+        throw Exception('No se ha encontrado el documento');
       }
       final normalizedEmail = email.trim().toLowerCase();
 
@@ -976,11 +976,11 @@ class SupabaseDocumentService {
 
       final effectiveSubject = (subject != null && subject.trim().isNotEmpty)
           ? subject.trim()
-          : (document.emailSubject ?? 'Document for your signature');
+          : (document.emailSubject ?? 'Documento para tu firma');
       final effectiveMessage = (message != null && message.trim().isNotEmpty)
           ? message.trim()
           : (document.emailMessage ??
-                'Please review and sign the attached document at your earliest convenience.');
+                'Revisa y firma el documento adjunto en cuanto puedas.');
 
       final edgeFunctionUrl =
           '${SupabaseConfig.url}/functions/v1/send-document-email';
@@ -1078,7 +1078,7 @@ class SupabaseDocumentService {
 
       await _applySelectionsIfSelectionSheet(documentId, actorName: approvedBy);
     } catch (e) {
-      throw Exception('Error approving document: $e');
+      throw Exception('Error al aprobar el documento: $e');
     }
   }
 

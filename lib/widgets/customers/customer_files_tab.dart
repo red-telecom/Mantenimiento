@@ -119,7 +119,7 @@ class _CustomerFilesTabState extends State<CustomerFilesTab> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$totalFileCount file${totalFileCount == 1 ? '' : 's'} across $projectCount ${projectTerminologyForCount(projectCount, pluralTerminology).toLowerCase()}',
+                    '$totalFileCount ${totalFileCount == 1 ? 'archivo' : 'archivos'} en $projectCount ${projectTerminologyForCount(projectCount, pluralTerminology).toLowerCase()}',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -127,7 +127,7 @@ class _CustomerFilesTabState extends State<CustomerFilesTab> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Recent uploads from this customer\'s ${pluralTerminology.toLowerCase()}',
+                    'Subidas recientes de los ${pluralTerminology.toLowerCase()} de este cliente',
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ],
@@ -165,7 +165,7 @@ class _CustomerFilesTabState extends State<CustomerFilesTab> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${summary.files.length} file${summary.files.length == 1 ? '' : 's'}',
+                        '${summary.files.length} ${summary.files.length == 1 ? 'archivo' : 'archivos'}',
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
@@ -176,7 +176,7 @@ class _CustomerFilesTabState extends State<CustomerFilesTab> {
                     context.go('/projects/${summary.project.id}?tab=files');
                   },
                   icon: const Icon(Icons.open_in_new),
-                  label: Text('Open $singularTerminology Files'),
+                  label: Text('Abrir archivos del $singularTerminology'),
                 ),
               ],
             ),
@@ -201,7 +201,7 @@ class _CustomerFilesTabState extends State<CustomerFilesTab> {
       ),
       trailing: IconButton(
         icon: const Icon(Icons.open_in_new),
-        tooltip: 'Open file',
+        tooltip: 'Abrir archivo',
         onPressed: () => _openFile(file),
       ),
       onTap: () => _openFile(file),
@@ -215,10 +215,10 @@ class _CustomerFilesTabState extends State<CustomerFilesTab> {
   ) {
     return ZeroItemsActionEmptyState(
       icon: Icons.work_outline,
-      title: 'No ${pluralTerminology.toLowerCase()} yet',
+      title: 'Aún no hay ${pluralTerminology.toLowerCase()}',
       subtitle:
-          'Create a ${singularTerminology.toLowerCase()} for ${widget.customer.name} to start uploading files.',
-      ctaLabel: 'Create $singularTerminology',
+          'Crea un ${singularTerminology.toLowerCase()} para ${widget.customer.name} para empezar a subir archivos.',
+      ctaLabel: 'Crear $singularTerminology',
       onTap: () => showProjectFormPopup(
         context,
         initialCustomerId: widget.customer.id,
@@ -233,10 +233,10 @@ class _CustomerFilesTabState extends State<CustomerFilesTab> {
   ) {
     return ZeroItemsActionEmptyState(
       icon: Icons.insert_drive_file_outlined,
-      title: 'No ${singularTerminology.toLowerCase()} files uploaded yet',
+      title: 'Aún no se han subido archivos de ${singularTerminology.toLowerCase()}',
       subtitle:
-          'Use a ${singularTerminology.toLowerCase()}\'s Files tab to upload and organize customer files.',
-      ctaLabel: 'Open $singularTerminology Files',
+          'Usa la pestaña Archivos de un ${singularTerminology.toLowerCase()} para subir y organizar los archivos del cliente.',
+      ctaLabel: 'Abrir archivos del $singularTerminology',
       onTap: () {
         context.go('/projects/${projects.first.id}?tab=files');
       },

@@ -76,7 +76,7 @@ class _VendorBillsTabState extends State<VendorBillsTab> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'No vendor bills yet',
+                        'Aún no hay facturas de la contrata',
                         style: TextStyle(
                           fontSize: 16,
                           color: AppColors.textSecondary,
@@ -84,7 +84,7 @@ class _VendorBillsTabState extends State<VendorBillsTab> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Bills recorded for this vendor will appear here.',
+                        'Aquí aparecerán las facturas registradas de esta contrata.',
                         style: TextStyle(color: AppColors.textTertiary),
                         textAlign: TextAlign.center,
                       ),
@@ -94,7 +94,7 @@ class _VendorBillsTabState extends State<VendorBillsTab> {
               );
             }
 
-            final currencyFormatter = NumberFormat.currency(symbol: '\$');
+            final currencyFormatter = NumberFormat.currency(symbol: '€');
 
             return ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.base),
@@ -140,9 +140,9 @@ class _VendorBillsTabState extends State<VendorBillsTab> {
                         const SizedBox(height: 2),
                         Text(
                           bill.paidDate != null
-                              ? 'Paid ${DateFormat('MM/dd/yyyy').format(bill.paidDate!)}'
+                              ? 'Pagada el ${DateFormat('dd/MM/yyyy').format(bill.paidDate!)}'
                               : bill.dueDate != null
-                              ? 'Due ${DateFormat('MM/dd/yyyy').format(bill.dueDate!)}'
+                              ? 'Vence el ${DateFormat('dd/MM/yyyy').format(bill.dueDate!)}'
                               : '',
                           style: TextStyle(color: AppColors.textSecondary),
                         ),

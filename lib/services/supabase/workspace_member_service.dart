@@ -325,7 +325,7 @@ class SupabaseWorkspaceMemberService {
               membershipId: row['id'].toString(),
               workspaceId: row['workspace_id'] as String,
               workspaceName:
-                  workspaceData['name'] as String? ?? 'Unnamed Workspace',
+                  workspaceData['name'] as String? ?? 'Espacio de trabajo sin nombre',
               avatarUrl: workspaceData['avatar_url'] as String?,
               role: role,
               roleName: templateData?['name'] as String?,
@@ -342,7 +342,7 @@ class SupabaseWorkspaceMemberService {
                   : const [],
               showBusinessDaysOnly:
                   workspaceData['show_business_days_only'] as bool? ?? false,
-              currencyCode: workspaceData['currency_code'] as String? ?? 'USD',
+              currencyCode: workspaceData['currency_code'] as String? ?? 'EUR',
               timezone: workspaceData['timezone'] as String? ?? 'UTC',
               unitSystem: UnitSystem.fromValue(
                 workspaceData['unit_system'] as String?,
@@ -357,7 +357,7 @@ class SupabaseWorkspaceMemberService {
               defaultTaxEnabled:
                   workspaceData['default_tax_enabled'] as bool? ?? true,
               defaultTaxName:
-                  workspaceData['default_tax_name'] as String? ?? 'Tax',
+                  workspaceData['default_tax_name'] as String? ?? 'IVA',
               defaultTaxRate:
                   (workspaceData['default_tax_rate'] as num?)?.toDouble() ?? 0,
               aiPersonaName: workspaceData['ai_persona_name'] as String?,

@@ -14,13 +14,13 @@ extension TemplateCategoryExtension on TemplateCategory {
   String get displayName {
     switch (this) {
       case TemplateCategory.customerOrder:
-        return 'Customer Order';
+        return 'Pedido de cliente';
       case TemplateCategory.customerInvoice:
-        return 'Customer Invoice';
+        return 'Factura de cliente';
       case TemplateCategory.vendorOrder:
-        return 'Vendor Order';
+        return 'Pedido a contrata';
       case TemplateCategory.vendorBill:
-        return 'Vendor Bill';
+        return 'Factura de contrata';
     }
   }
 
@@ -28,13 +28,13 @@ extension TemplateCategoryExtension on TemplateCategory {
   String get description {
     switch (this) {
       case TemplateCategory.customerOrder:
-        return 'Establish a contract between you and the customer with a scope of work and price.';
+        return 'Establece un contrato entre tú y el cliente con el alcance del trabajo y el precio.';
       case TemplateCategory.customerInvoice:
-        return 'Collect payment from the customer.';
+        return 'Cobra el pago al cliente.';
       case TemplateCategory.vendorOrder:
-        return 'Create a commitment to a cost.';
+        return 'Crea un compromiso de coste.';
       case TemplateCategory.vendorBill:
-        return 'Record a bill from a vendor.';
+        return 'Registra una factura de una contrata.';
     }
   }
 

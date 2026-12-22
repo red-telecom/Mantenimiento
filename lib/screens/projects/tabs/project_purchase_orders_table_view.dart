@@ -162,7 +162,7 @@ class ProjectPurchaseOrdersTableView extends StatefulWidget {
   const ProjectPurchaseOrdersTableView({
     super.key,
     required this.project,
-    this.currencyCode = 'USD',
+    this.currencyCode = 'EUR',
     this.searchQuery = '',
     this.onCreatePurchaseOrder,
     this.onSummary,

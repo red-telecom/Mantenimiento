@@ -4,7 +4,6 @@ import '../../models/user.dart';
 import '../../models/user_role.dart';
 import '../../utils/app_logger.dart';
 import '../../utils/timezone_options.dart';
-import 'field_form_service.dart';
 
 /// Supabase implementation of AuthService
 ///
@@ -151,7 +150,7 @@ class SupabaseAuthService {
       // Note: OAuth returns after redirect, check if user exists
       // The actual user creation happens in the auth callback
       if (!response) {
-        throw AuthException('Google sign-in was cancelled');
+        throw AuthException('Se ha cancelado el inicio de sesión con Google');
       }
 
       // For OAuth, we need to wait for the auth state to change
@@ -267,7 +266,7 @@ class SupabaseAuthService {
         ? targetEmail
         : currentUser?.email;
     if (resolvedEmail == null || resolvedEmail.isEmpty) {
-      throw AuthException('No email available for verification resend');
+      throw AuthException('No hay ningún correo al que reenviar la verificación');
     }
 
     await _supabase.auth.resend(type: OtpType.signup, email: resolvedEmail);
@@ -406,7 +405,7 @@ class SupabaseAuthService {
         user.userMetadata?['display_name']?.toString() ??
         user.userMetadata?['full_name']?.toString() ??
         user.email?.split('@')[0] ??
-        'User';
+        'Usuario';
     final effectiveCompanyType = companyType ?? CompanyType.other;
     final hasPendingInvitation = await _authUserHasPendingWorkspaceInvitation();
     final assignedRole = hasPendingInvitation
@@ -476,7 +475,7 @@ class SupabaseAuthService {
     final bootstrapResponse = await _supabase.rpc(
       'bootstrap_owner_workspace',
       params: {
-        'p_name': '$effectiveDisplayName\'s Company',
+        'p_name': 'Empresa de $effectiveDisplayName',
         'p_company_type': effectiveCompanyType.name,
         'p_project_terminology': effectiveCompanyType.defaultProjectTerminology,
         'p_enabled_project_tabs': effectiveCompanyType.defaultEnabledTabs,
@@ -498,7 +497,6 @@ class SupabaseAuthService {
     await _createDefaultCostCategories(workspaceId);
     await _seedCoreDocumentTemplates(workspaceId, user.id);
     await _seedCoreWorkflowTemplates(workspaceId, user.id);
-    await _seedDefaultFieldFormTemplates(workspaceId, user.id);
   }
 
   Future<bool> _authUserHasPendingWorkspaceInvitation() async {
@@ -543,12 +541,12 @@ class SupabaseAuthService {
   /// Create default cost categories for a workspace
   Future<void> _createDefaultCostCategories(String workspaceId) async {
     final categories = [
-      {'name': 'Materials', 'color': '#3B82F6', 'is_default': true},
-      {'name': 'Labor', 'color': '#10B981', 'is_default': true},
-      {'name': 'Equipment', 'color': '#F59E0B', 'is_default': true},
-      {'name': 'Subcontractor', 'color': '#8B5CF6', 'is_default': true},
-      {'name': 'Permits & Fees', 'color': '#EF4444', 'is_default': true},
-      {'name': 'Overhead', 'color': '#6B7280', 'is_default': true},
+      {'name': 'Materiales', 'color': '#3B82F6', 'is_default': true},
+      {'name': 'Mano de obra', 'color': '#10B981', 'is_default': true},
+      {'name': 'Equipos', 'color': '#F59E0B', 'is_default': true},
+      {'name': 'Subcontrata', 'color': '#8B5CF6', 'is_default': true},
+      {'name': 'Permisos y tasas', 'color': '#EF4444', 'is_default': true},
+      {'name': 'Gastos generales', 'color': '#6B7280', 'is_default': true},
     ];
 
     for (final category in categories) {
@@ -607,28 +605,6 @@ class SupabaseAuthService {
     }
   }
 
-  Future<void> _seedDefaultFieldFormTemplates(
-    String workspaceId,
-    String createdBy,
-  ) async {
-    try {
-      await FieldFormService().generateDefaultTemplates(
-        workspaceId: workspaceId,
-        createdBy: createdBy,
-      );
-    } catch (e, stackTrace) {
-      // Template seeding should not block account creation.
-      AppLogger.warning(
-        'Failed to seed default field form templates',
-        metadata: {
-          'workspaceId': workspaceId,
-          'createdBy': createdBy,
-          'error': e.toString(),
-          'stackTrace': stackTrace.toString(),
-        },
-      );
-    }
-  }
 
   /// Map UserRole to user_role DB enum
   String _mapUserRoleToDbRole(UserRole role) {

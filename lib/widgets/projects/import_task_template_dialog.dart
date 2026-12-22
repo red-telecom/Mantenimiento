@@ -61,8 +61,7 @@ class _ImportTaskTemplateDialogState extends State<_ImportTaskTemplateDialog> {
         messenger.showSnackBar(
           SnackBar(
             content: Text(
-              'Imported $count task${count == 1 ? '' : 's'} '
-              'from "${template.name}"',
+              '$count ${count == 1 ? 'tarea importada' : 'tareas importadas'} de «${template.name}»',
             ),
           ),
         );
@@ -73,7 +72,7 @@ class _ImportTaskTemplateDialogState extends State<_ImportTaskTemplateDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'importing template'),
+              UserFacingError.uiMessage(e, action: 'importar la plantilla'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -86,16 +85,16 @@ class _ImportTaskTemplateDialogState extends State<_ImportTaskTemplateDialog> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Template'),
-        content: Text('Delete "${template.name}"? This can\'t be undone.'),
+        title: const Text('Eliminar plantilla'),
+        content: Text('¿Eliminar «${template.name}»? No se puede deshacer.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete',
+            child: const Text('Eliminar',
                 style: TextStyle(color: AppColors.error)),
           ),
         ],
@@ -110,7 +109,7 @@ class _ImportTaskTemplateDialogState extends State<_ImportTaskTemplateDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'deleting template'),
+              UserFacingError.uiMessage(e, action: 'eliminar la plantilla'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -127,7 +126,7 @@ class _ImportTaskTemplateDialogState extends State<_ImportTaskTemplateDialog> {
           Icon(Icons.library_add_check,
               color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 12),
-          const Expanded(child: Text('Import Tasks from Template')),
+          const Expanded(child: Text('Importar tareas desde plantilla')),
         ],
       ),
       content: SizedBox(
@@ -141,7 +140,7 @@ class _ImportTaskTemplateDialogState extends State<_ImportTaskTemplateDialog> {
               return Center(
                 child: Text(
                   UserFacingError.uiMessage(snapshot.error,
-                      action: 'load templates'),
+                      action: 'cargar las plantillas'),
                 ),
               );
             }
@@ -158,7 +157,7 @@ class _ImportTaskTemplateDialogState extends State<_ImportTaskTemplateDialog> {
                         size: 48, color: AppColors.textTertiary),
                     const SizedBox(height: 12),
                     Text(
-                      'No task templates yet',
+                      'Aún no hay plantillas de tareas',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: AppColors.textSecondary,
@@ -166,7 +165,7 @@ class _ImportTaskTemplateDialogState extends State<_ImportTaskTemplateDialog> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Save a phase as a template from its ⋮ menu first.',
+                      'Guarda primero una fase como plantilla desde su menú ⋮.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           fontSize: 12, color: AppColors.textTertiary),
@@ -189,7 +188,7 @@ class _ImportTaskTemplateDialogState extends State<_ImportTaskTemplateDialog> {
                       maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text(
                     [
-                      '${t.taskCount} task${t.taskCount == 1 ? '' : 's'}',
+                      '${t.taskCount} ${t.taskCount == 1 ? 'tarea' : 'tareas'}',
                       if (t.description != null &&
                           t.description!.trim().isNotEmpty)
                         t.description!.trim(),
@@ -201,7 +200,7 @@ class _ImportTaskTemplateDialogState extends State<_ImportTaskTemplateDialog> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        tooltip: 'Delete',
+                        tooltip: 'Eliminar',
                         icon: Icon(Icons.delete_outline,
                             size: 20, color: AppColors.textTertiary),
                         onPressed:
@@ -217,7 +216,7 @@ class _ImportTaskTemplateDialogState extends State<_ImportTaskTemplateDialog> {
                               onPressed: _busyTemplateId != null
                                   ? null
                                   : () => _import(t),
-                              child: const Text('Import'),
+                              child: const Text('Importar'),
                             ),
                     ],
                   ),
@@ -232,7 +231,7 @@ class _ImportTaskTemplateDialogState extends State<_ImportTaskTemplateDialog> {
           onPressed: _busyTemplateId != null
               ? null
               : () => Navigator.of(context).pop(false),
-          child: const Text('Close'),
+          child: const Text('Cerrar'),
         ),
       ],
     );

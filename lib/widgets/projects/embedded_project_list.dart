@@ -356,7 +356,7 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
 
   Widget _buildToolbar(String pluralTerminology) {
     return ViewToolbar(
-      searchHint: 'Search ${pluralTerminology.toLowerCase()}...',
+      searchHint: 'Buscar ${pluralTerminology.toLowerCase()}...',
       searchQuery: _searchQuery,
       onSearch: (query) => setState(() => _searchQuery = query),
       centerSlot: _buildViewToggle(),
@@ -372,25 +372,25 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
       children: [
         ViewIconButton(
           icon: Icons.grid_view,
-          tooltip: 'Cards',
+          tooltip: 'Tarjetas',
           isSelected: _currentView == ProjectViewType.card,
           onTap: () => setState(() => _currentView = ProjectViewType.card),
         ),
         ViewIconButton(
           icon: Icons.view_list,
-          tooltip: 'Table',
+          tooltip: 'Tabla',
           isSelected: _currentView == ProjectViewType.table,
           onTap: () => setState(() => _currentView = ProjectViewType.table),
         ),
         ViewIconButton(
           icon: Icons.view_kanban,
-          tooltip: 'Board',
+          tooltip: 'Tablero',
           isSelected: _currentView == ProjectViewType.board,
           onTap: () => setState(() => _currentView = ProjectViewType.board),
         ),
         ViewIconButton(
           icon: Icons.calendar_month,
-          tooltip: 'Calendar',
+          tooltip: 'Calendario',
           isSelected: _currentView == ProjectViewType.calendar,
           onTap: () => setState(() => _currentView = ProjectViewType.calendar),
         ),
@@ -401,7 +401,7 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
   Widget _buildSortToggle() {
     return PopupMenuButton<ProjectSortOption>(
       onSelected: (sort) => setState(() => _selectedSort = sort),
-      tooltip: 'Sort',
+      tooltip: 'Ordenar',
       position: PopupMenuPosition.under,
       constraints: const BoxConstraints(minWidth: 180),
       child: Builder(
@@ -504,7 +504,7 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
   ) {
     final hasFilters = _searchQuery.isNotEmpty || _selectedStatus != null;
     final createLabel =
-        widget.createProjectLabel ?? 'Create $singularTerminology';
+        widget.createProjectLabel ?? 'Crear $singularTerminology';
     void createAction() {
       showProjectFormPopup(
         context,
@@ -516,9 +516,9 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
     if (!hasFilters && widget.showCreateButton && widget.animatedCreateButton) {
       return ZeroItemsActionEmptyState(
         icon: Icons.work_outline,
-        title: 'No ${pluralTerminology.toLowerCase()} yet',
+        title: 'Aún no hay ${pluralTerminology.toLowerCase()}',
         subtitle:
-            'Create a ${singularTerminology.toLowerCase()} to get started.',
+            'Crea un ${singularTerminology.toLowerCase()} para empezar.',
         ctaLabel: createLabel,
         onTap: createAction,
       );
@@ -536,8 +536,8 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
           const SizedBox(height: 16),
           Text(
             hasFilters
-                ? 'No ${pluralTerminology.toLowerCase()} match your filters'
-                : 'No ${pluralTerminology.toLowerCase()} yet',
+                ? 'Ningún resultado de ${pluralTerminology.toLowerCase()} coincide con los filtros'
+                : 'Aún no hay ${pluralTerminology.toLowerCase()}',
           ),
           if (hasFilters) ...[
             const SizedBox(height: 12),
@@ -549,7 +549,7 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
                 });
               },
               icon: const Icon(Icons.clear_all),
-              label: const Text('Clear Filters'),
+              label: const Text('Borrar filtros'),
             ),
           ] else if (widget.showCreateButton) ...[
             const SizedBox(height: 16),
@@ -579,7 +579,7 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
           if (mounted) {
             ScaffoldMessenger.maybeOf(context)?.showSnackBar(
               SnackBar(
-                content: Text('Failed to update status: $e'),
+                content: Text('No se ha podido actualizar el estado: $e'),
                 behavior: SnackBarBehavior.floating,
               ),
             );
@@ -644,56 +644,56 @@ class _EmbeddedProjectListState extends State<EmbeddedProjectList> {
     ),
     const TableColumnSchema(
       id: 'customer',
-      label: 'Customer',
+      label: 'Cliente',
       defaultWidth: kProjectTableColCustomer,
       minWidth: 100,
       maxWidth: 400,
     ),
     const TableColumnSchema(
       id: 'status',
-      label: 'Status',
+      label: 'Estado',
       defaultWidth: kProjectTableColStatus,
       minWidth: 80,
       maxWidth: 200,
     ),
     const TableColumnSchema(
       id: 'budget',
-      label: 'Budget',
+      label: 'Presupuesto',
       defaultWidth: kProjectTableColBudget,
       minWidth: 80,
       maxWidth: 200,
     ),
     const TableColumnSchema(
       id: 'margin',
-      label: 'Margin',
+      label: 'Margen',
       defaultWidth: kProjectTableColMargin,
       minWidth: 80,
       maxWidth: 200,
     ),
     const TableColumnSchema(
       id: 'profit',
-      label: 'Profit',
+      label: 'Beneficio',
       defaultWidth: kProjectTableColProfit,
       minWidth: 80,
       maxWidth: 200,
     ),
     const TableColumnSchema(
       id: 'tasks',
-      label: 'Tasks',
+      label: 'Tareas',
       defaultWidth: kProjectTableColTasks,
       minWidth: 80,
       maxWidth: 200,
     ),
     const TableColumnSchema(
       id: 'timeline',
-      label: 'Dates',
+      label: 'Fechas',
       defaultWidth: kProjectTableColTimeline,
       minWidth: 100,
       maxWidth: 300,
     ),
     const TableColumnSchema(
       id: 'progress',
-      label: 'Progress',
+      label: 'Progreso',
       defaultWidth: kProjectTableColProgress,
       minWidth: 80,
       maxWidth: 250,
@@ -804,14 +804,14 @@ class _StatusFilterDialogState extends State<_StatusFilterDialog> {
               child: Row(
                 children: [
                   const Text(
-                    'Filter by Status',
+                    'Filtrar por estado',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                   const Spacer(),
                   if (_status != null)
                     TextButton(
                       onPressed: () => setState(() => _status = null),
-                      child: const Text('Clear'),
+                      child: const Text('Borrar'),
                     ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
@@ -829,7 +829,7 @@ class _StatusFilterDialogState extends State<_StatusFilterDialog> {
                 runSpacing: 8,
                 children: [
                   ChoiceChip(
-                    label: const Text('All'),
+                    label: const Text('Todas'),
                     selected: _status == null,
                     onSelected: (_) => setState(() => _status = null),
                   ),
@@ -856,12 +856,12 @@ class _StatusFilterDialogState extends State<_StatusFilterDialog> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
                     onPressed: () => widget.onApply(_status),
-                    child: const Text('Apply'),
+                    child: const Text('Aplicar'),
                   ),
                 ],
               ),

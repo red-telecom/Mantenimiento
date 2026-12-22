@@ -65,15 +65,15 @@ class CostCategory {
   // Default categories for construction projects
   static List<Map<String, String>> get defaultCategories => [
         {'name': 'General', 'color': '#9E9E9E'},
-        {'name': 'Site Work', 'color': '#795548'},
-        {'name': 'Framing', 'color': '#FF9800'},
-        {'name': 'Electrical', 'color': '#FFC107'},
-        {'name': 'Plumbing', 'color': '#2196F3'},
-        {'name': 'HVAC', 'color': '#00BCD4'},
-        {'name': 'Drywall', 'color': '#CDDC39'},
-        {'name': 'Painting', 'color': '#E91E63'},
-        {'name': 'Flooring', 'color': '#8BC34A'},
-        {'name': 'Fixtures', 'color': '#9C27B0'},
-        {'name': 'Cleanup', 'color': '#607D8B'},
+        {'name': 'Obra civil', 'color': '#795548'},
+        {'name': 'Estructura', 'color': '#FF9800'},
+        {'name': 'Electricidad', 'color': '#FFC107'},
+        {'name': 'Fontanería', 'color': '#2196F3'},
+        {'name': 'Climatización', 'color': '#00BCD4'},
+        {'name': 'Pladur', 'color': '#CDDC39'},
+        {'name': 'Pintura', 'color': '#E91E63'},
+        {'name': 'Suelos', 'color': '#8BC34A'},
+        {'name': 'Instalaciones fijas', 'color': '#9C27B0'},
+        {'name': 'Limpieza', 'color': '#607D8B'},
       ];
 }

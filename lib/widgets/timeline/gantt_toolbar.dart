@@ -68,7 +68,7 @@ class GanttToolbar extends StatelessWidget {
           IconButton(
             icon: Icon(Icons.today, color: chrome.text),
             onPressed: onScrollToToday,
-            tooltip: 'Scroll to Today',
+            tooltip: 'Desplazar a hoy',
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
@@ -82,8 +82,8 @@ class GanttToolbar extends StatelessWidget {
             ),
             onPressed: onToggleCascadeShifts,
             tooltip: cascadeShifts
-                ? 'Cascade on: shifting a task moves dependent tasks too'
-                : 'Cascade off: shifting a task moves only that task',
+                ? 'Cascada activada: al mover una tarea se mueven también las que dependen de ella'
+                : 'Cascada desactivada: al mover una tarea solo se mueve esa tarea',
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
@@ -99,7 +99,7 @@ class GanttToolbar extends StatelessWidget {
               color: chrome.text,
             ),
             onPressed: isAllCollapsed ? onExpandAll : onCollapseAll,
-            tooltip: isAllCollapsed ? 'Expand All' : 'Collapse All',
+            tooltip: isAllCollapsed ? 'Expandir todo' : 'Contraer todo',
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
@@ -110,7 +110,7 @@ class GanttToolbar extends StatelessWidget {
             icon: Icon(Icons.zoom_out,
                 color: isAtMinZoom ? chrome.text.withValues(alpha: 0.35) : chrome.text),
             onPressed: isAtMinZoom ? null : onZoomOut,
-            tooltip: 'Zoom Out',
+            tooltip: 'Alejar',
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
@@ -120,7 +120,7 @@ class GanttToolbar extends StatelessWidget {
             icon: Icon(Icons.zoom_in,
                 color: isAtMaxZoom ? chrome.text.withValues(alpha: 0.35) : chrome.text),
             onPressed: isAtMaxZoom ? null : onZoomIn,
-            tooltip: 'Zoom In',
+            tooltip: 'Acercar',
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
@@ -147,7 +147,7 @@ class GanttToolbar extends StatelessWidget {
         Icons.history,
         color: showBaseline ? AppColors.info : chrome.text,
       ),
-      tooltip: 'Baseline & calendar export',
+      tooltip: 'Línea base y exportación al calendario',
       onSelected: (value) {
         switch (value) {
           case 'set_baseline':
@@ -169,7 +169,7 @@ class GanttToolbar extends StatelessWidget {
               children: [
                 const Icon(Icons.flag_circle_outlined, size: 18),
                 const SizedBox(width: 8),
-                Text(hasBaseline ? 'Re-capture Baseline' : 'Set Baseline'),
+                Text(hasBaseline ? 'Volver a capturar la línea base' : 'Fijar línea base'),
               ],
             ),
           ),
@@ -184,7 +184,7 @@ class GanttToolbar extends StatelessWidget {
                   size: 18,
                 ),
                 const SizedBox(width: 8),
-                Text(showBaseline ? 'Hide Baseline' : 'Show Baseline'),
+                Text(showBaseline ? 'Ocultar línea base' : 'Mostrar línea base'),
               ],
             ),
           ),
@@ -196,7 +196,7 @@ class GanttToolbar extends StatelessWidget {
               children: [
                 Icon(Icons.calendar_month_outlined, size: 18),
                 SizedBox(width: 8),
-                Text('Export to Calendar (.ics)'),
+                Text('Exportar al calendario (.ics)'),
               ],
             ),
           ),
@@ -223,11 +223,11 @@ class GanttToolbar extends StatelessWidget {
           style: TextStyle(fontSize: 14, color: chrome.textActive),
           icon: Icon(Icons.arrow_drop_down, color: chrome.text),
           items: const [
-            DropdownMenuItem(value: 'Day', child: Text('Day')),
-            DropdownMenuItem(value: 'Week', child: Text('Week')),
-            DropdownMenuItem(value: 'Month', child: Text('Month')),
-            DropdownMenuItem(value: 'Quarter', child: Text('Quarter')),
-            DropdownMenuItem(value: 'Year', child: Text('Year')),
+            DropdownMenuItem(value: 'Día', child: Text('Día')),
+            DropdownMenuItem(value: 'Semana', child: Text('Semana')),
+            DropdownMenuItem(value: 'Mes', child: Text('Mes')),
+            DropdownMenuItem(value: 'Trimestre', child: Text('Trimestre')),
+            DropdownMenuItem(value: 'Año', child: Text('Año')),
           ],
           onChanged: (value) {
             if (value != null) onViewChanged(value);
@@ -248,7 +248,7 @@ class GanttToolbar extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            '$selectedCount selected',
+            '$selectedCount seleccionados',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: AppColors.secondaryDark,
               fontWeight: FontWeight.w600,
@@ -258,7 +258,7 @@ class GanttToolbar extends StatelessWidget {
           TextButton.icon(
             onPressed: onMassEdit,
             icon: const Icon(Icons.edit, size: 16),
-            label: const Text('Edit'),
+            label: const Text('Editar'),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.secondaryDark,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
@@ -278,7 +278,7 @@ class GanttToolbar extends StatelessWidget {
         TextButton.icon(
           onPressed: onAddGroup,
           icon: const Icon(Icons.create_new_folder_outlined, size: 18),
-          label: const Text('Add Phase'),
+          label: const Text('Añadir fase'),
           style: TextButton.styleFrom(
             foregroundColor: chrome.isDark ? AppColors.secondaryLight : AppColors.secondary,
           ),
@@ -287,7 +287,7 @@ class GanttToolbar extends StatelessWidget {
         TextButton.icon(
           onPressed: onAddTask,
           icon: const Icon(Icons.add_task, size: 18),
-          label: const Text('Add Task'),
+          label: const Text('Añadir tarea'),
           style: TextButton.styleFrom(
             foregroundColor: Theme.of(context).colorScheme.primary,
           ),

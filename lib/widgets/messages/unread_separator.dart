@@ -23,7 +23,7 @@ class UnreadSeparator extends StatelessWidget {
               border: Border.all(color: colorScheme.primary.withValues(alpha: 0.3)),
             ),
             child: Text(
-              'New messages',
+              'Mensajes nuevos',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,

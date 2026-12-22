@@ -116,7 +116,7 @@ class _ScopedNewConversationFormState extends State<ScopedNewConversationForm> {
           content: Text(
             UserFacingError.uiMessage(
               e,
-              action: 'creating conversation',
+              action: 'crear la conversación',
             ),
           ),
           backgroundColor: AppColors.error,
@@ -137,28 +137,28 @@ class _ScopedNewConversationFormState extends State<ScopedNewConversationForm> {
           _buildHeader(),
           const SizedBox(height: 24),
           StackedField(
-            label: 'Subject',
+            label: 'Asunto',
             child: TextField(
               controller: _subjectController,
               decoration: const InputDecoration(
-                hintText: 'Enter conversation subject',
+                hintText: 'Introduce el asunto de la conversación',
                 border: OutlineInputBorder(),
               ),
             ),
           ),
           const SizedBox(height: 16),
           StackedField(
-            label: 'Participants',
+            label: 'Participantes',
             child: _buildParticipants(),
           ),
           const SizedBox(height: 16),
           StackedField(
-            label: 'Message',
+            label: 'Mensaje',
             child: TextField(
               controller: _messageController,
               maxLines: 5,
               decoration: const InputDecoration(
-                hintText: 'Enter your message',
+                hintText: 'Escribe tu mensaje',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -167,7 +167,7 @@ class _ScopedNewConversationFormState extends State<ScopedNewConversationForm> {
           FilledButton.tonalIcon(
             onPressed: _submit,
             icon: const Icon(Icons.send),
-            label: const Text('Create Conversation'),
+            label: const Text('Crear conversación'),
           ),
         ],
       ),
@@ -184,7 +184,7 @@ class _ScopedNewConversationFormState extends State<ScopedNewConversationForm> {
           ),
         const Expanded(
           child: Text(
-            'New Conversation',
+            'Nueva conversación',
             style: TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
           ),
         ),
@@ -198,7 +198,7 @@ class _ScopedNewConversationFormState extends State<ScopedNewConversationForm> {
                 size: 18,
               ),
               onPressed: widget.onExpandToggle,
-              tooltip: widget.isExpanded ? 'Collapse' : 'Expand',
+              tooltip: widget.isExpanded ? 'Contraer' : 'Expandir',
             ),
           IconButton(
             icon: const Icon(Icons.close),
@@ -224,7 +224,7 @@ class _ScopedNewConversationFormState extends State<ScopedNewConversationForm> {
             allUsers.where((u) => u.id != widget.currentUserId).toList();
         if (others.isEmpty) {
           return Text(
-            'No other team members found',
+            'No se han encontrado otros miembros del equipo',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           );
         }
@@ -239,7 +239,7 @@ class _ScopedNewConversationFormState extends State<ScopedNewConversationForm> {
               children: [
                 Chip(
                   avatar: const Icon(Icons.person, size: 16),
-                  label: const Text('You'),
+                  label: const Text('Tú'),
                   backgroundColor:
                       Theme.of(context).colorScheme.secondaryContainer,
                   labelStyle: TextStyle(
@@ -256,7 +256,7 @@ class _ScopedNewConversationFormState extends State<ScopedNewConversationForm> {
                     size: 16,
                   ),
                   label: Text(
-                    allSelected ? 'Deselect all' : 'Select all',
+                    allSelected ? 'Deseleccionar todo' : 'Seleccionar todo',
                     style: const TextStyle(fontSize: 13),
                   ),
                   onPressed: () {

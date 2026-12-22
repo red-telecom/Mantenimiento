@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../models/budget_item.dart';
 import '../services/service_locator.dart';
 import '../theme/theme.dart';
+import '../utils/currency_utils.dart';
 
 /// Multi-select widget for choosing budget items (leaf items only)
 class BudgetItemMultiSelector extends StatefulWidget {
@@ -326,7 +327,7 @@ class _BudgetItemPickerSheetState extends State<_BudgetItemPickerSheet> {
                           ),
                           subtitle: item.projectedCost > 0
                               ? Text(
-                                  '\$${item.projectedCost.toStringAsFixed(2)}',
+                                  '${importe(item.projectedCost)}',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: AppColors.textSecondary,

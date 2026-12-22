@@ -128,7 +128,7 @@ class _TaskCommentsWidgetState extends State<TaskCommentsWidget> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to add comment: $e')),
+          SnackBar(content: Text('No se ha podido añadir el comentario: $e')),
         );
       }
     } finally {
@@ -143,15 +143,15 @@ class _TaskCommentsWidgetState extends State<TaskCommentsWidget> {
     final difference = now.difference(timestamp);
 
     if (difference.inMinutes < 1) {
-      return 'Just now';
+      return 'Ahora mismo';
     } else if (difference.inHours < 1) {
-      return '${difference.inMinutes}m ago';
+      return 'hace ${difference.inMinutes} min';
     } else if (difference.inDays < 1) {
-      return '${difference.inHours}h ago';
+      return 'hace ${difference.inHours} h';
     } else if (difference.inDays < 7) {
-      return '${difference.inDays}d ago';
+      return 'hace ${difference.inDays} d';
     } else {
-      return '${timestamp.month}/${timestamp.day}/${timestamp.year}';
+      return '${timestamp.day}/${timestamp.month}/${timestamp.year}';
     }
   }
 
@@ -166,7 +166,7 @@ class _TaskCommentsWidgetState extends State<TaskCommentsWidget> {
             Icon(Icons.comment_outlined, size: 20, color: AppColors.textSecondary),
             const SizedBox(width: 8),
             Text(
-              'Comments',
+              'Comentarios',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -220,7 +220,7 @@ class _TaskCommentsWidgetState extends State<TaskCommentsWidget> {
                                   size: 32, color: AppColors.textTertiary),
                               const SizedBox(height: 8),
                               Text(
-                                'No comments yet',
+                                'Todavía no hay comentarios',
                                 style: TextStyle(
                                   color: AppColors.textTertiary,
                                   fontSize: 13,
@@ -228,7 +228,7 @@ class _TaskCommentsWidgetState extends State<TaskCommentsWidget> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Add a comment to start the conversation',
+                                'Añade un comentario para iniciar la conversación',
                                 style: TextStyle(
                                   color: AppColors.textTertiary,
                                   fontSize: 12,
@@ -266,7 +266,7 @@ class _TaskCommentsWidgetState extends State<TaskCommentsWidget> {
                         key: _mentionInputKey,
                         controller: _commentController,
                         members: _workspaceMembers,
-                        hintText: 'Add a comment... (type @ to mention)',
+                        hintText: 'Añade un comentario... (escribe @ para mencionar)',
                         onSubmit: _sendComment,
                         onMentionsChanged: (mentionedIds) {
                           _currentMentionedUserIds = mentionedIds;
@@ -287,7 +287,7 @@ class _TaskCommentsWidgetState extends State<TaskCommentsWidget> {
                               Icons.send,
                               color: Theme.of(context).colorScheme.primary,
                             ),
-                      tooltip: 'Send',
+                      tooltip: 'Enviar',
                     ),
                   ],
                 ),
@@ -348,7 +348,7 @@ class _TaskCommentsWidgetState extends State<TaskCommentsWidget> {
                           borderRadius: BorderRadius.circular(AppRadius.xs),
                         ),
                         child: const Text(
-                          'You',
+                          'Tú',
                           style: TextStyle(
                             fontSize: 10,
                             color: AppColors.info,
@@ -412,7 +412,7 @@ class _TaskCommentsWidgetState extends State<TaskCommentsWidget> {
       spacing: 8,
       runSpacing: 8,
       children: attachments.map((attachment) {
-        final fileName = attachment['fileName'] as String? ?? 'File';
+        final fileName = attachment['fileName'] as String? ?? 'Archivo';
         final fileUrl = attachment['fileUrl'] as String? ?? '';
         final mimeType = attachment['mimeType'] as String? ?? '';
         final isImage = mimeType.startsWith('image/');

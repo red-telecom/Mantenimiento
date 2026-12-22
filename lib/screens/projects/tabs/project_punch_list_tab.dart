@@ -20,7 +20,7 @@ class ProjectPunchListTab extends StatelessWidget {
     final userId = auth.appUser?.id;
     if (wsId == null || userId == null) {
       return const PmEmptyState(icon: Icons.warning_amber,
-        title: 'Workspace not loaded');
+        title: 'El espacio de trabajo no está cargado');
     }
     final svc = ServiceLocator.projectPunchListServiceFor(
       workspaceId: wsId, projectId: project.id);
@@ -44,10 +44,10 @@ class _PunchListsView extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
         child: Row(children: [
           const Expanded(child: Text(
-            'Track deficiencies and their repair / completion through closeout',
+            'Controla las deficiencias y su reparación hasta el cierre',
             style: TextStyle(color: Colors.black54))),
           FilledButton.icon(onPressed: () => _addList(context),
-            icon: const Icon(Icons.add), label: const Text('New punch list')),
+            icon: const Icon(Icons.add), label: const Text('Nueva lista de remates')),
         ]),
       ),
       Expanded(child: StreamBuilder<List<ProjectPunchList>>(
@@ -59,9 +59,9 @@ class _PunchListsView extends StatelessWidget {
           final lists = snap.data ?? const [];
           if (lists.isEmpty) {
             return PmEmptyState(icon: Icons.fact_check_outlined,
-              title: 'No punch lists yet',
-              subtitle: 'Create a list to track deficiencies, then add items by trade or area.',
-              actionLabel: 'New punch list', onAction: () => _addList(context));
+              title: 'Todavía no hay listas de remates',
+              subtitle: 'Crea una lista para controlar las deficiencias y añade elementos por oficio o zona.',
+              actionLabel: 'Nueva lista de remates', onAction: () => _addList(context));
           }
           return ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.base),
@@ -86,14 +86,14 @@ class _PunchListsView extends StatelessWidget {
           padding: const EdgeInsets.only(top: 4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (l.location != null) Text(l.location!),
-            if (l.dueDate != null) Text('Due: ${fmtPmDate(l.dueDate)}'),
+            if (l.dueDate != null) Text('Fecha límite: ${fmtPmDate(l.dueDate)}'),
             const SizedBox(height: 4),
             ClipRRect(borderRadius: BorderRadius.circular(AppRadius.xs),
               child: LinearProgressIndicator(value: pct / 100,
                 minHeight: 6, backgroundColor: Colors.black12,
                 color: pmStatusColor(l.status))),
             const SizedBox(height: 2),
-            Text('${l.completedCount}/${l.totalItems} complete  •  ${l.openCount} open',
+            Text('${l.completedCount}/${l.totalItems} terminados  •  ${l.openCount} abiertos',
               style: const TextStyle(fontSize: 11, color: Colors.black54)),
           ])),
         trailing: Wrap(spacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -106,13 +106,13 @@ class _PunchListsView extends StatelessWidget {
               if (v == 'delete') return _confirmDeleteList(context, l);
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'edit', child: Text('Edit list')),
+              const PopupMenuItem(value: 'edit', child: Text('Editar lista')),
               if (l.status != 'closed')
-                const PopupMenuItem(value: 'close', child: Text('Close list'))
+                const PopupMenuItem(value: 'close', child: Text('Cerrar lista'))
               else
-                const PopupMenuItem(value: 'reopen', child: Text('Reopen list')),
+                const PopupMenuItem(value: 'reopen', child: Text('Reabrir lista')),
               const PopupMenuDivider(),
-              const PopupMenuItem(value: 'delete', child: Text('Delete')),
+              const PopupMenuItem(value: 'delete', child: Text('Eliminar')),
             ],
           ),
         ]),
@@ -123,7 +123,7 @@ class _PunchListsView extends StatelessWidget {
               const Spacer(),
               OutlinedButton.icon(onPressed: () => _addItem(context, l),
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('Add deficiency')),
+                label: const Text('Añadir deficiencia')),
             ])),
           StreamBuilder<List<ProjectPunchListItem>>(
             stream: svc.watchItems(l.id),
@@ -131,7 +131,7 @@ class _PunchListsView extends StatelessWidget {
               final items = snap.data ?? const [];
               if (items.isEmpty) {
                 return const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  child: Text('No deficiencies on this list yet.',
+                  child: Text('Todavía no hay deficiencias en esta lista.',
                     style: TextStyle(color: Colors.black54)));
               }
               return Column(children: items.map((it) => _itemTile(context, it)).toList());
@@ -154,8 +154,8 @@ class _PunchListsView extends StatelessWidget {
         subtitle: Text([
           if (it.locationDetail != null) it.locationDetail!,
           if (it.trade != null) it.trade!,
-          if (it.assigneeName != null) 'Assigned: ${it.assigneeName}',
-          if (it.dueDate != null) 'Due: ${fmtPmDate(it.dueDate)}',
+          if (it.assigneeName != null) 'Asignada a: ${it.assigneeName}',
+          if (it.dueDate != null) 'Fecha límite: ${fmtPmDate(it.dueDate)}',
           if (it.description != null) it.description!,
         ].where((s) => s.isNotEmpty).join('  •  ')),
         isThreeLine: it.description != null,
@@ -178,16 +178,16 @@ class _PunchListsView extends StatelessWidget {
               if (v == 'delete') return svc.deleteItem(it.id);
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'edit', child: Text('Edit')),
+              const PopupMenuItem(value: 'edit', child: Text('Editar')),
               const PopupMenuDivider(),
-              const PopupMenuItem(value: 'progress', child: Text('Mark in progress')),
-              const PopupMenuItem(value: 'review', child: Text('Ready for review')),
-              const PopupMenuItem(value: 'complete', child: Text('Mark complete')),
-              const PopupMenuItem(value: 'verify', child: Text('Verify (close)')),
-              const PopupMenuItem(value: 'wont_fix', child: Text("Won't fix")),
-              const PopupMenuItem(value: 'reopen', child: Text('Reopen')),
+              const PopupMenuItem(value: 'progress', child: Text('Marcar en curso')),
+              const PopupMenuItem(value: 'review', child: Text('Lista para revisar')),
+              const PopupMenuItem(value: 'complete', child: Text('Marcar como terminada')),
+              const PopupMenuItem(value: 'verify', child: Text('Verificar (cerrar)')),
+              const PopupMenuItem(value: 'wont_fix', child: Text("No se corregirá")),
+              const PopupMenuItem(value: 'reopen', child: Text('Reabrir')),
               const PopupMenuDivider(),
-              const PopupMenuItem(value: 'delete', child: Text('Delete')),
+              const PopupMenuItem(value: 'delete', child: Text('Eliminar')),
             ],
           ),
         ]),
@@ -197,8 +197,8 @@ class _PunchListsView extends StatelessWidget {
 
   Future<void> _confirmDeleteList(BuildContext context, ProjectPunchList l) async {
     final ok = await confirmDestructive(context,
-      title: 'Delete punch list?',
-      message: 'Delete "${l.name}" and all ${l.totalItems} item(s)?');
+      title: '¿Eliminar la lista de remates?',
+      message: '¿Eliminar «${l.name}» y sus ${l.totalItems} elemento(s)?');
     if (ok) await svc.deleteList(l.id);
   }
 
@@ -208,23 +208,23 @@ class _PunchListsView extends StatelessWidget {
     final locCtrl = TextEditingController(text: existing?.location);
     DateTime? due = existing?.dueDate;
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(existing == null ? 'New punch list' : 'Edit punch list'),
+      title: Text(existing == null ? 'Nueva lista de remates' : 'Editar lista de remates'),
       content: StatefulBuilder(builder: (ctx, setSt) => SizedBox(width: 420,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: nameCtrl,
-            decoration: const InputDecoration(labelText: 'Name *',
-              hintText: 'e.g. Final walkthrough — Unit 3B')),
+            decoration: const InputDecoration(labelText: 'Nombre *',
+              hintText: 'p. ej., Revisión final: Nodo 3B')),
           TextField(controller: descCtrl, maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Description')),
+            decoration: const InputDecoration(labelText: 'Descripción')),
           TextField(controller: locCtrl,
-            decoration: const InputDecoration(labelText: 'Location')),
+            decoration: const InputDecoration(labelText: 'Ubicación')),
           OutlinedButton(onPressed: () async {
             final d = await pickPmDate(ctx, initial: due ?? DateTime.now());
             if (d != null) setSt(() => due = d);
-          }, child: Text('Due date: ${fmtPmDate(due)}')),
+          }, child: Text('Fecha límite: ${fmtPmDate(due)}')),
         ]))),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
         FilledButton(onPressed: () async {
           if (nameCtrl.text.trim().isEmpty) return;
           if (existing == null) {
@@ -243,7 +243,7 @@ class _PunchListsView extends StatelessWidget {
             });
           }
           if (ctx.mounted) Navigator.pop(ctx);
-        }, child: const Text('Save')),
+        }, child: const Text('Guardar')),
       ],
     ));
   }
@@ -259,38 +259,38 @@ class _PunchListsView extends StatelessWidget {
     String priority = existing?.priority ?? 'medium';
     DateTime? due = existing?.dueDate;
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(existing == null ? 'Add deficiency' : 'Edit deficiency'),
+      title: Text(existing == null ? 'Añadir deficiencia' : 'Editar deficiencia'),
       content: StatefulBuilder(builder: (ctx, setSt) => SizedBox(width: 460,
         child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: titleCtrl,
-            decoration: const InputDecoration(labelText: 'Title *',
-              hintText: 'e.g. Drywall ding by entry door')),
+            decoration: const InputDecoration(labelText: 'Título *',
+              hintText: 'p. ej., Golpe en la pared junto a la puerta de entrada')),
           TextField(controller: descCtrl, maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Description')),
+            decoration: const InputDecoration(labelText: 'Descripción')),
           Row(children: [
             Expanded(child: TextField(controller: locCtrl,
-              decoration: const InputDecoration(labelText: 'Location / room'))),
+              decoration: const InputDecoration(labelText: 'Ubicación / estancia'))),
             const SizedBox(width: 8),
             Expanded(child: TextField(controller: tradeCtrl,
-              decoration: const InputDecoration(labelText: 'Trade'))),
+              decoration: const InputDecoration(labelText: 'Oficio'))),
           ]),
           DropdownButtonFormField<String>(
             initialValue: priority,
-            decoration: const InputDecoration(labelText: 'Priority'),
+            decoration: const InputDecoration(labelText: 'Prioridad'),
             items: const ['low', 'medium', 'high', 'critical']
               .map((p) => DropdownMenuItem(value: p, child: Text(labelize(p)))).toList(),
             onChanged: (v) => setSt(() => priority = v ?? priority)),
           TextField(controller: assigneeCtrl,
-            decoration: const InputDecoration(labelText: 'Assigned to (vendor / person)')),
+            decoration: const InputDecoration(labelText: 'Asignada a (contrata o persona)')),
           OutlinedButton(onPressed: () async {
             final d = await pickPmDate(ctx, initial: due ?? DateTime.now());
             if (d != null) setSt(() => due = d);
-          }, child: Text('Due: ${fmtPmDate(due)}')),
+          }, child: Text('Fecha límite: ${fmtPmDate(due)}')),
           TextField(controller: notesCtrl, maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Notes')),
+            decoration: const InputDecoration(labelText: 'Notas')),
         ])))),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
         FilledButton(onPressed: () async {
           if (titleCtrl.text.trim().isEmpty) return;
           if (existing == null) {
@@ -317,7 +317,7 @@ class _PunchListsView extends StatelessWidget {
             });
           }
           if (ctx.mounted) Navigator.pop(ctx);
-        }, child: const Text('Save')),
+        }, child: const Text('Guardar')),
       ],
     ));
   }

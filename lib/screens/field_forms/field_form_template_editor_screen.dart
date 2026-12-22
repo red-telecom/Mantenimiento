@@ -66,7 +66,7 @@ class _FieldFormTemplateEditorScreenState
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('That template no longer exists.'),
+            content: Text('Esa plantilla ya no existe.'),
           ),
         );
         context.go('/field-forms');
@@ -85,7 +85,7 @@ class _FieldFormTemplateEditorScreenState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error loading: $e')));
+            .showSnackBar(SnackBar(content: Text('Error al cargar: $e')));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -134,7 +134,7 @@ class _FieldFormTemplateEditorScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content: Text(
-                  _isEditing ? 'Template updated' : 'Template created')),
+                  _isEditing ? 'Plantilla actualizada' : 'Plantilla creada')),
         );
         if (context.canPop()) {
           context.pop();
@@ -145,7 +145,7 @@ class _FieldFormTemplateEditorScreenState
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error saving: $e')));
+            .showSnackBar(SnackBar(content: Text('Error al guardar: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -157,7 +157,7 @@ class _FieldFormTemplateEditorScreenState
     return Scaffold(
       appBar: AppBar(
         title:
-            Text(_isEditing ? 'Edit Template' : 'New Template'),
+            Text(_isEditing ? 'Editar plantilla' : 'Plantilla nueva'),
         actions: [
           TextButton(
             onPressed: _isSaving ? null : _save,
@@ -167,7 +167,7 @@ class _FieldFormTemplateEditorScreenState
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Save'),
+                : const Text('Guardar'),
           ),
         ],
       ),
@@ -197,36 +197,36 @@ class _FieldFormTemplateEditorScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Template Info',
+            Text('Información de la plantilla',
                 style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Name *',
+              label: 'Nombre *',
               child: TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(
-                  hintText: 'e.g. Job Completion Report',
+                  hintText: 'p. ej., Informe de finalización de trabajos',
                   border: OutlineInputBorder(),
                 ),
                 validator: (v) =>
-                    (v?.trim().isEmpty ?? true) ? 'Name is required' : null,
+                    (v?.trim().isEmpty ?? true) ? 'El nombre es obligatorio' : null,
               ),
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Description',
+              label: 'Descripción',
               child: TextFormField(
                 controller: _descriptionController,
                 maxLines: 2,
                 decoration: const InputDecoration(
-                  hintText: 'Optional description…',
+                  hintText: 'Descripción opcional…',
                   border: OutlineInputBorder(),
                 ),
               ),
             ),
             const SizedBox(height: 16),
             StackedField(
-              label: 'Category',
+              label: 'Categoría',
               child: DropdownButtonFormField<FieldFormCategory>(
                 value: _category,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -257,11 +257,11 @@ class _FieldFormTemplateEditorScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Signature Requirements',
+            Text('Requisitos de firma',
                 style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 4),
             Text(
-              'Select who must sign this form before it is considered complete.',
+              'Selecciona quién debe firmar este formulario para que se considere completo.',
               style: TextStyle(
                   fontSize: 12, color: AppColors.textSecondary),
             ),
@@ -270,8 +270,8 @@ class _FieldFormTemplateEditorScreenState
               value: _requiresTech,
               onChanged: (v) =>
                   setState(() => _requiresTech = v ?? false),
-              title: const Text('Technician'),
-              subtitle: const Text('The person filling the form'),
+              title: const Text('Técnico'),
+              subtitle: const Text('La persona que rellena el formulario'),
               contentPadding: EdgeInsets.zero,
               dense: true,
             ),
@@ -280,7 +280,7 @@ class _FieldFormTemplateEditorScreenState
               onChanged: (v) =>
                   setState(() => _requiresSupervisor = v ?? false),
               title: const Text('Supervisor'),
-              subtitle: const Text('Internal review & approval'),
+              subtitle: const Text('Revisión y aprobación internas'),
               contentPadding: EdgeInsets.zero,
               dense: true,
             ),
@@ -288,8 +288,8 @@ class _FieldFormTemplateEditorScreenState
               value: _requiresCustomer,
               onChanged: (v) =>
                   setState(() => _requiresCustomer = v ?? false),
-              title: const Text('Customer'),
-              subtitle: const Text('External — sent via link'),
+              title: const Text('Cliente'),
+              subtitle: const Text('Externa: enviada mediante enlace'),
               contentPadding: EdgeInsets.zero,
               dense: true,
             ),
@@ -309,13 +309,13 @@ class _FieldFormTemplateEditorScreenState
             Row(
               children: [
                 Expanded(
-                  child: Text('Fields',
+                  child: Text('Campos',
                       style: Theme.of(context).textTheme.titleSmall),
                 ),
                 TextButton.icon(
                   onPressed: () => _showAddFieldDialog(context),
                   icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add Field'),
+                  label: const Text('Añadir campo'),
                 ),
               ],
             ),
@@ -323,7 +323,7 @@ class _FieldFormTemplateEditorScreenState
               const SizedBox(height: 12),
               Center(
                 child: Text(
-                  'No fields yet. Add fields to build your form.',
+                  'Todavía no hay campos. Añade campos para crear el formulario.',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
               ),
@@ -432,13 +432,13 @@ class _FieldListTile extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.edit_outlined, size: 18),
             onPressed: onEdit,
-            tooltip: 'Edit field',
+            tooltip: 'Editar campo',
             visualDensity: VisualDensity.compact,
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline, size: 18),
             onPressed: onDelete,
-            tooltip: 'Remove field',
+            tooltip: 'Quitar campo',
             color: AppColors.error,
             visualDensity: VisualDensity.compact,
           ),
@@ -571,7 +571,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.field.label.isEmpty ? 'Add Field' : 'Edit Field'),
+      title: Text(widget.field.label.isEmpty ? 'Añadir campo' : 'Editar campo'),
       content: SizedBox(
         width: 440,
         child: SingleChildScrollView(
@@ -580,7 +580,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               StackedField(
-                label: 'Field Type',
+                label: 'Tipo de campo',
                 child: DropdownButtonFormField<FormFieldType>(
                   value: _type,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -601,13 +601,13 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
               ),
               const SizedBox(height: 16),
               StackedField(
-                label: _isSection ? 'Section Title *' : 'Label *',
+                label: _isSection ? 'Título de la sección *' : 'Etiqueta *',
                 child: TextField(
                   controller: _labelController,
                   decoration: InputDecoration(
                     hintText: _isSection
-                        ? 'e.g. Customer & Site Information'
-                        : 'e.g. Work completed?',
+                        ? 'p. ej., Datos del cliente y del emplazamiento'
+                        : 'p. ej., ¿Trabajo terminado?',
                     border: const OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -615,13 +615,13 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
               ),
               const SizedBox(height: 16),
               StackedField(
-                label: _isSection ? 'Section description' : 'Helper text',
+                label: _isSection ? 'Descripción de la sección' : 'Texto de ayuda',
                 child: TextField(
                   controller: _descriptionController,
                   decoration: InputDecoration(
                     hintText: _isSection
-                        ? 'Optional subtitle for this section'
-                        : 'Optional instructions for the person filling this field',
+                        ? 'Subtítulo opcional para esta sección'
+                        : 'Instrucciones opcionales para quien rellene este campo',
                     border: const OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -630,12 +630,12 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
               if (_hasOptions) ...[
                 const SizedBox(height: 16),
                 StackedField(
-                  label: 'Options (one per line)',
+                  label: 'Opciones (una por línea)',
                   child: TextField(
                     controller: _optionsController,
                     maxLines: 4,
                     decoration: const InputDecoration(
-                      hintText: 'Option 1\nOption 2\nOption 3',
+                      hintText: 'Opción 1\nOpción 2\nOpción 3',
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -652,7 +652,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                   value: _isRequired,
                   onChanged: (v) =>
                       setState(() => _isRequired = v ?? false),
-                  title: const Text('Required field'),
+                  title: const Text('Campo obligatorio'),
                   contentPadding: EdgeInsets.zero,
                   dense: true,
                 ),
@@ -666,19 +666,19 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         ElevatedButton(
           onPressed: () {
             if (_labelController.text.trim().isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Label is required')),
+                const SnackBar(content: Text('La etiqueta es obligatoria')),
               );
               return;
             }
             if (_isTable && _columns.isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Add at least one column')),
+                const SnackBar(content: Text('Añade al menos una columna')),
               );
               return;
             }
@@ -711,7 +711,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
               ),
             );
           },
-          child: const Text('Save Field'),
+          child: const Text('Guardar campo'),
         ),
       ],
     );
@@ -725,7 +725,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
       return Padding(
         padding: const EdgeInsets.only(top: 4, bottom: 4),
         child: Text(
-          'Conditional visibility needs at least one dropdown field elsewhere in this template.',
+          'La visibilidad condicional necesita al menos un campo desplegable en otra parte de esta plantilla.',
           style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
         ),
       );
@@ -746,7 +746,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Visibility',
+            'Visibilidad',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -767,13 +767,13 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
             items: [
               const DropdownMenuItem<String?>(
                 value: null,
-                child: Text('Always show'),
+                child: Text('Mostrar siempre'),
               ),
               for (final f in sources)
                 DropdownMenuItem<String?>(
                   value: f.id,
                   child: Text(
-                    'Show only when "${f.label.isEmpty ? f.id : f.label}" is…',
+                    'Mostrar solo cuando «${f.label.isEmpty ? f.id : f.label}» sea…',
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -790,14 +790,14 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
             if (options.isEmpty)
               Text(
                 source == null
-                    ? 'The selected source field no longer exists. Choose another or set to "Always show".'
-                    : 'Source field has no options defined.',
+                    ? 'El campo de origen seleccionado ya no existe. Elige otro o selecciona «Mostrar siempre».'
+                    : 'El campo de origen no tiene opciones definidas.',
                 style: TextStyle(
                     fontSize: 11, color: AppColors.textSecondary),
               )
             else ...[
               Text(
-                'Allowed values',
+                'Valores permitidos',
                 style: TextStyle(
                     fontSize: 11, color: AppColors.textSecondary),
               ),
@@ -826,7 +826,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
-                    'Select at least one value, or visibility rule will be cleared on save.',
+                    'Selecciona al menos un valor o la regla de visibilidad se borrará al guardar.',
                     style: TextStyle(
                         fontSize: 11, color: AppColors.textSecondary),
                   ),
@@ -844,7 +844,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
       children: [
         Row(
           children: [
-            Text('Table Columns',
+            Text('Columnas de la tabla',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     )),
@@ -852,12 +852,12 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
             TextButton.icon(
               onPressed: _addColumn,
               icon: const Icon(Icons.add, size: 16),
-              label: const Text('Add Column'),
+              label: const Text('Añadir columna'),
             ),
           ],
         ),
         if (_columns.isEmpty)
-          Text('No columns defined.',
+          Text('No hay columnas definidas.',
               style: TextStyle(
                   fontSize: 12, color: AppColors.textSecondary))
         else
@@ -880,7 +880,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                         child: TextFormField(
                           initialValue: col.label,
                           decoration: const InputDecoration(
-                            hintText: 'Column label',
+                            hintText: 'Etiqueta de la columna',
                             isDense: true,
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(
@@ -912,13 +912,13 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                           style: const TextStyle(fontSize: 12),
                           items: const [
                             DropdownMenuItem(
-                                value: 'text', child: Text('Text')),
+                                value: 'text', child: Text('Texto')),
                             DropdownMenuItem(
-                                value: 'number', child: Text('Number')),
+                                value: 'number', child: Text('Número')),
                             DropdownMenuItem(
-                                value: 'time', child: Text('Time')),
+                                value: 'time', child: Text('Hora')),
                             DropdownMenuItem(
-                                value: 'select', child: Text('Select')),
+                                value: 'select', child: Text('Seleccionar')),
                           ],
                           onChanged: (v) {
                             if (v == null) return;
@@ -940,7 +940,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                             setState(() => _columns.removeAt(i)),
                         visualDensity: VisualDensity.compact,
                         color: AppColors.textTertiary,
-                        tooltip: 'Remove column',
+                        tooltip: 'Quitar columna',
                       ),
                     ],
                   ),
@@ -950,7 +950,7 @@ class _FieldEditorDialogState extends State<_FieldEditorDialog> {
                       initialValue: col.options?.join('\n') ?? '',
                       maxLines: 3,
                       decoration: const InputDecoration(
-                        hintText: 'Options (one per line)',
+                        hintText: 'Opciones (una por línea)',
                         isDense: true,
                         border: OutlineInputBorder(),
                         contentPadding: EdgeInsets.symmetric(

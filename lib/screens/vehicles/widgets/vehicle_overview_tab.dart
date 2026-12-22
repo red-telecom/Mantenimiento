@@ -7,6 +7,8 @@ import '../../../models/vehicle.dart';
 import '../../../models/vehicle_expense.dart';
 import '../../../services/supabase/vehicle_service.dart';
 import '../../../theme/theme.dart';
+import '../../../utils/currency_utils.dart';
+import '../../../utils/etiquetas.dart';
 
 class VehicleOverviewTab extends StatelessWidget {
   final Vehicle vehicle;
@@ -186,15 +188,15 @@ class VehicleOverviewTab extends StatelessWidget {
               children: [
                 _InfoRow(
                   label: 'Total Maintenance',
-                  value: '\$${totalMaint.toStringAsFixed(2)}',
+                  value: '${importe(totalMaint)}',
                 ),
                 _InfoRow(
                   label: 'Total Expenses',
-                  value: '\$${totalExp.toStringAsFixed(2)}',
+                  value: '${importe(totalExp)}',
                 ),
                 _InfoRow(
                   label: 'Combined Cost',
-                  value: '\$${(totalMaint + totalExp).toStringAsFixed(2)}',
+                  value: '${importe((totalMaint + totalExp))}',
                   bold: true,
                 ),
                 if (lastService != null)
@@ -261,11 +263,11 @@ class VehicleOverviewTab extends StatelessWidget {
   }
 
   String _formatDate(DateTime d) =>
-      '${d.month}/${d.day}/${d.year}';
+      '${d.day}/${d.month}/${d.year}';
 
   String _statusLabel(String s) {
-    if (s.isEmpty) return 'Unknown';
-    return s[0].toUpperCase() + s.substring(1);
+    if (s.isEmpty) return 'Desconocido';
+    return etiqueta(s);
   }
 
   IconData _statusIcon(String s) {

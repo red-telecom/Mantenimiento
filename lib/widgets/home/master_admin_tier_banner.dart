@@ -137,7 +137,7 @@ class _MasterAdminTierBannerState extends State<MasterAdminTierBanner> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'New: Master Admin tier',
+                  'Novedad: nivel de administrador principal',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -146,17 +146,14 @@ class _MasterAdminTierBannerState extends State<MasterAdminTierBanner> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Role templates now separate Master Admin (user + billing '
-                  'management) from Admin (full operational access). Your '
-                  'existing admins keep the same workspace access — only the '
-                  'label changed.',
+                  'Las plantillas de rol ahora separan Administrador principal (gestión de usuarios y facturación) de Administrador (acceso operativo completo). Tus administradores actuales conservan el mismo acceso al espacio de trabajo; solo ha cambiado el nombre.',
                   style: const TextStyle(fontSize: 12, height: 1.35),
                 ),
               ],
             ),
           ),
           IconButton(
-            tooltip: 'Dismiss',
+            tooltip: 'Cerrar',
             iconSize: 18,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),

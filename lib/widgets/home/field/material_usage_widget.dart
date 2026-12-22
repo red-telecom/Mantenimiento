@@ -52,14 +52,14 @@ class _MaterialUsageWidgetState extends State<MaterialUsageWidget> {
               child: OutlinedButton.icon(
                 onPressed: () => _showLogMaterialSheet(context),
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('Log Material Used'),
+                label: const Text('Registrar material usado'),
               ),
             ),
 
             if (_recentLogs.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.iconGap),
               const Text(
-                'Recent Usage',
+                'Uso reciente',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -110,7 +110,7 @@ class _MaterialUsageWidgetState extends State<MaterialUsageWidget> {
                         ),
                       ),
                       Text(
-                        DateFormat.jm().format(log.loggedAt),
+                        DateFormat.Hm().format(log.loggedAt),
                         style: const TextStyle(
                           fontSize: 11,
                           color: AppColors.textTertiary,
@@ -133,7 +133,7 @@ class _MaterialUsageWidgetState extends State<MaterialUsageWidget> {
                       ),
                       const SizedBox(height: AppSpacing.iconGap),
                       const Text(
-                        'No materials logged today',
+                        'Hoy no se ha registrado material',
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 14,
@@ -141,7 +141,7 @@ class _MaterialUsageWidgetState extends State<MaterialUsageWidget> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        kIsWeb ? 'Click above to log material usage' : 'Tap above to log material usage',
+                        kIsWeb ? 'Haz clic arriba para registrar el uso de material' : 'Toca arriba para registrar el uso de material',
                         style: const TextStyle(
                           color: AppColors.textTertiary,
                           fontSize: 12,
@@ -175,7 +175,7 @@ class _MaterialUsageWidgetState extends State<MaterialUsageWidget> {
         const SizedBox(width: AppSpacing.iconGap),
         const Expanded(
           child: Text(
-            'Material Usage',
+            'Uso de material',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -185,7 +185,7 @@ class _MaterialUsageWidgetState extends State<MaterialUsageWidget> {
         ),
         TextButton(
           onPressed: () => context.go('/catalog'),
-          child: const Text('Catalog'),
+          child: const Text('Catálogo'),
         ),
       ],
     );
@@ -261,7 +261,7 @@ class _LogMaterialSheetState extends State<_LogMaterialSheet> {
           Row(
             children: [
               Text(
-                'Log Material',
+                'Registrar material',
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
@@ -339,7 +339,7 @@ class _LogMaterialSheetState extends State<_LogMaterialSheet> {
           TextFormField(
             controller: _quantityController,
             decoration: InputDecoration(
-              labelText: 'Quantity',
+              labelText: 'Cantidad',
               border: const OutlineInputBorder(),
               suffixText: _selectedItem?.unit ?? '',
             ),
@@ -354,7 +354,7 @@ class _LogMaterialSheetState extends State<_LogMaterialSheet> {
               onPressed: _selectedItem != null && _selectedProjectId != null
                   ? _submit
                   : null,
-              child: const Text('Log Usage'),
+              child: const Text('Registrar uso'),
             ),
           ),
         ],
@@ -369,7 +369,7 @@ class _LogMaterialSheetState extends State<_LogMaterialSheet> {
         itemName: _selectedItem!.name,
         quantity: quantity,
         unit: _selectedItem!.unit ?? 'ea',
-        projectName: widget.projectNamesById[_selectedProjectId!] ?? 'Unknown',
+        projectName: widget.projectNamesById[_selectedProjectId!] ?? 'Desconocido',
         loggedAt: DateTime.now(),
       ),
     );

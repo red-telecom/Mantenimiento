@@ -31,8 +31,8 @@ class _PortalInvoiceDetailScreenState extends State<PortalInvoiceDetailScreen> {
   GeneratedDocument? _invoice;
   String? _projectName;
 
-  static final _currencyFormat = NumberFormat.currency(symbol: '\$');
-  static final _dateFormat = DateFormat('MM/dd/yyyy');
+  static final _currencyFormat = NumberFormat.currency(symbol: '€');
+  static final _dateFormat = DateFormat('dd/MM/yyyy');
 
   @override
   void initState() {

@@ -11,7 +11,7 @@ import '../models/pay_application.dart';
 /// official AIA G702/G703 forms. It does NOT reproduce the copyrighted AIA
 /// form artwork — column labels, structure, and totals only.
 class PayApplicationPdfService {
-  static final _money = NumberFormat.currency(symbol: r'$', decimalDigits: 2);
+  static final _money = NumberFormat.currency(symbol: '€', decimalDigits: 2);
   static final _pct = NumberFormat.decimalPercentPattern(decimalDigits: 1);
   static final _date = DateFormat.yMMMd();
 
@@ -20,7 +20,7 @@ class PayApplicationPdfService {
 
     doc.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.letter.landscape,
+        pageFormat: PdfPageFormat.a4.landscape,
         margin: const pw.EdgeInsets.all(28),
         header: (ctx) => _header(app),
         build: (ctx) => [

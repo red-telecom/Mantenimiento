@@ -163,8 +163,8 @@ class _SkillMultiSelectorState extends State<SkillMultiSelector> {
                         const SizedBox(width: 8),
                         Text(
                           selectedSkills.isEmpty
-                              ? 'Add required skills...'
-                              : 'Add more skills...',
+                              ? 'Añadir competencias necesarias...'
+                              : 'Añadir más competencias...',
                           style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 14,
@@ -226,7 +226,7 @@ class _SkillPickerSheetState extends State<_SkillPickerSheet> {
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
-                  'Select Skills',
+                  'Seleccionar competencias',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -235,7 +235,7 @@ class _SkillPickerSheetState extends State<_SkillPickerSheet> {
                   widget.onChanged(_selected.toList());
                   Navigator.pop(context);
                 },
-                child: const Text('Done'),
+                child: const Text('Terminada'),
               ),
             ],
           ),
@@ -243,7 +243,7 @@ class _SkillPickerSheetState extends State<_SkillPickerSheet> {
           // Search
           TextField(
             decoration: InputDecoration(
-              hintText: 'Search skills...',
+              hintText: 'Buscar competencias...',
               prefixIcon: const Icon(Icons.search, size: 20),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -263,8 +263,8 @@ class _SkillPickerSheetState extends State<_SkillPickerSheet> {
                 ? Center(
                     child: Text(
                       _searchQuery.isEmpty
-                          ? 'No skills defined yet'
-                          : 'No matching skills',
+                          ? 'Todavía no hay competencias definidas'
+                          : 'No hay competencias que coincidan',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
                   )

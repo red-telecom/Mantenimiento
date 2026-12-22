@@ -255,7 +255,7 @@ class SupabaseCustomerService {
     String? city,
     String? state,
     String? zipCode,
-    String customerType = 'Residential',
+    String customerType = 'Residencial',
     bool taxExempt = false,
     String? notes,
   }) async {

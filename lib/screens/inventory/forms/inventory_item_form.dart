@@ -119,7 +119,7 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
       if (mounted) {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Save failed: $e')));
+            .showSnackBar(SnackBar(content: Text('No se ha podido guardar: $e')));
       }
     }
   }
@@ -137,18 +137,18 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                isEdit ? 'Edit item' : 'New inventory item',
+                isEdit ? 'Editar elemento' : 'Nuevo artículo de inventario',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _name,
                 decoration: const InputDecoration(
-                  labelText: 'Name *',
+                  labelText: 'Nombre *',
                   border: OutlineInputBorder(),
                 ),
                 validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Required' : null,
+                    (v == null || v.trim().isEmpty) ? 'Obligatorio' : null,
               ),
               const SizedBox(height: 12),
               Row(
@@ -167,7 +167,7 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
                     child: DropdownButtonFormField<String>(
                       initialValue: _uom,
                       decoration: const InputDecoration(
-                        labelText: 'Unit',
+                        labelText: 'Unidad',
                         border: OutlineInputBorder(),
                       ),
                       items: _uoms
@@ -183,7 +183,7 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
               DropdownButtonFormField<String>(
                 initialValue: _category,
                 decoration: const InputDecoration(
-                  labelText: 'Category',
+                  labelText: 'Categoría',
                   border: OutlineInputBorder(),
                 ),
                 items: inventoryCategoryOptions
@@ -200,13 +200,13 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
               DropdownButtonFormField<String?>(
                 initialValue: _supplierId,
                 decoration: const InputDecoration(
-                  labelText: 'Default supplier',
+                  labelText: 'Proveedor predeterminado',
                   border: OutlineInputBorder(),
                 ),
                 items: [
                   const DropdownMenuItem<String?>(
                     value: null,
-                    child: Text('— None —'),
+                    child: Text('— Ninguno —'),
                   ),
                   ..._suppliers.map(
                     (s) =>
@@ -222,8 +222,8 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
                     child: TextFormField(
                       controller: _unitCost,
                       decoration: const InputDecoration(
-                        labelText: 'Unit cost',
-                        prefixText: '\$ ',
+                        labelText: 'Coste unitario',
+                        prefixText: '€ ',
                         border: OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.number,
@@ -234,8 +234,8 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
                     child: TextFormField(
                       controller: _unitSale,
                       decoration: const InputDecoration(
-                        labelText: 'Sale price (optional)',
-                        prefixText: '\$ ',
+                        labelText: 'Precio de venta (opcional)',
+                        prefixText: '€ ',
                         border: OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.number,
@@ -246,7 +246,7 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
                     child: TextFormField(
                       controller: _reorder,
                       decoration: const InputDecoration(
-                        labelText: 'Reorder at',
+                        labelText: 'Reponer al llegar a',
                         border: OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.number,
@@ -258,7 +258,7 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
               TextFormField(
                 controller: _location,
                 decoration: const InputDecoration(
-                  labelText: 'Storage location',
+                  labelText: 'Ubicación de almacenamiento',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -266,7 +266,7 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
               TextFormField(
                 controller: _description,
                 decoration: const InputDecoration(
-                  labelText: 'Description',
+                  labelText: 'Descripción',
                   border: OutlineInputBorder(),
                 ),
                 maxLines: 3,
@@ -284,7 +284,7 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
                       const Icon(Icons.inventory_2, size: 18),
                       const SizedBox(width: 8),
                       Text(
-                        'On hand: ${widget.existing!.onHandQty.toStringAsFixed(2)} ${widget.existing!.unitOfMeasure}',
+                        'En almacén: ${widget.existing!.onHandQty.toStringAsFixed(2)} ${widget.existing!.unitOfMeasure}',
                       ),
                     ],
                   ),
@@ -297,12 +297,12 @@ class _InventoryItemFormState extends State<InventoryItemForm> {
                   TextButton(
                     onPressed:
                         _saving ? null : () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
                     onPressed: _saving ? null : _save,
-                    child: Text(isEdit ? 'Save' : 'Create'),
+                    child: Text(isEdit ? 'Guardar' : 'Crear'),
                   ),
                 ],
               ),

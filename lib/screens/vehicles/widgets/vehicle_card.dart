@@ -11,6 +11,7 @@ import '../../../widgets/common/entity_card_actions_menu.dart';
 import '../../../widgets/common/status_chip.dart';
 import '../../../widgets/user_avatar.dart';
 import '../../../widgets/vehicle_form_popup.dart';
+import '../../../utils/etiquetas.dart';
 
 class VehicleCard extends StatelessWidget {
   final Vehicle vehicle;
@@ -506,7 +507,7 @@ class VehicleCard extends StatelessWidget {
     }
     if (latestLog!.nextMaintenanceDate != null) {
       final date = latestLog!.nextMaintenanceDate!;
-      return 'Maintenance due ${date.month}/${date.day}/${date.year}';
+      return 'Maintenance due ${date.day}/${date.month}/${date.year}';
     }
     return 'Maintenance due';
   }
@@ -534,13 +535,13 @@ class VehicleCard extends StatelessWidget {
     }
     if (latestLog!.nextMaintenanceDate != null) {
       final date = latestLog!.nextMaintenanceDate!;
-      return 'Next service ${date.month}/${date.day}/${date.year}';
+      return 'Next service ${date.day}/${date.month}/${date.year}';
     }
-    return 'Last service ${latestLog!.date.month}/${latestLog!.date.day}/${latestLog!.date.year}';
+    return 'Last service ${latestLog!.date.day}/${latestLog!.date.month}/${latestLog!.date.year}';
   }
 
   String _formatDate(DateTime date) {
-    return '${date.month}/${date.day}/${date.year}';
+    return '${date.day}/${date.month}/${date.year}';
   }
 }
 
@@ -589,8 +590,8 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = status.isEmpty
-        ? 'Unknown'
-        : status[0].toUpperCase() + status.substring(1);
+        ? 'Desconocido'
+        : etiqueta(status);
     return StatusChip(label: label, color: _statusColor(status));
   }
 

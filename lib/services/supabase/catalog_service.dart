@@ -31,7 +31,7 @@ class SupabaseCatalogService {
     if (data is! Map || data['success'] != true) {
       throw Exception(
         (data is Map ? data['error'] as String? : null) ??
-            'Could not import from that URL',
+            'No se ha podido importar desde esa URL',
       );
     }
     final item = Map<String, dynamic>.from(data['item'] as Map);
@@ -349,10 +349,10 @@ class SupabaseCatalogService {
             name: row.name,
             itemType: row.itemType,
             actionLabel: switch (decision.action) {
-              _CatalogCsvImportAction.create => 'Create',
-              _CatalogCsvImportAction.update => 'Update',
-              _CatalogCsvImportAction.skip => 'Skip',
-              _CatalogCsvImportAction.conflict => 'Conflict',
+              _CatalogCsvImportAction.create => 'Crear',
+              _CatalogCsvImportAction.update => 'Actualizar',
+              _CatalogCsvImportAction.skip => 'Omitir',
+              _CatalogCsvImportAction.conflict => 'Conflicto',
             },
             parentSourceId: row.parentSourceId,
             parentLabel: rowContext.parentLabel,
@@ -364,21 +364,21 @@ class SupabaseCatalogService {
       final warnings = <String>[];
       if (unresolvedParentCount > 0) {
         warnings.add(
-          '$unresolvedParentCount row${unresolvedParentCount == 1 ? '' : 's'} reference missing parent IDs and will be imported at the root level.',
+          '$unresolvedParentCount ${unresolvedParentCount == 1 ? 'fila hace referencia a ID superiores que faltan y se importará' : 'filas hacen referencia a ID superiores que faltan y se importarán'} en el nivel raíz.',
         );
       }
       if (hierarchyConflictCount > 0) {
         warnings.add(
-          '$hierarchyConflictCount existing row${hierarchyConflictCount == 1 ? '' : 's'} would move or change type.${allowHierarchyChanges
+          '$hierarchyConflictCount ${hierarchyConflictCount == 1 ? 'fila existente cambiaría' : 'filas existentes cambiarían'} de ubicación o de tipo.${allowHierarchyChanges
               ? ''
               : skipHierarchyConflicts
-              ? ' Those rows will be skipped.'
-              : ' Enable hierarchy changes or skip conflicts to proceed.'}',
+              ? ' Esas filas se omitirán.'
+              : ' Activa los cambios de jerarquía u omite los conflictos para continuar.'}',
         );
       }
       if (skippedCount > 0) {
         warnings.add(
-          '$skippedCount row${skippedCount == 1 ? '' : 's'} will be skipped by the current import rules.',
+          '$skippedCount ${skippedCount == 1 ? 'fila se omitirá' : 'filas se omitirán'} por las reglas de importación actuales.',
         );
       }
 
@@ -509,7 +509,7 @@ class SupabaseCatalogService {
               sourceId: row.sourceId,
               name: row.name,
               itemType: row.itemType,
-              actionLabel: 'Skip',
+              actionLabel: 'Omitir',
               parentSourceId: row.parentSourceId,
               parentLabel: rowContext.parentLabel,
               warnings: rowWarnings,
@@ -583,10 +583,10 @@ class SupabaseCatalogService {
             sourceId: row.sourceId,
             name: row.name,
             itemType: row.itemType,
-            actionLabel: existingItem == null ? 'Create' : 'Update',
+            actionLabel: existingItem == null ? 'Crear' : 'Actualizar',
             parentSourceId: row.parentSourceId,
             parentLabel: resolvedParentItem == null
-                ? 'Root level'
+                ? 'Nivel raíz'
                 : resolvedParentItem.name,
             warnings: rowWarnings,
           ),
@@ -971,8 +971,8 @@ class SupabaseCatalogService {
       final name =
           (_csvString(row, headerIndex, 'name')) ??
           (itemType == CatalogItemType.group
-              ? 'Untitled group'
-              : 'Untitled item');
+              ? 'Grupo sin título'
+              : 'Artículo sin título');
       final nameWasAutoFilled = _csvString(row, headerIndex, 'name') == null;
       final unitCost =
           _csvDouble(row, headerIndex, ['base_cost', 'unit_cost']) ?? 0.0;
@@ -1154,23 +1154,23 @@ class SupabaseCatalogService {
     required Map<String, CatalogItem> existingById,
   }) {
     final warnings = <String>[];
-    var parentLabel = 'Root level';
+    var parentLabel = 'Nivel raíz';
     var hasUnresolvedParent = false;
 
     if (row.parentSourceId != null &&
         !csvIds.contains(row.parentSourceId) &&
         !existingById.containsKey(row.parentSourceId)) {
       hasUnresolvedParent = true;
-      warnings.add('Parent not found; row will import at root');
+      warnings.add('No se ha encontrado el superior; la fila se importará en la raíz');
     } else if (row.parentSourceId != null &&
         existingById.containsKey(row.parentSourceId)) {
-      parentLabel = 'Existing: ${existingById[row.parentSourceId!]!.name}';
+      parentLabel = 'Existente: ${existingById[row.parentSourceId!]!.name}';
     } else if (row.parentSourceId != null) {
-      parentLabel = 'CSV parent: ${row.parentSourceId}';
+      parentLabel = 'Superior en el CSV: ${row.parentSourceId}';
     }
 
     if (row.nameWasAutoFilled) {
-      warnings.add('Blank name was replaced automatically');
+      warnings.add('El nombre en blanco se ha sustituido automáticamente');
     }
 
     return _CatalogCsvRowContext(
@@ -1192,23 +1192,23 @@ class SupabaseCatalogService {
         : 'existing:${existingItem.parentId}';
     if (desiredParentKey != currentParentKey) {
       final currentParentName = existingItem.parentId == null
-          ? 'Root level'
+          ? 'Nivel raíz'
           : (existingById[existingItem.parentId!]?.name ??
                 existingItem.parentId!);
       final desiredParentName = switch (desiredParentKey) {
-        'root' => 'Root level',
+        'root' => 'Nivel raíz',
         _ when desiredParentKey.startsWith('existing:') =>
           existingById[desiredParentKey.substring(9)]?.name ??
               desiredParentKey.substring(9),
         _ when desiredParentKey.startsWith('csv:') =>
-          'CSV parent ${desiredParentKey.substring(4)}',
-        _ => 'Root level',
+          'Superior en el CSV ${desiredParentKey.substring(4)}',
+        _ => 'Nivel raíz',
       };
-      warnings.add('Would move from $currentParentName to $desiredParentName');
+      warnings.add('Pasaría de $currentParentName a $desiredParentName');
     }
     if (existingItem.itemType != row.itemType) {
       warnings.add(
-        'Would change type from ${existingItem.itemType.name} to ${row.itemType.name}',
+        'Cambiaría el tipo de ${existingItem.itemType.name} a ${row.itemType.name}',
       );
     }
     return warnings;
@@ -1228,7 +1228,7 @@ class SupabaseCatalogService {
         return const _CatalogCsvImportDecision(
           action: _CatalogCsvImportAction.skip,
           warnings: [
-            'No matching existing item; update-only mode skips new rows',
+            'No hay ningún artículo coincidente; el modo de solo actualización omite las filas nuevas',
           ],
         );
       }
@@ -1241,7 +1241,7 @@ class SupabaseCatalogService {
       return const _CatalogCsvImportDecision(
         action: _CatalogCsvImportAction.skip,
         warnings: [
-          'Matching existing item found; create-only mode skips updates',
+          'Se ha encontrado un artículo coincidente; el modo de solo creación omite las actualizaciones',
         ],
       );
     }
@@ -1265,7 +1265,7 @@ class SupabaseCatalogService {
         action: _CatalogCsvImportAction.skip,
         warnings: [
           ...hierarchyWarnings,
-          'Skipped because hierarchy changes are disabled',
+          'Omitida porque los cambios de jerarquía están desactivados',
         ],
         hasHierarchyConflict: true,
       );
@@ -1415,7 +1415,7 @@ class SupabaseCatalogService {
       'internalNotes': row['internal_notes'],
       'barcode': row['barcode'],
       'tags': (row['tags'] as List?)?.cast<String>() ?? const <String>[],
-      'currency': row['currency'] ?? 'USD',
+      'currency': row['currency'] ?? 'EUR',
       'minPrice': (row['min_price'] as num?)?.toDouble(),
       'defaultTaxRate': (row['default_tax_rate'] as num?)?.toDouble() ?? 0.0,
       'defaultVendorId': row['default_vendor_id'],
@@ -1792,7 +1792,7 @@ class _CatalogCsvImportRow {
     required this.updatedAt,
   });
 
-  String get rowLabel => sourceId ?? 'row $rowNumber';
+  String get rowLabel => sourceId ?? 'fila $rowNumber';
 }
 
 /// Result row from the `catalog_cascade_to_open_jobs` RPC.

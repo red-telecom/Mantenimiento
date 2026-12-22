@@ -34,7 +34,7 @@ class TimeEntryTemplate {
       id: id,
       workspaceId: json['workspaceId'] as String,
       userId: json['userId'] as String?,
-      name: json['name'] as String? ?? 'Template',
+      name: json['name'] as String? ?? 'Plantilla',
       projectId: json['projectId'] as String,
       taskId: json['taskId'] as String,
       defaultHours: (json['defaultHours'] as num?)?.toDouble() ?? 0,

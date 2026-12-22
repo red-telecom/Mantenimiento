@@ -22,14 +22,10 @@ import 'photo_capture_assign_dialog.dart';
 import 'project_selector_dialog.dart';
 import 'top_bar.dart'; // Renamed to ContentHeader inside the file, but file name remains for now
 import 'user_avatar.dart';
-import 'ai_chat_popup.dart';
-import 'budget_item_form_popup.dart';
 import 'workspace_avatar.dart';
 import 'workspace_switcher.dart';
 import 'asset_form_popup.dart';
-import 'vehicle_form_popup.dart';
 import 'catalog/catalog_item_form_popup.dart';
-import '../screens/time_tracking/time_entry_form_dialog.dart';
 import 'nav_breadcrumb_bar.dart';
 import '../utils/safe_router_state.dart';
 
@@ -152,14 +148,14 @@ class _NavSection {
 }
 
 const _navSections = [
-  _NavSection('MAIN', [0, 2, 3, 6]),
-  _NavSection('MANAGE', [4, 7, 9, 18]),
+  _NavSection('PRINCIPAL', [0, 2, 3, 6]),
+  _NavSection('GESTIÓN', [4, 7, 9, 18]),
   // Assets (index 10) removed from the sidebar — it now lives as the
   // "Equipment" tab inside Inventory (index 20). The index/destination is
   // retained below to preserve positional indexing, just no longer surfaced.
-  _NavSection('TRACK', [16, 20, 11]),
-  _NavSection('ANALYZE', [17, 12]),
-  _NavSection('HELP', [19]),
+  _NavSection('SEGUIMIENTO', [16, 20]),
+  _NavSection('ANÁLISIS', [17, 12]),
+  _NavSection('AYUDA', [19]),
 ];
 
 bool _canAccessWorkspaceSettings(AuthProvider authProvider) {
@@ -176,7 +172,7 @@ List<PopupMenuEntry<String>> _buildProfileMenuEntries({
         children: [
           Icon(Icons.person, size: 20),
           SizedBox(width: 12),
-          Text('My Profile'),
+          Text('Mi perfil'),
         ],
       ),
     ),
@@ -187,7 +183,7 @@ List<PopupMenuEntry<String>> _buildProfileMenuEntries({
           children: [
             Icon(Icons.settings, size: 20),
             SizedBox(width: 12),
-            Text('Workspace Settings'),
+            Text('Ajustes del espacio de trabajo'),
           ],
         ),
       ),
@@ -198,7 +194,7 @@ List<PopupMenuEntry<String>> _buildProfileMenuEntries({
         children: [
           Icon(Icons.add_business, size: 20),
           SizedBox(width: 12),
-          Text('Create Workspace'),
+          Text('Crear espacio de trabajo'),
         ],
       ),
     ),
@@ -208,7 +204,7 @@ List<PopupMenuEntry<String>> _buildProfileMenuEntries({
         children: [
           Icon(Icons.logout, size: 20),
           SizedBox(width: 12),
-          Text('Logout'),
+          Text('Cerrar sesión'),
         ],
       ),
     ),
@@ -515,13 +511,13 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
       const NavigationRailDestination(
         icon: Icon(Icons.dashboard_outlined),
         selectedIcon: Icon(Icons.dashboard),
-        label: Text('Dashboard'),
+        label: Text('Panel'),
       ),
       // Index 1: Inbox placeholder - kept to preserve index mapping, but hidden in rendering
       const NavigationRailDestination(
         icon: Icon(Icons.chat_bubble_outline),
         selectedIcon: Icon(Icons.chat_bubble),
-        label: Text('Inbox'),
+        label: Text('Bandeja de entrada'),
       ),
       NavigationRailDestination(
         icon: const Icon(Icons.folder_outlined),
@@ -531,117 +527,117 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
       const NavigationRailDestination(
         icon: Icon(Icons.add_task_outlined),
         selectedIcon: Icon(Icons.add_task),
-        label: Text('Tasks'),
+        label: Text('Tareas'),
       ),
       const NavigationRailDestination(
         icon: Icon(Icons.person_add_outlined),
         selectedIcon: Icon(Icons.person_add),
-        label: Text('Customers'),
+        label: Text('Clientes'),
       ),
       const NavigationRailDestination(
         icon: Icon(Icons.account_balance_wallet_outlined),
         selectedIcon: Icon(Icons.account_balance_wallet),
-        label: Text('Financials'),
+        label: Text('Finanzas'),
       ),
       // Index 6: Calendar — unified event/deadline view
       const NavigationRailDestination(
         icon: Icon(Icons.calendar_today_outlined),
         selectedIcon: Icon(Icons.calendar_today),
-        label: Text('Calendar'),
+        label: Text('Calendario'),
       ),
       const NavigationRailDestination(
         icon: Icon(Icons.store_outlined),
         selectedIcon: Icon(Icons.store),
-        label: Text('Vendors'),
+        label: Text('Contratas'),
       ),
       const NavigationRailDestination(
         icon: Icon(Icons.access_time_outlined),
         selectedIcon: Icon(Icons.access_time),
-        label: Text('Time'),
+        label: Text('Hora'),
       ),
       const NavigationRailDestination(
         icon: Icon(Icons.group_outlined),
         selectedIcon: Icon(Icons.group),
-        label: Text('Team'),
+        label: Text('Equipo'),
       ),
       // Index 10: retained for positional indexing; no longer in the sidebar
       // (Assets are now the "Equipment" tab inside Inventory).
       const NavigationRailDestination(
         icon: Icon(Icons.inventory_2_outlined),
         selectedIcon: Icon(Icons.inventory_2),
-        label: Text('Equipment'),
+        label: Text('Equipos'),
       ),
       const NavigationRailDestination(
         icon: Icon(Icons.directions_car_outlined),
         selectedIcon: Icon(Icons.directions_car),
-        label: Text('Vehicles'),
+        label: Text('Vehículos'),
       ),
       const NavigationRailDestination(
         icon: Icon(Icons.assessment_outlined),
         selectedIcon: Icon(Icons.assessment),
-        label: Text('Reports'),
+        label: Text('Informes'),
       ),
       const NavigationRailDestination(
         icon: Icon(Icons.settings_outlined),
         selectedIcon: Icon(Icons.settings),
-        label: Text('Settings'),
+        label: Text('Ajustes'),
       ),
       const NavigationRailDestination(
         icon: Icon(Icons.person_outline),
         selectedIcon: Icon(Icons.person),
-        label: Text('My Profile'),
+        label: Text('Mi perfil'),
       ),
       const NavigationRailDestination(
         icon: Icon(Icons.logout),
         selectedIcon: Icon(Icons.logout),
-        label: Text('Logout'),
+        label: Text('Cerrar sesión'),
       ),
       const NavigationRailDestination(
         icon: Icon(Icons.list_alt_outlined),
         selectedIcon: Icon(Icons.list_alt),
-        label: Text('Catalog'),
+        label: Text('Catálogo'),
       ),
       const NavigationRailDestination(
         icon: Icon(Icons.file_copy_outlined),
         selectedIcon: Icon(Icons.file_copy),
-        label: Text('Templates'),
+        label: Text('Plantillas'),
       ),
 
       const NavigationRailDestination(
         icon: Icon(Icons.folder_outlined),
         selectedIcon: Icon(Icons.folder),
-        label: Text('Files'),
+        label: Text('Archivos'),
       ),
       const NavigationRailDestination(
         icon: Icon(Icons.help_outline),
         selectedIcon: Icon(Icons.help),
-        label: Text('Help & About'),
+        label: Text('Ayuda y acerca de'),
       ),
       // Index 20: Inventory (consumables + supplies + POs + equipment rentals)
       const NavigationRailDestination(
         icon: Icon(Icons.warehouse_outlined),
         selectedIcon: Icon(Icons.warehouse),
-        label: Text('Inventory'),
+        label: Text('Inventario'),
       ),
       // Index 21: retained for positional indexing; the Contents module is
       // not part of this distribution.
       const NavigationRailDestination(
         icon: Icon(Icons.inventory_2_outlined),
         selectedIcon: Icon(Icons.inventory_2),
-        label: Text('Contents'),
+        label: Text('Enseres'),
       ),
       // Index 22: retained for positional indexing; the Accounting module is
       // not part of this distribution.
       const NavigationRailDestination(
         icon: Icon(Icons.account_balance_outlined),
         selectedIcon: Icon(Icons.account_balance),
-        label: Text('Accounting'),
+        label: Text('Contabilidad'),
       ),
       // Index 23: Opportunities — lead pipeline (P2-1)
       const NavigationRailDestination(
         icon: Icon(Icons.trending_up_outlined),
         selectedIcon: Icon(Icons.trending_up),
-        label: Text('Opportunities'),
+        label: Text('Oportunidades'),
       ),
     ];
   }
@@ -746,7 +742,7 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
                     color: AppColors.sidebarText,
                     size: 20,
                   ),
-                  tooltip: isCollapsed ? 'Expand' : 'Collapse',
+                  tooltip: isCollapsed ? 'Expandir' : 'Contraer',
                   onPressed: _toggleCollapsed,
                 ),
               ],
@@ -792,7 +788,7 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
               padding: const EdgeInsets.all(AppSpacing.md),
               child: PopupMenuButton<String>(
                 offset: const Offset(0, -80),
-                tooltip: 'Show menu',
+                tooltip: 'Mostrar menú',
                 onSelected: (value) {
                   _handleProfileMenuSelection(context, authProvider, value);
                 },
@@ -815,7 +811,7 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                currentUser.displayName ?? 'User',
+                                currentUser.displayName ?? 'Usuario',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w500,
                                   fontSize: 14,
@@ -1011,7 +1007,7 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
         }
       }
 
-      if (section.label == 'HELP' && (kDebugMode || BuildInfo.sha.isNotEmpty)) {
+      if (section.label == 'AYUDA' && (kDebugMode || BuildInfo.sha.isNotEmpty)) {
         widgets.add(_buildBuildIndicator(isCollapsed));
       }
     }
@@ -1031,7 +1027,7 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Build ${BuildInfo.indicatorLabel}',
+              'Compilación ${BuildInfo.indicatorLabel}',
               style: const TextStyle(
                 fontSize: 11,
                 color: AppColors.sidebarSectionLabel,
@@ -1216,12 +1212,10 @@ class _MobileScaffoldState extends State<_MobileScaffold>
         authProvider.effectivePermissions.hasModuleAccess(module, 'read');
 
     final moreIndices = <int>{
-      if (!isClient && showTab('timesheets') && canAccess('team')) 8,
       if (!isClient && showTab('customers') && canAccess('projects')) 4,
       if (!isClient && showTab('vendors') && canAccess('budget')) 7,
       if (!isClient && showTab('team') && canAccess('team')) 9,
       if (!isClient && showTab('files') && canAccess('documents')) 18,
-      if (!isClient && showTab('vehicles') && canAccess('settings')) 11,
       if (!isClient && showTab('catalog') && canAccess('budget')) 16,
       if (!isClient && showTab('reports') && canAccess('projects')) 12,
       if (!isClient && showTab('templates') && canAccess('settings')) 17,
@@ -1299,7 +1293,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
                         0,
                         Icons.home_outlined,
                         Icons.home,
-                        'Home',
+                        'Inicio',
                       ),
                     ),
                     Expanded(
@@ -1317,7 +1311,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
                         1,
                         Icons.inbox_outlined,
                         Icons.inbox,
-                        'Inbox',
+                        'Bandeja de entrada',
                       ),
                     ),
                     // ── Integrated FAB ──
@@ -1373,11 +1367,10 @@ class _MobileScaffoldState extends State<_MobileScaffold>
                               3,
                               Icons.add_task_outlined,
                               Icons.add_task,
-                              'Tasks',
+                              'Tareas',
                             )
-                          : _buildAiNavItem(context),
+                          : const SizedBox.shrink(),
                     ),
-                    if (!isClient) Expanded(child: _buildAiNavItem(context)),
                     Expanded(
                       child: _buildMoreNavItem(
                         isSelected: _isMoreDestinationSelected(
@@ -1472,14 +1465,6 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     );
   }
 
-  Widget _buildAiNavItem(BuildContext context) {
-    return _NavItemShell(
-      onTap: () => showAiChatPopup(context),
-      isSelected: false,
-      icon: Icons.auto_awesome_outlined,
-      label: 'AI',
-    );
-  }
 
   Widget _buildMoreNavItem({required bool isSelected}) {
     final highlightMore = _showMore || isSelected;
@@ -1495,7 +1480,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       }),
       isSelected: highlightMore,
       icon: _showMore ? Icons.menu_open : Icons.menu,
-      label: 'More',
+      label: 'Más',
     );
   }
 
@@ -1508,17 +1493,6 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     return match?.group(1);
   }
 
-  /// Returns the active tab name if the current route is a project detail page.
-  /// Checks both `?tab=budget` query param and `/projects/:id/budget` path.
-  String? _currentRouteProjectTab(BuildContext context) {
-    final uri = safeRouteUri(context);
-    final tabParam = uri.queryParameters['tab'];
-    if (tabParam != null) return tabParam;
-    // Detect standalone tab routes like /projects/:id/budget
-    final path = uri.path;
-    final match = RegExp(r'/projects/[^/?#]+/(\w+)').firstMatch(path);
-    return match?.group(1);
-  }
 
   Widget _buildQuickAddOverlay(
     BuildContext context,
@@ -1545,14 +1519,12 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     // Route context
     final currentUri = safeRouteUri(context).toString();
     final projectId = _currentRouteProjectId(context);
-    final currentTab = _currentRouteProjectTab(context);
     final insideProject = projectId != null;
-    final onBudgetTab = insideProject && currentTab == 'budget';
 
     // Task - pre-scoped to the current project when inside one
     final taskAction = _OverlayAction(
       icon: Icons.add_task_outlined,
-      label: 'Task',
+      label: 'Tarea',
       color: AppColors.success,
       onTap: () async {
         if (workspaceId.isEmpty) return;
@@ -1572,7 +1544,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
 
     final photoAction = _OverlayAction(
       icon: Icons.camera_alt_outlined,
-      label: 'Photo',
+      label: 'Foto',
       color: AppColors.secondary,
       onTap: () async {
         Project? preSelected;
@@ -1590,35 +1562,6 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       },
     );
 
-    // Budget-tab actions (only shown when on the budget tab of a project)
-    final budgetActions = onBudgetTab && workspaceId.isNotEmpty
-        ? [
-            _OverlayAction(
-              icon: Icons.add,
-              label: 'Budget Item',
-              color: AppColors.success,
-              onTap: () => showBudgetItemFormPopup(
-                context,
-                projectId: projectId,
-                workspaceId: workspaceId,
-                hierarchyLevel: 0,
-                isGroup: false,
-              ),
-            ),
-            _OverlayAction(
-              icon: Icons.create_new_folder_outlined,
-              label: 'Budget Group',
-              color: AppColors.info,
-              onTap: () => showBudgetItemFormPopup(
-                context,
-                projectId: projectId,
-                workspaceId: workspaceId,
-                hierarchyLevel: 0,
-                isGroup: true,
-              ),
-            ),
-          ]
-        : <_OverlayAction>[];
 
     // Reusable action definitions
     final jobAction = _OverlayAction(
@@ -1629,105 +1572,56 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     );
     final customerAction = _OverlayAction(
       icon: Icons.person_add_outlined,
-      label: 'Customer',
+      label: 'Cliente',
       color: AppColors.warning,
       onTap: () => showCustomerFormPopup(context),
     );
     final messageAction = _OverlayAction(
       icon: Icons.message_outlined,
-      label: 'Message',
+      label: 'Mensaje',
       color: AppColors.messageAccent,
       onTap: () => showMessagingPopup(context),
     );
     final documentAction = _OverlayAction(
       icon: Icons.receipt_outlined,
-      label: 'Document',
+      label: 'Documento',
       color: AppColors.error,
       onTap: () => context.go('/documents/create'),
     );
     final vendorAction = _OverlayAction(
       icon: Icons.store_outlined,
-      label: 'Vendor',
+      label: 'Contrata',
       color: AppColors.financialAccent,
       onTap: () => showVendorFormPopup(context),
     );
     final inviteAction = authProvider.canManageUsers
         ? _OverlayAction(
             icon: Icons.person_add_outlined,
-            label: 'Invite',
+            label: 'Invitar',
             color: AppColors.info,
             onTap: () =>
                 context.push('/settings/invite?workspaceId=$workspaceId'),
           )
         : null;
 
-    // Context-specific actions
-    final vehicleAction = _OverlayAction(
-      icon: Icons.directions_car_outlined,
-      label: 'Vehicle',
-      color: AppColors.info,
-      onTap: () => showVehicleFormPopup(context),
-    );
     final assetAction = _OverlayAction(
       icon: Icons.inventory_2_outlined,
-      label: 'Equipment',
+      label: 'Equipos',
       color: AppColors.info,
       onTap: () => showAssetFormPopup(context),
     );
     final catalogItemAction = _OverlayAction(
       icon: Icons.category_outlined,
-      label: 'Catalog Item',
+      label: 'Artículo de catálogo',
       color: AppColors.financialAccent,
       onTap: () => showCatalogItemFormPopup(context),
     );
-    final logTimeAction = _OverlayAction(
-      icon: Icons.timer_outlined,
-      label: 'Log Time',
-      color: AppColors.success,
-      onTap: () => showTimeEntryFormDialog(
-        context,
-        selectedDate: DateTime.now(),
-        initialProjectId: insideProject ? projectId : null,
-      ),
-    );
-
-    // Mobile-only: launch the AR room scan flow. Routes into the current
-    // project when we have one; otherwise prompts the user to pick one
-    // first, mirroring the Task action's UX.
-    final isMobilePlatform = !kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS);
-    final scanRoomAction = isMobilePlatform
-            ? _OverlayAction(
-                icon: Icons.view_in_ar_outlined,
-                label: 'Scan Room',
-                color: AppColors.secondary,
-                onTap: () async {
-                  if (workspaceId.isEmpty) return;
-                  if (insideProject) {
-                    context.push(
-                      '/projects/$projectId/plans/scan',
-                    );
-                  } else {
-                    final project = await showDialog<Project>(
-                      context: context,
-                      builder: (ctx) =>
-                          ProjectSelectorDialog(workspaceId: workspaceId),
-                    );
-                    if (project != null && context.mounted) {
-                      context.push('/projects/${project.id}/plans/scan');
-                    }
-                  }
-                },
-              )
-            : null;
 
     // Default global list used when no specific context matches
     final globalActions = <_OverlayAction>[
       jobAction,
       taskAction,
       photoAction,
-      if (scanRoomAction != null) scanRoomAction,
       customerAction,
       messageAction,
       documentAction,
@@ -1736,30 +1630,17 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     ];
 
     List<_OverlayAction> buildContextActions() {
-      // Budget tab: focused on budget-specific + scoped task/photo
-      if (onBudgetTab) {
-        return [...budgetActions, taskAction, photoAction, messageAction, documentAction];
-      }
 
       // Inside a project: scoped actions, no "create job"
       if (insideProject) {
         return [
           taskAction,
           photoAction,
-          if (scanRoomAction != null) scanRoomAction,
           messageAction,
           documentAction,
-          logTimeAction,
         ];
       }
 
-      // Route-specific ordering
-      if (currentUri.startsWith('/time-tracking')) {
-        return [logTimeAction, ...globalActions];
-      }
-      if (currentUri.startsWith('/vehicles')) {
-        return [vehicleAction, ...globalActions];
-      }
       if ((currentUri.startsWith('/assets') || currentUri.startsWith('/equipment'))) {
         return [assetAction, ...globalActions];
       }
@@ -1806,7 +1687,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     }
 
     final actions = isField
-        ? [...budgetActions, taskAction, photoAction]
+        ? [taskAction, photoAction]
         : buildContextActions();
 
     return _GlassOverlay(
@@ -1820,7 +1701,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Add new',
+              'Añadir',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 17,
@@ -1964,7 +1845,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
           size: 20,
         ),
         title: const Text(
-          'Dark Mode',
+          'Modo oscuro',
           style: TextStyle(
             color: AppColors.sidebarTextActive,
             fontSize: 14,
@@ -2009,7 +1890,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
         .where((w) => w.workspaceId == currentWorkspaceId)
         .firstOrNull;
     final currentWorkspaceName =
-        currentMembership?.workspaceName ?? 'Current Workspace';
+        currentMembership?.workspaceName ?? 'Espacio de trabajo actual';
 
     return Container(
       decoration: BoxDecoration(
@@ -2064,7 +1945,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
                           overflow: TextOverflow.ellipsis,
                         ),
                         const Text(
-                          'Workspace',
+                          'Espacio de trabajo',
                           style: TextStyle(
                             color: AppColors.sidebarSectionLabel,
                             fontSize: 11,
@@ -2159,7 +2040,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
                                       ).showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                            'Error switching workspace: $e',
+                                            'Error al cambiar de espacio de trabajo: $e',
                                           ),
                                           backgroundColor: AppColors.error,
                                         ),
@@ -2237,7 +2118,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          currentUser.displayName ?? 'User',
+                          currentUser.displayName ?? 'Usuario',
                           style: const TextStyle(
                             color: AppColors.sidebarTextActive,
                             fontSize: 13,
@@ -2352,18 +2233,10 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     final canAccessSettings = _canAccessWorkspaceSettings(authProvider);
 
     final items = <_OverlayAction>[
-      if (!isClient && showTab('timesheets') && canAccess('team'))
-        _OverlayAction(
-          icon: Icons.access_time,
-          label: 'Time',
-          color: AppColors.secondary,
-          destinationIndex: 9,
-          onTap: () => widget.onDestinationSelected(8),
-        ),
       if (!isClient && showTab('customers') && canAccess('projects'))
         _OverlayAction(
           icon: Icons.person_add_outlined,
-          label: 'Customers',
+          label: 'Clientes',
           color: AppColors.secondary,
           destinationIndex: 4,
           onTap: () => widget.onDestinationSelected(4),
@@ -2371,7 +2244,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       if (!isClient && showTab('vendors') && canAccess('budget'))
         _OverlayAction(
           icon: Icons.store_outlined,
-          label: 'Vendors',
+          label: 'Contratas',
           color: AppColors.secondary,
           destinationIndex: 7,
           onTap: () => widget.onDestinationSelected(7),
@@ -2379,7 +2252,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       if (!isClient && showTab('team') && canAccess('team'))
         _OverlayAction(
           icon: Icons.group_outlined,
-          label: 'Team',
+          label: 'Equipo',
           color: AppColors.secondary,
           destinationIndex: 9,
           onTap: () => widget.onDestinationSelected(9),
@@ -2387,23 +2260,15 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       if (!isClient && showTab('files') && canAccess('documents'))
         _OverlayAction(
           icon: Icons.folder_outlined,
-          label: 'Files',
+          label: 'Archivos',
           color: AppColors.secondary,
           destinationIndex: 18,
           onTap: () => widget.onDestinationSelected(18),
         ),
-      if (!isClient && showTab('vehicles') && canAccess('settings'))
-        _OverlayAction(
-          icon: Icons.directions_car_outlined,
-          label: 'Vehicles',
-          color: AppColors.secondary,
-          destinationIndex: 11,
-          onTap: () => widget.onDestinationSelected(11),
-        ),
       if (!isClient && showTab('catalog') && canAccess('budget'))
         _OverlayAction(
           icon: Icons.list_alt_outlined,
-          label: 'Catalog',
+          label: 'Catálogo',
           color: AppColors.secondary,
           destinationIndex: 16,
           onTap: () => widget.onDestinationSelected(16),
@@ -2411,7 +2276,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       if (!isClient && showTab('reports') && canAccess('projects'))
         _OverlayAction(
           icon: Icons.assessment,
-          label: 'Reports',
+          label: 'Informes',
           color: AppColors.secondary,
           destinationIndex: 12,
           onTap: () => widget.onDestinationSelected(12),
@@ -2419,14 +2284,14 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       if (!isClient && showTab('templates') && canAccess('settings'))
         _OverlayAction(
           icon: Icons.file_copy,
-          label: 'Templates',
+          label: 'Plantillas',
           color: AppColors.secondary,
           destinationIndex: 17,
           onTap: () => widget.onDestinationSelected(17),
         ),
       _OverlayAction(
         icon: Icons.help_outline,
-        label: 'Help',
+        label: 'Ayuda',
         color: AppColors.secondary,
         destinationIndex: 19,
         onTap: () => widget.onDestinationSelected(19),
@@ -2436,7 +2301,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
     final accountItems = <_OverlayAction>[
       _OverlayAction(
         icon: Icons.person_outline,
-        label: 'My Profile',
+        label: 'Mi perfil',
         color: AppColors.secondary,
         destinationIndex: 14,
         onTap: () {
@@ -2447,7 +2312,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       if (canAccessSettings)
         _OverlayAction(
           icon: Icons.settings_outlined,
-          label: 'Workspace',
+          label: 'Espacio de trabajo',
           color: AppColors.secondary,
           destinationIndex: 13,
           onTap: () {
@@ -2457,7 +2322,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
         ),
       _OverlayAction(
         icon: Icons.logout,
-        label: 'Logout',
+        label: 'Cerrar sesión',
         color: AppColors.secondary,
         destinationIndex: 15,
         onTap: () async {
@@ -2485,7 +2350,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'More',
+                  'Más',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 17,

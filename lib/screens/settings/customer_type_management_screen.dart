@@ -30,7 +30,7 @@ class _CustomerTypeManagementScreenState
     final result = await showFormPopup<Map<String, dynamic>>(
       context,
       icon: Icons.category,
-      title: 'Create Customer Type',
+      title: 'Crear tipo de cliente',
       width: 480,
       builder: (popupContext, scrollController) => StatefulBuilder(
         builder: (context, setDialogState) => Column(
@@ -44,7 +44,7 @@ class _CustomerTypeManagementScreenState
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     StackedField(
-                      label: 'Type Name',
+                      label: 'Nombre del tipo',
                       child: TextField(
                         controller: nameController,
                         decoration: const InputDecoration(
@@ -55,11 +55,11 @@ class _CustomerTypeManagementScreenState
                     ),
                     const SizedBox(height: 16),
                     StackedField(
-                      label: 'Description (Optional)',
+                      label: 'Descripción (opcional)',
                       child: TextField(
                         controller: descriptionController,
                         decoration: const InputDecoration(
-                          hintText: 'Describe this customer type',
+                          hintText: 'Describe este tipo de cliente',
                         ),
                         maxLines: 2,
                       ),
@@ -82,7 +82,7 @@ class _CustomerTypeManagementScreenState
                   });
                 }
               },
-              submitLabel: 'Create',
+              submitLabel: 'Crear',
             ),
           ],
         ),
@@ -105,15 +105,15 @@ class _CustomerTypeManagementScreenState
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Customer type created successfully')),
+            const SnackBar(content: Text('Tipo de cliente creado')),
           );
         }
       } catch (e) {
         if (mounted) {
           final msg = e.toString().contains('duplicate key') ||
                   e.toString().contains('unique constraint')
-              ? 'A customer type with that name already exists'
-              : UserFacingError.uiMessage(e, action: 'creating customer type');
+              ? 'Ya existe un tipo de cliente con ese nombre'
+              : UserFacingError.uiMessage(e, action: 'crear el tipo de cliente');
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(msg)),
           );
@@ -132,7 +132,7 @@ class _CustomerTypeManagementScreenState
     final result = await showFormPopup<Map<String, dynamic>>(
       context,
       icon: Icons.edit,
-      title: 'Edit Customer Type',
+      title: 'Editar tipo de cliente',
       width: 480,
       builder: (popupContext, scrollController) => StatefulBuilder(
         builder: (context, setDialogState) => Column(
@@ -146,7 +146,7 @@ class _CustomerTypeManagementScreenState
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     StackedField(
-                      label: 'Type Name',
+                      label: 'Nombre del tipo',
                       child: TextField(
                         controller: nameController,
                         decoration: const InputDecoration(),
@@ -154,7 +154,7 @@ class _CustomerTypeManagementScreenState
                     ),
                     const SizedBox(height: 16),
                     StackedField(
-                      label: 'Description (Optional)',
+                      label: 'Descripción (opcional)',
                       child: TextField(
                         controller: descriptionController,
                         decoration: const InputDecoration(),
@@ -179,7 +179,7 @@ class _CustomerTypeManagementScreenState
                   });
                 }
               },
-              submitLabel: 'Save',
+              submitLabel: 'Guardar',
             ),
           ],
         ),
@@ -204,7 +204,7 @@ class _CustomerTypeManagementScreenState
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Customer type updated successfully')),
+            const SnackBar(content: Text('Tipo de cliente actualizado')),
           );
         }
       } catch (e) {
@@ -212,7 +212,7 @@ class _CustomerTypeManagementScreenState
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'updating customer type'),
+                UserFacingError.uiMessage(e, action: 'actualizar el tipo de cliente'),
               ),
             ),
           );
@@ -235,17 +235,16 @@ class _CustomerTypeManagementScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Customer Type'),
+        title: const Text('Eliminar tipo de cliente'),
         content: Text(
           usageCount > 0
-              ? 'This type is used by $usageCount customer(s). '
-                'Deleting it will remove it from the dropdown but existing customers will keep their current type.'
-              : 'Are you sure you want to delete "${type.name}"?',
+              ? 'Este tipo está en uso en $usageCount clientes. Al eliminarlo desaparecerá del desplegable, pero los clientes existentes conservarán su tipo actual.'
+              : '¿Seguro que quieres eliminar «${type.name}»?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
@@ -253,7 +252,7 @@ class _CustomerTypeManagementScreenState
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -265,7 +264,7 @@ class _CustomerTypeManagementScreenState
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Customer type deleted successfully')),
+            const SnackBar(content: Text('Tipo de cliente eliminado')),
           );
         }
       } catch (e) {
@@ -273,7 +272,7 @@ class _CustomerTypeManagementScreenState
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'deleting customer type'),
+                UserFacingError.uiMessage(e, action: 'eliminar el tipo de cliente'),
               ),
             ),
           );
@@ -373,11 +372,11 @@ class _CustomerTypeManagementScreenState
     final workspaceId = _getWorkspaceId();
 
     if (workspaceId == null) {
-      return const Scaffold(body: Center(child: Text('No workspace found')));
+      return const Scaffold(body: Center(child: Text('No se ha encontrado ningún espacio de trabajo')));
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Manage Customer Types')),
+      appBar: AppBar(title: const Text('Gestionar tipos de cliente')),
       body: Column(
         children: [
           Padding(
@@ -388,7 +387,7 @@ class _CustomerTypeManagementScreenState
                 FilledButton.icon(
                   onPressed: _showCreateDialog,
                   icon: const Icon(Icons.add),
-                  label: const Text('New Type'),
+                  label: const Text('Nuevo tipo'),
                 ),
               ],
             ),
@@ -412,7 +411,7 @@ class _CustomerTypeManagementScreenState
                         Text(
                           UserFacingError.uiMessage(
                             snapshot.error,
-                            action: 'load data',
+                            action: 'cargar los datos',
                           ),
                         ),
                       ],
@@ -434,7 +433,7 @@ class _CustomerTypeManagementScreenState
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'No customer types yet',
+                          'Todavía no hay tipos de cliente',
                           style: TextStyle(
                             fontSize: 18,
                             color: AppColors.textSecondary,
@@ -442,7 +441,7 @@ class _CustomerTypeManagementScreenState
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Create customer types to classify your customers',
+                          'Crea tipos de cliente para clasificar a tus clientes',
                           style: TextStyle(color: AppColors.textTertiary),
                         ),
                       ],
@@ -494,7 +493,7 @@ class _CustomerTypeManagementScreenState
                                   borderRadius: BorderRadius.circular(AppRadius.xs),
                                 ),
                                 child: Text(
-                                  'Default',
+                                  'Predeterminado',
                                   style: TextStyle(
                                     fontSize: 10,
                                     color: AppColors.textSecondary,
@@ -518,7 +517,7 @@ class _CustomerTypeManagementScreenState
                               builder: (context, snapshot) {
                                 if (snapshot.hasData && snapshot.data! > 0) {
                                   return Chip(
-                                    label: Text('${snapshot.data} uses'),
+                                    label: Text('${snapshot.data} usos'),
                                     backgroundColor: AppColors.cardBorder,
                                   );
                                 }
@@ -529,13 +528,13 @@ class _CustomerTypeManagementScreenState
                             IconButton(
                               icon: const Icon(Icons.edit),
                               onPressed: () => _showEditDialog(type),
-                              tooltip: 'Edit type',
+                              tooltip: 'Editar tipo',
                             ),
                             IconButton(
                               icon: const Icon(Icons.delete),
                               color: AppColors.error,
                               onPressed: () => _deleteType(type),
-                              tooltip: 'Delete type',
+                              tooltip: 'Eliminar tipo',
                             ),
                           ],
                         ),

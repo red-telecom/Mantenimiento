@@ -22,14 +22,14 @@ class SafetyChecklistWidget extends StatefulWidget {
 
 class _SafetyChecklistWidgetState extends State<SafetyChecklistWidget> {
   static const _items = [
-    _CheckItem('ppe_hard_hat', 'Hard hat'),
-    _CheckItem('ppe_safety_glasses', 'Safety glasses'),
-    _CheckItem('ppe_gloves', 'Gloves'),
-    _CheckItem('ppe_steel_toe', 'Steel-toe boots'),
-    _CheckItem('ppe_high_vis', 'High-vis vest'),
-    _CheckItem('hazards_reviewed', 'Site hazards reviewed'),
-    _CheckItem('emergency_exits', 'Emergency exits noted'),
-    _CheckItem('first_aid_located', 'First aid kit located'),
+    _CheckItem('ppe_hard_hat', 'Casco'),
+    _CheckItem('ppe_safety_glasses', 'Gafas de protección'),
+    _CheckItem('ppe_gloves', 'Guantes'),
+    _CheckItem('ppe_steel_toe', 'Botas con puntera de acero'),
+    _CheckItem('ppe_high_vis', 'Chaleco de alta visibilidad'),
+    _CheckItem('hazards_reviewed', 'Riesgos del emplazamiento revisados'),
+    _CheckItem('emergency_exits', 'Salidas de emergencia localizadas'),
+    _CheckItem('first_aid_located', 'Botiquín localizado'),
   ];
 
   static const _prefKey = 'safety_checklist';
@@ -179,7 +179,7 @@ class _SafetyChecklistWidgetState extends State<SafetyChecklistWidget> {
                       ),
                       SizedBox(width: AppSpacing.sm),
                       Text(
-                        'Safety check complete',
+                        'Comprobación de seguridad terminada',
                         style: TextStyle(
                           color: AppColors.success,
                           fontWeight: FontWeight.w600,
@@ -220,7 +220,7 @@ class _SafetyChecklistWidgetState extends State<SafetyChecklistWidget> {
         const SizedBox(width: AppSpacing.iconGap),
         const Expanded(
           child: Text(
-            'Safety Checklist',
+            'Lista de seguridad',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,

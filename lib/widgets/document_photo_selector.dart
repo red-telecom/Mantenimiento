@@ -134,7 +134,7 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
         await _uploadFiles(result.files);
       }
     } catch (e) {
-      setState(() => _uploadError = 'Error picking image: $e');
+      setState(() => _uploadError = 'Error al seleccionar la imagen: $e');
     }
   }
 
@@ -160,7 +160,7 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
         await _uploadFiles([file]);
       }
     } catch (e) {
-      setState(() => _uploadError = 'Error taking photo: $e');
+      setState(() => _uploadError = 'Error al hacer la foto: $e');
     }
   }
 
@@ -189,7 +189,7 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
         await _uploadFiles(result.files);
       }
     } catch (e) {
-      setState(() => _uploadError = 'Error picking file: $e');
+      setState(() => _uploadError = 'Error al seleccionar el archivo: $e');
     }
   }
 
@@ -216,7 +216,7 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
       try {
         if (kIsWeb) {
           if (platformFile.bytes == null) {
-            throw Exception('File bytes are null');
+            throw Exception('El contenido del archivo es nulo');
           }
           await _storageService.uploadFileBytes(
             bytes: platformFile.bytes!,
@@ -233,7 +233,7 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
           );
         } else {
           if (platformFile.path == null) {
-            throw Exception('File path is null');
+            throw Exception('La ruta del archivo es nula');
           }
           await _storageService.uploadFile(
             file: File(platformFile.path!),
@@ -279,8 +279,8 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
         SnackBar(
           content: Text(
             files.length == 1
-                ? 'File uploaded'
-                : '${files.length} files uploaded',
+                ? 'Archivo subido'
+                : '${files.length} archivos subidos',
           ),
           backgroundColor: AppColors.success,
         ),
@@ -289,7 +289,7 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Uploaded ${files.length - failedUploads.length} of ${files.length} files',
+            'Se han subido ${files.length - failedUploads.length} de ${files.length} archivos',
           ),
           backgroundColor: AppColors.warning,
         ),
@@ -304,18 +304,18 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
       children: [
         _UploadActionChip(
           icon: Icons.photo_library,
-          label: 'Photo Library',
+          label: 'Fototeca',
           onTap: _pickFromGallery,
         ),
         if (!kIsWeb)
           _UploadActionChip(
             icon: Icons.camera_alt,
-            label: 'Camera',
+            label: 'Cámara',
             onTap: _pickFromCamera,
           ),
         _UploadActionChip(
           icon: Icons.attach_file,
-          label: 'Choose Files',
+          label: 'Elegir archivos',
           onTap: _pickFiles,
         ),
       ],
@@ -332,8 +332,8 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
         children: [
           Text(
             _totalUploads > 1
-                ? 'Uploading ${_completedUploads + 1} of $_totalUploads...'
-                : 'Uploading...',
+                ? 'Subiendo ${_completedUploads + 1} de $_totalUploads...'
+                : 'Subiendo...',
             style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 8),
@@ -370,7 +370,7 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
               Icon(Icons.attach_file, size: 20, color: colorScheme.primary),
               const SizedBox(width: 8),
               Text(
-                '$singularTerminology Files',
+                'Archivos del $singularTerminology',
                 style: TextStyle(
                   fontWeight: FontWeight.w500,
                   color: colorScheme.onSurface,
@@ -380,11 +380,11 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
               if (_allFiles.isNotEmpty) ...[
                 TextButton(
                   onPressed: _selectAll,
-                  child: const Text('Select All'),
+                  child: const Text('Seleccionar todo'),
                 ),
                 TextButton(
                   onPressed: _clearSelection,
-                  child: const Text('Clear'),
+                  child: const Text('Borrar'),
                 ),
               ],
             ],
@@ -415,7 +415,7 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
                   child: Text(
                     UserFacingError.uiMessage(
                       snapshot.error,
-                      action: 'load files',
+                      action: 'cargar los archivos',
                     ),
                     style: TextStyle(color: colorScheme.error),
                   ),
@@ -485,7 +485,7 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'No files in this ${singularTerminology.toLowerCase()}',
+                        'No hay archivos en este ${singularTerminology.toLowerCase()}',
                         style: TextStyle(color: colorScheme.onSurfaceVariant),
                       ),
                       const SizedBox(height: 16),
@@ -543,7 +543,7 @@ class _DocumentPhotoSelectorState extends State<DocumentPhotoSelector> {
           child: Row(
             children: [
               Text(
-                '${_selectedIds.length} file${_selectedIds.length == 1 ? '' : 's'} selected',
+                '${_selectedIds.length} ${_selectedIds.length == 1 ? 'archivo seleccionado' : 'archivos seleccionados'}',
                 style: TextStyle(
                   color: colorScheme.onSurfaceVariant,
                   fontSize: 13,

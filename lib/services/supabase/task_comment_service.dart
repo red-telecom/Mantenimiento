@@ -84,7 +84,7 @@ class SupabaseTaskCommentService {
       final notificationService = SupabaseNotificationService();
 
       // Look up task info for the notification
-      String taskTitle = 'a task';
+      String taskTitle = 'una tarea';
       String projectId = '';
       try {
         final task = await _supabase
@@ -93,7 +93,7 @@ class SupabaseTaskCommentService {
             .eq('id', taskId)
             .maybeSingle();
         if (task != null) {
-          taskTitle = task['title'] as String? ?? 'a task';
+          taskTitle = task['title'] as String? ?? 'una tarea';
           projectId = task['project_id'] as String? ?? '';
         }
       } catch (_) {}
@@ -112,7 +112,7 @@ class SupabaseTaskCommentService {
           userId: userId,
           workspaceId: workspaceId,
           type: 'mention',
-          title: '$senderName mentioned you in "$taskTitle"',
+          title: '$senderName te ha mencionado en «$taskTitle»',
           body: truncatedContent,
           metadata: {
             'target_type': 'task',
@@ -154,13 +154,13 @@ class SupabaseTaskCommentService {
               .eq('id', taskId)
               .maybeSingle();
           if (task != null) {
-            title = task['title'] as String? ?? 'Untitled Task';
+            title = task['title'] as String? ?? 'Tarea sin título';
             if (resolvedProjectId.isEmpty) {
               resolvedProjectId = task['project_id'] as String? ?? '';
             }
           }
         } catch (_) {
-          title = 'Untitled Task';
+          title = 'Tarea sin título';
         }
       }
 

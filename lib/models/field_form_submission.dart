@@ -10,13 +10,13 @@ enum FieldFormStatus {
   String get displayName {
     switch (this) {
       case FieldFormStatus.draft:
-        return 'Draft';
+        return 'Borrador';
       case FieldFormStatus.submitted:
-        return 'Submitted';
+        return 'Enviado';
       case FieldFormStatus.approved:
-        return 'Approved';
+        return 'Aprobado';
       case FieldFormStatus.rejected:
-        return 'Rejected';
+        return 'Rechazado';
     }
   }
 
@@ -64,7 +64,7 @@ class FormSignatureSlot {
 
   String get formattedSignedAt {
     if (signedAt == null) return '';
-    return DateFormat('MM/dd/yyyy hh:mm a').format(signedAt!);
+    return DateFormat('dd/MM/yyyy HH:mm').format(signedAt!);
   }
 
   static FormSignatureSlot fromRow(Map<String, dynamic> row, String prefix) {
@@ -151,11 +151,11 @@ class FieldFormSubmission {
 
   String get formattedSubmittedAt {
     if (submittedAt == null) return '';
-    return DateFormat('MM/dd/yyyy hh:mm a').format(submittedAt!);
+    return DateFormat('dd/MM/yyyy HH:mm').format(submittedAt!);
   }
 
   String get formattedCreatedAt {
-    return DateFormat('MM/dd/yyyy').format(createdAt);
+    return DateFormat('dd/MM/yyyy').format(createdAt);
   }
 
   factory FieldFormSubmission.fromRow(Map<String, dynamic> row) {

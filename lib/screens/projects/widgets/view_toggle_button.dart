@@ -70,7 +70,7 @@ class _ViewToggleButtonState extends State<ViewToggleButton> {
               ),
               const SizedBox(width: 8),
               Text(
-                isTable ? 'Cards' : 'Table',
+                isTable ? 'Tarjetas' : 'Tabla',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,

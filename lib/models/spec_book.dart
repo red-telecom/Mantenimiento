@@ -5,13 +5,13 @@ extension SpecBookStatusX on SpecBookStatus {
   String get label {
     switch (this) {
       case SpecBookStatus.draft:
-        return 'Draft';
+        return 'Borrador';
       case SpecBookStatus.issued:
-        return 'Issued';
+        return 'Emitida';
       case SpecBookStatus.signed:
-        return 'Signed';
+        return 'Firmado';
       case SpecBookStatus.superseded:
-        return 'Superseded';
+        return 'Sustituido';
     }
   }
 

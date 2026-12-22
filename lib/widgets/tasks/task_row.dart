@@ -119,10 +119,10 @@ class _TaskRowState extends State<TaskRow> {
   int? _commentCount;
 
   static const _statusOptions = [
-    ('not_started', 'Not Started'),
-    ('working_on_it', 'Working on it'),
-    ('stuck', 'Stuck'),
-    ('done', 'Done'),
+    ('not_started', 'Sin empezar'),
+    ('working_on_it', 'En ello'),
+    ('stuck', 'Atascada'),
+    ('done', 'Terminada'),
   ];
 
   @override
@@ -374,7 +374,7 @@ class _TaskRowState extends State<TaskRow> {
                           ),
                           SizedBox(width: 6),
                           Text(
-                            'Make subtask',
+                            'Convertir en subtarea',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 11,
@@ -568,8 +568,7 @@ class _TaskRowState extends State<TaskRow> {
         if (isBlocked) ...[
           Tooltip(
             message:
-                'Blocked — waiting on: ${blockers.map((t) => t.displayTitle).take(3).join(', ')}'
-                '${blockers.length > 3 ? '…' : ''}',
+                'Bloqueada, pendiente de: ${blockers.map((t) => t.displayTitle).take(3).join(', ')}${blockers.length > 3 ? '…' : ''}',
             child: Icon(Icons.lock_clock, size: 14, color: AppColors.warning),
           ),
           const SizedBox(width: 4),
@@ -580,7 +579,7 @@ class _TaskRowState extends State<TaskRow> {
               Flexible(
                 child: InlineEditCell(
                   value: widget.task.title,
-                  placeholder: '(Untitled task)',
+                  placeholder: '(Tarea sin título)',
                   onSave: (text) {
                     if (text.isNotEmpty && text != widget.task.title) {
                       ServiceLocator.taskService.updateTask(
@@ -629,7 +628,7 @@ class _TaskRowState extends State<TaskRow> {
                       minWidth: 28,
                       minHeight: 28,
                     ),
-                    tooltip: 'Edit full details',
+                    tooltip: 'Editar todos los detalles',
                     color: AppColors.textSecondary,
                     visualDensity: VisualDensity.compact,
                   ),
@@ -664,7 +663,7 @@ class _TaskRowState extends State<TaskRow> {
                         minWidth: 28,
                         minHeight: 28,
                       ),
-                      tooltip: 'Delete',
+                      tooltip: 'Eliminar',
                       visualDensity: VisualDensity.compact,
                     ),
                   ),
@@ -784,7 +783,7 @@ class _TaskRowState extends State<TaskRow> {
   Widget _buildStatusDropdown(Task task) {
     return PopupMenuButton<String>(
       onSelected: (status) => _updateStatus(status),
-      tooltip: 'Change status',
+      tooltip: 'Cambiar estado',
       offset: const Offset(0, 32),
       itemBuilder: (_) => _statusOptions.map((opt) {
         return PopupMenuItem<String>(
@@ -844,7 +843,7 @@ class _TaskRowState extends State<TaskRow> {
 
   Widget _buildDueDate(Task task, bool isOverdue) {
     final dueText = task.dueDate == null
-        ? 'No date'
+        ? 'Sin fecha'
         : _formatDate(task.dueDate!);
     final textColor = task.dueDate == null
         ? AppColors.textTertiary
@@ -958,8 +957,8 @@ class _TaskRowState extends State<TaskRow> {
     final color = _getProgressColor(effectiveProgress);
     final canEditProgress = task.taskType != TaskType.summary;
     final tooltipMessage = canEditProgress
-        ? 'Progress: $effectiveProgress% - click to update'
-        : 'Progress: $effectiveProgress% - calculated from child tasks';
+        ? 'Progreso: $effectiveProgress% - haz clic para actualizar'
+        : 'Progreso: $effectiveProgress% - calculado a partir de las subtareas';
 
     return GestureDetector(
       onTap: canEditProgress ? () => _showProgressPicker(context) : null,
@@ -1019,8 +1018,8 @@ class _TaskRowState extends State<TaskRow> {
         ),
         child: Tooltip(
           message: hasNotes
-              ? '$count note${count == 1 ? '' : 's'}'
-              : 'Add note',
+              ? '$count ${count == 1 ? 'nota' : 'notas'}'
+              : 'Añadir nota',
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1092,7 +1091,7 @@ class _TaskRowState extends State<TaskRow> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Update Progress: ${widget.task.title}',
+                              'Actualizar progreso: ${widget.task.title}',
                               style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(fontWeight: FontWeight.w600),
                               maxLines: 1,
@@ -1198,7 +1197,7 @@ class _TaskRowState extends State<TaskRow> {
                         children: [
                           TextButton(
                             onPressed: () => Navigator.of(dialogContext).pop(),
-                            child: const Text('Cancel'),
+                            child: const Text('Cancelar'),
                           ),
                           const SizedBox(width: 12),
                           ElevatedButton.icon(
@@ -1217,7 +1216,7 @@ class _TaskRowState extends State<TaskRow> {
                                       .addComment(
                                         taskId: widget.task.id,
                                         content:
-                                            '📊 Progress updated to ${currentProgress.toInt()}%',
+                                            '📊 Progreso actualizado al ${currentProgress.toInt()}%',
                                         senderId: currentUser.id,
                                         senderName:
                                             currentUser.displayName ??
@@ -1236,7 +1235,7 @@ class _TaskRowState extends State<TaskRow> {
                               }
                             },
                             icon: const Icon(Icons.save, size: 18),
-                            label: const Text('Save Progress'),
+                            label: const Text('Guardar progreso'),
                           ),
                         ],
                       ),
@@ -1270,7 +1269,7 @@ class _TaskRowState extends State<TaskRow> {
               children: [
                 Icon(Icons.subdirectory_arrow_right, size: 16),
                 SizedBox(width: 8),
-                Text('Add subtask'),
+                Text('Añadir subtarea'),
               ],
             ),
           ),
@@ -1281,7 +1280,7 @@ class _TaskRowState extends State<TaskRow> {
               children: [
                 Icon(Icons.copy_outlined, size: 16),
                 SizedBox(width: 8),
-                Text('Duplicate'),
+                Text('Duplicar'),
               ],
             ),
           ),
@@ -1294,8 +1293,8 @@ class _TaskRowState extends State<TaskRow> {
                 SizedBox(width: 8),
                 Text(
                   task.parentId == null
-                      ? 'Convert to Phase'
-                      : 'Convert to Grouped Task',
+                      ? 'Convertir en fase'
+                      : 'Convertir en tarea agrupada',
                 ),
               ],
             ),
@@ -1309,7 +1308,7 @@ class _TaskRowState extends State<TaskRow> {
               children: [
                 Icon(Icons.format_indent_decrease, size: 16),
                 SizedBox(width: 8),
-                Text('Ungroup'),
+                Text('Desagrupar'),
               ],
             ),
           ),
@@ -1321,7 +1320,7 @@ class _TaskRowState extends State<TaskRow> {
               children: [
                 Icon(Icons.delete_outline, size: 16, color: AppColors.error),
                 const SizedBox(width: 8),
-                Text('Delete', style: TextStyle(color: AppColors.error)),
+                Text('Eliminar', style: TextStyle(color: AppColors.error)),
               ],
             ),
           ),
@@ -1333,7 +1332,7 @@ class _TaskRowState extends State<TaskRow> {
             await ServiceLocator.taskService.createTask(
               workspaceId: task.workspaceId,
               projectId: task.projectId,
-              title: 'New Subtask',
+              title: 'Nueva subtarea',
               parentId: task.id,
             );
           case 'duplicate':
@@ -1358,13 +1357,13 @@ class _TaskRowState extends State<TaskRow> {
   String _statusLabel(String status) {
     switch (status) {
       case 'not_started':
-        return 'Not Started';
+        return 'Sin empezar';
       case 'working_on_it':
-        return 'Working on it';
+        return 'En ello';
       case 'stuck':
-        return 'Stuck';
+        return 'Atascada';
       case 'done':
-        return 'Done';
+        return 'Terminada';
       default:
         return status;
     }
@@ -1373,10 +1372,10 @@ class _TaskRowState extends State<TaskRow> {
   String _formatDate(DateTime date) {
     final now = DateTime.now();
     final diff = date.difference(DateTime(now.year, now.month, now.day)).inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Tomorrow';
-    if (diff == -1) return 'Yesterday';
-    return '${date.month}/${date.day}/${date.year}';
+    if (diff == 0) return 'Hoy';
+    if (diff == 1) return 'Mañana';
+    if (diff == -1) return 'Ayer';
+    return '${date.day}/${date.month}/${date.year}';
   }
 
   void _enterTitleEdit() {

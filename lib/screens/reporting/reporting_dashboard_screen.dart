@@ -50,7 +50,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
     final chrome = ChromeColors.of(context);
 
     if (workspaceId == null) {
-      return const Center(child: Text('Error: No workspace found'));
+      return const Center(child: Text('Error: no se ha encontrado ningún espacio de trabajo'));
     }
 
     return Scaffold(
@@ -59,9 +59,9 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
         children: [
           const ModuleHeader(
             icon: Icons.assessment_outlined,
-            title: 'Reporting',
+            title: 'Informes',
             description:
-                'Operational KPIs and financial summaries across the business.',
+                'Indicadores operativos y resúmenes financieros de todo el negocio.',
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -103,7 +103,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('CSV Column Guide'),
+          title: const Text('Guía de columnas CSV'),
           content: SizedBox(
             width: 720,
             child: SingleChildScrollView(
@@ -140,7 +140,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'),
+              child: const Text('Cerrar'),
             ),
           ],
         );
@@ -177,12 +177,12 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                     await action();
                     if (!mounted) return;
                     ScaffoldMessenger.of(this.context).showSnackBar(
-                      SnackBar(content: Text('$label export started')),
+                      SnackBar(content: Text('Exportación de $label iniciada')),
                     );
                   } catch (e) {
                     if (!mounted) return;
                     ScaffoldMessenger.of(this.context).showSnackBar(
-                      SnackBar(content: Text('Failed to export $label: $e')),
+                      SnackBar(content: Text('No se ha podido exportar $label: $e')),
                     );
                   } finally {
                     if (mounted) {
@@ -220,7 +220,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Data Export',
+                            'Exportación de datos',
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
@@ -230,7 +230,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                           TextButton.icon(
                             onPressed: _showColumnGuide,
                             icon: const Icon(Icons.help_outline, size: 16),
-                            label: const Text('Column Guide'),
+                            label: const Text('Guía de columnas'),
                           ),
                         ],
                       ),
@@ -259,7 +259,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                                     ),
                                     const SizedBox(width: 12),
                                     Text(
-                                      'Preparing ${exportingLabel ?? ''} export...',
+                                      'Preparando la exportación de ${exportingLabel ?? ''}...',
                                       style: TextStyle(
                                         fontSize: 13,
                                         color: AppColors.textSecondary,
@@ -273,7 +273,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                           ],
                           // Raw Data section
                           Text(
-                            'Raw Data (CSV)',
+                            'Datos sin procesar (CSV)',
                             style: Theme.of(context)
                                 .textTheme
                                 .titleSmall
@@ -282,13 +282,13 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                           const SizedBox(height: 8),
                           ListTile(
                             leading: const Icon(Icons.download),
-                            title: const Text('Download All Data'),
+                            title: const Text('Descargar todos los datos'),
                             subtitle: const Text(
-                              'Export all tables as CSV files',
+                              'Exportar todas las tablas como archivos CSV',
                             ),
                             enabled: !isExporting,
                             onTap: () => runExport(
-                              'All data',
+                              'Todos los datos',
                               () => _rawDataExportService
                                   .exportAll(workspaceId),
                             ),
@@ -315,7 +315,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                           const SizedBox(height: 16),
                           // Import Templates section
                           Text(
-                            'Import Templates',
+                            'Plantillas de importación',
                             style: Theme.of(context)
                                 .textTheme
                                 .titleSmall
@@ -324,13 +324,13 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                           const SizedBox(height: 8),
                           ListTile(
                             leading: const Icon(Icons.table_view_outlined),
-                            title: const Text('Download All Templates'),
+                            title: const Text('Descargar todas las plantillas'),
                             subtitle: const Text(
-                              'Get blank templates for data import',
+                              'Consigue plantillas en blanco para importar datos',
                             ),
                             enabled: !isExporting,
                             onTap: () => runExport(
-                              'All templates',
+                              'Todas las plantillas',
                               () =>
                                   _rawDataExportService.exportAllTemplates(),
                             ),
@@ -346,7 +346,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                               title: Text('${type.label} Template'),
                               enabled: !isExporting,
                               onTap: () => runExport(
-                                '${type.label} template',
+                                'Plantilla de ${type.label}',
                                 () => _rawDataExportService
                                     .exportTemplateType(type),
                               ),
@@ -379,8 +379,8 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
         customRange.isCustom &&
             customRange.customStart != null &&
             customRange.customEnd != null
-        ? '${DateFormat('M/d').format(customRange.customStart!)}-${DateFormat('M/d').format(customRange.customEnd!)}'
-        : 'Custom';
+        ? '${DateFormat('d/M').format(customRange.customStart!)}-${DateFormat('d/M').format(customRange.customEnd!)}'
+        : 'Personalizado';
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -458,7 +458,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                   ),
                   const SizedBox(width: 8),
                   _buildReportTypeChip(
-                    'Revenue Trends',
+                    'Evolución de ingresos',
                     ReportType.revenueTrends,
                     Icons.trending_up,
                     provider,
@@ -467,7 +467,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                   ),
                   const SizedBox(width: 8),
                   _buildReportTypeChip(
-                    'Labor Hours',
+                    'Horas de mano de obra',
                     ReportType.hoursByWorker,
                     Icons.access_time,
                     provider,
@@ -476,7 +476,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                   ),
                   const SizedBox(width: 8),
                   _buildReportTypeChip(
-                    '${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)} Progress',
+                    'Avance de ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)}',
                     ReportType.projectCompletion,
                     Icons.check_circle_outline,
                     provider,
@@ -485,7 +485,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                   ),
                   const SizedBox(width: 8),
                   _buildReportTypeChip(
-                    'WIP Schedule',
+                    'Informe de obra en curso',
                     ReportType.wipSchedule,
                     Icons.stacked_bar_chart,
                     provider,
@@ -494,7 +494,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                   ),
                   const SizedBox(width: 8),
                   _buildReportTypeChip(
-                    'Cash Flow',
+                    'Flujo de caja',
                     ReportType.cashFlow,
                     Icons.waterfall_chart,
                     provider,
@@ -509,7 +509,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
             const SizedBox(width: 8),
             IconButton(
               icon: Icon(Icons.download_outlined, color: chrome.scaffoldText),
-              tooltip: 'Export Data',
+              tooltip: 'Exportar datos',
               onPressed: () => _showExportBottomSheet(workspaceId),
             ),
           ],
@@ -587,7 +587,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
             Icon(Icons.error_outline, size: 64, color: AppColors.error),
             const SizedBox(height: 16),
             Text(
-              'Error loading report',
+              'Error al cargar el informe',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -610,7 +610,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                 provider.loadCurrentReport(workspaceId);
               },
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: const Text('Reintentar'),
             ),
           ],
         ),

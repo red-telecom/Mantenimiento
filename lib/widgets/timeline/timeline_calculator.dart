@@ -10,15 +10,15 @@ enum TimelineView {
   /// Parse a toolbar label ('Day', 'Week', 'Month', 'Quarter', 'Year') into a value.
   static TimelineView fromLabel(String label) {
     switch (label) {
-      case 'Day':
+      case 'Día':
         return TimelineView.day;
-      case 'Week':
+      case 'Semana':
         return TimelineView.week;
-      case 'Quarter':
+      case 'Trimestre':
         return TimelineView.quarter;
-      case 'Year':
+      case 'Año':
         return TimelineView.year;
-      case 'Month':
+      case 'Mes':
       default:
         return TimelineView.month;
     }
@@ -28,15 +28,15 @@ enum TimelineView {
   String get label {
     switch (this) {
       case TimelineView.day:
-        return 'Day';
+        return 'Día';
       case TimelineView.week:
-        return 'Week';
+        return 'Semana';
       case TimelineView.month:
-        return 'Month';
+        return 'Mes';
       case TimelineView.quarter:
-        return 'Quarter';
+        return 'Trimestre';
       case TimelineView.year:
-        return 'Year';
+        return 'Año';
     }
   }
 }
@@ -272,7 +272,7 @@ class TimelineCalculator {
         while (current.isBefore(range.end)) {
           labels.add(DateLabel(
             date: current,
-            label: 'Week ${_getWeekNumber(current)}',
+            label: 'Semana ${_getWeekNumber(current)}',
             isWeekend: false,
           ));
           current = current.add(const Duration(days: 7));
@@ -311,13 +311,13 @@ class TimelineCalculator {
   }
 
   String _formatDayLabel(DateTime date) {
-    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return '${days[date.weekday - 1]} ${date.month}/${date.day}';
+    const days = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+    return '${days[date.weekday - 1]} ${date.day}/${date.month}';
   }
 
   String _formatMonthLabel(DateTime date) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const months = ['ene', 'feb', 'mar', 'abr', 'mayo', 'jun',
+                    'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
     return months[date.month - 1];
   }
 

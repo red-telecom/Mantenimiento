@@ -63,7 +63,7 @@ class _DocumentNumberingSettingsScreenState
       setState(() => _isLoading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load: $e')),
+          SnackBar(content: Text('No se ha podido cargar: $e')),
         );
       }
     }
@@ -72,7 +72,7 @@ class _DocumentNumberingSettingsScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Document Numbering')),
+      appBar: AppBar(title: const Text('Numeración de documentos')),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _buildBody(),
@@ -89,8 +89,7 @@ class _DocumentNumberingSettingsScreenState
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
           child: Text(
-            'Customize the prefix, format, and starting number for each document type. '
-            'Changes apply to new documents only.',
+            'Personaliza el prefijo, el formato y el número inicial de cada tipo de documento. Los cambios solo se aplican a documentos nuevos.',
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
         ),
@@ -130,14 +129,14 @@ class _DocumentNumberingSettingsScreenState
                   borderRadius: BorderRadius.circular(AppRadius.xs),
                 ),
                 child: Text(
-                  'Custom',
+                  'Personalizado',
                   style: TextStyle(fontSize: 10, color: AppColors.info),
                 ),
               ),
           ],
         ),
         subtitle: Text(
-          'Next: $preview',
+          'Siguiente: $preview',
           style: TextStyle(
             fontSize: 13,
             color: AppColors.textSecondary,
@@ -177,7 +176,7 @@ class _DocumentNumberingSettingsScreenState
           }
 
           return AlertDialog(
-            title: Text('$label Numbering'),
+            title: Text('Numeración: $label'),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -196,7 +195,7 @@ class _DocumentNumberingSettingsScreenState
                     child: Column(
                       children: [
                         Text(
-                          'Preview',
+                          'Vista previa',
                           style: TextStyle(
                             fontSize: 11,
                             color: AppColors.textSecondary,
@@ -218,7 +217,7 @@ class _DocumentNumberingSettingsScreenState
 
                   // Prefix
                   StackedField(
-                    label: 'Prefix',
+                    label: 'Prefijo',
                     child: TextField(
                       controller: prefixCtrl,
                       decoration: InputDecoration(
@@ -238,7 +237,7 @@ class _DocumentNumberingSettingsScreenState
                     children: [
                       Expanded(
                         child: StackedField(
-                          label: 'Separator',
+                          label: 'Separador',
                           child: DropdownButtonFormField<String>(
                             borderRadius: AppRadius.cardRadius,
                             initialValue: selectedSeparator,
@@ -248,11 +247,11 @@ class _DocumentNumberingSettingsScreenState
                                   horizontal: AppSpacing.md, vertical: AppSpacing.md),
                             ),
                             items: const [
-                              DropdownMenuItem(value: '-', child: Text('Dash ( - )')),
-                              DropdownMenuItem(value: '/', child: Text('Slash ( / )')),
-                              DropdownMenuItem(value: '.', child: Text('Dot ( . )')),
-                              DropdownMenuItem(value: ' ', child: Text('Space')),
-                              DropdownMenuItem(value: '', child: Text('None')),
+                              DropdownMenuItem(value: '-', child: Text('Guion ( - )')),
+                              DropdownMenuItem(value: '/', child: Text('Barra ( / )')),
+                              DropdownMenuItem(value: '.', child: Text('Punto ( . )')),
+                              DropdownMenuItem(value: ' ', child: Text('Espacio')),
+                              DropdownMenuItem(value: '', child: Text('Ninguno')),
                             ],
                             onChanged: (v) {
                               if (v != null) {
@@ -265,7 +264,7 @@ class _DocumentNumberingSettingsScreenState
                       const SizedBox(width: 12),
                       Expanded(
                         child: StackedField(
-                          label: 'Min Digits',
+                          label: 'Mín. de dígitos',
                           child: DropdownButtonFormField<int>(
                             borderRadius: AppRadius.cardRadius,
                             initialValue: selectedPadding,
@@ -295,7 +294,7 @@ class _DocumentNumberingSettingsScreenState
 
                   // Next number
                   StackedField(
-                    label: 'Next Number',
+                    label: 'Siguiente número',
                     child: TextField(
                       controller: nextNumberCtrl,
                       decoration: const InputDecoration(
@@ -312,7 +311,7 @@ class _DocumentNumberingSettingsScreenState
                   if (counter > 0) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'Current counter is at $counter. Setting this lower may cause duplicate numbers.',
+                      'El contador actual está en $counter. Si lo bajas, puede haber números duplicados.',
                       style: TextStyle(
                         fontSize: 11,
                         color: AppColors.warningDark,
@@ -345,12 +344,12 @@ class _DocumentNumberingSettingsScreenState
                             }
                           }
                         },
-                  child: const Text('Reset to Default'),
+                  child: const Text('Restablecer valor predeterminado'),
                 ),
               const Spacer(),
               TextButton(
                 onPressed: saving ? null : () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: const Text('Cancelar'),
               ),
               FilledButton(
                 onPressed: saving
@@ -360,7 +359,7 @@ class _DocumentNumberingSettingsScreenState
                         if (prefix.isEmpty) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                                content: Text('Prefix cannot be empty')),
+                                content: Text('El prefijo no puede estar vacío')),
                           );
                           return;
                         }
@@ -370,7 +369,7 @@ class _DocumentNumberingSettingsScreenState
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                                 content:
-                                    Text('Next number must be at least 1')),
+                                    Text('El siguiente número debe ser al menos 1')),
                           );
                           return;
                         }
@@ -426,7 +425,7 @@ class _DocumentNumberingSettingsScreenState
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Save'),
+                    : const Text('Guardar'),
               ),
             ],
           );

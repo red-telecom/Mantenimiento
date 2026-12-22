@@ -11,15 +11,15 @@ enum BidPackageStatus {
   String get displayName {
     switch (this) {
       case BidPackageStatus.draft:
-        return 'Draft';
+        return 'Borrador';
       case BidPackageStatus.sent:
-        return 'Sent';
+        return 'Enviado';
       case BidPackageStatus.awarded:
-        return 'Awarded';
+        return 'Adjudicado';
       case BidPackageStatus.expired:
-        return 'Expired';
+        return 'Caducado';
       case BidPackageStatus.cancelled:
-        return 'Cancelled';
+        return 'Cancelada';
     }
   }
 

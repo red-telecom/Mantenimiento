@@ -58,7 +58,7 @@ class _DocumentFilterDialogState extends State<DocumentFilterDialog> {
               child: Row(
                 children: [
                   const Text(
-                    'Filters',
+                    'Filtros',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                   const Spacer(),
@@ -68,7 +68,7 @@ class _DocumentFilterDialogState extends State<DocumentFilterDialog> {
                         _type = null;
                         _status = null;
                       }),
-                      child: const Text('Clear all'),
+                      child: const Text('Borrar todo'),
                     ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
@@ -86,43 +86,43 @@ class _DocumentFilterDialogState extends State<DocumentFilterDialog> {
                 children: [
                   _buildSection(
                     icon: Icons.description_outlined,
-                    title: 'Document Type',
-                    subtitle: _type?.displayName ?? 'Any',
+                    title: 'Tipo de documento',
+                    subtitle: _type?.displayName ?? 'Cualquiera',
                     isActive: _type != null,
                     child: SearchableFilterChips(
                       items: DocumentType.values
                           .map((t) => (id: t.name, label: t.displayName))
                           .toList(),
                       selectedId: _type?.name,
-                      allLabel: 'Any',
+                      allLabel: 'Cualquiera',
                       onAllSelected: () => setState(() => _type = null),
                       onItemSelected: (id) => setState(
                         () => _type = DocumentType.values.firstWhere(
                           (t) => t.name == id,
                         ),
                       ),
-                      searchHint: 'Search types...',
+                      searchHint: 'Buscar tipos...',
                     ),
                   ),
                   const SizedBox(height: 12),
                   _buildSection(
                     icon: Icons.check_circle_outline,
-                    title: 'Status',
-                    subtitle: _status?.displayName ?? 'Any',
+                    title: 'Estado',
+                    subtitle: _status?.displayName ?? 'Cualquiera',
                     isActive: _status != null,
                     child: SearchableFilterChips(
                       items: DocumentStatus.values
                           .map((s) => (id: s.name, label: s.displayName))
                           .toList(),
                       selectedId: _status?.name,
-                      allLabel: 'Any',
+                      allLabel: 'Cualquiera',
                       onAllSelected: () => setState(() => _status = null),
                       onItemSelected: (id) => setState(
                         () => _status = DocumentStatus.values.firstWhere(
                           (s) => s.name == id,
                         ),
                       ),
-                      searchHint: 'Search statuses...',
+                      searchHint: 'Buscar estados...',
                     ),
                   ),
                   if (widget.savedViews.isNotEmpty) ...[
@@ -138,7 +138,7 @@ class _DocumentFilterDialogState extends State<DocumentFilterDialog> {
                         ),
                         const SizedBox(width: 8),
                         const Text(
-                          'Saved Views',
+                          'Vistas guardadas',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -192,17 +192,17 @@ class _DocumentFilterDialogState extends State<DocumentFilterDialog> {
                   TextButton.icon(
                     onPressed: () => widget.onSaveView(_type, _status),
                     icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                    label: const Text('Save View'),
+                    label: const Text('Guardar vista'),
                   ),
                   const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: const Text('Cancelar'),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
                     onPressed: () => widget.onApply(_type, _status),
-                    child: const Text('Apply'),
+                    child: const Text('Aplicar'),
                   ),
                 ],
               ),

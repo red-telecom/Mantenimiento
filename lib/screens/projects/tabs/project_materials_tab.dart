@@ -13,6 +13,7 @@ import '../../../providers/auth_provider.dart';
 import '../../../services/service_locator.dart';
 import '../../../widgets/common/status_chip.dart';
 import '../../../theme/theme.dart';
+import '../../../utils/currency_utils.dart';
 
 /// Per-project view of materials issued from inventory stock.
 /// Lets the project manager issue stock straight from stores to the job
@@ -117,7 +118,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
         orElse: () => InventoryItem(
           id: id,
           workspaceId: _wsId,
-          name: 'Item ${id.substring(0, 6)}',
+          name: 'Artículo ${id.substring(0, 6)}',
           createdAt: DateTime.now(),
           updatedAt: DateTime.now(),
         ),
@@ -128,7 +129,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
     if (_loadingItems) return;
     if (_items.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No inventory items to issue yet.')),
+        const SnackBar(content: Text('Aún no hay artículos de inventario que entregar.')),
       );
       return;
     }
@@ -151,7 +152,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Stock issued and cost line added.')),
+          const SnackBar(content: Text('Material entregado y partida de coste añadida.')),
         );
       }
       await _loadUnbilled();
@@ -159,7 +160,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Issue failed: $e')),
+          SnackBar(content: Text('No se ha podido entregar: $e')),
         );
       }
     }
@@ -185,8 +186,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Couldn't load this material's cost line. "
-                  'Check your connection and try again.'),
+              content: Text("No se ha podido cargar la partida de coste de este material. Comprueba la conexión y vuelve a intentarlo."),
             ),
           );
         }
@@ -230,7 +230,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Material updated.')),
+          const SnackBar(content: Text('Material actualizado.')),
         );
       }
       await _loadUnbilled();
@@ -238,7 +238,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Update failed: ${_clean(e)}')),
+          SnackBar(content: Text('No se ha podido actualizar: ${_clean(e)}')),
         );
       }
     }
@@ -254,8 +254,8 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
           SnackBar(
             content: Text(
               cost.billable
-                  ? 'Marked internal — excluded from client invoices.'
-                  : 'Marked billable to client.',
+                  ? 'Marcado como interno: excluido de las facturas al cliente.'
+                  : 'Marcado como facturable al cliente.',
             ),
           ),
         );
@@ -265,7 +265,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not update: ${_clean(e)}')),
+          SnackBar(content: Text('No se ha podido actualizar: ${_clean(e)}')),
         );
       }
     }
@@ -276,19 +276,18 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remove issued material?'),
+        title: const Text('¿Quitar el material entregado?'),
         content: Text(
-          'This returns ${m.quantity} ${_itemName(m.inventoryItemId)} to stock '
-          'and deletes its cost line from Financials. This cannot be undone.',
+          'Se devolverán ${m.quantity} ${_itemName(m.inventoryItemId)} a las existencias y se eliminará su partida de coste de Finanzas. No se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Remove'),
+            child: const Text('Quitar'),
           ),
         ],
       ),
@@ -299,7 +298,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
       await svc.reverseIssue(m.id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Material removed and stock returned.')),
+          const SnackBar(content: Text('Material quitado y devuelto a las existencias.')),
         );
       }
       await _loadUnbilled();
@@ -307,7 +306,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not remove: ${_clean(e)}')),
+          SnackBar(content: Text('No se ha podido quitar: ${_clean(e)}')),
         );
       }
     }
@@ -341,8 +340,8 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
           SnackBar(
             content: Text(
               billed == 0
-                  ? 'Nothing to bill — those costs were already invoiced.'
-                  : 'Billed $billed cost${billed == 1 ? '' : 's'} to $label.',
+                  ? 'No hay nada que facturar: esos costes ya estaban facturados.'
+                  : '$billed ${billed == 1 ? 'coste facturado' : 'costes facturados'} en $label.',
             ),
           ),
         );
@@ -353,7 +352,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not bill costs: $e')),
+          SnackBar(content: Text('No se han podido facturar los costes: $e')),
         );
       }
     }
@@ -375,8 +374,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'No open invoice for this job yet. Create an invoice first, '
-            'then add these costs to it.',
+            'Aún no hay ninguna factura abierta para este trabajo. Crea primero una factura y después añade estos costes.',
           ),
         ),
       );
@@ -385,7 +383,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
     return showDialog<GeneratedDocument>(
       context: context,
       builder: (_) => SimpleDialog(
-        title: const Text('Add costs to invoice'),
+        title: const Text('Añadir costes a la factura'),
         children: [
           for (final d in invoices)
             SimpleDialogOption(
@@ -397,7 +395,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
                   d.documentNumber ?? d.documentType.displayName,
                 ),
                 subtitle: Text(
-                  '${d.status.displayName} · \$${d.totalAmount.toStringAsFixed(2)}',
+                  '${d.status.displayName} · ${importe(d.totalAmount)}',
                 ),
               ),
             ),
@@ -416,9 +414,9 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
         children: [
           // Materials section
           _SectionHeader(
-            title: 'Materials issued from stock',
-            subtitle: 'Each issue writes a Material cost line to Financials.',
-            actionLabel: 'Issue stock',
+            title: 'Materiales entregados desde existencias',
+            subtitle: 'Cada entrega anota en Finanzas una partida de coste de material.',
+            actionLabel: 'Entregar material',
             onAction: _openIssueDialog,
           ),
           const SizedBox(height: 8),
@@ -437,7 +435,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
               if (issues.isEmpty) {
                 return const _EmptyCard(
                   icon: Icons.inventory_2_outlined,
-                  text: 'No materials issued to this job yet.',
+                  text: 'Aún no se ha entregado material a este trabajo.',
                 );
               }
               double total = 0;
@@ -466,7 +464,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
                           ],
                         ),
                         subtitle: Text(
-                          '${m.quantity} × \$${(m.unitCost ?? 0).toStringAsFixed(2)}'
+                          '${m.quantity} × ${importe((m.unitCost ?? 0))}'
                           ' · ${_d(m.occurredAt)}'
                           '${(m.notes != null && m.notes!.isNotEmpty) ? ' · ${m.notes}' : ''}',
                         ),
@@ -474,7 +472,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              '\$${cost.toStringAsFixed(2)}',
+                              '${importe(cost)}',
                               style:
                                   const TextStyle(fontWeight: FontWeight.w600),
                             ),
@@ -483,14 +481,13 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
                                 padding: EdgeInsets.only(left: 4),
                                 child: Tooltip(
                                   message:
-                                      'Billed to an invoice — edit or remove '
-                                      'from the invoice first.',
+                                      'Facturado en una factura: edítalo o quítalo primero en la factura.',
                                   child: Icon(Icons.lock_outline, size: 18),
                                 ),
                               )
                             else
                               PopupMenuButton<String>(
-                                tooltip: 'Material actions',
+                                tooltip: 'Acciones del material',
                                 onSelected: (v) {
                                   switch (v) {
                                     case 'edit':
@@ -510,7 +507,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
                                       dense: true,
                                       contentPadding: EdgeInsets.zero,
                                       leading: Icon(Icons.edit_outlined),
-                                      title: Text('Edit'),
+                                      title: Text('Editar'),
                                     ),
                                   ),
                                   if (costItem != null)
@@ -523,8 +520,8 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
                                             ? Icons.money_off
                                             : Icons.attach_money),
                                         title: Text(billable
-                                            ? 'Mark internal'
-                                            : 'Mark billable'),
+                                            ? 'Marcar como interno'
+                                            : 'Marcar como facturable'),
                                       ),
                                     ),
                                   const PopupMenuItem(
@@ -533,7 +530,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
                                       dense: true,
                                       contentPadding: EdgeInsets.zero,
                                       leading: Icon(Icons.delete_outline),
-                                      title: Text('Remove'),
+                                      title: Text('Quitar'),
                                     ),
                                   ),
                                 ],
@@ -552,12 +549,12 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
                         children: [
                           const Expanded(
                             child: Text(
-                              'Total materials cost',
+                              'Coste total de materiales',
                               style: TextStyle(fontWeight: FontWeight.w600),
                             ),
                           ),
                           Text(
-                            '\$${total.toStringAsFixed(2)}',
+                            '${importe(total)}',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -587,12 +584,12 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _SectionHeader(
-          title: 'Billable to client',
+          title: 'Facturable al cliente',
           subtitle:
-              'Pull unbilled costs onto a client invoice. Posted invoices are excluded.',
+              'Pasa los costes sin facturar a una factura del cliente. Las facturas contabilizadas quedan excluidas.',
           actionLabel: _selectedCostIds.isEmpty
-              ? 'Bill to invoice'
-              : 'Bill ${_selectedCostIds.length} to invoice',
+              ? 'Pasar a factura'
+              : 'Pasar ${_selectedCostIds.length} a factura',
           onAction: _selectedCostIds.isEmpty ? null : _billSelected,
         ),
         const SizedBox(height: 8),
@@ -604,7 +601,7 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
         else if (_unbilled.isEmpty)
           const _EmptyCard(
             icon: Icons.price_check,
-            text: 'No unbilled billable costs for this job.',
+            text: 'No hay costes facturables pendientes en este trabajo.',
           )
         else
           Card(
@@ -642,12 +639,12 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
                       children: [
                         Expanded(
                           child: Text(
-                            '${_selectedCostIds.length} selected',
+                            '${_selectedCostIds.length} seleccionados',
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
                         Text(
-                          '\$${selectedTotal.toStringAsFixed(2)}',
+                          '${importe(selectedTotal)}',
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -743,13 +740,13 @@ class _StatusChip extends StatelessWidget {
     late final String label;
     if (invoiced) {
       fg = scheme.primary;
-      label = 'Invoiced';
+      label = 'Facturado';
     } else if (billable) {
       fg = scheme.tertiary;
-      label = 'Billable';
+      label = 'Facturable';
     } else {
       fg = scheme.outline;
-      label = 'Internal';
+      label = 'Interno';
     }
     return StatusChip(label: label, color: fg, size: StatusChipSize.compact);
   }
@@ -842,7 +839,7 @@ class _IssueStockDialogState extends State<_IssueStockDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(_isEdit ? 'Edit issued material' : 'Issue stock to job'),
+      title: Text(_isEdit ? 'Editar material entregado' : 'Entregar material al trabajo'),
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(
@@ -854,8 +851,8 @@ class _IssueStockDialogState extends State<_IssueStockDialog> {
                   enabled: false,
                   initialValue: widget.editItem!.name,
                   decoration: const InputDecoration(
-                    labelText: 'Item',
-                    helperText: 'Reverse and re-issue to change the item.',
+                    labelText: 'Elemento',
+                    helperText: 'Anula la entrega y vuelve a hacerla para cambiar el artículo.',
                     border: OutlineInputBorder(),
                   ),
                 )
@@ -863,14 +860,14 @@ class _IssueStockDialogState extends State<_IssueStockDialog> {
                 DropdownButtonFormField<String>(
                   initialValue: _itemId,
                   decoration: const InputDecoration(
-                    labelText: 'Item',
+                    labelText: 'Elemento',
                     border: OutlineInputBorder(),
                   ),
                   items: widget.items
                       .map((i) => DropdownMenuItem(
                             value: i.id,
                             child: Text(
-                              '${i.name}  (on hand: ${i.onHandQty.toStringAsFixed(2)} ${i.unitOfMeasure})',
+                              '${i.name}  (disponible: ${i.onHandQty.toStringAsFixed(2)} ${i.unitOfMeasure})',
                             ),
                           ))
                       .toList(),
@@ -891,7 +888,7 @@ class _IssueStockDialogState extends State<_IssueStockDialog> {
                       controller: _qty,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
-                        labelText: 'Quantity',
+                        labelText: 'Cantidad',
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -902,8 +899,8 @@ class _IssueStockDialogState extends State<_IssueStockDialog> {
                       controller: _unitCost,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
-                        labelText: 'Unit cost',
-                        prefixText: '\$ ',
+                        labelText: 'Coste unitario',
+                        prefixText: '€ ',
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -914,8 +911,8 @@ class _IssueStockDialogState extends State<_IssueStockDialog> {
                       controller: _salePrice,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
-                        labelText: 'Bill rate',
-                        prefixText: '\$ ',
+                        labelText: 'Precio de facturación',
+                        prefixText: '€ ',
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -927,7 +924,7 @@ class _IssueStockDialogState extends State<_IssueStockDialog> {
                 controller: _notes,
                 maxLines: 2,
                 decoration: const InputDecoration(
-                  labelText: 'Notes (optional)',
+                  labelText: 'Notas (opcional)',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -936,9 +933,9 @@ class _IssueStockDialogState extends State<_IssueStockDialog> {
                 contentPadding: EdgeInsets.zero,
                 value: _billable,
                 onChanged: (v) => setState(() => _billable = v),
-                title: const Text('Billable to client'),
+                title: const Text('Facturable al cliente'),
                 subtitle: const Text(
-                  'Off = internal use; excluded from client invoices.',
+                  'Desactivado = uso interno; excluido de las facturas al cliente.',
                 ),
               ),
             ],
@@ -948,7 +945,7 @@ class _IssueStockDialogState extends State<_IssueStockDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text('Cancelar'),
         ),
         ElevatedButton(
           onPressed: () {
@@ -965,7 +962,7 @@ class _IssueStockDialogState extends State<_IssueStockDialog> {
               billable: _billable,
             ));
           },
-          child: Text(_isEdit ? 'Save' : 'Issue'),
+          child: Text(_isEdit ? 'Guardar' : 'Entregar'),
         ),
       ],
     );

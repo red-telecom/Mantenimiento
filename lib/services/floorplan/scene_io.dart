@@ -31,7 +31,7 @@ class SceneIO {
 }
 
 /// Build a fresh empty scene with one default layer.
-Scene buildEmptyScene({IdBroker? ids, String name = 'Untitled Floorplan'}) {
+Scene buildEmptyScene({IdBroker? ids, String name = 'Plano sin título'}) {
   final broker = ids ?? IdBroker();
   final layerId = broker.layer();
   return Scene(
@@ -39,7 +39,7 @@ Scene buildEmptyScene({IdBroker? ids, String name = 'Untitled Floorplan'}) {
     name: name,
     selectedLayerId: layerId,
     layers: {
-      layerId: Layer(id: layerId, name: 'Default', order: 0),
+      layerId: Layer(id: layerId, name: 'Predeterminado', order: 0),
     },
   );
 }

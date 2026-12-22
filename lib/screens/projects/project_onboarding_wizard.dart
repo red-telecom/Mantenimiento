@@ -195,43 +195,43 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
         case _StepKind.customer:
           return _StepConfig(
             number: number,
-            title: 'Customer & Site',
-            subtitle: "Who is this $lower for and where is it?",
+            title: 'Cliente y emplazamiento',
+            subtitle: "¿Para quién es este $lower y dónde se realiza?",
             icon: Icons.people,
           );
         case _StepKind.identify:
           return _StepConfig(
             number: number,
-            title: 'Identify $singular',
-            subtitle: "Let's gather some quick details about your $lower",
+            title: 'Identificar $singular',
+            subtitle: "Vamos a recopilar unos datos rápidos sobre tu $lower",
             icon: Icons.business,
           );
         case _StepKind.team:
           return _StepConfig(
             number: number,
-            title: 'Team',
-            subtitle: "Who's working on this $lower?",
+            title: 'Equipo',
+            subtitle: "¿Quién trabaja en este $lower?",
             icon: Icons.group,
           );
         case _StepKind.pricing:
           return _StepConfig(
             number: number,
-            title: 'Pricing',
-            subtitle: "How is this $lower priced?",
+            title: 'Precios',
+            subtitle: "¿Cómo se tarifica este $lower?",
             icon: Icons.payments,
           );
         case _StepKind.customFields:
           return _StepConfig(
             number: number,
-            title: 'Custom Fields',
-            subtitle: "Workspace-specific details for this $lower",
+            title: 'Campos personalizados',
+            subtitle: "Datos de este $lower propios del espacio de trabajo",
             icon: Icons.dynamic_form,
           );
         case _StepKind.review:
           return _StepConfig(
             number: number,
-            title: 'Review & Create',
-            subtitle: "Review your $lower details before creating",
+            title: 'Revisar y crear',
+            subtitle: "Revisa los datos de tu $lower antes de crearlo",
             icon: Icons.check_circle,
           );
       }
@@ -247,17 +247,17 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
     return _orderedSteps.map((kind) {
       switch (kind) {
         case _StepKind.customer:
-          return 'Customer & Site';
+          return 'Cliente y emplazamiento';
         case _StepKind.identify:
-          return 'Details';
+          return 'Detalles';
         case _StepKind.team:
-          return 'Team';
+          return 'Equipo';
         case _StepKind.pricing:
-          return 'Pricing';
+          return 'Precios';
         case _StepKind.customFields:
-          return 'Custom';
+          return 'Personalizado';
         case _StepKind.review:
-          return 'Timeline';
+          return 'Cronograma';
       }
     }).toList();
   }
@@ -480,7 +480,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'loading project'),
+              UserFacingError.uiMessage(e, action: 'cargar el proyecto'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -622,12 +622,12 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
     switch (_kindAt(step)) {
       case _StepKind.customer:
         if (_addressController.text.trim().isEmpty) {
-          return 'Please enter an address';
+          return 'Introduce una dirección';
         }
         return null;
       case _StepKind.identify:
         if (_nameController.text.trim().isEmpty) {
-          return 'Please enter a name';
+          return 'Introduce un nombre';
         }
         return null;
       case _StepKind.team:
@@ -639,17 +639,17 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
               _contractAmountController.text.trim(),
             );
             if (amount == null || amount <= 0) {
-              return 'Please enter a valid contract amount';
+              return 'Introduce un importe de contrato válido';
             }
           }
         }
         if (_selectedPriceType == PriceType.costPlus) {
           if (_costPlusValueController.text.trim().isEmpty) {
-            return 'Fee value is required for cost plus projects';
+            return 'El valor de los honorarios es obligatorio en proyectos de coste más margen';
           }
           final value = double.tryParse(_costPlusValueController.text.trim());
           if (value == null || value <= 0) {
-            return 'Please enter a valid fee value';
+            return 'Introduce un valor de honorarios válido';
           }
         }
         return null;
@@ -881,7 +881,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
       final workspaceId = authProvider.appUser?.currentWorkspaceId;
 
       if (workspaceId == null) {
-        throw Exception('No workspace found');
+        throw Exception('No se ha encontrado ningún espacio de trabajo');
       }
 
       // Parse budget values
@@ -993,7 +993,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                '${_singularTerminology(context, listen: false)} updated successfully!',
+                '${_singularTerminology(context, listen: false)} actualizado correctamente',
               ),
               backgroundColor: AppColors.success,
             ),
@@ -1080,50 +1080,18 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                '${_singularTerminology(context, listen: false)} created successfully!',
+                '${_singularTerminology(context, listen: false)} creado correctamente',
               ),
               backgroundColor: AppColors.success,
             ),
           );
 
-          // Ask about AI setup before closing wizard (context is still valid)
-          final useAi = await showDialog<bool>(
-            context: context,
-            barrierDismissible: false,
-            builder: (ctx) => AlertDialog(
-              icon: const Icon(
-                Icons.auto_awesome,
-                color: AppColors.secondaryDark,
-                size: 36,
-              ),
-              title: const Text('Set Up with AI?'),
-              content: Text(
-                'Would you like AI to generate phases, tasks, and budget items for this ${_singularTerminology(context, listen: false).toLowerCase()}?',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(false),
-                  child: const Text('Skip'),
-                ),
-                FilledButton.icon(
-                  onPressed: () => Navigator.of(ctx).pop(true),
-                  icon: const Icon(Icons.auto_awesome, size: 18),
-                  label: const Text('Set Up with AI'),
-                ),
-              ],
-            ),
-          );
 
           if (!mounted) return;
 
           widget.onComplete?.call();
           Navigator.of(context).pop();
-          // Navigate with aiSetup flag so the detail screen can show the wizard
-          if (useAi == true) {
-            context.go('/projects/${newProject.id}?aiSetup=true');
-          } else {
-            context.go('/projects/${newProject.id}');
-          }
+          context.go('/projects/${newProject.id}');
         }
       }
     } catch (e) {
@@ -1134,8 +1102,8 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
               UserFacingError.uiMessage(
                 e,
                 action: _isEditMode
-                    ? 'saving ${_singularTerminology(context, listen: false).toLowerCase()}'
-                    : 'creating ${_singularTerminology(context, listen: false).toLowerCase()}',
+                    ? 'guardar el ${_singularTerminology(context, listen: false).toLowerCase()}'
+                    : 'crear el ${_singularTerminology(context, listen: false).toLowerCase()}',
               ),
             ),
             backgroundColor: AppColors.error,
@@ -1164,11 +1132,11 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
       final file = result.files.first;
       final bytes = file.bytes;
       if (bytes == null) {
-        throw Exception('Selected file has no readable bytes');
+        throw Exception('El archivo seleccionado no tiene datos legibles');
       }
       const maxPhotoSizeBytes = 10 * 1024 * 1024;
       if (bytes.length > maxPhotoSizeBytes) {
-        throw Exception('Photo size must be less than 10MB');
+        throw Exception('La foto debe ocupar menos de 10MB');
       }
 
       if (!mounted) return;
@@ -1182,7 +1150,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
         late final String downloadUrl;
 
         if (workspaceId == null || workspaceId.isEmpty) {
-          throw Exception('No active workspace found for image upload');
+          throw Exception('No hay ningún espacio de trabajo activo para subir la imagen');
         }
         final storagePath =
             '$workspaceId/projects/$projectId/photo_$timestamp.jpg';
@@ -1216,7 +1184,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'uploading photo'),
+                UserFacingError.uiMessage(e, action: 'subir la foto'),
               ),
               backgroundColor: AppColors.error,
             ),
@@ -1228,7 +1196,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              UserFacingError.uiMessage(e, action: 'selecting photo'),
+              UserFacingError.uiMessage(e, action: 'seleccionar la foto'),
             ),
             backgroundColor: AppColors.error,
           ),
@@ -1294,7 +1262,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Add New Customer'),
+        title: const Text('Añadir cliente nuevo'),
         content: SingleChildScrollView(
           child: Form(
             key: formKey,
@@ -1302,7 +1270,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
               mainAxisSize: MainAxisSize.min,
               children: [
                 StackedField(
-                  label: 'Name *',
+                  label: 'Nombre *',
                   child: TextFormField(
                     controller: nameController,
                     decoration: const InputDecoration(
@@ -1311,7 +1279,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Name is required';
+                        return 'El nombre es obligatorio';
                       }
                       return null;
                     },
@@ -1319,7 +1287,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 ),
                 const SizedBox(height: 12),
                 StackedField(
-                  label: 'Company Name (Optional)',
+                  label: 'Nombre de la empresa (opcional)',
                   child: TextFormField(
                     controller: companyController,
                     decoration: const InputDecoration(
@@ -1330,7 +1298,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 ),
                 const SizedBox(height: 12),
                 StackedField(
-                  label: 'Email (Optional)',
+                  label: 'Correo (opcional)',
                   child: TextFormField(
                     controller: emailController,
                     decoration: const InputDecoration(
@@ -1342,7 +1310,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 ),
                 const SizedBox(height: 12),
                 StackedField(
-                  label: 'Phone (Optional)',
+                  label: 'Teléfono (opcional)',
                   child: TextFormField(
                     controller: phoneController,
                     decoration: const InputDecoration(
@@ -1359,7 +1327,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () {
@@ -1367,7 +1335,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 Navigator.of(context).pop(true);
               }
             },
-            child: const Text('Create Customer'),
+            child: const Text('Crear cliente'),
           ),
         ],
       ),
@@ -1399,7 +1367,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'creating customer'),
+                UserFacingError.uiMessage(e, action: 'crear el cliente'),
               ),
               backgroundColor: AppColors.error,
             ),
@@ -1574,7 +1542,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
   }
 
   String _formatDate(DateTime date) {
-    return '${date.month}/${date.day}/${date.year}';
+    return '${date.day}/${date.month}/${date.year}';
   }
 
   @override
@@ -1641,10 +1609,10 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
     final steps = _buildSteps(_singularTerminology(context));
     final currentConfig = steps[_currentStep];
     final sectionTitle = _currentStep == _totalSteps - 1
-        ? 'Timeline & Status'
+        ? 'Plazos y estado'
         : currentConfig.title;
     final sectionSubtitle = _currentStep == _totalSteps - 1
-        ? 'Update timing, status, and review the summary before saving'
+        ? 'Actualiza los plazos y el estado, y revisa el resumen antes de guardar'
         : currentConfig.subtitle;
 
     return Container(
@@ -1749,7 +1717,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 widget.onCancel?.call();
                 Navigator.of(context).pop();
               },
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             const Spacer(),
             AnimatedBuilder(
@@ -1772,7 +1740,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                         ),
                       )
                     : const Icon(Icons.check),
-                label: const Text('Save Changes'),
+                label: const Text('Guardar cambios'),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.xl,
@@ -1790,10 +1758,10 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
   Widget _buildHeader(ThemeData theme, Color primaryColor) {
     final steps = _buildSteps(_singularTerminology(context));
     final stepTitle = _currentStep == _totalSteps - 1 && _isEditMode
-        ? 'Review & Update'
+        ? 'Revisar y actualizar'
         : steps[_currentStep].title;
     final stepSubtitle = _currentStep == _totalSteps - 1 && _isEditMode
-        ? 'Review your updates before saving'
+        ? 'Revisa los cambios antes de guardar'
         : steps[_currentStep].subtitle;
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
@@ -1922,7 +1890,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
             TextButton.icon(
               onPressed: _previousStep,
               icon: const Icon(Icons.chevron_left),
-              label: const Text('Back'),
+              label: const Text('Atrás'),
             )
           else
             TextButton(
@@ -1930,7 +1898,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 widget.onCancel?.call();
                 Navigator.of(context).pop();
               },
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
           const Spacer(),
           // Next/Create button with shake animation
@@ -1961,9 +1929,9 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
               label: Text(
                 _currentStep == _totalSteps - 1
                     ? (_isEditMode
-                          ? 'Save Changes'
-                          : 'Create ${_singularTerminology(context)}')
-                    : 'Next',
+                          ? 'Guardar cambios'
+                          : 'Crear ${_singularTerminology(context)}')
+                    : 'Siguiente',
               ),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(
@@ -1991,7 +1959,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           if (_currentStep == 1) _buildValidationBanner(),
           // Project Name
           _buildFieldLabel(
-            '${_singularTerminology(context)} Name',
+            'Nombre del ${_singularTerminology(context)}',
             required: true,
           ),
           const SizedBox(height: 8),
@@ -2000,23 +1968,23 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
             onChanged: (_) => _clearValidationErrors(),
             decoration: InputDecoration(
               hintText:
-                  'Enter ${_singularTerminology(context).toLowerCase()} name',
+                  'Introduce el nombre del ${_singularTerminology(context).toLowerCase()}',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.business),
-              errorText: nameEmpty ? 'Name is required' : null,
+              errorText: nameEmpty ? 'El nombre es obligatorio' : null,
             ),
           ),
           const SizedBox(height: 20),
 
           // Job Type — explicitly marked Optional so the "(Required)" label
           // on Job Name doesn't make Job Type look required by contrast.
-          _buildFieldLabel('Job Type', optional: true),
+          _buildFieldLabel('Tipo de proyecto', optional: true),
           const SizedBox(height: 8),
           DropdownButtonFormField<JobType>(
             borderRadius: AppRadius.cardRadius,
             value: _selectedJobType,
             decoration: const InputDecoration(
-              hintText: 'Select job type',
+              hintText: 'Seleccionar tipo de proyecto',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.category),
             ),
@@ -2027,7 +1995,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
               const DropdownMenuItem<JobType>(
                 value: null,
                 child: Text(
-                  '— None —',
+                  '— Ninguno —',
                   style: TextStyle(color: AppColors.textTertiary),
                 ),
               ),
@@ -2049,13 +2017,13 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           const SizedBox(height: 20),
 
           // Description
-          _buildFieldLabel('Description', required: false),
+          _buildFieldLabel('Descripción', required: false),
           const SizedBox(height: 8),
           TextFormField(
             controller: _descriptionController,
             decoration: InputDecoration(
               hintText:
-                  'Describe the ${_singularTerminology(context).toLowerCase()} scope and details...',
+                  'Describe el alcance y los detalles del ${_singularTerminology(context).toLowerCase()}...',
               border: OutlineInputBorder(),
               alignLabelWithHint: true,
             ),
@@ -2065,7 +2033,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
 
           // Project Photo
           _buildFieldLabel(
-            '${_singularTerminology(context)} Photo',
+            'Foto del ${_singularTerminology(context)}',
             required: false,
           ),
           const SizedBox(height: 8),
@@ -2118,7 +2086,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.add_photo_alternate),
-              label: Text(_isUploadingPhoto ? 'Uploading...' : 'Upload Photo'),
+              label: Text(_isUploadingPhoto ? 'Subiendo...' : 'Subir foto'),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 40),
                 minimumSize: const Size(double.infinity, 100),
@@ -2146,7 +2114,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
         children: [
           if (_currentStep == 0) _buildValidationBanner(),
           // Customer
-          _buildFieldLabel('Customer', required: false),
+          _buildFieldLabel('Cliente', required: false),
           const SizedBox(height: 8),
           StreamBuilder<List<Customer>>(
             stream: _customersStream,
@@ -2167,13 +2135,13 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 onTap: () => _handleCustomerPickerResult(customers),
                 child: InputDecorator(
                   decoration: InputDecoration(
-                    hintText: 'Select customer',
+                    hintText: 'Seleccionar cliente',
                     border: const OutlineInputBorder(),
                     prefixIcon: const Icon(Icons.person),
                     suffixIcon: selectedCustomer != null
                         ? IconButton(
                             icon: const Icon(Icons.close, size: 18),
-                            tooltip: 'Clear customer',
+                            tooltip: 'Quitar cliente',
                             onPressed: _clearSelectedCustomer,
                           )
                         : const Icon(Icons.search),
@@ -2194,7 +2162,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           if (_selectedCustomerId != null &&
               _customerLocationsFuture != null) ...[
             const SizedBox(height: 20),
-            _buildFieldLabel('Saved location', required: false),
+            _buildFieldLabel('Ubicación guardada', required: false),
             const SizedBox(height: 8),
             FutureBuilder<List<CustomerLocation>>(
               future: _customerLocationsFuture,
@@ -2213,15 +2181,15 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                   isExpanded: true,
                   value: validatedLocationId,
                   decoration: const InputDecoration(
-                    hintText: 'Use a saved location (optional)',
+                    hintText: 'Usar una ubicación guardada (opcional)',
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.bookmark_outline),
-                    helperText: 'Auto-fills the address below',
+                    helperText: 'Rellena automáticamente la dirección de abajo',
                   ),
                   items: [
                     const DropdownMenuItem<String?>(
                       value: null,
-                      child: Text('No location selected'),
+                      child: Text('No hay ubicación seleccionada'),
                     ),
                     const DropdownMenuItem<String?>(
                       value: '__add_new_location__',
@@ -2230,7 +2198,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                           Icon(Icons.add_location_alt, size: 20),
                           SizedBox(width: 8),
                           Text(
-                            '+ Add New Location',
+                            '+ Añadir ubicación nueva',
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ],
@@ -2275,17 +2243,17 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           const SizedBox(height: 20),
 
           // Address
-          _buildFieldLabel('Address', required: true),
+          _buildFieldLabel('Dirección', required: true),
           const SizedBox(height: 8),
           TextFormField(
             controller: _addressController,
             onChanged: (_) => _clearValidationErrors(),
             decoration: InputDecoration(
               hintText:
-                  'Enter ${_singularTerminology(context).toLowerCase()} address',
+                  'Introduce la dirección del ${_singularTerminology(context).toLowerCase()}',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.location_on),
-              errorText: addressEmpty ? 'Address is required' : null,
+              errorText: addressEmpty ? 'La dirección es obligatoria' : null,
             ),
             maxLines: 2,
           ),
@@ -2305,7 +2273,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                   SizedBox(width: 10),
-                  Text('Searching addresses...'),
+                  Text('Buscando direcciones...'),
                 ],
               ),
             ),
@@ -2358,14 +2326,14 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Address differs from selected location',
+                      'La dirección no coincide con la ubicación seleccionada',
                       style: TextStyle(fontSize: 13, color: AppColors.warning),
                     ),
                   ),
                   TextButton.icon(
                     onPressed: _showCreateLocationFromAddress,
                     icon: const Icon(Icons.add_location_alt, size: 16),
-                    label: const Text('Create Location'),
+                    label: const Text('Crear ubicación'),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                       visualDensity: VisualDensity.compact,
@@ -2378,12 +2346,12 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           const SizedBox(height: 20),
 
           // Location Details
-          _buildFieldLabel('Location Details', required: false),
+          _buildFieldLabel('Detalles de la ubicación', required: false),
           const SizedBox(height: 8),
           TextFormField(
             controller: _locationDetailsController,
             decoration: const InputDecoration(
-              hintText: 'e.g., Unit 5, Floor 3, Building A',
+              hintText: 'p. ej., Local 5, Planta 3, Edificio A',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.pin_drop),
             ),
@@ -2404,7 +2372,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
         children: [
           // Project Manager
           _buildFieldLabel(
-            '${_singularTerminology(context)} Manager',
+            'Jefe del ${_singularTerminology(context)}',
             required: false,
           ),
           const SizedBox(height: 8),
@@ -2415,14 +2383,14 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                   value: _selectedProjectManagerId,
                   decoration: InputDecoration(
                     hintText:
-                        'Select ${_singularTerminology(context).toLowerCase()} manager',
+                        'Seleccionar jefe del ${_singularTerminology(context).toLowerCase()}',
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.person_outline),
                   ),
                   items: [
                     const DropdownMenuItem<String>(
                       value: null,
-                      child: Text('No manager assigned'),
+                      child: Text('Sin jefe asignado'),
                     ),
                     ..._workspaceUsers.map((user) {
                       return DropdownMenuItem<String>(
@@ -2456,14 +2424,14 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                   borderRadius: AppRadius.cardRadius,
                   value: _selectedSupervisorId,
                   decoration: const InputDecoration(
-                    hintText: 'Select supervisor',
+                    hintText: 'Seleccionar supervisor',
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.supervisor_account),
                   ),
                   items: [
                     const DropdownMenuItem<String>(
                       value: null,
-                      child: Text('No supervisor assigned'),
+                      child: Text('Sin supervisor asignado'),
                     ),
                     ..._workspaceUsers.map((user) {
                       return DropdownMenuItem<String>(
@@ -2489,7 +2457,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           const SizedBox(height: 20),
 
           // Salesperson
-          _buildFieldLabel('Salesperson', required: false),
+          _buildFieldLabel('Comercial', required: false),
           const SizedBox(height: 8),
           _isLoadingUsers
               ? const Center(child: CircularProgressIndicator())
@@ -2497,14 +2465,14 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                   borderRadius: AppRadius.cardRadius,
                   value: _selectedSalespersonId,
                   decoration: const InputDecoration(
-                    hintText: 'Select salesperson',
+                    hintText: 'Seleccionar comercial',
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.person_pin),
                   ),
                   items: [
                     const DropdownMenuItem<String>(
                       value: null,
-                      child: Text('No salesperson assigned'),
+                      child: Text('Sin comercial asignado'),
                     ),
                     ..._workspaceUsers.map((user) {
                       return DropdownMenuItem<String>(
@@ -2530,7 +2498,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           const SizedBox(height: 20),
 
           // Team Members
-          _buildFieldLabel('Team Members', required: false),
+          _buildFieldLabel('Miembros del equipo', required: false),
           const SizedBox(height: 8),
           if (_selectedTeamMemberIds.isNotEmpty) ...[
             Wrap(
@@ -2541,8 +2509,8 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                   (u) => u.id == userId,
                   orElse: () => AppUser(
                     id: userId,
-                    email: 'Unknown',
-                    displayName: 'Unknown User',
+                    email: 'Desconocido',
+                    displayName: 'Usuario desconocido',
                     workspaceId: '',
                     role: UserRole.fieldTechnician,
                     createdAt: DateTime.now(),
@@ -2570,7 +2538,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
               borderRadius: AppRadius.cardRadius,
               value: null,
               decoration: const InputDecoration(
-                hintText: 'Add team member...',
+                hintText: 'Añadir miembro del equipo...',
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.person_add),
               ),
@@ -2614,7 +2582,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Primary Contact (Optional)',
+                  'Contacto principal (opcional)',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w500,
@@ -2629,7 +2597,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
               children: [
                 Expanded(
                   child: StackedField(
-                    label: 'Name',
+                    label: 'Nombre',
                     child: TextFormField(
                       controller: _primaryContactNameController,
                       decoration: const InputDecoration(
@@ -2641,7 +2609,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 const SizedBox(width: 12),
                 Expanded(
                   child: StackedField(
-                    label: 'Role',
+                    label: 'Rol',
                     child: TextFormField(
                       controller: _primaryContactRoleController,
                       decoration: const InputDecoration(
@@ -2657,7 +2625,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
               children: [
                 Expanded(
                   child: StackedField(
-                    label: 'Phone',
+                    label: 'Teléfono',
                     child: TextFormField(
                       controller: _primaryContactPhoneController,
                       decoration: const InputDecoration(
@@ -2670,7 +2638,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 const SizedBox(width: 12),
                 Expanded(
                   child: StackedField(
-                    label: 'Email',
+                    label: 'Correo',
                     child: TextFormField(
                       controller: _primaryContactEmailController,
                       decoration: const InputDecoration(
@@ -2710,14 +2678,14 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           if (_currentStep == 3) _buildValidationBanner(),
 
           // Price Type - Segmented Button Style
-          _buildFieldLabel('Pricing Model', required: true),
+          _buildFieldLabel('Modelo de precios', required: true),
           const SizedBox(height: 8),
           _buildPriceTypeSelector(),
           const SizedBox(height: 20),
 
           // Conditional: Contract Amount for Fixed Price
           if (_selectedPriceType == PriceType.fixedPrice) ...[
-            _buildFieldLabel('Contract Amount', required: false),
+            _buildFieldLabel('Importe del contrato', required: false),
             const SizedBox(height: 8),
             TextFormField(
               controller: _contractAmountController,
@@ -2726,7 +2694,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 decimal: true,
               ),
               decoration: InputDecoration(
-                hintText: 'Enter contract amount',
+                hintText: 'Introduce el importe del contrato',
                 border: const OutlineInputBorder(),
                 prefixIcon: const Icon(Icons.attach_money),
                 errorText:
@@ -2740,7 +2708,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                                   _contractAmountController.text.trim(),
                                 )! <=
                                 0)
-                    ? 'Please enter a valid contract amount'
+                    ? 'Introduce un importe de contrato válido'
                     : null,
               ),
             ),
@@ -2749,7 +2717,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
 
           // Conditional: Cost Plus fields
           if (_selectedPriceType == PriceType.costPlus) ...[
-            _buildFieldLabel('Cost Plus Type', required: true),
+            _buildFieldLabel('Tipo de coste más margen', required: true),
             const SizedBox(height: 8),
             SegmentedButton<CostPlusType>(
               segments: CostPlusType.values.map((type) {
@@ -2766,8 +2734,8 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
             const SizedBox(height: 16),
             _buildFieldLabel(
               _selectedCostPlusType == CostPlusType.percentage
-                  ? 'Fee Percentage'
-                  : 'Fixed Fee Amount',
+                  ? 'Porcentaje de honorarios'
+                  : 'Importe fijo de honorarios',
               required: true,
             ),
             const SizedBox(height: 8),
@@ -2779,8 +2747,8 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
               ),
               decoration: InputDecoration(
                 hintText: _selectedCostPlusType == CostPlusType.percentage
-                    ? 'Enter percentage (e.g., 15)'
-                    : 'Enter fixed fee amount',
+                    ? 'Introduce el porcentaje (p. ej., 15)'
+                    : 'Introduce el importe fijo de honorarios',
                 border: const OutlineInputBorder(),
                 prefixIcon: Icon(
                   _selectedCostPlusType == CostPlusType.percentage
@@ -2788,9 +2756,9 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                       : Icons.attach_money,
                 ),
                 errorText: costPlusFeeEmpty
-                    ? 'Fee value is required'
+                    ? 'El valor de los honorarios es obligatorio'
                     : costPlusFeeInvalid
-                    ? 'Please enter a valid fee value'
+                    ? 'Introduce un valor de honorarios válido'
                     : null,
               ),
             ),
@@ -2798,13 +2766,13 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           ],
 
           // Estimated Budget
-          _buildFieldLabel('Estimated Budget', required: false),
+          _buildFieldLabel('Presupuesto estimado', required: false),
           const SizedBox(height: 8),
           TextFormField(
             controller: _budgetController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
-              hintText: 'Customer-approved budget (optional)',
+              hintText: 'Presupuesto aprobado por el cliente (opcional)',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.account_balance_wallet),
             ),
@@ -2818,7 +2786,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('Material Markup %', required: false),
+                    _buildFieldLabel('Margen de material %', required: false),
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: _materialMarkupController,
@@ -2839,7 +2807,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('Labor Markup %', required: false),
+                    _buildFieldLabel('Margen de mano de obra %', required: false),
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: _laborMarkupController,
@@ -2860,7 +2828,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           const SizedBox(height: 20),
 
           // Purchase Order Number
-          _buildFieldLabel('Purchase Order Number', required: false),
+          _buildFieldLabel('Número de pedido de compra', required: false),
           const SizedBox(height: 8),
           TextFormField(
             controller: _purchaseOrderController,
@@ -2972,7 +2940,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
         children: [
           // Timeline section
           _buildFieldLabel(
-            '${_singularTerminology(context)} Status',
+            'Estado del ${_singularTerminology(context)}',
             required: false,
           ),
           const SizedBox(height: 8),
@@ -3049,14 +3017,14 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('Start Date', required: false),
+                    _buildFieldLabel('Fecha de inicio', required: false),
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
                       onPressed: () => _selectDate('start'),
                       icon: const Icon(Icons.event),
                       label: Text(
                         _selectedStartDate == null
-                            ? 'Set start date'
+                            ? 'Fijar fecha de inicio'
                             : _formatDate(_selectedStartDate!),
                       ),
                       style: OutlinedButton.styleFrom(
@@ -3072,14 +3040,14 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFieldLabel('Target Completion', required: false),
+                    _buildFieldLabel('Fin previsto', required: false),
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
                       onPressed: () => _selectDate('completion'),
                       icon: const Icon(Icons.calendar_today),
                       label: Text(
                         _selectedCompletionDate == null
-                            ? 'Set target date'
+                            ? 'Fijar fecha prevista'
                             : _formatDate(_selectedCompletionDate!),
                       ),
                       style: OutlinedButton.styleFrom(
@@ -3101,7 +3069,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           const SizedBox(height: 20),
 
           // AI Feedback section (stub)
-          if (!_isEditMode) _buildAiFeedbackSection(),
         ],
       ),
     );
@@ -3126,7 +3093,7 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
               ),
               const SizedBox(width: 8),
               Text(
-                '${_singularTerminology(context)} Summary',
+                'Resumen del ${_singularTerminology(context)}',
                 style: Theme.of(
                   context,
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -3135,30 +3102,29 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
           ),
           const SizedBox(height: 16),
           _buildSummaryRow(
-            'Name',
+            'Nombre',
             _nameController.text.isEmpty ? '—' : _nameController.text,
           ),
-          _buildSummaryRow('Job Type', _selectedJobType?.displayName ?? '—'),
+          _buildSummaryRow('Tipo de proyecto', _selectedJobType?.displayName ?? '—'),
           _buildSummaryRow(
-            'Address',
+            'Dirección',
             _addressController.text.isEmpty ? '—' : _addressController.text,
           ),
-          _buildSummaryRow('Pricing', _selectedPriceType.displayName),
+          _buildSummaryRow('Precios', _selectedPriceType.displayName),
           if (_selectedPriceType == PriceType.fixedPrice &&
               _contractAmountController.text.isNotEmpty)
-            _buildSummaryRow('Contract', '\$${_contractAmountController.text}'),
+            _buildSummaryRow('Contrato', '${_contractAmountController.text} €'),
           if (_budgetController.text.isNotEmpty)
-            _buildSummaryRow('Budget', '\$${_budgetController.text}'),
-          _buildSummaryRow('Status', _selectedStatus.displayName),
+            _buildSummaryRow('Presupuesto', '${_budgetController.text} €'),
+          _buildSummaryRow('Estado', _selectedStatus.displayName),
           if (_selectedStartDate != null)
-            _buildSummaryRow('Start', _formatDate(_selectedStartDate!)),
+            _buildSummaryRow('Inicio', _formatDate(_selectedStartDate!)),
           if (_selectedCompletionDate != null)
-            _buildSummaryRow('Target', _formatDate(_selectedCompletionDate!)),
+            _buildSummaryRow('Objetivo', _formatDate(_selectedCompletionDate!)),
           if (_customFieldValues.isNotEmpty)
             _buildSummaryRow(
-              'Custom',
-              '${_customFieldValues.length} '
-                  'field${_customFieldValues.length == 1 ? '' : 's'} set',
+              'Personalizado',
+              '${_customFieldValues.length} ${_customFieldValues.length == 1 ? 'campo rellenado' : 'campos rellenados'}',
             ),
         ],
       ),
@@ -3192,46 +3158,6 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
     );
   }
 
-  Widget _buildAiFeedbackSection() {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.base),
-      decoration: BoxDecoration(
-        color: AppColors.secondaryDark.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: AppColors.secondaryDark.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.auto_awesome, color: AppColors.secondaryDark),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'AI ${_singularTerminology(context)} Setup',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.secondaryDark,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'After creating your ${_singularTerminology(context).toLowerCase()}, AI can automatically generate phases, tasks, and budget items based on your ${_singularTerminology(context).toLowerCase()} details.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.secondaryDark,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildFieldLabel(
     String label, {
@@ -3247,14 +3173,14 @@ class _ProjectOnboardingWizardState extends State<ProjectOnboardingWizard>
         if (required) ...[
           const SizedBox(width: 4),
           Text(
-            'Required',
+            'Obligatorio',
             style: TextStyle(fontSize: 12, color: AppColors.error),
           ),
         ],
         if (optional && !required) ...[
           const SizedBox(width: 4),
           Text(
-            'Optional',
+            'Opcional',
             style: TextStyle(
               fontSize: 12,
               color: AppColors.textTertiary,
@@ -3352,7 +3278,7 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
                 children: [
                   const Expanded(
                     child: Text(
-                      'Select Customer',
+                      'Seleccionar cliente',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -3364,7 +3290,7 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
                       onPressed: () => Navigator.of(
                         context,
                       ).pop(const _CustomerPickerCleared()),
-                      child: const Text('Clear'),
+                      child: const Text('Borrar'),
                     ),
                 ],
               ),
@@ -3377,7 +3303,7 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
                 autofocus: true,
                 onChanged: (value) => setState(() => _query = value),
                 decoration: InputDecoration(
-                  hintText: 'Search customers',
+                  hintText: 'Buscar clientes',
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _query.isEmpty
                       ? null
@@ -3402,7 +3328,7 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
                     return ListTile(
                       leading: const Icon(Icons.add_circle),
                       title: const Text(
-                        '+ Add New Customer',
+                        '+ Añadir cliente nuevo',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       onTap: () => Navigator.of(
@@ -3432,7 +3358,7 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
                 child: Text(
-                  'No customers match "$_query"',
+                  'Ningún cliente coincide con «$_query»',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
                   ),

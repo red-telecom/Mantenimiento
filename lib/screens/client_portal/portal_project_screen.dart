@@ -177,7 +177,7 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = UserFacingError.uiMessage(e, action: 'load this project');
+          _error = UserFacingError.uiMessage(e, action: 'cargar este proyecto');
           _isLoading = false;
         });
       }
@@ -194,17 +194,17 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
             PortalPreviewScope.appendPreview(context, '/portal/dashboard'),
           ),
         ),
-        title: Text(_project?.name ?? 'Project'),
+        title: Text(_project?.name ?? 'Proyecto'),
         bottom: TabBar(
           controller: _tabController,
           tabs: [
-            const Tab(text: 'Overview'),
-            const Tab(text: 'Activity'),
+            const Tab(text: 'Resumen'),
+            const Tab(text: 'Actividad'),
             Tab(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Documents'),
+                  const Text('Documentos'),
                   if (_pendingDocCount > 0) ...[
                     const SizedBox(width: 6),
                     Container(
@@ -229,14 +229,14 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
                 ],
               ),
             ),
-            const Tab(text: 'Photos'),
-            const Tab(text: 'Messages'),
-            const Tab(text: 'Invoices'),
+            const Tab(text: 'Fotos'),
+            const Tab(text: 'Mensajes'),
+            const Tab(text: 'Facturas'),
             Tab(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Selections'),
+                  const Text('Selecciones'),
                   if (_pendingSelectionCount > 0) ...[
                     const SizedBox(width: 6),
                     Container(
@@ -274,7 +274,7 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 16),
-            Text('Loading project…'),
+            Text('Cargando proyecto…'),
           ],
         ),
       );
@@ -287,9 +287,9 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
           children: [
             const Icon(Icons.error_outline, size: 64, color: AppColors.error),
             const SizedBox(height: 16),
-            Text(_error ?? 'Project not found'),
+            Text(_error ?? 'Proyecto no encontrado'),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: _loadData, child: const Text('Retry')),
+            ElevatedButton(onPressed: _loadData, child: const Text('Reintentar')),
           ],
         ),
       );
@@ -302,7 +302,7 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base, vertical: AppSpacing.sm),
             leading: const Icon(Icons.warning_amber_rounded, color: AppColors.warning),
             content: Text(
-              'Some data could not be loaded: ${_partialErrors.join(', ')}.',
+              'No se han podido cargar algunos datos: ${_partialErrors.join(', ')}.',
             ),
             actions: [
               TextButton(
@@ -310,11 +310,11 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
                   setState(() => _partialErrors.clear());
                   _loadData();
                 },
-                child: const Text('Retry'),
+                child: const Text('Reintentar'),
               ),
               TextButton(
                 onPressed: () => setState(() => _partialErrors.clear()),
-                child: const Text('Dismiss'),
+                child: const Text('Cerrar'),
               ),
             ],
           ),
@@ -380,7 +380,7 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
         Card(
           child: ListTile(
             leading: const Icon(Icons.location_on),
-            title: const Text('Project Address'),
+            title: const Text('Dirección del proyecto'),
             subtitle: Text(_project!.address),
           ),
         ),
@@ -392,21 +392,21 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Portal Summary',
+                  'Resumen del portal',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 const SizedBox(height: 12),
-                _buildSummaryRow('Invoices', _invoices.length.toString()),
-                _buildSummaryRow('Documents', _documents.length.toString()),
-                _buildSummaryRow('Photos', _photos.length.toString()),
+                _buildSummaryRow('Facturas', _invoices.length.toString()),
+                _buildSummaryRow('Documentos', _documents.length.toString()),
+                _buildSummaryRow('Fotos', _photos.length.toString()),
                 if (_project!.startDate != null)
                   _buildSummaryRow(
-                    'Start Date',
+                    'Fecha de inicio',
                     _formatDate(_project!.startDate!),
                   ),
                 if (_project!.targetCompletionDate != null)
                   _buildSummaryRow(
-                    'Target Completion',
+                    'Fin previsto',
                     _formatDate(_project!.targetCompletionDate!),
                   ),
               ],
@@ -442,14 +442,14 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
             SizedBox(height: 16),
             Center(
               child: Text(
-                'No activity yet',
+                'Todavía no hay actividad',
                 style: TextStyle(fontSize: 18, color: AppColors.textSecondary),
               ),
             ),
             SizedBox(height: 8),
             Center(
               child: Text(
-                "Updates will appear here as your project progresses.",
+                "Las novedades aparecerán aquí a medida que avance tu proyecto.",
                 style: TextStyle(color: AppColors.textTertiary),
               ),
             ),
@@ -508,7 +508,7 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
             ),
             const SizedBox(height: 16),
             const Text(
-              'No documents yet',
+              'Todavía no hay documentos',
               style: TextStyle(fontSize: 18, color: AppColors.textSecondary),
             ),
           ],
@@ -583,12 +583,12 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
             ),
             const SizedBox(height: 16),
             const Text(
-              'No photos yet',
+              'Todavía no hay fotos',
               style: TextStyle(fontSize: 18, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 8),
             const Text(
-              'Project photos will appear here',
+              'Las fotos del proyecto aparecerán aquí',
               style: TextStyle(color: AppColors.textTertiary),
             ),
           ],
@@ -658,7 +658,7 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
             ),
             const SizedBox(height: 16),
             const Text(
-              'No invoices for this project',
+              'No hay facturas de este proyecto',
               style: TextStyle(fontSize: 18, color: AppColors.textSecondary),
             ),
           ],
@@ -677,8 +677,8 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
           final statusColor = _getDocStatusColor(invoice);
           final statusLabel = _getDocStatusLabel(invoice);
           final amountDue = _calculateAmountDue(invoice);
-          final dateFormat = DateFormat('MM/dd/yyyy');
-          final currencyFormat = NumberFormat.currency(symbol: '\$');
+          final dateFormat = DateFormat('dd/MM/yyyy');
+          final currencyFormat = NumberFormat.currency(symbol: '€');
           return Card(
             margin: const EdgeInsets.only(bottom: 12),
             child: ListTile(
@@ -691,7 +691,7 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
               ),
               title: Text(invoice.documentNumber ?? ''),
               subtitle: invoice.dueDate != null
-                  ? Text('Due ${dateFormat.format(invoice.dueDate!)}')
+                  ? Text('Vence el ${dateFormat.format(invoice.dueDate!)}')
                   : null,
               trailing: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -743,10 +743,10 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
           children: [
             Icon(Icons.checklist_outlined, size: 64, color: AppColors.textTertiary),
             SizedBox(height: 16),
-            Text('No selections yet',
+            Text('Todavía no hay selecciones',
                 style: TextStyle(fontSize: 18, color: AppColors.textSecondary)),
             SizedBox(height: 8),
-            Text("We'll notify you when there's a choice to make.",
+            Text("Te avisaremos cuando tengas que elegir algo.",
                 style: TextStyle(color: AppColors.textTertiary)),
           ],
         ),
@@ -762,7 +762,7 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
       padding: const EdgeInsets.all(AppSpacing.base),
       children: [
         if (pending.isNotEmpty) ...[
-          const _SectionHeader('Awaiting your choice'),
+          const _SectionHeader('Pendiente de tu elección'),
           for (final s in pending) _PortalSelectionCard(
             selection: s,
             onApprove: (opt) => _approveSelection(s, opt),
@@ -773,7 +773,7 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
           const SizedBox(height: 16),
         ],
         if (decided.isNotEmpty) ...[
-          const _SectionHeader('Decisions'),
+          const _SectionHeader('Decisiones'),
           for (final s in decided) _PortalSelectionCard(
             selection: s,
             onApprove: (_) async {},
@@ -790,19 +790,17 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
   Future<void> _approveSelection(Selection s, SelectionOption opt) async {
     // JobTread parity: capture an e-signature accepting the selection + cost,
     // showing the Selections Price / Allowance Deduction / Added Price breakdown.
-    final money = NumberFormat.simpleCurrency(decimalDigits: 2, name: 'USD');
+    final money = NumberFormat.simpleCurrency(decimalDigits: 2, name: 'EUR');
     final price = opt.totalCost;
     final deduction = price <= s.allowanceAmount ? price : s.allowanceAmount;
     final added = (price - s.allowanceAmount) > 0 ? price - s.allowanceAmount : 0;
-    final breakdown = 'Selections price: ${money.format(price)}\n'
-        'Allowance deduction: -${money.format(deduction)}\n'
-        'Added price: ${money.format(added)}';
+    final breakdown = 'Precio de las selecciones: ${money.format(price)}\nDeducción de la partida asignada: -${money.format(deduction)}\nPrecio añadido: ${money.format(added)}';
 
     final signed = await SignatureDialog.show(
       context,
-      title: 'Approve "${opt.name}"',
+      title: 'Aprobar «${opt.name}»',
       disclaimer:
-          '$breakdown\n\nThe above selection and costs are hereby accepted.',
+          '$breakdown\n\nPor la presente se aceptan la selección y los costes anteriores.',
       requireEmail: false,
       onSign: (name, email, pngBytes) async {
         // 1) Approve (rolls cost into the budget via the atomic RPC).
@@ -826,7 +824,7 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
     await _loadData();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Approved "${opt.name}" for ${s.name}.')),
+        SnackBar(content: Text('Aprobado «${opt.name}» para ${s.name}.')),
       );
     }
   }
@@ -836,8 +834,8 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
   Future<void> _addSignature(Selection s) async {
     await SignatureDialog.show(
       context,
-      title: 'Sign "${s.name}"',
-      disclaimer: 'The above selection and costs are hereby accepted.',
+      title: 'Firmar «${s.name}»',
+      disclaimer: 'Por la presente se aceptan la selección y los costes anteriores.',
       requireEmail: false,
       onSign: (name, email, pngBytes) async {
         try {
@@ -853,7 +851,7 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
     );
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Signature recorded.')));
+          const SnackBar(content: Text('Firma registrada.')));
     }
   }
 
@@ -865,7 +863,7 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(UserFacingError.uiMessage(e,
-              action: 'decline this selection'))),
+              action: 'rechazar esta selección'))),
         );
       }
     }
@@ -907,7 +905,7 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
   }
 
   String _formatDate(DateTime date) {
-    return '${date.month}/${date.day}/${date.year}';
+    return '${date.day}/${date.month}/${date.year}';
   }
 
   Color _getStatusColor(ProjectStatus status) {
@@ -924,12 +922,12 @@ class _PortalProjectScreenState extends State<PortalProjectScreen>
   }
 
   String _getDocStatusLabel(GeneratedDocument doc) {
-    if (doc.paidDate != null) return 'Paid';
+    if (doc.paidDate != null) return 'Pagado';
     if ((doc.status == DocumentStatus.sent ||
             doc.status == DocumentStatus.viewed) &&
         doc.dueDate != null &&
         DateTime.now().isAfter(doc.dueDate!)) {
-      return 'Overdue';
+      return 'Vencido';
     }
     return doc.status.displayName;
   }
@@ -1002,7 +1000,7 @@ class _PortalSelectionCard extends StatefulWidget {
 
 class _PortalSelectionCardState extends State<_PortalSelectionCard> {
   String? _selectedOptionId;
-  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'USD');
+  final _currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
 
   final dynamic _portalService = ServiceLocator.clientPortalService;
   List<SelectionComment> _comments = const [];
@@ -1053,7 +1051,7 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Suggest your own option'),
+        title: const Text('Proponer tu propia opción'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1061,8 +1059,8 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
               controller: nameCtrl,
               autofocus: true,
               decoration: const InputDecoration(
-                  labelText: 'What would you like?',
-                  hintText: 'e.g. Brushed gold faucet'),
+                  labelText: '¿Qué te gustaría?',
+                  hintText: 'p. ej., Roseta óptica de superficie'),
             ),
             const SizedBox(height: 8),
             TextField(
@@ -1070,17 +1068,17 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
               minLines: 1,
               maxLines: 3,
               decoration: const InputDecoration(
-                  labelText: 'Notes / link (optional)'),
+                  labelText: 'Notas / enlace (opcional)'),
             ),
           ],
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+              child: const Text('Cancelar')),
           FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Send to builder')),
+              child: const Text('Enviar a la empresa instaladora')),
         ],
       ),
     );
@@ -1091,12 +1089,12 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
           noteCtrl.text.trim().isEmpty ? null : noteCtrl.text.trim());
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Sent your suggestion to the builder.')));
+            content: Text('Tu propuesta se ha enviado a la empresa instaladora.')));
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Could not send suggestion.')));
+            content: Text('No se ha podido enviar la propuesta.')));
       }
     }
   }
@@ -1117,7 +1115,7 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not send message.')));
+            const SnackBar(content: Text('No se ha podido enviar el mensaje.')));
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -1155,11 +1153,11 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
               ),
             const SizedBox(height: 6),
             Wrap(spacing: 8, runSpacing: 4, children: [
-              _chip('Allowance ${_currency.format(s.allowanceAmount)}'),
+              _chip('Partida asignada: ${_currency.format(s.allowanceAmount)}'),
               if (s.dueDate != null)
-                _chip('Due ${DateFormat.yMMMd().format(s.dueDate!)}'),
+                _chip('Fecha límite: ${DateFormat.yMMMd().format(s.dueDate!)}'),
               if (s.status == SelectionStatus.approved)
-                _chip('Selected ${_currency.format(s.selectedAmount)}',
+                _chip('Seleccionado: ${_currency.format(s.selectedAmount)}',
                     color: SelectionStatus.approved.color),
             ]),
             // Live allowance vs. picked-option difference (pre- and post-approval).
@@ -1188,8 +1186,8 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
                     const SizedBox(width: 3),
                     Text(
                       over
-                          ? '${_currency.format(diff)} over allowance'
-                          : '${_currency.format(-diff)} under allowance',
+                          ? '${_currency.format(diff)} por encima de la partida asignada'
+                          : '${_currency.format(-diff)} por debajo de la partida asignada',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -1211,7 +1209,7 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
                 if ((s.referenceUrl ?? '').isNotEmpty)
                   ActionChip(
                     avatar: const Icon(Icons.link, size: 16),
-                    label: const Text('Reference link',
+                    label: const Text('Enlace de referencia',
                         style: TextStyle(fontSize: 12)),
                     onPressed: () => _openUrl(s.referenceUrl!),
                   ),
@@ -1249,7 +1247,7 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
                           widget.onApprove(opt);
                         },
                   icon: const Icon(Icons.check, size: 18),
-                  label: const Text('Approve choice'),
+                  label: const Text('Aprobar elección'),
                 ),
                 const SizedBox(width: 8),
                 TextButton.icon(
@@ -1259,14 +1257,14 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
                   },
                   icon: const Icon(Icons.close,
                       size: 18, color: AppColors.error),
-                  label: const Text('Decline all',
+                  label: const Text('Rechazar todas',
                       style: TextStyle(color: AppColors.error)),
                 ),
                 const Spacer(),
                 TextButton.icon(
                   onPressed: _suggestOption,
                   icon: const Icon(Icons.lightbulb_outline, size: 18),
-                  label: const Text('Suggest your own'),
+                  label: const Text('Proponer la tuya'),
                 ),
               ]),
             ],
@@ -1277,8 +1275,7 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Approved ${DateFormat.yMMMd().add_jm().format(s.approvedAt!)}'
-                        '${s.approvedByName != null ? " by ${s.approvedByName}" : ""}',
+                        'Aprobado el ${DateFormat.yMMMd().add_jm().format(s.approvedAt!)}${s.approvedByName != null ? ' por ${s.approvedByName}' : ''}',
                         style: const TextStyle(
                             color: AppColors.textTertiary, fontSize: 12),
                       ),
@@ -1287,7 +1284,7 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
                       TextButton.icon(
                         onPressed: widget.onAddSignature,
                         icon: const Icon(Icons.draw_outlined, size: 16),
-                        label: const Text('Add signature'),
+                        label: const Text('Añadir firma'),
                       ),
                   ],
                 ),
@@ -1296,7 +1293,7 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
                 (s.declineReason ?? '').isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text('Reason: ${s.declineReason}',
+                child: Text('Motivo: ${s.declineReason}',
                     style: const TextStyle(
                         color: AppColors.textSecondary, fontSize: 12)),
               ),
@@ -1324,8 +1321,8 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
                 const SizedBox(width: 6),
                 Text(
                   _comments.isEmpty
-                      ? 'Messages'
-                      : 'Messages (${_comments.length})',
+                      ? 'Mensajes'
+                      : 'Mensajes (${_comments.length})',
                   style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       color: AppColors.textSecondary),
@@ -1350,7 +1347,7 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
           else if (_comments.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 6),
-              child: Text('No messages yet. Ask your builder a question.',
+              child: Text('Todavía no hay mensajes. Haz una pregunta a tu empresa instaladora.',
                   style: TextStyle(
                       color: AppColors.textTertiary, fontSize: 13)),
             )
@@ -1397,7 +1394,7 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
                   minLines: 1,
                   maxLines: 3,
                   decoration: const InputDecoration(
-                    hintText: 'Message your builder…',
+                    hintText: 'Escribe a tu empresa instaladora…',
                     isDense: true,
                     border: OutlineInputBorder(),
                   ),
@@ -1408,7 +1405,7 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
               IconButton.filled(
                 onPressed: _sending ? null : _sendComment,
                 icon: const Icon(Icons.send, size: 18),
-                tooltip: 'Send',
+                tooltip: 'Enviar',
               ),
             ],
           ),
@@ -1536,7 +1533,7 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
     if (diff == 0) {
       return const Padding(
         padding: EdgeInsets.only(top: 2),
-        child: Text('On budget',
+        child: Text('Dentro del presupuesto',
             style: TextStyle(
                 fontSize: 11,
                 color: AppColors.textTertiary,
@@ -1555,8 +1552,8 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
           const SizedBox(width: 2),
           Text(
             over
-                ? '${_currency.format(diff)} over'
-                : '${_currency.format(-diff)} under',
+                ? '${_currency.format(diff)} de más'
+                : '${_currency.format(-diff)} de menos',
             style: TextStyle(
                 fontSize: 11, fontWeight: FontWeight.w600, color: color),
           ),
@@ -1626,24 +1623,22 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
         title: Row(children: const [
           Icon(Icons.warning_amber_rounded, color: AppColors.error),
           SizedBox(width: 8),
-          Text('Over allowance'),
+          Text('Supera la partida asignada'),
         ]),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('"${opt.name}" is ${_currency.format(overage)} over your '
-                'allowance for this selection.'),
+            Text('«${opt.name}» supera en ${_currency.format(overage)} tu partida asignada para esta selección.'),
             const SizedBox(height: 12),
-            _overageRow('Allowance', _currency.format(s.allowanceAmount)),
-            _overageRow('Your pick', _currency.format(opt.totalCost)),
+            _overageRow('Partida asignada', _currency.format(s.allowanceAmount)),
+            _overageRow('Tu elección', _currency.format(opt.totalCost)),
             const Divider(height: 16),
-            _overageRow('Difference', '+${_currency.format(overage)}',
+            _overageRow('Diferencia', '+${_currency.format(overage)}',
                 emphasize: true),
             const SizedBox(height: 12),
             const Text(
-              'Approving will add this amount to your project. Your contractor '
-              'may issue a change order for the difference.',
+              'Al aprobar, este importe se sumará a tu proyecto. Es posible que la contrata emita una modificación de contrato por la diferencia.',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
           ],
@@ -1651,10 +1646,10 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Change selection')),
+              child: const Text('Cambiar selección')),
           FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Approve anyway')),
+              child: const Text('Aprobar de todos modos')),
         ],
       ),
     );
@@ -1690,25 +1685,25 @@ class _PortalSelectionCardState extends State<_PortalSelectionCard> {
     return showDialog<String>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Decline this selection'),
+        title: const Text('Rechazar esta selección'),
         content: TextField(
           controller: ctrl,
           decoration: const InputDecoration(
-              labelText: 'Tell us why (optional)',
+              labelText: 'Cuéntanos el motivo (opcional)',
               hintText:
-                  'e.g. "Out of budget" or "Want different options"'),
+                  'p. ej., «Fuera de presupuesto» o «Quiero otras opciones»'),
           autofocus: true,
           maxLines: 3,
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
+              child: const Text('Cancelar')),
           FilledButton(
               onPressed: () => Navigator.pop(context, ctrl.text.trim()),
               style:
                   FilledButton.styleFrom(backgroundColor: AppColors.error),
-              child: const Text('Decline')),
+              child: const Text('Rechazar')),
         ],
       ),
     );
@@ -1724,7 +1719,7 @@ class _ActivityTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final eventType = (event['event_type'] as String?) ?? '';
-    final title = (event['title'] as String?) ?? 'Activity';
+    final title = (event['title'] as String?) ?? 'Actividad';
     final subtitle = (event['subtitle'] as String?)?.trim();
     final actorName = (event['actor_name'] as String?)?.trim();
     final occurredAtRaw = event['occurred_at'] as String?;
@@ -1741,7 +1736,7 @@ class _ActivityTile extends StatelessWidget {
         amount != 0 &&
         (eventType.startsWith('invoice_') ||
             eventType == 'document_payment_completed');
-    final currencyFormat = NumberFormat.currency(symbol: '\$');
+    final currencyFormat = NumberFormat.currency(symbol: '€');
 
     final tappable = (event['ref_id'] != null);
 
@@ -1773,7 +1768,7 @@ class _ActivityTile extends StatelessWidget {
                 [
                   if (occurredAt != null) _formatRelative(occurredAt),
                   if (actorName != null && actorName.isNotEmpty)
-                    'by $actorName',
+                    'por $actorName',
                 ].join(' · '),
                 style: const TextStyle(
                     fontSize: 11, color: AppColors.textTertiary),
@@ -1796,11 +1791,11 @@ class _ActivityTile extends StatelessWidget {
 
   static String _formatRelative(DateTime when) {
     final diff = DateTime.now().difference(when);
-    if (diff.inSeconds < 60) return 'just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
-    return DateFormat('MMM d, y').format(when);
+    if (diff.inSeconds < 60) return 'ahora mismo';
+    if (diff.inMinutes < 60) return 'hace ${diff.inMinutes} min';
+    if (diff.inHours < 24) return 'hace ${diff.inHours} h';
+    if (diff.inDays < 7) return 'hace ${diff.inDays} d';
+    return DateFormat('d MMM y').format(when);
   }
 
   static _EventIconSpec _iconForEvent(String type) {

@@ -52,7 +52,7 @@ class SupabaseTimeEntryService {
       return _toTimeEntry(response);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'fetching time entry'),
+        UserFacingError.operationMessage(e, 'obtener el registro de horas'),
         cause: e,
       );
     }
@@ -146,7 +146,7 @@ class SupabaseTimeEntryService {
       return entry;
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'creating time entry'),
+        UserFacingError.operationMessage(e, 'crear el registro de horas'),
         cause: e,
       );
     }
@@ -180,7 +180,7 @@ class SupabaseTimeEntryService {
           .eq('id', entryId);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'updating time entry'),
+        UserFacingError.operationMessage(e, 'actualizar el registro de horas'),
         cause: e,
       );
     }
@@ -203,7 +203,7 @@ class SupabaseTimeEntryService {
       await _supabase.from('time_entries').delete().eq('id', entryId);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'deleting time entry'),
+        UserFacingError.operationMessage(e, 'eliminar el registro de horas'),
         cause: e,
       );
     }
@@ -257,7 +257,7 @@ class SupabaseTimeEntryService {
       );
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'clocking in'),
+        UserFacingError.operationMessage(e, 'fichar la entrada'),
         cause: e,
       );
     }
@@ -386,7 +386,7 @@ class SupabaseTimeEntryService {
       ));
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'clocking out'),
+        UserFacingError.operationMessage(e, 'fichar la salida'),
         cause: e,
       );
     }
@@ -408,7 +408,7 @@ class SupabaseTimeEntryService {
       return _toTimeEntry(response);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'fetching active entry'),
+        UserFacingError.operationMessage(e, 'obtener el registro activo'),
         cause: e,
       );
     }
@@ -441,7 +441,7 @@ class SupabaseTimeEntryService {
       await _notifyApproversOfSubmittedTimeEntry(entry);
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'submitting time entry'),
+        UserFacingError.operationMessage(e, 'enviar el registro de horas'),
         cause: e,
       );
     }
@@ -476,7 +476,7 @@ class SupabaseTimeEntryService {
               ? (workerRow!['display_name'] as String).trim()
               : ((workerRow?['email'] as String?)?.trim().isNotEmpty == true
                   ? (workerRow!['email'] as String).trim()
-                  : 'A team member');
+                  : 'Un miembro del equipo');
 
       final projectRow = await _supabase
           .from('projects')
@@ -490,10 +490,10 @@ class SupabaseTimeEntryService {
       final normalizedHours =
           totalHours > 0 ? totalHours : entry.totalDuration / 60.0;
       final dateLabel =
-          '${entry.date.month}/${entry.date.day}/${entry.date.year}';
+          '${entry.date.day}/${entry.date.month}/${entry.date.year}';
       final body = projectName.isNotEmpty
-          ? '${normalizedHours.toStringAsFixed(1)}h on $dateLabel for $projectName.'
-          : '${normalizedHours.toStringAsFixed(1)}h on $dateLabel.';
+          ? '${normalizedHours.toStringAsFixed(1)} h el $dateLabel en $projectName.'
+          : '${normalizedHours.toStringAsFixed(1)} h el $dateLabel.';
 
       final notificationService = SupabaseNotificationService();
       for (final recipientId in recipientIds) {
@@ -501,7 +501,7 @@ class SupabaseTimeEntryService {
           userId: recipientId,
           workspaceId: entry.workspaceId,
           type: AppNotificationTypes.timeEntrySubmitted,
-          title: '$workerName submitted time for approval',
+          title: '$workerName ha enviado horas para su aprobación',
           body: body,
           metadata: {
             'target_type': 'time_entry',
@@ -550,7 +550,7 @@ class SupabaseTimeEntryService {
         entry: entry,
         managerId: managerId,
         type: AppNotificationTypes.timeEntryApproved,
-        title: 'Your time entry was approved',
+        title: 'Se ha aprobado tu registro de horas',
       );
 
       // Clear budget service cost cache for the linked budget item
@@ -563,7 +563,7 @@ class SupabaseTimeEntryService {
       }
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'approving time entry'),
+        UserFacingError.operationMessage(e, 'aprobar el registro de horas'),
         cause: e,
       );
     }
@@ -595,12 +595,12 @@ class SupabaseTimeEntryService {
         entry: entry,
         managerId: managerId,
         type: AppNotificationTypes.timeEntryRejected,
-        title: 'Your time entry was rejected',
+        title: 'Se ha rechazado tu registro de horas',
         rejectionReason: reason,
       );
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'rejecting time entry'),
+        UserFacingError.operationMessage(e, 'rechazar el registro de horas'),
         cause: e,
       );
     }
@@ -641,13 +641,13 @@ class SupabaseTimeEntryService {
       final normalizedHours =
           totalHours > 0 ? totalHours : entry.totalDuration / 60.0;
       final dateLabel =
-          '${entry.date.month}/${entry.date.day}/${entry.date.year}';
+          '${entry.date.day}/${entry.date.month}/${entry.date.year}';
       final baseBody = projectName.isNotEmpty
-          ? '${normalizedHours.toStringAsFixed(1)}h on $dateLabel for $projectName.'
-          : '${normalizedHours.toStringAsFixed(1)}h on $dateLabel.';
+          ? '${normalizedHours.toStringAsFixed(1)} h el $dateLabel en $projectName.'
+          : '${normalizedHours.toStringAsFixed(1)} h el $dateLabel.';
       final trimmedReason = rejectionReason?.trim();
       final body = trimmedReason != null && trimmedReason.isNotEmpty
-          ? '$baseBody Reason: $trimmedReason'
+          ? '$baseBody Motivo: $trimmedReason'
           : baseBody;
 
       final notificationService = SupabaseNotificationService();
@@ -770,7 +770,7 @@ class SupabaseTimeEntryService {
       return response.map((row) => _toTimeEntry(row)).toList();
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'fetching time entries'),
+        UserFacingError.operationMessage(e, 'obtener los registros de horas'),
         cause: e,
       );
     }
@@ -813,7 +813,7 @@ class SupabaseTimeEntryService {
       return response.map((row) => _toTimeEntry(row)).toList();
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'fetching payroll entries'),
+        UserFacingError.operationMessage(e, 'obtener los registros de nóminas'),
         cause: e,
       );
     }
@@ -837,7 +837,7 @@ class SupabaseTimeEntryService {
       return response.map((row) => _toTimeEntry(row)).toList();
     } catch (e) {
       throw UserFacingException(
-        UserFacingError.operationMessage(e, 'fetching workspace time entries'),
+        UserFacingError.operationMessage(e, 'obtener los registros de horas del espacio de trabajo'),
         cause: e,
       );
     }
@@ -885,7 +885,7 @@ class SupabaseTimeEntryService {
     );
   }
 
-  /// Get or create the default "Uncategorized Labor" budget item for a project.
+  /// Get or create the default "Mano de obra sin clasificar" budget item for a project.
   Future<String?> _getOrCreateUncategorizedLaborItem(
     String projectId,
     String workspaceId,

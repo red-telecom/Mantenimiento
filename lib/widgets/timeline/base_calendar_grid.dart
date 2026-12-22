@@ -126,14 +126,14 @@ mixin BaseCalendarGrid<T extends StatefulWidget> on State<T> {
     final isMobile = MediaQuery.of(context).size.width < AppBreakpoints.mobile;
 
     const monthNamesFull = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
+      'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+      'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
     ];
     const monthNamesShort = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'ene', 'feb', 'mar', 'abr', 'mayo', 'jun',
+      'jul', 'ago', 'sept', 'oct', 'nov', 'dic',
     ];
-    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const dayNames = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 
     final monthNames = isMobile ? monthNamesShort : monthNamesFull;
     final now = DateTime.now();
@@ -142,7 +142,7 @@ mixin BaseCalendarGrid<T extends StatefulWidget> on State<T> {
     switch (calendarRange) {
       case CalendarRange.day:
         final label =
-            '${dayNames[currentDate.weekday % 7]}, ${monthNames[currentDate.month - 1]} ${currentDate.day}';
+            '${dayNames[currentDate.weekday % 7]}, ${currentDate.day} ${monthNames[currentDate.month - 1]}';
         return isCurrentYear && isMobile
             ? label
             : '$label, ${currentDate.year}';
@@ -153,13 +153,13 @@ mixin BaseCalendarGrid<T extends StatefulWidget> on State<T> {
         final weekEnd = weekStart.add(const Duration(days: 6));
         if (weekStart.month == weekEnd.month) {
           final label =
-              '${monthNames[weekStart.month - 1]} ${weekStart.day} - ${weekEnd.day}';
+              '${weekStart.day} - ${weekEnd.day} ${monthNames[weekStart.month - 1]}';
           return isCurrentYear && isMobile
               ? label
               : '$label, ${weekStart.year}';
         } else {
           final label =
-              '${monthNames[weekStart.month - 1]} ${weekStart.day} - ${monthNames[weekEnd.month - 1]} ${weekEnd.day}';
+              '${weekStart.day} ${monthNames[weekStart.month - 1]} - ${weekEnd.day} ${monthNames[weekEnd.month - 1]}';
           return isCurrentYear && isMobile ? label : '$label, ${weekEnd.year}';
         }
       case CalendarRange.month:
@@ -275,10 +275,10 @@ mixin BaseCalendarGrid<T extends StatefulWidget> on State<T> {
               minHeight: isMobile ? 28 : 36,
             ),
             tooltip: switch (calendarRange) {
-              CalendarRange.day => 'Previous day',
-              CalendarRange.week => 'Previous week',
-              CalendarRange.month => 'Previous month',
-              CalendarRange.year => 'Previous year',
+              CalendarRange.day => 'Día anterior',
+              CalendarRange.week => 'Semana anterior',
+              CalendarRange.month => 'Mes anterior',
+              CalendarRange.year => 'Año anterior',
             },
           ),
           Expanded(
@@ -304,10 +304,10 @@ mixin BaseCalendarGrid<T extends StatefulWidget> on State<T> {
               minHeight: isMobile ? 28 : 36,
             ),
             tooltip: switch (calendarRange) {
-              CalendarRange.day => 'Next day',
-              CalendarRange.week => 'Next week',
-              CalendarRange.month => 'Next month',
-              CalendarRange.year => 'Next year',
+              CalendarRange.day => 'Día siguiente',
+              CalendarRange.week => 'Semana siguiente',
+              CalendarRange.month => 'Mes siguiente',
+              CalendarRange.year => 'Año siguiente',
             },
           ),
           SizedBox(width: isMobile ? 4 : 8),
@@ -316,19 +316,19 @@ mixin BaseCalendarGrid<T extends StatefulWidget> on State<T> {
             segments: [
               ButtonSegment(
                 value: CalendarRange.day,
-                label: Text(isMobile ? 'D' : 'Day'),
+                label: Text(isMobile ? 'D' : 'Día'),
               ),
               ButtonSegment(
                 value: CalendarRange.week,
-                label: Text(isMobile ? 'W' : 'Week'),
+                label: Text(isMobile ? 'W' : 'Semana'),
               ),
               ButtonSegment(
                 value: CalendarRange.month,
-                label: Text(isMobile ? 'M' : 'Month'),
+                label: Text(isMobile ? 'M' : 'Mes'),
               ),
               ButtonSegment(
                 value: CalendarRange.year,
-                label: Text(isMobile ? 'Y' : 'Year'),
+                label: Text(isMobile ? 'Y' : 'Año'),
               ),
             ],
             selected: {calendarRange},
@@ -353,7 +353,7 @@ mixin BaseCalendarGrid<T extends StatefulWidget> on State<T> {
             TextButton.icon(
               onPressed: calendarGoToToday,
               icon: const Icon(Icons.today, size: 18),
-              label: const Text('Today'),
+              label: const Text('Hoy'),
             ),
           ],
         ],
@@ -375,7 +375,7 @@ mixin BaseCalendarGrid<T extends StatefulWidget> on State<T> {
   }
 
   Widget _buildDayHeaders() {
-    const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const dayNames = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
 
     return Container(
       decoration: BoxDecoration(
@@ -646,8 +646,8 @@ mixin BaseCalendarGrid<T extends StatefulWidget> on State<T> {
 
   Widget _buildYearView() {
     const monthNames = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'ene', 'feb', 'mar', 'abr', 'mayo', 'jun',
+      'jul', 'ago', 'sept', 'oct', 'nov', 'dic',
     ];
     const dayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
     final now = DateTime.now();

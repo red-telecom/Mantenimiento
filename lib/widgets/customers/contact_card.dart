@@ -70,7 +70,7 @@ class ContactCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(AppRadius.r12),
                             ),
                             child: Text(
-                              'PRIMARY',
+                              'PRINCIPAL',
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
@@ -153,7 +153,7 @@ class ContactCard extends StatelessWidget {
                     IconButton(
                       icon: const Icon(Icons.phone, size: 20),
                       onPressed: () => _launchPhone(contact.phone!),
-                      tooltip: 'Call',
+                      tooltip: 'Llamada',
                       color: Theme.of(context).colorScheme.primary,
                     ),
                   if (contact.mobilePhone != null &&
@@ -161,21 +161,21 @@ class ContactCard extends StatelessWidget {
                     IconButton(
                       icon: const Icon(Icons.phone_android, size: 20),
                       onPressed: () => _launchPhone(contact.mobilePhone!),
-                      tooltip: 'Call cell',
+                      tooltip: 'Llamar al móvil',
                       color: Theme.of(context).colorScheme.primary,
                     ),
                   if (contact.email != null && contact.email!.isNotEmpty)
                     IconButton(
                       icon: const Icon(Icons.email, size: 20),
                       onPressed: () => _launchEmail(contact.email!),
-                      tooltip: 'Email',
+                      tooltip: 'Correo',
                       color: Theme.of(context).colorScheme.primary,
                     ),
                   if (onDelete != null && !contact.isPrimary)
                     IconButton(
                       icon: const Icon(Icons.delete, size: 20),
                       onPressed: onDelete,
-                      tooltip: 'Delete',
+                      tooltip: 'Eliminar',
                       color: Colors.red,
                     ),
                 ],

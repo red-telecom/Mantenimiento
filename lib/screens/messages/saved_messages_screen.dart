@@ -19,12 +19,12 @@ class SavedMessagesScreen extends StatelessWidget {
 
     if (userId == null || workspaceId == null || workspaceId.isEmpty) {
       return const Scaffold(
-        body: Center(child: Text('Sign in to see saved messages.')),
+        body: Center(child: Text('Inicia sesión para ver los mensajes guardados.')),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Saved messages')),
+      appBar: AppBar(title: const Text('Mensajes guardados')),
       body: StreamBuilder<List<SavedMessage>>(
         stream: ServiceLocator.messageService.streamSavedMessages(
           userId: userId,
@@ -67,7 +67,7 @@ class SavedMessagesScreen extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
-                          'Note: ${s.note!}',
+                          'Nota: ${s.note!}',
                           style: TextStyle(
                             fontSize: 12,
                             fontStyle: FontStyle.italic,
@@ -78,7 +78,7 @@ class SavedMessagesScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        'Saved ${DateFormat.yMMMd().add_jm().format(s.savedAt)}',
+                        'Guardado el ${DateFormat.yMMMd().add_jm().format(s.savedAt)}',
                         style: TextStyle(
                           fontSize: 11,
                           color: Theme.of(context)
@@ -91,7 +91,7 @@ class SavedMessagesScreen extends StatelessWidget {
                 ),
                 trailing: IconButton(
                   icon: const Icon(Icons.bookmark, size: 20),
-                  tooltip: 'Remove from saved',
+                  tooltip: 'Quitar de guardados',
                   onPressed: () {
                     ServiceLocator.messageService.removeBookmark(
                       messageId: s.message.id,
@@ -128,13 +128,12 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No saved messages',
+              'No hay mensajes guardados',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             Text(
-              'Long-press any message and choose "Save for later" '
-              'to keep it here for quick reference.',
+              'Mantén pulsado cualquier mensaje y elige «Guardar para más tarde» para tenerlo aquí a mano.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,

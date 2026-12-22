@@ -32,7 +32,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
     final result = await showFormPopup<Map<String, dynamic>>(
       context,
       icon: Icons.construction,
-      title: 'Create New Skill',
+      title: 'Crear nueva competencia',
       width: 480,
       builder: (popupContext, scrollController) => StatefulBuilder(
         builder: (context, setDialogState) => Column(
@@ -46,22 +46,22 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     StackedField(
-                      label: 'Skill Name',
+                      label: 'Nombre de la competencia',
                       child: TextField(
                         controller: nameController,
                         decoration: const InputDecoration(
-                          hintText: 'e.g., Electrical, Plumbing',
+                          hintText: 'p. ej., Electricidad, Fusión de fibra',
                         ),
                         autofocus: true,
                       ),
                     ),
                     const SizedBox(height: 16),
                     StackedField(
-                      label: 'Description (Optional)',
+                      label: 'Descripción (opcional)',
                       child: TextField(
                         controller: descriptionController,
                         decoration: const InputDecoration(
-                          hintText: 'Describe this skill',
+                          hintText: 'Describe esta competencia',
                         ),
                         maxLines: 2,
                       ),
@@ -127,7 +127,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                   });
                 }
               },
-              submitLabel: 'Create',
+              submitLabel: 'Crear',
             ),
           ],
         ),
@@ -151,7 +151,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
 
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Skill created successfully')),
+              const SnackBar(content: Text('Competencia creada')),
             );
           }
         } catch (e) {
@@ -159,7 +159,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  UserFacingError.uiMessage(e, action: 'creating skill'),
+                  UserFacingError.uiMessage(e, action: 'crear la competencia'),
                 ),
               ),
             );
@@ -179,7 +179,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
     final result = await showFormPopup<Map<String, dynamic>>(
       context,
       icon: Icons.edit,
-      title: 'Edit Skill',
+      title: 'Editar competencia',
       width: 480,
       builder: (popupContext, scrollController) => StatefulBuilder(
         builder: (context, setDialogState) => Column(
@@ -193,7 +193,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     StackedField(
-                      label: 'Skill Name',
+                      label: 'Nombre de la competencia',
                       child: TextField(
                         controller: nameController,
                         decoration: const InputDecoration(),
@@ -201,7 +201,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                     ),
                     const SizedBox(height: 16),
                     StackedField(
-                      label: 'Description (Optional)',
+                      label: 'Descripción (opcional)',
                       child: TextField(
                         controller: descriptionController,
                         decoration: const InputDecoration(),
@@ -269,7 +269,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                   });
                 }
               },
-              submitLabel: 'Save',
+              submitLabel: 'Guardar',
             ),
           ],
         ),
@@ -289,7 +289,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Skill updated successfully')),
+            const SnackBar(content: Text('Competencia actualizada')),
           );
         }
       } catch (e) {
@@ -297,7 +297,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'updating skill'),
+                UserFacingError.uiMessage(e, action: 'actualizar la competencia'),
               ),
             ),
           );
@@ -319,17 +319,16 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Skill'),
+        title: const Text('Eliminar competencia'),
         content: Text(
           totalUsage > 0
-              ? 'This skill is assigned to ${usage['members']} team member(s) and ${usage['tasks']} task(s). '
-                    'Are you sure you want to delete it? It will be removed from all members and tasks.'
-              : 'Are you sure you want to delete this skill?',
+              ? 'Esta competencia está asignada a ${usage['members']} miembros del equipo y ${usage['tasks']} tareas. ¿Seguro que quieres eliminarla? Se quitará de todos los miembros y tareas.'
+              : '¿Seguro que quieres eliminar esta competencia?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
@@ -337,7 +336,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -349,7 +348,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Skill deleted successfully')),
+            const SnackBar(content: Text('Competencia eliminada')),
           );
         }
       } catch (e) {
@@ -357,7 +356,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'deleting skill'),
+                UserFacingError.uiMessage(e, action: 'eliminar la competencia'),
               ),
             ),
           );
@@ -375,19 +374,18 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Add Default Skills'),
+        title: const Text('Añadir competencias predeterminadas'),
         content: const Text(
-          'This will add common construction skills: Electrical, Plumbing, HVAC, Carpentry, Drywall, Painting, Roofing, and Concrete.\n\n'
-          'Existing skills with the same names will not be affected.',
+          'Se añadirán competencias habituales de construcción: electricidad, fontanería, climatización, carpintería, pladur, pintura, cubiertas y hormigón.\n\nLas competencias existentes con el mismo nombre no se verán afectadas.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Add Skills'),
+            child: const Text('Añadir competencias'),
           ),
         ],
       ),
@@ -399,7 +397,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Default skills added successfully')),
+            const SnackBar(content: Text('Competencias predeterminadas añadidas')),
           );
         }
       } catch (e) {
@@ -407,7 +405,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                UserFacingError.uiMessage(e, action: 'adding default skills'),
+                UserFacingError.uiMessage(e, action: 'añadir las competencias predeterminadas'),
               ),
             ),
           );
@@ -423,9 +421,9 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
 
     if (workspaceId == null) {
       if (widget.embedded) {
-        return const Center(child: Text('No workspace found'));
+        return const Center(child: Text('No se ha encontrado ningún espacio de trabajo'));
       }
-      return const Scaffold(body: Center(child: Text('No workspace found')));
+      return const Scaffold(body: Center(child: Text('No se ha encontrado ningún espacio de trabajo')));
     }
 
     final body = _buildSkillsList(workspaceId);
@@ -447,7 +445,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Manage workspace skills',
+                        'Gestionar las competencias del espacio de trabajo',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
@@ -456,7 +454,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Create skills for team members and task requirements.',
+                        'Crea competencias para los miembros del equipo y los requisitos de las tareas.',
                         style: TextStyle(color: ChromeColors.of(context).scaffoldTextSecondary),
                       ),
                     ],
@@ -469,12 +467,12 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                     OutlinedButton.icon(
                       onPressed: _seedDefaultSkills,
                       icon: const Icon(Icons.auto_fix_high),
-                      label: const Text('Add Default Skills'),
+                      label: const Text('Añadir competencias predeterminadas'),
                     ),
                     FilledButton.icon(
                       onPressed: _showCreateSkillDialog,
                       icon: const Icon(Icons.add),
-                      label: const Text('New Skill'),
+                      label: const Text('Nueva competencia'),
                     ),
                   ],
                 ),
@@ -489,7 +487,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manage Skills'),
+        title: const Text('Gestionar competencias'),
         actions: [
           PopupMenuButton<String>(
             onSelected: (value) {
@@ -504,7 +502,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                   children: [
                     Icon(Icons.auto_fix_high),
                     SizedBox(width: 8),
-                    Text('Add Default Skills'),
+                    Text('Añadir competencias predeterminadas'),
                   ],
                 ),
               ),
@@ -516,7 +514,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showCreateSkillDialog,
         icon: const Icon(Icons.add),
-        label: const Text('New Skill'),
+        label: const Text('Nueva competencia'),
       ),
     );
   }
@@ -539,7 +537,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                 Text(
                   UserFacingError.uiMessage(
                     snapshot.error,
-                    action: 'load data',
+                    action: 'cargar los datos',
                   ),
                 ),
               ],
@@ -562,7 +560,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'No skills yet',
+                  'Todavía no hay competencias',
                   style: TextStyle(
                     fontSize: 18,
                     color: chrome.scaffoldText,
@@ -570,14 +568,14 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Create skills to track team member expertise',
+                  'Crea competencias para registrar la especialización de los miembros del equipo',
                   style: TextStyle(color: chrome.scaffoldTextSecondary),
                 ),
                 const SizedBox(height: 24),
                 OutlinedButton.icon(
                   onPressed: _seedDefaultSkills,
                   icon: const Icon(Icons.auto_fix_high),
-                  label: const Text('Add Default Skills'),
+                  label: const Text('Añadir competencias predeterminadas'),
                 ),
               ],
             ),
@@ -611,7 +609,7 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                               (snapshot.data!['members'] ?? 0) +
                               (snapshot.data!['tasks'] ?? 0);
                           return Chip(
-                            label: Text('$total uses'),
+                            label: Text('$total usos'),
                             backgroundColor: AppColors.cardBorder,
                           );
                         }
@@ -622,13 +620,13 @@ class _SkillsManagementScreenState extends State<SkillsManagementScreen> {
                     IconButton(
                       icon: const Icon(Icons.edit),
                       onPressed: () => _showEditSkillDialog(skill),
-                      tooltip: 'Edit skill',
+                      tooltip: 'Editar competencia',
                     ),
                     IconButton(
                       icon: const Icon(Icons.delete),
                       color: AppColors.error,
                       onPressed: () => _deleteSkill(skill),
-                      tooltip: 'Delete skill',
+                      tooltip: 'Eliminar competencia',
                     ),
                   ],
                 ),

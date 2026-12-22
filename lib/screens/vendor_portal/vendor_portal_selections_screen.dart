@@ -21,7 +21,7 @@ class VendorPortalSelectionsScreen extends StatefulWidget {
 class _VendorPortalSelectionsScreenState
     extends State<VendorPortalSelectionsScreen> {
   final _service = ServiceLocator.vendorPortalService;
-  final _money = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'USD');
+  final _money = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
   bool _loading = true;
   String? _error;
   List<Map<String, dynamic>> _rows = [];

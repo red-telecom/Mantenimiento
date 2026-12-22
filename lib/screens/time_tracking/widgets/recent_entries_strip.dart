@@ -136,9 +136,9 @@ class _EntryRow extends StatelessWidget {
     final theme = Theme.of(context);
     final dayFmt = DateFormat('E').format(entry.date).toUpperCase();
     final projectName = projectNames[entry.projectId] ?? 'Project';
-    final clockInFmt = DateFormat('h:mm a').format(entry.clockIn);
+    final clockInFmt = DateFormat('HH:mm').format(entry.clockIn);
     final clockOutFmt = entry.clockOut != null
-        ? DateFormat('h:mm a').format(entry.clockOut!)
+        ? DateFormat('HH:mm').format(entry.clockOut!)
         : 'ongoing';
     final timeRange = '$clockInFmt – $clockOutFmt';
     final duration = entry.clockOut == null

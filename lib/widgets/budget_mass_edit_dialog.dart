@@ -265,7 +265,7 @@ class _BudgetMassEditDialogState extends State<_BudgetMassEditDialog> {
                         inputFormatters: NumericInput.quantity,
                         decoration: InputDecoration(
                           hintText: 'Enter unit cost',
-                          prefixText: '\$ ',
+                          prefixText: '€ ',
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
@@ -298,7 +298,7 @@ class _BudgetMassEditDialogState extends State<_BudgetMassEditDialog> {
                         inputFormatters: NumericInput.quantity,
                         decoration: InputDecoration(
                           hintText: 'Enter unit price',
-                          prefixText: '\$ ',
+                          prefixText: '€ ',
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),

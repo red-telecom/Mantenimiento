@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/subcontract.dart';
 import '../service_locator.dart';
+import '../../utils/currency_utils.dart';
 
 class SupabaseSubcontractService {
   SupabaseSubcontractService();
@@ -252,7 +253,7 @@ class SupabaseSubcontractService {
         .select()
         .single();
     final sc = Subcontract.fromRow(Map<String, dynamic>.from(row));
-    await _addHistory(sc.id, workspaceId, 'created', message: 'Subcontract created');
+    await _addHistory(sc.id, workspaceId, 'created', message: 'Subcontrato creado');
     return sc;
   }
 
@@ -300,9 +301,7 @@ class SupabaseSubcontractService {
       (row['workspace_id'] ?? '') as String,
       'payment_recorded',
       message:
-          'Payment recorded: \$${amount.toStringAsFixed(2)}'
-          '${method != null && method.isNotEmpty ? ' via $method' : ''}'
-          '${reference != null && reference.isNotEmpty ? ' (ref $reference)' : ''}',
+          'Pago registrado: ${importe(amount)}${method != null && method.isNotEmpty ? ' mediante $method' : ''}${reference != null && reference.isNotEmpty ? ' (ref. $reference)' : ''}',
     );
   }
 
@@ -339,7 +338,7 @@ class SupabaseSubcontractService {
       await _budgetRecompute(budgetItemId);
     }
     await _addHistory(subcontractId, workspaceId, 'item_added',
-        message: 'Added item: $description');
+        message: 'Artículo añadido: $description');
     return SubcontractItem.fromRow(Map<String, dynamic>.from(row));
   }
 
@@ -422,7 +421,7 @@ class SupabaseSubcontractService {
         .select()
         .single();
     await _addHistory(subcontractId, workspaceId, 'signed',
-        message: '$role signed by $signerName', actorName: signerName);
+        message: 'Firmado por $signerName como $role', actorName: signerName);
     return SubcontractSignature.fromRow(Map<String, dynamic>.from(row));
   }
 

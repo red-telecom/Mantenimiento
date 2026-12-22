@@ -19,7 +19,6 @@ import '../../utils/project_terminology.dart';
 import '../../widgets/price_type_badge.dart';
 import '../../widgets/project_form_popup.dart';
 import '../../widgets/projects/save_as_template_dialog.dart';
-import '../ai/ai_project_setup_wizard.dart';
 import 'compact_progress_bar.dart';
 import 'project_picker_tile.dart';
 
@@ -601,7 +600,7 @@ class _ProjectHeaderState extends State<ProjectHeader> {
                     const SizedBox(width: 8),
                   ],
                   _wrapFilterTap(
-                    tooltip: 'Filter by ${widget.project.status.displayName}',
+                    tooltip: 'Filtrar por ${widget.project.status.displayName}',
                     onTap: () => _openFilteredDropdown(
                       status: widget.project.status,
                     ),
@@ -611,7 +610,7 @@ class _ProjectHeaderState extends State<ProjectHeader> {
                   if (widget.project.jobType != null) ...[
                     _wrapFilterTap(
                       tooltip:
-                          'Filter by ${widget.project.jobType!.displayName}',
+                          'Filtrar por ${widget.project.jobType!.displayName}',
                       onTap: () => _openFilteredDropdown(
                         jobType: widget.project.jobType,
                       ),
@@ -653,7 +652,7 @@ class _ProjectHeaderState extends State<ProjectHeader> {
                   ],
                   _wrapFilterTap(
                     tooltip:
-                        'Filter by ${widget.project.priceType.displayName}',
+                        'Filtrar por ${widget.project.priceType.displayName}',
                     onTap: () => _openFilteredDropdown(
                       priceType: widget.project.priceType,
                     ),
@@ -700,33 +699,19 @@ class _ProjectHeaderState extends State<ProjectHeader> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          icon: Icon(Icons.auto_awesome,
-              size: iconSize, color: AppColors.secondaryDark),
-          onPressed: () {
-            showAiProjectSetupWizard(
-              context,
-              project: widget.project,
-              workspaceId: widget.project.workspaceId,
-            );
-          },
-          tooltip: 'AI Setup Wizard',
-          visualDensity: density,
-          constraints: constraints,
-        ),
         if (authProvider.canEditProjects)
           IconButton(
             icon: Icon(Icons.edit, size: iconSize, color: chrome.text),
             onPressed: () {
               showProjectFormPopup(context, projectId: widget.project.id);
             },
-            tooltip: 'Edit $singular',
+            tooltip: 'Editar $singular',
             visualDensity: density,
             constraints: constraints,
           ),
         PopupMenuButton<String>(
           icon: Icon(Icons.more_vert, size: iconSize, color: chrome.text),
-          tooltip: 'More actions',
+          tooltip: 'Más acciones',
           padding: isCompact ? const EdgeInsets.all(2) : EdgeInsets.zero,
           onSelected: (value) => _onMenuAction(context, value),
           itemBuilder: (context) => [
@@ -736,7 +721,7 @@ class _ProjectHeaderState extends State<ProjectHeader> {
                 children: [
                   Icon(Icons.bookmark_add, size: 18),
                   SizedBox(width: 12),
-                  Text('Save as Template'),
+                  Text('Guardar como plantilla'),
                 ],
               ),
             ),
@@ -746,7 +731,7 @@ class _ProjectHeaderState extends State<ProjectHeader> {
                 children: [
                   const Icon(Icons.copy, size: 18),
                   const SizedBox(width: 12),
-                  Text('Duplicate $singular'),
+                  Text('Duplicar $singular'),
                 ],
               ),
             ),
@@ -758,7 +743,7 @@ class _ProjectHeaderState extends State<ProjectHeader> {
                   children: [
                     Icon(Icons.pause_circle_outline, size: 18),
                     SizedBox(width: 12),
-                    Text('Put On Hold'),
+                    Text('Poner en pausa'),
                   ],
                 ),
               ),
@@ -769,7 +754,7 @@ class _ProjectHeaderState extends State<ProjectHeader> {
                   children: [
                     const Icon(Icons.check_circle_outline, size: 18),
                     const SizedBox(width: 12),
-                    Text('Close $singular'),
+                    Text('Cerrar $singular'),
                   ],
                 ),
               ),
@@ -780,7 +765,7 @@ class _ProjectHeaderState extends State<ProjectHeader> {
                   children: [
                     const Icon(Icons.block, size: 18),
                     const SizedBox(width: 12),
-                    Text('Cancel $singular'),
+                    Text('Cancelar $singular'),
                   ],
                 ),
               ),
@@ -793,7 +778,7 @@ class _ProjectHeaderState extends State<ProjectHeader> {
                     Icon(Icons.delete_outline,
                         size: 18, color: Colors.red.shade700),
                     const SizedBox(width: 12),
-                    Text('Delete $singular',
+                    Text('Eliminar $singular',
                         style: TextStyle(color: Colors.red.shade700)),
                   ],
                 ),
@@ -823,7 +808,7 @@ class _ProjectHeaderState extends State<ProjectHeader> {
           final newProject = await projectService.duplicateProject(project.id);
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('$singular duplicated')),
+              SnackBar(content: Text('$singular duplicado')),
             );
             context.go('/projects/${newProject.id}');
           }
@@ -832,51 +817,51 @@ class _ProjectHeaderState extends State<ProjectHeader> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                   content: Text(
-                      'Failed to duplicate ${singular.toLowerCase()}: $e')),
+                      'No se ha podido duplicar el ${singular.toLowerCase()}: $e')),
             );
           }
         }
       case 'on_hold':
         await _confirmStatusChange(
           context,
-          title: 'Put On Hold',
-          message: 'Are you sure you want to put "${project.name}" on hold?',
+          title: 'Poner en pausa',
+          message: '¿Seguro que quieres poner en pausa «${project.name}»?',
           action: () => projectService.updateProject(
             projectId: project.id,
             status: ProjectStatus.onHold,
           ),
-          successMessage: '$singular put on hold',
+          successMessage: '$singular puesto en pausa',
         );
       case 'close':
         await _confirmStatusChange(
           context,
-          title: 'Close $singular',
-          message: 'Are you sure you want to close "${project.name}"?',
+          title: 'Cerrar $singular',
+          message: '¿Seguro que quieres cerrar «${project.name}»?',
           action: () => projectService.updateProject(
             projectId: project.id,
             status: ProjectStatus.complete,
           ),
-          successMessage: '$singular closed',
+          successMessage: '$singular cerrado',
         );
       case 'cancel':
         await _confirmStatusChange(
           context,
-          title: 'Cancel $singular',
-          message: 'Are you sure you want to cancel "${project.name}"?',
+          title: 'Cancelar $singular',
+          message: '¿Seguro que quieres cancelar «${project.name}»?',
           action: () => projectService.updateProject(
             projectId: project.id,
             status: ProjectStatus.canceled,
           ),
-          successMessage: '$singular canceled',
+          successMessage: '$singular cancelado',
         );
       case 'delete':
         await _confirmStatusChange(
           context,
-          title: 'Delete $singular',
+          title: 'Eliminar $singular',
           message:
-              'Are you sure you want to permanently delete "${project.name}"? This action cannot be undone.',
+              '¿Seguro que quieres eliminar definitivamente «${project.name}»? Esta acción no se puede deshacer.',
           action: () => projectService.deleteProject(project.id),
-          successMessage: '$singular deleted',
+          successMessage: '$singular eliminado',
           isDestructive: true,
           navigateAway: true,
         );
@@ -900,7 +885,7 @@ class _ProjectHeaderState extends State<ProjectHeader> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
@@ -1033,7 +1018,7 @@ class _ProjectDropdownState extends State<_ProjectDropdown> {
                           vertical: AppSpacing.xl,
                         ),
                         child: Text(
-                          'No matching projects',
+                          'Ningún proyecto coincide',
                           style: TextStyle(color: chrome.text),
                           textAlign: TextAlign.center,
                         ),
@@ -1119,7 +1104,7 @@ class _FilterHeader extends StatelessWidget {
               minimumSize: const Size(0, 28),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: const Text('Show all'),
+            child: const Text('Mostrar todo'),
           ),
         ],
       ),

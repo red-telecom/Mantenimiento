@@ -298,7 +298,7 @@ class _CrewRow extends StatelessWidget {
         ? _fmtHours(entry.totalDuration / 60.0)
         : _elapsed(entry.clockIn);
     final clockIn = entry.clockOut == null
-        ? 'Since ${DateFormat('h:mm a').format(entry.clockIn)}'
+        ? 'Since ${DateFormat('HH:mm').format(entry.clockIn)}'
         : '';
 
     return InkWell(

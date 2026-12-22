@@ -49,7 +49,7 @@ class _FileActivityFeedState extends State<FileActivityFeed> {
       stream: _eventService.streamForFile(widget.fileAttachmentId),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _errorBox('Could not load activity: ${snapshot.error}');
+          return _errorBox('No se ha podido cargar la actividad: ${snapshot.error}');
         }
         final events = snapshot.data ?? const <FileEvent>[];
         final filtered = _filter == null
@@ -68,7 +68,7 @@ class _FileActivityFeedState extends State<FileActivityFeed> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'Activity',
+                  'Actividad',
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
@@ -92,11 +92,11 @@ class _FileActivityFeedState extends State<FileActivityFeed> {
               spacing: 6,
               runSpacing: 6,
               children: [
-                _chip('All', null),
-                _chip('Edits', FileEventCategory.uploadsAndEdits),
-                _chip('Comments', FileEventCategory.comments),
-                _chip('Markup', FileEventCategory.markup),
-                _chip('Sharing', FileEventCategory.sharing),
+                _chip('Todas', null),
+                _chip('Ediciones', FileEventCategory.uploadsAndEdits),
+                _chip('Comentarios', FileEventCategory.comments),
+                _chip('Anotaciones', FileEventCategory.markup),
+                _chip('Uso compartido', FileEventCategory.sharing),
               ],
             ),
             const SizedBox(height: 10),
@@ -105,8 +105,8 @@ class _FileActivityFeedState extends State<FileActivityFeed> {
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 child: Text(
                   events.isEmpty
-                      ? 'No activity recorded yet.'
-                      : 'No events in this category.',
+                      ? 'Todavía no hay actividad registrada.'
+                      : 'No hay eventos en esta categoría.',
                   style: TextStyle(
                     color: AppColors.textTertiary,
                     fontSize: 12,
@@ -134,7 +134,7 @@ class _FileActivityFeedState extends State<FileActivityFeed> {
 
   Widget _buildRow(FileEvent event) {
     final actor = event.actorId == null ? null : _userCache[event.actorId];
-    final actorName = actor?.displayName ?? actor?.email ?? 'Someone';
+    final actorName = actor?.displayName ?? actor?.email ?? 'Alguien';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Row(
@@ -233,46 +233,46 @@ class _FileActivityFeedState extends State<FileActivityFeed> {
     final p = event.payload;
     switch (event.action) {
       case FileEventAction.uploaded:
-        return 'uploaded this file';
+        return 'subió este archivo';
       case FileEventAction.renamed:
         final to = p['to'];
-        return to == null ? 'renamed this file' : 'renamed this file to "$to"';
+        return to == null ? 'cambió el nombre de este archivo' : 'cambió el nombre de este archivo a «$to»';
       case FileEventAction.described:
-        return 'updated the description';
+        return 'actualizó la descripción';
       case FileEventAction.moved:
-        return 'moved this file to a different folder';
+        return 'movió este archivo a otra carpeta';
       case FileEventAction.taggedAdded:
-        return 'added a tag';
+        return 'añadió una etiqueta';
       case FileEventAction.taggedRemoved:
-        return 'removed a tag';
+        return 'quitó una etiqueta';
       case FileEventAction.deleted:
-        return 'deleted this file';
+        return 'eliminó este archivo';
       case FileEventAction.commented:
         final excerpt = p['excerpt'];
         return excerpt == null ? 'commented' : 'commented: "$excerpt"';
       case FileEventAction.markedUp:
         final count = p['shape_count'];
         return count == null
-            ? 'added markup'
-            : 'added markup ($count shape${count == 1 ? '' : 's'})';
+            ? 'añadió anotaciones'
+            : 'añadió anotaciones ($count ${count == 1 ? 'forma' : 'formas'})';
       case FileEventAction.revertedMarkup:
-        return 'reverted markup to the original';
+        return 'restauró las anotaciones al original';
       case FileEventAction.shared:
-        return 'shared this file';
+        return 'compartió este archivo';
       case FileEventAction.downloaded:
-        return 'downloaded this file';
+        return 'descargó este archivo';
       case FileEventAction.unknown:
-        return 'took an action';
+        return 'realizó una acción';
     }
   }
 
   String _formatTime(DateTime dt) {
     final now = DateTime.now();
     final diff = now.difference(dt);
-    if (diff.inMinutes < 1) return 'just now';
-    if (diff.inHours < 1) return '${diff.inMinutes}m ago';
-    if (diff.inDays < 1) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
+    if (diff.inMinutes < 1) return 'ahora mismo';
+    if (diff.inHours < 1) return 'hace ${diff.inMinutes} min';
+    if (diff.inDays < 1) return 'hace ${diff.inHours} h';
+    if (diff.inDays < 7) return 'hace ${diff.inDays} d';
     final local = dt.toLocal();
     final y = local.year.toString().padLeft(4, '0');
     final m = local.month.toString().padLeft(2, '0');

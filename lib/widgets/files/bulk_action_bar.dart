@@ -37,11 +37,11 @@ class BulkActionBar extends StatelessWidget {
               children: [
                 IconButton(
                   icon: const Icon(Icons.close),
-                  tooltip: 'Clear selection',
+                  tooltip: 'Borrar selección',
                   onPressed: onClear,
                 ),
                 Text(
-                  tightCount ? '$selectedCount' : '$selectedCount selected',
+                  tightCount ? '$selectedCount' : '$selectedCount seleccionados',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(width: 8),
@@ -55,25 +55,25 @@ class BulkActionBar extends StatelessWidget {
                         if (onMove != null)
                           _BulkActionButton(
                             icon: Icons.drive_file_move,
-                            label: 'Move',
+                            label: 'Mover',
                             onTap: onMove!,
                           ),
                         if (onAddTag != null)
                           _BulkActionButton(
                             icon: Icons.label_outline,
-                            label: 'Add tag',
+                            label: 'Añadir etiqueta',
                             onTap: onAddTag!,
                           ),
                         if (onRemoveTag != null)
                           _BulkActionButton(
                             icon: Icons.label_off,
-                            label: 'Remove tag',
+                            label: 'Quitar etiqueta',
                             onTap: onRemoveTag!,
                           ),
                         if (onDelete != null)
                           _BulkActionButton(
                             icon: Icons.delete_outline,
-                            label: 'Delete',
+                            label: 'Eliminar',
                             onTap: onDelete!,
                             color: AppColors.error,
                           ),

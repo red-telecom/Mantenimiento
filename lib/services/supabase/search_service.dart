@@ -4,6 +4,7 @@ import '../../models/task.dart';
 import '../../models/customer.dart';
 import '../../utils/address_formatter.dart';
 import '../../utils/project_terminology.dart';
+import '../../utils/etiquetas.dart';
 
 /// Represents a search result from any entity type
 class SearchResult {
@@ -136,8 +137,6 @@ class SupabaseSearchService {
         () => _searchVendors(queryLower, workspaceId, limit: perType));
     add(SearchResultType.document,
         () => _searchDocuments(queryLower, workspaceId, limit: perType));
-    add(SearchResultType.opportunity,
-        () => _searchOpportunities(queryLower, workspaceId, limit: perType));
     add(SearchResultType.asset,
         () => _searchAssets(queryLower, workspaceId, limit: perType));
     add(SearchResultType.catalogItem,
@@ -276,7 +275,7 @@ class SupabaseSearchService {
               .inFilter('id', projectIds.toList());
           for (final row in projectResponse) {
             projectNames[row['id'] as String] =
-                row['name'] as String? ?? 'Unknown Project';
+                row['name'] as String? ?? 'Proyecto desconocido';
           }
         } catch (_) {}
       }
@@ -288,7 +287,7 @@ class SupabaseSearchService {
             id: task.id,
             title: task.title,
             subtitle: task.description ??
-                (task.isComplete ? 'Completed' : 'In Progress'),
+                (task.isComplete ? 'Terminado' : 'En curso'),
             type: SearchResultType.task,
             parentId: task.projectId,
             parentName: projectNames[task.projectId],
@@ -315,7 +314,7 @@ class SupabaseSearchService {
       const select = '''
         *,
         customer_contacts(name, email, phone, is_primary, is_active)
-      ''';
+''';
 
       // Two bounded queries instead of fetching a wide slice of the table and
       // filtering in Dart: (A) matches on the customer's own columns, and
@@ -472,33 +471,6 @@ class SupabaseSearchService {
     );
   }
 
-  Future<List<SearchResult>> _searchOpportunities(
-    String query,
-    String workspaceId, {
-    int limit = 5,
-  }) {
-    return _searchSimple(
-      table: 'opportunities',
-      select: 'id, name, description, source, stage, updated_at',
-      searchColumns: const ['name', 'description', 'source'],
-      query: query,
-      workspaceId: workspaceId,
-      limit: limit,
-      map: (row) {
-        final name = _stringValue(row['name']);
-        if (name.isEmpty) return null;
-        final stage = _stringValue(row['stage']);
-        final source = _stringValue(row['source']);
-        return SearchResult(
-          id: row['id'] as String,
-          title: name,
-          subtitle: stage.isNotEmpty ? stage : (source.isEmpty ? null : source),
-          type: SearchResultType.opportunity,
-          metadata: {'stage': row['stage']},
-        );
-      },
-    );
-  }
 
   Future<List<SearchResult>> _searchAssets(
     String query,
@@ -691,15 +663,8 @@ class SupabaseSearchService {
   /// Turn a stored document_type (snake_case or camelCase) into a label, e.g.
   /// `purchase_order` / `purchaseOrder` -> "Purchase Order".
   String _documentTypeLabel(String raw) {
-    if (raw.isEmpty) return 'Document';
-    final spaced = raw
-        .replaceAll('_', ' ')
-        .replaceAllMapped(RegExp(r'([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}');
-    return spaced
-        .split(' ')
-        .where((w) => w.isNotEmpty)
-        .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
-        .join(' ');
+    if (raw.isEmpty) return 'Documento';
+    return etiqueta(raw);
   }
 
   /// Detect the intent of a search query
@@ -735,21 +700,21 @@ class SupabaseSearchService {
 
   bool _isQuestion(String query) {
     final questionStarters = [
-      'what',
-      'when',
-      'where',
-      'who',
-      'why',
-      'how',
-      'is there',
-      'are there',
-      'do we',
-      'can i',
-      'show me',
-      'find',
-      'list',
-      'get',
-      'tell me',
+      'qué',
+      'cuándo',
+      'dónde',
+      'quién',
+      'por qué',
+      'cómo',
+      'cuánto',
+      'hay',
+      'existen',
+      'tenemos',
+      'puedo',
+      'muéstrame',
+      'busca',
+      'lista',
+      'dime',
     ];
 
     for (final starter in questionStarters) {
@@ -760,7 +725,7 @@ class SupabaseSearchService {
   }
 
   bool _isNavigationIntent(String query) {
-    final navKeywords = ['go to', 'open', 'navigate to', 'show', 'view'];
+    final navKeywords = ['ir a', 'abrir', 'navegar a', 'mostrar', 'ver '];
     for (final keyword in navKeywords) {
       if (query.startsWith(keyword)) return true;
     }
@@ -825,98 +790,17 @@ class SupabaseSearchService {
 
     // Remove navigation keywords
     var target = query
-        .replaceAll('go to', '')
-        .replaceAll('open', '')
-        .replaceAll('navigate to', '')
-        .replaceAll('show', '')
-        .replaceAll('view', '')
+        .replaceAll('ir a', '')
+        .replaceAll('abrir', '')
+        .replaceAll('navegar a', '')
+        .replaceAll('mostrar', '')
+        .replaceAll('ver ', '')
         .trim();
 
     params['target'] = target;
     return params;
   }
 
-  /// Get AI-powered suggestions based on query
-  List<SearchResult> getAiSuggestions(String query, SearchIntent intent,
-      {String projectTerminology = 'Projects'}) {
-    final suggestions = <SearchResult>[];
-    final queryLower = query.toLowerCase();
-    final singular = singularProjectTerminology(projectTerminology);
-
-    // Add contextual AI suggestions based on intent
-    if (intent.type == SearchIntentType.question) {
-      suggestions.add(
-        SearchResult(
-          id: 'ai_answer',
-          title: 'Ask AI: "$query"',
-          subtitle: 'Get an AI-powered answer',
-          type: SearchResultType.aiSuggestion,
-          metadata: {'action': 'ask_ai', 'query': query},
-        ),
-      );
-    }
-
-    // Suggest creating entities
-    if (queryLower.contains('create') ||
-        queryLower.contains('new') ||
-        queryLower.contains('add')) {
-      if (queryLower.contains('task')) {
-        suggestions.add(
-          SearchResult(
-            id: 'ai_create_task',
-            title: 'Create new task',
-            subtitle: 'AI will help you create a task',
-            type: SearchResultType.aiSuggestion,
-            metadata: {'action': 'create_task'},
-          ),
-        );
-      }
-      if (queryLower.contains('project')) {
-        suggestions.add(
-          SearchResult(
-            id: 'ai_create_project',
-            title: 'Create new ${singular.toLowerCase()}',
-            subtitle: 'Start a new ${singular.toLowerCase()}',
-            type: SearchResultType.aiSuggestion,
-            metadata: {'action': 'create_project'},
-          ),
-        );
-      }
-    }
-
-    // Suggest analytics/reports for question patterns
-    if (queryLower.contains('how many') ||
-        queryLower.contains('total') ||
-        queryLower.contains('count')) {
-      suggestions.add(
-        SearchResult(
-          id: 'ai_analytics',
-          title: 'View Analytics',
-          subtitle: 'See detailed reports and metrics',
-          type: SearchResultType.aiSuggestion,
-          metadata: {'action': 'analytics'},
-        ),
-      );
-    }
-
-    // Suggest overdue tasks
-    if (queryLower.contains('overdue') ||
-        queryLower.contains('late') ||
-        queryLower.contains('behind')) {
-      suggestions.add(
-        SearchResult(
-          id: 'ai_overdue',
-          title: 'Show overdue items',
-          subtitle:
-              'View all overdue tasks and ${projectTerminology.toLowerCase()}',
-          type: SearchResultType.aiSuggestion,
-          metadata: {'action': 'show_overdue'},
-        ),
-      );
-    }
-
-    return suggestions;
-  }
 
   // Helper methods to convert Supabase format to Firestore format
 

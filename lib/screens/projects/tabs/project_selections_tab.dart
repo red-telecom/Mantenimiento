@@ -61,7 +61,7 @@ class _ProjectSelectionsTabState extends State<ProjectSelectionsTab> {
       ServiceLocator.selectionService.watchByProject(widget.project.id);
 
   final _currency =
-      NumberFormat.simpleCurrency(decimalDigits: 0, name: 'USD');
+      NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
   final _dateFmt = DateFormat.MMMd();
 
   bool _groupByArea = false; // false = status kanban, true = area-grouped
@@ -1242,7 +1242,7 @@ class _CreateSelectionContentState extends State<_CreateSelectionContent> {
                           decimal: true),
                       decoration: const InputDecoration(
                           labelText: 'Allowance amount',
-                          prefixText: '\$',
+                          prefixText: '€',
                           hintText: '0'),
                     ),
                   ),
@@ -1941,7 +1941,7 @@ class _SelectionEditorSheetState extends State<_SelectionEditorSheet> {
           autofocus: true,
           keyboardType:
               const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(prefixText: '\$', hintText: '0'),
+          decoration: const InputDecoration(prefixText: '€', hintText: '0'),
         ),
         actions: [
           TextButton(
@@ -2645,7 +2645,7 @@ class _OptionContentState extends State<_OptionContent> {
                     child: TextField(
                         controller: _cost,
                         decoration: const InputDecoration(
-                            labelText: 'Unit cost', prefixText: '\$'),
+                            labelText: 'Unit cost', prefixText: '€'),
                         keyboardType: const TextInputType.numberWithOptions(
                             decimal: true)),
                   ),
@@ -2956,7 +2956,7 @@ class _BudgetLinePickerDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'USD');
+    final currency = NumberFormat.simpleCurrency(decimalDigits: 0, name: 'EUR');
     final projectTermLower = singularProjectTerminology(
       context.watch<WorkspaceProvider>().projectTerminology,
     ).toLowerCase();
@@ -3181,7 +3181,7 @@ class _SelectionsSummaryDialog extends StatelessWidget {
     final doc = pw.Document();
     doc.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.letter,
+        pageFormat: PdfPageFormat.a4,
         build: (ctx) => [
           pw.Header(level: 0, text: 'Selections Summary'),
           pw.Table.fromTextArray(

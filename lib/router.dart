@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'config/beta_signup_config.dart';
+import 'config/modulos.dart';
 import 'models/file_folder.dart';
 import 'models/generated_document.dart';
 
@@ -176,7 +177,7 @@ class AppRouter {
                 const Icon(Icons.link_off, size: 48, color: Colors.grey),
                 const SizedBox(height: 16),
                 const Text(
-                  'Page not found',
+                  'Página no encontrada',
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
@@ -187,7 +188,7 @@ class AppRouter {
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: () => GoRouter.of(context).go('/'),
-                  child: const Text('Go to Dashboard'),
+                  child: const Text('Ir al panel'),
                 ),
               ],
             ),
@@ -195,6 +196,7 @@ class AppRouter {
         );
       },
       redirect: (context, state) {
+        if (rutaOculta(state.uri.path)) return '/';
         final bool isLoggedIn = authService.currentUser != null;
         final isAuthRoute =
             state.matchedLocation == '/login' ||
@@ -450,7 +452,7 @@ class AppRouter {
           path: '/welcome',
           builder: (context, state) {
             final workspaceName =
-                state.uri.queryParameters['workspace'] ?? 'your workspace';
+                state.uri.queryParameters['workspace'] ?? 'tu espacio de trabajo';
             return _selectable(
                 MemberWelcomeScreen(workspaceName: workspaceName));
           },
@@ -820,7 +822,6 @@ class AppRouter {
                 final taskId = state.uri.queryParameters['taskId'];
                 final taskView = state.uri.queryParameters['taskView'];
                 final taskMetric = state.uri.queryParameters['taskMetric'];
-                final aiSetup = state.uri.queryParameters['aiSetup'] == 'true';
                 return NoTransitionPage(
                   child: ProjectDetailScreen(
                     projectId: id,
@@ -828,7 +829,6 @@ class AppRouter {
                     initialTaskId: taskId,
                     initialTaskView: taskView,
                     initialTaskMetric: taskMetric,
-                    showAiSetup: aiSetup,
                   ),
                 );
               },

@@ -111,7 +111,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save note: $e')),
+          SnackBar(content: Text('No se ha podido guardar la nota: $e')),
         );
       }
     } finally {
@@ -121,7 +121,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
 
   Future<void> _editNote(ProjectNote note) async {
     final draft = await _showNoteEditor(
-      title: 'Edit note',
+      title: 'Editar nota',
       initialContent: note.content,
       initialTag: note.tag,
     );
@@ -136,7 +136,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to update note: $e')),
+          SnackBar(content: Text('No se ha podido actualizar la nota: $e')),
         );
       }
     }
@@ -146,7 +146,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Delete note?'),
+        title: const Text('¿Eliminar la nota?'),
         content: Text(
           note.content,
           maxLines: 3,
@@ -155,12 +155,12 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: const Text(
-              'Delete',
+              'Eliminar',
               style: TextStyle(color: AppColors.error),
             ),
           ),
@@ -174,7 +174,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to delete note: $e')),
+          SnackBar(content: Text('No se ha podido eliminar la nota: $e')),
         );
       }
     }
@@ -185,10 +185,10 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
     if (callback == null) return;
 
     final result = await _showTextEditor(
-      title: widget.permanentNoteTitle ?? 'Overview note',
+      title: widget.permanentNoteTitle ?? 'Nota de resumen',
       hintText:
           widget.permanentNoteHintText ??
-          'Add a persistent note for this record.',
+          'Añade una nota permanente a este registro.',
       initialValue: _permanentNoteValue,
     );
     if (result == null) return;
@@ -201,7 +201,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to save overview note: $e')),
+        SnackBar(content: Text('No se ha podido guardar la nota de resumen: $e')),
       );
     } finally {
       if (mounted) setState(() => _savingPermanentNote = false);
@@ -218,7 +218,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
       final wsData =
           await _workspaceService.getWorkspace(widget.workspaceId).first;
       if (wsData == null) {
-        throw Exception('Workspace not found');
+        throw Exception('Espacio de trabajo no encontrado');
       }
       final workspace = Workspace.fromJson(wsData, widget.workspaceId);
 
@@ -244,7 +244,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to export notes: $e')),
+          SnackBar(content: Text('No se han podido exportar las notas: $e')),
         );
       }
     } finally {
@@ -278,7 +278,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
                     minLines: 3,
                     autofocus: true,
                     decoration: const InputDecoration(
-                      hintText: 'Add a note…',
+                      hintText: 'Añadir una nota…',
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -288,7 +288,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
                     runSpacing: 8,
                     children: [
                       ChoiceChip(
-                        label: const Text('No tag'),
+                        label: const Text('Sin etiqueta'),
                         selected: selectedTag == null,
                         onSelected: (_) => setDialogState(() => selectedTag = null),
                       ),
@@ -309,7 +309,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: const Text('Cancelar'),
             ),
             FilledButton(
               onPressed: () {
@@ -320,7 +320,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
                   _NoteDraft(content: content, tag: selectedTag),
                 );
               },
-              child: const Text('Save'),
+              child: const Text('Guardar'),
             ),
           ],
         ),
@@ -358,7 +358,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () {
@@ -367,7 +367,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
                 _TextEditResult(value: _normalizeText(controller.text)),
               );
             },
-            child: const Text('Save'),
+            child: const Text('Guardar'),
           ),
         ],
       ),
@@ -430,8 +430,8 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
                       const SizedBox(height: 16),
                       Text(
                         _filterTag != null
-                            ? 'No "$_filterTag" notes'
-                            : 'No notes yet',
+                            ? 'No hay notas de «$_filterTag»'
+                            : 'Aún no hay notas',
                         style: TextStyle(
                           fontSize: 18,
                           color: AppColors.textSecondary,
@@ -439,7 +439,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Add observations, instructions, or updates above.',
+                        'Añade arriba observaciones, instrucciones o novedades.',
                         style: TextStyle(color: AppColors.textTertiary),
                         textAlign: TextAlign.center,
                       ),
@@ -474,9 +474,9 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
   }
 
   Widget _buildPermanentNoteSection() {
-    final title = widget.permanentNoteTitle ?? 'Overview note';
+    final title = widget.permanentNoteTitle ?? 'Nota de resumen';
     final hintText =
-        widget.permanentNoteHintText ?? 'Add a persistent note for this record.';
+        widget.permanentNoteHintText ?? 'Añade una nota permanente a este registro.';
     final canEdit = widget.onSavePermanentNote != null;
 
     return Padding(
@@ -514,14 +514,14 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.edit_outlined, size: 16),
-                    label: Text(_permanentNoteValue == null ? 'Add' : 'Edit'),
+                    label: Text(_permanentNoteValue == null ? 'Añadir' : 'Editar'),
                   ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
               _permanentNoteValue ??
-                  'No overview note yet. Use this for standing context that should stay visible.',
+                  'Aún no hay nota de resumen. Úsala para el contexto fijo que deba estar siempre visible.',
               style: TextStyle(
                 fontSize: 14,
                 color: _permanentNoteValue == null
@@ -559,7 +559,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
             keyboardType: TextInputType.multiline,
             textInputAction: TextInputAction.newline,
             decoration: InputDecoration(
-              hintText: 'Add a note…',
+              hintText: 'Añadir una nota…',
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
@@ -597,7 +597,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text('Add'),
+                    : const Text('Añadir'),
               ),
             ],
           ),
@@ -613,7 +613,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
       child: Row(
         children: [
           PopupMenuButton<String?>(
-            tooltip: 'Filter notes',
+            tooltip: 'Filtrar notas',
             icon: Icon(
               hasFilter ? Icons.filter_alt : Icons.filter_alt_outlined,
               color: hasFilter
@@ -625,7 +625,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
               CheckedPopupMenuItem<String?>(
                 value: null,
                 checked: _filterTag == null,
-                child: const Text('All'),
+                child: const Text('Todas'),
               ),
               ...ProjectNote.availableTags.map((tag) {
                 return CheckedPopupMenuItem<String?>(
@@ -645,7 +645,7 @@ class _EntityNotesTabState extends State<EntityNotesTab> {
             ),
           const Spacer(),
           IconButton(
-            tooltip: 'Export notes to PDF',
+            tooltip: 'Exportar notas a PDF',
             onPressed: (_exportingPdf || _latestNotes.isEmpty)
                 ? null
                 : _exportToPdf,
@@ -694,7 +694,7 @@ class _NoteCard extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      DateFormat('MMM d, y · h:mm a').format(note.createdAt),
+                      DateFormat('d MMM y · HH:mm').format(note.createdAt),
                       style: const TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,
@@ -723,7 +723,7 @@ class _NoteCard extends StatelessWidget {
               ),
               if (canManage)
                 PopupMenuButton<_NoteAction>(
-                  tooltip: 'Note actions',
+                  tooltip: 'Acciones de la nota',
                   icon: const Icon(Icons.more_horiz, size: 18),
                   onSelected: (action) {
                     switch (action) {
@@ -740,7 +740,7 @@ class _NoteCard extends StatelessWidget {
                         dense: true,
                         contentPadding: EdgeInsets.zero,
                         leading: Icon(Icons.edit_outlined, size: 18),
-                        title: Text('Edit'),
+                        title: Text('Editar'),
                       ),
                     ),
                     PopupMenuItem(
@@ -749,7 +749,7 @@ class _NoteCard extends StatelessWidget {
                         dense: true,
                         contentPadding: EdgeInsets.zero,
                         leading: Icon(Icons.delete_outline, size: 18),
-                        title: Text('Delete'),
+                        title: Text('Eliminar'),
                       ),
                     ),
                   ],
@@ -773,7 +773,7 @@ class _NoteCard extends StatelessWidget {
               ),
               if (note.isEdited)
                 const Text(
-                  'Edited',
+                  'Editada',
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textTertiary,

@@ -112,45 +112,45 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
     ),
     const TableColumnSchema(
       id: 'customer_name',
-      label: 'Customer',
-      tooltip: 'Customer Name',
+      label: 'Cliente',
+      tooltip: 'Nombre del cliente',
       defaultWidth: 140,
       minWidth: 80,
       maxWidth: 300,
     ),
     const TableColumnSchema(
       id: 'job_number',
-      label: 'Job #',
-      tooltip: 'Job Number',
+      label: 'N.º de trabajo',
+      tooltip: 'Número de trabajo',
       defaultWidth: 90,
       minWidth: 60,
       maxWidth: 160,
     ),
     const TableColumnSchema(
       id: 'job_address',
-      label: 'Address',
-      tooltip: 'Job Address',
+      label: 'Dirección',
+      tooltip: 'Dirección del trabajo',
       defaultWidth: 160,
       minWidth: 80,
       maxWidth: 360,
     ),
     const TableColumnSchema(
       id: 'status',
-      label: 'Status',
+      label: 'Estado',
       defaultWidth: 116,
       minWidth: 90,
       maxWidth: 220,
     ),
     const TableColumnSchema(
       id: 'due_date',
-      label: 'Due date',
+      label: 'Fecha límite',
       defaultWidth: 96,
       minWidth: 80,
       maxWidth: 180,
     ),
     const TableColumnSchema(
       id: 'assignee',
-      label: 'Assignee',
+      label: 'Responsable',
       defaultWidth: 62,
       minWidth: 56,
       maxWidth: 180,
@@ -158,7 +158,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
     const TableColumnSchema(
       id: 'notes',
       icon: Icons.sticky_note_2_outlined,
-      tooltip: 'Notes',
+      tooltip: 'Notas',
       defaultWidth: 34,
       minWidth: 30,
       maxWidth: 120,
@@ -439,14 +439,14 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
                 id: 'project',
                 label: context.watch<WorkspaceProvider>().projectTerminology,
               ),
-            (id: 'customer_name', label: 'Customer Name'),
-            (id: 'job_number', label: 'Job #'),
-            (id: 'job_address', label: 'Job Address'),
-            (id: 'status', label: 'Status'),
-            (id: 'due_date', label: 'Due Date'),
-            (id: 'assignee', label: 'Assignee'),
-            (id: 'notes', label: 'Notes'),
-            (id: 'progress', label: 'Progress'),
+            (id: 'customer_name', label: 'Nombre del cliente'),
+            (id: 'job_number', label: 'N.º de trabajo'),
+            (id: 'job_address', label: 'Dirección del trabajo'),
+            (id: 'status', label: 'Estado'),
+            (id: 'due_date', label: 'Fecha límite'),
+            (id: 'assignee', label: 'Responsable'),
+            (id: 'notes', label: 'Notas'),
+            (id: 'progress', label: 'Progreso'),
           ],
           onToggleColumn: _toggleColumnVisibility,
           onExport: _handleExport,
@@ -490,27 +490,27 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
               items: const [
                 DropdownMenuItem(
                   value: GroupBy.phase,
-                  child: Text('Group by Phase'),
+                  child: Text('Agrupar por fase'),
                 ),
                 DropdownMenuItem(
                   value: GroupBy.status,
-                  child: Text('Group by Status'),
+                  child: Text('Agrupar por estado'),
                 ),
                 DropdownMenuItem(
                   value: GroupBy.priority,
-                  child: Text('Group by Priority'),
+                  child: Text('Agrupar por prioridad'),
                 ),
                 DropdownMenuItem(
                   value: GroupBy.assignee,
-                  child: Text('Group by Assignee'),
+                  child: Text('Agrupar por responsable'),
                 ),
                 DropdownMenuItem(
                   value: GroupBy.property,
-                  child: Text('Group by Property'),
+                  child: Text('Agrupar por inmueble'),
                 ),
                 DropdownMenuItem(
                   value: GroupBy.none,
-                  child: Text('No Grouping'),
+                  child: Text('Sin agrupar'),
                 ),
               ],
               onChanged: (value) {
@@ -529,7 +529,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
           if (widget.externalAllExpanded == null)
             ViewIconButton(
               icon: _allExpanded ? Icons.unfold_less : Icons.unfold_more,
-              tooltip: _allExpanded ? 'Collapse all' : 'Expand all',
+              tooltip: _allExpanded ? 'Contraer todo' : 'Expandir todo',
               isSelected: false,
               onTap: () {
                 setState(() {
@@ -548,14 +548,14 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
                       children: [
                         Expanded(
                           child: AppSearchBar(
-                            hintText: 'Search tasks…',
+                            hintText: 'Buscar tareas…',
                             height: 36,
                             onChanged: (q) => setState(() => _searchQuery = q),
                           ),
                         ),
                         IconButton(
                           icon: const Icon(Icons.close, size: 20),
-                          tooltip: 'Close search',
+                          tooltip: 'Cerrar búsqueda',
                           onPressed: () => setState(() {
                             _searchExpanded = false;
                             _searchQuery = '';
@@ -569,13 +569,13 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
                   )
                 : ViewIconButton(
                     icon: Icons.search,
-                    tooltip: 'Search tasks',
+                    tooltip: 'Buscar tareas',
                     isSelected: false,
                     onTap: () => setState(() => _searchExpanded = true),
                   ),
           if (!widget.hideToolbarMyTasksFilter)
             ChoiceChip(
-              label: Text(_showMyTasks ? 'My Tasks' : 'All Tasks'),
+              label: Text(_showMyTasks ? 'Mis tareas' : 'Todas las tareas'),
               selected: _showMyTasks,
               onSelected: (v) => setState(() => _myTasksManualOverride = v),
               visualDensity: VisualDensity.compact,
@@ -587,7 +587,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
             ),
           if (!widget.hideToolbarHideDone)
             Tooltip(
-              message: _hideDone ? 'Done tasks hidden' : 'Showing done tasks',
+              message: _hideDone ? 'Tareas terminadas ocultas' : 'Mostrando tareas terminadas',
               child: InkWell(
                 onTap: () => setState(() => _hideDoneInternal = !_hideDone),
                 borderRadius: BorderRadius.circular(999),
@@ -639,7 +639,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
               borderRadius: BorderRadius.circular(AppRadius.r12),
             ),
             child: Text(
-              '${_selectedTaskIds.length} selected',
+              '${_selectedTaskIds.length} seleccionadas',
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
@@ -653,7 +653,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
             child: FilledButton.icon(
               onPressed: _handleMassEdit,
               icon: const Icon(Icons.edit_outlined, size: 14),
-              label: const Text('Edit', style: TextStyle(fontSize: 12)),
+              label: const Text('Editar', style: TextStyle(fontSize: 12)),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                 minimumSize: Size.zero,
@@ -667,7 +667,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
             child: FilledButton.icon(
               onPressed: _handleMassDelete,
               icon: const Icon(Icons.delete_outline, size: 14),
-              label: const Text('Delete', style: TextStyle(fontSize: 12)),
+              label: const Text('Eliminar', style: TextStyle(fontSize: 12)),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.error,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
@@ -685,7 +685,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
               icon: const Icon(Icons.close, size: 14),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
-              tooltip: 'Clear selection',
+              tooltip: 'Borrar selección',
               color: AppColors.secondary,
             ),
           ),
@@ -707,7 +707,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       child: Row(
         children: [
           Text(
-            'Location:',
+            'Ubicación:',
             style: TextStyle(
               fontSize: 13,
               color: chrome.text,
@@ -730,7 +730,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
               items: [
                 const DropdownMenuItem<String?>(
                   value: null,
-                  child: Text('All'),
+                  child: Text('Todas'),
                 ),
                 ...properties.map((p) {
                   final label = p.name.isNotEmpty
@@ -752,7 +752,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
             IconButton(
               icon: Icon(Icons.clear, size: 16, color: chrome.text),
               onPressed: () => setState(() => _internalPropertyFilterId = null),
-              tooltip: 'Clear location filter',
+              tooltip: 'Quitar filtro de ubicación',
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
               visualDensity: VisualDensity.compact,
@@ -872,7 +872,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
 
     if (ungrouped.isNotEmpty) {
       if (sections.isNotEmpty) {
-        items.add(_MobileListItem.plainHeader('Other', AppColors.textTertiary));
+        items.add(_MobileListItem.plainHeader('Otros', AppColors.textTertiary));
       }
       for (final t in ungrouped) {
         items.add(_MobileListItem.task(t));
@@ -908,7 +908,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
             Icon(Icons.search_off, size: 48, color: AppColors.textTertiary),
             const SizedBox(height: 12),
             Text(
-              'No tasks match your filters',
+              'Ninguna tarea coincide con los filtros',
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
@@ -917,7 +917,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Try adjusting your search or filters',
+              'Prueba a cambiar la búsqueda o los filtros',
               style: TextStyle(
                 fontSize: 12,
                 color: ChromeColors.of(context).scaffoldTextSecondary,
@@ -929,9 +929,9 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
     }
     return ZeroItemsActionEmptyState(
       icon: Icons.task_alt_outlined,
-      title: 'No tasks yet',
-      subtitle: 'Create your first task to start tracking work',
-      ctaLabel: 'Create Task',
+      title: 'Aún no hay tareas',
+      subtitle: 'Crea tu primera tarea para empezar a hacer seguimiento del trabajo',
+      ctaLabel: 'Crear tarea',
       onTap: () {
         if (widget.projectId != null) {
           showTaskFormPopup(context, projectId: widget.projectId!);
@@ -939,7 +939,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       },
       // null → ZeroItemsActionEmptyState derives 'Click "Create Task" to
       // begin' from ctaLabel; only override when there is no project context.
-      hintText: widget.projectId != null ? null : 'Open a project to add tasks',
+      hintText: widget.projectId != null ? null : 'Abre un proyecto para añadir tareas',
     );
   }
 
@@ -1142,10 +1142,10 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
           groupable,
           keyOf: (t) => t.status,
           labels: {
-            'not_started': 'Not Started',
-            'working_on_it': 'Working on it',
-            'stuck': 'Stuck',
-            'done': 'Done',
+            'not_started': 'Sin empezar',
+            'working_on_it': 'En ello',
+            'stuck': 'Atascada',
+            'done': 'Terminada',
           },
           colors: {
             'not_started': AppColors.textTertiary,
@@ -1161,9 +1161,9 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
           groupable,
           keyOf: (t) => t.priority,
           labels: {
-            'high': 'High Priority',
-            'medium': 'Medium Priority',
-            'low': 'Low Priority',
+            'high': 'Prioridad alta',
+            'medium': 'Prioridad media',
+            'low': 'Prioridad baja',
           },
           colors: {
             'high': AppColors.error,
@@ -1181,7 +1181,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
         return [
           _MobileGroupData(
             groupId: 'all',
-            title: 'All Tasks',
+            title: 'Todas las tareas',
             color: AppColors.textTertiary,
             tasks: _sortedMobileTasks(groupable),
           ),
@@ -1222,7 +1222,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       result.add(
         _MobileGroupData(
           groupId: '${idPrefix}_other',
-          title: 'Other',
+          title: 'Otros',
           color: AppColors.textTertiary,
           tasks: _sortedMobileTasks(extraTasks),
         ),
@@ -1264,7 +1264,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       result.add(
         _MobileGroupData(
           groupId: 'assignee_$unassignedKey',
-          title: 'Unassigned',
+          title: 'Sin asignar',
           color: AppColors.textTertiary,
           tasks: _sortedMobileTasks(grouped[unassignedKey]!),
         ),
@@ -1299,7 +1299,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       result.add(
         _MobileGroupData(
           groupId: 'property_$noPropertyKey',
-          title: 'No Property',
+          title: 'Sin inmueble',
           color: AppColors.textTertiary,
           tasks: _sortedMobileTasks(grouped[noPropertyKey]!),
         ),
@@ -1419,7 +1419,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
               ),
               const SizedBox(height: 12),
               SelectableText(
-                UserFacingError.uiMessage(snapshot.error, action: 'load data'),
+                UserFacingError.uiMessage(snapshot.error, action: 'cargar los datos'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurface,
@@ -1433,7 +1433,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
                   final raw = snapshot.error.toString();
                   final clipped = raw.length > 200 ? '${raw.substring(0, 200)}…' : raw;
                   return Text(
-                    'Details: $clipped',
+                    'Detalles: $clipped',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
@@ -1575,7 +1575,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
             TaskGroup(
               key: const ValueKey('ungrouped_empty'),
               groupId: 'ungrouped',
-              title: 'Ungrouped',
+              title: 'Sin grupo',
               groupColor: AppColors.textTertiary,
               tasks: const <Task>[],
               allTasks: const <Task>[],
@@ -1620,7 +1620,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
         itemBuilder: (context, index) {
           if (index < groupsToRender.length) return groupsToRender[index];
           return TableAddItemGroupRow(
-            onAddItem: () => _createTask('New Task'),
+            onAddItem: () => _createTask('Tarea nueva'),
             onAddGroup: _createPhaseGroup,
           );
         },
@@ -1770,10 +1770,10 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
           expansionStates: expansionStates,
           keyExtractor: (t) => t.status,
           labels: {
-            'not_started': 'Not Started',
-            'working_on_it': 'Working on it',
-            'stuck': 'Stuck',
-            'done': 'Done',
+            'not_started': 'Sin empezar',
+            'working_on_it': 'En ello',
+            'stuck': 'Atascada',
+            'done': 'Terminada',
           },
           colors: {
             'not_started': AppColors.textTertiary,
@@ -1792,9 +1792,9 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
           expansionStates: expansionStates,
           keyExtractor: (t) => t.priority,
           labels: {
-            'high': 'High Priority',
-            'medium': 'Medium Priority',
-            'low': 'Low Priority',
+            'high': 'Prioridad alta',
+            'medium': 'Prioridad media',
+            'low': 'Prioridad baja',
           },
           colors: {
             'high': AppColors.error,
@@ -2007,7 +2007,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
         TaskGroup(
           key: const ValueKey(groupId),
           groupId: groupId,
-          title: 'Ungrouped',
+          title: 'Sin grupo',
           groupColor: AppColors.textTertiary,
           tasks: ungrouped,
           allTasks: tasks,
@@ -2154,11 +2154,11 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
   String _metricFilterLabel(TaskMetricFilter metric) {
     switch (metric) {
       case TaskMetricFilter.open:
-        return 'Open';
+        return 'Abierto';
       case TaskMetricFilter.overdue:
-        return 'Overdue';
+        return 'Vencido';
       case TaskMetricFilter.dueToday:
-        return 'Due Today';
+        return 'Para hoy';
     }
   }
 
@@ -2241,7 +2241,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to assign phase tasks: $e')),
+        SnackBar(content: Text('No se han podido asignar las tareas de la fase: $e')),
       );
     }
   }
@@ -2345,7 +2345,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
         TaskGroup(
           key: const ValueKey(groupId),
           groupId: groupId,
-          title: 'Other',
+          title: 'Otros',
           groupColor: AppColors.textTertiary,
           tasks: otherTasks,
           allTasks: tasks,
@@ -2424,7 +2424,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
             ? TaskGroup(
                 key: ValueKey(groupId),
                 groupId: groupId,
-                title: 'Unassigned',
+                title: 'Sin asignar',
                 groupColor: AppColors.textTertiary,
                 tasks: entry.value,
                 allTasks: tasks,
@@ -2546,7 +2546,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       final isExpanded = _isSearchActive
           ? true
           : (_groupExpansionStates[groupId] ?? _allExpanded);
-      final label = key == noPropertyKey ? 'No Property' : key;
+      final label = key == noPropertyKey ? 'Sin inmueble' : key;
 
       return TaskGroup(
         key: ValueKey(groupId),
@@ -2835,7 +2835,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('This grouped task has no subtasks to ungroup'),
+            content: Text('Esta tarea agrupada no tiene subtareas que desagrupar'),
           ),
         );
       }
@@ -2881,12 +2881,12 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Ungrouped "${task.title}"')));
+      ).showSnackBar(SnackBar(content: Text('«${task.title}» desagrupada')));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(UserFacingError.uiMessage(e, action: 'ungroup task')),
+          content: Text(UserFacingError.uiMessage(e, action: 'desagrupar la tarea')),
           backgroundColor: AppColors.error,
         ),
       );
@@ -2930,7 +2930,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
             fit: StackFit.expand,
             children: [
               _TaskColumnHeader(
-                label: 'Task',
+                label: 'Tarea',
                 textStyle: labelStyle,
                 isSorted: isTaskSorted,
                 ascending: isTaskSorted ? _sortAscending : true,
@@ -3009,7 +3009,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            '$total task${total == 1 ? '' : 's'}',
+            '$total ${total == 1 ? 'tarea' : 'tareas'}',
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 13,
@@ -3036,7 +3036,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
         SizedBox(
           width: _statusColumnWidth,
           child: Text(
-            '$completed done',
+            '$completed terminadas',
             style: footerTextStyle.copyWith(color: AppColors.success),
           ),
         ),
@@ -3045,7 +3045,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
           width: _dueDateColumnWidth,
           child: overdue > 0
               ? Text(
-                  '$overdue overdue',
+                  '$overdue vencidas',
                   style: footerTextStyle.copyWith(color: AppColors.error),
                 )
               : Text(
@@ -3212,8 +3212,8 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
         enabled: groupBy != null,
         child: Text(
           groupBy != null
-              ? 'Group by $columnLabel'
-              : 'Grouping unavailable for $columnLabel',
+              ? 'Agrupar por $columnLabel'
+              : 'No se puede agrupar por $columnLabel',
         ),
       ),
     ];
@@ -3321,9 +3321,9 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
   String _columnLabel(String columnId, String projectLabel) {
     return switch (columnId) {
       'project' => projectLabel,
-      'due_date' => 'Due date',
-      'notes' => 'Notes',
-      'progress' => 'Progress',
+      'due_date' => 'Fecha límite',
+      'notes' => 'Notas',
+      'progress' => 'Progreso',
       _ => columnId,
     };
   }
@@ -3355,19 +3355,19 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Tasks'),
+        title: const Text('Eliminar tareas'),
         content: Text(
-          'Are you sure you want to delete $count task${count > 1 ? 's' : ''}? This cannot be undone.',
+          '¿Seguro que quieres eliminar $count ${count > 1 ? 'tareas' : 'tarea'}? No se puede deshacer.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -3384,7 +3384,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Deleted $count task${count > 1 ? 's' : ''}'),
+            content: Text('$count ${count > 1 ? 'tareas eliminadas' : 'tarea eliminada'}'),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -3393,7 +3393,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to delete: $e'),
+            content: Text('No se ha podido eliminar: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -3414,7 +3414,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(UserFacingError.uiMessage(e, action: 'export tasks')),
+            content: Text(UserFacingError.uiMessage(e, action: 'exportar las tareas')),
             backgroundColor: AppColors.error,
           ),
         );
@@ -3462,7 +3462,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Cloned ${selectedTasks.length} item${selectedTasks.length > 1 ? 's' : ''}',
+              '${selectedTasks.length} ${selectedTasks.length > 1 ? 'elementos clonados' : 'elemento clonado'}',
             ),
             duration: const Duration(seconds: 2),
           ),
@@ -3473,7 +3473,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to clone: $e'),
+            content: Text('No se ha podido clonar: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -3536,7 +3536,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text(
-            'Select ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)}',
+            'Seleccionar ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)}',
           ),
           content: SizedBox(
             width: 300,
@@ -3582,7 +3582,7 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
     await ServiceLocator.taskService.createTask(
       workspaceId: widget.workspaceId,
       projectId: widget.projectId!,
-      title: 'New Phase',
+      title: 'Nueva fase',
       taskType: TaskType.summary,
     );
   }
@@ -3591,17 +3591,17 @@ class _GroupedTaskListViewState extends State<GroupedTaskListView> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Task'),
-        content: const Text('Are you sure you want to delete this task?'),
+        title: const Text('Eliminar tarea'),
+        content: const Text('¿Seguro que quieres eliminar esta tarea?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),

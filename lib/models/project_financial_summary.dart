@@ -210,7 +210,7 @@ class ProjectFinancialSummary {
       buffer.write(intPart[i]);
     }
 
-    return '${isNegative ? '-' : ''}\$${buffer.toString()}.$decPart';
+    return '${isNegative ? '-' : ''}${buffer.toString()} €.$decPart';
   }
 
   @override

@@ -12,15 +12,15 @@ enum FieldFormCategory {
   String get displayName {
     switch (this) {
       case FieldFormCategory.inspection:
-        return 'Inspection';
+        return 'Inspección';
       case FieldFormCategory.completion:
-        return 'Completion';
+        return 'Finalización';
       case FieldFormCategory.safety:
-        return 'Safety';
+        return 'Seguridad';
       case FieldFormCategory.assessment:
-        return 'Assessment';
+        return 'Evaluación';
       case FieldFormCategory.custom:
-        return 'Custom';
+        return 'Personalizado';
     }
   }
 

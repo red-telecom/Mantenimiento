@@ -155,7 +155,7 @@ class _TagInputWidgetState extends State<TagInputWidget> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Failed to create tag: $e')));
+        ).showSnackBar(SnackBar(content: Text('No se ha podido crear la etiqueta: $e')));
       }
     }
   }
@@ -166,7 +166,7 @@ class _TagInputWidgetState extends State<TagInputWidget> {
     return showDialog<Color>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Choose a color'),
+        title: const Text('Elige un color'),
         content: Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -210,16 +210,16 @@ class _TagInputWidgetState extends State<TagInputWidget> {
 
         // Input field
         StackedField(
-          label: 'Add tags',
+          label: 'Añadir etiquetas',
           child: TextField(
             controller: _textController,
             decoration: InputDecoration(
-              hintText: 'Type to search or create new tag',
+              hintText: 'Escribe para buscar o crear una etiqueta',
               suffixIcon: _textController.text.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.add_circle),
                       onPressed: _createNewTag,
-                      tooltip: 'Create new tag',
+                      tooltip: 'Crear etiqueta',
                     )
                   : null,
               border: const OutlineInputBorder(),
@@ -257,7 +257,7 @@ class _TagInputWidgetState extends State<TagInputWidget> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              'Press + to create "${_textController.text}" as a new tag',
+              'Pulsa + para crear «${_textController.text}» como etiqueta nueva',
               style: const TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary,
