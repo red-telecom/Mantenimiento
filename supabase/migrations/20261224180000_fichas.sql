@@ -88,6 +88,14 @@ end $$;
 create trigger fichas_alta after insert on public.work_orders for each row execute function public.orden_poner_fichas();
 create trigger fichas_cambio after update of tipo_id, incidencia_id on public.work_orders for each row when (new.tipo_id is distinct from old.tipo_id) execute function public.orden_poner_fichas();
 
+-- La infraestructura se conoce a veces después de emitir la orden: la orden abierta sigue a su incidencia.
+create function public.incidencia_tipo_a_ordenes() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  update work_orders set tipo_id = new.tipo_id where incidencia_id = new.id and tipo_id is not distinct from old.tipo_id and status not in ('completed', 'cancelled');
+  return null;
+end $$;
+create trigger tipo_a_ordenes after update of tipo_id on public.incidencias for each row when (new.tipo_id is distinct from old.tipo_id) execute function public.incidencia_tipo_a_ordenes();
+
 create function public.orden_fichas_completas() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
 declare n text;
 begin
@@ -198,7 +206,7 @@ do $$ declare t text; f regprocedure; begin
     execute format('grant select on public.%I to authenticated', t);
     execute format('grant all on public.%I to service_role', t);
   end loop;
-  for f in select oid::regprocedure from pg_proc where pronamespace = 'public'::regnamespace and proname in ('ficha_valida', 'orden_poner_fichas', 'orden_fichas_completas', 'ficha_guardar', 'ficha_devolver') loop
+  for f in select oid::regprocedure from pg_proc where pronamespace = 'public'::regnamespace and proname in ('ficha_valida', 'orden_poner_fichas', 'incidencia_tipo_a_ordenes', 'orden_fichas_completas', 'ficha_guardar', 'ficha_devolver') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
   end loop;
 end $$;

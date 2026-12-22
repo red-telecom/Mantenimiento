@@ -78,6 +78,11 @@ select pg_temp.igual('al conocerse el tipo se añaden', 'Ajena,General', pg_temp
 update work_orders set tipo_id = null where id = pg_temp.u(61);
 select pg_temp.igual('y al corregirlo se quitan las no empezadas', 'General', pg_temp.fichas(61));
 
+insert into incidencias(id, workspace_id, project_id, titulo) values (pg_temp.u(70), pg_temp.u(10), pg_temp.u(11), 'Avería sin clasificar');
+insert into work_orders(id, workspace_id, project_id, number, title, status, incidencia_id) values (pg_temp.u(62), pg_temp.u(10), pg_temp.u(11), 'O-5', 'O5', 'issued', pg_temp.u(70));
+update incidencias set tipo_id = (select id from tipos_infraestructura where workspace_id = pg_temp.u(10) and nombre = 'FTTH') where id = pg_temp.u(70);
+select pg_temp.igual('al clasificar la incidencia, su orden recibe la ficha', 'Fibra,General', pg_temp.fichas(62));
+
 select pg_temp.igual('no se termina sin las fichas', 'Falta entregar la ficha «Fibra»', pg_temp.campo(2, 300, 60, 'estado', '{"desde":"in_progress","hasta":"completed"}'));
 select pg_temp.igual('la oficina tampoco', 'rechazado', pg_temp.como(1, format('update work_orders set status = ''completed'' where id = %L', pg_temp.u(60))));
 select pg_temp.igual('un borrador incompleto se guarda', 'hecha', pg_temp.ficha(2, 301, 60, 'Fibra', '{"pot":-31.5}', false));
