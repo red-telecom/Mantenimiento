@@ -49,9 +49,9 @@
 	<array>
 		<string>remote-notification</string>
 	</array>
-	<!-- Camera (room scanner: RoomPlan + ARKit) -->
+	<!-- Camera -->
 	<key>NSCameraUsageDescription</key>
-	<string>MantenimientoRed usa la cámara para escanear espacios y generar planos.</string>
+	<string>MantenimientoRed usa la cámara para adjuntar fotos y leer códigos QR.</string>
 	<!-- Location Permissions -->
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app needs access to location to verify you are at the job site when clocking in/out.</string>

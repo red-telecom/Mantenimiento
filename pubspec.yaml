@@ -39,7 +39,6 @@ dependencies:
   collection: ^1.18.0
 
   # Firebase (kept during migration - will be removed after full migration)
-  firebase_auth: ^5.3.1
   cloud_firestore: ^5.4.4
   firebase_storage: ^12.3.4
   firebase_core: ^3.8.0
@@ -73,8 +72,6 @@ dependencies:
   path_provider: ^2.1.5
   uuid: ^4.5.2
   timeago: ^3.7.1
-  flutter_pdfview: ^1.4.3
-  pdfx: ^2.9.2
   http: ^1.6.0
 
   # Charts and analytics
@@ -92,21 +89,11 @@ dependencies:
   # GPS Location Services
   geolocator: ^13.0.2
 
-  # Runtime permissions (used by the room scan flow for CAMERA)
-  permission_handler: ^11.3.1
-
-  # Native room-scan engines (iOS RoomPlan/ARKit, Android ARCore).
-  # Lives in-tree under plugins/ so it ships with the app.
-  room_scan:
-    path: ./plugins/room_scan
-
   # Universal Links / App Links deep-link delivery.
   app_links: ^6.4.0
   
-  webview_flutter: ^4.10.0
   url_strategy: ^0.2.0
   shared_preferences: ^2.5.3
-  cloud_functions: ^5.6.2
 
   # Image caching
   cached_network_image: ^3.4.1

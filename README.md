@@ -36,7 +36,6 @@ tool/comprobar_marca.sh
 lib/                          Aplicación Flutter
 supabase/                     Migraciones, funciones, plantillas de correo y pruebas de permisos
 deployment/mantenimientored/  Instalación en servidor
-plugins/room_scan/            Complemento nativo de escaneo
 test/                         Pruebas
 docs/                         Documentación y decisiones
 ```
