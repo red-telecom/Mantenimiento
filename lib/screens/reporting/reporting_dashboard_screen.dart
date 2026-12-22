@@ -1,23 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import '../../config/modulos.dart';
 import '../../config/backend_config.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/reporting_provider.dart';
 import '../../utils/workspace_gated_loader.dart';
-import '../../providers/workspace_provider.dart';
-import '../../utils/project_terminology.dart';
 import '../../theme/theme.dart';
-import '../../utils/kpi_range_utils.dart';
 import '../../utils/raw_data_export.dart';
 import '../../widgets/common/module_header.dart';
-import 'widgets/profit_loss_report_widget.dart';
-import 'widgets/revenue_trends_widget.dart';
-import 'widgets/labor_report_widget.dart';
 import 'widgets/project_completion_widget.dart';
-import 'widgets/wip_schedule_widget.dart';
-import 'widgets/cash_flow_projection_widget.dart';
 import 'widgets/workspace_stats_widget.dart';
 
 class ReportingDashboardScreen extends StatefulWidget {
@@ -38,9 +28,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
   // available (and on workspace switches).
   @override
   void onWorkspaceReady(String workspaceId) {
-    final reportingProvider = context.read<ReportingProvider>();
-    reportingProvider.loadWorkspaceStats(workspaceId);
-    reportingProvider.loadCurrentReport(workspaceId);
+    context.read<ReportingProvider>().load(workspaceId);
   }
 
   @override
@@ -62,7 +50,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
             icon: Icons.assessment_outlined,
             title: 'Informes',
             description:
-                'Indicadores operativos y resúmenes financieros de todo el negocio.',
+                'Avance de los trabajos y exportación de datos.',
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -77,9 +65,19 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                   reportingProvider.workspaceStats == null,
             ),
 
-            // Report Type Selector + Export button
-            _buildReportTypeSelector(reportingProvider, workspaceId, chrome),
-            _buildRangeSelector(reportingProvider, workspaceId, chrome),
+            if (BackendConfig.isSupabaseEnabled)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.base, AppSpacing.sm, AppSpacing.base, 0),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.download_outlined),
+                    label: const Text('Exportar datos'),
+                    onPressed: () => _showExportBottomSheet(workspaceId),
+                  ),
+                ),
+              ),
 
             // Report Content
             reportingProvider.error != null
@@ -366,198 +364,6 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
     );
   }
 
-  Widget _buildRangeSelector(ReportingProvider provider, String workspaceId, ChromeColors chrome) {
-    final presets = const [
-      KpiRangePreset.sevenDays,
-      KpiRangePreset.thirtyDays,
-      KpiRangePreset.quarterToDate,
-      KpiRangePreset.yearToDate,
-      KpiRangePreset.twelveMonths,
-    ];
-
-    final customRange = provider.selectedRange;
-    final customLabel =
-        customRange.isCustom &&
-            customRange.customStart != null &&
-            customRange.customEnd != null
-        ? '${DateFormat('d/M').format(customRange.customStart!)}-${DateFormat('d/M').format(customRange.customEnd!)}'
-        : 'Personalizado';
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          // Chip backgrounds come from chipTheme (always light surfaceAlt),
-          // so use textPrimary directly — chrome.scaffoldText is white in
-          // dark-chrome mode and disappears against the light chip fill.
-          for (final preset in presets)
-            ChoiceChip(
-              selected: provider.selectedRange.preset == preset,
-              label: Text(KpiRange.preset(preset).label),
-              side: BorderSide(color: chrome.scaffoldDivider),
-              labelStyle: const TextStyle(color: AppColors.textPrimary),
-              onSelected: (selected) {
-                if (!selected) return;
-                provider.setRange(KpiRange.preset(preset));
-                provider.loadCurrentReport(workspaceId);
-              },
-            ),
-          ChoiceChip(
-            selected: provider.selectedRange.isCustom,
-            label: Text(customLabel),
-            side: BorderSide(color: chrome.scaffoldDivider),
-            labelStyle: const TextStyle(color: AppColors.textPrimary),
-            onSelected: (_) => _pickCustomRange(provider, workspaceId),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _pickCustomRange(
-    ReportingProvider provider,
-    String workspaceId,
-  ) async {
-    final initialStart =
-        provider.startDate ?? DateTime.now().subtract(const Duration(days: 29));
-    final initialEnd = provider.endDate ?? DateTime.now();
-    final result = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2020, 1, 1),
-      lastDate: DateTime.now(),
-      initialDateRange: DateTimeRange(start: initialStart, end: initialEnd),
-    );
-    if (result == null) return;
-
-    provider.setRange(KpiRange.custom(start: result.start, end: result.end));
-    await provider.loadCurrentReport(workspaceId);
-  }
-
-  Widget _buildReportTypeSelector(
-    ReportingProvider provider,
-    String workspaceId,
-    ChromeColors chrome,
-  ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base, vertical: AppSpacing.sm),
-      child: Row(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  if (finanzasVisibles) ...[
-                    _buildReportTypeChip(
-                      'Resultado',
-                      ReportType.projectProfitLoss,
-                      Icons.attach_money,
-                      provider,
-                      workspaceId,
-                      chrome,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  if (finanzasVisibles) ...[
-                    _buildReportTypeChip(
-                      'Evolución de ingresos',
-                      ReportType.revenueTrends,
-                      Icons.trending_up,
-                      provider,
-                      workspaceId,
-                      chrome,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  _buildReportTypeChip(
-                    'Horas de mano de obra',
-                    ReportType.hoursByWorker,
-                    Icons.access_time,
-                    provider,
-                    workspaceId,
-                    chrome,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildReportTypeChip(
-                    'Avance de ${singularProjectTerminology(context.read<WorkspaceProvider>().projectTerminology)}',
-                    ReportType.projectCompletion,
-                    Icons.check_circle_outline,
-                    provider,
-                    workspaceId,
-                    chrome,
-                  ),
-                  const SizedBox(width: 8),
-                  if (finanzasVisibles) ...[
-                    _buildReportTypeChip(
-                      'Informe de obra en curso',
-                      ReportType.wipSchedule,
-                      Icons.stacked_bar_chart,
-                      provider,
-                      workspaceId,
-                      chrome,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  if (finanzasVisibles) ...[
-                    _buildReportTypeChip(
-                      'Flujo de caja',
-                      ReportType.cashFlow,
-                      Icons.waterfall_chart,
-                      provider,
-                      workspaceId,
-                      chrome,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          if (BackendConfig.isSupabaseEnabled) ...[
-            const SizedBox(width: 8),
-            IconButton(
-              icon: Icon(Icons.download_outlined, color: chrome.scaffoldText),
-              tooltip: 'Exportar datos',
-              onPressed: () => _showExportBottomSheet(workspaceId),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildReportTypeChip(
-    String label,
-    ReportType type,
-    IconData icon,
-    ReportingProvider provider,
-    String workspaceId,
-    ChromeColors chrome,
-  ) {
-    final isSelected = provider.selectedReportType == type;
-
-    return ChoiceChip(
-      selected: isSelected,
-      side: BorderSide(color: chrome.scaffoldDivider),
-      labelStyle: const TextStyle(color: AppColors.textPrimary),
-      label: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: AppColors.textPrimary),
-          const SizedBox(width: 4),
-          Text(label),
-        ],
-      ),
-      onSelected: (selected) {
-        if (!selected) return;
-        provider.selectReportType(type);
-        provider.loadCurrentReport(workspaceId);
-      },
-    );
-  }
-
   Widget _buildReportContent(ReportingProvider provider) {
     if (provider.isLoading) {
       return const SizedBox(
@@ -566,20 +372,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
       );
     }
 
-    switch (provider.selectedReportType) {
-      case ReportType.projectProfitLoss:
-        return ProfitLossReportWidget(reports: provider.profitLossReports);
-      case ReportType.revenueTrends:
-        return RevenueTrendsWidget(trends: provider.revenueTrends);
-      case ReportType.hoursByWorker:
-        return LaborReportWidget(reports: provider.laborReports);
-      case ReportType.projectCompletion:
-        return ProjectCompletionWidget(reports: provider.completionReports);
-      case ReportType.wipSchedule:
-        return WipScheduleWidget(rows: provider.wipReport);
-      case ReportType.cashFlow:
-        return CashFlowProjectionWidget(entries: provider.cashFlowEntries);
-    }
+    return ProjectCompletionWidget(reports: provider.completionReports);
   }
 
   Widget _buildErrorState(
@@ -616,8 +409,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: () {
-                provider.clearError();
-                provider.loadCurrentReport(workspaceId);
+                provider.load(workspaceId);
               },
               icon: const Icon(Icons.refresh),
               label: const Text('Reintentar'),

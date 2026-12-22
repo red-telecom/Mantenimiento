@@ -6,12 +6,9 @@ import 'budget_export_io.dart' if (dart.library.html) 'budget_export_web.dart'
 
 enum RawDataExportType {
   projects,
-  budgets,
   catalog,
   tasks,
   customers,
-  invoices,
-  timeEntries,
 }
 
 extension RawDataExportTypeX on RawDataExportType {
@@ -19,18 +16,12 @@ extension RawDataExportTypeX on RawDataExportType {
     switch (this) {
       case RawDataExportType.projects:
         return 'Proyectos';
-      case RawDataExportType.budgets:
-        return 'Presupuestos';
       case RawDataExportType.catalog:
         return 'Catálogo';
       case RawDataExportType.tasks:
         return 'Tareas';
       case RawDataExportType.customers:
         return 'Clientes';
-      case RawDataExportType.invoices:
-        return 'Facturas';
-      case RawDataExportType.timeEntries:
-        return 'Registros de tiempo';
     }
   }
 
@@ -38,18 +29,12 @@ extension RawDataExportTypeX on RawDataExportType {
     switch (this) {
       case RawDataExportType.projects:
         return 'projects_raw';
-      case RawDataExportType.budgets:
-        return 'budgets_raw';
       case RawDataExportType.catalog:
         return 'catalog_raw';
       case RawDataExportType.tasks:
         return 'tasks_raw';
       case RawDataExportType.customers:
         return 'customers_raw';
-      case RawDataExportType.invoices:
-        return 'invoices_raw';
-      case RawDataExportType.timeEntries:
-        return 'time_entries_raw';
     }
   }
 
@@ -57,18 +42,12 @@ extension RawDataExportTypeX on RawDataExportType {
     switch (this) {
       case RawDataExportType.projects:
         return 'projects_import_template';
-      case RawDataExportType.budgets:
-        return 'budgets_import_template';
       case RawDataExportType.catalog:
         return 'catalog_import_template';
       case RawDataExportType.tasks:
         return 'tasks_import_template';
       case RawDataExportType.customers:
         return 'customers_import_template';
-      case RawDataExportType.invoices:
-        return 'invoices_import_template';
-      case RawDataExportType.timeEntries:
-        return 'time_entries_import_template';
     }
   }
 }
@@ -99,7 +78,7 @@ class RawDataExportService {
     await platform_export.exportMultipleCsv(
       files,
       'MantenimientoRed: exportación de datos sin procesar',
-      'Exportaciones CSV sin procesar de proyectos, presupuestos, catálogo, tareas, clientes, facturas y registros de tiempo.',
+      'Exportaciones CSV sin procesar de proyectos, catálogo, tareas y clientes.',
     );
   }
 
@@ -121,7 +100,7 @@ class RawDataExportService {
     await platform_export.exportMultipleCsv(
       files,
       'Plantillas de importación de MantenimientoRed',
-      'Plantillas CSV con encabezados y filas de ejemplo para proyectos, presupuestos, catálogo, tareas, clientes, facturas y registros de tiempo.',
+      'Plantillas CSV con encabezados y filas de ejemplo para proyectos, catálogo, tareas y clientes.',
     );
   }
 
@@ -146,36 +125,6 @@ class RawDataExportService {
             'target_completion_date',
             'Fecha y hora previstas de finalización (ISO).',
           ),
-          CsvColumnGuide('estimated_budget', 'Importe presupuestado estimado.'),
-          CsvColumnGuide(
-            'contract_amount',
-            'Importe del contrato en proyectos a precio cerrado.',
-          ),
-          CsvColumnGuide('created_at', 'Marca de tiempo de creación del registro (ISO UTC).'),
-          CsvColumnGuide('updated_at', 'Marca de tiempo de la última actualización (ISO UTC).'),
-        ];
-      case RawDataExportType.budgets:
-        return const [
-          CsvColumnGuide('id', 'Identificador único de la partida de presupuesto.'),
-          CsvColumnGuide(
-            'project_id',
-            'ID del proyecto al que pertenece la partida.',
-          ),
-          CsvColumnGuide('project_name', 'Nombre legible del proyecto.'),
-          CsvColumnGuide('parent_id', 'ID de la partida superior, para la jerarquía.'),
-          CsvColumnGuide('hierarchy_level', 'Nivel de jerarquía (0,1,2...).'),
-          CsvColumnGuide('item_type', 'Tipo de partida o grupo.'),
-          CsvColumnGuide('name', 'Título de la partida de presupuesto.'),
-          CsvColumnGuide('description', 'Notas o descripción de la partida.'),
-          CsvColumnGuide('quantity', 'Cantidad prevista.'),
-          CsvColumnGuide('unit', 'Etiqueta de la unidad (ea, hr, ft, etc).'),
-          CsvColumnGuide('unit_cost', 'Coste base por unidad.'),
-          CsvColumnGuide('markup_pct', 'Porcentaje de margen sobre coste.'),
-          CsvColumnGuide('approved_price', 'Precio de venta aprobado.'),
-          CsvColumnGuide('projected_cost', 'Importe de coste proyectado.'),
-          CsvColumnGuide('committed_cost', 'Importe de coste comprometido.'),
-          CsvColumnGuide('final_cost', 'Coste final una vez terminado.'),
-          CsvColumnGuide('is_complete', 'Indica si la partida está terminada.'),
           CsvColumnGuide('created_at', 'Marca de tiempo de creación del registro (ISO UTC).'),
           CsvColumnGuide('updated_at', 'Marca de tiempo de la última actualización (ISO UTC).'),
         ];
@@ -254,45 +203,6 @@ class RawDataExportService {
           CsvColumnGuide('created_at', 'Marca de tiempo de creación del registro (ISO UTC).'),
           CsvColumnGuide('updated_at', 'Marca de tiempo de la última actualización (ISO UTC).'),
         ];
-      case RawDataExportType.invoices:
-        return const [
-          CsvColumnGuide('id', 'Identificador único de la factura.'),
-          CsvColumnGuide('project_id', 'ID del proyecto relacionado.'),
-          CsvColumnGuide('project_name', 'Nombre legible del proyecto.'),
-          CsvColumnGuide('invoice_number', 'Número de factura que ven los clientes.'),
-          CsvColumnGuide('status', 'Estado de la factura (draft, sent, paid, etc).'),
-          CsvColumnGuide(
-            'issue_date',
-            'Marca de tiempo de emisión de la factura (usa created_at).',
-          ),
-          CsvColumnGuide('due_date', 'Marca de tiempo del vencimiento de la factura (ISO).'),
-          CsvColumnGuide('paid_date', 'Marca de tiempo del pago de la factura (ISO).'),
-          CsvColumnGuide('subtotal', 'Subtotal antes de impuestos.'),
-          CsvColumnGuide('tax', 'Importe de impuestos.'),
-          CsvColumnGuide('total', 'Importe total de la factura.'),
-          CsvColumnGuide('created_at', 'Marca de tiempo de creación del registro (ISO UTC).'),
-          CsvColumnGuide('updated_at', 'Marca de tiempo de la última actualización (ISO UTC).'),
-        ];
-      case RawDataExportType.timeEntries:
-        return const [
-          CsvColumnGuide('id', 'Identificador único del registro de tiempo.'),
-          CsvColumnGuide('project_id', 'ID del proyecto relacionado.'),
-          CsvColumnGuide('project_name', 'Nombre legible del proyecto.'),
-          CsvColumnGuide('worker_id', 'ID de usuario del trabajador.'),
-          CsvColumnGuide('worker_name', 'Nombre visible o correo del trabajador.'),
-          CsvColumnGuide('date', 'Fecha de trabajo (ISO).'),
-          CsvColumnGuide('regular_hours', 'Horas ordinarias trabajadas.'),
-          CsvColumnGuide('overtime_hours', 'Horas extra trabajadas.'),
-          CsvColumnGuide('doubletime_hours', 'Horas trabajadas a tarifa doble.'),
-          CsvColumnGuide('hourly_rate', 'Tarifa por hora usada para el cálculo de costes.'),
-          CsvColumnGuide('total_cost', 'Coste total de mano de obra del registro.'),
-          CsvColumnGuide(
-            'status',
-            'Estado de aprobación (draft, submitted, approved, rejected).',
-          ),
-          CsvColumnGuide('created_at', 'Marca de tiempo de creación del registro (ISO UTC).'),
-          CsvColumnGuide('updated_at', 'Marca de tiempo de la última actualización (ISO UTC).'),
-        ];
     }
   }
 
@@ -305,18 +215,12 @@ class RawDataExportService {
     switch (type) {
       case RawDataExportType.projects:
         return _buildProjectsCsv(workspaceId);
-      case RawDataExportType.budgets:
-        return _buildBudgetsCsv(workspaceId);
       case RawDataExportType.catalog:
         return _buildCatalogCsv(workspaceId);
       case RawDataExportType.tasks:
         return _buildTasksCsv(workspaceId);
       case RawDataExportType.customers:
         return _buildCustomersCsv(workspaceId);
-      case RawDataExportType.invoices:
-        return _buildInvoicesCsv(workspaceId);
-      case RawDataExportType.timeEntries:
-        return _buildTimeEntriesCsv(workspaceId);
     }
   }
 
@@ -336,7 +240,7 @@ class RawDataExportService {
       table: 'projects',
       workspaceId: workspaceId,
       select:
-          'id,name,status,client_id,customer_name,address,start_date,target_completion_date,estimated_budget,contract_amount,created_at,updated_at',
+          'id,name,status,client_id,customer_name,address,start_date,target_completion_date,created_at,updated_at',
       orderBy: const ['updated_at'],
     );
 
@@ -349,8 +253,6 @@ class RawDataExportService {
       'address',
       'start_date',
       'target_completion_date',
-      'estimated_budget',
-      'contract_amount',
       'created_at',
       'updated_at',
     ];
@@ -367,8 +269,6 @@ class RawDataExportService {
           _csvValue(row['address']),
           _csvValue(row['start_date']),
           _csvValue(row['target_completion_date']),
-          _csvValue(row['estimated_budget']),
-          _csvValue(row['contract_amount']),
           _csvValue(row['created_at']),
           _csvValue(row['updated_at']),
         ],
@@ -377,72 +277,6 @@ class RawDataExportService {
 
     return _CsvExport(
       fileName: _fileNameFor(RawDataExportType.projects),
-      content: const ListToCsvConverter().convert(csvRows),
-    );
-  }
-
-  Future<_CsvExport> _buildBudgetsCsv(String workspaceId) async {
-    final projectNames = await _fetchProjectNameMap(workspaceId);
-    final rows = await _fetchWorkspaceRows(
-      table: 'budget_items',
-      workspaceId: workspaceId,
-      select:
-          'id,project_id,parent_id,hierarchy_level,item_type,name,description,quantity,unit,unit_cost,markup,approved_price,projected_cost,committed_cost,final_cost,is_complete,created_at,updated_at',
-      orderBy: const ['project_id', 'hierarchy_level', 'name'],
-    );
-
-    const headers = [
-      'id',
-      'project_id',
-      'project_name',
-      'parent_id',
-      'hierarchy_level',
-      'item_type',
-      'name',
-      'description',
-      'quantity',
-      'unit',
-      'unit_cost',
-      'markup_pct',
-      'approved_price',
-      'projected_cost',
-      'committed_cost',
-      'final_cost',
-      'is_complete',
-      'created_at',
-      'updated_at',
-    ];
-
-    final csvRows = <List<dynamic>>[
-      headers,
-      ...rows.map((row) {
-        final projectId = row['project_id']?.toString() ?? '';
-        return [
-          _csvValue(row['id']),
-          projectId,
-          _csvValue(projectNames[projectId]),
-          _csvValue(row['parent_id']),
-          _csvValue(row['hierarchy_level']),
-          _csvValue(row['item_type']),
-          _csvValue(row['name']),
-          _csvValue(row['description']),
-          _csvValue(row['quantity']),
-          _csvValue(row['unit']),
-          _csvValue(row['unit_cost']),
-          _csvValue(row['markup']),
-          _csvValue(row['approved_price']),
-          _csvValue(row['projected_cost']),
-          _csvValue(row['committed_cost']),
-          _csvValue(row['final_cost']),
-          _csvValue(row['is_complete']),
-          _csvValue(row['created_at']),
-          _csvValue(row['updated_at']),
-        ];
-      }),
-    ];
-
-    return _CsvExport(
-      fileName: _fileNameFor(RawDataExportType.budgets),
       content: const ListToCsvConverter().convert(csvRows),
     );
   }
@@ -646,124 +480,6 @@ class RawDataExportService {
     );
   }
 
-  Future<_CsvExport> _buildInvoicesCsv(String workspaceId) async {
-    final projectNames = await _fetchProjectNameMap(workspaceId);
-    final rows = await _fetchWorkspaceRows(
-      table: 'invoices',
-      workspaceId: workspaceId,
-      select:
-          'id,project_id,invoice_number,status,created_at,due_date,paid_date,subtotal,tax_amount,total,updated_at',
-      orderBy: const ['created_at'],
-    );
-
-    const headers = [
-      'id',
-      'project_id',
-      'project_name',
-      'invoice_number',
-      'status',
-      'issue_date',
-      'due_date',
-      'paid_date',
-      'subtotal',
-      'tax',
-      'total',
-      'created_at',
-      'updated_at',
-    ];
-
-    final csvRows = <List<dynamic>>[
-      headers,
-      ...rows.map((row) {
-        final projectId = row['project_id']?.toString() ?? '';
-        return [
-          _csvValue(row['id']),
-          projectId,
-          _csvValue(projectNames[projectId]),
-          _csvValue(row['invoice_number']),
-          _csvValue(row['status']),
-          _csvValue(row['created_at']),
-          _csvValue(row['due_date']),
-          _csvValue(row['paid_date']),
-          _csvValue(row['subtotal']),
-          _csvValue(row['tax_amount']),
-          _csvValue(row['total']),
-          _csvValue(row['created_at']),
-          _csvValue(row['updated_at']),
-        ];
-      }),
-    ];
-
-    return _CsvExport(
-      fileName: _fileNameFor(RawDataExportType.invoices),
-      content: const ListToCsvConverter().convert(csvRows),
-    );
-  }
-
-  Future<_CsvExport> _buildTimeEntriesCsv(String workspaceId) async {
-    final projectNames = await _fetchProjectNameMap(workspaceId);
-    final rows = await _fetchWorkspaceRows(
-      table: 'time_entries',
-      workspaceId: workspaceId,
-      select:
-          'id,project_id,worker_id,date,regular_hours,overtime_hours,double_time_hours,hourly_rate,total_cost,status,created_at,updated_at',
-      orderBy: const ['date'],
-    );
-
-    final workerIds = rows
-        .map((row) => row['worker_id']?.toString() ?? '')
-        .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList();
-    final userNames = await _fetchUserNameMap(workerIds);
-
-    const headers = [
-      'id',
-      'project_id',
-      'project_name',
-      'worker_id',
-      'worker_name',
-      'date',
-      'regular_hours',
-      'overtime_hours',
-      'doubletime_hours',
-      'hourly_rate',
-      'total_cost',
-      'status',
-      'created_at',
-      'updated_at',
-    ];
-
-    final csvRows = <List<dynamic>>[
-      headers,
-      ...rows.map((row) {
-        final projectId = row['project_id']?.toString() ?? '';
-        final workerId = row['worker_id']?.toString() ?? '';
-        return [
-          _csvValue(row['id']),
-          projectId,
-          _csvValue(projectNames[projectId]),
-          workerId,
-          _csvValue(userNames[workerId]),
-          _csvValue(row['date']),
-          _csvValue(row['regular_hours']),
-          _csvValue(row['overtime_hours']),
-          _csvValue(row['double_time_hours']),
-          _csvValue(row['hourly_rate']),
-          _csvValue(row['total_cost']),
-          _csvValue(row['status']),
-          _csvValue(row['created_at']),
-          _csvValue(row['updated_at']),
-        ];
-      }),
-    ];
-
-    return _CsvExport(
-      fileName: _fileNameFor(RawDataExportType.timeEntries),
-      content: const ListToCsvConverter().convert(csvRows),
-    );
-  }
-
   Future<List<Map<String, dynamic>>> _fetchWorkspaceRows({
     required String table,
     required String workspaceId,
@@ -911,30 +627,6 @@ class RawDataExportService {
           'Calle Mayor, 1, 28000 Madrid',
           '2026-02-01T08:00:00Z',
           '2026-03-15T17:00:00Z',
-          '25000',
-          '32000',
-          '2026-02-01T08:00:00Z',
-          '2026-02-20T15:30:00Z',
-        ];
-      case RawDataExportType.budgets:
-        return [
-          'bud_001',
-          'proj_001',
-          'Reparación urgente de fibra - Calle Mayor',
-          '',
-          '0',
-          'group',
-          'Sustitución de cableado',
-          'Retirar y sustituir el cableado dañado en las zonas afectadas',
-          '1',
-          'lot',
-          '4500',
-          '25',
-          '5625',
-          '4500',
-          '0',
-          '0',
-          'false',
           '2026-02-01T08:00:00Z',
           '2026-02-20T15:30:00Z',
         ];
@@ -994,39 +686,6 @@ class RawDataExportService {
           'true',
           '2026-01-10T12:00:00Z',
           '2026-02-20T15:30:00Z',
-        ];
-      case RawDataExportType.invoices:
-        return [
-          'inv_001',
-          'proj_001',
-          'Reparación urgente de fibra - Calle Mayor',
-          'INV-2026-0001',
-          'sent',
-          '2026-02-10T12:00:00Z',
-          '2026-03-10T12:00:00Z',
-          '',
-          '10000',
-          '825',
-          '10825',
-          '2026-02-10T12:00:00Z',
-          '2026-02-10T12:00:00Z',
-        ];
-      case RawDataExportType.timeEntries:
-        return [
-          'te_001',
-          'proj_001',
-          'Reparación urgente de fibra - Calle Mayor',
-          'user_001',
-          'Juana Capataz',
-          '2026-02-04T00:00:00Z',
-          '8',
-          '1.5',
-          '0',
-          '42.50',
-          '403.75',
-          'approved',
-          '2026-02-04T18:00:00Z',
-          '2026-02-05T09:15:00Z',
         ];
     }
   }

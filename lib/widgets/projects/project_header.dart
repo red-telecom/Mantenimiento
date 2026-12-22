@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../config/modulos.dart';
 import '../../models/customer.dart';
 import '../../models/job_type.dart';
 import '../../models/price_type.dart';
@@ -17,7 +16,6 @@ import '../../services/service_locator.dart';
 import '../../theme/theme.dart';
 import '../../utils/address_formatter.dart';
 import '../../utils/project_terminology.dart';
-import '../../widgets/price_type_badge.dart';
 import '../../widgets/project_form_popup.dart';
 import '../../widgets/projects/save_as_template_dialog.dart';
 import 'compact_progress_bar.dart';
@@ -651,18 +649,6 @@ class _ProjectHeaderState extends State<ProjectHeader> {
                     ),
                     const SizedBox(width: 8),
                   ],
-                  if (finanzasVisibles)
-                    _wrapFilterTap(
-                    tooltip:
-                        'Filtrar por ${widget.project.priceType.displayName}',
-                    onTap: () => _openFilteredDropdown(
-                      priceType: widget.project.priceType,
-                    ),
-                    child: PriceTypeBadge(
-                      priceType: widget.project.priceType,
-                      compact: true,
-                    ),
-                  ),
                 ],
               ),
             ),

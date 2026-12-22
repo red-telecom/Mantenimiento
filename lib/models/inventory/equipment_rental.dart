@@ -27,7 +27,7 @@ class EquipmentRental {
     required this.dailyRate,
     this.weeklyRate,
     this.monthlyRate,
-    this.isBillable = true,
+    this.isBillable = false,
     this.notes,
     this.costItemId,
     required this.createdAt,

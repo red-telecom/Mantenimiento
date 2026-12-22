@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import '../../../config/modulos.dart';
 import '../../../theme/theme.dart';
 
 class WorkspaceStatsWidget extends StatelessWidget {
@@ -26,8 +24,6 @@ class WorkspaceStatsWidget extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final currencyFormat = NumberFormat.currency(symbol: '€', decimalDigits: 0);
-
     final cards = [
       _buildStatCard(
         context,
@@ -43,21 +39,6 @@ class WorkspaceStatsWidget extends StatelessWidget {
         Icons.folder_open,
         AppColors.success,
       ),
-      if (finanzasVisibles)
-        _buildStatCard(
-          context,
-          'Ingresos mensuales',
-          currencyFormat.format(stats!['monthlyRevenue']),
-          Icons.attach_money,
-          AppColors.messageAccent,
-        ),
-      _buildStatCard(
-        context,
-        'Horas mensuales',
-        '${stats!['monthlyLaborHours'].toStringAsFixed(1)} h',
-        Icons.access_time,
-        AppColors.warning,
-      ),
     ];
 
     final chrome = ChromeColors.of(context);
@@ -72,42 +53,13 @@ class WorkspaceStatsWidget extends StatelessWidget {
           ),
         ),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth < AppBreakpoints.mobile) {
-            // 2x2 grid on narrow screens
-            return Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: cards[0]),
-                    const SizedBox(width: 12),
-                    Expanded(child: cards[1]),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(child: cards[2]),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: cards.length > 3 ? cards[3] : const SizedBox(),
-                    ),
-                  ],
-                ),
-              ],
-            );
-          }
-          // 4-across on wider screens
-          return Row(
-            children: [
-              for (int i = 0; i < cards.length; i++) ...[
-                if (i > 0) const SizedBox(width: 12),
-                Expanded(child: cards[i]),
-              ],
-            ],
-          );
-        },
+      child: Row(
+        children: [
+          for (int i = 0; i < cards.length; i++) ...[
+            if (i > 0) const SizedBox(width: 12),
+            Expanded(child: cards[i]),
+          ],
+        ],
       ),
     );
   }

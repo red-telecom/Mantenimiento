@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import '../config/modulos.dart';
 import '../config/build_info.dart';
 import '../models/project.dart';
 import '../providers/auth_provider.dart';
@@ -1683,12 +1682,6 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       color: AppColors.messageAccent,
       onTap: () => showMessagingPopup(context),
     );
-    final documentAction = _OverlayAction(
-      icon: Icons.receipt_outlined,
-      label: 'Documento',
-      color: AppColors.error,
-      onTap: () => context.go('/documents/create'),
-    );
     final vendorAction = _OverlayAction(
       icon: Icons.store_outlined,
       label: 'Contrata',
@@ -1725,7 +1718,6 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       photoAction,
       customerAction,
       messageAction,
-      if (finanzasVisibles) documentAction,
       vendorAction,
       if (inviteAction != null) inviteAction,
     ];
@@ -1738,7 +1730,6 @@ class _MobileScaffoldState extends State<_MobileScaffold>
           taskAction,
           photoAction,
           messageAction,
-          if (finanzasVisibles) documentAction,
         ];
       }
 
@@ -1751,21 +1742,21 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       if (currentUri.startsWith('/customers')) {
         return [
           customerAction, jobAction, taskAction, photoAction,
-          messageAction, if (finanzasVisibles) documentAction, vendorAction,
+          messageAction, vendorAction,
           if (inviteAction != null) inviteAction,
         ];
       }
       if (currentUri.startsWith('/vendors')) {
         return [
           vendorAction, jobAction, taskAction, photoAction,
-          customerAction, messageAction, if (finanzasVisibles) documentAction,
+          customerAction, messageAction,
           if (inviteAction != null) inviteAction,
         ];
       }
       if (currentUri.startsWith('/tasks')) {
         return [
           taskAction, jobAction, photoAction, customerAction,
-          messageAction, if (finanzasVisibles) documentAction, vendorAction,
+          messageAction, vendorAction,
           if (inviteAction != null) inviteAction,
         ];
       }
@@ -1773,13 +1764,13 @@ class _MobileScaffoldState extends State<_MobileScaffold>
         return [
           if (inviteAction != null) inviteAction,
           jobAction, taskAction, photoAction,
-          customerAction, messageAction, if (finanzasVisibles) documentAction, vendorAction,
+          customerAction, messageAction, vendorAction,
         ];
       }
       if (currentUri.startsWith('/files')) {
         return [
           photoAction, jobAction, taskAction, customerAction,
-          messageAction, if (finanzasVisibles) documentAction, vendorAction,
+          messageAction, vendorAction,
           if (inviteAction != null) inviteAction,
         ];
       }

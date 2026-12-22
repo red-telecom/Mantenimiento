@@ -5,7 +5,6 @@ import 'package:taskfleet_ops/utils/user_facing_error.dart';
 import 'package:go_router/go_router.dart';
 import '../../../models/project.dart';
 import '../../../models/project_task_metrics.dart';
-import '../../../models/project_financial_summary.dart';
 import '../../../models/project_status_theme.dart';
 import '../../../providers/workspace_provider.dart';
 import '../../../services/service_locator.dart';
@@ -18,16 +17,12 @@ import '../../../widgets/project_form_popup.dart';
 import '../../../widgets/projects/save_as_template_dialog.dart';
 import '../../../widgets/table/hover_action_row.dart';
 import '../../../widgets/table/table_view_styles.dart';
-import '../../../utils/currency_utils.dart';
 
 // Column widths — exported so the header in projects_table_screen stays in sync.
 const double kProjectTableColId = 72;
 const double kProjectTableColProject = 250;
 const double kProjectTableColCustomer = 210;
 const double kProjectTableColStatus = 110;
-const double kProjectTableColBudget = 110;
-const double kProjectTableColMargin = 120;
-const double kProjectTableColProfit = 120;
 const double kProjectTableColTasks = 120;
 const double kProjectTableColTimeline = 160;
 const double kProjectTableColProgress = 150;
@@ -75,7 +70,6 @@ int compareProjectTableIds(Project a, Project b) {
 class ProjectTableRow extends StatefulWidget {
   final Project project;
   final ProjectTaskMetrics? taskMetrics;
-  final Future<ProjectFinancialSummary>? financialsFuture;
   final Future<Customer?>? customerFuture;
   final bool isFavorite;
   final ValueChanged<bool>? onFavoriteToggled;
@@ -89,7 +83,6 @@ class ProjectTableRow extends StatefulWidget {
     super.key,
     required this.project,
     this.taskMetrics,
-    this.financialsFuture,
     this.customerFuture,
     this.isFavorite = false,
     this.onFavoriteToggled,
@@ -105,7 +98,6 @@ class ProjectTableRow extends StatefulWidget {
 }
 
 class _ProjectTableRowState extends State<ProjectTableRow> {
-  late Future<ProjectFinancialSummary> _financialsFuture;
   Future<Customer?>? _customerFuture;
 
   double _colW(String id, double defaultWidth) =>
@@ -128,13 +120,6 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
   }
 
   void _primeFutures() {
-    _financialsFuture =
-        widget.financialsFuture ??
-        ServiceLocator.projectService.getProjectFinancials(
-              widget.project.id,
-              widget.project,
-            )
-            as Future<ProjectFinancialSummary>;
     _customerFuture =
         widget.customerFuture ??
         (widget.project.customerName == null && widget.project.clientId != null
@@ -202,21 +187,6 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
                   SizedBox(
                     width: _colW('status', kProjectTableColStatus),
                     child: _buildStatusCell(context),
-                  ),
-                  const SizedBox(width: kProjectTableColGap),
-                  SizedBox(
-                    width: _colW('budget', kProjectTableColBudget),
-                    child: _buildBudgetCell(context),
-                  ),
-                  const SizedBox(width: kProjectTableColGap),
-                  SizedBox(
-                    width: _colW('margin', kProjectTableColMargin),
-                    child: _buildMarginCell(context),
-                  ),
-                  const SizedBox(width: kProjectTableColGap),
-                  SizedBox(
-                    width: _colW('profit', kProjectTableColProfit),
-                    child: _buildProfitCell(context),
                   ),
                   const SizedBox(width: kProjectTableColGap),
                   SizedBox(
@@ -470,88 +440,6 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
     );
   }
 
-  Widget _buildBudgetCell(BuildContext context) {
-    final budget =
-        widget.project.contractAmount ?? widget.project.estimatedBudget;
-    if (budget == null) {
-      return const Text('—', style: TextStyle(color: AppColors.textTertiary));
-    }
-    return Text(
-      '${importe(budget, 0)}',
-      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-    );
-  }
-
-  Widget _buildMarginCell(BuildContext context) {
-    return FutureBuilder<ProjectFinancialSummary>(
-      future: _financialsFuture,
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Text(
-            '—',
-            style: TextStyle(fontSize: 13, color: AppColors.textTertiary),
-          );
-        }
-
-        final margin = snapshot.data!.projectedMargin;
-        final colors = _marginColors(margin);
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '${margin.toStringAsFixed(0)}%',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: colors.value,
-              ),
-            ),
-            const SizedBox(height: 4),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.xs),
-              child: LinearProgressIndicator(
-                value: (margin.clamp(0, 100)) / 100,
-                minHeight: 6,
-                backgroundColor: AppColors.cardBorder,
-                color: colors.accent,
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildProfitCell(BuildContext context) {
-    return FutureBuilder<ProjectFinancialSummary>(
-      future: _financialsFuture,
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Text(
-            '—',
-            style: TextStyle(fontSize: 13, color: AppColors.textTertiary),
-          );
-        }
-
-        final profit = snapshot.data!.projectedProfit;
-        final colors = _profitColors(profit);
-
-        return Text(
-          _formatCompactCurrency(profit),
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: colors.value,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        );
-      },
-    );
-  }
-
   Widget _buildTasksCell(BuildContext context) {
     final taskMetrics = widget.taskMetrics;
     if (taskMetrics == null) {
@@ -674,39 +562,6 @@ class _ProjectTableRowState extends State<ProjectTableRow> {
       'dic',
     ];
     return '${date.day} ${months[date.month - 1]}';
-  }
-
-  AppSeverityColors _marginColors(double margin) {
-    if (margin < 0) {
-      return AppSeverityTheme.colors(AppSeverity.error);
-    }
-    if (margin < 10) {
-      return AppSeverityTheme.colors(AppSeverity.warning);
-    }
-    return AppSeverityTheme.colors(AppSeverity.neutral);
-  }
-
-  AppSeverityColors _profitColors(double profit) {
-    if (profit < 0) {
-      return AppSeverityTheme.colors(AppSeverity.error);
-    }
-    if (profit == 0) {
-      return AppSeverityTheme.colors(AppSeverity.warning);
-    }
-    return AppSeverityTheme.colors(AppSeverity.neutral);
-  }
-
-  String _formatCompactCurrency(double amount) {
-    final prefix = amount < 0 ? '-' : '';
-    final absAmount = amount.abs();
-
-    if (absAmount >= 1000000) {
-      return '$prefix${(absAmount / 1000000).toStringAsFixed(1).replaceAll('.', ',')} M€';
-    }
-    if (absAmount >= 1000) {
-      return '$prefix${(absAmount / 1000).toStringAsFixed(0)} mil €';
-    }
-    return '$prefix${absAmount.toStringAsFixed(0)} €';
   }
 
   Future<void> _duplicateProject(BuildContext context) async {

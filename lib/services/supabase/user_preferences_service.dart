@@ -284,30 +284,4 @@ class SupabaseUserPreferencesService {
   Future<void> saveQuickActionConfig(Map<String, dynamic> config) async {
     await updatePreferenceKey('quick_action_config', config);
   }
-
-  // ---------------------------------------------------------------------------
-  // KPI dashboard date range
-  // ---------------------------------------------------------------------------
-
-  Future<Map<String, dynamic>> getKpiDashboardRangeConfig() async {
-    final prefs = await getPreferences();
-    final raw = prefs['kpi_dashboard_range'];
-    if (raw is Map) {
-      return Map<String, dynamic>.from(raw);
-    }
-    return {};
-  }
-
-  Future<void> saveKpiDashboardRangeConfig({
-    required String preset,
-    DateTime? customStart,
-    DateTime? customEnd,
-  }) async {
-    await updatePreferenceKey('kpi_dashboard_range', {
-      'preset': preset,
-      'custom_start': customStart?.toIso8601String(),
-      'custom_end': customEnd?.toIso8601String(),
-      'updated_at': DateTime.now().toIso8601String(),
-    });
-  }
 }

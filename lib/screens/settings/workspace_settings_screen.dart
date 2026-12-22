@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../config/modulos.dart';
 import '../../models/company_type.dart';
 import '../../models/workspace.dart';
 import '../onboarding/onboarding_screen.dart' show availableGoals;
@@ -390,45 +389,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         'Failed to load AI feature flags',
         metadata: {'workspaceId': workspaceId, 'error': e.toString()},
       );
-    }
-  }
-
-  Future<void> _setAiFlag({
-    required String flagKey,
-    required bool enabled,
-  }) async {
-    if (_currentWorkspaceId == null) return;
-    setState(() => _savingAiFlagKeys.add(flagKey));
-    try {
-      await ServiceLocator.aiCopilotService.setFeatureFlag(
-        workspaceId: _currentWorkspaceId!,
-        flagKey: flagKey,
-        enabled: enabled,
-      );
-      if (!mounted) return;
-      setState(() {
-        _aiFlagValues[flagKey] = enabled;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '${flagKey.split('_').skip(2).join(' ')} ${enabled ? 'enabled' : 'disabled'}',
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('No se ha podido actualizar el indicador de IA: $e'),
-          backgroundColor: AppColors.error,
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _savingAiFlagKeys.remove(flagKey));
-      }
     }
   }
 
@@ -1450,7 +1410,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'La dirección de tu empresa para facturas y documentos.',
+              'La dirección de tu empresa para los documentos.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
             const Divider(),
@@ -1591,7 +1551,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Se usa en presupuestos, facturas, informes y planificación.',
+              'Se usa en los importes, los informes y la planificación.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
             const Divider(),
@@ -1690,22 +1650,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
           title: 'Región',
           description:
               'Dirección de la empresa, moneda y zona horaria.',
-        ),
-        if (finanzasVisibles) ...[
-          _buildCardRow(wagesCard, taxCard),
-          const SizedBox(height: 24),
-        ],
-        if (finanzasVisibles)
-          Card(
-          child: ListTile(
-            leading: const Icon(Icons.numbers),
-            title: const Text('Numeración de documentos'),
-            subtitle: const Text(
-              'Personaliza los prefijos y la numeración de facturas, pedidos de compra, facturas recibidas, etc.',
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/settings/document-numbering'),
-          ),
         ),
         const SizedBox(height: 24),
         _buildCardRow(addressCard, currencyCard),
@@ -2406,26 +2350,6 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         ),
       ],
     );
-  }
-
-  /// Auto-fill persona context from existing workspace data.
-  void _autoFillPersonaContext() {
-    if (_workspaceData == null) return;
-    final parts = <String>[];
-    final companyType = _selectedCompanyType?.displayName;
-    if (companyType != null) parts.add('Tipo de empresa: $companyType.');
-    final timezone = _selectedTimezone;
-    if (timezone.isNotEmpty) parts.add('Zona horaria: $timezone.');
-    final goals = _workspaceData!['goals'];
-    if (goals is List && goals.isNotEmpty) {
-      parts.add('Focus areas: ${goals.join(', ')}.');
-    }
-    if (parts.isNotEmpty) {
-      setState(() {
-        _aiPersonaContextController.text = parts.join(' ');
-        _markFieldDirty('aiPersonaContext');
-      });
-    }
   }
 
 

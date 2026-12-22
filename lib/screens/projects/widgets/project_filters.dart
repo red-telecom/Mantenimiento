@@ -15,8 +15,6 @@ enum ProjectSortOption {
   recent,
   nameAsc,
   nameDesc,
-  budgetHigh,
-  budgetLow,
 }
 
 extension ProjectSortOptionLabel on ProjectSortOption {
@@ -28,10 +26,6 @@ extension ProjectSortOptionLabel on ProjectSortOption {
         return 'Nombre (A-Z)';
       case ProjectSortOption.nameDesc:
         return 'Nombre (Z-A)';
-      case ProjectSortOption.budgetHigh:
-        return 'Presupuesto (mayor a menor)';
-      case ProjectSortOption.budgetLow:
-        return 'Presupuesto (menor a mayor)';
     }
   }
 }

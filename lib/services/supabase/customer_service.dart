@@ -4,7 +4,6 @@ import '../../models/customer.dart';
 import '../../models/customer_contact.dart';
 import '../../models/project.dart';
 import '../../utils/app_logger.dart';
-import 'project_service.dart';
 import 'enlaces_privados.dart';
 
 /// Supabase implementation of CustomerService
@@ -667,37 +666,6 @@ class SupabaseCustomerService {
         });
   }
 
-  /// Calculate total revenue from a customer
-  Future<double> calculateCustomerRevenue(String customerId) async {
-    try {
-      final projects = await _supabase
-          .from('projects')
-          .select('id')
-          .eq('client_id', customerId);
-
-      if (projects.isEmpty) return 0.0;
-
-      final projectIds = projects.map((p) => p['id'] as String).toList();
-
-      final invoices = await _supabase
-          .from('generated_documents')
-          .select('total_amount, amount_paid, paid_date')
-          .eq('document_type', 'invoice')
-          .inFilter('project_id', projectIds)
-          // Fully-paid invoices OR open invoices carrying partial payments.
-          .or('paid_date.not.is.null,amount_paid.gt.0');
-
-      return SupabaseProjectService.sumCollectedRevenueFromRows(invoices);
-    } catch (e) {
-      AppLogger.error(
-        'Failed to calculate customer revenue',
-        error: e,
-        metadata: {'customerId': customerId},
-      );
-      return 0.0;
-    }
-  }
-
   /// Aggregated stats for a single customer card / table row.
   /// Open jobs = ProjectStatus.isOpen (active, on hold, awarded).
   /// Closed jobs = ProjectStatus.isClosed (complete, lost, canceled).
@@ -716,10 +684,8 @@ class SupabaseCustomerService {
 
       int openJobs = 0;
       int closedJobs = 0;
-      final projectIds = <String>[];
       for (final row in projects) {
         final map = row as Map<String, dynamic>;
-        projectIds.add(map['id'] as String);
         final statusRaw = map['status'] as String?;
         if (statusRaw == null) continue;
         try {
@@ -731,23 +697,10 @@ class SupabaseCustomerService {
         }
       }
 
-      double collectedRevenue = 0.0;
-      if (projectIds.isNotEmpty) {
-        final invoices = await _supabase
-            .from('generated_documents')
-            .select('total_amount, amount_paid, paid_date')
-            .eq('document_type', 'invoice')
-            .inFilter('project_id', projectIds)
-            .or('paid_date.not.is.null,amount_paid.gt.0');
-        collectedRevenue =
-            SupabaseProjectService.sumCollectedRevenueFromRows(invoices);
-      }
-
       return CustomerStats(
         openJobs: openJobs,
         closedJobs: closedJobs,
         totalProjects: projects.length,
-        collectedRevenue: collectedRevenue,
         lastActivity: lastActivity,
       );
     } catch (e) {
@@ -1075,14 +1028,12 @@ class CustomerStats {
   final int openJobs;
   final int closedJobs;
   final int totalProjects;
-  final double collectedRevenue;
   final DateTime? lastActivity;
 
   const CustomerStats({
     required this.openJobs,
     required this.closedJobs,
     required this.totalProjects,
-    required this.collectedRevenue,
     required this.lastActivity,
   });
 
@@ -1090,6 +1041,5 @@ class CustomerStats {
       : openJobs = 0,
         closedJobs = 0,
         totalProjects = 0,
-        collectedRevenue = 0,
         lastActivity = null;
 }

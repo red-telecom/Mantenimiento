@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../config/modulos.dart';
 import '../../models/insurance_info.dart';
 import '../../models/license_info.dart';
 import '../../models/project.dart';
@@ -29,16 +28,12 @@ import '../../widgets/common/primary_contact_prompt.dart';
 import '../../widgets/projects/embedded_project_list.dart';
 import '../../widgets/project_form_popup.dart';
 import '../../widgets/vendor_form_popup.dart';
-import '../../widgets/vendors/vendor_bills_tab.dart';
 import '../../widgets/vendors/vendor_contact_form_dialog.dart';
-import '../../widgets/vendors/vendor_documents_tab.dart';
 import '../../widgets/vendors/vendor_files_tab.dart';
 import '../../widgets/vendors/vendor_locations_tab.dart';
 import '../../widgets/notes/entity_notes_tab.dart';
 import '../../widgets/vendors/vendor_messages_tab.dart';
 import '../../widgets/vendors/vendor_products_services_tab.dart';
-import '../../widgets/vendors/vendor_related_project_scope.dart';
-import '../../utils/currency_utils.dart';
 
 class VendorDetailScreen extends StatefulWidget {
   final String vendorId;
@@ -65,8 +60,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
     ({
       int openProjects,
       int pipelineProjects,
-      int relatedDocuments,
-      int unpaidBills,
       bool complianceAtRisk,
     })
   >?
@@ -141,7 +134,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
     }
 
     return DefaultTabController(
-      length: finanzasVisibles ? 9 : 7,
+      length: 7,
       child: TabSwitchNotifier(
         child: Scaffold(
           body: NestedScrollView(
@@ -161,12 +154,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                       icon: const Icon(Icons.add_task_outlined),
                       tooltip: 'Nuevo $singularTerminology',
                       onPressed: _openNewProject,
-                    ),
-                    if (finanzasVisibles)
-                      IconButton(
-                      icon: const Icon(Icons.description_outlined),
-                      tooltip: 'Nuevo documento',
-                      onPressed: _openNewDocument,
                     ),
                     IconButton(
                       icon: const Icon(Icons.edit),
@@ -199,10 +186,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                       Tab(icon: const Icon(Icons.work_outline), text: projectTerminology),
                       const Tab(icon: Icon(Icons.place_outlined), text: 'Ubicaciones'),
                       const Tab(icon: Icon(Icons.shopping_bag_outlined), text: 'Productos y servicios'),
-                      if (finanzasVisibles)
-                        const Tab(icon: Icon(Icons.receipt_outlined), text: 'Facturas'),
-                      if (finanzasVisibles)
-                        const Tab(icon: Icon(Icons.description_outlined), text: 'Documentos'),
                       const Tab(icon: Icon(Icons.folder_outlined), text: 'Archivos'),
                       const Tab(icon: Icon(Icons.sticky_note_2_outlined), text: 'Notas'),
                       const Tab(icon: Icon(Icons.forum_outlined), text: 'Mensajes'),
@@ -229,8 +212,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                 _buildJobsTab(),
                 VendorLocationsTab(vendor: _vendor!),
                 VendorProductsServicesTab(vendor: _vendor!),
-                if (finanzasVisibles) VendorBillsTab(vendor: _vendor!),
-                if (finanzasVisibles) VendorDocumentsTab(vendor: _vendor!),
                 VendorFilesTab(vendor: _vendor!),
                 EntityNotesTab(
                   workspaceId: _vendor!.workspaceId,
@@ -364,12 +345,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                 icon: const Icon(Icons.add_task_outlined),
                 label: Text('Nuevo $singularTerminology'),
               ),
-              if (finanzasVisibles)
-                OutlinedButton.icon(
-                onPressed: _openNewDocument,
-                icon: const Icon(Icons.description_outlined),
-                label: const Text('Nuevo documento'),
-              ),
             ],
           ),
         ],
@@ -386,8 +361,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
             ({
               int openProjects,
               int pipelineProjects,
-              int relatedDocuments,
-              int unpaidBills,
               bool complianceAtRisk,
             })
           >(
@@ -415,16 +388,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                     value: '${summary.pipelineProjects}',
                   ),
                   EntityDetailInfoRow(
-                    icon: Icons.description_outlined,
-                    label: 'Documentos relacionados',
-                    value: '${summary.relatedDocuments}',
-                  ),
-                  EntityDetailInfoRow(
-                    icon: Icons.receipt_long_outlined,
-                    label: 'Facturas recibidas sin pagar',
-                    value: '${summary.unpaidBills}',
-                  ),
-                  EntityDetailInfoRow(
                     icon: summary.complianceAtRisk
                         ? Icons.warning_amber_rounded
                         : Icons.verified_outlined,
@@ -442,15 +405,12 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
 
   Future<Map<String, dynamic>> _getVendorActivity() async {
     final projects = await _vendorProjectsFuture;
-    final spending =
-        await _vendorService.calculateVendorSpending(widget.vendorId) as double;
     final lastActivity =
         await _vendorService.getVendorLastActivityDate(widget.vendorId)
             as DateTime?;
 
     return {
       'projectCount': projects.length,
-      'spending': spending,
       'lastActivity': lastActivity,
     };
   }
@@ -459,25 +419,17 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
     ({
       int openProjects,
       int pipelineProjects,
-      int relatedDocuments,
-      int unpaidBills,
       bool complianceAtRisk,
     })
   >
   _loadOpenWorkSummary(Vendor vendor) async {
     final projects = await _vendorProjectsFuture;
-    final scope = await loadVendorRelatedProjectScope(vendor);
 
     return (
       openProjects: projects.where((project) => project.status.isOpen).length,
       pipelineProjects: projects
           .where((project) => project.status.isPipeline)
           .length,
-      relatedDocuments:
-          scope.purchaseOrders.length +
-          scope.bidRequests.length +
-          scope.bills.length,
-      unpaidBills: scope.bills.where((bill) => bill.paidDate == null).length,
       complianceAtRisk:
           vendor.hasExpiredLicenses ||
           vendor.hasExpiringSoonInsuranceOrLicenses,
@@ -512,12 +464,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                 icon: Icons.work_outline,
                 label: 'Total de $projectTerminology',
                 value: '${activity['projectCount']}',
-              ),
-              EntityDetailInfoRow(
-                icon: Icons.attach_money_outlined,
-                label: 'Gasto total',
-                value:
-                    '${importe(activity['spending'] as double)}',
               ),
               EntityDetailInfoRow(
                 icon: Icons.update_outlined,
@@ -1086,7 +1032,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
           const SizedBox(height: 8),
           Text(
             hasNoContacts
-                ? 'Añade un contacto para que los pedidos, las facturas y los documentos tengan un responsable claro.'
+                ? 'Añade un contacto para que las órdenes y los documentos tengan un responsable claro.'
                 : 'Activa los contactos inactivos para revisar contactos antiguos de la contrata, o añade un nuevo contacto principal.',
             style: TextStyle(
               fontSize: 14,
@@ -1492,13 +1438,6 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
 
   void _openNewProject() {
     showProjectFormPopup(context, initialVendorId: widget.vendorId);
-  }
-
-  void _openNewDocument() {
-    context.push(
-      '/documents/create',
-      extra: <String, dynamic>{'vendorId': widget.vendorId},
-    );
   }
 
   Future<void> _toggleVendorArchive() async {

@@ -1,7 +1,6 @@
 import '../models/project.dart';
 import '../models/task.dart';
 import '../models/project_health_score.dart';
-import '../models/project_financial_summary.dart';
 
 /// Pure Dart service — no DB calls. Computes a deterministic health score
 /// from data that's already available on the client.
@@ -11,16 +10,13 @@ class ProjectHealthService {
   ProjectHealthScore computeScore({
     required Project project,
     required List<Task> tasks,
-    ProjectFinancialSummary? financials,
   }) {
     final schedule = _scheduleScore(project, tasks);
-    final budget = _budgetScore(financials);
     final velocity = _taskVelocityScore(project, tasks);
     final overdue = _overdueTasksScore(tasks);
 
     return _buildScore(
       schedule: schedule,
-      budget: budget,
       velocity: velocity,
       overdue: overdue,
     );
@@ -31,14 +27,12 @@ class ProjectHealthService {
     required int totalTasks,
     required int completedTasks,
     required int overdueTasks,
-    ProjectFinancialSummary? financials,
   }) {
     final schedule = _scheduleScoreFromCounts(
       project: project,
       totalTasks: totalTasks,
       completedTasks: completedTasks,
     );
-    final budget = _budgetScore(financials);
     final velocity = _taskVelocityScoreFromCounts(
       project: project,
       totalTasks: totalTasks,
@@ -52,7 +46,6 @@ class ProjectHealthService {
 
     return _buildScore(
       schedule: schedule,
-      budget: budget,
       velocity: velocity,
       overdue: overdue,
     );
@@ -60,27 +53,25 @@ class ProjectHealthService {
 
   ProjectHealthScore _buildScore({
     required int schedule,
-    required int budget,
     required int velocity,
     required int overdue,
   }) {
-    // Weighted average: schedule 30%, budget 25%, velocity 25%, overdue 20%
+    // Weighted average: schedule 40%, velocity 33%, overdue 27%
     final overall =
-        (schedule * 0.30 + budget * 0.25 + velocity * 0.25 + overdue * 0.20)
+        (schedule * 0.40 + velocity * 0.33 + overdue * 0.27)
             .round()
             .clamp(0, 100);
 
     return ProjectHealthScore(
       overallScore: overall,
       scheduleScore: schedule,
-      budgetScore: budget,
       taskVelocityScore: velocity,
       overdueTasksScore: overdue,
     );
   }
 
   // ---------------------------------------------------------------------------
-  // Schedule (30%): task completion % vs timeline elapsed %
+  // Schedule (40%): task completion % vs timeline elapsed %
   // ---------------------------------------------------------------------------
   int _scheduleScore(Project project, List<Task> tasks) {
     return _scheduleScoreFromCounts(
@@ -127,19 +118,7 @@ class ProjectHealthService {
   }
 
   // ---------------------------------------------------------------------------
-  // Budget (25%): margin health
-  // ---------------------------------------------------------------------------
-  int _budgetScore(ProjectFinancialSummary? f) {
-    if (f == null) return 75; // No financials → neutral
-
-    if (f.hasHealthyMargin) return 100;
-    if (f.hasLowMargin) return 70;
-    if (f.hasCriticalMargin) return 40;
-    return 15; // danger
-  }
-
-  // ---------------------------------------------------------------------------
-  // Task velocity (25%): completed tasks vs expected at current point
+  // Task velocity (33%): completed tasks vs expected at current point
   // ---------------------------------------------------------------------------
   int _taskVelocityScore(Project project, List<Task> tasks) {
     return _taskVelocityScoreFromCounts(
@@ -183,7 +162,7 @@ class ProjectHealthService {
   }
 
   // ---------------------------------------------------------------------------
-  // Overdue tasks (20%): percentage of tasks past due date
+  // Overdue tasks (27%): percentage of tasks past due date
   // ---------------------------------------------------------------------------
   int _overdueTasksScore(List<Task> tasks) {
     final completedTasks = tasks.where((t) => t.isComplete).length;

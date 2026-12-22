@@ -42,7 +42,6 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   bool _includeTasks = true;
-  bool _includeBudget = true;
   bool _isSaving = false;
 
   @override
@@ -80,7 +79,7 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
             : _descriptionController.text.trim(),
         createdBy: userId,
         includeTasks: _includeTasks,
-        includeBudgetItems: _includeBudget,
+        includeBudgetItems: false,
       );
 
       if (mounted) {
@@ -148,7 +147,7 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
                 controller: _descriptionController,
                 decoration: const InputDecoration(
                   hintText:
-                      'p. ej., Plantilla para despliegues FTTH estándar con los márgenes habituales',
+                      'p. ej., Plantilla para despliegues FTTH estándar',
                 ),
                 maxLines: 2,
               ),
@@ -165,7 +164,7 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
             const SizedBox(height: 8),
             _buildCheckbox(
               label: 'Ajustes del $singular',
-              subtitle: 'Precios, márgenes, tipo de trabajo, presupuesto',
+              subtitle: 'Tipo de trabajo, descripción y fases',
               value: true,
               enabled: false,
               onChanged: null,
@@ -178,14 +177,6 @@ class _SaveAsTemplateDialogState extends State<_SaveAsTemplateDialog> {
               enabled: true,
               onChanged: (v) => setState(() => _includeTasks = v ?? true),
               icon: Icons.task_alt,
-            ),
-            _buildCheckbox(
-              label: 'Partidas del presupuesto',
-              subtitle: 'Estructura del presupuesto con precios',
-              value: _includeBudget,
-              enabled: true,
-              onChanged: (v) => setState(() => _includeBudget = v ?? true),
-              icon: Icons.attach_money,
             ),
           ],
         ),

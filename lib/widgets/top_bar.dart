@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
-import '../config/modulos.dart';
 import '../providers/auth_provider.dart';
 import '../providers/chrome_provider.dart';
 import '../providers/workspace_provider.dart';
@@ -264,18 +263,6 @@ class _ContentHeaderState extends State<ContentHeader> {
         description: 'Iniciar una conversación',
         color: AppColors.messageAccent,
         onTap: () => showMessagingPopup(context),
-      ),
-      if (finanzasVisibles)
-      _QuickActionData(
-        key: 'document',
-        icon: Icons.receipt_outlined,
-        label: 'Documento',
-        description: 'Crear un documento',
-        color: AppColors.error,
-        onTap: () => _showWithProjectSelector(
-          context,
-          (projectId) => context.go('/documents/create?projectId=$projectId'),
-        ),
       ),
       _QuickActionData(
         key: 'vendor',

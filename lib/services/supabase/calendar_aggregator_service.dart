@@ -1,5 +1,4 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../config/modulos.dart';
 import '../../models/calendar_event.dart';
 
 /// Aggregates calendar events from all modules in the workspace.
@@ -27,10 +26,7 @@ class CalendarAggregatorService {
       [
         _fetchTasks(),
         _fetchProjects(),
-        if (finanzasVisibles) ...[_fetchInvoices(), _fetchBills()],
-        _fetchBidPackages(),
         _fetchRentals(),
-        _fetchPurchaseOrders(),
       ],
       eagerError: false,
     );
@@ -226,137 +222,6 @@ class CalendarAggregatorService {
     }
   }
 
-  Future<List<CalendarEvent>> _fetchInvoices() async {
-    try {
-      final rows = await _db
-          .from('generated_documents')
-          .select(
-              'id, document_number, customer_name, due_date, status, '
-              'total_amount, paid_date, '
-              'project:projects(serial_number, name, customer_name, address, '
-              'client:customers(company_name, address, city, state, zip_code, country))')
-          .eq('workspace_id', workspaceId)
-          .inFilter('document_type',
-              ['invoice', 'progress_invoice', 'aia_pay_app', 'deposit'])
-          .not('due_date', 'is', null);
-      final now = DateTime.now();
-      return (rows as List).cast<Map<String, dynamic>>().map((r) {
-        final dueDate = DateTime.parse(r['due_date'] as String);
-        final status = r['status'] as String?;
-        final paid = r['paid_date'] != null;
-        final p = _extractProject(r['project']);
-        final custName = _nz(r['customer_name']) ?? p.customerName;
-        final extras = <String, String>{};
-        final total = r['total_amount'];
-        if (total != null) {
-          extras['Importe'] = '${total.toString()} €';
-        }
-        final invoiceNo = _nz(r['document_number']);
-        return CalendarEvent(
-          id: r['id'] as String? ?? 'inv_$dueDate',
-          title: invoiceNo != null ? 'Factura $invoiceNo' : 'Factura',
-          subtitle: custName,
-          date: dueDate,
-          type: CalendarEventType.invoice,
-          route: '/financials',
-          isOverdue: _pastDue(dueDate, now) && !paid,
-          status: status,
-          jobNumber: p.jobNumber,
-          jobName: p.jobName,
-          customerName: custName,
-          customerAddress: p.customerAddress,
-          extraDetails: extras.isEmpty ? null : extras,
-        );
-      }).toList();
-    } catch (_) {
-      return [];
-    }
-  }
-
-  Future<List<CalendarEvent>> _fetchBills() async {
-    try {
-      final rows = await _db
-          .from('generated_documents')
-          .select(
-              'id, document_number, due_date, status, total_amount, '
-              'paid_date, vendor:vendors(name), '
-              'project:projects(serial_number, name, customer_name, address, '
-              'client:customers(company_name, address, city, state, zip_code, country))')
-          .eq('workspace_id', workspaceId)
-          .inFilter('document_type', ['bill', 'expense'])
-          .not('due_date', 'is', null);
-      final now = DateTime.now();
-      return (rows as List).cast<Map<String, dynamic>>().map((r) {
-        final dueDate = DateTime.parse(r['due_date'] as String);
-        final status = r['status'] as String?;
-        final paid = r['paid_date'] != null;
-        final p = _extractProject(r['project']);
-        String? vendor;
-        final v = r['vendor'];
-        if (v is Map) vendor = _nz(v.cast<String, dynamic>()['name']);
-        final extras = <String, String>{};
-        final total = r['total_amount'];
-        if (total != null) {
-          extras['Importe'] = '${total.toString()} €';
-        }
-        if (p.customerName != null) {
-          extras['Cliente del proyecto'] = p.customerName!;
-        }
-        final billNo = _nz(r['document_number']);
-        return CalendarEvent(
-          id: r['id'] as String? ?? 'bill_$dueDate',
-          title: billNo != null ? 'Factura recibida $billNo' : 'Factura recibida',
-          subtitle: vendor ?? 'Vencimiento de factura recibida',
-          date: dueDate,
-          type: CalendarEventType.bill,
-          route: '/financials',
-          isOverdue: _pastDue(dueDate, now) && !paid,
-          status: status,
-          jobNumber: p.jobNumber,
-          jobName: p.jobName,
-          customerName: p.customerName,
-          customerAddress: p.customerAddress,
-          extraDetails: extras.isEmpty ? null : extras,
-        );
-      }).toList();
-    } catch (_) {
-      return [];
-    }
-  }
-
-  Future<List<CalendarEvent>> _fetchBidPackages() async {
-    try {
-      final rows = await _db
-          .from('bid_packages')
-          .select(
-              'id, name, due_date, status, '
-              'project:projects(serial_number, name, customer_name, address, '
-              'client:customers(company_name, address, city, state, zip_code, country))')
-          .eq('workspace_id', workspaceId)
-          .not('due_date', 'is', null);
-      final now = DateTime.now();
-      return (rows as List).cast<Map<String, dynamic>>().map((r) {
-        final dueDate = DateTime.parse(r['due_date'] as String);
-        final p = _extractProject(r['project']);
-        return CalendarEvent(
-          id: r['id'] as String? ?? 'bid_$dueDate',
-          title: r['name'] as String? ?? 'Paquete de ofertas',
-          subtitle: 'Fecha límite de oferta',
-          date: dueDate,
-          type: CalendarEventType.bidPackage,
-          isOverdue: _pastDue(dueDate, now),
-          status: r['status'] as String?,
-          jobNumber: p.jobNumber,
-            jobName: p.jobName,
-          customerName: p.customerName,
-          customerAddress: p.customerAddress,
-        );
-      }).toList();
-    } catch (_) {
-      return [];
-    }
-  }
-
   Future<List<CalendarEvent>> _fetchRentals() async {
     try {
       final rows = await _db
@@ -398,53 +263,6 @@ class CalendarAggregatorService {
           jobNumber: p.jobNumber,
             jobName: p.jobName,
           customerName: p.customerName,
-          customerAddress: p.customerAddress,
-          extraDetails: extras.isEmpty ? null : extras,
-        );
-      }).toList();
-    } catch (_) {
-      return [];
-    }
-  }
-
-  Future<List<CalendarEvent>> _fetchPurchaseOrders() async {
-    try {
-      final rows = await _db
-          .from('inventory_purchase_orders')
-          .select(
-              'id, po_number, expected_date, status, '
-              'project:projects(serial_number, name, customer_name, address, '
-              'client:customers(company_name, address, city, state, zip_code, country)), '
-              'supplier:inventory_suppliers(name)')
-          .eq('workspace_id', workspaceId)
-          .not('expected_date', 'is', null);
-      final now = DateTime.now();
-      return (rows as List).cast<Map<String, dynamic>>().map((r) {
-        final expected = DateTime.parse(r['expected_date'] as String);
-        final status = r['status'] as String?;
-        final p = _extractProject(r['project']);
-        String? supplierName;
-        final sup = r['supplier'];
-        if (sup is Map) {
-          supplierName = _nz((sup.cast<String, dynamic>())['name']);
-        }
-        final extras = <String, String>{};
-        if (p.customerName != null) {
-          extras['Cliente del proyecto'] = p.customerName!;
-        }
-        return CalendarEvent(
-          id: r['id'] as String? ?? 'po_$expected',
-          title: 'PO ${r['po_number'] ?? ''}'.trim(),
-          subtitle: supplierName ?? 'Entrega prevista',
-          date: expected,
-          type: CalendarEventType.purchaseOrder,
-          route: '/inventory',
-          isOverdue: _pastDue(expected, now) && status != 'received',
-          status: status,
-          jobNumber: p.jobNumber,
-            jobName: p.jobName,
-          // For POs, the counterparty is the supplier.
-          customerName: supplierName,
           customerAddress: p.customerAddress,
           extraDetails: extras.isEmpty ? null : extras,
         );
