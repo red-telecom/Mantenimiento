@@ -27,6 +27,7 @@ import 'table/tree_row_drop_wrapper.dart';
 import 'table/inline_row_edit_mixin.dart';
 import '../screens/projects/budget_view_screen.dart';
 import '../utils/text_selection_utils.dart';
+import '../utils/etiquetas.dart';
 
 /// A dedicated row widget for the budget view with inline editing.
 /// Modeled after UnifiedGanttRow for consistent UX.
@@ -1108,7 +1109,7 @@ class _BudgetViewRowState extends State<BudgetViewRow>
                       if (_isColumnVisible('status'))
                         _buildReadOnlyColumn(
                           width: _colW('status', 100),
-                          value: widget.changeOrderStatusText ?? '-',
+                          value: etiqueta(widget.changeOrderStatusText ?? '-'),
                         ),
                       if (_isColumnVisible('revenueChange'))
                         _buildReadOnlyColumn(

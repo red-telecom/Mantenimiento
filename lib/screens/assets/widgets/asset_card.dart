@@ -18,6 +18,7 @@ import '../../../widgets/asset_form_popup.dart';
 import '../../../widgets/common/card_placeholder_background.dart';
 import '../../../widgets/common/entity_card_actions_menu.dart';
 import '../../../widgets/common/status_chip.dart';
+import '../../../utils/etiquetas.dart';
 
 class AssetCard extends StatefulWidget {
   final Asset asset;
@@ -641,7 +642,7 @@ class _StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = status.isEmpty
         ? 'Desconocido'
-        : status[0].toUpperCase() + status.substring(1);
+        : etiqueta(status);
     return StatusChip(label: label, color: _statusColor(status));
   }
 

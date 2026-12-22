@@ -13,6 +13,7 @@ import '../../theme/theme.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
 import 'package:taskfleet_ops/widgets/common/form_popup_footer.dart';
+import '../../utils/etiquetas.dart';
 
 class VehicleFormScreen extends StatelessWidget {
   final String? vehicleId;
@@ -589,7 +590,7 @@ class _VehicleFormContentState extends State<VehicleFormContent> {
                         return DropdownMenuItem(
                           value: status,
                           child: Text(
-                            status[0].toUpperCase() + status.substring(1),
+                            etiqueta(status),
                           ),
                         );
                       }).toList(),

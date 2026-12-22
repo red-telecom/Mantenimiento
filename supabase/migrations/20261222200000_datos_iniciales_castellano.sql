@@ -115,7 +115,7 @@ begin
     ('work_orders_log_status_change', array['''Status changed from '' || OLD.status || '' to '' || NEW.status', '''Estado: '' || public.estado_es(OLD.status::text) || '' → '' || public.estado_es(NEW.status::text)']),
     ('subcontracts_log_status_change', array['''Status changed from '' || OLD.status || '' to '' || NEW.status', '''Estado: '' || public.estado_es(OLD.status::text) || '' → '' || public.estado_es(NEW.status::text)']),
     ('opportunity_log_stage_change', array['''Stage changed''', '''Fase cambiada''']),
-    ('portal_get_project_activity', array['''Document''', '''Documento''', ''', ''''), ''document'')', ''', ''''), ''documento'')', ''' was sent to you''', ''': recibido''', ''' was signed''', ''': firmado''',
+    ('portal_get_project_activity', array['''Document''', '''Documento''', '''''), ''document'')', '''''), ''documento'')', ''' was sent to you''', ''': recibido''', ''' was signed''', ''': firmado''',
       ''' was approved''', ''': aprobado''', ''' was denied''', ''': denegado''', ''' was viewed''', ''': visto''', ''' was opened''', ''': abierto''', ''' was downloaded''', ''': descargado''',
       '''Changes requested on ''', '''Cambios solicitados en ''', '''Payment received for ''', '''Pago recibido de ''', '''Change order ''', '''Modificación de contrato ''',
       '" was declined''', '": rechazada''', '" was approved''', '": aprobada''', '''Selection "''', '''Selección "''']),

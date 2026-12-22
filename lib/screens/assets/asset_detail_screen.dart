@@ -18,6 +18,7 @@ import '../../utils/user_facing_error.dart';
 import '../../widgets/project_selector_dialog.dart';
 import 'widgets/asset_activity_section.dart';
 import 'widgets/asset_maintenance_section.dart';
+import '../../utils/etiquetas.dart';
 
 class AssetDetailScreen extends StatelessWidget {
   final String assetId;
@@ -108,8 +109,7 @@ class AssetDetailScreen extends StatelessWidget {
                     'Estado',
                     asset.status.isEmpty
                         ? 'Desconocido'
-                        : asset.status[0].toUpperCase() +
-                            asset.status.substring(1),
+                        : etiqueta(asset.status),
                   ),
                   _InfoRow('Categoría', asset.category),
                   if ((asset.location ?? '').isNotEmpty)

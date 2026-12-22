@@ -19,6 +19,7 @@ import '../../theme/theme.dart';
 import '../../utils/address_formatter.dart';
 import 'widgets/kpi_dashboard_widget.dart';
 import '../../widgets/adaptive_navigation.dart';
+import '../../utils/etiquetas.dart';
 
 class ProjectDashboardScreen extends StatefulWidget {
   const ProjectDashboardScreen({super.key});
@@ -400,7 +401,7 @@ class _ActivityCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        status[0].toUpperCase() + status.substring(1),
+                        etiqueta(status),
                         style: TextStyle(
                           fontSize: 12,
                           color: _getStatusColor(status),

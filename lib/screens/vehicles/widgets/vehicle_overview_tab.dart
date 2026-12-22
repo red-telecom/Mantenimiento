@@ -8,6 +8,7 @@ import '../../../models/vehicle_expense.dart';
 import '../../../services/supabase/vehicle_service.dart';
 import '../../../theme/theme.dart';
 import '../../../utils/currency_utils.dart';
+import '../../../utils/etiquetas.dart';
 
 class VehicleOverviewTab extends StatelessWidget {
   final Vehicle vehicle;
@@ -265,8 +266,8 @@ class VehicleOverviewTab extends StatelessWidget {
       '${d.day}/${d.month}/${d.year}';
 
   String _statusLabel(String s) {
-    if (s.isEmpty) return 'Unknown';
-    return s[0].toUpperCase() + s.substring(1);
+    if (s.isEmpty) return 'Desconocido';
+    return etiqueta(s);
   }
 
   IconData _statusIcon(String s) {

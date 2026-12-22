@@ -15,6 +15,7 @@ import '../../../utils/user_facing_error.dart';
 import '../../inventory/forms/equipment_rental_form.dart';
 import 'project_materials_tab.dart';
 import '../../../utils/currency_utils.dart';
+import '../../../utils/etiquetas.dart';
 
 /// Combined Inventory tab for the project detail screen.
 /// Houses two sub-tabs that mirror the sidebar Inventory module:
@@ -398,8 +399,7 @@ class _AssetsSubTabState extends State<_AssetsSubTab> {
                             Row(
                               children: [
                                 Chip(
-                                  label: Text(asset.status[0].toUpperCase() +
-                                      asset.status.substring(1)),
+                                  label: Text(etiqueta(asset.status)),
                                   backgroundColor:
                                       statusColor.withValues(alpha: 0.2),
                                   labelStyle: TextStyle(

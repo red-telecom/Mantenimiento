@@ -11,6 +11,8 @@ const _etiquetas = <String, String>{
   'pre_construction': 'Previa al trabajo', 'progress': 'De seguimiento', 'punch': 'De remates', 'final': 'Final', 'safety': 'De seguridad',
   'quality': 'De calidad', 'code': 'Normativa', 'warranty': 'De garantía', 'other': 'Otros', 'workmanship': 'Ejecución', 'labor': 'Mano de obra',
   'materials': 'Materiales', 'equipment': 'Equipos', 'manufacturer': 'Del fabricante', 'extended': 'Ampliada',
+  'available': 'Disponible', 'assigned': 'Asignado', 'maintenance': 'En mantenimiento', 'retired': 'Retirado',
+  'contractor': 'Contratista', 'client': 'Cliente', 'witness': 'Testigo',
   'project': 'Proyecto', 'task': 'Tarea', 'customer': 'Cliente', 'vendor': 'Contrata', 'user': 'Usuario', 'document': 'Documento',
   'work_order': 'Orden de trabajo', 'purchase_order': 'Pedido de compra', 'change_order': 'Modificación de contrato', 'invoice': 'Factura',
   'progress_invoice': 'Factura parcial', 'quotation': 'Presupuesto', 'bill': 'Factura de proveedor', 'expense': 'Gasto', 'credit': 'Abono',

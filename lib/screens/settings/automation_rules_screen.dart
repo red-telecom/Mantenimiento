@@ -12,6 +12,7 @@ import '../../theme/theme.dart';
 import '../../utils/project_terminology.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
+import '../../utils/etiquetas.dart';
 
 class AutomationRulesScreen extends StatefulWidget {
   const AutomationRulesScreen({super.key});
@@ -1026,7 +1027,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
       case 'working_on_it':
         return 'En ello';
       default:
-        return value[0].toUpperCase() + value.substring(1);
+        return etiqueta(value);
     }
   }
 

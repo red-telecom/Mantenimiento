@@ -11,6 +11,7 @@ import '../../../widgets/common/entity_card_actions_menu.dart';
 import '../../../widgets/common/status_chip.dart';
 import '../../../widgets/user_avatar.dart';
 import '../../../widgets/vehicle_form_popup.dart';
+import '../../../utils/etiquetas.dart';
 
 class VehicleCard extends StatelessWidget {
   final Vehicle vehicle;
@@ -589,8 +590,8 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = status.isEmpty
-        ? 'Unknown'
-        : status[0].toUpperCase() + status.substring(1);
+        ? 'Desconocido'
+        : etiqueta(status);
     return StatusChip(label: label, color: _statusColor(status));
   }
 
