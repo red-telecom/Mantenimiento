@@ -214,13 +214,13 @@ int topeEje(int maximo) {
 }
 
 /// Un tramo de la gráfica de columnas.
-typedef Tramo = ({String eje, String nombre, int entradas, int restablecidas, int pendientes});
+typedef Periodo = ({String eje, String nombre, int entradas, int restablecidas, int pendientes});
 
 /// Entradas y restablecidas de cada tramo, una junto a la otra. Al pasar por encima dice las cifras.
 class Columnas extends StatelessWidget {
   const Columnas(this.tramos, {super.key});
 
-  final List<Tramo> tramos;
+  final List<Periodo> tramos;
 
   @override
   Widget build(BuildContext context) {

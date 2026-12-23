@@ -113,7 +113,7 @@ class _OperacionesScreenState extends State<OperacionesScreen> {
   void _filtrar(String plazo) =>
       setState(() => _plazo = _plazo == plazo ? null : plazo);
 
-  List<Tramo> _tramos() => [
+  List<Periodo> _tramos() => [
         for (final t in hijas(_evolucion!, 'tramos'))
           if (DateTime.parse(t['dia'] as String) case final dia)
             (
@@ -133,7 +133,7 @@ class _OperacionesScreenState extends State<OperacionesScreen> {
 
   // Contadores ----------------------------------------------------------------------
 
-  List<Widget> _contadores(List<Tramo> tramos) {
+  List<Widget> _contadores(List<Periodo> tramos) {
     final ahora = _periodo('ahora'), antes = _periodo('antes');
     final pendientes = ahora['pendientes'] as int;
     final mas = pendientes - (antes['pendientes'] as int);
@@ -219,7 +219,7 @@ class _OperacionesScreenState extends State<OperacionesScreen> {
 
   // Gráficas ------------------------------------------------------------------------
 
-  Widget _graficaEvolucion(List<Tramo> tramos) {
+  Widget _graficaEvolucion(List<Periodo> tramos) {
     final vacia = tramos.every((t) => t.entradas + t.restablecidas == 0);
     final entradas = tramos.fold(0, (a, t) => a + t.entradas),
         restablecidas = tramos.fold(0, (a, t) => a + t.restablecidas);
@@ -242,7 +242,7 @@ class _OperacionesScreenState extends State<OperacionesScreen> {
             child: SingleChildScrollView(
               child: Table(children: [
                 for (final fila in [
-                  const ['Tramo', 'Entradas', 'Restablecidas', 'Pendientes'],
+                  const ['Fecha', 'Entradas', 'Restablecidas', 'Pendientes'],
                   for (final t in tramos.reversed)
                     [
                       t.nombre,
