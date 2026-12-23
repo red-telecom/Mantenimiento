@@ -208,7 +208,7 @@
    "para": "Ver de un vistazo cuántas averías quedan, qué plazos corren prisa, si se restablece al ritmo que entra trabajo y cómo van las cuadrillas.",
    "pasos": [
     {
-     "texto": "Abre el centro de operaciones y elige el periodo que quieres comparar.",
+     "texto": "Abre el centro de operaciones y elige el periodo que quieres comparar. En el teléfono, los tres filtros se abren pulsando «Filtros».",
      "control": "Periodo",
      "ruta": "/operations"
     },

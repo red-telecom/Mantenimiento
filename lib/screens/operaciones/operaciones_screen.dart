@@ -544,26 +544,35 @@ class _OperacionesScreenState extends State<OperacionesScreen> {
                       ],
                     ]),
         );
+    final zonas = opcionesArbol(_catalogos!.zonas, 'Todas');
+    final tipos = opcionesArbol(_catalogos!.tipos, 'Todos');
+    const periodos = {
+      '7': 'Últimos 7 días',
+      '30': 'Últimos 30 días',
+      '90': 'Últimos 90 días',
+      '365': 'Último año',
+    };
+    final filtros = Wrap(spacing: 8, runSpacing: 8, children: [
+      _filtro('Zona', _zona, zonas, (v) => _zona = v),
+      _filtro('Tipo', _tipo, tipos, (v) => _tipo = v),
+      _filtro('Periodo', _dias, periodos, (v) => _dias = v ?? _dias),
+    ]);
     return ListView(padding: const EdgeInsets.only(bottom: 32), children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-        child: Wrap(spacing: 8, runSpacing: 8, children: [
-          _filtro('Zona', _zona, opcionesArbol(_catalogos!.zonas, 'Todas'),
-              (v) => _zona = v),
-          _filtro('Tipo', _tipo, opcionesArbol(_catalogos!.tipos, 'Todos'),
-              (v) => _tipo = v),
-          _filtro(
-              'Periodo',
-              _dias,
-              const {
-                '7': 'Últimos 7 días',
-                '30': 'Últimos 30 días',
-                '90': 'Últimos 90 días',
-                '365': 'Último año',
-              },
-              (v) => _dias = v ?? _dias),
-        ]),
-      ),
+      if (ancho)
+        Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: filtros)
+      else
+        ExpansionTile(
+          title: const Text('Filtros'),
+          subtitle: Text([
+            if (_zona != null) zonas[_zona]?.trim(),
+            if (_tipo != null) tipos[_tipo]?.trim(),
+            periodos[_dias],
+          ].nonNulls.join(' · ')),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          children: [filtros],
+        ),
       if (ancho)
         fila({for (final c in contadores) c: 1})
       else ...[

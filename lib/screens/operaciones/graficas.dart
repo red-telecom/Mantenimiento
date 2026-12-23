@@ -32,7 +32,7 @@ class Tarjeta extends StatelessWidget {
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
           side: BorderSide(
-              color: elegida ? tema.colorScheme.primary : tema.dividerColor,
+              color: elegida ? tema.colorScheme.primary : tema.colorScheme.onSurface.withValues(alpha: 0.12),
               width: elegida ? 2 : 1)),
       child: InkWell(
         onTap: alPulsar,
@@ -266,7 +266,7 @@ class Columnas extends StatelessWidget {
                 for (final y in const [-1.0, 0.0, 1.0])
                   Align(
                       alignment: Alignment(0, y),
-                      child: Divider(height: 1, color: tema.dividerColor)),
+                      child: Divider(height: 1, color: tema.colorScheme.onSurface.withValues(alpha: 0.12))),
                 Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   for (final t in tramos)
                     Expanded(
