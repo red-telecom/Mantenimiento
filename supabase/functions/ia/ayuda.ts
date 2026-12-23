@@ -23,9 +23,9 @@ Responde solo con un objeto JSON: {"texto": la respuesta, "articulos": [identifi
     ].filter(Boolean).join("\n\n"),
   };
 }
-/** Solo se devuelven artículos que se enviaron. Si el modelo no responde en JSON, vale su texto y se citan todos. */
+/** Solo se devuelven artículos que se enviaron. Si el modelo no responde en JSON, vale su texto; un JSON cortado, no. */
 export function leerAyuda(respuesta: string, enviados: string[]): { texto: string; articulos: string[] } {
-  const j = objeto(respuesta), texto = typeof j?.texto === "string" ? j.texto.trim() : j ? "" : respuesta.trim();
+  const j = objeto(respuesta), texto = typeof j?.texto === "string" ? j.texto.trim() : j || /^\W*(json\s*)?\{/i.test(respuesta) ? "" : respuesta.trim();
   if (!texto) return { texto: "No he encontrado la respuesta en el manual.", articulos: enviados.slice(0, 3) };
   return { texto: texto.slice(0, 3000), articulos: j && Array.isArray(j.articulos) ? enviados.filter((id) => (j.articulos as unknown[]).includes(id)) : enviados.slice(0, 3) };
 }

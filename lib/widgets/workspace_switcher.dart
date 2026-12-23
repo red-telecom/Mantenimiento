@@ -6,6 +6,7 @@ import '../providers/workspace_provider.dart';
 
 import 'workspace_avatar.dart';
 import '../theme/theme.dart';
+import 'ayuda/guiame.dart';
 
 class WorkspaceSwitcher extends StatefulWidget {
   final Color? contentColor;
@@ -244,6 +245,7 @@ class _WorkspaceSwitcherState extends State<WorkspaceSwitcher> {
         } else if (value != currentWorkspaceId) {
           setState(() => _isSwitching = true);
           try {
+            cerrarGuia(); // puede ser de algo que en la otra empresa no se puede hacer
             await authProvider.switchWorkspace(value);
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(

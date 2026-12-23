@@ -22,5 +22,5 @@ test('los seis artículos más largos caben en el límite de la función', () =>
 test('solo se citan artículos enviados', () => {
   assert.deepEqual(leerAyuda('{"texto": "Pulsa «Orden».", "articulos": ["b", "inventado"]}', ['a', 'b']), { texto: 'Pulsa «Orden».', articulos: ['b'] });
   assert.deepEqual(leerAyuda('Pulsa «Orden».', ['a', 'b']), { texto: 'Pulsa «Orden».', articulos: ['a', 'b'] });
-  assert.equal(leerAyuda('{"otra": 1}', ['a']).articulos.length, 1);
+  for (const roto of ['{"otra": 1}', '{"texto": "Abre Incidencias y', '```json\n{"texto": "Abre']) assert.equal(leerAyuda(roto, ['a']).texto, 'No he encontrado la respuesta en el manual.');
 });

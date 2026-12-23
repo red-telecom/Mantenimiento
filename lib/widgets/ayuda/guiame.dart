@@ -55,8 +55,8 @@ List<Element> buscarControl(String rotulo) {
 }
 
 /// Botón o campo entero al que pertenece el rótulo.
-RenderBox _caja(Element e) {
-  RenderBox? caja;
+Element _entero(Element e) {
+  Element? entero;
   e.visitAncestorElements((a) {
     final w = a.widget;
     if (w is ButtonStyleButton ||
@@ -64,14 +64,37 @@ RenderBox _caja(Element e) {
         w is InkWell ||
         w is ListTile ||
         w is StackedField ||
+        w is InputDecorator ||
         w is TextField) {
       final r = a.findRenderObject();
-      if (r is RenderBox && r.hasSize && r.size.height < 160) caja = r;
+      if (r is RenderBox && r.hasSize && r.size.height < 160) entero = a;
       return false;
     }
     return a.widget is! Scaffold;
   });
-  return caja ?? e.findRenderObject()! as RenderBox;
+  return entero ?? e;
+}
+
+/// Lo que recibe el foco al llegar con el teclado a ese control.
+FocusNode? focoDe(Element rotulo) {
+  final e = _entero(rotulo);
+  final fuera = Focus.maybeOf(e, scopeOk: false, createDependency: false);
+  FocusNode? nodo;
+  void baja(Element x) {
+    if (nodo != null) return;
+    final n = Focus.maybeOf(x, scopeOk: false, createDependency: false);
+    if (n != null && n != fuera && n.canRequestFocus && !n.skipTraversal) {
+      nodo = n;
+    } else {
+      x.visitChildren(baja);
+    }
+  }
+
+  baja(e);
+  return nodo ??
+      (fuera != null && fuera.canRequestFocus && !fuera.skipTraversal
+          ? fuera
+          : null);
 }
 
 class Guia extends StatefulWidget {
@@ -96,7 +119,7 @@ class _GuiaState extends State<Guia> {
   int _paso = 0;
 
   /// Se ha llegado a la pantalla de este paso: si luego se abre una ficha, no se vuelve a pedir.
-  bool _enSuSitio = false, _acercado = false, _perdido = false;
+  bool _enSuSitio = false, _acercado = false, _perdido = false, _plegada = false;
   DateTime _desde = DateTime.now();
   Element? _control;
   Rect? _marco;
@@ -136,6 +159,7 @@ class _GuiaState extends State<Guia> {
     if (e is! KeyDownEvent || e.logicalKey != LogicalKeyboardKey.f6) {
       return false;
     }
+    if (_plegada) setState(() => _plegada = false);
     _foco.requestFocus();
     return true;
   }
@@ -174,7 +198,7 @@ class _GuiaState extends State<Guia> {
         }
       }
       if (_control?.mounted == true) {
-        final caja = _caja(_control!);
+        final caja = _entero(_control!).findRenderObject()! as RenderBox;
         if (caja.attached && caja.hasSize) {
           final pantalla = Offset.zero & MediaQuery.sizeOf(context);
           final r = caja.localToGlobal(Offset.zero) & caja.size;
@@ -207,21 +231,7 @@ class _GuiaState extends State<Guia> {
 
   void _alControl() {
     final e = _control;
-    if (e == null || !e.mounted) return;
-    FocusNode? nodo;
-    void baja(Element x) {
-      if (nodo != null) return;
-      final w = x.widget;
-      if (w is Focus && w.focusNode?.canRequestFocus == true) {
-        nodo = w.focusNode;
-      } else {
-        x.visitChildren(baja);
-      }
-    }
-
-    nodo = Focus.maybeOf(e, scopeOk: false, createDependency: false);
-    if (nodo == null) baja(e);
-    nodo?.requestFocus();
+    if (e != null && e.mounted) focoDe(e)?.requestFocus();
   }
 
   @override
@@ -229,7 +239,11 @@ class _GuiaState extends State<Guia> {
     final medios = MediaQuery.of(context);
     final movil = AppBreakpoints.isMobile(medios.size.width);
     final marco = _marco;
-    final arriba = marco != null && marco.center.dy > medios.size.height * .5;
+    final teclado = medios.viewInsets.bottom;
+    // Se aparta de lo que señala. Sin control que señalar, sube si se está escribiendo: los campos quedan junto al teclado.
+    final arriba = marco != null
+        ? marco.center.dy > (medios.size.height - teclado) * .5
+        : teclado > 0;
     return Stack(children: [
       if (marco != null)
         AnimatedPositioned.fromRect(
@@ -259,8 +273,8 @@ class _GuiaState extends State<Guia> {
         // En el móvil queda por encima de la barra de navegación, y del teclado si está abierto.
         bottom: arriba
             ? null
-            : medios.viewInsets.bottom > 0
-                ? medios.viewInsets.bottom + AppSpacing.sm
+            : teclado > 0
+                ? teclado + AppSpacing.sm
                 : medios.viewPadding.bottom + (movil ? 88 : AppSpacing.base),
         left: movil ? AppSpacing.md : null,
         right: movil ? AppSpacing.md : AppSpacing.base,
@@ -269,13 +283,21 @@ class _GuiaState extends State<Guia> {
           bindings: {
             const SingleActivator(LogicalKeyboardKey.escape): cerrarGuia
           },
-          child: FocusScope(child: _tarjeta(context)),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+                maxHeight: (medios.size.height -
+                        medios.padding.vertical -
+                        (teclado > 0 ? teclado : (movil ? 88 : AppSpacing.base)) -
+                        AppSpacing.lg)
+                    .clamp(64, double.infinity)),
+            child: FocusScope(child: _tarjeta(context, movil)),
+          ),
         ),
       ),
     ]);
   }
 
-  Widget _tarjeta(BuildContext context) {
+  Widget _tarjeta(BuildContext context, bool movil) {
     final textos = Theme.of(context).textTheme;
     final paso = _fin ? null : _pasos[_paso];
     final destino = widget.manual.modulos.values
@@ -307,14 +329,23 @@ class _GuiaState extends State<Guia> {
                     maxLines: 2),
               ),
               IconButton(
+                  onPressed: () => setState(() => _plegada = !_plegada),
+                  icon: Icon(_plegada ? Icons.unfold_more : Icons.unfold_less,
+                      size: 20),
+                  tooltip: _plegada ? 'Desplegar la guía' : 'Plegar la guía'),
+              IconButton(
                   onPressed: cerrarGuia,
                   icon: const Icon(Icons.close, size: 20),
                   tooltip: 'Salir de la guía'),
             ]),
-            Flexible(
+            if (!_plegada) Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.only(right: AppSpacing.sm),
-                child: Semantics(
+                child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
                   liveRegion: true,
                   child: Text(
                     paso?.texto ??
@@ -322,8 +353,6 @@ class _GuiaState extends State<Guia> {
                     style: textos.bodyLarge,
                   ),
                 ),
-              ),
-            ),
             if (_perdido)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -376,6 +405,13 @@ class _GuiaState extends State<Guia> {
                       },
                       child: const Text('Ver el artículo')),
               ],
+            ),
+            if (!movil)
+              Text('F6 vuelve a esta guía. Escape la cierra.',
+                  style: textos.bodySmall),
+          ],
+                ),
+              ),
             ),
           ],
         ),

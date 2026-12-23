@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:taskfleet_ops/services/manual.dart';
 import 'package:taskfleet_ops/widgets/ayuda/articulo.dart';
 import 'package:taskfleet_ops/widgets/ayuda/guiame.dart';
+import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
 
 Manual manual([bool Function(String, String)? puede]) => Manual(
     jsonDecode(
@@ -75,6 +76,31 @@ void main() {
                       alAbrir: (_) {})))));
       expect(tester.takeException(), isNull, reason: a.id);
       expect(find.text(a.pasos.last.texto), findsWidgets);
+    }
+  });
+
+  testWidgets('con el teclado se llega al campo, no a su rótulo',
+      (tester) async {
+    final campo = FocusNode(), otro = FocusNode(), boton = FocusNode();
+    await tester.pumpWidget(MaterialApp(
+        home: SelectionArea(
+            child: Scaffold(
+                body: Column(children: [
+      StackedField(label: 'Título', child: TextField(focusNode: campo)),
+      TextField(
+          focusNode: otro,
+          decoration: const InputDecoration(labelText: 'Causa')),
+      ElevatedButton(
+          focusNode: boton, onPressed: () {}, child: const Text('Crear')),
+    ])))));
+    for (final (rotulo, nodo) in [
+      ('Título', campo),
+      ('Causa', otro),
+      ('Crear', boton)
+    ]) {
+      focoDe(buscarControl(rotulo).last)!.requestFocus();
+      await tester.pump();
+      expect(nodo.hasFocus, isTrue, reason: rotulo);
     }
   });
 

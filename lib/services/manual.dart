@@ -184,6 +184,10 @@ Set<String> palabrasDe(String texto) => {
               .replaceFirst(RegExp(r'(?<=...)(ar|er|ir|o|a|e)$'), ''),
     };
 
+/// Cambia al pasar a otra empresa o al cargarse otros permisos: entonces hay que volver a leer el manual.
+Object accesoDe(AuthProvider acceso) =>
+    (acceso.appUser?.currentWorkspaceId, acceso.rolePermissions);
+
 /// Perfil de ayuda que se propone a quien entra. Se puede cambiar en la pantalla.
 String perfilDe(AuthProvider acceso) {
   final p = acceso.effectivePermissions;

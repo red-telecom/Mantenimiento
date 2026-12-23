@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,6 +26,8 @@ class AyudaFlotante extends ChangeNotifier {
 
   static final instancia = AyudaFlotante._();
 
+  /// Foco de la pestaña, para volver a ella al cerrar el panel.
+  final foco = FocusNode();
   bool _visible = true, _abierta = false;
   double _altura = .6;
 
@@ -46,6 +49,9 @@ class AyudaFlotante extends ChangeNotifier {
   set abierta(bool v) {
     _abierta = v;
     notifyListeners();
+    if (!v) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => foco.requestFocus());
+    }
   }
 
   void mueve(double altura) {
@@ -91,9 +97,15 @@ class BotonAyuda extends StatelessWidget {
                   clipBehavior: Clip.antiAlias,
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
-                  child: PanelAyuda(
-                      ubicacion: ubicacion,
-                      alCerrar: () => ajustes.abierta = false),
+                  child: CallbackShortcuts(
+                    bindings: {
+                      const SingleActivator(LogicalKeyboardKey.escape): () =>
+                          ajustes.abierta = false
+                    },
+                    child: PanelAyuda(
+                        ubicacion: ubicacion,
+                        alCerrar: () => ajustes.abierta = false),
+                  ),
                 ),
               ),
             ]);
@@ -115,6 +127,7 @@ class BotonAyuda extends StatelessWidget {
                     borderRadius: const BorderRadius.horizontal(
                         left: Radius.circular(AppRadius.r12)),
                     child: InkWell(
+                      focusNode: ajustes.foco,
                       borderRadius: const BorderRadius.horizontal(
                           left: Radius.circular(AppRadius.r12)),
                       onTap: () => movil
@@ -174,6 +187,8 @@ class PanelAyuda extends StatefulWidget {
 
 class _PanelAyudaState extends State<PanelAyuda> {
   final _texto = TextEditingController();
+  final _foco = FocusNode();
+  Object? _acceso;
   Manual? _manual;
   Object? _error;
   bool _conIa = false, _preguntando = false;
@@ -185,21 +200,36 @@ class _PanelAyudaState extends State<PanelAyuda> {
       context.read<AuthProvider>().appUser?.currentWorkspaceId;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final acceso = accesoDe(context.watch<AuthProvider>());
+    if (acceso == _acceso) return;
+    _acceso = acceso;
+    _manual = _abierto = _respuesta = _fallo = null;
+    _citados = const [];
+    _conIa = false;
     _cargar();
   }
 
   @override
   void dispose() {
     _texto.dispose();
+    _foco.dispose();
     super.dispose();
   }
 
   Future<void> _cargar() async {
+    final acceso = _acceso;
     try {
       final m = await Manual.leer(context.read<AuthProvider>());
-      if (mounted) setState(() => _manual = m);
+      if (!mounted || acceso != _acceso) return;
+      setState(() => _manual = m);
+      // En el móvil, el teclado taparía los artículos.
+      if (!widget.cierraAlSalir) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _foco.requestFocus();
+        });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e);
       return;
@@ -209,7 +239,9 @@ class _PanelAyudaState extends State<PanelAyuda> {
     if (empresa == null) return;
     try {
       final ia = await IaService(empresa).disponibles();
-      if (mounted) setState(() => _conIa = ia.contains('asistente'));
+      if (mounted && acceso == _acceso) {
+        setState(() => _conIa = ia.contains('asistente'));
+      }
     } catch (_) {
       // Sin red o sin servicio, queda la búsqueda del manual.
     }
@@ -346,12 +378,10 @@ class _PanelAyudaState extends State<PanelAyuda> {
       const SizedBox(height: AppSpacing.sm),
       TextField(
         controller: _texto,
+        focusNode: _foco,
         maxLength: 300,
         textInputAction: TextInputAction.search,
         onChanged: (_) => _cambia(),
-        onSubmitted: (_) {
-          if (_conIa) _preguntar();
-        },
         decoration: InputDecoration(
           labelText: '¿Qué quieres hacer?',
           counterText: '',

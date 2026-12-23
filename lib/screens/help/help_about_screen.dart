@@ -26,18 +26,26 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
   final _texto = TextEditingController();
   Manual? _manual;
   Object? _error;
-  late String _perfil = perfilDe(context.read<AuthProvider>());
+  Object? _acceso;
+  late String _perfil;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final a = context.watch<AuthProvider>(), acceso = accesoDe(a);
+    if (acceso == _acceso) return;
+    _acceso = acceso;
+    _perfil = perfilDe(a);
+    _manual = null;
     _cargar();
   }
 
   @override
   void didUpdateWidget(HelpAboutScreen antes) {
     super.didUpdateWidget(antes);
-    if (antes.articulo != widget.articulo || antes.modulo != widget.modulo) {
+    if (antes.articulo != widget.articulo ||
+        antes.modulo != widget.modulo ||
+        antes.apartado != widget.apartado) {
       _texto.clear();
     }
   }
@@ -49,15 +57,22 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
   }
 
   Future<void> _cargar() async {
+    final acceso = _acceso;
     try {
       final m = await Manual.leer(context.read<AuthProvider>());
-      if (mounted) setState(() => _manual = m);
+      if (mounted && acceso == _acceso) setState(() => _manual = m);
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
   }
 
-  void _abre(Articulo a) => context.go('/help?a=${a.id}');
+  /// Quita la búsqueda aunque se elija lo que ya estaba abierto debajo.
+  void _ve(String ruta) {
+    setState(_texto.clear);
+    context.go(ruta);
+  }
+
+  void _abre(Articulo a) => _ve('/help?a=${a.id}');
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +138,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
           dense: true,
           selected: elegida,
           title: Text(nombre),
-          onTap: () => context.go(ruta),
+          onTap: () => _ve(ruta),
         );
     final abierto = widget.articulo == null
         ? widget.modulo
@@ -169,7 +184,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (!ancho && !inicio)
             TextButton.icon(
-                onPressed: () => context.go('/help'),
+                onPressed: () => _ve('/help'),
                 icon: const Icon(Icons.arrow_back, size: 18),
                 label: const Text('Índice de la ayuda')),
           TextField(

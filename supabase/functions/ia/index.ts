@@ -146,7 +146,7 @@ Deno.serve(async (req) => {
       if (!articulos.length) throw new Rechazo("El manual no dice nada sobre eso", 409);
       const pantalla = (manual.modulos as any)[p.pantalla]?.nombre;
       const r = await ejecutar({ empresa, usuario: user.id, peticion: uuid(p.peticion), funcion: "asistente", encargo: (max) => ({ ...encargoAyuda(pregunta, articulos, pantalla), max, sesion: user.id }) }, medios);
-      return responde(200, { ...leerAyuda(r.texto!, articulos.map((a) => a.id)), modelo: r.modelo });
+      return responde(200, { ...leerAyuda(r.texto! + (r.cortada ? "\n\n(Texto cortado: abre el artículo para verlo entero.)" : ""), articulos.map((a) => a.id)), modelo: r.modelo });
     }
     if (p.accion === "clasificar") {
       await puede(empresa, "clasificacion");
