@@ -65,7 +65,7 @@ El modelo de entidades, reglas propuestas, excepciones y preguntas pendientes se
 | Inteligencia artificial | Varios proveedores con OpenRouter como principal, modelos y límites por función, consumo e importe facturable, y vista económica reservada a quien presta el servicio. Ningún proveedor conectado hasta que se autorice (MR-058–061); [ADR-0004](docs/adr/0004-ai-administration.md). |
 | Agente por Telegram | La misma consulta técnica desde el chat, para personas vinculadas y con sus permisos. Apagado hasta que haya bot y se autorice (MR-062). |
 | Comunicaciones multicanal | Requisito pendiente: WhatsApp mediante WAHA dedicado y Telegram, una bandeja operativa de conversaciones y un agente común; adaptadores para otros canales (MR-063, [issue 104](https://github.com/red-telecom/Mantenimiento/issues/104)). |
-| Asistente de plataforma y ayuda | Requisito pendiente: asistente flotante contextual, manual/FAQ por rol y novedades de la versión desplegada; separado del agente de ingeniería, con ayuda local aun sin IA (MR-064, [issue 106](https://github.com/red-telecom/Mantenimiento/issues/106)). |
+| Asistente de plataforma y ayuda | Requisito pendiente: asistente flotante contextual, manual interactivo con índice, búsqueda, guías paso a paso y FAQ por rol y novedades de la versión desplegada; separado del agente de ingeniería, con ayuda local aun sin IA (MR-064, [issue 106](https://github.com/red-telecom/Mantenimiento/issues/106)). |
 | Oficina y reporting | Aprobación, correcciones auditables, exportación, conciliación y cuadros de mando. |
 
 Reutilizar los modelos y servicios heredados cuando encajen; los flujos que no encajan deben adaptarse con dominio y UX propios. Instalaciones/averías de abonados serán módulos diferenciados si se aprueban.
