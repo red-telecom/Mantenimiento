@@ -54,6 +54,22 @@ Se configura en Ajustes › Inteligencia artificial. Viene sin conexiones y con 
 
 **Tarea `mr-ia`,** cada 5 minutos: cambio de moneda, costes pendientes, catálogos y búsqueda por significado. Sin conexiones activas no llama a nadie. Lo que siga pendiente se anota a mano en «Servicio», con la factura del proveedor delante.
 
-**Agente por Telegram.** Crear el bot con @BotFather y, en el servidor, `sudo ./telegram.sh --configurar`: pide la clave sin mostrarla. Después, quien administra lo permite en Conocimiento › Telegram y cada persona vincula su chat desde ahí. Se apaga con `sudo ./telegram.sh --quitar`. Si no contesta: `journalctl -u mr-telegram`.
+**Agente por WhatsApp y Telegram:** ver «Comunicaciones».
 
 **Parar todo:** desactivar las conexiones. La aplicación sigue funcionando, con la búsqueda por palabras.
+
+## Comunicaciones
+
+WhatsApp y Telegram se gestionan en Ajustes › Canales de comunicación. Vienen apagados. Diseño: [ADR-0005](adr/0005-comunicaciones.md).
+
+**WhatsApp.** Hace falta un número dedicado de la empresa. Conectar › escanear el código en el teléfono (Dispositivos vinculados) › Comprobar › activar. No es la conexión oficial y WhatsApp puede suspender el número: usarlo solo con personas de la operación y nunca para envíos masivos.
+
+**Telegram.** Crear el bot con @BotFather, poner su clave en la pantalla y activar. La clave se guarda cifrada.
+
+**Cada persona** vincula su cuenta en Mi perfil o en Ingeniería, con un código de un solo uso. Si pierde el teléfono, quien atiende retira la vinculación en la ficha del contacto y el corte es inmediato.
+
+**Si deja de funcionar,** la aplicación avisa a quien administra los canales y reintenta sola. Comprobar y Reiniciar están en la pantalla. En el servidor: `journalctl -u mr-comunicaciones` y `docker compose logs waha`. Si pide código otra vez, el teléfono ha cerrado la sesión: volver a vincular.
+
+**Actualizar WAHA.** La versión está fijada por huella en `docker-compose.mr.yml`. Cambiarla en una PR; la CI comprueba con esa imagen que arranca y guarda la configuración. Antes de instalar, hacer copia. Volver atrás es volver a la huella anterior.
+
+**Copias.** La sesión de WhatsApp está en `volumes/waha` y entra en la copia cifrada; el contenedor se congela un instante para copiarla entera. Tras restaurar en otro servidor no dejar los dos encendidos: WhatsApp cerraría la sesión.

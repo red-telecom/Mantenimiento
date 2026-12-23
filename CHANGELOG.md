@@ -220,3 +220,12 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 
 - DEC-016 y MR-064: asistente de uso separado del agente de ingeniería, centro de ayuda contextual, manual interactivo consultable con buscador, recorridos guiados, FAQ y novedades ligados a la versión desplegada; actualización de contenido en la Definition of Done de cambios funcionales. [Issue 106](https://github.com/red-telecom/Mantenimiento/issues/106).
 - Backlog v009: 64 tareas (39 P0, 25 P1). Pendiente de desarrollo; no se ha modificado la aplicación ni desplegado este módulo.
+
+## 2026-12-23 — Comunicaciones multicanal (MR-062, MR-063)
+
+- Bandeja única de WhatsApp y Telegram: conversaciones, historial, notas internas, plantillas, asignación y ficha con cuadrilla, contrata, zona, incidencias y órdenes. En el móvil, lista, conversación y ficha de una en una.
+- El agente de ingeniería y las personas comparten conversación sin contestar a la vez. Quien no se ha identificado no recibe información.
+- Ajustes › Canales de comunicación: conectar por código o por bot, comprobar, límites, funciones del agente y apagado por canal.
+- WAHA propio en red interna, con su sesión en las copias y en la prueba de restauración.
+- El consumo de IA se desglosa por canal.
+- El servicio `mr-comunicaciones` sustituye a `mr-telegram`. Los canales vienen apagados.
