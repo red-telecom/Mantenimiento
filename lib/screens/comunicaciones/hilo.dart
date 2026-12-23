@@ -655,7 +655,14 @@ class _HiloConversacionState extends State<HiloConversacion> {
             // En pantallas bajas el teclado no puede dejar el botón fuera.
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: espacio.maxHeight * 0.6),
-              child: SingleChildScrollView(child: _redactor()),
+              child: SingleChildScrollView(
+                // La barra del móvil flota sobre la pantalla, salvo con el teclado abierto.
+                padding: EdgeInsets.only(
+                    bottom: View.of(context).viewInsets.bottom > 0
+                        ? 0
+                        : MediaQuery.paddingOf(context).bottom),
+                child: _redactor(),
+              ),
             ),
           ]),
         ),
