@@ -100,3 +100,16 @@ insert into com_adjuntos(mensaje_id, nombre, mime, estado, transcripcion) select
 insert into com_vinculos(conversacion_id, incidencia_id, creado_por) values ('dddddddd-0000-4000-8000-000000000052', 'dddddddd-0000-4000-8000-000000000011', :'admin');
 insert into com_eventos(conversacion_id, autor_id, suceso, detalle) values ('dddddddd-0000-4000-8000-000000000052', :'admin', 'vincular', 'INC-1');
 insert into com_plantillas(workspace_id, nombre, texto) values (:e, 'Recibido', 'Recibido. Lo revisamos y te contestamos.');
+-- Dos meses de averías inventadas para que el panel de mando tenga evolución y periodo anterior. Las cinco últimas siguen abiertas, con un plazo de cada clase.
+insert into incidencias(id, workspace_id, titulo, zona_id, prioridad, inicio_en)
+  select ('dddddddd-0000-4000-8000-' || lpad((5000 + n)::text, 12, '0'))::uuid, :e, 'Avería sintética ' || n, ('dddddddd-0000-4000-8000-000000000' || case when n % 3 = 0 then '104' else '102' end)::uuid,
+    (array['normal', 'high', 'low', 'urgent'])[1 + n % 4], now() - make_interval(hours => case when n > 85 then (91 - n) * 7 else (86 - n) * 17 + (n * 7) % 11 end) from generate_series(1, 90) n;
+update incidencias set sla_estado = 'ok' where workspace_id = :e and titulo like 'Avería sintética%' and titulo <> 'Avería sintética 90';
+delete from incidencia_plazos where incidencia_id in (select id from incidencias where workspace_id = :e and titulo like 'Avería sintética%');
+insert into incidencia_plazos(workspace_id, incidencia_id, objetivo, minutos, vence_en, cumplido_en)
+  select i.workspace_id, i.id, o.objetivo, o.minutos, i.inicio_en + make_interval(mins => o.minutos), i.inicio_en + make_interval(mins => o.minutos * (30 + (i.numero * 37) % 90) / 100)
+  from incidencias i cross join (values ('respuesta', 90), ('restablecimiento', 480)) o(objetivo, minutos)
+  where i.workspace_id = :e and i.titulo like 'Avería sintética%' and i.inicio_en < now() - interval '36 hours';
+insert into incidencia_plazos(workspace_id, incidencia_id, objetivo, minutos, vence_en)
+  select :e, ('dddddddd-0000-4000-8000-' || lpad((5000 + n)::text, 12, '0'))::uuid, 'restablecimiento', 480, now() + v from (values (86, interval '-2 hours'), (87, interval '40 minutes'), (88, interval '3 hours'), (89, interval '20 hours')) x(n, v);
+update incidencias set estado = 'cerrada' where workspace_id = :e and titulo like 'Avería sintética%' and inicio_en < now() - interval '36 hours';
