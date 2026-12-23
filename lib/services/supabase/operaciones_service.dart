@@ -38,4 +38,13 @@ class OperacionesService {
         'p_tipo': tipo,
         'p_dias': dias,
       }) as Fila;
+
+  /// Evolución del periodo por días, semanas o meses, y sus cifras junto a las del anterior.
+  Future<Fila> tendencia({String? zona, String? tipo, int dias = 30}) async =>
+      await Supabase.instance.client.rpc('centro_tendencia', params: {
+        'p_workspace': empresa,
+        'p_zona': zona,
+        'p_tipo': tipo,
+        'p_dias': dias,
+      }) as Fila;
 }

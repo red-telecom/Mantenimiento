@@ -194,7 +194,7 @@
   },
   {
    "id": "revisar-urgencias",
-   "titulo": "Revisar qué corre prisa",
+   "titulo": "Leer el panel de mando",
    "modulo": "operaciones",
    "ruta": "/operations",
    "permiso": [
@@ -205,10 +205,11 @@
     "administracion",
     "coordinacion"
    ],
-   "para": "Ver los plazos vencidos o a punto de vencer, las órdenes sin atender, las cuadrillas del día y el cumplimiento del SLA.",
+   "para": "Ver de un vistazo cuántas averías quedan, qué plazos corren prisa, si se restablece al ritmo que entra trabajo y cómo van las cuadrillas.",
    "pasos": [
     {
-     "texto": "Abre el centro de operaciones.",
+     "texto": "Abre el centro de operaciones y elige el periodo que quieres comparar.",
+     "control": "Periodo",
      "ruta": "/operations"
     },
     {
@@ -216,10 +217,16 @@
      "control": "Zona"
     },
     {
-     "texto": "Pulsa una tarjeta de «Plazos», como «Plazo vencido», para ver solo esas incidencias; púlsala otra vez para quitar el filtro."
+     "texto": "Lee los cuatro contadores: averías sin restablecer, plazos vencidos, plazos cumplidos y tiempo hasta restablecer. La flecha dice si van mejor o peor que en el periodo anterior.",
+     "control": "Averías sin restablecer"
     },
     {
-     "texto": "Abre una incidencia de la lista para actuar sobre ella."
+     "texto": "En la gráfica, si las entradas superan a las restablecidas, se acumula trabajo. Pasa por encima de un día, o tócalo, para ver sus cifras.",
+     "control": "Entradas y restablecidas"
+    },
+    {
+     "texto": "Pulsa una barra de los plazos, como «Plazo vencido», para ver solo esas incidencias en la lista; púlsala otra vez para quitar el filtro.",
+     "control": "Plazos de lo que está abierto"
     },
     {
      "texto": "Para sacar las incidencias abiertas a un fichero, pulsa el icono de descarga.",
@@ -228,8 +235,10 @@
    ],
    "avisos": [
     "La pantalla se actualiza sola cada minuto.",
+    "El periodo cambia los contadores, la gráfica y el cumplimiento. Los plazos, las órdenes, las cuadrillas y las zonas son siempre de este momento.",
+    "Las barras de órdenes abren la pantalla correspondiente, sin filtrar.",
     "La lista muestra 50 incidencias; «Ver las» lleva a la lista completa, sin el filtro que tuvieras puesto.",
-    "Las tarjetas de «Trabajo» abren la pantalla correspondiente, también sin filtrar."
+    "El icono de tabla de la gráfica enseña las mismas cifras en filas."
    ],
    "problemas": [
     {
@@ -242,7 +251,12 @@
     "SLA",
     "cuadro de mando",
     "plazos vencidos",
-    "exportar"
+    "exportar",
+    "gráficas",
+    "contadores",
+    "evolución",
+    "estadísticas",
+    "prisa"
    ],
    "relacionados": [
     "gestionar-incidencia",
@@ -3590,6 +3604,12 @@
   }
  ],
  "novedades": [
+  {
+   "fecha": "2026-12-23",
+   "titulo": "Panel de mando con gráficas",
+   "texto": "El centro de operaciones enseña contadores comparados con el periodo anterior, la evolución de averías y barras de plazos, órdenes, cuadrillas y zonas.",
+   "articulo": "revisar-urgencias"
+  },
   {
    "fecha": "2026-12-23",
    "titulo": "Manual de uso y guía paso a paso",

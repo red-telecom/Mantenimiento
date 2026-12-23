@@ -238,3 +238,9 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Asistente de uso con IA, separado del agente de ingeniería, con sus límites y su consumo. Viene apagado.
 - La CI exige actualizar el manual cuando cambian las pantallas.
 - Corregidos textos que seguían en inglés y ejemplos de teléfono y fecha con formato de Estados Unidos.
+
+## 2026-12-23 — Panel de mando con gráficas (MR-044)
+
+- Centro de operaciones: contadores con tendencia y comparación con el periodo anterior, medidor de plazos cumplidos y evolución de entradas y restablecidas por días, semanas o meses.
+- Plazos, órdenes, cuadrillas, zonas, cumplimiento por objetivo y averías repetidas en barras; las de plazos filtran la lista.
+- La función `centro_tendencia` cuenta solo lo que cada persona puede ver.
