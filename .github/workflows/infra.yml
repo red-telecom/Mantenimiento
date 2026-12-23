@@ -50,6 +50,14 @@ jobs:
           anon=$(sudo sed -n 's/^ANON_KEY=//p' /opt/mantenimientored/supabase/.env)
           curl -fsS "http://127.0.0.1:8000/auth/v1/token?grant_type=password" -H "apikey: $anon" -H 'content-type: application/json' \
             -d "{\"email\":\"cuenta@example.com\",\"password\":\"$clave\"}" | jq -e .access_token > /dev/null
+      - name: Freno a quien prueba contraseñas
+        run: |
+          anon=$(sudo sed -n 's/^ANON_KEY=//p' /opt/mantenimientored/supabase/.env)
+          for _ in $(seq 1 45); do
+            curl -s -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:8000/auth/v1/token?grant_type=password" -H "apikey: $anon" \
+              -H 'X-Forwarded-For: 203.0.113.9' -H 'content-type: application/json' -d '{"email":"nadie@example.com","password":"no-existe-1"}'
+          done | sort | uniq -c | tee intentos.txt
+          grep -q ' 429$' intentos.txt
       - name: Correos de acceso e invitación
         run: sudo CI=true deployment/mantenimientored/pruebas/correo.sh
       - name: Agente por Telegram, con un Telegram simulado
