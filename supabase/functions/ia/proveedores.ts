@@ -5,7 +5,7 @@ export type Modelo = {
   modelo: string; nombre?: string; contexto?: number | null; salida_max?: number | null; capacidades?: string[];
   precio_entrada?: number | null; precio_salida?: number | null; precio_peticion?: number | null; // dólares por unidad
 };
-export type Encargo = { sistema: string; texto: string; imagen?: { tipo: string; datos: string }; max: number; sesion: string };
+export type Encargo = { sistema: string; texto: string; imagen?: { tipo: string; datos: string }; audio?: { formato: string; datos: string }; max: number; sesion: string };
 export type Conexion = {
   tipo: string; url?: string | null; clave: string; modelo: string; sin_retencion?: boolean; proveedores?: string[];
   precio_entrada?: number | null; precio_salida?: number | null; precio_peticion?: number | null;
@@ -35,7 +35,10 @@ const mayor = (...v: (number | null)[]) => v.reduce((a, b) => (b === null ? a : 
 
 const mensajes = (e: Encargo) => [
   { role: "system", content: e.sistema },
-  { role: "user", content: e.imagen ? [{ type: "text", text: e.texto }, { type: "image_url", image_url: { url: `data:${e.imagen.tipo};base64,${e.imagen.datos}` } }] : e.texto },
+  {
+    role: "user", content: e.imagen || e.audio ? [{ type: "text", text: e.texto }, ...(e.imagen ? [{ type: "image_url", image_url: { url: `data:${e.imagen.tipo};base64,${e.imagen.datos}` } }] : []),
+      ...(e.audio ? [{ type: "input_audio", input_audio: { data: e.audio.datos, format: e.audio.formato } }] : [])] : e.texto,
+  },
 ];
 const leerChat = (j: Datos): Resultado => {
   const c = j.choices?.[0], t = c?.message?.content;
@@ -79,7 +82,7 @@ export const proveedores: Record<string, Adaptador> = {
       const entra = m.architecture?.input_modalities ?? [], sale = m.architecture?.output_modalities ?? [], admite = m.supported_parameters ?? [];
       return {
         modelo: m.id, nombre: m.name, contexto: m.context_length, salida_max: m.top_provider?.max_completion_tokens,
-        capacidades: [sale.includes("text") && "texto", entra.includes("image") && "imagen", (admite.includes("structured_outputs") || admite.includes("response_format")) && "json", sale.includes("embeddings") && "vectores"].filter(Boolean),
+        capacidades: [sale.includes("text") && "texto", entra.includes("image") && "imagen", entra.includes("audio") && "audio", (admite.includes("structured_outputs") || admite.includes("response_format")) && "json", sale.includes("embeddings") && "vectores"].filter(Boolean),
         precio_entrada: precio("prompt"), precio_salida: precio("completion"), precio_peticion: numero(p.request) ?? 0,
       };
     }),
@@ -96,7 +99,7 @@ export const proveedores: Record<string, Adaptador> = {
       const entra: string[] = m.modalities?.input ?? [], sale: string[] = m.modalities?.output ?? [];
       return {
         modelo: m.id, nombre: m.name, contexto: m.limit?.context, salida_max: m.limit?.output, precio_entrada: precio(t?.input?.price), precio_salida: precio(t?.output?.price ?? (m.type === "embedding" ? 0 : null)),
-        capacidades: [sale.includes("text") && "texto", entra.some((x) => x.startsWith("image")) && "imagen", m.capabilities?.structured_output && "json", m.type === "embedding" && "vectores"].filter(Boolean),
+        capacidades: [sale.includes("text") && "texto", entra.some((x) => x.startsWith("image")) && "imagen", entra.some((x) => x.startsWith("audio")) && "audio", m.capabilities?.structured_output && "json", m.type === "embedding" && "vectores"].filter(Boolean),
       };
     }),
     redactar: (c, e) => ({ ruta: "/openai/v1/chat/completions", cuerpo: { model: c.modelo, messages: mensajes(e), max_tokens: e.max }, cabeceras: sesionGo(e.sesion) }),

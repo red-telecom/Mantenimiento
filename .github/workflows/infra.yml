@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: 24
       - name: Proveedores y orquestación de IA
-        run: node --test deployment/mantenimientored/pruebas/ia.test.mjs
+        run: node --test deployment/mantenimientored/pruebas/*.test.mjs
       - name: Instalar desde cero
         run: |
           sudo WEB_BIND=127.0.0.1: APP_DOMAIN="$APP_DOMAIN" API_DOMAIN="$API_DOMAIN" deployment/mantenimientored/instalar.sh
@@ -60,9 +60,9 @@ jobs:
           grep -q ' 429$' intentos.txt
       - name: Correos de acceso e invitación
         run: sudo CI=true deployment/mantenimientored/pruebas/correo.sh
-      - name: Agente por Telegram, con un Telegram simulado
+      - name: Comunicaciones, con WhatsApp y Telegram simulados
         timeout-minutes: 5
-        run: sudo CI=true "$(command -v node)" deployment/mantenimientored/pruebas/telegram.mjs
+        run: sudo CI=true "$(command -v node)" deployment/mantenimientored/pruebas/comunicaciones.mjs
       - name: Movimientos de almacén a la vez
         run: sudo CI=true deployment/mantenimientored/pruebas/simultaneo.sh
       - name: Repetir la instalación (idempotencia)

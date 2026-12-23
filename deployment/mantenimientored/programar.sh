@@ -46,21 +46,22 @@ tarea mr-salud comprobar.sh '*:0/15'
 tarea mr-reconocer reconocer.sh '*:*:20' # PDF escaneados de la biblioteca técnica
 tarea mr-correos correos.sh '*:*:40'
 tarea mr-ia ia.sh '*:0/5' # costes pendientes, cambio de moneda, catálogos y vectores
-# El agente por Telegram espera mensajes sin parar; sin bot configurado termina y no se reinicia.
-cat > /etc/systemd/system/mr-telegram.service <<F
+# Mensajes de los canales: recibe de Telegram, vigila WhatsApp y vacía las colas, sin parar.
+if [ -e /etc/systemd/system/mr-telegram.service ]; then systemctl disable --now mr-telegram.service; rm /etc/systemd/system/mr-telegram.service; fi
+cat > /etc/systemd/system/mr-comunicaciones.service <<F
 [Unit]
-Description=MantenimientoRed: agente por Telegram
+Description=MantenimientoRed: comunicaciones
 After=docker.service
 [Service]
 Environment=HOME=/root
-ExecStart=$AQUI/telegram.sh
+ExecStart=$AQUI/comunicaciones.sh
 Restart=on-failure
 RestartSec=30
 [Install]
 WantedBy=multi-user.target
 F
-chmod 644 /etc/systemd/system/mr-telegram.service
+chmod 644 /etc/systemd/system/mr-comunicaciones.service
 systemctl daemon-reload
-systemctl enable mr-telegram.service
-systemctl restart mr-telegram.service
+systemctl enable mr-comunicaciones.service
+systemctl restart mr-comunicaciones.service
 systemctl enable --now mr-copia.timer mr-restauracion.timer mr-salud.timer mr-reconocer.timer mr-correos.timer mr-ia.timer

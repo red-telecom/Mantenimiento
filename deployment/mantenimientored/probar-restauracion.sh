@@ -43,4 +43,12 @@ en_copia psql -X -q -U supabase_admin -d postgres < "$AQUI/huella.sql" > "$tmp/h
 diff "$copia/huella.txt" "$tmp/huella.txt" || { echo "FALLO: la base restaurada no coincide"; exit 1; }
 python3 "$AQUI/ficheros.py" "$tmp$BASE/supabase/volumes/storage" > "$tmp/ficheros.txt"
 diff "$copia/ficheros.txt" "$tmp/ficheros.txt" || { echo "FALLO: los ficheros restaurados no coinciden"; exit 1; }
+python3 - "$copia/waha" <<'P' || { echo "FALLO: la sesión de WhatsApp restaurada está dañada"; exit 1; }
+import pathlib, sqlite3, sys
+raiz = pathlib.Path(sys.argv[1])
+assert raiz.is_dir()
+for f in raiz.rglob("*"):
+    if f.is_file() and f.open("rb").read(16) == b"SQLite format 3\0":
+        assert sqlite3.connect(f).execute("pragma integrity_check").fetchone()[0] == "ok", f
+P
 echo "Restauración verificada en $((SECONDS - inicio)) s: $(wc -l < "$tmp/huella.txt") huellas y $(grep -c . "$tmp/ficheros.txt" || true) ficheros iguales"
