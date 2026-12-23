@@ -38,7 +38,7 @@ test('las rutas y los permisos existen', () => {
   }
   for (const a of articulos) {
     assert.ok(existe(a.ruta), `${a.id}: ruta ${a.ruta}`);
-    if (a.permiso) assert.ok((permisos.includes(a.permiso[0]) || a.permiso[0] === 'administracion' /* no es un módulo: solo quien administra */) && ['read', 'write'].includes(a.permiso[1]) && a.permiso.length === 2, `${a.id}: permiso`);
+    if (a.permiso) assert.ok((permisos.includes(a.permiso[0]) || a.permiso[0] === 'administracion' /* no es un módulo: solo quien administra */) && (['read', 'write'].includes(a.permiso[1]) || a.permiso.join() === 'work_orders,gestiona') && a.permiso.length === 2, `${a.id}: permiso`);
     for (const p of a.pasos) if (p.ruta) assert.ok(existe(p.ruta), `${a.id}: paso con ruta ${p.ruta}`);
   }
 });

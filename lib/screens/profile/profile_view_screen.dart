@@ -488,6 +488,7 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
               child: Column(
                 children: [
                   _buildPersonalInfoCard(context, user),
+                  BotonMisCanales(empresa: user.currentWorkspaceId),
                   const SizedBox(height: 16),
                   _buildProfessionalCard(context),
                   const SizedBox(height: 16),
@@ -800,8 +801,6 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
                     children: [
                       _buildContactCard(context, user),
                       const SizedBox(height: 16),
-                      if (isOwnProfile)
-                        BotonMisCanales(empresa: user.currentWorkspaceId),
                       HistorialComunicaciones(
                           key: ValueKey(user.id), tipo: 'persona', entidad: user.id),
                       if (user.bio != null) ...[
@@ -842,8 +841,6 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
                 const SizedBox(height: 16),
                 _buildContactCard(context, user),
                 const SizedBox(height: 16),
-                if (isOwnProfile)
-                  BotonMisCanales(empresa: user.currentWorkspaceId),
                 HistorialComunicaciones(
                     key: ValueKey(user.id), tipo: 'persona', entidad: user.id),
                 if (user.bio != null) ...[

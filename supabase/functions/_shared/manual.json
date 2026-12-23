@@ -50,7 +50,7 @@
    "permiso": "knowledge"
   },
   "trabajos": {
-   "nombre": "Trabajos",
+   "nombre": "Proyectos",
    "ruta": "/projects",
    "permiso": "projects"
   },
@@ -435,7 +435,7 @@
    "ruta": "/incidents",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -498,7 +498,7 @@
    "ruta": "/incidents",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -508,7 +508,8 @@
    "pasos": [
     {
      "texto": "Abre Incidencias y entra en la pestaña «Tickets».",
-     "ruta": "/incidents"
+     "ruta": "/incidents",
+     "control": "Tickets"
     },
     {
      "texto": "Pulsa «Ticket».",
@@ -556,7 +557,7 @@
    "ruta": "/incidents",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -614,7 +615,7 @@
    "ruta": "/incidents",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -667,7 +668,7 @@
    "ruta": "/work-orders",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -712,7 +713,7 @@
    "problemas": [
     {
      "si": "Sale «Crea antes un proyecto».",
-     "entonces": "Da de alta un proyecto en Trabajos y vuelve a intentarlo."
+     "entonces": "Da de alta un proyecto en Proyectos y vuelve a intentarlo."
     }
    ],
    "palabras": [
@@ -734,7 +735,7 @@
    "ruta": "/work-orders",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -786,7 +787,7 @@
    "ruta": "/work-orders",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -838,7 +839,7 @@
    "ruta": "/planning",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -897,7 +898,7 @@
    "ruta": "/work-orders/crews",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -954,7 +955,7 @@
    "ruta": "/planning",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -1006,7 +1007,7 @@
    "ruta": "/preventive",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -1073,7 +1074,7 @@
    "ruta": "/preventive",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -1122,7 +1123,7 @@
    "ruta": "/network",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -1132,8 +1133,9 @@
    "para": "Registrar nodos, tramos y elementos con su código, zona y posición.",
    "pasos": [
     {
-     "texto": "Abre Red y entra en la pestaña de inventario.",
-     "ruta": "/network"
+     "texto": "Abre Red y entra en la pestaña «Inventario».",
+     "ruta": "/network",
+     "control": "Inventario"
     },
     {
      "texto": "Pulsa «Infraestructura».",
@@ -1243,7 +1245,7 @@
    "ruta": "/network",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",
@@ -1307,7 +1309,7 @@
    "para": "Dar de alta un trabajo para reunir sus tareas, material, mensajes y archivos.",
    "pasos": [
     {
-     "texto": "Abre «Trabajos», pulsa el botón «+» de la barra superior y elige la opción para crear un trabajo.",
+     "texto": "Abre «Proyectos», pulsa el icono «Tarjetas» y, al final de las tarjetas, la de crear uno nuevo.",
      "ruta": "/projects"
     },
     {
@@ -1362,7 +1364,7 @@
    "para": "Ver en qué punto está cada trabajo y moverlo entre «Previsto», «Activo», «En pausa», «Terminado» y «Cancelado».",
    "pasos": [
     {
-     "texto": "Abre «Trabajos» y pulsa el icono «Tablero».",
+     "texto": "Abre «Proyectos» y pulsa el icono «Tablero».",
      "control": "Tablero",
      "ruta": "/projects"
     },
@@ -3374,7 +3376,7 @@
    "ruta": "/settings/sheets",
    "permiso": [
     "work_orders",
-    "write"
+    "gestiona"
    ],
    "perfiles": [
     "administracion",

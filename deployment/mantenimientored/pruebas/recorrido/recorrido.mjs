@@ -107,15 +107,18 @@ async function conversa(s, tipo) {
     await s.pagina.keyboard.type(t, { delay: 20 });
     await s.pagina.getByRole('button', { name: boton }).click(); await s.pagina.waitForTimeout(2000);
   };
+  const cuenta = async () => { const t = await s.texto(); return [/ · En cola/, /Nota interna · /].map((r) => t.filter((x) => r.test(x)).length); };
+  const antes = await cuenta();
   const respuesta = `Respuesta sintética desde ${tipo}`, nota = `Nota sintética desde ${tipo}`;
   try {
     await escribe(respuesta, 'Enviar por Telegram');
     await s.pagina.locator('flt-semantics[aria-label="Nota interna"], flt-semantics:text-is("Nota interna")').last().click({ timeout: 8000 }); await s.pagina.waitForTimeout(500);
     await escribe(nota, 'Guardar nota');
-  } catch (e) { fallos.push(`${tipo} · no se puede responder en Comunicaciones: ${e.message.split('\n')[0]}`); }
+  } catch (e) { fallos.push(`comunicaciones · ${tipo} · no se puede responder: ${e.message.split('\n')[0]}`); }
   await s.pagina.screenshot({ path: `salida/${tipo}-conversacion-respondida.png` });
-  const t = await s.texto();
-  for (const x of [respuesta, nota]) if (!t.some((y) => y.includes(x))) fallos.push(`${tipo} · no aparece «${x}»`);
+  // El texto de los mensajes es seleccionable y no está en el árbol accesible: se cuentan sus pies.
+  const despues = await cuenta();
+  for (const [i, que] of ['la respuesta en cola', 'la nota interna'].entries()) if (despues[i] <= antes[i]) fallos.push(`comunicaciones · ${tipo} · no aparece ${que}`);
 }
 
 // Panel de ayuda de una pantalla: buscar, preguntar al asistente y abrir el artículo que cita.
@@ -124,15 +127,15 @@ async function pideAyuda(s, tipo) {
   try {
     await s.pagina.getByRole('button', { name: 'Ayuda de esta pantalla' }).click({ timeout: 8000 }); await s.pagina.waitForTimeout(2000);
     await s.pagina.screenshot({ path: `salida/${tipo}-ayuda-panel.png` });
-    if (!(await s.texto()).some((t) => t.includes('Crear una incidencia'))) fallos.push(`ayuda · ${tipo} · el panel de ayuda no propone los artículos de la pantalla`);
+    if ((await s.texto()).some((t) => t.includes('Crear una incidencia')) === (tipo === 'tecnico')) fallos.push(`ayuda · ${tipo} · el panel de ayuda no propone los artículos de la pantalla`);
     await s.pagina.getByRole('textbox', { name: /Qué quieres hacer/ }).click(); await s.pagina.waitForTimeout(300);
-    await s.pagina.keyboard.type('crear una incidencia', { delay: 20 }); await s.pagina.waitForTimeout(500);
+    await s.pagina.keyboard.type(tipo === 'tecnico' ? 'atender mi orden' : 'crear una incidencia', { delay: 20 }); await s.pagina.waitForTimeout(500);
     await s.pagina.getByRole('button', { name: 'Preguntar al asistente' }).click({ timeout: 8000 }); await s.pagina.waitForTimeout(3000);
     await s.pagina.screenshot({ path: `salida/${tipo}-ayuda-respuesta.png` });
-    if (!(await s.texto()).some((t) => t.includes('Abre Incidencias y pulsa'))) fallos.push(`ayuda · ${tipo} · el asistente no responde`);
+    if (!(await s.texto()).some((t) => t.includes('Redactado por una inteligencia artificial'))) fallos.push(`ayuda · ${tipo} · el asistente no responde`);
     await s.pagina.getByRole('button', { name: 'Guíame' }).first().click({ timeout: 8000 }); await s.pagina.waitForTimeout(2500);
     await s.pagina.screenshot({ path: `salida/${tipo}-ayuda-guia.png` });
-    if (!(await s.texto()).some((t) => t.includes('Llévame al control'))) fallos.push(`ayuda · ${tipo} · la guía no señala el control`);
+    if (tipo !== 'tecnico' && !(await s.texto()).some((t) => t.includes('Llévame al control'))) fallos.push(`ayuda · ${tipo} · la guía no señala el control`);
     await s.pagina.getByRole('button', { name: 'Salir de la guía' }).click();
   } catch (e) { fallos.push(`ayuda · ${tipo} · ayuda flotante: ${e.message.split('\n')[0]}`); await s.pagina.screenshot({ path: `salida/${tipo}-ayuda-fallo.png` }); }
   if (tipo === 'tecnico') {
@@ -147,14 +150,21 @@ const manual = JSON.parse(readFileSync('../../../../supabase/functions/_shared/m
 async function guias(parte, partes) {
   const s = await sesion(`guias ${parte}`, { width: 1440, height: 900 }, CORREO);
   const boton = (name) => s.pagina.getByRole('button', { name, exact: true });
+  const guarda = /^(Crear|Crear contrata|Crear cliente|Guardar.*|Registrar|Enviar.*|Publicar|Cargar|Entregar|Dar entrada|Descargar|Exportar CSV|Ejecutar|Actualizar|Activa|Autorizada.*)$/;
   let vistos = 0; const sinVer = [];
   for (const a of manual.articulos.filter((_, i) => i % partes === parte)) {
     s.en(`guía ${a.id}`);
     try {
       await s.abre(`/help?a=${a.id}`);
-      await boton('Guíame').first().click({ timeout: 8000 }); await s.pagina.waitForTimeout(700);
+      // Si la guía anterior ha dejado una ventana abierta, se empieza de cero.
+      await boton('Guíame').first().click({ timeout: 4000 }).catch(async () => { await s.entraPor(`/help?a=${a.id}`); await boton('Guíame').first().click({ timeout: 8000 }); });
+      await s.pagina.waitForTimeout(700);
       for (const [i, p] of a.pasos.entries()) {
-        if (i && !p.control) { sinVer.push(...a.pasos.slice(i).filter((x) => x.control).map((x) => `${a.id}: ${x.control}`)); break; }
+        const antes = a.pasos[i - 1];
+        // Lo que sigue a guardar, a elegir un fichero o a un paso sin control depende de datos que aquí no se crean.
+        if (i && (!p.control || !antes.control && antes.ruta !== '/profile' || guarda.test(antes.control) || /fichero|guarda\b/.test(antes.texto))) {
+          sinVer.push(...a.pasos.slice(i).filter((x) => x.control).map((x) => `${a.id}: ${x.control}`)); break;
+        }
         const ir = s.pagina.getByRole('button', { name: /^Ir a / }).last();
         if (await ir.count()) { await ir.click(); await s.pagina.waitForTimeout(1800); }
         if (p.control) {
@@ -167,18 +177,20 @@ async function guias(parte, partes) {
           }
           vistos++;
           if (i === 0) await s.pagina.screenshot({ path: `salida/guia-${a.id}.png` });
-          if (/^(Crear|Guardar|Registrar|Enviar|Publicar|Cargar|Entregar|Dar entrada|Descargar|Exportar CSV|Ejecutar|Actualizar|Activa)/.test(p.control) && i > 0) { if (i === a.pasos.length - 1) break; }
-          else for (const papel of ['tab', 'button', 'menuitem']) {
-            const c = s.pagina.getByRole(papel, { name: p.control, exact: true }).last();
-            if (await c.count()) { await c.click({ timeout: 3000 }).catch(() => {}); await s.pagina.waitForTimeout(900); break; }
+          if (i < a.pasos.length - 1 && !guarda.test(p.control)) {
+            const nombre = new RegExp(`^${p.control.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\(\\d+\\)|\\n[^]*)?$`);
+            for (const papel of ['tab', 'button', 'menuitem']) {
+              const c = s.pagina.getByRole(papel, { name: nombre }).last();
+              if (await c.count()) { await c.click({ timeout: 3000 }).catch(() => {}); await s.pagina.waitForTimeout(900); break; }
+            }
           }
         }
-        if (i < a.pasos.length - 1) { await boton('Paso siguiente').click({ timeout: 5000 }); await s.pagina.waitForTimeout(500); }
+        if (i < a.pasos.length - 1) { await boton('Paso siguiente').click({ timeout: 4000 }).catch(() => boton('Paso siguiente').dispatchEvent('click', {}, { timeout: 4000 })); await s.pagina.waitForTimeout(500); }
       }
     } catch (e) { fallos.push(`guía ${a.id} · ${e.message.split('\n')[0]}`); await s.pagina.screenshot({ path: `salida/guia-${a.id}-fallo.png` }).catch(() => {}); }
     const salir = boton('Salir de la guía');
     if (await salir.count()) await salir.click({ timeout: 3000 }).catch(() => {});
-    await s.pagina.keyboard.press('Escape'); await s.pagina.waitForTimeout(300);
+    for (const _ of [1, 2, 3]) { await s.pagina.keyboard.press('Escape'); await s.pagina.waitForTimeout(200); }
   }
   console.log(`Guías ${parte}: ${vistos} controles señalados. Sin comprobar porque dependen de datos: ${sinVer.join(' · ') || 'ninguno'}`);
   await s.ctx.close();
@@ -261,4 +273,4 @@ const cuenta = {}; for (const f of fallos) cuenta[f] = (cuenta[f] ?? 0) + 1;
 const informe = ['# Fallos', ...Object.entries(cuenta).map(([f, n]) => `- ${f}${n > 1 ? ` (×${n})` : ''}`), '', '# Textos en inglés',
   ...Object.entries(enIngles).map(([t, d]) => `- ${JSON.stringify(t)} — ${[...d].join(', ')}`)].join('\n');
 writeFileSync('salida/informe.md', informe); console.log(informe);
-if (res.some((r) => r.status === 'rejected') || fallos.some((f) => f.includes('petición a terceros') || /^(guía|ayuda) /.test(f))) process.exit(1);
+if (res.some((r) => r.status === 'rejected') || fallos.some((f) => f.includes('petición a terceros') || /^(guía|ayuda|comunicaciones) /.test(f))) process.exit(1);

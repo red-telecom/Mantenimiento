@@ -37,10 +37,13 @@ String? _rotulo(Widget w) => switch (w) {
 /// Controles de la pantalla con ese rótulo exacto, de abajo arriba: los de una ventana abierta van los últimos.
 List<Element> buscarControl(String rotulo) {
   final hallados = <Element>[];
+  // Sin el asterisco de obligatorio ni la cuenta: «Tickets (3)».
+  String limpio(String t) =>
+      t.replaceFirst(RegExp(r'\s*(\*|\(\d+\))$'), '').trim();
+  final buscado = limpio(rotulo);
   void mira(Element e) {
     if (e.widget is Guia) return;
-    if (_rotulo(e.widget)?.replaceFirst(RegExp(r'\s*\*$'), '').trim() ==
-        rotulo.replaceFirst(RegExp(r'\s*\*$'), '')) {
+    if (limpio(_rotulo(e.widget) ?? '') == buscado) {
       final caja = e.findRenderObject();
       if (caja is RenderBox && caja.attached && caja.hasSize && !caja.size.isEmpty) {
         hallados.add(e);
@@ -251,19 +254,19 @@ class _GuiaState extends State<Guia> {
           duration: medios.disableAnimations
               ? Duration.zero
               : const Duration(milliseconds: 200),
-          rect: marco.inflate(5),
+          rect: marco.inflate(7),
           child: IgnorePointer(
-            child: DecoratedBox(
+            // Contorno claro por fuera: se distingue sobre cualquier fondo. Sin sombra, que en el móvil tapaba el control.
+            child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                border: Border.all(color: AppColors.secondary, width: 3),
-                boxShadow: const [
-                  // Contorno claro: se distingue sobre cualquier fondo.
-                  BoxShadow(
-                      color: AppColors.surface,
-                      spreadRadius: 2,
-                      blurStyle: BlurStyle.outer),
-                ],
+                borderRadius: BorderRadius.circular(AppRadius.sm + 2),
+                border: Border.all(color: AppColors.surface, width: 2),
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  border: Border.all(color: AppColors.secondary, width: 3),
+                ),
               ),
             ),
           ),

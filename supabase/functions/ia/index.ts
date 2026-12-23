@@ -138,7 +138,7 @@ Deno.serve(async (req) => {
       const ve = (x?: string[]) => {
         if (!x) return true;
         const k = x.join();
-        if (!permisos.has(k)) permisos.set(k, Promise.resolve(bd.rpc("permiso_interno", { p_workspace: empresa, p_modulo: x[0], p_nivel: x[1] })).then((r) => r.data === true));
+        if (!permisos.has(k)) permisos.set(k, Promise.resolve(x[1] === "gestiona" ? bd.rpc("gestiona_incidencias", { p_workspace: empresa }) : bd.rpc("permiso_interno", { p_workspace: empresa, p_modulo: x[0], p_nivel: x[1] })).then((r) => r.data === true));
         return permisos.get(k)!;
       };
       const articulos = [];

@@ -79,6 +79,12 @@ void main() {
     }
   });
 
+  test('a quien solo ve su trabajo no se le ofrece gestionar', () {
+    final m = manual((modulo, nivel) => nivel != 'gestiona');
+    expect(m.articulos.keys, contains('atender-orden'));
+    expect(m.articulos.keys, isNot(contains('crear-incidencia')));
+  });
+
   testWidgets('con el teclado se llega al campo, no a su rótulo',
       (tester) async {
     final campo = FocusNode(), otro = FocusNode(), boton = FocusNode();
