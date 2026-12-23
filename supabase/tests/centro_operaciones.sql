@@ -80,5 +80,26 @@ select pg_temp.igual('la comunidad incluye sus provincias', '1', pg_temp.centro(
 select pg_temp.igual('el tipo filtra', '[]', pg_temp.centro(1, '{atencion}', null, (select id from tipos_infraestructura where workspace_id = pg_temp.u(10) limit 1)));
 select pg_temp.igual('un técnico cuenta solo sus órdenes', '1', pg_temp.centro(2, '{ordenes,abiertas}'));
 select pg_temp.igual('la contrata externa no entra', 'denegado', pg_temp.centro(4, '{plazos}'));
+
+-- Evolución: 7 incidencias sin anular que empezaron hace dos días; la 83 se restableció ayer o hace dos días.
+create function pg_temp.tendencia(n int, campo text[], dias int default 30, zona uuid default null) returns text language plpgsql as $$
+declare r text;
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', pg_temp.u(n), 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  r := centro_tendencia(pg_temp.u(10), zona, null, dias) #>> campo;
+  reset role; return coalesce(r, '-');
+exception when insufficient_privilege then reset role; return 'denegado';
+end $$;
+create function pg_temp.suma(que text, dias int) returns text language sql as $$ select sum((x ->> que)::int)::text from jsonb_array_elements(pg_temp.tendencia(1, '{tramos}', dias)::jsonb) x $$;
+select pg_temp.igual('un tramo por día', '30', jsonb_array_length(pg_temp.tendencia(1, '{tramos}')::jsonb)::text);
+select pg_temp.igual('entradas y restablecidas del mes', '7 1', pg_temp.suma('entradas', 30) || ' ' || pg_temp.suma('restablecidas', 30));
+select pg_temp.igual('por semanas y por meses suma lo mismo', '7 7', pg_temp.suma('entradas', 90) || ' ' || pg_temp.suma('entradas', 365));
+select pg_temp.igual('quedan pendientes seis', '6 6', pg_temp.tendencia(1, '{tramos,-1,pendientes}') || ' ' || pg_temp.tendencia(1, '{periodos,ahora,pendientes}'));
+select pg_temp.igual('antes no había ninguna', '0 0', pg_temp.tendencia(1, '{periodos,antes,pendientes}') || ' ' || pg_temp.tendencia(1, '{periodos,antes,medidos}'));
+select pg_temp.igual('el cumplimiento coincide con el del centro', (select sum((v ->> 'a_tiempo')::int) || ' ' || sum((v ->> 'medidos')::int) from jsonb_each(pg_temp.centro(1, '{cumplimiento}')::jsonb) c(k, v)),
+  pg_temp.tendencia(1, '{periodos,ahora,a_tiempo}') || ' ' || pg_temp.tendencia(1, '{periodos,ahora,medidos}'));
+select pg_temp.igual('la evolución también filtra por zona', '3', pg_temp.tendencia(1, '{periodos,ahora,pendientes}', 30, pg_temp.u(22)));
+select pg_temp.igual('la contrata externa no ve la evolución', 'denegado', pg_temp.tendencia(4, '{unidad}'));
 \echo 'centro_operaciones: correcto'
 rollback;
