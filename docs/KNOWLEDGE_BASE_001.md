@@ -1,7 +1,7 @@
 # KNOWLEDGE BASE 001 — Mantenimiento Fibraport
 
 **Registro canónico de conocimiento técnico-funcional persistente.**  
-**Fecha de inicio / revisión:** 2026-12-16 / 2026-12-22 · **Proyecto:** Mantenimiento Red (Fibraport)
+**Fecha de inicio / revisión:** 2026-12-16 / 2026-12-23 · **Proyecto:** Mantenimiento Red (Fibraport)
 
 Este documento complementa [BLUEPRINT](../BLUEPRINT.md). Recoge lo decidido, lo comunicado y lo pendiente, con separación explícita entre requisito, propuesta e implementación verificada. Las decisiones operativas sensibles y ficheros reales se guardan fuera del fork público.
 
@@ -23,6 +23,10 @@ Este documento complementa [BLUEPRINT](../BLUEPRINT.md). Recoge lo decidido, lo 
 | DEC-012 | 2026-12-16 | Confirmada | Identidad comercial y nombre visible definitivo **MantenimientoRed**, sin espacio. Producto íntegramente en castellano de España y sustitución de identidad comercial heredada; preservar licencia, copyright, atribuciones exigidas y aviso de modificación. MR-014/MR-051 P0. |
 | DEC-013 | 2026-12-16 | Requisito confirmado; diseño propuesto | El equipo de ingeniería debe alimentar el conocimiento técnico del agente mediante documentación y preguntas frecuentes. Se solicita valorar edición del prompt: se propone editor avanzado de instrucciones funcionales/técnicas con permisos, versiones, pruebas y publicación auditada; seguridad y permisos inmutables. [ADR-0003](adr/0003-agent-knowledge.md), MR-052–057, F4/G4. |
 | DEC-014 | 2026-12-22 | Confirmada | VPS definitivo activado y vacío según Carlos; Fibraport será operador y usuario interno, no servicio gestionado a terceros. Instalar directamente en el VPS definitivo en fase preoperativa, sin LAB/staging/preproducción separados ni piloto como entorno intermedio; CI y las pruebas con datos sintéticos en esa misma instalación siguen obligatorias. Alta de usuarios/datos reales solo tras aceptación «listo para producir». Claude Code debe preparar acceso SSH/MCP dedicado; identidad, recursos, acceso, DNS, seguridad y restauración aún sin verificar. |
+
+| DEC-015 | 2026-12-23 | Requisito confirmado; implementación pendiente | Instalar WAHA dedicado en el VPS definitivo, incorporar WhatsApp además de Telegram y centralizar ambos en una bandeja operativa de comunicaciones con agente, conocimiento, permisos y trazabilidad comunes. Referencia funcional GHL y patrones corporativos propios; no copiar identidad, cuentas ni datos de otras empresas. MR-063, [issue 104](https://github.com/red-telecom/Mantenimiento/issues/104). |
+| DEC-016 | 2026-12-23 | Requisito confirmado; implementación pendiente | Asistente flotante de ayuda de uso de MantenimientoRed, distinto del agente de ingeniería. Ayuda contextual, manual interactivo consultable y buscable, modo guiado, FAQ y «Acerca de» con versión y novedades siempre alineadas con funciones desplegadas y autorizadas; actualizar contenido en cada entrega funcional. MR-064, [issue 106](https://github.com/red-telecom/Mantenimiento/issues/106). |
+| DEC-017 | 2026-12-23 | Confirmada | La aplicación se puede abrir desde cualquier ubicación, con cuenta, sin registro público y con límite de intentos de acceso. La administración del servidor sigue restringida. |
 
 **Regla de interpretación:** la descripción de negocio del 16/12/2026 fija el flujo general, no todavía las columnas, protocolos, tasas, estructura contractual o todas las excepciones. Todo lo que sigue marcado como propuesta debe contrastarse con el material real.
 

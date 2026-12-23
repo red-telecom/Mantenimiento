@@ -66,6 +66,8 @@ El modelo de entidades, reglas propuestas, excepciones y preguntas pendientes se
 | Agente de ingeniería | Base técnica gestionada por ingenieros mediante documentos y FAQ; instrucciones con versiones, respuestas con fuentes citadas y control de acceso, sin acciones transaccionales. Gate F4 (MR-052–057); [ADR-0003](docs/adr/0003-agent-knowledge.md). |
 | Inteligencia artificial | Varios proveedores con OpenRouter como principal, modelos y límites por función, consumo e importe facturable, y vista económica reservada a quien presta el servicio. Ningún proveedor conectado hasta que se autorice (MR-058–061); [ADR-0004](docs/adr/0004-ai-administration.md). |
 | Agente por Telegram | La misma consulta técnica desde el chat, para personas vinculadas y con sus permisos. Apagado hasta que haya bot y se autorice (MR-062). |
+| Comunicaciones multicanal | Requisito pendiente: WhatsApp mediante WAHA dedicado y Telegram, una bandeja operativa de conversaciones y un agente común; adaptadores para otros canales (MR-063, [issue 104](https://github.com/red-telecom/Mantenimiento/issues/104)). |
+| Asistente de plataforma y ayuda | Requisito pendiente: asistente flotante contextual, manual interactivo con índice, búsqueda, guías paso a paso y FAQ por rol y novedades de la versión desplegada; separado del agente de ingeniería, con ayuda local aun sin IA (MR-064, [issue 106](https://github.com/red-telecom/Mantenimiento/issues/106)). |
 | Oficina y reporting | Aprobación, correcciones auditables, exportación, conciliación y cuadros de mando. |
 
 Reutilizar los modelos y servicios heredados cuando encajen; los flujos que no encajan deben adaptarse con dominio y UX propios. Instalaciones/averías de abonados serán módulos diferenciados si se aprueban.
@@ -89,7 +91,7 @@ Reutilizar los modelos y servicios heredados cuando encajen; los flujos que no e
 | [docs/KNOWLEDGE_BASE_001.md](docs/KNOWLEDGE_BASE_001.md) | Base persistente de procesos, decisiones y conocimiento técnico-funcional. |
 | [docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md](docs/KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md) | Protocolo para mantener la base, documentación, backlog y evidencia. |
 | [roadmap.md](roadmap.md) | Seis fases del plan integral, dependencias y gates de aceptación. |
-| [docs/BACKLOG.md](docs/BACKLOG.md) | 62 tareas canónicas MR-001 a MR-062, prioridad, dependencias, aceptación/pruebas y estado; cada una enlaza su issue de GitHub. |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | 64 tareas canónicas MR-001 a MR-064, prioridad, dependencias, aceptación/pruebas y estado; cada una enlaza su issue de GitHub. |
 | [docs/PROJECT_MASTER.md](docs/PROJECT_MASTER.md) | Especificación complementaria del modelo territorial, infraestructura y SLA; BLUEPRINT es punto de entrada maestro. |
 | [docs/adr/0002-territorial-sla.md](docs/adr/0002-territorial-sla.md) | Decisión de parametrización territorial/SLA y diseño propuesto. |
 | [docs/adr/0003-agent-knowledge.md](docs/adr/0003-agent-knowledge.md) | Requisito de conocimiento editable por ingeniería y propuesta de gobierno, recuperación y configuración de prompt. |
@@ -105,7 +107,7 @@ El detalle de auditoría de seguridad y documentos comerciales/operativos reales
 
 ## 7. Plan de ejecución y NEXT — próximo hito
 
-Plan integral versionado en [roadmap](roadmap.md), con 62 tareas en [BACKLOG](docs/BACKLOG.md). **estado de cada una en el backlog**; 39 P0 de entregas/gates y 23 P1. Cada tarea tiene su issue: no confundir MR con el número de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada, preventivo y agente técnico → F5 aceptación preoperativa y apertura real autorizada.
+Plan integral versionado en [roadmap](roadmap.md), con 64 tareas en [BACKLOG](docs/BACKLOG.md). **estado de cada una en el backlog**; 39 P0 de entregas/gates y 25 P1. Cada tarea tiene su issue: no confundir MR con el número de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada, preventivo y agente técnico → F5 aceptación preoperativa y apertura real autorizada.
 
 1. MR-003 y MR-004: muestras anonimizadas del aviso, el parte de contrata, el fichero final, los catálogos, el inventario, las zonas y los SLA. Ningún ejemplo real en Git público.
 2. Con ellas: parte de ejecución, consumos, revisión, exportación y conciliación (MR-029, MR-031, MR-034 a MR-037).
