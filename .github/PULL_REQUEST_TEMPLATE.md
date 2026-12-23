@@ -12,3 +12,4 @@
 - [ ] `flutter test` passes
 - [ ] No secrets, real hostnames, `.env` files, or customer data included
 - [ ] `tool/comprobar_marca.sh` passes
+- [ ] Manual and release notes (`supabase/functions/_shared/manual.json`) updated, or a commit says "Ayuda: sin cambios visibles"

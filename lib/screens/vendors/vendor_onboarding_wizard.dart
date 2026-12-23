@@ -1540,7 +1540,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                       controller: _contactPhoneController,
                       keyboardType: TextInputType.phone,
                       decoration: const InputDecoration(
-                        hintText: '(555) 123-4567',
+                        hintText: '600 000 000',
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.phone),
                       ),
@@ -1553,7 +1553,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                       controller: _contactMobileController,
                       keyboardType: TextInputType.phone,
                       decoration: const InputDecoration(
-                        hintText: '(555) 987-6543',
+                        hintText: '900 000 000',
                         border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.phone_android),
                       ),
@@ -1920,7 +1920,7 @@ class _VendorOnboardingWizardState extends State<VendorOnboardingWizard>
                   child: TextFormField(
                     controller: _taxIdController,
                     decoration: const InputDecoration(
-                      hintText: 'XX-XXXXXXX',
+                      hintText: 'B00000000',
                       border: OutlineInputBorder(),
                       prefixIcon: Icon(Icons.numbers),
                     ),

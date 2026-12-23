@@ -132,10 +132,10 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
                     value: days,
                     child: Text(
                       days == 7
-                          ? '1 week'
+                          ? '1 semana'
                           : days == 14
-                              ? '2 weeks'
-                              : '1 month',
+                              ? '2 semanas'
+                              : '1 mes',
                     ),
                   ),
                 )
@@ -648,7 +648,7 @@ class _TeamCapacityTabState extends State<TeamCapacityTab> {
   }
 
   static String _formatShortDay(DateTime day) {
-    final weekday = ['M', 'T', 'W', 'T', 'F', 'S', 'S'][day.weekday - 1];
+    final weekday = ['L', 'M', 'X', 'J', 'V', 'S', 'D'][day.weekday - 1];
     return '$weekday ${day.day}/${day.month}';
   }
 

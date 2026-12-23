@@ -1211,7 +1211,7 @@ class _TaskFilterDialogState extends State<_TaskFilterDialog> {
   }();
 
   String _formatDate(DateTime date) {
-    return AppTimeFormatter.formatDate(date, pattern: 'M/d/yyyy');
+    return AppTimeFormatter.formatDate(date, pattern: 'dd/MM/yyyy');
   }
 
   Future<void> _pickDate(bool isStart) async {

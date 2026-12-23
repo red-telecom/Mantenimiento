@@ -229,3 +229,12 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - WAHA propio en red interna, con su sesión en las copias y en la prueba de restauración.
 - El consumo de IA se desglosa por canal.
 - El servicio `mr-comunicaciones` sustituye a `mr-telegram`. Los canales vienen apagados.
+
+## 2026-12-23 — Manual interactivo, «Guíame» y asistente de la ayuda (MR-064)
+
+- Centro de ayuda con manual por módulos, búsqueda, inicio rápido por perfil, novedades y versión. Funciona sin IA y solo muestra lo que cada rol puede usar.
+- «Guíame» señala paso a paso los controles reales de la pantalla. No rellena ni guarda nada.
+- Botón de ayuda en todas las pantallas, que se puede minimizar u ocultar.
+- Asistente de uso con IA, separado del agente de ingeniería, con sus límites y su consumo. Viene apagado.
+- La CI exige actualizar el manual cuando cambian las pantallas.
+- Corregidos textos que seguían en inglés y ejemplos de teléfono y fecha con formato de Estados Unidos.

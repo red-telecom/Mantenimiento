@@ -459,7 +459,7 @@ class FormRendererState extends State<FormRenderer> {
           keyboardType: TextInputType.phone,
           decoration: const InputDecoration(
             border: OutlineInputBorder(),
-            hintText: '(555) 123-4567',
+            hintText: '600 000 000',
             contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
           ),
           validator: field.isRequired

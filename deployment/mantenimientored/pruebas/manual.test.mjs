@@ -44,7 +44,7 @@ test('las rutas y los permisos existen', () => {
 });
 
 test('los controles que se señalan están en la aplicación', () => {
-  const escapado = (c) => c.replace(/'/g, "\\'");
+  const escapado = (c) => c.replace(/[\\']/g, '\\$&');
   const faltan = articulos.flatMap((a) => a.pasos.filter((p) => p.control && !codigo.includes(`'${escapado(p.control)}'`)).map((p) => `${a.id}: «${p.control}»`));
   assert.deepEqual(faltan, []);
 });

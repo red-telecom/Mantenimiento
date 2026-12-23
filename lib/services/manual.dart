@@ -179,9 +179,9 @@ Set<String> palabrasDe(String texto) => {
               (m) => 'aeiouun'['áéíóúüñ'.indexOf(m[0]!)])
           .split(RegExp('[^a-z0-9]+')))
         if ((w.length > 2 || w == 'ia') && !_vacias.contains(w))
-          w.length > 5
-              ? w.replaceFirst(RegExp(r'(es|s|ar|er|ir|o|a)$'), '')
-              : w.replaceFirst(RegExp(r's$'), ''),
+          w
+              .replaceFirst(RegExp(r'(?<=...)(es|s)$'), '')
+              .replaceFirst(RegExp(r'(?<=...)(ar|er|ir|o|a|e)$'), ''),
     };
 
 /// Perfil de ayuda que se propone a quien entra. Se puede cambiar en la pantalla.
