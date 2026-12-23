@@ -245,15 +245,15 @@ class _CanalesScreenState extends State<CanalesScreen> {
               Text([
                 if (c['cuenta'] != null) '${c['cuenta']}',
                 'Desde el ${fechaHora(fechaDe(c['estado_en'])!)}',
-                '${c['vinculadas']} personas vinculadas',
-                '${c['hoy']} mensajes en 24 horas',
+                'Personas vinculadas: ${c['vinculadas']}',
+                'Mensajes en 24 horas: ${c['hoy']}',
                 if ((c['en_cola'] as int) > 0) '${c['en_cola']} en cola',
               ].join(' · ')),
               if (c['error'] != null)
                 Text('${c['error']}',
                     style: const TextStyle(color: AppColors.errorDark)),
               if ((c['fallidos'] as int) > 0)
-                Text('${c['fallidos']} mensajes sin entregar esta semana',
+                Text('Mensajes sin entregar esta semana: ${c['fallidos']}',
                     style: const TextStyle(color: AppColors.errorDark)),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,

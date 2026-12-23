@@ -103,7 +103,7 @@ async function redactaIa(s, tipo) {
 async function conversa(s, tipo) {
   s.en('responder'); await s.abre(visibles.conversacion);
   const escribe = async (t, boton) => {
-    await s.pagina.getByRole('textbox').last().click(); await s.pagina.waitForTimeout(300);
+    await s.pagina.getByRole('textbox', { name: /^(Mensaje por|Nota para)/ }).click({ timeout: 8000 }); await s.pagina.waitForTimeout(300);
     await s.pagina.keyboard.type(t, { delay: 20 });
     await s.pagina.getByRole('button', { name: boton }).click(); await s.pagina.waitForTimeout(2000);
   };
