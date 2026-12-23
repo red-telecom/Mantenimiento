@@ -208,5 +208,5 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Contraseñas: mínimo único de 8 caracteres en el alta, el registro, el cambio de contraseña y el servicio de acceso (antes convivían 12, 8 y 6), por decisión del propietario.
 - Las pantallas abiertas por su enlace o al recargar esperan a que cargue el perfil; antes mostraban «No se ha encontrado ningún espacio de trabajo».
 - El servicio de acceso limita los intentos por dirección de red; antes no frenaba a quien probara contraseñas.
-- Acceso desde cualquier ubicación (DEC-016). OpenRouter comprobado en producción con datos ficticios (MR-058). Las respuestas de IA ya no llevan asteriscos.
+- Acceso desde cualquier ubicación (DEC-017). OpenRouter comprobado en producción con datos ficticios (MR-058). Las respuestas de IA ya no llevan asteriscos.
 - Ayuda sin la tarjeta «Acerca de»: los avisos de licencia van en el fichero que acompaña a la web.
