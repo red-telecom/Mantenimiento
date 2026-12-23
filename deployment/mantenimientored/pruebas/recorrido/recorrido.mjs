@@ -158,7 +158,7 @@ const manual = JSON.parse(readFileSync('../../../../supabase/functions/_shared/m
 async function guias(parte, partes) {
   const s = await sesion(`guias ${parte}`, { width: 1440, height: 900 }, CORREO);
   const boton = (name) => s.pagina.getByRole('button', { name, exact: true });
-  const guarda = /^(Crear|Crear contrata|Crear cliente|Guardar.*|Registrar|Enviar.*|Publicar|Cargar|Entregar|Dar entrada|Descargar|Exportar CSV|Ejecutar|Actualizar|Activa|Autorizada.*)$/;
+  const guarda = /^(Crear|Añadir contacto|Crear contrata|Crear cliente|Guardar.*|Registrar|Enviar.*|Publicar|Cargar|Entregar|Dar entrada|Descargar|Exportar CSV|Ejecutar|Actualizar|Activa|Autorizada.*)$/;
   let vistos = 0; const sinVer = [];
   for (const a of manual.articulos.filter((_, i) => i % partes === parte)) {
     s.en(`guía ${a.id}`);

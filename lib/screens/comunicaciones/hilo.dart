@@ -540,6 +540,8 @@ class _HiloConversacionState extends State<HiloConversacion> {
                 labelText: _nota
                     ? 'Nota para el equipo; no se envía'
                     : 'Mensaje por ${nombresCanal[_canal]}',
+                // Siempre a la vista: distingue un mensaje que sale de una nota que no.
+                floatingLabelBehavior: FloatingLabelBehavior.auto,
                 border: const OutlineInputBorder(),
                 counterText: '',
               ),
