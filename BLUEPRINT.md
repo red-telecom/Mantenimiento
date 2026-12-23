@@ -23,14 +23,16 @@ Construir una plataforma interna y autónoma para gestionar el mantenimiento de 
 
 **Decisión vigente DEC-014 (22/12/2026):** Carlos confirma VPS activado, vacío, uso y operación internos de Fibraport. Se autoriza la instalación inicial directamente en el VPS definitivo en estado preoperativo, sin otro entorno de laboratorio/staging/preproducción ni piloto separado. CI y pruebas sintéticas en la instalación definitiva, acceso restringido y verificación de restauración siguen siendo obligatorios. No habilitar usuarios ni datos reales hasta la aceptación final «listo para producir». Claude Code preparará el acceso SSH/MCP dedicado; todavía no está verificado. No se autoriza por inferencia acceder a otros servidores, adquirir servicios, transferir datos ni modificar infraestructura ajena.
 
+**Decisión vigente DEC-017 (23/12/2026):** Carlos autoriza que la aplicación se pueda abrir desde cualquier ubicación, con límite de intentos de acceso. Sustituye a la restricción por red de DEC-014 solo para la web y su API: el registro público sigue cerrado, la administración del servidor no cambia y siguen sin habilitarse usuarios ni datos reales hasta la aceptación final.
+
 ## 2. Estado real — 22/12/2026
 
 | Área | Estado y evidencia |
 |---|---|
 | Base de código | Fork de FieldFleet (TaskFleet); auditoría estática inicial sobre commit `c2573d2756227a8a1c9f7e518a2ca8e6bd8037b0`. La revisión identificó Flutter/Dart, Supabase/PostgreSQL, módulos de órdenes, planificación, inventario, formularios, evidencias y roles. |
 | Adaptación Fibraport | En curso. Implementados zonas, infraestructura, SLA configurable, tickets con adjuntos, incidencias, órdenes de trabajo, cuadrillas, asignación con respuesta, material y almacenes, avisos de SLA, preventivo, mapa de red, planificación, centro de operaciones, trabajo sin cobertura, biblioteca de ingeniería, catálogos de partidas y administración de inteligencia artificial. Retirados los módulos heredados ajenos. Faltan partes de contrata, consumos, reglas reales de partidas y fichero final, que dependen de las muestras de MR-003. |
-| Infraestructura | VPS definitivo verificado e instalado en modo restringido el 22/12/2026: Ubuntu 26.04, Supabase autohospedado 0.8.7, Caddy con TLS. Procedimiento en `deployment/mantenimientored/`. |
-| Despliegue | Backend y aplicación web en marcha con acceso restringido, sin usuarios ni datos reales. |
+| Infraestructura | VPS definitivo verificado e instalado el 22/12/2026: Ubuntu 26.04, Supabase autohospedado 0.8.7, Caddy con TLS. Procedimiento en `deployment/mantenimientored/`. |
+| Despliegue | Backend y aplicación web en marcha y accesibles desde cualquier ubicación con cuenta (DEC-017). Solo existe la cuenta de administración, sin datos reales. |
 | Seguridad y QA | CI con instalación limpia, permisos por rol, archivos privados, restauración y recorrido con sesión iniciada. Pendientes: VPN propia, copia externa y credenciales SMTP. |
 | Producto | Levantamiento inicial realizado; pendientes los ficheros, catálogos y procedimientos reales para validar reglas y aceptación con Fibraport. |
 | Licencia | Elastic License 2.0 heredada. Uso y operación internos de Fibraport confirmados el 22/12/2026; no ofrecer servicio alojado/gestionado a terceros. MR-001: perímetro confirmado; preservar obligaciones de ELv2 en cada entrega. Preservar licencia, atribución y aviso de modificaciones. |
@@ -113,4 +115,4 @@ Plan integral versionado en [roadmap](roadmap.md), con 64 tareas en [BACKLOG](do
 4. Copia externa, buzón de correo, VPN y protección de rama, cuando el propietario los autorice (MR-005, MR-011, MR-012).
 5. Aceptación por perfiles y apertura autorizada (MR-047 a MR-049).
 
-**Estado de cierre:** NO CERRADO. Plataforma restringida con configuración territorial, SLA, incidencias, órdenes, cuadrillas, material, preventivo, red, planificación, trabajo sin cobertura, biblioteca de ingeniería e inteligencia artificial sin proveedor conectado; próximo paso: parte de ejecución (MR-029), pendiente de los ficheros de muestra Q-002 a Q-004. No apto para datos reales.
+**Estado de cierre:** NO CERRADO. Plataforma con configuración territorial, SLA, incidencias, órdenes, cuadrillas, material, preventivo, red, planificación, trabajo sin cobertura, biblioteca de ingeniería e inteligencia artificial conectada a OpenRouter y probada solo con datos ficticios; próximo paso: parte de ejecución (MR-029), pendiente de los ficheros de muestra Q-002 a Q-004. No apto para datos reales.

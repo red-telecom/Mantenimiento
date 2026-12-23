@@ -644,7 +644,7 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
       const NavigationRailDestination(
         icon: Icon(Icons.help_outline),
         selectedIcon: Icon(Icons.help),
-        label: Text('Ayuda y acerca de'),
+        label: Text('Ayuda'),
       ),
       // Index 20: Inventory (consumables + supplies + POs + equipment rentals)
       const NavigationRailDestination(

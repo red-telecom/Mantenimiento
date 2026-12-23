@@ -1,10 +1,12 @@
 # BACKLOG CANÓNICO — Mantenimiento Red / Fibraport
 
-**Versión:** 009 · **Fecha:** 2026-12-23 · **Estado:** plataforma instalada en el VPS definitivo en modo restringido, sin usuarios ni datos reales.  
-**Total:** 64 tareas, 39 P0 y 25 P1. 33 cerradas.  
+**Versión:** 009 · **Fecha:** 2026-12-23 · **Estado:** plataforma instalada en el VPS definitivo, accesible con cuenta, sin datos reales.  
+**Total:** 64 tareas, 39 P0 y 25 P1. 34 cerradas.  
 **Fuentes:** [BLUEPRINT](../BLUEPRINT.md), [roadmap](../roadmap.md), [KB-001](KNOWLEDGE_BASE_001.md), [configuración territorial/SLA](PROJECT_MASTER.md), [ADR-0001](adr/0001-infrastructure.md), [gobierno y DoD](KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md), [ADR-0003: conocimiento del agente](adr/0003-agent-knowledge.md).
 
 ## Registro y seguimiento
+
+**Decisión vigente DEC-017 (23/12/2026):** Carlos autoriza que la aplicación se pueda abrir desde cualquier ubicación, con límite de intentos de acceso. Sustituye a la restricción por red de DEC-014 solo para la web y su API: el registro público sigue cerrado, la administración del servidor no cambia y siguen sin habilitarse usuarios ni datos reales hasta la aceptación final.
 
 **Decisión vigente DEC-014 (22/12/2026):** Carlos confirma VPS activado, vacío, uso y operación internos de Fibraport. Se autoriza la instalación inicial directamente en el VPS definitivo en estado preoperativo, sin otro entorno de laboratorio/staging/preproducción ni piloto separado. CI y pruebas sintéticas en la instalación definitiva, acceso restringido y verificación de restauración siguen siendo obligatorios. No habilitar usuarios ni datos reales hasta la aceptación final «listo para producir». Claude Code preparará el acceso SSH/MCP dedicado; todavía no está verificado. No se autoriza por inferencia acceder a otros servidores, adquirir servicios, transferir datos ni modificar infraestructura ajena.
 
@@ -530,16 +532,16 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** Chat, flags y observabilidad heredados; nuevo gate de calidad y seguridad, ADR-0003.
 - **Aceptación y pruebas:** Ingenieros validan casos positivos/negativos por zona/tipo, contenido obsoleto y resultados sin fuente; cero fugas/ejecuciones no autorizadas, proveedor y datos aprobados, métricas/umbrales registrados, restauración y desactivación verificadas; sin aprobar, no habilitar agente ni marcar gate como cumplido.
 - **Riesgo/rollback:** clase QA; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** primeras consultas ficticias en producción el 23/12/2026: citas correctas y aviso de lo que la fuente no dice. Falta la autorización de Fibraport y la evaluación de ingeniería con documentación real.
 
 ### MR-058 — Proveedores de IA y custodia de claves
 
-- [ ] **P1 · Desarrollo terminado; falta clave** · Dependencias: MR-009, MR-052 · Función propuesta: Backend/Seguridad. · [Issue 96](https://github.com/red-telecom/Mantenimiento/issues/96)
+- [x] **P1 · Cerrada (23/12/2026)** · Dependencias: MR-009, MR-052 · Función propuesta: Backend/Seguridad. · [Issue 96](https://github.com/red-telecom/Mantenimiento/issues/96)
 - **Trabajo:** Adaptadores para OpenRouter, OpenCode Go, OpenAI, Anthropic, Gemini, DeepSeek y servicios compatibles; conectar, comprobar, activar y actualizar catálogo desde el panel.
 - **Candidato de reutilización / diseño:** [ADR-0004](adr/0004-ai-administration.md).
 - **Aceptación y pruebas:** ningún modelo en el código; la clave no llega al navegador, a Android, a los registros ni a Git; una conexión sin comprobar no se activa; una dirección interna se rechaza; OpenCode Go no se activa sin autorización anotada; sin permiso de administración no se ve ni se cambia nada.
 - **Riesgo/rollback:** clase SEC; se apaga desactivando la función o la conexión, sin desplegar.
-- **Evidencia / issue / PR:** `ia.sql`, `permisos.sql`, `pruebas/ia.test.mjs` y `recorrido/ia.mjs`, con proveedor simulado. Pendiente: clave de OpenRouter, que escribe el propietario en el panel, y comprobarla con el proveedor real. [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37).
+- **Evidencia / issue / PR:** `ia.sql`, `permisos.sql`, `pruebas/ia.test.mjs` y `recorrido/ia.mjs`, con proveedor simulado. Con el proveedor real, el 23/12/2026 y datos ficticios: conexión, catálogo de 501 modelos (17 gratuitos), paso del gratuito al de pago, respuesta con citas, búsqueda por significado y coste recuperado de OpenRouter idéntico al comunicado. [PR 37](https://github.com/red-telecom/Mantenimiento/pull/37).
 
 ### MR-059 — Orquestación y límites por función
 

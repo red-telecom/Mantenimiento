@@ -26,6 +26,7 @@ Este documento complementa [BLUEPRINT](../BLUEPRINT.md). Recoge lo decidido, lo 
 
 | DEC-015 | 2026-12-23 | Requisito confirmado; implementación pendiente | Instalar WAHA dedicado en el VPS definitivo, incorporar WhatsApp además de Telegram y centralizar ambos en una bandeja operativa de comunicaciones con agente, conocimiento, permisos y trazabilidad comunes. Referencia funcional GHL y patrones corporativos propios; no copiar identidad, cuentas ni datos de otras empresas. MR-063, [issue 104](https://github.com/red-telecom/Mantenimiento/issues/104). |
 | DEC-016 | 2026-12-23 | Requisito confirmado; implementación pendiente | Asistente flotante de ayuda de uso de MantenimientoRed, distinto del agente de ingeniería. Ayuda contextual, manual interactivo consultable y buscable, modo guiado, FAQ y «Acerca de» con versión y novedades siempre alineadas con funciones desplegadas y autorizadas; actualizar contenido en cada entrega funcional. MR-064, [issue 106](https://github.com/red-telecom/Mantenimiento/issues/106). |
+| DEC-017 | 2026-12-23 | Confirmada | La aplicación se puede abrir desde cualquier ubicación, con cuenta, sin registro público y con límite de intentos de acceso. La administración del servidor sigue restringida. |
 
 **Regla de interpretación:** la descripción de negocio del 16/12/2026 fija el flujo general, no todavía las columnas, protocolos, tasas, estructura contractual o todas las excepciones. Todo lo que sigue marcado como propuesta debe contrastarse con el material real.
 

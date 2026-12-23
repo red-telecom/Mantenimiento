@@ -1,4 +1,4 @@
-# Modo preoperativo: solo entran las redes de ACCESO_PERMITIDO. El resto recibe 403.
+# Solo entran las redes de ACCESO_PERMITIDO; el resto recibe 403. Con "0.0.0.0/0 ::/0" se entra desde cualquier ubicación.
 (restringido) {
 	@fuera not remote_ip {$ACCESO_PERMITIDO}
 	respond @fuera "Acceso restringido" 403

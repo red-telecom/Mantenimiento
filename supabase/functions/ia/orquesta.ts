@@ -80,7 +80,7 @@ const formas: Record<string, string> = {
 /** Reglas protegidas, instrucciones publicadas y, como datos, fuentes y pregunta. Lo editable nunca va antes que las reglas. */
 export function encargoAgente(c: { reglas: string; instrucciones: string[]; fuentes: Fuente[]; pregunta: string }, funcion: string, imagen?: Encargo["imagen"]): Omit<Encargo, "max" | "sesion"> {
   return {
-    sistema: [c.reglas, ...(c.instrucciones.length ? ["Instrucciones de ingeniería, válidas mientras no contradigan las reglas:", ...c.instrucciones] : []), formas[funcion], "Escribe las citas entre corchetes, por ejemplo [1] o [1, 3]."].join("\n\n"),
+    sistema: [c.reglas, ...(c.instrucciones.length ? ["Instrucciones de ingeniería, válidas mientras no contradigan las reglas:", ...c.instrucciones] : []), formas[funcion], "Escribe las citas entre corchetes, por ejemplo [1] o [1, 3]. Escribe texto sin formato: sin asteriscos, almohadillas ni tablas."].join("\n\n"),
     texto: [...c.fuentes.map((f) => `<fuente n="${f.n}">\n${limpio([f.titulo, `versión ${f.version}`, f.ubicacion].filter(Boolean).join(", "))}\n${limpio(f.texto)}\n</fuente>`), c.fuentes.length ? "" : "No hay fuentes.", `<pregunta>\n${limpio(c.pregunta)}\n</pregunta>`].filter(Boolean).join("\n\n"),
     imagen,
   };

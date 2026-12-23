@@ -78,7 +78,7 @@ jobs:
           fi
           sed -i "s/$(sed -n 's/^name: //p' pubspec.yaml)/mantenimientored/g" build/web/version.json
           tool/comprobar_marca.sh build/web
-          cp LICENSE build/web/LICENSE.txt
+          { echo 'MantenimientoRed es una versión modificada por Fibraport de FieldFleet, © TaskFleet (Elastic License 2.0). Código: https://github.com/red-telecom/Mantenimiento'; echo; cat LICENSE; } > build/web/LICENSE.txt
       - uses: actions/upload-artifact@v4
         with:
           name: web
