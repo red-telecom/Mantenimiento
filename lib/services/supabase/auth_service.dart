@@ -54,8 +54,8 @@ class SupabaseAuthService {
       }
 
       // Validate password length
-      if (password.length < 6) {
-        throw AuthException('La contraseña debe tener al menos 6 caracteres');
+      if (password.length < 8) {
+        throw AuthException('La contraseña debe tener al menos 8 caracteres');
       }
 
       // Build emailRedirectTo so that whichever browser opens the email link
@@ -208,8 +208,8 @@ class SupabaseAuthService {
     if (email == null || email.isEmpty) {
       throw AuthException('Hay que iniciar sesión');
     }
-    if (newPassword.length < 6) {
-      throw AuthException('La contraseña debe tener al menos 6 caracteres');
+    if (newPassword.length < 8) {
+      throw AuthException('La contraseña debe tener al menos 8 caracteres');
     }
     if (currentPassword == newPassword) {
       throw AuthException(
