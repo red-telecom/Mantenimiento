@@ -214,5 +214,5 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 
 ## 2026-12-23 — Requisito de asistente flotante y ayuda viva (documental)
 
-- DEC-016 y MR-064: asistente de uso separado del agente de ingeniería, centro de ayuda contextual, guías, FAQ y novedades ligados a la versión desplegada; actualización de contenido en la Definition of Done de cambios funcionales. [Issue 106](https://github.com/red-telecom/Mantenimiento/issues/106).
+- DEC-016 y MR-064: asistente de uso separado del agente de ingeniería, centro de ayuda contextual, manual interactivo consultable con buscador, recorridos guiados, FAQ y novedades ligados a la versión desplegada; actualización de contenido en la Definition of Done de cambios funcionales. [Issue 106](https://github.com/red-telecom/Mantenimiento/issues/106).
 - Backlog v009: 64 tareas (39 P0, 25 P1). Pendiente de desarrollo; no se ha modificado la aplicación ni desplegado este módulo.
