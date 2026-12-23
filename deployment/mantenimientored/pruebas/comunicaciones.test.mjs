@@ -14,7 +14,7 @@ test("Telegram: solo conversaciones privadas con personas, con sus ficheros", as
   const t = telegram("k"), m = { chat: { id: 7, type: "private" }, from: { first_name: "Ana", username: "ana" }, message_id: 3 };
   assert.equal(await t.leer({ ...m, chat: { id: -1, type: "group" }, text: "x" }), null);
   assert.equal(await t.leer({ ...m, from: { is_bot: true }, text: "x" }), null);
-  assert.deepEqual(await t.leer({ ...m, text: " hola\0 " }), { externo: "7", id: "7|3", texto: "hola", adjuntos: [], alias: "Ana (@ana)" });
+  assert.deepEqual(await t.leer({ ...m, text: " hola\0 " }), { externo: "7", id: "k|7|3", texto: "hola", adjuntos: [], alias: "Ana (@ana)" });
   const f = await t.leer({ ...m, caption: "¿qué es?", photo: [{ file_id: "p", file_size: 1 }, { file_id: "g", file_size: 9 }] });
   assert.deepEqual([f.texto, f.adjuntos], ["¿qué es?", [{ nombre: "foto.jpg", mime: "image/jpeg", tamano: 9, referencia: { fichero: "g" } }]]);
   assert.equal((await t.leer({ ...m, document: { file_id: "d", file_size: MAXIMO + 1 } })).adjuntos[0].estado, "no_admitido");
@@ -27,7 +27,7 @@ test("Telegram: qué fallos se pueden repetir", async () => {
   const cae = (e) => estadoDe(telegram("k", "http://t", async () => { throw e; }).enviar("7", "x"));
   assert.equal(await cae(new TypeError("error trying to connect: tcp connect error")), "pendiente");
   assert.equal(await cae(new DOMException("t", "TimeoutError")), "desconocido");
-  assert.equal(await telegram("k", "http://t", red(() => json({ ok: true, result: { message_id: 5 } }))).enviar("7", "x"), "7|5");
+  assert.equal(await telegram("k", "http://t", red(() => json({ ok: true, result: { message_id: 5 } }))).enviar("7", "x"), "k|7|5");
 });
 test("WhatsApp: ni grupos, ni estados, ni lo propio; el número oculto se pregunta", async () => {
   const f = red(() => json({ pn: "34600000000@c.us" })), w = whatsapp("http://waha", "k", "default", f), m = { id: "false_9@lid_ABC", from: "9@lid", body: "hola", _data: { Info: { PushName: "Ana" } } };

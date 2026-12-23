@@ -45,6 +45,10 @@ select pg_temp.igual('un desconocido va a revisión, con aviso y sin agente', 'r
 select pg_temp.igual('decir un nombre no identifica', null, (select user_id::text from com_contactos c join com_conversaciones v on v.contacto_id = c.id where v.id = :'d'));
 select pg_temp.igual('el mismo mensaje no se guarda dos veces', null, pg_temp.llega('whatsapp', '9@lid', '1', 'otra vez')::text);
 select pg_temp.llega('whatsapp', '9@lid', '2', '¿Hola?');
+select pg_temp.igual('desvincularse sin estar vinculado no estrena contacto', 'false', com_olvidar('whatsapp', '9@lid')::text);
+select pg_temp.llega('whatsapp', '6@lid', 'v1', 'x', '{"orden": true}') o \gset
+select pg_temp.igual('un código malo queda en revisión, sin otro aviso', '1', (select count(*)::text from com_mensajes where conversacion_id = :'o'));
+delete from com_contactos where id in (select contacto_id from com_identidades where externo = '6@lid');
 select pg_temp.igual('el aviso automático es uno al día', '1', (select count(*)::text from com_mensajes where conversacion_id = :'d' and autor = 'sistema'));
 
 -- Vinculación
@@ -120,6 +124,13 @@ select com_salida_reservar('whatsapp') \gset x
 select pg_temp.igual('un envío a medias no se repite solo', 'desconocido', (select estado from com_mensajes where id = (:'s'::jsonb->>'id')::uuid));
 
 -- Una persona y el agente no contestan a la vez
+select pg_temp.llega('whatsapp', '9@lid', '4b', 'otra');
+select com_agente_responder((com_agente_reservar()->>'mensaje')::uuid, array['A medias']);
+select com_salida_reservar('whatsapp')->>'id' s \gset
+select pg_temp.como(4, format('select com_atender(%L, ''asumir'')', :'d'));
+select com_salida_resultado(:'s', 'pendiente');
+select pg_temp.igual('lo del agente no se reintenta si ya hay una persona', 'cancelado', (select estado from com_mensajes where id = :'s'));
+select pg_temp.como(4, format('select com_atender(%L, ''devolver'')', :'d'));
 select pg_temp.llega('whatsapp', '9@lid', '5', '¿y la potencia?');
 select com_agente_reservar()->>'mensaje' m \gset
 select pg_temp.u(40) id \gset
@@ -156,6 +167,10 @@ select pg_temp.igual('plantillas', '1 denegado', pg_temp.como(5, 'select jsonb_a
 insert into com_adjuntos(mensaje_id, nombre, mime, ruta, estado) values (pg_temp.u(40), 'a', 'image/jpeg', pg_temp.u(10) || '/' || :'d' || '/a.jpg', 'listo');
 insert into storage.objects(bucket_id, name) values ('comunicaciones', pg_temp.u(10) || '/' || :'d' || '/a.jpg');
 select pg_temp.igual('el fichero lo ve quien ve la conversación', '1 0 0', pg_temp.como(4, 'select count(*) from storage.objects where bucket_id = ''comunicaciones''') || ' ' || pg_temp.como(2, 'select count(*) from storage.objects where bucket_id = ''comunicaciones''') || ' ' || pg_temp.como(3, 'select count(*) from storage.objects where bucket_id = ''comunicaciones'''));
+insert into com_adjuntos(mensaje_id, nombre, mime, referencia) values (pg_temp.u(40), 'b', 'image/jpeg', '{}');
+select count(*) from com_adjuntos_pendientes() \gset x
+select pg_temp.igual('una descarga en marcha no se reparte dos veces', '1 0', :'xcount' || ' ' || (select count(*) from com_adjuntos_pendientes()));
+delete from com_adjuntos where nombre = 'b';
 select pg_temp.igual('no se envía un fichero de otra conversación', 'rechazado', pg_temp.como(4, format('select com_escribir(%L, gen_random_uuid(), '''', ''whatsapp'', ''{"ruta": "otra/ruta/a.jpg", "nombre": "a"}'')', :'d')));
 
 -- Consumo por canal
@@ -186,6 +201,10 @@ select com_estado_canal('whatsapp', 'conectado');
 select pg_temp.igual('y al volver sale lo pendiente', 'uno', com_salida_reservar('whatsapp')->>'texto');
 select com_estado_canal('whatsapp', 'esperando_qr') qr \gset
 select pg_temp.igual('esperando el QR no se reinicia', 'false', case when :'qr'::boolean then 'true' else 'false' end);
+select com_estado_canal('whatsapp', 'conectado'); select com_estado_canal('whatsapp', 'arrancando'); select com_estado_canal('whatsapp', 'parado'); select com_estado_canal('whatsapp', 'error');
+select pg_temp.igual('una caída que pasa por «arrancando» también avisa, una vez', '3', (select count(*)::text from notifications where type = 'com_canal' and user_id = pg_temp.u(1)));
+update workspace_members set role = 'admin', role_template_id = null, module_permissions = null where workspace_id = pg_temp.u(10) and user_id = pg_temp.u(5);
+select pg_temp.igual('quien administra atiende aunque su plantilla no lo diga', 'true false', com_puede_atender(pg_temp.u(10), pg_temp.u(5)) || ' ' || com_puede_atender(pg_temp.u(10), pg_temp.u(3)));
 select pg_temp.como(1, 'select com_guardar_canal(pg_temp.u(10), ''whatsapp'', ''{"activo": false}'')');
 select pg_temp.igual('apagado deja de recibir', null, pg_temp.llega('whatsapp', '9@lid', '8', 'x')::text);
 \echo 'comunicaciones: correcto'

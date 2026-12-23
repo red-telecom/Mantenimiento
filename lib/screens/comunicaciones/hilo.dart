@@ -20,7 +20,7 @@ class _Borrador {
   PlatformFile? fichero;
   Fila? subido; // si el mensaje falla, no hay que volver a subirlo
   String id = const Uuid().v4(); // reintentar con el mismo no duplica
-  String? intentado;
+  Object? intentado;
 }
 
 final _borradores = <String, _Borrador>{};
@@ -208,10 +208,16 @@ class _HiloConversacionState extends State<HiloConversacion> {
   Future<void> _enviar() async {
     final b = _borrador, nota = _nota, texto = _texto.text.trim();
     if (_enviando || (texto.isEmpty && b.fichero == null)) return;
+    // Se decide ahora: mientras sube el fichero, el canal puede cambiar.
+    final canal = nota ? null : _canal;
+    if (!nota && canal == null) return;
     setState(() => _enviando = true);
-    // Si se ha corregido tras un fallo, ya es otro mensaje.
-    if (b.intentado != null && b.intentado != texto) b.id = const Uuid().v4();
-    b.intentado = texto;
+    // Si tras un fallo se cambia el texto, el fichero o el canal, ya es otro mensaje.
+    final intento = (texto, b.fichero, canal);
+    if (b.intentado != null && b.intentado != intento) {
+      b.id = const Uuid().v4();
+    }
+    b.intentado = intento;
     // Si algo falla, el texto y el fichero siguen donde estaban.
     final enviado = await aplicarCambio(context, () async {
       if (b.fichero != null) {
@@ -219,7 +225,7 @@ class _HiloConversacionState extends State<HiloConversacion> {
             .subir(widget.id, b.fichero!.name, b.fichero!.bytes!);
       }
       await widget.servicio.escribir(widget.id, b.id, texto,
-          canal: nota ? null : _canal, adjunto: b.subido);
+          canal: canal, adjunto: b.subido);
     }, nota ? 'guardar la nota' : 'enviar el mensaje', luego: () async {});
     if (enviado) {
       _borradores.removeWhere((_, v) => identical(v, b));

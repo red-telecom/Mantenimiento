@@ -60,6 +60,7 @@ export function telegram(clave: string, base = "https://api.telegram.org", hacer
     if (r.status === 403) throw new NoEnviado("La persona ha bloqueado el bot o no ha iniciado el chat", "fallido");
     throw r.status >= 500 ? new NoEnviado("Telegram no funciona en este momento", "desconocido") : new NoEnviado(`Telegram ha rechazado el mensaje (${r.status})`, "fallido");
   };
+  const yo = clave.split(":")[0]; // cada bot numera sus mensajes desde el principio
   return {
     api,
     leer: async (m) => {
@@ -73,20 +74,18 @@ export function telegram(clave: string, base = "https://api.telegram.org", hacer
       else if (m.video ?? m.video_note) adjuntos.push({ nombre: "vídeo", mime: "video/mp4", tamano: (m.video ?? m.video_note).file_size, estado: "no_admitido" });
       const texto = limpio(m.text ?? m.caption) || mapa(m.location);
       return {
-        externo: String(m.chat.id), id: `${m.chat.id}|${m.message_id}`, texto: texto || (adjuntos.length ? "" : "[Mensaje de un tipo no admitido]"), adjuntos,
+        externo: String(m.chat.id), id: `${yo}|${m.chat.id}|${m.message_id}`, texto: texto || (adjuntos.length ? "" : "[Mensaje de un tipo no admitido]"), adjuntos,
         alias: limpio([m.from.first_name, m.from.last_name].filter(Boolean).join(" ") + (m.from.username ? ` (@${m.from.username})` : "")),
       };
     },
     enviar: async (externo, texto, f) => {
       let r;
-      if (f) {
+      if (f) { // el texto que acompaña a un fichero ya llega limitado a 1.024 caracteres
         const d = new FormData(), foto = /^image\/(jpeg|png)$/.test(f.mime);
-        d.set("chat_id", externo); d.set("caption", texto.slice(0, 1024)); d.set(foto ? "photo" : "document", new Blob([f.datos as any], { type: f.mime }), f.nombre);
+        d.set("chat_id", externo); d.set("caption", texto); d.set(foto ? "photo" : "document", new Blob([f.datos as any], { type: f.mime }), f.nombre);
         r = await api(foto ? "sendPhoto" : "sendDocument", d, 60);
-        // Lo que no cabe al pie va aparte. Si esto fallara, el fichero ya ha salido y no se repite.
-        if (texto.length > 1024) await api("sendMessage", { chat_id: externo, text: texto.slice(1024) }).catch(() => {});
       } else r = await api("sendMessage", { chat_id: externo, text: texto, link_preview_options: { is_disabled: true } });
-      return `${externo}|${r.message_id}`;
+      return `${yo}|${externo}|${r.message_id}`;
     },
     descargar: async ({ fichero }) => {
       const { file_path } = await api("getFile", { file_id: fichero });

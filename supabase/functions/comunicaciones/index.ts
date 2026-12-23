@@ -30,11 +30,14 @@ async function proveedor(c: Canal | null): Promise<Proveedor | null> {
 async function recibir(tipo: string, p: Proveedor, e: Entrada) {
   const orden = e.adjuntos.length ? null : ordenDeVinculo(e.texto);
   if (!orden) return void await rpc("com_recibir", { p_canal: tipo, p: e });
+  if (!(await canalDe(tipo))?.activo) return;
   let dice = "Chat desvinculado.";
   if (orden.codigo) {
     const nombre = await rpc("com_verificar", { p_canal: tipo, p_codigo: orden.codigo, p: e });
+    // Un código malo cuenta como mensaje: así tiene los mismos límites que los demás.
+    if (!nombre && !await rpc("com_recibir", { p_canal: tipo, p: { ...e, texto: "[Código de vinculación no válido]", orden: true } })) return;
     dice = nombre ? `Vinculado a ${nombre}. Lo que escribas aquí queda a su nombre. Si no eres tú, envía /desvincular.\n\nEscribe /ayuda para ver qué puedo hacer.` : "El código no vale o ha caducado. Pide otro en MantenimientoRed.";
-  } else await rpc("com_olvidar", { p_canal: tipo, p_externo: e.externo });
+  } else if (!await rpc("com_olvidar", { p_canal: tipo, p_externo: e.externo })) return void await rpc("com_recibir", { p_canal: tipo, p: e });
   await p.enviar(e.externo, dice).catch(() => {});
 }
 /** Una vuelta de recepción de Telegram: espera hasta 25 segundos. Devuelve falso si está apagado. */

@@ -92,7 +92,7 @@ create table public.com_adjuntos (
   id uuid primary key default gen_random_uuid(),
   mensaje_id uuid not null references public.com_mensajes(id) on delete cascade,
   nombre text not null, mime text not null, tamano int, ruta text, referencia jsonb, -- cómo volver a pedirlo al canal
-  estado text not null default 'pendiente' check (estado in ('pendiente', 'listo', 'fallido', 'no_admitido')), intentos int not null default 0,
+  estado text not null default 'pendiente' check (estado in ('pendiente', 'listo', 'fallido', 'no_admitido')), intentos int not null default 0, reservado_en timestamptz,
   transcripcion text
 );
 create index com_adjuntos_mensaje on public.com_adjuntos (mensaje_id);
@@ -246,10 +246,11 @@ begin
     'eventos', (select coalesce(jsonb_agg(jsonb_build_object('momento', e.momento, 'persona', com_nombre(e.autor_id), 'suceso', e.suceso, 'detalle', e.detalle) order by e.momento desc), '[]') from (select * from com_eventos where conversacion_id = v.id order by momento desc limit 30) e),
     'personas', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'nombre', com_nombre(p.id)) order by com_nombre(p.id)), '[]') from users p where com_puede_atender(v.workspace_id, p.id)));
 end $$;
--- Quién puede llevar conversaciones, para asignarlas.
-create function public.com_puede_atender(p_workspace uuid, p_usuario uuid) returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+-- Quién puede llevar conversaciones, para asignarlas. La misma regla que workspace_member_module_level, para otra persona.
+create function public.com_puede_atender(p_workspace uuid, p_usuario uuid, p_modulo text default 'communications') returns boolean language sql stable security definer set search_path = public, pg_temp as $$
   select exists (select 1 from workspaces where id = p_workspace and owner_id = p_usuario)
-    or exists (select 1 from workspace_members m join workspace_role_templates t on t.id = m.role_template_id where m.workspace_id = p_workspace and m.user_id = p_usuario and t.module_permissions->>'communications' = 'write') $$;
+    or exists (select 1 from workspace_members m left join workspace_role_templates t on t.id = m.role_template_id where m.workspace_id = p_workspace and m.user_id = p_usuario
+      and (m.role::text in ('admin', 'master_admin') or t.is_admin or coalesce(t.module_permissions->>p_modulo, m.module_permissions->>p_modulo) = 'write')) $$;
 
 create function public.com_leer(p_conversacion uuid, p_leida boolean default true) returns void language plpgsql security definer set search_path = public, pg_temp as $$
 begin
@@ -302,6 +303,7 @@ begin
     select x.id into i from com_identidades x join com_conversaciones v on v.contacto_id = x.contacto_id where v.id = p_conversacion and x.canal = p_canal and x.activa;
     if not found then raise exception 'Este contacto no tiene ese canal' using errcode = '23514'; end if;
   end if;
+  if p_canal = 'telegram' and p_adjunto is not null and length(p_texto) > 1024 then raise exception 'Telegram admite 1.024 caracteres junto a un fichero: envía el texto aparte' using errcode = '23514'; end if;
   if p_adjunto is not null then
     select (metadata->>'size')::int tamano, metadata->>'mimetype' mime into f from storage.objects where bucket_id = 'comunicaciones' and name = p_adjunto->>'ruta' and owner_id = auth.uid()::text and name like ws || '/' || p_conversacion || '/%';
     if not found then raise exception 'El fichero no se ha subido' using errcode = '23514'; end if;
@@ -439,7 +441,9 @@ begin
   insert into com_eventos(conversacion_id, autor_id, suceso, detalle) values (v, k.user_id, 'verificar', p_canal);
   return (select com_nombre(k.user_id) || ' (' || name || ')' from workspaces where id = k.workspace_id);
 end $$;
-create function public.com_olvidar(p_canal text, p_externo text) returns void language sql set search_path = public, pg_temp as $$ update com_identidades set activa = false, verificada_en = null where canal = p_canal and externo = p_externo and activa $$;
+-- Solo quien está vinculado puede desvincularse: a un desconocido le serviría para estrenar contacto y saltarse los límites.
+create function public.com_olvidar(p_canal text, p_externo text) returns boolean language sql set search_path = public, pg_temp as $$
+  with x as (update com_identidades set activa = false, verificada_en = null where canal = p_canal and externo = p_externo and activa and verificada_en is not null returning 1) select exists (select 1 from x) $$;
 
 -- Guarda un mensaje que llega, una sola vez, y decide quién lo atiende.
 create function public.com_recibir(p_canal text, p jsonb) returns jsonb language plpgsql set search_path = public, pg_temp as $$
@@ -460,20 +464,21 @@ begin
   select * into v from com_conversaciones where contacto_id = i.contacto_id for update;
   estado_ := case when v.atencion in ('asignada', 'persona') then v.atencion when v.sin_agente then 'persona' when v.atencion <> 'revision' and c.agente and conocida then 'agente' else 'revision' end;
   insert into com_mensajes(conversacion_id, direccion, canal, identidad_id, autor, autor_id, texto, externo_id, agente)
-  values (v.id, 'entrante', p_canal, i.id, 'contacto', com_persona(i.id), left(coalesce(p->>'texto', ''), 8000), p->>'id', case when estado_ = 'agente' then 'pendiente' else 'no' end) returning id into m;
+  values (v.id, 'entrante', p_canal, i.id, 'contacto', com_persona(i.id), left(coalesce(p->>'texto', ''), 8000), p->>'id', case when estado_ = 'agente' and p->>'orden' is null then 'pendiente' else 'no' end) returning id into m;
   for a in select * from jsonb_array_elements(coalesce(p->'adjuntos', '[]')) loop
     insert into com_adjuntos(mensaje_id, nombre, mime, tamano, referencia, estado) values (m, left(coalesce(a->>'nombre', 'fichero'), 200), coalesce(a->>'mime', 'application/octet-stream'), (a->>'tamano')::int, a->'referencia', coalesce(a->>'estado', 'pendiente'));
   end loop;
   update com_conversaciones set atencion = estado_, pendiente = estado_ <> 'agente', ultimo_en = clock_timestamp(), responsable_id = case when v.atencion = 'resuelta' then null else responsable_id end where id = v.id;
-  if not conocida and btrim(c.respuesta_desconocidos) <> '' and not exists (select 1 from com_mensajes where conversacion_id = v.id and autor = 'sistema' and creado_en > now() - interval '1 day') then
+  if not conocida and estado_ = 'revision' and p->>'orden' is null and btrim(c.respuesta_desconocidos) <> '' and not exists (select 1 from com_mensajes where conversacion_id = v.id and autor = 'sistema' and creado_en > now() - interval '1 day') then
     insert into com_mensajes(conversacion_id, direccion, canal, identidad_id, autor, texto, estado) values (v.id, 'saliente', p_canal, i.id, 'sistema', c.respuesta_desconocidos, 'pendiente');
   end if;
   return jsonb_build_object('mensaje', m, 'conversacion', v.id);
 end $$;
 
--- Adjuntos: se descargan al recibirlos y, si falla, se vuelven a pedir.
+-- Adjuntos: se descargan al recibirlos y, si falla, se vuelven a pedir a los dos minutos. La reserva evita que una ráfaga de avisos gaste los intentos de una misma descarga.
 create function public.com_adjuntos_pendientes() returns setof jsonb language sql set search_path = public, pg_temp as $$
-  with x as (update com_adjuntos set intentos = intentos + 1 where id in (select a.id from com_adjuntos a where a.estado = 'pendiente' and a.intentos < 5 order by a.id limit 10 for update skip locked) returning *)
+  update com_adjuntos set estado = 'fallido' where estado = 'pendiente' and intentos >= 5 and reservado_en < now() - interval '2 minutes';
+  with x as (update com_adjuntos set intentos = intentos + 1, reservado_en = now() where id in (select a.id from com_adjuntos a where a.estado = 'pendiente' and a.intentos < 5 and coalesce(a.reservado_en, '-infinity') < now() - interval '2 minutes' order by a.id limit 10 for update skip locked) returning *)
   select jsonb_build_object('id', x.id, 'canal', m.canal, 'mime', x.mime, 'nombre', x.nombre, 'referencia', x.referencia, 'ultimo', x.intentos >= 5, 'carpeta', v.workspace_id || '/' || v.id) from x join com_mensajes m on m.id = x.mensaje_id join com_conversaciones v on v.id = m.conversacion_id $$;
 create function public.com_adjunto_guardar(p_id uuid, p_estado text, p_ruta text default null, p_mime text default null, p_tamano int default null) returns void language sql set search_path = public, pg_temp as $$
   update com_adjuntos set estado = p_estado, ruta = p_ruta, mime = coalesce(p_mime, mime), tamano = coalesce(p_tamano, tamano) where id = p_id and estado = 'pendiente' $$;
@@ -501,7 +506,9 @@ begin
   return jsonb_build_object('id', m.id, 'externo', i.externo, 'texto', m.texto, 'intentos', m.intentos + 1, 'adjunto', (select jsonb_build_object('ruta', a.ruta, 'nombre', a.nombre, 'mime', a.mime) from com_adjuntos a where a.mensaje_id = m.id limit 1));
 end $$;
 create function public.com_salida_resultado(p_id uuid, p_estado text, p_externo text default null, p_error text default null, p_espera int default 0) returns void language sql set search_path = public, pg_temp as $$
-  update com_mensajes set estado = case when p_estado = 'pendiente' and intentos >= 6 then 'fallido' else p_estado end, externo_id = coalesce(p_externo, externo_id), error = left(p_error, 300),
+  -- Si mientras salía ha entrado una persona, lo del agente no se reintenta.
+  update com_mensajes m set estado = case when p_estado <> 'pendiente' then p_estado when m.autor = 'agente' and exists (select 1 from com_conversaciones v where v.id = m.conversacion_id and v.atencion in ('asignada', 'persona', 'resuelta')) then 'cancelado'
+    when intentos >= 6 then 'fallido' else p_estado end, externo_id = coalesce(p_externo, externo_id), error = left(p_error, 300),
     enviado_en = case when p_estado = 'enviado' then clock_timestamp() end, siguiente_en = now() + make_interval(secs => p_espera) where id = p_id and estado = 'enviando' $$;
 -- Los acuses llegan repetidos y desordenados: nunca hacen retroceder el estado.
 create function public.com_acuse(p_canal text, p_externo text, p_estado text) returns void language sql set search_path = public, pg_temp as $$
@@ -515,15 +522,16 @@ create function public.com_estado_canal(p_canal text, p_estado text, p_cuenta te
 declare c com_canales; toca boolean := false;
 begin
   select * into c from com_canales where tipo = p_canal for update;
-  if not found then return false; end if;
+  if not found or c.estado = 'sin_configurar' then return false; end if; -- un aviso atrasado no deshace «Desconectar»
   if p_estado = 'conectado' then update com_canales set fallos = 0, reintento_en = null where id = c.id;
   elsif p_estado in ('parado', 'error') and c.activo and c.fallos < 6 and coalesce(c.reintento_en, now()) <= now() then
     toca := true; update com_canales set fallos = fallos + 1, reintento_en = now() + make_interval(mins => (2 ^ fallos)::int) where id = c.id;
   end if;
   update com_canales set estado = p_estado, cuenta = coalesce(p_cuenta, cuenta), error = left(p_error, 300), estado_en = case when estado = p_estado then estado_en else now() end where id = c.id;
-  if c.activo and c.estado = 'conectado' and p_estado in ('esperando_qr', 'error', 'parado') then
+  -- Se avisa una vez por caída, aunque pase antes por «arrancando».
+  if c.activo and (c.estado = 'conectado' or (c.estado = 'arrancando' and c.fallos = 0)) and p_estado in ('esperando_qr', 'error', 'parado') then
     insert into notifications(user_id, workspace_id, type, title, body, metadata) select d.persona, c.workspace_id, 'com_canal', initcap(p_canal) || ' se ha desconectado', 'Revisa su estado en Ajustes › Canales de comunicación', '{"route": "/settings/channels"}'
-    from (select m.user_id persona from workspace_members m join workspace_role_templates t on t.id = m.role_template_id where m.workspace_id = c.workspace_id and t.module_permissions->>'channels_admin' = 'write' union select owner_id from workspaces where id = c.workspace_id) d where d.persona is not null;
+    from (select user_id persona from workspace_members where workspace_id = c.workspace_id union select owner_id from workspaces where id = c.workspace_id) d where com_puede_atender(c.workspace_id, d.persona, 'channels_admin');
   end if;
   return toca;
 end $$;
@@ -536,7 +544,7 @@ begin
   with x as (update com_mensajes set agente = 'fallido' where agente = 'en_curso' and agente_en < now() - interval '10 minutes' returning conversacion_id)
     update com_conversaciones set atencion = 'revision', pendiente = true where id in (select conversacion_id from x) and atencion = 'agente';
   loop
-    select x.* into m from com_mensajes x where x.agente = 'pendiente' and not exists (select 1 from com_adjuntos a where a.mensaje_id = x.id and a.estado = 'pendiente' and a.intentos < 5)
+    select x.* into m from com_mensajes x where x.agente = 'pendiente' and not exists (select 1 from com_adjuntos a where a.mensaje_id = x.id and a.estado = 'pendiente')
       and not exists (select 1 from com_mensajes y where y.conversacion_id = x.conversacion_id and (y.agente = 'en_curso' or (y.agente = 'pendiente' and y.creado_en < x.creado_en))) order by x.creado_en limit 1 for update skip locked;
     if not found then return null; end if;
     select * into v from com_conversaciones where id = m.conversacion_id; select * into c from com_canales where tipo = m.canal and workspace_id = v.workspace_id and activo and agente;
