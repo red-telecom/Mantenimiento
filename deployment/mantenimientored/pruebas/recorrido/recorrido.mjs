@@ -112,7 +112,8 @@ async function conversa(s, tipo) {
   const respuesta = `Respuesta sintética desde ${tipo}`, nota = `Nota sintética desde ${tipo}`;
   try {
     await escribe(respuesta, 'Enviar por Telegram');
-    await s.pagina.locator('flt-semantics[aria-label="Nota interna"], flt-semantics:text-is("Nota interna")').last().click({ timeout: 8000 }); await s.pagina.waitForTimeout(500);
+    const chip = ['button', 'radio', 'checkbox', 'option'].reduce((l, papel) => l.or(s.pagina.getByRole(papel, { name: 'Nota interna', exact: true })), s.pagina.getByText('Nota interna', { exact: true })).last();
+    await chip.click({ timeout: 8000 }).catch(async (e) => { throw new Error(`${await chip.evaluate((x) => x.outerHTML.slice(0, 300)).catch(() => 'sin chip')} · ${e.message.split('\n').slice(0, 12).join(' ')}`); }); await s.pagina.waitForTimeout(500);
     await escribe(nota, 'Guardar nota');
   } catch (e) { fallos.push(`comunicaciones · ${tipo} · no se puede responder: ${e.message.split('\n')[0]}`); }
   await s.pagina.screenshot({ path: `salida/${tipo}-conversacion-respondida.png` });
@@ -128,15 +129,22 @@ async function pideAyuda(s, tipo) {
     await s.pagina.getByRole('button', { name: 'Ayuda de esta pantalla' }).click({ timeout: 8000 }); await s.pagina.waitForTimeout(2000);
     await s.pagina.screenshot({ path: `salida/${tipo}-ayuda-panel.png` });
     if ((await s.texto()).some((t) => t.includes('Crear una incidencia')) === (tipo === 'tecnico')) fallos.push(`ayuda · ${tipo} · el panel de ayuda no propone los artículos de la pantalla`);
-    await s.pagina.getByRole('textbox', { name: /Qué quieres hacer/ }).click(); await s.pagina.waitForTimeout(300);
+    // El panel lleva el foco a su buscador; donde el teclado estorba (móvil), se pulsa.
+    await s.pagina.getByRole('textbox', { name: /Qué quieres hacer/ }).click({ timeout: 3000 }).catch(() => {}); await s.pagina.waitForTimeout(300);
     await s.pagina.keyboard.type(tipo === 'tecnico' ? 'atender mi orden' : 'crear una incidencia', { delay: 20 }); await s.pagina.waitForTimeout(500);
     await s.pagina.getByRole('button', { name: 'Preguntar al asistente' }).click({ timeout: 8000 }); await s.pagina.waitForTimeout(3000);
     await s.pagina.screenshot({ path: `salida/${tipo}-ayuda-respuesta.png` });
     if (!(await s.texto()).some((t) => t.includes('Redactado por una inteligencia artificial'))) fallos.push(`ayuda · ${tipo} · el asistente no responde`);
+    // El asistente sintético cita «Crear una incidencia», que no es función del técnico: no se le ofrece.
+    if (tipo === 'tecnico') {
+      if (await s.pagina.getByRole('button', { name: 'Guíame' }).count()) fallos.push('ayuda · tecnico · el asistente ofrece un artículo de otro perfil');
+      await s.pagina.getByRole('button', { name: 'Cerrar la ayuda' }).click({ timeout: 8000 });
+    } else {
     await s.pagina.getByRole('button', { name: 'Guíame' }).first().click({ timeout: 8000 }); await s.pagina.waitForTimeout(2500);
     await s.pagina.screenshot({ path: `salida/${tipo}-ayuda-guia.png` });
-    if (tipo !== 'tecnico' && !(await s.texto()).some((t) => t.includes('Llévame al control'))) fallos.push(`ayuda · ${tipo} · la guía no señala el control`);
-    await s.pagina.getByRole('button', { name: 'Salir de la guía' }).click();
+    if (!(await s.texto()).some((t) => t.includes('Llévame al control'))) fallos.push(`ayuda · ${tipo} · la guía no señala el control`);
+    await s.pagina.getByRole('button', { name: 'Salir de la guía' }).click({ timeout: 8000 });
+    }
   } catch (e) { fallos.push(`ayuda · ${tipo} · ayuda flotante: ${e.message.split('\n')[0]}`); await s.pagina.screenshot({ path: `salida/${tipo}-ayuda-fallo.png` }); }
   if (tipo === 'tecnico') {
     await s.abre('/help?a=conectar-proveedor-ia'); await s.pagina.waitForTimeout(1000);
@@ -178,9 +186,10 @@ async function guias(parte, partes) {
           vistos++;
           if (i === 0) await s.pagina.screenshot({ path: `salida/guia-${a.id}.png` });
           if (i < a.pasos.length - 1 && !guarda.test(p.control)) {
-            const nombre = new RegExp(`^${p.control.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\(\\d+\\)|\\n[^]*)?$`);
-            for (const papel of ['tab', 'button', 'menuitem']) {
-              const c = s.pagina.getByRole(papel, { name: nombre }).last();
+            const nombre = p.control.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            // Primero el nombre exacto (o con su recuento); después, el de una tarjeta que además lleva subtítulo.
+            for (const [papel, resto] of [['tab', '( \\(\\d+\\))?'], ['button', '( \\(\\d+\\))?'], ['menuitem', ''], ['button', '\\s[^]*']]) {
+              const c = s.pagina.getByRole(papel, { name: new RegExp(`^${nombre}${resto}$`) }).last();
               if (await c.count()) { await c.click({ timeout: 3000 }).catch(() => {}); await s.pagina.waitForTimeout(900); break; }
             }
           }
