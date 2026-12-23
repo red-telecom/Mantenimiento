@@ -208,3 +208,8 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Contraseñas: mínimo único de 8 caracteres en el alta, el registro, el cambio de contraseña y el servicio de acceso (antes convivían 12, 8 y 6), por decisión del propietario.
 - Las pantallas abiertas por su enlace o al recargar esperan a que cargue el perfil; antes mostraban «No se ha encontrado ningún espacio de trabajo».
 - El servicio de acceso limita los intentos por dirección de red; antes no frenaba a quien probara contraseñas.
+
+## 2026-12-23 — Requisito de comunicaciones multicanal (documental)
+
+- DEC-015 y MR-063: WAHA dedicado para WhatsApp, canal Telegram existente y bandeja única con el mismo agente de ingeniería. [Issue 104](https://github.com/red-telecom/Mantenimiento/issues/104), prioridad P1.
+- Backlog v008: 63 tareas (39 P0, 24 P1). Pendiente de desarrollo; no se ha instalado WAHA ni autorizado la conexión de cuentas por este registro.

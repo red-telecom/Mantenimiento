@@ -1,7 +1,7 @@
 # BACKLOG CANÓNICO — Mantenimiento Red / Fibraport
 
-**Versión:** 007 · **Fecha:** 2026-12-23 · **Estado:** plataforma instalada en el VPS definitivo en modo restringido, sin usuarios ni datos reales.  
-**Total:** 62 tareas, 39 P0 y 23 P1. 33 cerradas.  
+**Versión:** 008 · **Fecha:** 2026-12-23 · **Estado:** plataforma instalada en el VPS definitivo en modo restringido, sin usuarios ni datos reales.  
+**Total:** 63 tareas, 39 P0 y 24 P1. 33 cerradas.  
 **Fuentes:** [BLUEPRINT](../BLUEPRINT.md), [roadmap](../roadmap.md), [KB-001](KNOWLEDGE_BASE_001.md), [configuración territorial/SLA](PROJECT_MASTER.md), [ADR-0001](adr/0001-infrastructure.md), [gobierno y DoD](KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md), [ADR-0003: conocimiento del agente](adr/0003-agent-knowledge.md).
 
 ## Registro y seguimiento
@@ -576,6 +576,15 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Aceptación y pruebas:** solo chats privados vinculados con un código de un solo uso; cada pregunta usa los permisos actuales de la persona; lo restringido no sale; la respuesta cita sus fuentes y queda en el historial con su canal; un mensaje no se paga dos veces; quien administra lo autoriza y lo retira; ningún puerto nuevo.
 - **Riesgo/rollback:** clase SEC; el contenido pasa por Telegram. Se apaga desde la aplicación o con `telegram.sh --quitar`.
 - **Evidencia / issue / PR:** `supabase/tests/telegram.sql`, `pruebas/telegram.mjs` (Telegram simulado) e `ia.test.mjs`. **Validación operativa:** bot real, prueba en campo y conformidad de Fibraport con el uso de Telegram. Fuera de esta tarea: abrir incidencias, rellenar partes y notas de voz.
+
+### MR-063 — Comunicaciones multicanal: WhatsApp (WAHA), Telegram y bandeja única
+
+- [ ] **P1 · Pendiente de desarrollo** · Dependencias: MR-062, MR-009, MR-010, MR-058, MR-057; MR-024 para futura integración de correo · Función propuesta: Backend/DevOps/Flutter/Ingeniería. · [Issue 104](https://github.com/red-telecom/Mantenimiento/issues/104)
+- **Trabajo:** Instancia WAHA dedicada en el VPS definitivo, con administración de conexión y salud; núcleo común de contactos verificados, mensajes y conversaciones WhatsApp/Telegram; bandeja operativa única de lista, hilo, compositor y contexto de técnico/cuadrilla/incidencia/orden. Filtros, asignación, lectura, notas internas, estados y reapertura. Mismo agente, documentación, permisos e historial/consumos de IA; escalado humano con pausa/reanudación. Preparar futuros adaptadores sin duplicar flujos.
+- **Candidato de reutilización / diseño:** MR-062, MR-024, orquestación de IA, permisos/archivos privados existentes; consultar la skill corporativa de desarrollos propios y los patrones propios de bandeja compartida. Referencia funcional GHL, UI original MantenimientoRed.
+- **Aceptación y pruebas:** envío y recepción en ambos canales con contactos vinculados, contexto y trazabilidad común, permisos backend por rol y ámbito, estados de entrega, idempotencia de mensajes y consumos, recuperación ante desconexión, revisión web/móvil, confidencialidad de notas y adjuntos. Conservar aprobación humana de acciones transaccionales y probar revocación, remitentes desconocidos y acceso denegado. CI y recorrido con datos sintéticos en la instalación definitiva.
+- **Riesgo/rollback:** clase SEC/INF/UI; verificar condiciones de uso y privacidad de WAHA/canales, proteger secretos/sesiones y preservar historial al desactivar cada canal o automatización. Sin activación externa ni cuentas reales hasta autorización.
+- **Evidencia / issue / PR:** requisito registrado el 23/12/2026, [issue 104](https://github.com/red-telecom/Mantenimiento/issues/104); pendiente de implementación, pruebas y despliegue. No duplica MR-062.
 
 ### MR-046 — Rendimiento, accesibilidad y regresiones de campo
 
