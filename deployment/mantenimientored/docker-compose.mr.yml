@@ -15,6 +15,8 @@ services:
     logging: *logs
     environment: # plantillas propias en castellano; Caddy las sirve solo en la red interna
       GOTRUE_PASSWORD_MIN_LENGTH: 8
+      GOTRUE_RATE_LIMIT_HEADER: X-Forwarded-For # sin ella no hay límite; Caddy descarta la que envíe el visitante
+      GOTRUE_RATE_LIMIT_TOKEN_REFRESH: 60 # accesos y renovaciones por dirección cada 5 minutos, con ráfaga de 30
       GOTRUE_MAILER_TEMPLATES_INVITE: http://caddy:8081/invite.html
       GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://caddy:8081/confirmation.html
       GOTRUE_MAILER_TEMPLATES_RECOVERY: http://caddy:8081/recovery.html
