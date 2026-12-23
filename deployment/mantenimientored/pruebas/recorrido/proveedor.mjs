@@ -13,7 +13,7 @@ createServer(async (req, res) => {
   const j = JSON.parse(cuerpo);
   if (req.url === '/v1/embeddings') return manda(200, { model: j.model, data: j.input.map((t, index) => ({ index, embedding: vector(t) })), usage: { prompt_tokens: 5 } });
   const sistema = j.messages[0].content;
-  const texto = sistema.includes('"prioridad"') ? '{"tipo": 1, "prioridad": "high", "motivo": "El aviso habla de un corte."}'
+  const texto = sistema.includes('asistente de uso') ? '{"texto": "Abre Incidencias y pulsa «Incidencia».", "articulos": ["crear-incidencia", "no-existe"]}' : sistema.includes('"prioridad"') ? '{"tipo": 1, "prioridad": "high", "motivo": "El aviso habla de un corte."}'
     : sistema.includes('informes técnicos') ? 'Resumen: incidencia sintética. Faltan datos de cierre.' : 'Se mide con reflectometría en los dos sentidos [1]. No consta en ninguna fuente [99].';
   manda(200, { id: `e-${pedidas}`, model: j.model, choices: [{ message: { content: texto }, finish_reason: 'stop' }], usage: { prompt_tokens: 120, completion_tokens: 30 } });
 }).listen(9911, '0.0.0.0');

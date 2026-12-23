@@ -1,0 +1,3611 @@
+{
+ "modulos": {
+  "panel": {
+   "nombre": "Panel",
+   "ruta": "/"
+  },
+  "operaciones": {
+   "nombre": "Centro de operaciones",
+   "ruta": "/operations",
+   "permiso": "work_orders"
+  },
+  "campo": {
+   "nombre": "Mi trabajo",
+   "ruta": "/field",
+   "permiso": "work_orders"
+  },
+  "comunicaciones": {
+   "nombre": "Comunicaciones",
+   "ruta": "/communications",
+   "permiso": "communications"
+  },
+  "incidencias": {
+   "nombre": "Incidencias",
+   "ruta": "/incidents",
+   "permiso": "work_orders"
+  },
+  "ordenes": {
+   "nombre": "Órdenes de trabajo",
+   "ruta": "/work-orders",
+   "permiso": "work_orders"
+  },
+  "planificacion": {
+   "nombre": "Planificación",
+   "ruta": "/planning",
+   "permiso": "work_orders"
+  },
+  "preventivo": {
+   "nombre": "Preventivo",
+   "ruta": "/preventive",
+   "permiso": "work_orders"
+  },
+  "red": {
+   "nombre": "Red",
+   "ruta": "/network",
+   "permiso": "work_orders"
+  },
+  "ingenieria": {
+   "nombre": "Ingeniería",
+   "ruta": "/knowledge",
+   "permiso": "knowledge"
+  },
+  "trabajos": {
+   "nombre": "Proyectos",
+   "ruta": "/projects",
+   "permiso": "projects"
+  },
+  "tareas": {
+   "nombre": "Tareas y calendario",
+   "ruta": "/tasks",
+   "permiso": "tasks"
+  },
+  "clientes": {
+   "nombre": "Clientes",
+   "ruta": "/customers",
+   "permiso": "customers"
+  },
+  "contratas": {
+   "nombre": "Contratas",
+   "ruta": "/vendors",
+   "permiso": "vendors"
+  },
+  "partidas": {
+   "nombre": "Partidas",
+   "ruta": "/items",
+   "permiso": "budget"
+  },
+  "equipo": {
+   "nombre": "Equipo",
+   "ruta": "/team",
+   "permiso": "team"
+  },
+  "archivos": {
+   "nombre": "Archivos",
+   "ruta": "/files",
+   "permiso": "documents"
+  },
+  "almacen": {
+   "nombre": "Inventario y catálogo",
+   "ruta": "/inventory",
+   "permiso": "inventory"
+  },
+  "plantillas": {
+   "nombre": "Plantillas y formularios",
+   "ruta": "/templates",
+   "permiso": "settings"
+  },
+  "informes": {
+   "nombre": "Informes",
+   "ruta": "/reports",
+   "permiso": "reports"
+  },
+  "personal": {
+   "nombre": "Mi cuenta y avisos",
+   "ruta": "/profile"
+  },
+  "ajustes": {
+   "nombre": "Ajustes",
+   "ruta": "/workspaces/settings",
+   "permiso": "settings"
+  },
+  "ia": {
+   "nombre": "Inteligencia artificial",
+   "ruta": "/settings/ai",
+   "permiso": "ai_admin"
+  }
+ },
+ "inicio": {
+  "administracion": [
+   "invitar-persona",
+   "cambiar-permisos-rol",
+   "configurar-zonas",
+   "configurar-sla",
+   "conectar-proveedor-ia",
+   "conectar-canales"
+  ],
+  "coordinacion": [
+   "revisar-urgencias",
+   "crear-incidencia",
+   "crear-orden",
+   "planificar-orden",
+   "cerrar-incidencia",
+   "atender-conversacion"
+  ],
+  "ingenieria": [
+   "consultar-conocimiento",
+   "subir-documento",
+   "publicar-documento",
+   "resolver-sin-respuesta",
+   "crear-ficha-tecnica"
+  ],
+  "tecnico": [
+   "atender-orden",
+   "anotar-parte-campo",
+   "trabajar-sin-cobertura",
+   "consultar-conocimiento",
+   "vincular-mi-canal"
+  ]
+ },
+ "articulos": [
+  {
+   "id": "personalizar-panel",
+   "titulo": "Personalizar el panel",
+   "modulo": "panel",
+   "ruta": "/",
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria"
+   ],
+   "para": "Dejar en la pantalla de inicio solo los bloques que usas, en el orden y tamaño que prefieras.",
+   "pasos": [
+    {
+     "texto": "Entra en la pantalla de inicio y pulsa «Personalizar».",
+     "control": "Personalizar",
+     "ruta": "/"
+    },
+    {
+     "texto": "Pulsa «Widgets» para mostrar u ocultar bloques."
+    },
+    {
+     "texto": "Mueve, cambia de tamaño o quita los bloques que quieras."
+    },
+    {
+     "texto": "Pulsa «Terminada» para salir del modo de edición.",
+     "control": "Terminada"
+    }
+   ],
+   "avisos": [
+    "«Restablecer» devuelve el panel a su disposición inicial.",
+    "El perfil de técnico de campo no tiene este panel: su pantalla de inicio es «Mi trabajo»."
+   ],
+   "problemas": [
+    {
+     "si": "Sale «Todos los widgets del panel están ocultos».",
+     "entonces": "Pulsa «Restablecer panel»."
+    }
+   ],
+   "palabras": [
+    "inicio",
+    "escritorio",
+    "bloques",
+    "widgets"
+   ]
+  },
+  {
+   "id": "revisar-urgencias",
+   "titulo": "Revisar qué corre prisa",
+   "modulo": "operaciones",
+   "ruta": "/operations",
+   "permiso": [
+    "work_orders",
+    "read"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Ver los plazos vencidos o a punto de vencer, las órdenes sin atender, las cuadrillas del día y el cumplimiento del SLA.",
+   "pasos": [
+    {
+     "texto": "Abre el centro de operaciones.",
+     "ruta": "/operations"
+    },
+    {
+     "texto": "Filtra por zona si solo te interesa una.",
+     "control": "Zona"
+    },
+    {
+     "texto": "Pulsa una tarjeta de «Plazos», como «Plazo vencido», para ver solo esas incidencias; púlsala otra vez para quitar el filtro."
+    },
+    {
+     "texto": "Abre una incidencia de la lista para actuar sobre ella."
+    },
+    {
+     "texto": "Para sacar las incidencias abiertas a un fichero, pulsa el icono de descarga.",
+     "control": "Exportar las incidencias abiertas"
+    }
+   ],
+   "avisos": [
+    "La pantalla se actualiza sola cada minuto.",
+    "La lista muestra 50 incidencias; «Ver las» lleva a la lista completa, sin el filtro que tuvieras puesto.",
+    "Las tarjetas de «Trabajo» abren la pantalla correspondiente, también sin filtrar."
+   ],
+   "problemas": [
+    {
+     "si": "Aparece «No se ha podido actualizar».",
+     "entonces": "Los datos visibles son de la hora indicada. Pulsa «Reintentar»."
+    }
+   ],
+   "palabras": [
+    "urgencias",
+    "SLA",
+    "cuadro de mando",
+    "plazos vencidos",
+    "exportar"
+   ],
+   "relacionados": [
+    "gestionar-incidencia",
+    "planificar-orden"
+   ]
+  },
+  {
+   "id": "atender-orden",
+   "titulo": "Atender una orden desde el teléfono",
+   "modulo": "campo",
+   "ruta": "/field",
+   "permiso": [
+    "work_orders",
+    "write"
+   ],
+   "perfiles": [
+    "tecnico"
+   ],
+   "para": "Aceptar la asignación, empezar el trabajo, pausarlo y darlo por terminado desde la calle.",
+   "pasos": [
+    {
+     "texto": "Abre «Mi trabajo»; para el técnico de campo es también la pantalla de inicio.",
+     "ruta": "/field"
+    },
+    {
+     "texto": "Pulsa la orden que vas a hacer."
+    },
+    {
+     "texto": "Si te lo pide, pulsa «Aceptar», o «Rechazar» e indica el motivo."
+    },
+    {
+     "texto": "Pulsa «Empezar» al iniciar el trabajo."
+    },
+    {
+     "texto": "Si tienes que interrumpirlo, pulsa «Pausar»; después, «Reanudar»."
+    },
+    {
+     "texto": "Cuando tengas la lista y las fichas completas, pulsa «Terminar» y confirma."
+    }
+   ],
+   "avisos": [
+    "Una orden terminada no se puede reabrir.",
+    "No hay firma del cliente en la orden."
+   ],
+   "problemas": [
+    {
+     "si": "El botón «Terminar» está apagado.",
+     "entonces": "Faltan puntos obligatorios de la lista o fichas por entregar; debajo se indica cuántos."
+    },
+    {
+     "si": "La orden no aparece.",
+     "entonces": "Solo salen las emitidas, en curso o en pausa a tu nombre o al de tu cuadrilla. Pulsa «Actualizar» o pide que la emitan."
+    }
+   ],
+   "ejemplo": "Llegas a la caja de empalme, abres la orden, pulsas «Empezar» y al acabar la fusión pulsas «Terminar».",
+   "palabras": [
+    "iniciar trabajo",
+    "mi trabajo",
+    "técnico",
+    "aceptar",
+    "cerrar orden"
+   ],
+   "relacionados": [
+    "anotar-parte-campo",
+    "trabajar-sin-cobertura"
+   ]
+  },
+  {
+   "id": "anotar-parte-campo",
+   "titulo": "Rellenar el parte: lista, fichas, notas y fotos",
+   "modulo": "campo",
+   "ruta": "/field",
+   "permiso": [
+    "work_orders",
+    "write"
+   ],
+   "perfiles": [
+    "tecnico"
+   ],
+   "para": "Dejar registrado en la orden lo que has comprobado, medido y fotografiado.",
+   "pasos": [
+    {
+     "texto": "Abre «Mi trabajo» y pulsa la orden.",
+     "ruta": "/field"
+    },
+    {
+     "texto": "En «Lista de comprobación», pulsa cada punto, elige «Bien», «Anomalía» o «No procede» y guarda."
+    },
+    {
+     "texto": "En «Fichas técnicas», pulsa la ficha y rellena sus datos y fotos."
+    },
+    {
+     "texto": "Activa «Entregar» cuando la ficha esté completa y pulsa «Guardar»."
+    },
+    {
+     "texto": "Pulsa «Nota o medida» para apuntar una observación."
+    },
+    {
+     "texto": "Pulsa «Foto» para hacerla con la cámara o «Galería» para elegir una guardada."
+    }
+   ],
+   "requisitos": "La orden tiene que estar a tu cargo. La lista solo aparece en visitas preventivas, y las fichas si la orden las tiene.",
+   "avisos": [
+    "Una ficha entregada ya no se puede cambiar, salvo que la oficina la devuelva.",
+    "Una anomalía exige describirla y abre una incidencia correctiva.",
+    "No hay firma del cliente."
+   ],
+   "problemas": [
+    {
+     "si": "Al guardar sale «Falta» y el nombre de un dato.",
+     "entonces": "Rellena ese dato obligatorio o guarda sin activar «Entregar»."
+    },
+    {
+     "si": "Una ficha aparece como «Devuelta».",
+     "entonces": "Lee el motivo, corrígela y vuelve a entregarla."
+    }
+   ],
+   "ejemplo": "En la ficha de medidas anotas la potencia recibida, añades una foto del empalme y la entregas.",
+   "palabras": [
+    "parte de trabajo",
+    "fotos",
+    "medidas",
+    "checklist",
+    "ficha técnica"
+   ],
+   "relacionados": [
+    "atender-orden",
+    "trabajar-sin-cobertura"
+   ]
+  },
+  {
+   "id": "trabajar-sin-cobertura",
+   "titulo": "Trabajar sin cobertura y enviar lo pendiente",
+   "modulo": "campo",
+   "ruta": "/field",
+   "permiso": [
+    "work_orders",
+    "write"
+   ],
+   "perfiles": [
+    "tecnico"
+   ],
+   "para": "Seguir registrando el trabajo sin red y comprobar que todo ha llegado al volver la cobertura.",
+   "pasos": [
+    {
+     "texto": "Antes de salir, abre «Mi trabajo» con cobertura para descargar tus órdenes.",
+     "ruta": "/field"
+    },
+    {
+     "texto": "Trabaja con normalidad: cada cambio se guarda en el teléfono."
+    },
+    {
+     "texto": "Al recuperar la red, mira el aviso de arriba: tiene que poner «Todo enviado»."
+    },
+    {
+     "texto": "Si pone «Por enviar» o «Cambios que revisar», pulsa «Ver»."
+    },
+    {
+     "texto": "Pulsa «Enviar ahora»; en un cambio rechazado, abre «Opciones» y elige «Reintentar» o «Descartar»."
+    }
+   ],
+   "avisos": [
+    "«Descartar» borra el cambio del teléfono sin enviarlo y no se puede recuperar.",
+    "Tras tres días sin actualizar, las órdenes guardadas dejan de mostrarse hasta que haya cobertura; lo pendiente se conserva.",
+    "En la versión web, las fotos necesitan cobertura.",
+    "Al cerrar sesión se borran las órdenes guardadas; lo pendiente espera a que vuelvas a entrar."
+   ],
+   "problemas": [
+    {
+     "si": "Sale «Esta orden ya no está a tu cargo».",
+     "entonces": "Consulta con coordinación antes de descartar el cambio."
+    }
+   ],
+   "palabras": [
+    "sin conexión",
+    "sin red",
+    "offline",
+    "sincronizar",
+    "pendiente de enviar"
+   ],
+   "relacionados": [
+    "atender-orden",
+    "anotar-parte-campo"
+   ]
+  },
+  {
+   "id": "crear-incidencia",
+   "titulo": "Crear una incidencia",
+   "modulo": "incidencias",
+   "ruta": "/incidents",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Registrar una avería para que corra su plazo y se le puedan asignar órdenes.",
+   "pasos": [
+    {
+     "texto": "En la pestaña de incidencias, pulsa «Incidencia».",
+     "control": "Incidencia",
+     "ruta": "/incidents"
+    },
+    {
+     "texto": "Escribe el título.",
+     "control": "Título"
+    },
+    {
+     "texto": "Elige zona, infraestructura y prioridad.",
+     "control": "Prioridad"
+    },
+    {
+     "texto": "Ajusta el inicio real de la avería.",
+     "control": "Inicio de la incidencia"
+    },
+    {
+     "texto": "Elige el responsable, si ya lo sabes.",
+     "control": "Responsable"
+    },
+    {
+     "texto": "Pulsa «Crear».",
+     "control": "Crear"
+    }
+   ],
+   "avisos": [
+    "El plazo se calcula al crear con zona, infraestructura, prioridad e inicio; cambiarlos después no lo modifica."
+   ],
+   "ejemplo": "Corte en un tramo de distribución, prioridad alta, con inicio a las 9:15.",
+   "problemas": [
+    {
+     "si": "No aparece el botón «Incidencia».",
+     "entonces": "Tu perfil no gestiona incidencias. Pídeselo a coordinación."
+    }
+   ],
+   "palabras": [
+    "avería",
+    "aviso",
+    "alta",
+    "corte"
+   ],
+   "relacionados": [
+    "registrar-ticket-operador",
+    "gestionar-incidencia",
+    "crear-orden"
+   ]
+  },
+  {
+   "id": "registrar-ticket-operador",
+   "titulo": "Registrar el aviso de un operador",
+   "modulo": "incidencias",
+   "ruta": "/incidents",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Guardar el aviso tal como llegó, con sus versiones y adjuntos, y abrir desde él la incidencia.",
+   "pasos": [
+    {
+     "texto": "Abre Incidencias y entra en la pestaña «Tickets».",
+     "ruta": "/incidents",
+     "control": "Tickets"
+    },
+    {
+     "texto": "Pulsa «Ticket».",
+     "control": "Ticket"
+    },
+    {
+     "texto": "Indica el origen, el identificador del operador, el asunto y pega el contenido.",
+     "control": "Origen (operador o canal)"
+    },
+    {
+     "texto": "Pulsa «Registrar».",
+     "control": "Registrar"
+    },
+    {
+     "texto": "Despliega el ticket y usa «Adjuntar» si llegaron ficheros."
+    },
+    {
+     "texto": "Pulsa «Crear incidencia», o «Descartar» con su motivo si no procede."
+    }
+   ],
+   "avisos": [
+    "Los adjuntos no se pueden cambiar ni borrar. Máximo 25 MB por fichero.",
+    "Registrar de nuevo el mismo aviso no lo duplica; si cambió el contenido, se guarda otra versión."
+   ],
+   "problemas": [
+    {
+     "si": "El ticket ya tiene incidencia.",
+     "entonces": "Ábrela con «Ver incidencia» y, si el ticket sigue pendiente, pulsa «Marcar como revisado»."
+    }
+   ],
+   "palabras": [
+    "ticket",
+    "operador",
+    "aviso externo",
+    "correo"
+   ],
+   "relacionados": [
+    "crear-incidencia"
+   ]
+  },
+  {
+   "id": "gestionar-incidencia",
+   "titulo": "Asignar una incidencia y seguir sus plazos",
+   "modulo": "incidencias",
+   "ruta": "/incidents",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Poner responsable, indicar la infraestructura afectada, anotar los hitos del SLA y vincular órdenes.",
+   "pasos": [
+    {
+     "texto": "Abre Incidencias y pulsa la incidencia.",
+     "ruta": "/incidents"
+    },
+    {
+     "texto": "En «Datos», pulsa «Editar», elige el responsable y guarda."
+    },
+    {
+     "texto": "En «Infraestructura afectada», pulsa «Añadir» y elige el elemento."
+    },
+    {
+     "texto": "En «Plazos», pulsa «Anotar» en cada hito cumplido e indica cuándo se hizo."
+    },
+    {
+     "texto": "En «Órdenes de trabajo», pulsa «Orden» para encargar el trabajo."
+    }
+   ],
+   "avisos": [
+    "Un hito anotado no se puede cambiar.",
+    "El responsable de la incidencia no recibe la orden: el trabajo se asigna en la orden."
+   ],
+   "problemas": [
+    {
+     "si": "Pone que no hay plazo aplicado.",
+     "entonces": "Revisa las reglas de SLA en Ajustes y pulsa «Volver a buscar el plazo»."
+    },
+    {
+     "si": "Quieres buscar una incidencia en la lista.",
+     "entonces": "Usa «Buscar»; las cerradas y anuladas salen con «Ver terminadas»."
+    }
+   ],
+   "palabras": [
+    "SLA",
+    "responsable",
+    "llegada",
+    "respuesta",
+    "historial"
+   ],
+   "relacionados": [
+    "cerrar-incidencia",
+    "crear-orden"
+   ]
+  },
+  {
+   "id": "cerrar-incidencia",
+   "titulo": "Cerrar o anular una incidencia",
+   "modulo": "incidencias",
+   "ruta": "/incidents",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Marcar el servicio como restablecido y cerrar la incidencia, o anularla si no procedía.",
+   "pasos": [
+    {
+     "texto": "Abre Incidencias y pulsa la incidencia.",
+     "ruta": "/incidents"
+    },
+    {
+     "texto": "Cuando vuelva el servicio, pulsa «Servicio restablecido»."
+    },
+    {
+     "texto": "Anota en «Plazos» los hitos que falten."
+    },
+    {
+     "texto": "Completa «Realidad observada» desde «Editar»."
+    },
+    {
+     "texto": "Pulsa «Cerrar»."
+    }
+   ],
+   "avisos": [
+    "Una incidencia anulada no se puede recuperar. Una cerrada se puede reabrir indicando el motivo.",
+    "«Pausar» detiene el plazo y pide motivo."
+   ],
+   "problemas": [
+    {
+     "si": "No aparece el botón «Cerrar».",
+     "entonces": "Antes hay que pulsar «Servicio restablecido»."
+    }
+   ],
+   "palabras": [
+    "resolver",
+    "finalizar",
+    "anular",
+    "reabrir",
+    "pausar"
+   ],
+   "relacionados": [
+    "gestionar-incidencia"
+   ]
+  },
+  {
+   "id": "crear-orden",
+   "titulo": "Crear y emitir una orden de trabajo",
+   "modulo": "ordenes",
+   "ruta": "/work-orders",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Encargar un trabajo a una persona, cuadrilla o contrata.",
+   "pasos": [
+    {
+     "texto": "En la lista de órdenes, pulsa «Orden».",
+     "control": "Orden",
+     "ruta": "/work-orders"
+    },
+    {
+     "texto": "Escribe el título y el trabajo que hay que hacer.",
+     "control": "Título"
+    },
+    {
+     "texto": "Elige el proyecto.",
+     "control": "Proyecto"
+    },
+    {
+     "texto": "Elige la persona, la cuadrilla o la contrata.",
+     "control": "Cuadrilla"
+    },
+    {
+     "texto": "Indica lugar, inicio y fin previstos.",
+     "control": "Inicio previsto"
+    },
+    {
+     "texto": "Pulsa «Crear».",
+     "control": "Crear"
+    },
+    {
+     "texto": "Abre la orden creada y pulsa «Emitir»."
+    }
+   ],
+   "requisitos": "Tiene que existir al menos un proyecto. Para vincularla a una avería, créala desde la incidencia con «Orden».",
+   "avisos": [
+    "Hasta que no la emitas queda en borrador y el técnico no la ve."
+   ],
+   "ejemplo": "Orden para sustituir un divisor, asignada a la cuadrilla de guardia, mañana a las 8:00.",
+   "problemas": [
+    {
+     "si": "Sale «Crea antes un proyecto».",
+     "entonces": "Da de alta un proyecto en Proyectos y vuelve a intentarlo."
+    }
+   ],
+   "palabras": [
+    "parte",
+    "OT",
+    "encargo",
+    "asignar"
+   ],
+   "relacionados": [
+    "reasignar-orden",
+    "revisar-orden",
+    "planificar-orden"
+   ]
+  },
+  {
+   "id": "reasignar-orden",
+   "titulo": "Cambiar quién hace una orden",
+   "modulo": "ordenes",
+   "ruta": "/work-orders",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Asignar o reasignar una orden y comprobar si la han aceptado.",
+   "pasos": [
+    {
+     "texto": "Abre Órdenes de trabajo y pulsa la orden.",
+     "ruta": "/work-orders"
+    },
+    {
+     "texto": "Pulsa «Editar»."
+    },
+    {
+     "texto": "Cambia la persona asignada, la cuadrilla o la contrata."
+    },
+    {
+     "texto": "Pulsa «Guardar».",
+     "control": "Guardar"
+    },
+    {
+     "texto": "Mira «Asignada a» y «Asignaciones» para ver si está sin responder, aceptada o rechazada."
+    }
+   ],
+   "avisos": [
+    "No se puede editar una orden terminada ni cancelada, ni cambiar su proyecto."
+   ],
+   "problemas": [
+    {
+     "si": "La asignación aparece rechazada.",
+     "entonces": "Lee «Motivo del rechazo» y asigna otra persona o cuadrilla."
+    }
+   ],
+   "palabras": [
+    "reasignar",
+    "rechazo",
+    "aceptación",
+    "técnico"
+   ],
+   "relacionados": [
+    "crear-orden"
+   ]
+  },
+  {
+   "id": "revisar-orden",
+   "titulo": "Revisar el parte y terminar una orden",
+   "modulo": "ordenes",
+   "ruta": "/work-orders",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Comprobar fichas, notas, fotos y material de una orden, devolver lo incompleto y cerrarla o cancelarla.",
+   "pasos": [
+    {
+     "texto": "Abre Órdenes de trabajo y pulsa la orden. El icono de filtro permite ver un solo estado.",
+     "control": "Filtrar estado",
+     "ruta": "/work-orders"
+    },
+    {
+     "texto": "Revisa «Fichas técnicas», «Notas y fotos de campo» y «Material»."
+    },
+    {
+     "texto": "Si una ficha está mal, pulsa «Devolver» e indica el motivo."
+    },
+    {
+     "texto": "Cuando esté todo, pulsa «Terminar» y confirma; si no se va a hacer, «Cancelar orden»."
+    }
+   ],
+   "avisos": [
+    "Terminar o cancelar no se puede deshacer.",
+    "La orden no recoge firma del cliente.",
+    "Con una ficha obligatoria sin entregar no se puede terminar.",
+    "Una ficha solo se devuelve con la orden abierta."
+   ],
+   "problemas": [
+    {
+     "si": "No aparece «Terminar».",
+     "entonces": "La orden tiene que estar en curso: pulsa antes «Empezar» o «Reanudar»."
+    }
+   ],
+   "palabras": [
+    "parte",
+    "validar",
+    "devolver ficha",
+    "cancelar"
+   ],
+   "relacionados": [
+    "crear-orden"
+   ]
+  },
+  {
+   "id": "planificar-orden",
+   "titulo": "Planificar órdenes en la semana",
+   "modulo": "planificacion",
+   "ruta": "/planning",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Repartir las órdenes sin fecha entre cuadrillas y días, viendo la carga y los conflictos.",
+   "pasos": [
+    {
+     "texto": "Abre Planificación y ve a la semana con la flecha.",
+     "control": "Semana siguiente",
+     "ruta": "/planning"
+    },
+    {
+     "texto": "Pulsa una tarjeta de «Sin planificar», o marca varias y pulsa el botón de planificar."
+    },
+    {
+     "texto": "Elige la cuadrilla y el inicio."
+    },
+    {
+     "texto": "Pulsa «Planificar»."
+    },
+    {
+     "texto": "Si sale «Hay conflictos», elige «No cambiar nada» o «Planificar igualmente»."
+    }
+   ],
+   "requisitos": "Hacen falta cuadrillas y órdenes abiertas.",
+   "avisos": [
+    "En pantalla ancha puedes arrastrar la tarjeta a un día; sin hora previa empieza a las 8:00.",
+    "Planificar no emite la orden: un borrador sigue en borrador."
+   ],
+   "problemas": [
+    {
+     "si": "Las horas de un día salen en rojo.",
+     "entonces": "La cuadrilla supera su jornada: mueve alguna orden."
+    },
+    {
+     "si": "Sale que otra persona ha cambiado la orden.",
+     "entonces": "Pulsa «Actualizar» y repite."
+    }
+   ],
+   "palabras": [
+    "calendario",
+    "agenda",
+    "tablero",
+    "repartir"
+   ],
+   "relacionados": [
+    "gestionar-cuadrillas",
+    "anotar-guardia-ausencia"
+   ]
+  },
+  {
+   "id": "gestionar-cuadrillas",
+   "titulo": "Crear o cambiar una cuadrilla",
+   "modulo": "planificacion",
+   "ruta": "/work-orders/crews",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Definir quién va en cada cuadrilla, su jornada, vehículo, zonas y habilidades.",
+   "pasos": [
+    {
+     "texto": "Abre Cuadrillas y pulsa «Cuadrilla».",
+     "control": "Cuadrilla",
+     "ruta": "/work-orders/crews"
+    },
+    {
+     "texto": "Escribe el nombre.",
+     "control": "Nombre"
+    },
+    {
+     "texto": "Marca las personas que la forman.",
+     "control": "Personas"
+    },
+    {
+     "texto": "Indica las horas de trabajo al día.",
+     "control": "Horas de trabajo al día"
+    },
+    {
+     "texto": "Pulsa «Crear».",
+     "control": "Crear"
+    }
+   ],
+   "avisos": [
+    "No se eliminan desde aquí: desactiva «Disponible para asignar».",
+    "Quien va en una cuadrilla ve las órdenes asignadas a ella."
+   ],
+   "problemas": [
+    {
+     "si": "No deja cambiar la contrata.",
+     "entonces": "Una cuadrilla que ya ha tenido órdenes no puede cambiar de contrata: crea otra."
+    }
+   ],
+   "palabras": [
+    "equipo",
+    "brigada",
+    "contrata",
+    "jornada"
+   ],
+   "relacionados": [
+    "planificar-orden"
+   ]
+  },
+  {
+   "id": "anotar-guardia-ausencia",
+   "titulo": "Anotar una guardia o ausencia",
+   "modulo": "planificacion",
+   "ruta": "/planning",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Marcar cuándo una cuadrilla está de guardia o no está disponible.",
+   "pasos": [
+    {
+     "texto": "Abre Planificación y pulsa el icono de guardia o ausencia.",
+     "control": "Guardia o ausencia",
+     "ruta": "/planning"
+    },
+    {
+     "texto": "Elige la cuadrilla y el tipo.",
+     "control": "Tipo"
+    },
+    {
+     "texto": "Indica desde y hasta cuándo.",
+     "control": "Desde"
+    },
+    {
+     "texto": "Pulsa «Guardar».",
+     "control": "Guardar"
+    }
+   ],
+   "avisos": [
+    "Para corregirla hay que eliminarla con su aspa y crearla de nuevo; se elimina sin pedir confirmación."
+   ],
+   "problemas": [
+    {
+     "si": "No ves la guardia anotada.",
+     "entonces": "Ve a la semana que corresponde con las flechas."
+    }
+   ],
+   "palabras": [
+    "vacaciones",
+    "baja",
+    "turno",
+    "disponibilidad"
+   ],
+   "relacionados": [
+    "planificar-orden"
+   ]
+  },
+  {
+   "id": "crear-plan-preventivo",
+   "titulo": "Crear un plan preventivo",
+   "modulo": "preventivo",
+   "ruta": "/preventive",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria"
+   ],
+   "para": "Programar revisiones periódicas que generan solas sus órdenes de trabajo.",
+   "pasos": [
+    {
+     "texto": "Abre Preventivo y entra en la pestaña «Planes».",
+     "control": "Planes",
+     "ruta": "/preventive"
+    },
+    {
+     "texto": "Pulsa «Plan».",
+     "control": "Plan"
+    },
+    {
+     "texto": "Escribe el nombre y elige el proyecto.",
+     "control": "Nombre"
+    },
+    {
+     "texto": "Elige una infraestructura concreta o, si no, una zona.",
+     "control": "Infraestructura concreta"
+    },
+    {
+     "texto": "Indica cada cuánto se repite y la fecha de la primera visita.",
+     "control": "Se repite cada"
+    },
+    {
+     "texto": "Elige la cuadrilla y escribe la lista de comprobación, un punto por línea, con * los obligatorios.",
+     "control": "Cuadrilla"
+    },
+    {
+     "texto": "Pulsa «Crear».",
+     "control": "Crear"
+    }
+   ],
+   "avisos": [
+    "Con visitas ya generadas no se puede cambiar la periodicidad: detén el plan y crea otro.",
+    "Los planes no se borran; se detienen desactivando «En marcha».",
+    "Sin cuadrilla, la orden queda en borrador."
+   ],
+   "ejemplo": "Revisión trimestral de una cabecera, con el punto «*Comprobar alimentación».",
+   "problemas": [
+    {
+     "si": "El plan no tiene visitas todavía.",
+     "entonces": "La orden se genera los días de antelación indicados antes de la fecha."
+    }
+   ],
+   "palabras": [
+    "mantenimiento",
+    "revisión periódica",
+    "checklist"
+   ],
+   "relacionados": [
+    "seguir-visitas-preventivas"
+   ]
+  },
+  {
+   "id": "seguir-visitas-preventivas",
+   "titulo": "Seguir y aplazar visitas preventivas",
+   "modulo": "preventivo",
+   "ruta": "/preventive",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Ver las visitas pendientes o vencidas, completar su lista y cambiar la fecha con motivo.",
+   "pasos": [
+    {
+     "texto": "Abre Preventivo y revisa la pestaña «Visitas».",
+     "control": "Visitas",
+     "ruta": "/preventive"
+    },
+    {
+     "texto": "Pulsa una visita para abrir su orden."
+    },
+    {
+     "texto": "Pulsa cada punto de la lista para anotar el resultado."
+    },
+    {
+     "texto": "Si hay que moverla, pulsa «Aplazar», elige la fecha e indica el motivo."
+    }
+   ],
+   "avisos": [
+    "Una «Anomalía» exige descripción y abre una incidencia correctiva.",
+    "Las visitas hechas o anuladas salen con «Ver terminadas»."
+   ],
+   "problemas": [
+    {
+     "si": "No puedes responder los puntos.",
+     "entonces": "La orden tiene que estar emitida, en curso o en pausa: si está en borrador, pulsa «Emitir»."
+    }
+   ],
+   "palabras": [
+    "visita vencida",
+    "aplazar",
+    "revisión"
+   ],
+   "relacionados": [
+    "crear-plan-preventivo"
+   ]
+  },
+  {
+   "id": "alta-infraestructura",
+   "titulo": "Dar de alta o cambiar infraestructura de red",
+   "modulo": "red",
+   "ruta": "/network",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria"
+   ],
+   "para": "Registrar nodos, tramos y elementos con su código, zona y posición.",
+   "pasos": [
+    {
+     "texto": "Abre Red y entra en la pestaña «Inventario».",
+     "ruta": "/network",
+     "control": "Inventario"
+    },
+    {
+     "texto": "Pulsa «Infraestructura».",
+     "control": "Infraestructura"
+    },
+    {
+     "texto": "Elige la clase: nodo, tramo o elemento.",
+     "control": "Clase"
+    },
+    {
+     "texto": "Escribe código y nombre y elige el tipo.",
+     "control": "Código"
+    },
+    {
+     "texto": "Añade coordenadas; en un tramo, los nodos de origen y destino.",
+     "control": "Coordenadas (latitud, longitud)"
+    },
+    {
+     "texto": "Pulsa «Crear».",
+     "control": "Crear"
+    }
+   ],
+   "avisos": [
+    "La clase no se puede cambiar después.",
+    "Marca «Es cabecera» en los nodos por donde entra el servicio; sin ello no se calcula la afectación.",
+    "Para modificar uno, púlsalo en la lista y elige «Editar»."
+   ],
+   "problemas": [
+    {
+     "si": "No hay tipos que elegir.",
+     "entonces": "Hay que definirlos antes en Ajustes."
+    },
+    {
+     "si": "No aparece en el mapa.",
+     "entonces": "No tiene posición: añade sus coordenadas."
+    }
+   ],
+   "ejemplo": "Nodo con código CTO-EJ-01, estado «En servicio».",
+   "palabras": [
+    "inventario de red",
+    "caja",
+    "cable",
+    "planta externa",
+    "mapa"
+   ],
+   "relacionados": [
+    "consultar-afectacion",
+    "importar-red"
+   ]
+  },
+  {
+   "id": "consultar-afectacion",
+   "titulo": "Ver qué se queda sin servicio si algo falla",
+   "modulo": "red",
+   "ruta": "/network",
+   "permiso": [
+    "work_orders",
+    "read"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria"
+   ],
+   "para": "Localizar un elemento en el mapa o la lista, ver sus incidencias abiertas y qué depende de él.",
+   "pasos": [
+    {
+     "texto": "Abre Red.",
+     "ruta": "/network"
+    },
+    {
+     "texto": "Busca por código, nombre o ubicación.",
+     "control": "Buscar"
+    },
+    {
+     "texto": "Pulsa el elemento en el mapa o en el inventario."
+    },
+    {
+     "texto": "Lee el apartado «Si falla» y las incidencias abiertas."
+    }
+   ],
+   "requisitos": "Los nodos cabecera y las conexiones entre nodos tienen que estar registrados.",
+   "avisos": [
+    "El cálculo solo tiene en cuenta lo registrado.",
+    "«Mapa de fondo» pide las imágenes al Instituto Geográfico Nacional, que recibe la zona que se está viendo."
+   ],
+   "problemas": [
+    {
+     "si": "Pone «No se puede calcular».",
+     "entonces": "Marca qué nodos son cabecera."
+    }
+   ],
+   "palabras": [
+    "afectación",
+    "impacto",
+    "corte",
+    "mapa"
+   ],
+   "relacionados": [
+    "alta-infraestructura"
+   ]
+  },
+  {
+   "id": "importar-red",
+   "titulo": "Importar o exportar el inventario de red",
+   "modulo": "red",
+   "ruta": "/network",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria"
+   ],
+   "para": "Cargar muchos elementos de una vez desde CSV o GeoJSON, o sacarlos a un fichero.",
+   "pasos": [
+    {
+     "texto": "Abre Red y pulsa el menú de más opciones.",
+     "control": "Más opciones",
+     "ruta": "/network"
+    },
+    {
+     "texto": "Para obtener la plantilla, elige «Exportar CSV».",
+     "control": "Exportar CSV"
+    },
+    {
+     "texto": "Rellena el fichero y guárdalo como CSV UTF-8."
+    },
+    {
+     "texto": "En el mismo menú, elige «Importar CSV o GeoJSON» y selecciona el fichero."
+    },
+    {
+     "texto": "Revisa nuevos, cambios y errores, y pulsa «Importar»."
+    }
+   ],
+   "avisos": [
+    "No elimina nada y una celda vacía conserva el dato anterior. Los cambios importados no se deshacen solos.",
+    "La exportación respeta los filtros puestos."
+   ],
+   "problemas": [
+    {
+     "si": "El botón «Importar» está apagado.",
+     "entonces": "Hay filas con errores o no hay nada nuevo ni cambiado."
+    }
+   ],
+   "palabras": [
+    "carga masiva",
+    "Excel",
+    "GeoJSON",
+    "descargar"
+   ],
+   "relacionados": [
+    "alta-infraestructura"
+   ]
+  },
+  {
+   "id": "crear-trabajo",
+   "titulo": "Crear un trabajo",
+   "modulo": "trabajos",
+   "ruta": "/projects",
+   "permiso": [
+    "projects",
+    "write"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Dar de alta un trabajo para reunir sus tareas, material, mensajes y archivos.",
+   "pasos": [
+    {
+     "texto": "Abre «Proyectos», pulsa el icono «Tarjetas» y, al final de las tarjetas, la de crear uno nuevo.",
+     "ruta": "/projects"
+    },
+    {
+     "texto": "Elige «Empezar de cero».",
+     "control": "Empezar de cero"
+    },
+    {
+     "texto": "En «Cliente y emplazamiento», elige el cliente si lo hay, escribe la dirección y pulsa «Siguiente».",
+     "control": "Siguiente"
+    },
+    {
+     "texto": "Escribe el nombre del trabajo y, si quieres, el tipo y la descripción. Pulsa «Siguiente».",
+     "control": "Siguiente"
+    },
+    {
+     "texto": "En «Equipo», indica jefe, supervisor y personas, y sigue hasta «Revisar y crear»."
+    },
+    {
+     "texto": "Revisa los datos y pulsa el botón de crear. El trabajo no se guarda hasta que lo pulses."
+    }
+   ],
+   "requisitos": "La dirección y el nombre son obligatorios.",
+   "avisos": [
+    "El espacio de trabajo puede llamar a los trabajos de otra forma; el menú y los botones cambian con ese nombre."
+   ],
+   "ejemplo": "Trabajo «Despliegue de prueba, fase 1», con una tarea de replanteo y otra de fusiones.",
+   "palabras": [
+    "proyecto",
+    "obra",
+    "encargo",
+    "alta"
+   ],
+   "relacionados": [
+    "seguir-trabajos",
+    "crear-tarea",
+    "crear-cliente"
+   ]
+  },
+  {
+   "id": "seguir-trabajos",
+   "titulo": "Seguir los trabajos y cambiar su estado",
+   "modulo": "trabajos",
+   "ruta": "/projects",
+   "permiso": [
+    "projects",
+    "write"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Ver en qué punto está cada trabajo y moverlo entre «Previsto», «Activo», «En pausa», «Terminado» y «Cancelado».",
+   "pasos": [
+    {
+     "texto": "Abre «Proyectos» y pulsa el icono «Tablero».",
+     "control": "Tablero",
+     "ruta": "/projects"
+    },
+    {
+     "texto": "Arrastra la tarjeta del trabajo a la columna del nuevo estado."
+    },
+    {
+     "texto": "Si el estado cierra el trabajo, confirma el cambio con «Confirmar»."
+    },
+    {
+     "texto": "Para ver el detalle, cambia a «Tabla» y pulsa sobre el trabajo.",
+     "control": "Tabla"
+    }
+   ],
+   "avisos": [
+    "Al eliminar un trabajo no se puede recuperar."
+   ],
+   "palabras": [
+    "gantt",
+    "calendario",
+    "estado",
+    "terminado",
+    "cerrar obra"
+   ],
+   "relacionados": [
+    "crear-trabajo"
+   ]
+  },
+  {
+   "id": "crear-tarea",
+   "titulo": "Crear una tarea",
+   "modulo": "tareas",
+   "ruta": "/tasks",
+   "permiso": [
+    "tasks",
+    "write"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria",
+    "tecnico"
+   ],
+   "para": "Asignar un trabajo concreto a una persona, con plazo y prioridad, dentro de un trabajo.",
+   "pasos": [
+    {
+     "texto": "Abre «Tareas».",
+     "ruta": "/tasks"
+    },
+    {
+     "texto": "Pulsa el botón «+» de la barra superior, elige «Tarea» y selecciona el trabajo al que pertenece."
+    },
+    {
+     "texto": "Escribe el título de la tarea.",
+     "control": "Título de la tarea"
+    },
+    {
+     "texto": "En «Recursos», añade a las personas, y en «Planificación», las fechas.",
+     "control": "Recursos"
+    },
+    {
+     "texto": "Pulsa «Crear tarea» para guardarla.",
+     "control": "Crear tarea"
+    }
+   ],
+   "requisitos": "Tiene que existir al menos un trabajo: una tarea siempre pertenece a uno.",
+   "problemas": [
+    {
+     "si": "Aparece el aviso de que crees primero un trabajo.",
+     "entonces": "Da de alta el trabajo y vuelve a crear la tarea."
+    },
+    {
+     "si": "No ves una tarea en la lista.",
+     "entonces": "Abre «Filtros» y revisa «Solo mis tareas» y «Ocultar tareas terminadas»."
+    }
+   ],
+   "palabras": [
+    "pendiente",
+    "asignar",
+    "recordatorio"
+   ],
+   "relacionados": [
+    "ver-calendario",
+    "crear-trabajo"
+   ]
+  },
+  {
+   "id": "ver-calendario",
+   "titulo": "Consultar el calendario",
+   "modulo": "tareas",
+   "ruta": "/calendar",
+   "permiso": [
+    "tasks",
+    "read"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria",
+    "tecnico"
+   ],
+   "para": "Ver juntas las fechas límite, los recordatorios y los eventos planificados, y localizar lo vencido.",
+   "pasos": [
+    {
+     "texto": "Abre «Calendario».",
+     "ruta": "/calendar"
+    },
+    {
+     "texto": "Abre «Filtros» y marca los tipos de evento que quieres ver.",
+     "control": "Filtros"
+    },
+    {
+     "texto": "Activa «Solo vencidos» si buscas lo que va con retraso.",
+     "control": "Solo vencidos"
+    },
+    {
+     "texto": "Pulsa «Aplicar».",
+     "control": "Aplicar"
+    },
+    {
+     "texto": "Pulsa sobre un evento para ver sus datos."
+    }
+   ],
+   "palabras": [
+    "agenda",
+    "plazos",
+    "fechas",
+    "vencidos"
+   ],
+   "relacionados": [
+    "crear-tarea"
+   ]
+  },
+  {
+   "id": "crear-cliente",
+   "titulo": "Dar de alta un cliente",
+   "modulo": "clientes",
+   "ruta": "/customers",
+   "permiso": [
+    "customers",
+    "write"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Guardar los datos de un cliente y sus contactos para vincularlo a trabajos.",
+   "pasos": [
+    {
+     "texto": "Abre «Clientes» y pulsa el icono «Tarjetas».",
+     "control": "Tarjetas",
+     "ruta": "/customers"
+    },
+    {
+     "texto": "Al final de las tarjetas, pulsa «Crear cliente nuevo».",
+     "control": "Crear cliente nuevo"
+    },
+    {
+     "texto": "Escribe el nombre de la empresa (en blanco si es un particular), elige el tipo de cliente y pulsa «Siguiente».",
+     "control": "Siguiente"
+    },
+    {
+     "texto": "En «Contactos», rellena el nombre y pulsa «Añadir contacto». Deja uno marcado como principal y sigue.",
+     "control": "Añadir contacto"
+    },
+    {
+     "texto": "Completa dirección, clasificación y ubicaciones si las tienes, pulsando «Siguiente».",
+     "control": "Siguiente"
+    },
+    {
+     "texto": "Revisa y pulsa «Crear cliente» para guardarlo.",
+     "control": "Crear cliente"
+    }
+   ],
+   "requisitos": "El tipo de cliente y un contacto principal son obligatorios.",
+   "ejemplo": "Empresa «Operadora de ejemplo», con un contacto de nombre «Persona de contacto».",
+   "palabras": [
+    "operador",
+    "contacto",
+    "alta"
+   ],
+   "relacionados": [
+    "archivar-cliente",
+    "crear-trabajo"
+   ]
+  },
+  {
+   "id": "archivar-cliente",
+   "titulo": "Archivar o recuperar un cliente",
+   "modulo": "clientes",
+   "ruta": "/customers",
+   "permiso": [
+    "customers",
+    "write"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Retirar de la lista habitual un cliente con el que ya no se trabaja, sin borrarlo.",
+   "pasos": [
+    {
+     "texto": "Abre «Clientes» y pulsa el icono «Tabla».",
+     "control": "Tabla",
+     "ruta": "/customers"
+    },
+    {
+     "texto": "En la fila del cliente, abre el menú de tres puntos y pulsa «Archivar»."
+    },
+    {
+     "texto": "Para verlo de nuevo, pulsa el icono «Mostrar archivados».",
+     "control": "Mostrar archivados"
+    },
+    {
+     "texto": "En su fila, elige «Restaurar» para recuperarlo."
+    }
+   ],
+   "palabras": [
+    "baja",
+    "ocultar",
+    "eliminar cliente"
+   ],
+   "relacionados": [
+    "crear-cliente"
+   ]
+  },
+  {
+   "id": "crear-contrata",
+   "titulo": "Dar de alta una contrata",
+   "modulo": "contratas",
+   "ruta": "/vendors",
+   "permiso": [
+    "vendors",
+    "write"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Registrar una empresa colaboradora con sus contactos, para asignarla a trabajos, cuadrillas y entregas de material.",
+   "pasos": [
+    {
+     "texto": "Abre «Contratas» y pulsa el icono «Tarjetas».",
+     "control": "Tarjetas",
+     "ruta": "/vendors"
+    },
+    {
+     "texto": "Al final de las tarjetas, pulsa «Crear contrata».",
+     "control": "Crear contrata"
+    },
+    {
+     "texto": "Escribe el nombre de la empresa y pulsa «Siguiente».",
+     "control": "Siguiente"
+    },
+    {
+     "texto": "Elige el tipo de contrata y la categoría, y pulsa «Siguiente».",
+     "control": "Siguiente"
+    },
+    {
+     "texto": "Añade al menos un contacto y deja uno como principal.",
+     "control": "Añadir contacto"
+    },
+    {
+     "texto": "Sigue con «Siguiente» hasta revisar y pulsa «Crear contrata» para guardarla.",
+     "control": "Crear contrata"
+    }
+   ],
+   "requisitos": "Nombre, tipo, categoría y un contacto principal son obligatorios.",
+   "palabras": [
+    "subcontrata",
+    "proveedor",
+    "colaborador"
+   ],
+   "relacionados": [
+    "cargar-partidas",
+    "gestionar-cuadrillas"
+   ]
+  },
+  {
+   "id": "cargar-partidas",
+   "titulo": "Cargar un catálogo de partidas",
+   "modulo": "partidas",
+   "ruta": "/items",
+   "permiso": [
+    "budget",
+    "write"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Cargar desde un fichero las partidas que declara una contrata (origen) o las que se entregan (destino).",
+   "pasos": [
+    {
+     "texto": "Abre «Partidas» y, en «Catálogos», pulsa «Nuevo catálogo».",
+     "control": "Nuevo catálogo",
+     "ruta": "/items"
+    },
+    {
+     "texto": "Escribe el nombre, elige si es de origen o de destino y pulsa «Crear».",
+     "control": "Crear"
+    },
+    {
+     "texto": "Pulsa «Preparar versión» e indica desde qué fecha vale.",
+     "control": "Preparar versión"
+    },
+    {
+     "texto": "Pulsa «Cargar CSV» y elige el fichero.",
+     "control": "Cargar CSV"
+    },
+    {
+     "texto": "Revisa las filas nuevas, cambiadas y con errores, y pulsa «Cargar».",
+     "control": "Cargar"
+    },
+    {
+     "texto": "Cuando esté todo correcto, pulsa «Publicar».",
+     "control": "Publicar"
+    }
+   ],
+   "requisitos": "Fichero CSV en UTF-8 con las columnas codigo, descripcion, unidad y precio. El precio puede quedar vacío.",
+   "avisos": [
+    "Con una sola fila errónea no se carga nada.",
+    "Una versión publicada no se modifica: hay que preparar otra."
+   ],
+   "problemas": [
+    {
+     "si": "Sale que el fichero no está en UTF-8.",
+     "entonces": "Guárdalo como «CSV UTF-8» y vuelve a cargarlo."
+    }
+   ],
+   "palabras": [
+    "baremo",
+    "precios",
+    "unidades de obra",
+    "csv"
+   ],
+   "relacionados": [
+    "convertir-partidas"
+   ]
+  },
+  {
+   "id": "convertir-partidas",
+   "titulo": "Definir equivalencias entre partidas",
+   "modulo": "partidas",
+   "ruta": "/items",
+   "permiso": [
+    "budget",
+    "write"
+   ],
+   "perfiles": [
+    "administracion",
+    "ingenieria"
+   ],
+   "para": "Fijar las reglas que convierten lo declarado por la contrata en las partidas que se entregan, y probarlas.",
+   "pasos": [
+    {
+     "texto": "Abre «Partidas» y entra en la pestaña «Equivalencias».",
+     "control": "Equivalencias",
+     "ruta": "/items"
+    },
+    {
+     "texto": "Elige el catálogo de origen en «De» y el de destino en «A»."
+    },
+    {
+     "texto": "Pulsa «Preparar versión» e indica desde qué fecha vale.",
+     "control": "Preparar versión"
+    },
+    {
+     "texto": "Pulsa «Añadir regla», escribe una partida y cantidad por línea en cada lado y pulsa «Guardar».",
+     "control": "Añadir regla"
+    },
+    {
+     "texto": "Pulsa «Probar», escribe unas líneas y pulsa «Calcular». La prueba no guarda nada.",
+     "control": "Probar"
+    },
+    {
+     "texto": "Si el resultado es correcto, pulsa «Publicar».",
+     "control": "Publicar"
+    }
+   ],
+   "requisitos": "Antes tiene que haber un catálogo de origen y otro de destino.",
+   "avisos": [
+    "Las reglas se aplican en orden y lo que sobra pasa a la siguiente."
+   ],
+   "ejemplo": "Regla con la línea «FUS;1» en origen y «EMP;1» en destino.",
+   "palabras": [
+    "conversión",
+    "reglas",
+    "certificación"
+   ],
+   "relacionados": [
+    "cargar-partidas"
+   ]
+  },
+  {
+   "id": "invitar-persona",
+   "titulo": "Invitar a una persona al equipo",
+   "modulo": "equipo",
+   "ruta": "/team",
+   "permiso": [
+    "administracion",
+    "read"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Dar acceso a alguien nuevo con el rol que le corresponde.",
+   "pasos": [
+    {
+     "texto": "Abre «Equipo».",
+     "ruta": "/team"
+    },
+    {
+     "texto": "Pulsa «Invitar a un miembro del equipo».",
+     "control": "Invitar a un miembro del equipo"
+    },
+    {
+     "texto": "Escribe el correo de la persona.",
+     "control": "Correo"
+    },
+    {
+     "texto": "Elige el rol.",
+     "control": "Rol"
+    },
+    {
+     "texto": "Pulsa «Enviar invitación».",
+     "control": "Enviar invitación"
+    }
+   ],
+   "requisitos": "Hace falta ser administrador del espacio de trabajo.",
+   "palabras": [
+    "alta de usuario",
+    "acceso",
+    "técnico nuevo"
+   ],
+   "relacionados": [
+    "cambiar-permisos",
+    "gestionar-cuadrillas"
+   ]
+  },
+  {
+   "id": "cambiar-permisos",
+   "titulo": "Cambiar el rol o los permisos de una persona",
+   "modulo": "equipo",
+   "ruta": "/team",
+   "permiso": [
+    "administracion",
+    "read"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Decidir qué módulos puede ver o editar cada miembro del equipo, o quitarle el acceso.",
+   "pasos": [
+    {
+     "texto": "Abre «Equipo» y quédate en la pestaña «Miembros».",
+     "control": "Miembros",
+     "ruta": "/team"
+    },
+    {
+     "texto": "En la persona que quieras, pulsa el icono de permisos por módulo."
+    },
+    {
+     "texto": "Elige una plantilla de rol o ajusta cada módulo: sin acceso, ver o editar."
+    },
+    {
+     "texto": "Pulsa «Guardar».",
+     "control": "Guardar"
+    }
+   ],
+   "requisitos": "Hace falta ser administrador del espacio de trabajo.",
+   "avisos": [
+    "«Quitar miembro» saca a la persona del espacio de trabajo."
+   ],
+   "problemas": [
+    {
+     "si": "Alguien no ve un módulo en el menú.",
+     "entonces": "Comprueba que no lo tenga como «Sin acceso»."
+    }
+   ],
+   "palabras": [
+    "rol",
+    "acceso",
+    "baja de usuario"
+   ],
+   "relacionados": [
+    "invitar-persona"
+   ]
+  },
+  {
+   "id": "subir-archivos",
+   "titulo": "Subir y localizar archivos",
+   "modulo": "archivos",
+   "ruta": "/files",
+   "permiso": [
+    "documents",
+    "write"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria",
+    "tecnico"
+   ],
+   "para": "Guardar fotos, planos y documentos en un trabajo y encontrarlos después por cliente, trabajo o etiqueta.",
+   "pasos": [
+    {
+     "texto": "Abre «Archivos».",
+     "ruta": "/files"
+    },
+    {
+     "texto": "Pulsa el icono de subir a un trabajo y elige a cuál pertenecen."
+    },
+    {
+     "texto": "En los archivos del trabajo, pulsa el icono «Subir» y luego «Elegir archivos»."
+    },
+    {
+     "texto": "Añade etiquetas si quieres y pulsa «Subir» para guardarlos."
+    },
+    {
+     "texto": "Para localizarlos, vuelve a «Archivos» y elige la vista por cliente, por etiqueta o por trabajo."
+    }
+   ],
+   "requisitos": "Los archivos siempre pertenecen a un trabajo.",
+   "avisos": [
+    "Un archivo eliminado no se puede recuperar desde la aplicación."
+   ],
+   "palabras": [
+    "fotos",
+    "planos",
+    "documentos",
+    "adjuntar"
+   ],
+   "relacionados": [
+    "crear-trabajo"
+   ]
+  },
+  {
+   "id": "entrada-material",
+   "titulo": "Dar entrada a material en el almacén",
+   "modulo": "almacen",
+   "ruta": "/inventory?tab=warehouses",
+   "permiso": [
+    "inventory",
+    "write"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Anotar el material recibido en un almacén o furgoneta para saber cuánto hay y dónde.",
+   "pasos": [
+    {
+     "texto": "Abre «Inventario», pestaña «Almacenes».",
+     "control": "Almacenes",
+     "ruta": "/inventory?tab=warehouses"
+    },
+    {
+     "texto": "Si aún no hay almacén, pulsa «Nuevo almacén», ponle nombre y guárdalo.",
+     "control": "Nuevo almacén"
+    },
+    {
+     "texto": "Pulsa «Entrada».",
+     "control": "Entrada"
+    },
+    {
+     "texto": "Elige el material y el almacén, y escribe la cantidad o los números de serie."
+    },
+    {
+     "texto": "Indica el albarán si lo tienes y pulsa «Dar entrada».",
+     "control": "Dar entrada"
+    }
+   ],
+   "requisitos": "El material tiene que existir: créalo en la pestaña «Consumibles» con «Nuevo artículo».",
+   "avisos": [
+    "Un movimiento no se edita ni se borra. Para corregir existencias usa «Recuento»; para moverlas, «Traslado»."
+   ],
+   "problemas": [
+    {
+     "si": "No aparece el botón «Entrada».",
+     "entonces": "Crea antes un almacén, o pide permiso para editar el almacén."
+    },
+    {
+     "si": "No deja guardar la cantidad.",
+     "entonces": "Escríbela sin puntos de millar."
+    }
+   ],
+   "palabras": [
+    "stock",
+    "existencias",
+    "albarán",
+    "recuento",
+    "traslado"
+   ],
+   "relacionados": [
+    "entregar-material",
+    "crear-articulo-catalogo"
+   ]
+  },
+  {
+   "id": "entregar-material",
+   "titulo": "Entregar material a una cuadrilla o contrata",
+   "modulo": "almacen",
+   "ruta": "/inventory?tab=delivered",
+   "permiso": [
+    "inventory",
+    "write"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Saber qué material tiene cada cuadrilla o contrata y registrar lo que devuelve.",
+   "pasos": [
+    {
+     "texto": "Abre «Inventario», pestaña «Material entregado».",
+     "control": "Material entregado",
+     "ruta": "/inventory?tab=delivered"
+    },
+    {
+     "texto": "Pulsa «Entregar material».",
+     "control": "Entregar material"
+    },
+    {
+     "texto": "Elige material, almacén de salida, destinatario y cantidad. Si procede, la orden de trabajo."
+    },
+    {
+     "texto": "Pulsa «Entregar» para registrarlo.",
+     "control": "Entregar"
+    },
+    {
+     "texto": "Cuando devuelvan material, pulsa «Devolver» en su línea de «En su poder»."
+    }
+   ],
+   "requisitos": "Tiene que haber existencias del material.",
+   "palabras": [
+    "dotación",
+    "devolución",
+    "bobina",
+    "consumo"
+   ],
+   "relacionados": [
+    "entrada-material",
+    "gestionar-cuadrillas"
+   ]
+  },
+  {
+   "id": "crear-articulo-catalogo",
+   "titulo": "Añadir un artículo al catálogo",
+   "modulo": "almacen",
+   "ruta": "/catalog",
+   "permiso": [
+    "budget",
+    "write"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Mantener la lista de materiales y servicios con su unidad, coste y precio.",
+   "pasos": [
+    {
+     "texto": "Abre «Catálogo».",
+     "ruta": "/catalog"
+    },
+    {
+     "texto": "Pulsa el icono «Más acciones».",
+     "control": "Más acciones"
+    },
+    {
+     "texto": "Elige «Artículo nuevo».",
+     "control": "Artículo nuevo"
+    },
+    {
+     "texto": "Rellena nombre, unidad, categoría y precios."
+    },
+    {
+     "texto": "Guarda el artículo; no se crea hasta que lo hagas."
+    }
+   ],
+   "avisos": [
+    "El mismo menú permite crear grupos e importar o exportar el catálogo en CSV."
+   ],
+   "palabras": [
+    "producto",
+    "material",
+    "tarifa",
+    "importar"
+   ],
+   "relacionados": [
+    "entrada-material"
+   ]
+  },
+  {
+   "id": "crear-plantilla-formulario",
+   "titulo": "Crear una plantilla de formulario",
+   "modulo": "plantillas",
+   "ruta": "/templates",
+   "permiso": [
+    "settings",
+    "write"
+   ],
+   "perfiles": [
+    "administracion",
+    "ingenieria"
+   ],
+   "para": "Preparar un formulario reutilizable, como una inspección o un informe de finalización.",
+   "pasos": [
+    {
+     "texto": "Abre «Plantillas», pestaña «Formularios».",
+     "control": "Formularios",
+     "ruta": "/templates"
+    },
+    {
+     "texto": "Pulsa el icono «Crear plantilla de formulario».",
+     "control": "Crear plantilla de formulario"
+    },
+    {
+     "texto": "Escribe el nombre de la plantilla.",
+     "control": "Nombre *"
+    },
+    {
+     "texto": "Pulsa «Añadir campo», elige el tipo y pulsa «Guardar campo». Repite por cada dato.",
+     "control": "Añadir campo"
+    },
+    {
+     "texto": "Marca quién interviene: técnico, supervisor o cliente."
+    },
+    {
+     "texto": "Pulsa «Guardar».",
+     "control": "Guardar"
+    }
+   ],
+   "ejemplo": "Plantilla «Revisión de caja de empalme» con un campo de opciones «Estado de la junta».",
+   "palabras": [
+    "checklist",
+    "parte",
+    "inspección",
+    "acta",
+    "firma"
+   ],
+   "relacionados": [
+    "subir-archivos"
+   ]
+  },
+  {
+   "id": "exportar-datos",
+   "titulo": "Exportar datos a CSV",
+   "modulo": "informes",
+   "ruta": "/reports",
+   "permiso": [
+    "reports",
+    "read"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Sacar los datos del espacio de trabajo para revisarlos en una hoja de cálculo.",
+   "pasos": [
+    {
+     "texto": "Abre «Informes».",
+     "ruta": "/reports"
+    },
+    {
+     "texto": "Pulsa «Exportar datos».",
+     "control": "Exportar datos"
+    },
+    {
+     "texto": "Si quieres saber qué significa cada columna, pulsa «Guía de columnas».",
+     "control": "Guía de columnas"
+    },
+    {
+     "texto": "Cierra la guía y elige «Descargar todos los datos» o solo el tipo que necesitas.",
+     "control": "Descargar todos los datos"
+    }
+   ],
+   "avisos": [
+    "Los ficheros contienen datos del negocio: guárdalos en un sitio controlado."
+   ],
+   "palabras": [
+    "descargar",
+    "excel",
+    "copia",
+    "informe"
+   ]
+  },
+  {
+   "id": "cambiar-contrasena",
+   "titulo": "Cambiar tu contraseña",
+   "modulo": "personal",
+   "ruta": "/profile",
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria",
+    "tecnico"
+   ],
+   "para": "Actualizar la contraseña con la que entras y, si quieres, cerrar las sesiones de otros dispositivos.",
+   "pasos": [
+    {
+     "texto": "Abre «Mi perfil».",
+     "ruta": "/profile"
+    },
+    {
+     "texto": "En «Seguridad», pulsa «Cambiar».",
+     "control": "Cambiar"
+    },
+    {
+     "texto": "Escribe la contraseña actual.",
+     "control": "Contraseña actual"
+    },
+    {
+     "texto": "Escribe la nueva, de 8 caracteres como mínimo.",
+     "control": "Contraseña nueva"
+    },
+    {
+     "texto": "Repítela.",
+     "control": "Confirmar contraseña nueva"
+    },
+    {
+     "texto": "Pulsa «Actualizar contraseña».",
+     "control": "Actualizar contraseña"
+    }
+   ],
+   "problemas": [
+    {
+     "si": "No aparece el botón «Cambiar».",
+     "entonces": "Entras con un proveedor externo: cambia la contraseña allí."
+    }
+   ],
+   "palabras": [
+    "clave",
+    "password",
+    "seguridad",
+    "cerrar sesión"
+   ],
+   "relacionados": [
+    "configurar-avisos"
+   ]
+  },
+  {
+   "id": "configurar-avisos",
+   "titulo": "Elegir qué avisos recibes",
+   "modulo": "personal",
+   "ruta": "/profile",
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria",
+    "tecnico"
+   ],
+   "para": "Decidir de qué quieres que se te avise, por qué vía y cada cuánto llega el correo.",
+   "pasos": [
+    {
+     "texto": "Abre «Mi perfil».",
+     "ruta": "/profile"
+    },
+    {
+     "texto": "En «Preferencias de notificaciones», marca «Correo» o «Push» en cada tipo de aviso."
+    },
+    {
+     "texto": "En «Frecuencia de correo», elige «Inmediata», «Por hora» o «Diaria».",
+     "control": "Diaria"
+    },
+    {
+     "texto": "Pulsa «Guardar cambios». Si sales sin pulsarlo, no se guarda.",
+     "control": "Guardar cambios"
+    }
+   ],
+   "avisos": [
+    "Para silenciar los avisos un rato, usa el icono de silenciar de la pantalla de notificaciones."
+   ],
+   "palabras": [
+    "notificaciones",
+    "alertas",
+    "silenciar"
+   ],
+   "relacionados": [
+    "cambiar-contrasena",
+    "enviar-mensaje"
+   ]
+  },
+  {
+   "id": "enviar-mensaje",
+   "titulo": "Enviar un mensaje interno",
+   "modulo": "personal",
+   "ruta": "/messages",
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria",
+    "tecnico"
+   ],
+   "para": "Escribir a compañeros dentro de la aplicación y conservar la conversación.",
+   "pasos": [
+    {
+     "texto": "Abre la pantalla «Mensajes».",
+     "ruta": "/messages"
+    },
+    {
+     "texto": "Pulsa «Mensaje nuevo».",
+     "control": "Mensaje nuevo"
+    },
+    {
+     "texto": "En «Para:», elige los destinatarios."
+    },
+    {
+     "texto": "Escribe el texto y adjunta archivos si hace falta."
+    },
+    {
+     "texto": "Pulsa «Enviar mensaje».",
+     "control": "Enviar mensaje"
+    }
+   ],
+   "avisos": [
+    "Para WhatsApp y Telegram usa «Comunicaciones»: esto es mensajería interna."
+   ],
+   "palabras": [
+    "chat",
+    "bandeja de entrada",
+    "escribir"
+   ],
+   "relacionados": [
+    "configurar-avisos"
+   ]
+  },
+  {
+   "id": "consultar-conocimiento",
+   "titulo": "Consultar una duda técnica",
+   "modulo": "ingenieria",
+   "ruta": "/knowledge",
+   "permiso": [
+    "knowledge",
+    "read"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria",
+    "tecnico"
+   ],
+   "para": "Buscar en los documentos y preguntas publicados lo que se sabe sobre una duda y ver de dónde sale.",
+   "ejemplo": "Pregunta: «¿Qué atenuación máxima se admite en una acometida?», con la zona donde estás trabajando.",
+   "avisos": [
+    "Una respuesta de IA puede equivocarse: comprueba las fuentes antes de actuar sobre la red.",
+    "La consulta queda guardada en el historial."
+   ],
+   "problemas": [
+    {
+     "si": "No aparece «Redactar respuesta»",
+     "entonces": "La función de IA no está activada o no se ha encontrado ninguna fuente. Los fragmentos publicados se pueden leer igual."
+    },
+    {
+     "si": "«No hay ninguna fuente publicada que trate esto»",
+     "entonces": "La pregunta queda apuntada para ingeniería. Prueba con otras palabras o quita la zona."
+    }
+   ],
+   "palabras": [
+    "duda",
+    "procedimiento",
+    "preguntar al agente",
+    "IA",
+    "base de conocimiento"
+   ],
+   "relacionados": [
+    "subir-documento",
+    "resolver-sin-respuesta"
+   ],
+   "pasos": [
+    {
+     "texto": "Entra en Ingeniería y abre la pestaña «Consultar».",
+     "control": "Consultar",
+     "ruta": "/knowledge"
+    },
+    {
+     "texto": "Escribe la duda en «Pregunta técnica».",
+     "control": "Pregunta técnica"
+    },
+    {
+     "texto": "Si la respuesta depende del sitio, elige «Zona» e «Infraestructura».",
+     "control": "Zona"
+    },
+    {
+     "texto": "Pulsa «Buscar en las fuentes» y lee los fragmentos numerados.",
+     "control": "Buscar en las fuentes"
+    },
+    {
+     "texto": "Si quieres una respuesta redactada, pulsa «Redactar respuesta» y comprueba las fuentes que cita."
+    },
+    {
+     "texto": "Contesta «Sí» o «No» en «¿Te ha servido?». Si es «No», escribe qué falta."
+    }
+   ]
+  },
+  {
+   "id": "subir-documento",
+   "titulo": "Subir un documento técnico y limitar quién lo ve",
+   "modulo": "ingenieria",
+   "ruta": "/knowledge",
+   "permiso": [
+    "knowledge",
+    "write"
+   ],
+   "perfiles": [
+    "ingenieria"
+   ],
+   "para": "Añadir a la biblioteca un documento como borrador, con su ámbito, su vigencia y, si hace falta, reservado a ingeniería.",
+   "requisitos": "Un fichero PDF, DOCX, XLSX o MD de 15 MB como máximo.",
+   "avisos": [
+    "Lo marcado «Solo para ingeniería» no aparece en las consultas de los demás y no se envía nunca a la IA.",
+    "El borrador no se puede consultar hasta que se publica."
+   ],
+   "problemas": [
+    {
+     "si": "«Falta leer el texto» o «Escaneado: se está reconociendo el texto»",
+     "entonces": "El servidor está leyendo el fichero. Pulsa «Actualizar» al cabo de un rato."
+    },
+    {
+     "si": "«Escaneado sin texto legible» o «No se ha podido leer»",
+     "entonces": "Abre el borrador y pulsa «Leer otra vez», o sustituye el fichero por otro con mejor calidad desde «Editar»."
+    }
+   ],
+   "palabras": [
+    "manual",
+    "PDF",
+    "confidencial",
+    "restringido",
+    "adjuntar"
+   ],
+   "relacionados": [
+    "publicar-documento"
+   ],
+   "pasos": [
+    {
+     "texto": "En Ingeniería, abre la pestaña «Biblioteca».",
+     "control": "Biblioteca",
+     "ruta": "/knowledge"
+    },
+    {
+     "texto": "Pulsa «Añadir documento» y elige el fichero en tu equipo.",
+     "control": "Añadir documento"
+    },
+    {
+     "texto": "Revisa el «Título».",
+     "control": "Título"
+    },
+    {
+     "texto": "Activa «Vale para toda la red» o, si no, elige «Zona» e «Infraestructura».",
+     "control": "Vale para toda la red"
+    },
+    {
+     "texto": "Si solo debe verlo ingeniería, activa «Solo para ingeniería».",
+     "control": "Solo para ingeniería"
+    },
+    {
+     "texto": "Pulsa «Guardar borrador».",
+     "control": "Guardar borrador"
+    }
+   ]
+  },
+  {
+   "id": "publicar-documento",
+   "titulo": "Aprobar, corregir o retirar un documento",
+   "modulo": "ingenieria",
+   "ruta": "/knowledge",
+   "permiso": [
+    "knowledge_review",
+    "write"
+   ],
+   "perfiles": [
+    "ingenieria"
+   ],
+   "para": "Pasar un borrador por revisión para publicarlo, devolverlo, corregirlo o retirarlo sin perder las versiones anteriores.",
+   "requisitos": "Para enviar a revisión y corregir hace falta editar Conocimiento técnico; para publicar, devolver y retirar, editar Publicar conocimiento.",
+   "avisos": [
+    "Solo se puede editar o eliminar un borrador. Una versión publicada se corrige creando otra."
+   ],
+   "problemas": [
+    {
+     "si": "No ves «Publicar»",
+     "entonces": "La versión no está «En revisión» o tu rol no tiene permiso para publicar conocimiento."
+    }
+   ],
+   "palabras": [
+    "revisar",
+    "validar",
+    "versión",
+    "corrección",
+    "caducado"
+   ],
+   "relacionados": [
+    "subir-documento"
+   ],
+   "pasos": [
+    {
+     "texto": "En Ingeniería, abre la pestaña «Biblioteca».",
+     "control": "Biblioteca",
+     "ruta": "/knowledge"
+    },
+    {
+     "texto": "Despliega el documento y comprueba su contenido con «Abrir el original» y «Ver el texto leído»."
+    },
+    {
+     "texto": "En el borrador, pulsa «Enviar a revisión»."
+    },
+    {
+     "texto": "Con la versión «En revisión», pulsa «Publicar»; si no es correcta, pulsa «Devolver» y escribe el motivo."
+    },
+    {
+     "texto": "Para cambiar algo ya publicado, pulsa «Corregir»: se crea un borrador nuevo que sigue el mismo camino."
+    },
+    {
+     "texto": "Para que deje de usarse, pulsa «Retirar» y escribe el motivo."
+    }
+   ]
+  },
+  {
+   "id": "resolver-sin-respuesta",
+   "titulo": "Responder las preguntas sin respuesta",
+   "modulo": "ingenieria",
+   "ruta": "/knowledge",
+   "permiso": [
+    "knowledge",
+    "write"
+   ],
+   "perfiles": [
+    "ingenieria"
+   ],
+   "para": "Convertir en preguntas frecuentes las consultas que no encontraron fuentes o que alguien marcó como inútiles.",
+   "avisos": [
+    "También puedes escribir una pregunta frecuente desde cero con «Añadir pregunta» en «Biblioteca»."
+   ],
+   "problemas": [
+    {
+     "si": "La lista está vacía",
+     "entonces": "No hay consultas pendientes. Las ya hechas se ven en «Historial»."
+    }
+   ],
+   "palabras": [
+    "pregunta frecuente",
+    "casos",
+    "corrección",
+    "valoración"
+   ],
+   "relacionados": [
+    "publicar-documento",
+    "consultar-conocimiento"
+   ],
+   "pasos": [
+    {
+     "texto": "En Ingeniería, abre la pestaña «Sin respuesta».",
+     "ruta": "/knowledge"
+    },
+    {
+     "texto": "Junto a la consulta, pulsa «Responder»: se crea un borrador de pregunta frecuente."
+    },
+    {
+     "texto": "Abre la pestaña «Biblioteca».",
+     "control": "Biblioteca"
+    },
+    {
+     "texto": "Despliega el borrador, pulsa «Editar», escribe la «Respuesta» y guarda con «Guardar borrador»."
+    },
+    {
+     "texto": "Pulsa «Enviar a revisión» para que se pueda publicar."
+    }
+   ]
+  },
+  {
+   "id": "probar-instrucciones-agente",
+   "titulo": "Preparar y probar las instrucciones del agente",
+   "modulo": "ingenieria",
+   "ruta": "/knowledge",
+   "permiso": [
+    "agent_prompt",
+    "write"
+   ],
+   "perfiles": [
+    "ingenieria"
+   ],
+   "para": "Redactar las instrucciones del agente y comprobar con casos de prueba qué fuentes usaría antes de publicarlas.",
+   "avisos": [
+    "Las reglas protegidas se aplican siempre y no se cambian desde aquí.",
+    "Las pruebas comprueban qué fuentes se encuentran, no cómo está redactada una respuesta."
+   ],
+   "problemas": [
+    {
+     "si": "«El texto ha cambiado después: vuelve a probarlo»",
+     "entonces": "Ejecuta otra vez los casos con el borrador actual."
+    },
+    {
+     "si": "No ves la pestaña «Instrucciones»",
+     "entonces": "Tu rol no tiene acceso a las instrucciones del agente."
+    }
+   ],
+   "palabras": [
+    "prompt",
+    "casos de prueba",
+    "agente"
+   ],
+   "pasos": [
+    {
+     "texto": "En Ingeniería, abre la pestaña «Instrucciones».",
+     "control": "Instrucciones",
+     "ruta": "/knowledge"
+    },
+    {
+     "texto": "Elige en «Perfil» las generales o las de una infraestructura.",
+     "control": "Perfil"
+    },
+    {
+     "texto": "Pulsa «Preparar cambios» (o «Editar»), escribe y guarda con «Guardar borrador»."
+    },
+    {
+     "texto": "Pulsa «Añadir caso», escribe la pregunta, indica en «Debe encontrar» la fuente esperada y guarda.",
+     "control": "Añadir caso"
+    },
+    {
+     "texto": "Pulsa «Ejecutar los casos» y revisa los que no encuentren lo esperado.",
+     "control": "Ejecutar los casos"
+    },
+    {
+     "texto": "Pulsa «Enviar a revisión»; quien tenga permiso de publicar pulsará «Publicar»."
+    }
+   ]
+  },
+  {
+   "id": "vincular-mi-canal",
+   "titulo": "Vincular mi WhatsApp o mi Telegram",
+   "modulo": "comunicaciones",
+   "ruta": "/profile",
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria",
+    "tecnico"
+   ],
+   "para": "Unir tu cuenta de mensajería con tu usuario para consultar y recibir avisos desde el chat, con tus mismos permisos.",
+   "requisitos": "Que la empresa tenga activado el canal y que tengas la aplicación de mensajería.",
+   "avisos": [
+    "Los mensajes pasan por los servidores de cada servicio: no escribas datos de clientes.",
+    "El código de vinculación caduca a los 10 minutos."
+   ],
+   "problemas": [
+    {
+     "si": "Si no aparece «Mis canales de WhatsApp y Telegram»",
+     "entonces": "No hay ningún canal activo. Pide a quien administra los canales que lo conecte y lo active."
+    },
+    {
+     "si": "Sigue «Sin vincular»",
+     "entonces": "Comprueba que enviaste el mensaje sin cambiar el código y pulsa otra vez «Vincular»."
+    }
+   ],
+   "palabras": [
+    "móvil",
+    "bot",
+    "avisos",
+    "chat",
+    "desvincular"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre «Mi perfil».",
+     "ruta": "/profile"
+    },
+    {
+     "texto": "Pulsa «Mis canales de WhatsApp y Telegram».",
+     "control": "Mis canales de WhatsApp y Telegram"
+    },
+    {
+     "texto": "En el canal que quieras, pulsa «Vincular»: se abre el chat de la empresa.",
+     "control": "Vincular"
+    },
+    {
+     "texto": "En el chat, envía tú el mensaje de vinculación (en Telegram, pulsa para iniciar el bot)."
+    },
+    {
+     "texto": "Vuelve a la ventana y pulsa «Actualizar» hasta ver «Vinculado».",
+     "control": "Actualizar"
+    }
+   ]
+  },
+  {
+   "id": "atender-conversacion",
+   "titulo": "Atender una conversación",
+   "modulo": "comunicaciones",
+   "ruta": "/communications",
+   "permiso": [
+    "communications",
+    "write"
+   ],
+   "perfiles": [
+    "coordinacion",
+    "ingenieria"
+   ],
+   "para": "Leer y contestar lo que llega por WhatsApp y Telegram desde una sola bandeja.",
+   "avisos": [
+    "Un mensaje enviado no se puede borrar ni corregir desde aquí.",
+    "Si la ficha dice «Sin identificar», no le des información de la red."
+   ],
+   "problemas": [
+    {
+     "si": "Si no aparece ninguna conversación",
+     "entonces": "Todavía no ha escrito nadie o no hay canales activos. Revisa también los filtros."
+    },
+    {
+     "si": "«No se puede responder: el canal está desactivado o la cuenta ya no está vinculada»",
+     "entonces": "Deja una nota interna y avisa a quien administra los canales."
+    },
+    {
+     "si": "Un mensaje sale como fallido",
+     "entonces": "Pulsa «Volver a enviar». Si pone que puede haber llegado, confírmalo antes para no duplicarlo."
+    }
+   ],
+   "palabras": [
+    "bandeja",
+    "mensaje",
+    "responder",
+    "WhatsApp",
+    "Telegram",
+    "resolver"
+   ],
+   "relacionados": [
+    "asumir-y-devolver",
+    "nota-interna",
+    "usar-plantillas"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre Comunicaciones.",
+     "ruta": "/communications"
+    },
+    {
+     "texto": "Filtra con «Sin leer», «Pendientes» o «Sin asignar», o busca por nombre, teléfono o texto."
+    },
+    {
+     "texto": "Elige una conversación."
+    },
+    {
+     "texto": "Pulsa «Asumir» para hacerte cargo."
+    },
+    {
+     "texto": "Escribe la respuesta y, si hace falta, usa «Adjuntar un fichero» (20 MB como máximo)."
+    },
+    {
+     "texto": "Pulsa el botón «Enviar por» del canal. Cuando esté cerrado el asunto, elige «Resolver» en «Más acciones»."
+    }
+   ]
+  },
+  {
+   "id": "asumir-y-devolver",
+   "titulo": "Asumir una conversación y devolverla al agente",
+   "modulo": "comunicaciones",
+   "ruta": "/communications",
+   "permiso": [
+    "communications",
+    "write"
+   ],
+   "perfiles": [
+    "coordinacion",
+    "ingenieria"
+   ],
+   "para": "Controlar quién contesta: tú, otra persona o el agente automático.",
+   "avisos": [
+    "El agente se aparta en cuanto responde una persona."
+   ],
+   "problemas": [
+    {
+     "si": "Si no aparece «Devolver al agente»",
+     "entonces": "El agente no está disponible en ese canal: verás «Resolver» en su lugar."
+    },
+    {
+     "si": "La conversación está resuelta",
+     "entonces": "Pulsa «Reabrir»."
+    }
+   ],
+   "palabras": [
+    "asignar",
+    "relevo",
+    "agente",
+    "escalar"
+   ],
+   "relacionados": [
+    "atender-conversacion"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre Comunicaciones y elige la conversación.",
+     "ruta": "/communications"
+    },
+    {
+     "texto": "Pulsa «Asumir»: desde entonces la llevas tú."
+    },
+    {
+     "texto": "Para pasarla a otra persona, abre «Más acciones» y elige «Asignar a…»."
+    },
+    {
+     "texto": "Cuando pueda seguir el agente, pulsa «Devolver al agente»."
+    },
+    {
+     "texto": "Si no debe contestar el agente, elige «Solo persona» en «Más acciones»."
+    }
+   ]
+  },
+  {
+   "id": "nota-interna",
+   "titulo": "Dejar una nota interna en una conversación",
+   "modulo": "comunicaciones",
+   "ruta": "/communications",
+   "permiso": [
+    "communications",
+    "write"
+   ],
+   "perfiles": [
+    "coordinacion",
+    "ingenieria"
+   ],
+   "para": "Anotar algo para el equipo dentro del historial sin que la otra persona lo reciba.",
+   "ejemplo": "Cliente avisado de la visita. Pendiente de confirmar acceso al cuarto de comunicaciones.",
+   "avisos": [
+    "Comprueba que está marcado «Nota interna» antes de guardar: con «Responder» el texto se envía.",
+    "La nota no se puede editar ni borrar desde la pantalla."
+   ],
+   "palabras": [
+    "anotación",
+    "comentario",
+    "privado"
+   ],
+   "relacionados": [
+    "atender-conversacion"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre Comunicaciones y elige la conversación.",
+     "ruta": "/communications"
+    },
+    {
+     "texto": "Pulsa «Nota interna» sobre el cuadro de texto."
+    },
+    {
+     "texto": "Escribe la nota y, si quieres, adjunta un fichero."
+    },
+    {
+     "texto": "Pulsa «Guardar nota»."
+    }
+   ]
+  },
+  {
+   "id": "vincular-conversacion-incidencia",
+   "titulo": "Vincular una conversación a una incidencia u orden",
+   "modulo": "comunicaciones",
+   "ruta": "/communications",
+   "permiso": [
+    "communications",
+    "write"
+   ],
+   "perfiles": [
+    "coordinacion",
+    "ingenieria"
+   ],
+   "para": "Dejar unida la conversación con el trabajo del que trata para encontrarla desde los dos sitios.",
+   "avisos": [
+    "Solo se ofrecen trabajos abiertos. Para deshacerlo, pulsa «Quitar el vínculo»."
+   ],
+   "problemas": [
+    {
+     "si": "«No hay trabajos abiertos que coincidan»",
+     "entonces": "Comprueba el número. Si la incidencia no existe todavía, créala primero en Incidencias."
+    }
+   ],
+   "palabras": [
+    "relacionar",
+    "enlazar",
+    "ticket",
+    "avería"
+   ],
+   "relacionados": [
+    "atender-conversacion"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre Comunicaciones y elige la conversación.",
+     "ruta": "/communications"
+    },
+    {
+     "texto": "Si no ves el panel de la derecha, pulsa «Ficha del contacto»."
+    },
+    {
+     "texto": "En «Incidencias y órdenes», pulsa el icono «Vincular a una incidencia u orden»."
+    },
+    {
+     "texto": "Busca por número o título y elige el trabajo."
+    }
+   ]
+  },
+  {
+   "id": "usar-plantillas",
+   "titulo": "Usar y crear plantillas de respuesta",
+   "modulo": "comunicaciones",
+   "ruta": "/communications",
+   "permiso": [
+    "communications",
+    "write"
+   ],
+   "perfiles": [
+    "coordinacion",
+    "ingenieria"
+   ],
+   "para": "Insertar respuestas preparadas y mantener la lista de las que usa el equipo.",
+   "ejemplo": "Nombre: Visita programada. Texto: Hemos programado la visita del equipo. Te avisaremos cuando salga hacia allí.",
+   "avisos": [
+    "Las plantillas no rellenan datos solas.",
+    "Eliminar una plantilla la quita para todo el equipo."
+   ],
+   "problemas": [
+    {
+     "si": "No ves el icono «Plantillas»",
+     "entonces": "Estás en «Nota interna» o no se puede responder en esa conversación."
+    }
+   ],
+   "palabras": [
+    "respuesta rápida",
+    "texto predefinido"
+   ],
+   "relacionados": [
+    "atender-conversacion"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre Comunicaciones y elige una conversación a la que se pueda responder.",
+     "ruta": "/communications"
+    },
+    {
+     "texto": "Pulsa el icono «Plantillas».",
+     "control": "Plantillas"
+    },
+    {
+     "texto": "Toca una plantilla para copiarla al cuadro de texto, o pulsa «Nueva plantilla», rellena «Nombre» y «Texto» y guarda.",
+     "control": "Nueva plantilla"
+    },
+    {
+     "texto": "Revisa y ajusta el texto antes de enviarlo."
+    }
+   ]
+  },
+  {
+   "id": "conectar-canales",
+   "titulo": "Conectar y activar WhatsApp o Telegram",
+   "modulo": "comunicaciones",
+   "ruta": "/settings/channels",
+   "permiso": [
+    "channels_admin",
+    "write"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Vincular la cuenta de la empresa a cada canal, encenderlo, decidir si contesta el agente y fijar sus límites.",
+   "requisitos": "Un número de teléfono dedicado para WhatsApp, o un bot de Telegram creado para la empresa.",
+   "avisos": [
+    "La conexión de WhatsApp no es la oficial de WhatsApp Business y WhatsApp podría suspender el número.",
+    "«Desconectar» cancela lo que esté en cola; las conversaciones se conservan y habrá que vincularlo de nuevo."
+   ],
+   "problemas": [
+    {
+     "si": "Si no aparece «Conectar»",
+     "entonces": "El canal ya está conectado o tu rol solo puede verlo."
+    },
+    {
+     "si": "El canal está «Con errores» o «Parado»",
+     "entonces": "Pulsa «Comprobar». En WhatsApp puedes usar «Reiniciar» o «Vincular con un código»."
+    },
+    {
+     "si": "Una función sale como «sin modelo asignado»",
+     "entonces": "Configúrala antes en Inteligencia artificial."
+    }
+   ],
+   "palabras": [
+    "QR",
+    "bot",
+    "activar canal",
+    "BotFather"
+   ],
+   "relacionados": [
+    "vincular-mi-canal",
+    "configurar-funcion-ia"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre «Canales de comunicación».",
+     "ruta": "/settings/channels"
+    },
+    {
+     "texto": "En WhatsApp o Telegram, pulsa «Conectar».",
+     "control": "Conectar"
+    },
+    {
+     "texto": "En WhatsApp, escanea el código con el teléfono de la empresa. En Telegram, pega tú la «Clave del bot» y confirma."
+    },
+    {
+     "texto": "Activa «Canal activo» y acepta el aviso solo si la empresa ha autorizado ese tratamiento."
+    },
+    {
+     "texto": "Si quieres respuestas automáticas, activa «Contesta el agente» y marca lo que puede hacer."
+    },
+    {
+     "texto": "Ajusta los mensajes por minuto, hora y día en «Límites y respuesta»."
+    }
+   ]
+  },
+  {
+   "id": "conectar-proveedor-ia",
+   "titulo": "Conectar un proveedor de inteligencia artificial",
+   "modulo": "ia",
+   "ruta": "/settings/ai",
+   "permiso": [
+    "ai_admin",
+    "write"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Dar de alta un proveedor, poner su clave, autorizarlo y habilitar los modelos que se podrán usar.",
+   "requisitos": "Una cuenta y una clave del proveedor.",
+   "avisos": [
+    "La clave se guarda cifrada y no se vuelve a mostrar.",
+    "Al autorizar, preguntas, fragmentos publicados, imágenes y datos de incidencias pueden enviarse a ese proveedor. Lo marcado «Solo para ingeniería» no se envía."
+   ],
+   "problemas": [
+    {
+     "si": "«La comprobación ha fallado»",
+     "entonces": "Revisa la clave y pulsa «Cambiar clave»."
+    },
+    {
+     "si": "La lista de modelos sale vacía",
+     "entonces": "Pulsa «Comprobar y actualizar catálogo»."
+    },
+    {
+     "si": "Una conexión de OpenCode Go sale bloqueada",
+     "entonces": "No consta la autorización escrita que exigen sus condiciones."
+    }
+   ],
+   "palabras": [
+    "OpenRouter",
+    "OpenAI",
+    "clave",
+    "modelo",
+    "IA"
+   ],
+   "relacionados": [
+    "configurar-funcion-ia",
+    "fijar-presupuesto-ia"
+   ],
+   "pasos": [
+    {
+     "texto": "En Inteligencia artificial, abre «Conexiones».",
+     "control": "Conexiones",
+     "ruta": "/settings/ai"
+    },
+    {
+     "texto": "Pulsa «Nueva conexión», elige el «Proveedor», ponle «Nombre» y guarda.",
+     "control": "Nueva conexión"
+    },
+    {
+     "texto": "Pulsa «Poner clave», pega tú la clave del proveedor y pulsa «Guardar y comprobar».",
+     "control": "Poner clave"
+    },
+    {
+     "texto": "Activa «Autorizada para información de la red» y confirma con «Autorizar».",
+     "control": "Autorizada para información de la red"
+    },
+    {
+     "texto": "Enciende «Activa».",
+     "control": "Activa"
+    },
+    {
+     "texto": "Pulsa «Modelos» y habilita los que quieras usar.",
+     "control": "Modelos"
+    }
+   ]
+  },
+  {
+   "id": "configurar-funcion-ia",
+   "titulo": "Elegir los modelos y límites de cada función de IA",
+   "modulo": "ia",
+   "ruta": "/settings/ai",
+   "permiso": [
+    "ai_admin",
+    "write"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Decidir qué funciones de IA están activas, con qué modelos y por qué orden, y sus topes.",
+   "requisitos": "Al menos una conexión activa y autorizada con modelos habilitados.",
+   "problemas": [
+    {
+     "si": "Si no aparece ningún modelo para añadir",
+     "entonces": "Habilítalo en «Conexiones», dentro de «Modelos»."
+    },
+    {
+     "si": "Un modelo muestra «no se usa»",
+     "entonces": "Lee el motivo que aparece a su lado y corrígelo."
+    }
+   ],
+   "palabras": [
+    "transcripción",
+    "análisis de imágenes",
+    "clasificación",
+    "activar IA"
+   ],
+   "relacionados": [
+    "conectar-proveedor-ia",
+    "fijar-presupuesto-ia"
+   ],
+   "pasos": [
+    {
+     "texto": "En Inteligencia artificial, abre «Funciones y límites».",
+     "control": "Funciones y límites",
+     "ruta": "/settings/ai"
+    },
+    {
+     "texto": "En la función que quieras, pulsa «Configurar»."
+    },
+    {
+     "texto": "Activa «Función activa» y añade uno o varios modelos habilitados; el primero es el principal."
+    },
+    {
+     "texto": "Decide si se prueban antes los gratuitos y si se puede pasar a modelos de pago."
+    },
+    {
+     "texto": "Revisa los máximos de tokens, de tiempo y de coste, y pulsa «Guardar»."
+    }
+   ]
+  },
+  {
+   "id": "fijar-presupuesto-ia",
+   "titulo": "Fijar el presupuesto mensual de IA",
+   "modulo": "ia",
+   "ruta": "/settings/ai",
+   "permiso": [
+    "ai_admin",
+    "write"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Poner un tope de gasto al mes y los porcentajes en los que se avisa.",
+   "ejemplo": "Límite: 50. Avisos: 50, 80, 100.",
+   "avisos": [
+    "Sin presupuesto solo se usan modelos gratuitos.",
+    "Ninguna petición de pago se envía si puede superar el límite; lo pendiente de coste cuenta por su máximo posible."
+   ],
+   "palabras": [
+    "tope",
+    "gasto",
+    "límite"
+   ],
+   "relacionados": [
+    "consultar-consumo-ia"
+   ],
+   "pasos": [
+    {
+     "texto": "En Inteligencia artificial, abre «Funciones y límites».",
+     "control": "Funciones y límites",
+     "ruta": "/settings/ai"
+    },
+    {
+     "texto": "En «Presupuesto del mes», pulsa «Fijar presupuesto» (o «Cambiar»)."
+    },
+    {
+     "texto": "Escribe el límite del mes en euros y los porcentajes de aviso."
+    },
+    {
+     "texto": "Pulsa «Guardar»."
+    }
+   ]
+  },
+  {
+   "id": "consultar-consumo-ia",
+   "titulo": "Consultar el consumo de IA",
+   "modulo": "ia",
+   "ruta": "/settings/ai",
+   "permiso": [
+    "ai_admin",
+    "read"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Ver peticiones e importes por día, mes, modelo, persona, función o canal y descargarlos.",
+   "avisos": [
+    "El importe de una clave propia es una estimación: lo factura el proveedor.",
+    "El informe del mes en curso es provisional."
+   ],
+   "problemas": [
+    {
+     "si": "«No hay consumo en este periodo»",
+     "entonces": "Amplía las fechas."
+    }
+   ],
+   "palabras": [
+    "factura",
+    "coste",
+    "informe",
+    "uso"
+   ],
+   "relacionados": [
+    "fijar-presupuesto-ia"
+   ],
+   "pasos": [
+    {
+     "texto": "En Inteligencia artificial, abre la pestaña «Consumo».",
+     "control": "Consumo",
+     "ruta": "/settings/ai"
+    },
+    {
+     "texto": "Elige las fechas «Desde» y «Hasta».",
+     "control": "Desde"
+    },
+    {
+     "texto": "Cambia «Agrupar por» según lo que quieras comparar.",
+     "control": "Agrupar por"
+    },
+    {
+     "texto": "Pulsa «Exportar CSV» para descargar el detalle.",
+     "control": "Exportar CSV"
+    },
+    {
+     "texto": "Para lo facturable de un mes, abre «Informe mensual».",
+     "control": "Informe mensual"
+    }
+   ]
+  },
+  {
+   "id": "cambiar-permisos-rol",
+   "titulo": "Crear un rol y cambiar sus permisos",
+   "modulo": "ajustes",
+   "ruta": "/settings/permission-matrix",
+   "permiso": [
+    "administracion",
+    "read"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Definir qué puede ver y editar cada rol en cada parte de la aplicación.",
+   "requisitos": "Ser administrador del espacio de trabajo.",
+   "avisos": [
+    "En «Matriz» cada cambio se aplica al momento, sin botón de guardar, y afecta a todas las personas con ese rol.",
+    "Las columnas de administrador no se pueden cambiar desde la matriz."
+   ],
+   "problemas": [
+    {
+     "si": "«Solo los administradores del espacio de trabajo pueden gestionar los roles»",
+     "entonces": "Pide el cambio a un administrador."
+    }
+   ],
+   "palabras": [
+    "permisos",
+    "matriz",
+    "acceso",
+    "perfil"
+   ],
+   "relacionados": [
+    "invitar-persona",
+    "consultar-auditoria"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre «Roles y permisos», pestaña «Matriz».",
+     "control": "Matriz",
+     "ruta": "/settings/permission-matrix"
+    },
+    {
+     "texto": "Para un rol nuevo, pulsa «Crear rol», ponle nombre, elige un preajuste y pulsa «Crear».",
+     "control": "Crear rol"
+    },
+    {
+     "texto": "En la pestaña «Matriz», pulsa la celda del rol y módulo y elige «Sin acceso», «Ver» o «Editar»."
+    },
+    {
+     "texto": "Para cambiar nombre, descripción o acceso de administrador, usa la pestaña «Editor» y pulsa «Guardar»."
+    }
+   ]
+  },
+  {
+   "id": "configurar-zonas",
+   "titulo": "Configurar zonas e infraestructura",
+   "modulo": "ajustes",
+   "ruta": "/settings/zones",
+   "permiso": [
+    "settings",
+    "write"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Dar de alta las zonas de trabajo y los tipos de infraestructura, y asignar a cada zona lo que tiene.",
+   "ejemplo": "Zona operativa «Norte», que agrupa varias localidades, con una red de acceso asignada.",
+   "avisos": [
+    "Una zona o un tipo en uso no se puede eliminar: desactívalo desde «Editar» y se conserva el histórico."
+   ],
+   "problemas": [
+    {
+     "si": "No ves los botones de alta",
+     "entonces": "Tu rol puede ver los ajustes, pero no editarlos."
+    }
+   ],
+   "palabras": [
+    "provincia",
+    "localidad",
+    "territorio",
+    "FTTH",
+    "responsable"
+   ],
+   "relacionados": [
+    "configurar-sla",
+    "crear-ficha-tecnica"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre «Zonas e infraestructura».",
+     "ruta": "/settings/zones"
+    },
+    {
+     "texto": "En la pestaña «Infraestructura», crea los tipos con «Tipo de infraestructura».",
+     "control": "Infraestructura"
+    },
+    {
+     "texto": "En la pestaña «Zonas», pulsa «Comunidad autónoma» o «Zona operativa».",
+     "control": "Zonas"
+    },
+    {
+     "texto": "Despliega una zona para añadir el nivel inferior o, en una zona operativa, «Elegir zonas»."
+    },
+    {
+     "texto": "Pulsa «Asignar infraestructura», elige el tipo, el responsable y la fecha, y pulsa «Asignar»."
+    }
+   ]
+  },
+  {
+   "id": "configurar-sla",
+   "titulo": "Configurar los plazos de servicio (SLA)",
+   "modulo": "ajustes",
+   "ruta": "/settings/sla",
+   "permiso": [
+    "settings",
+    "write"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Definir horarios, plazos, las reglas que deciden cuál se aplica y los avisos antes de que venzan.",
+   "ejemplo": "Calendario de lunes a viernes, 08:00-14:00, 16:00-18:00; plazo de respuesta 4 horas.",
+   "avisos": [
+    "Una versión publicada no se puede cambiar ni eliminar; para corregirla hay que crear otra."
+   ],
+   "problemas": [
+    {
+     "si": "«Hay zonas sin un plazo claro»",
+     "entonces": "Pulsa «Ver» y crea o corrige las reglas de esos casos."
+    },
+    {
+     "si": "La política pone «Sin publicar»",
+     "entonces": "Publica una versión: mientras tanto no se aplica."
+    }
+   ],
+   "palabras": [
+    "acuerdo de nivel de servicio",
+    "vencimiento",
+    "festivos",
+    "horario"
+   ],
+   "relacionados": [
+    "configurar-zonas"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre «Plazos de servicio (SLA)», pestaña «Calendarios», y crea uno con «Calendario».",
+     "control": "Calendarios",
+     "ruta": "/settings/sla"
+    },
+    {
+     "texto": "En «Políticas», pulsa «Política» y ponle nombre.",
+     "control": "Políticas"
+    },
+    {
+     "texto": "Despliega la política, pulsa «Nueva versión», elige calendario, fecha y plazos, y guarda el borrador."
+    },
+    {
+     "texto": "Revisa el borrador y pulsa «Publicar»."
+    },
+    {
+     "texto": "En «Reglas», pulsa «Regla» para indicar en qué zona, infraestructura y prioridad se aplica.",
+     "control": "Reglas"
+    },
+    {
+     "texto": "Comprueba un caso con «Comprobar».",
+     "control": "Comprobar"
+    },
+    {
+     "texto": "En «Avisos», pulsa «Aviso» y elige cuándo y a quién se avisa.",
+     "control": "Avisos"
+    }
+   ]
+  },
+  {
+   "id": "crear-ficha-tecnica",
+   "titulo": "Crear una ficha técnica para las órdenes",
+   "modulo": "ajustes",
+   "ruta": "/settings/sheets",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria"
+   ],
+   "para": "Definir qué se mide y se fotografía en cada orden según la infraestructura.",
+   "ejemplo": "Ficha «Medidas de acometida»: potencia recibida en dBm con mínimo y máximo, y una foto de la roseta.",
+   "avisos": [
+    "Si es obligatoria, la orden no se puede terminar sin entregarla.",
+    "Los cambios valen para las órdenes nuevas; las que ya existen conservan su ficha."
+   ],
+   "problemas": [
+    {
+     "si": "No ves «Nueva ficha»",
+     "entonces": "Hace falta gestionar incidencias: editar órdenes de trabajo sin estar limitado a lo asignado."
+    }
+   ],
+   "palabras": [
+    "parte",
+    "medidas",
+    "fotos",
+    "formulario de orden",
+    "potencia"
+   ],
+   "relacionados": [
+    "configurar-zonas"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre «Fichas técnicas».",
+     "ruta": "/settings/sheets"
+    },
+    {
+     "texto": "Pulsa «Nueva ficha».",
+     "control": "Nueva ficha"
+    },
+    {
+     "texto": "Escribe el «Nombre» y elige la «Infraestructura» o «Cualquier orden».",
+     "control": "Nombre"
+    },
+    {
+     "texto": "Pulsa «Añadir dato», indica qué anotar, el tipo de dato y los límites, y pulsa «Aceptar».",
+     "control": "Añadir dato"
+    },
+    {
+     "texto": "Marca si es «Obligatoria» y pulsa «Crear».",
+     "control": "Obligatoria"
+    }
+   ]
+  },
+  {
+   "id": "consultar-auditoria",
+   "titulo": "Consultar el registro de auditoría",
+   "modulo": "ajustes",
+   "ruta": "/settings/audit",
+   "permiso": [
+    "settings",
+    "read"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Ver quién cambió la configuración, cuándo y qué había antes y después.",
+   "avisos": [
+    "El registro solo se consulta: desde aquí no se deshace ningún cambio ni se exporta."
+   ],
+   "problemas": [
+    {
+     "si": "No encuentras un autor en el filtro",
+     "entonces": "La lista solo incluye a quien aparece en los eventos ya cargados. Quita el filtro y pulsa «Cargar más»."
+    }
+   ],
+   "palabras": [
+    "historial de cambios",
+    "trazabilidad",
+    "quién cambió"
+   ],
+   "relacionados": [
+    "cambiar-permisos-rol"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre «Registro de auditoría del espacio de trabajo».",
+     "ruta": "/settings/audit"
+    },
+    {
+     "texto": "Filtra por «Tipo de evento».",
+     "control": "Tipo de evento"
+    },
+    {
+     "texto": "Filtra por «Autor de la acción» o por fechas.",
+     "control": "Autor de la acción"
+    },
+    {
+     "texto": "Pulsa un evento para ver los datos de antes y después."
+    },
+    {
+     "texto": "Pulsa «Borrar filtros» para volver a ver todo.",
+     "control": "Borrar filtros"
+    }
+   ]
+  },
+  {
+   "id": "crear-automatizacion",
+   "titulo": "Crear una regla de automatización",
+   "modulo": "ajustes",
+   "ruta": "/settings/automations",
+   "permiso": [
+    "projects",
+    "write"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Hacer que la aplicación avise o actúe sola cuando ocurre algo con una tarea o un trabajo.",
+   "ejemplo": "Cuando una tarea cambie a bloqueada, avisar a los administradores.",
+   "avisos": [
+    "Actúa sobre tareas y trabajos, no sobre incidencias ni órdenes.",
+    "«Tarea vencida» aparece en la lista, pero hoy la aplicación no la dispara.",
+    "Para pararla sin borrarla, apaga su interruptor. Eliminar no se puede deshacer."
+   ],
+   "problemas": [
+    {
+     "si": "La regla no hace nada",
+     "entonces": "Comprueba que está encendida y mira «Ejecuciones recientes»."
+    }
+   ],
+   "palabras": [
+    "aviso automático",
+    "notificación",
+    "flujo"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre «Reglas de automatización».",
+     "ruta": "/settings/automations"
+    },
+    {
+     "texto": "Pulsa «Nueva regla».",
+     "control": "Nueva regla"
+    },
+    {
+     "texto": "Escribe el «Nombre de la regla» o parte de una «Plantilla rápida».",
+     "control": "Nombre de la regla"
+    },
+    {
+     "texto": "Elige el «Desencadenante».",
+     "control": "Desencadenante"
+    },
+    {
+     "texto": "Elige la «Acción» y rellena sus datos.",
+     "control": "Acción"
+    },
+    {
+     "texto": "Pulsa «Guardar».",
+     "control": "Guardar"
+    }
+   ]
+  },
+  {
+   "id": "crear-campo-personalizado",
+   "titulo": "Añadir un campo personalizado",
+   "modulo": "ajustes",
+   "ruta": "/settings/custom-fields",
+   "permiso": [
+    "settings",
+    "write"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Recoger en cada trabajo datos propios que la aplicación no trae de serie.",
+   "ejemplo": "Etiqueta «Número de licencia», tipo texto, grupo «Licencias».",
+   "avisos": [
+    "El tipo no se puede cambiar después: archiva el campo y crea otro.",
+    "Si lo marcas obligatorio, los trabajos que no lo tengan no se podrán guardar hasta rellenarlo.",
+    "Hoy solo hay campos para trabajos (máximo 50); clientes, partidas y contratas están pendientes."
+   ],
+   "palabras": [
+    "dato propio",
+    "columna",
+    "formulario"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre «Campos personalizados».",
+     "ruta": "/settings/custom-fields"
+    },
+    {
+     "texto": "Pulsa «Añadir campo».",
+     "control": "Añadir campo"
+    },
+    {
+     "texto": "Escribe la «Etiqueta».",
+     "control": "Etiqueta"
+    },
+    {
+     "texto": "Elige el «Tipo»; si es una lista, escribe las opciones, una por línea.",
+     "control": "Tipo"
+    },
+    {
+     "texto": "Decide si es «Obligatorio» y si se muestra en el formulario.",
+     "control": "Obligatorio"
+    },
+    {
+     "texto": "Confirma con el botón «Añadir campo» de la ventana."
+    }
+   ]
+  }
+ ],
+ "novedades": [
+  {
+   "fecha": "2026-12-23",
+   "titulo": "Manual de uso y guía paso a paso",
+   "texto": "La ayuda tiene ahora un manual con buscador, guías por perfil y el modo «Guíame», que señala en la propia pantalla dónde pulsar. El botón «Ayuda» del borde derecho propone los artículos de la pantalla en la que estés."
+  },
+  {
+   "fecha": "2026-12-23",
+   "titulo": "Comunicaciones: WhatsApp y Telegram en una bandeja",
+   "texto": "Los mensajes de los dos canales llegan a una sola bandeja. El agente de ingeniería contesta a las personas verificadas y, en cuanto alguien del equipo asume la conversación, deja de hacerlo. Los canales empiezan a funcionar cuando se conectan en los ajustes.",
+   "articulo": "atender-conversacion"
+  },
+  {
+   "fecha": "2026-12-22",
+   "titulo": "Consumo y límites de la inteligencia artificial",
+   "texto": "Cada función de inteligencia artificial se activa por separado, con sus modelos, su límite de gasto y su consumo a la vista.",
+   "articulo": "configurar-funcion-ia"
+  }
+ ]
+}

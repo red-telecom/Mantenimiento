@@ -1363,7 +1363,7 @@ class _TeamScreenState extends State<TeamScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'No hay otros miembros $sourceLabel que actualizar.',
+              'No hay más personas con el rol «$sourceLabel».',
             ),
           ),
         );
@@ -1389,7 +1389,7 @@ class _TeamScreenState extends State<TeamScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Permisos aplicados a ${targets.length} miembros $sourceLabel',
+              'Permisos aplicados. Personas con el rol «$sourceLabel»: ${targets.length}',
             ),
           ),
         );
@@ -1412,13 +1412,13 @@ class _TeamScreenState extends State<TeamScreen> {
     required List<WorkspaceMember> targets,
   }) async {
     final count = targets.length;
-    final plural = count == 1 ? 'member' : 'members';
+    final plural = count == 1 ? 'persona' : 'personas';
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('¿Aplicar a otros $count $sourceLabel $plural?'),
+        title: Text('¿Aplicar a $count $plural con el rol «$sourceLabel»?'),
         content: Text(
-          'Se sobrescribirán los permisos por módulo de todos los $sourceLabel $plural de este espacio de trabajo (excepto los tuyos). ¿Continuar?',
+          'Se sobrescribirán los permisos por módulo de todas las personas con el rol «$sourceLabel» de este espacio de trabajo, salvo los tuyos. ¿Continuar?',
           style: const TextStyle(fontSize: 13),
         ),
         actions: [

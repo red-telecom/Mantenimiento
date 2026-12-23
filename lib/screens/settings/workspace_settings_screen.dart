@@ -943,7 +943,7 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: StackedField(
-                    label: 'State/Province',
+                    label: 'Provincia',
                     child: TextFormField(
                       controller: _stateController,
                       decoration: const InputDecoration(

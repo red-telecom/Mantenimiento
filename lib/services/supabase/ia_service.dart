@@ -25,6 +25,7 @@ const funcionesIa = {
   'documental': 'Análisis de documentos',
   'informes': 'Informes de incidencias',
   'transcripcion': 'Transcripción de notas de voz',
+  'asistente': 'Asistente de la ayuda',
 };
 
 const capacidadesIa = {

@@ -4,6 +4,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4";
 import { cifrar, descifrar } from "./cifrado.ts";
 import { costeOpenRouter, direccionAdmitida, Fallo, llamar, type Modelo, proveedores } from "./proveedores.ts";
 import { ejecutar, loteQueCabe, objeto, Rechazo } from "./orquesta.ts";
+import manual from "../_shared/manual.json" with { type: "json" };
+import { encargoAyuda, leerAyuda } from "./ayuda.ts";
 import { entorno, medios, resolver, responder, servicio, soloModelo, vectorDe } from "./servicio.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -128,6 +130,23 @@ Deno.serve(async (req) => {
       const { data, error } = await bd.rpc("agente_consultar", { ...datos, ...extra });
       if (error) return responde(error.code === "42501" ? 403 : 409, { error: error.message });
       return responde(200, data);
+    }
+    if (p.accion === "asistente") {
+      await puede(empresa, "asistente");
+      const pregunta = texto(p.pregunta, 300), pedidos = Array.isArray(p.articulos) ? p.articulos.slice(0, 6) : [];
+      const permisos = new Map<string, Promise<boolean>>();
+      const ve = (x?: string[]) => {
+        if (!x) return true;
+        const k = x.join();
+        if (!permisos.has(k)) permisos.set(k, Promise.resolve(x[1] === "gestiona" ? bd.rpc("gestiona_incidencias", { p_workspace: empresa }) : bd.rpc("permiso_interno", { p_workspace: empresa, p_modulo: x[0], p_nivel: x[1] })).then((r) => r.data === true));
+        return permisos.get(k)!;
+      };
+      const articulos = [];
+      for (const a of manual.articulos as any[]) if (pedidos.includes(a.id) && await ve(a.permiso)) articulos.push(a);
+      if (!articulos.length) throw new Rechazo("El manual no dice nada sobre eso", 409);
+      const pantalla = (manual.modulos as any)[p.pantalla]?.nombre;
+      const r = await ejecutar({ empresa, usuario: user.id, peticion: uuid(p.peticion), funcion: "asistente", encargo: (max) => ({ ...encargoAyuda(pregunta, articulos, pantalla), max, sesion: user.id }) }, medios);
+      return responde(200, { ...leerAyuda(r.texto! + (r.cortada ? "\n\n(Texto cortado: abre el artículo para verlo entero.)" : ""), articulos.map((a) => a.id)), modelo: r.modelo });
     }
     if (p.accion === "clasificar") {
       await puede(empresa, "clasificacion");

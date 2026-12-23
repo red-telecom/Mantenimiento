@@ -241,7 +241,7 @@ class FormFieldPreview extends StatelessWidget {
 
   String _hint() => switch (field.type) {
         FormFieldType.email => 'email@example.com',
-        FormFieldType.phone => '(555) 123-4567',
+        FormFieldType.phone => '600 000 000',
         _ => 'Escribe tu respuesta',
       };
 }

@@ -73,3 +73,9 @@ WhatsApp y Telegram se gestionan en Ajustes › Canales de comunicación. Vienen
 **Actualizar WAHA.** La versión está fijada por huella en `docker-compose.mr.yml`. Cambiarla en una PR; la CI comprueba con esa imagen que arranca y guarda la configuración. Antes de instalar, hacer copia. Volver atrás es volver a la huella anterior.
 
 **Copias.** La sesión de WhatsApp está en `volumes/waha` y entra en la copia cifrada; el contenedor se congela un instante para copiarla entera. Tras restaurar en otro servidor no dejar los dos encendidos: WhatsApp cerraría la sesión.
+
+## Ayuda y asistente
+
+El manual está en `supabase/functions/_shared/manual.json` y se publica con la aplicación. Cada PR que cambia una pantalla actualiza su artículo y añade la novedad; si nadie lo va a notar, un commit lleva «Ayuda: sin cambios visibles». Los pasos de «Guíame» buscan los controles por su texto: si se renombra un botón, hay que cambiarlo también en el manual. El recorrido de la CI ejecuta las guías.
+
+**Asistente con IA.** Ajustes › Inteligencia artificial › función «Asistente de la ayuda»: elegir modelo, límites y activar. Solo recibe la pregunta, la pantalla y los artículos que esa persona puede ver; nunca datos de la red. Al desactivarlo quedan el manual y la búsqueda.

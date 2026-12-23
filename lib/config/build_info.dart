@@ -35,7 +35,7 @@ class BuildInfo {
       'Compilación: $shortSha',
     ];
     if (builtAt.trim().isNotEmpty) {
-      parts.add('Built: ${builtAt.trim()}');
+      parts.add('Fecha: ${builtAt.trim()}');
     }
     return parts.join('\n');
   }

@@ -71,7 +71,10 @@ class _EntityCreateCardState extends State<EntityCreateCard> {
         _isHovered = false;
         _isPressed = false;
       }),
-      child: AnimatedScale(
+      child: MergeSemantics(
+          child: Semantics(
+        button: true,
+        child: AnimatedScale(
         scale: scale,
         duration: const Duration(milliseconds: 140),
         curve: Curves.easeOutCubic,
@@ -165,7 +168,7 @@ class _EntityCreateCardState extends State<EntityCreateCard> {
             ),
           ),
         ),
-      ),
+      ))),
     );
   }
 }

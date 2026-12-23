@@ -269,7 +269,7 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
     } catch (_) {}
 
     if (!mounted) return false;
-    final members = memberCount == 1 ? 'member' : 'members';
+    final members = memberCount == 1 ? 'persona' : 'personas';
     final body = memberCount > 0
         ? 'Al desactivar administrador en «${template.name}», se quitará el acceso de administrador a $memberCount $members con este rol. ¿Continuar?'
         : 'Al desactivar administrador en «${template.name}», se quitará el acceso de administrador a quienes reciban este rol en el futuro. ¿Continuar?';
@@ -1219,11 +1219,11 @@ class RoleTemplatesScreenState extends State<RoleTemplatesScreen> {
     final parts = <String>[];
     if (usage.memberCount > 0) {
       parts.add(
-        '${usage.memberCount} ${usage.memberCount == 1 ? 'member' : 'members'}',
+        '${usage.memberCount} ${usage.memberCount == 1 ? 'persona' : 'personas'}',
       );
     }
     if (usage.pendingInvitationCount > 0) {
-      parts.add('${usage.pendingInvitationCount} pending');
+      parts.add('Invitaciones pendientes: ${usage.pendingInvitationCount}');
     }
     final usageText = parts.isEmpty ? null : parts.join(' · ');
     if (usageText == null && (description == null || description.isEmpty)) {

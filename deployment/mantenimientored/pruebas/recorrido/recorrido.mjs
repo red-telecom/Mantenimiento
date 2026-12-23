@@ -1,6 +1,6 @@
 // Solo CI: recorre la aplicación con sesión iniciada, guarda una captura por pantalla y revisa fallos e idioma.
 import { chromium } from 'playwright-core';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const APP = 'https://app.localhost', P = 'dddddddd-0000-4000-8000-0000000000';
 const { CORREO, CORREO_TECNICO, CLAVE } = process.env;
@@ -12,7 +12,7 @@ const visibles = {
   clientes: '/customers', cliente: `/customers/${P}02`, 'cliente-nuevo': '/customers/new', contratas: '/vendors', contrata: `/vendors/${P}06`, 'contrata-nueva': '/vendors/new',
   equipo: '/team', inventario: '/inventory', almacenes: '/inventory?tab=warehouses', 'material-entregado': '/inventory?tab=delivered', equipos: '/equipment', 'equipo-nuevo': '/equipment/new', catalogo: '/catalog', 'catalogo-nuevo': '/catalog/item/new',
   plantillas: '/templates', formularios: '/field-forms', 'formulario-nuevo': '/field-forms/new', archivos: '/files',
-  informes: '/reports', mensajes: '/messages', avisos: '/notifications', perfil: '/profile', ayuda: '/help', ajustes: '/workspaces/settings',
+  informes: '/reports', mensajes: '/messages', avisos: '/notifications', perfil: '/profile', ayuda: '/help', 'ayuda-articulo': '/help?a=crear-incidencia', 'ayuda-modulo': '/help?m=ordenes', 'ayuda-novedades': '/help?v=novedades', 'ayuda-version': '/help?v=version', ajustes: '/workspaces/settings',
   invitar: '/settings/invite', auditoria: '/settings/audit', roles: '/settings/role-templates', permisos: '/settings/permission-matrix',
   automatizaciones: '/settings/automations', 'campos-propios': '/settings/custom-fields', zonas: '/settings/zones', sla: '/settings/sla', fichas: '/settings/sheets', ia: '/settings/ai', canales: '/settings/channels',
 };
@@ -107,15 +107,102 @@ async function conversa(s, tipo) {
     await s.pagina.keyboard.type(t, { delay: 20 });
     await s.pagina.getByRole('button', { name: boton }).click(); await s.pagina.waitForTimeout(2000);
   };
+  const cuenta = async () => { const t = await s.texto(); return [/ · En cola/, /Nota interna · /].map((r) => t.filter((x) => r.test(x)).length); };
+  const antes = await cuenta();
   const respuesta = `Respuesta sintética desde ${tipo}`, nota = `Nota sintética desde ${tipo}`;
   try {
     await escribe(respuesta, 'Enviar por Telegram');
-    await s.pagina.getByText('Nota interna', { exact: true }).first().click(); await s.pagina.waitForTimeout(500);
+    const chip = ['button', 'radio', 'checkbox', 'option'].reduce((l, papel) => l.or(s.pagina.getByRole(papel, { name: 'Nota interna', exact: true })), s.pagina.getByText('Nota interna', { exact: true })).last();
+    await chip.click({ timeout: 8000 }).catch(async (e) => { throw new Error(`${await chip.evaluate((x) => x.outerHTML.slice(0, 300)).catch(() => 'sin chip')} · ${e.message.split('\n').slice(0, 12).join(' ')}`); }); await s.pagina.waitForTimeout(500);
     await escribe(nota, 'Guardar nota');
-  } catch (e) { fallos.push(`${tipo} · no se puede responder en Comunicaciones: ${e.message.split('\n')[0]}`); }
+  } catch (e) { fallos.push(`comunicaciones · ${tipo} · no se puede responder: ${e.message.split('\n')[0]}`); }
   await s.pagina.screenshot({ path: `salida/${tipo}-conversacion-respondida.png` });
-  const t = await s.texto();
-  for (const x of [respuesta, nota]) if (!t.some((y) => y.includes(x))) fallos.push(`${tipo} · no aparece «${x}»`);
+  // El texto de los mensajes es seleccionable y no está en el árbol accesible: se cuentan sus pies.
+  const despues = await cuenta();
+  for (const [i, que] of ['la respuesta en cola', 'la nota interna'].entries()) if (despues[i] <= antes[i]) fallos.push(`comunicaciones · ${tipo} · no aparece ${que}`);
+}
+
+// Panel de ayuda de una pantalla: buscar, preguntar al asistente y abrir el artículo que cita.
+async function pideAyuda(s, tipo) {
+  s.en('ayuda flotante'); await s.abre('/incidents');
+  try {
+    await s.pagina.getByRole('button', { name: 'Ayuda de esta pantalla' }).click({ timeout: 8000 }); await s.pagina.waitForTimeout(2000);
+    await s.pagina.screenshot({ path: `salida/${tipo}-ayuda-panel.png` });
+    if ((await s.texto()).some((t) => t.includes('Crear una incidencia')) === (tipo === 'tecnico')) fallos.push(`ayuda · ${tipo} · el panel de ayuda no propone los artículos de la pantalla`);
+    // El panel lleva el foco a su buscador; donde el teclado estorba (móvil), se pulsa.
+    await s.pagina.getByRole('textbox', { name: /Qué quieres hacer/ }).click({ timeout: 3000 }).catch(() => {}); await s.pagina.waitForTimeout(300);
+    await s.pagina.keyboard.type(tipo === 'tecnico' ? 'atender mi orden' : 'crear una incidencia', { delay: 20 }); await s.pagina.waitForTimeout(500);
+    await s.pagina.getByRole('button', { name: 'Preguntar al asistente' }).click({ timeout: 8000 }); await s.pagina.waitForTimeout(3000);
+    await s.pagina.screenshot({ path: `salida/${tipo}-ayuda-respuesta.png` });
+    if (!(await s.texto()).some((t) => t.includes('Redactado por una inteligencia artificial'))) fallos.push(`ayuda · ${tipo} · el asistente no responde`);
+    // El asistente sintético cita «Crear una incidencia», que no es función del técnico: no se le ofrece.
+    if (tipo === 'tecnico') {
+      if (await s.pagina.getByRole('button', { name: 'Guíame' }).count()) fallos.push('ayuda · tecnico · el asistente ofrece un artículo de otro perfil');
+      await s.pagina.getByRole('button', { name: 'Cerrar la ayuda' }).click({ timeout: 8000 });
+    } else {
+    await s.pagina.getByRole('button', { name: 'Guíame' }).first().click({ timeout: 8000 }); await s.pagina.waitForTimeout(2500);
+    await s.pagina.screenshot({ path: `salida/${tipo}-ayuda-guia.png` });
+    if (!(await s.texto()).some((t) => t.includes('Llévame al control'))) fallos.push(`ayuda · ${tipo} · la guía no señala el control`);
+    await s.pagina.getByRole('button', { name: 'Salir de la guía' }).click({ timeout: 8000 });
+    }
+  } catch (e) { fallos.push(`ayuda · ${tipo} · ayuda flotante: ${e.message.split('\n')[0]}`); await s.pagina.screenshot({ path: `salida/${tipo}-ayuda-fallo.png` }); }
+  if (tipo === 'tecnico') {
+    await s.abre('/help?a=conectar-proveedor-ia'); await s.pagina.waitForTimeout(1000);
+    if (!(await s.texto()).some((t) => t.includes('tu perfil no usa esa función'))) fallos.push('ayuda · tecnico · la ayuda enseña un artículo de otro perfil');
+  }
+}
+
+// «Guíame» de cada artículo: los controles que señala tienen que estar en la pantalla. Pulsa los que abren algo, nunca los que guardan.
+// Un paso que depende de los datos (abrir una ficha concreta) no se puede dar aquí: ahí termina la comprobación de ese artículo.
+const manual = JSON.parse(readFileSync('../../../../supabase/functions/_shared/manual.json', 'utf8'));
+async function guias(parte, partes) {
+  const s = await sesion(`guias ${parte}`, { width: 1440, height: 900 }, CORREO);
+  const boton = (name) => s.pagina.getByRole('button', { name, exact: true });
+  const guarda = /^(Crear|Añadir contacto|Crear contrata|Crear cliente|Guardar.*|Registrar|Enviar.*|Publicar|Cargar|Entregar|Dar entrada|Descargar|Exportar CSV|Ejecutar|Actualizar|Activa|Autorizada.*)$/;
+  let vistos = 0; const sinVer = [];
+  for (const a of manual.articulos.filter((_, i) => i % partes === parte)) {
+    s.en(`guía ${a.id}`);
+    try {
+      await s.abre(`/help?a=${a.id}`);
+      // Si la guía anterior ha dejado una ventana abierta, se empieza de cero.
+      await boton('Guíame').first().click({ timeout: 4000 }).catch(async () => { await s.entraPor(`/help?a=${a.id}`); await boton('Guíame').first().click({ timeout: 8000 }); });
+      await s.pagina.waitForTimeout(700);
+      for (const [i, p] of a.pasos.entries()) {
+        const antes = a.pasos[i - 1];
+        // Lo que sigue a guardar, a elegir un fichero o a un paso sin control depende de datos que aquí no se crean.
+        if (i && (!p.control || !antes.control && antes.ruta !== '/profile' || guarda.test(antes.control) || /fichero|guarda\b/.test(antes.texto))) {
+          sinVer.push(...a.pasos.slice(i).filter((x) => x.control).map((x) => `${a.id}: ${x.control}`)); break;
+        }
+        const ir = s.pagina.getByRole('button', { name: /^Ir a / }).last();
+        if (await ir.count()) { await ir.click(); await s.pagina.waitForTimeout(1800); }
+        if (p.control) {
+          await s.pagina.waitForTimeout(900);
+          if (!await boton('Llévame al control').count()) await s.pagina.waitForTimeout(4500);
+          if (!await boton('Llévame al control').count()) {
+            fallos.push(`guía ${a.id} · paso ${i + 1}: no se ve «${p.control}»`);
+            await s.pagina.screenshot({ path: `salida/guia-${a.id}-${i + 1}.png` });
+            break;
+          }
+          vistos++;
+          if (i === 0) await s.pagina.screenshot({ path: `salida/guia-${a.id}.png` });
+          if (i < a.pasos.length - 1 && !guarda.test(p.control)) {
+            const nombre = p.control.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            // Primero el nombre exacto (o con su recuento); después, el de una tarjeta que además lleva subtítulo.
+            for (const [papel, resto] of [['tab', '( \\(\\d+\\))?'], ['button', '( \\(\\d+\\))?'], ['menuitem', ''], ['button', '\\s[^]*']]) {
+              const c = s.pagina.getByRole(papel, { name: new RegExp(`^${nombre}${resto}$`) }).last();
+              if (await c.count()) { await c.click({ timeout: 3000 }).catch(() => {}); await s.pagina.waitForTimeout(900); break; }
+            }
+          }
+        }
+        if (i < a.pasos.length - 1) { await boton('Paso siguiente').click({ timeout: 4000 }).catch(() => boton('Paso siguiente').dispatchEvent('click', {}, { timeout: 4000 })); await s.pagina.waitForTimeout(500); }
+      }
+    } catch (e) { fallos.push(`guía ${a.id} · ${e.message.split('\n')[0]}`); await s.pagina.screenshot({ path: `salida/guia-${a.id}-fallo.png` }).catch(() => {}); }
+    const salir = boton('Salir de la guía');
+    if (await salir.count()) await salir.click({ timeout: 3000 }).catch(() => {});
+    for (const _ of [1, 2, 3]) { await s.pagina.keyboard.press('Escape'); await s.pagina.waitForTimeout(200); }
+  }
+  console.log(`Guías ${parte}: ${vistos} controles señalados. Sin comprobar porque dependen de datos: ${sinVer.join(' · ') || 'ninguno'}`);
+  await s.ctx.close();
 }
 
 async function recorre(tipo, viewport, correo) {
@@ -144,6 +231,7 @@ async function recorre(tipo, viewport, correo) {
   }
   if (tipo !== 'tecnico') await conversa(s, tipo);
   if (tipo !== 'movil') await redactaIa(s, tipo);
+  await pideAyuda(s, tipo);
   s.en('entrada directa'); await s.entraPor('/settings/ai');
   await s.pagina.screenshot({ path: `salida/${tipo}-entrada-directa.png` });
   const directa = await s.texto();
@@ -187,11 +275,11 @@ async function ventanas() {
 }
 
 const pases = [['escritorio', { width: 1440, height: 900 }, CORREO], ['movil', { width: 390, height: 844 }, CORREO], ['tecnico', { width: 390, height: 844 }, CORREO_TECNICO]];
-const res = await Promise.allSettled([...pases.map((p) => recorre(...p)), ventanas()]);
-res.forEach((r, i) => { if (r.status === 'rejected') fallos.push(`${pases[i]?.[0] ?? 'ventanas'} · recorrido interrumpido: ${r.reason}`); });
+const res = await Promise.allSettled([...pases.map((p) => recorre(...p)), ventanas(), ...[0, 1, 2].map((n) => guias(n, 3))]);
+res.forEach((r, i) => { if (r.status === 'rejected') fallos.push(`${pases[i]?.[0] ?? 'ventanas o guías'} · recorrido interrumpido: ${r.reason}`); });
 await navegador.close();
 const cuenta = {}; for (const f of fallos) cuenta[f] = (cuenta[f] ?? 0) + 1;
 const informe = ['# Fallos', ...Object.entries(cuenta).map(([f, n]) => `- ${f}${n > 1 ? ` (×${n})` : ''}`), '', '# Textos en inglés',
   ...Object.entries(enIngles).map(([t, d]) => `- ${JSON.stringify(t)} — ${[...d].join(', ')}`)].join('\n');
 writeFileSync('salida/informe.md', informe); console.log(informe);
-if (res.some((r) => r.status === 'rejected') || fallos.some((f) => f.includes('petición a terceros'))) process.exit(1);
+if (res.some((r) => r.status === 'rejected') || fallos.some((f) => f.includes('petición a terceros') || /^(guía|ayuda|comunicaciones) /.test(f))) process.exit(1);

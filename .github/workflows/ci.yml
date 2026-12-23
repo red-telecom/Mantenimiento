@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: subosito/flutter-action@v2
         with:
@@ -26,6 +28,10 @@ jobs:
 
       - name: Marca
         run: tool/comprobar_marca.sh
+
+      - name: Manual de uso al día
+        if: github.event_name == 'pull_request'
+        run: tool/comprobar_ayuda.sh "origin/${{ github.base_ref }}"
 
       - name: Install dependencies
         run: flutter pub get
@@ -66,6 +72,7 @@ jobs:
           --dart-define=SITE_URL=https://mantenimientored.es
           --dart-define=SUPABASE_ANON_KEY=__CLAVE_ANON__
           --dart-define=TF_BUILD_SHA=${{ github.event.pull_request.head.sha || github.sha }}
+          --dart-define=TF_BUILD_DATE=$(date -u +%d/%m/%Y)
       - name: Fuentes de símbolos
         run: tool/web_fuentes.sh build/web
       - name: Comprobar el paquete
@@ -122,6 +129,7 @@ jobs:
           --dart-define=SITE_URL=https://mantenimientored.es
           --dart-define=SUPABASE_ANON_KEY=__CLAVE_ANON__
           --dart-define=TF_BUILD_SHA=${{ github.event.pull_request.head.sha || github.sha }}
+          --dart-define=TF_BUILD_DATE=$(date -u +%d/%m/%Y)
       - name: Comprobar el paquete
         run: |
           apk=build/app/outputs/flutter-apk/app-release.apk
