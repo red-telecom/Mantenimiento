@@ -110,7 +110,7 @@ async function conversa(s, tipo) {
   const respuesta = `Respuesta sintética desde ${tipo}`, nota = `Nota sintética desde ${tipo}`;
   try {
     await escribe(respuesta, 'Enviar por Telegram');
-    await s.pagina.getByText('Nota interna', { exact: true }).first().click(); await s.pagina.waitForTimeout(500);
+    await s.pagina.locator('flt-semantics[aria-label="Nota interna"], flt-semantics:text-is("Nota interna")').last().click({ timeout: 8000 }); await s.pagina.waitForTimeout(500);
     await escribe(nota, 'Guardar nota');
   } catch (e) { fallos.push(`${tipo} · no se puede responder en Comunicaciones: ${e.message.split('\n')[0]}`); }
   await s.pagina.screenshot({ path: `salida/${tipo}-conversacion-respondida.png` });
