@@ -15,6 +15,7 @@ import '../../theme/theme.dart';
 import '../../utils/etiquetas.dart';
 import '../../utils/user_facing_error.dart';
 import '../preventivo/lista_visita.dart';
+import '../comunicaciones/piezas.dart';
 import '../settings/configuracion_comun.dart';
 import 'ficha_formulario.dart';
 import 'orden_formulario.dart';
@@ -438,6 +439,8 @@ class _OrdenScreenState extends State<OrdenScreen> {
                 ].join(' · ')),
         ],
         const Divider(height: AppSpacing.xxl),
+        HistorialComunicaciones(
+            key: ValueKey(widget.id), tipo: 'orden', entidad: widget.id),
         Semantics(
             header: true,
             child: Text('Historial',

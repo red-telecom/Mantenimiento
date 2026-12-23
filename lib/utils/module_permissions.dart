@@ -31,6 +31,8 @@ const List<String> orderedModuleKeys = [
   'agent_prompt',
   'agent_prompt_review',
   'ai_admin',
+  'communications',
+  'channels_admin',
   'settings',
 ];
 
@@ -53,6 +55,8 @@ const Map<String, ModuleGroup> moduleGroups = {
   'agent_prompt': ModuleGroup.core,
   'agent_prompt_review': ModuleGroup.core,
   'ai_admin': ModuleGroup.system,
+  'communications': ModuleGroup.core,
+  'channels_admin': ModuleGroup.system,
   'settings': ModuleGroup.system,
 };
 
@@ -75,6 +79,8 @@ const Map<String, String> modulePermissionLabels = {
   'agent_prompt': 'Instrucciones del agente',
   'agent_prompt_review': 'Publicar instrucciones',
   'ai_admin': 'Inteligencia artificial',
+  'communications': 'Comunicaciones',
+  'channels_admin': 'Canales de comunicación',
   'settings': 'Ajustes',
 };
 
@@ -115,6 +121,10 @@ const Map<String, String> modulePermissionDescriptions = {
       'Con edición, publicar instrucciones y volver a una versión anterior.',
   'ai_admin':
       'Ver conexiones, modelos y consumo. Con edición, configurarlos y fijar límites.',
+  'communications':
+      'Leer las conversaciones de WhatsApp y Telegram. Con edición, responderlas y asignarlas.',
+  'channels_admin':
+      'Ver el estado de los canales. Con edición, conectarlos, activarlos y fijar sus límites.',
   'settings':
       'Configurar el espacio de trabajo.',
 };

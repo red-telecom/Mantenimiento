@@ -150,6 +150,7 @@ class _IaConsumoState extends State<IaConsumo>
       'dia' => fechaCorta(DateTime.parse(c!)),
       'mes' => _mes(DateTime.parse(c!)),
       'funcion' => funcionesIa[c] ?? '$c',
+      'canal' => canalesIa[c] ?? '$c',
       'modelo' => () {
           final i = c!.indexOf(' · ');
           return '${proveedoresIa[c.substring(0, i)]}${c.substring(i)}';
@@ -257,6 +258,7 @@ class _IaConsumoState extends State<IaConsumo>
                     'modelo': 'Proveedor y modelo',
                     'persona': 'Persona',
                     'funcion': 'Función',
+                    'canal': 'Canal',
                   },
                   (v) => setState(() => _vista = v!))),
           OutlinedButton.icon(

@@ -117,6 +117,8 @@ const Map<String, String> _crumbLabels = {
   'field': 'Mi trabajo',
   'items': 'Partidas',
   'knowledge': 'Ingeniería',
+  'communications': 'Comunicaciones',
+  'channels': 'Canales de comunicación',
   'operations': 'Centro de operaciones',
   'equipment': 'Equipos',
   'field-forms': 'Formularios',

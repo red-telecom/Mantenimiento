@@ -12,6 +12,7 @@ import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
 import '../../utils/user_facing_error.dart';
 import '../conocimiento/respuesta.dart';
+import '../comunicaciones/piezas.dart';
 import '../settings/configuracion_comun.dart';
 import '../work_orders/orden_formulario.dart';
 import 'piezas.dart';
@@ -388,6 +389,8 @@ class _IncidenciaScreenState extends State<IncidenciaScreen> {
                         luego: (_) => _cargar()),
                     child: const Text('Editar'))
                 : null),
+        HistorialComunicaciones(
+            key: ValueKey(widget.id), tipo: 'incidencia', entidad: widget.id),
         _seccion('Historial', [
           for (final e in eventos)
             _dato(fechaHora(fechaDe(e['momento'])!),

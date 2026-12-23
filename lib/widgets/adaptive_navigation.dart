@@ -17,6 +17,7 @@ import 'project_form_popup.dart';
 import 'task_form_popup.dart';
 import 'customer_form_popup.dart';
 import 'vendor_form_popup.dart';
+import '../screens/comunicaciones/piezas.dart' show IconoComunicaciones;
 import '../services/service_locator.dart';
 import 'photo_capture_assign_dialog.dart';
 import 'project_selector_dialog.dart';
@@ -126,6 +127,7 @@ const _indexToSectionId = {
   30: 'work_orders',
   31: 'knowledge',
   32: 'items',
+  33: 'communications',
 };
 
 /// Mapping of sectionId to module name for permission check
@@ -154,7 +156,7 @@ class _NavSection {
 }
 
 const _navSections = [
-  _NavSection('PRINCIPAL', [0, 29, 30, 25, 24, 27, 26, 28, 31, 2, 3, 6]),
+  _NavSection('PRINCIPAL', [0, 29, 30, 33, 25, 24, 27, 26, 28, 31, 2, 3, 6]),
   _NavSection('GESTIÓN', [4, 7, 32, 9, 18]),
   // Assets (index 10) removed from the sidebar — it now lives as the
   // "Equipment" tab inside Inventory (index 20). The index/destination is
@@ -367,6 +369,9 @@ class AdaptiveNavigation extends StatelessWidget {
         break;
       case 32:
         context.go('/items');
+        break;
+      case 33:
+        context.go('/communications');
         break;
     }
   }
@@ -726,6 +731,12 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
         selectedIcon: Icon(Icons.compare_arrows),
         label: Text('Partidas'),
       ),
+      // Índice 33
+      const NavigationRailDestination(
+        icon: IconoComunicaciones(),
+        selectedIcon: IconoComunicaciones(relleno: true),
+        label: Text('Comunicaciones'),
+      ),
     ];
   }
 
@@ -988,17 +999,9 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
         final destination = allDestinations[actualIndex];
         final isSelected = selectedIndex == actualIndex;
 
-        Icon icon;
-        Text label;
-
-        if (isSelected) {
-          icon = destination.selectedIcon as Icon;
-        } else {
-          icon = destination.icon as Icon;
-        }
-        label = destination.label as Text;
-
-        Widget leadingWidget = icon;
+        final leadingWidget =
+            isSelected ? destination.selectedIcon : destination.icon;
+        final label = destination.label as Text;
         final labelText = label.data ?? '';
 
         final navItem = Padding(
@@ -1303,6 +1306,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
       if (!isClient && canAccess('work_orders') && !authProvider.isFieldMode) 30,
       if (!isClient && canAccess('knowledge')) 31,
       if (!isClient && canAccess('budget')) 32,
+      if (!isClient && canAccess('communications')) 33,
       if (!isClient && canAccess('inventory')) 20,
       if (!isClient && showTab('customers') && canAccess('customers')) 4,
       if (!isClient && showTab('vendors') && canAccess('vendors')) 7,
@@ -2380,6 +2384,14 @@ class _MobileScaffoldState extends State<_MobileScaffold>
           color: AppColors.secondary,
           destinationIndex: 30,
           onTap: () => widget.onDestinationSelected(30),
+        ),
+      if (!isClient && canAccess('communications'))
+        _OverlayAction(
+          icon: Icons.forum_outlined,
+          label: 'Comunicaciones',
+          color: AppColors.secondary,
+          destinationIndex: 33,
+          onTap: () => widget.onDestinationSelected(33),
         ),
       if (!isClient && canAccess('knowledge'))
         _OverlayAction(

@@ -1557,10 +1557,19 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         onTap: () => context.push('/settings/ai'),
       ),
     );
-    final verIa = context
-        .read<AuthProvider>()
-        .effectivePermissions
-        .hasModuleAccess('ai_admin', 'read');
+    final canalesCard = Card(
+      child: ListTile(
+        leading: const Icon(Icons.forum_outlined),
+        title: const Text('Canales de comunicación'),
+        subtitle: const Text(
+          'Conexión de WhatsApp y Telegram, límites y lo que puede hacer el agente en cada uno.',
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/settings/channels'),
+      ),
+    );
+    final permisos = context.read<AuthProvider>().effectivePermissions;
+    final verIa = permisos.hasModuleAccess('ai_admin', 'read');
 
     final customFieldsCard = Card(
       child: ListTile(
@@ -1589,6 +1598,10 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
         _buildCardRow(zonasCard, slaCard),
         const SizedBox(height: 24),
         if (verIa) _buildCardRow(fichasCard, iaCard) else fichasCard,
+        if (permisos.hasModuleAccess('channels_admin', 'read')) ...[
+          const SizedBox(height: 24),
+          canalesCard,
+        ],
       ],
     );
   }
