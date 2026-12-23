@@ -132,7 +132,7 @@ Paths de referencia: `lib/models/work_order.dart`, `lib/models/task.dart`, `lib/
 - [x] **MR-061 (P1)** IA en los flujos de MantenimientoRed.
 - [ ] **MR-062 (P1)** Agente de campo por Telegram.
 - [ ] **MR-063 (P1)** WhatsApp mediante WAHA dedicado, Telegram y bandeja única con agente común ([issue 104](https://github.com/red-telecom/Mantenimiento/issues/104)).
-- [ ] **MR-064 (P1)** Asistente flotante de plataforma, guías, FAQ y novedades versionadas ([issue 106](https://github.com/red-telecom/Mantenimiento/issues/106)).
+- [ ] **MR-064 (P1)** Asistente flotante de plataforma, manual interactivo, FAQ y novedades versionadas ([issue 106](https://github.com/red-telecom/Mantenimiento/issues/106)).
 - [ ] **MR-046 (P1)** Rendimiento, accesibilidad y regresiones de campo.
 
 **G4 — preventivo, GIS, movilidad, almacén, alertas, reporting y rendimiento validados según necesidad de la apertura real; reconciliación y prueba offline cuando corresponda. Regresión de castellano e identidad comercial conforme a MR-014/MR-051. Agente técnico validado antes de la apertura real: fuentes vigentes y citas, aislamiento, edición/publicación del prompt y rollback, pruebas de calidad y controles de seguridad (MR-052–057). Sin proveedor autorizado o controles aprobados, mantener el agente deshabilitado y el gate de su entrega pendiente.**
