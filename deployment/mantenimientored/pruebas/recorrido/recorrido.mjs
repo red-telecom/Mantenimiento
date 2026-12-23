@@ -52,7 +52,8 @@ async function sesion(tipo, viewport, correo) {
   await pagina.waitForTimeout(3000);
   } catch (e) { await pagina.screenshot({ path: `salida/${tipo}-fallo.png` }); throw e; }
   const red = async (hay) => { sinRed ||= !hay; await ctx.setOffline(!hay); };
-  return { ctx, pagina, abre, texto, escribe, red, en: (d) => { donde = d; } };
+  const entraPor = async (ruta) => { await pagina.goto(APP + ruta); await semantica(); await pagina.waitForTimeout(3000); }; // recarga completa
+  return { ctx, pagina, abre, entraPor, texto, escribe, red, en: (d) => { donde = d; } };
 }
 
 // Una nota escrita sin cobertura se guarda, se ve como pendiente y llega una sola vez al recuperar la red.
@@ -123,6 +124,10 @@ async function recorre(tipo, viewport, correo) {
     }
   }
   if (tipo !== 'movil') await redactaIa(s, tipo);
+  s.en('entrada directa'); await s.entraPor('/settings/ai');
+  await s.pagina.screenshot({ path: `salida/${tipo}-entrada-directa.png` });
+  const directa = await s.texto();
+  if (!directa.some((t) => t.includes('Conexiones')) || directa.some((t) => t.includes('ningún espacio de trabajo'))) fallos.push(`${tipo} · una pantalla abierta por su enlace no carga la empresa`);
   for (const ruta of ocultas) {
     s.en(ruta); await s.abre(ruta);
     const final = new URL(s.pagina.url()).pathname;

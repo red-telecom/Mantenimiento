@@ -16,6 +16,7 @@ class AuthProvider with ChangeNotifier {
   // Store user ID instead of platform-specific user object
   String? _currentUserId;
   bool? _emailVerified;
+  String? _perfilDe;
   AppUser? _appUser;
   RolePermissions? _rolePermissions;
   String _interfaceMode = 'manager';
@@ -26,6 +27,10 @@ class AuthProvider with ChangeNotifier {
   String? get currentUserId => _currentUserId;
   bool? get emailVerified => _emailVerified;
   AppUser? get appUser => _appUser;
+
+  /// Ya se ha intentado cargar el perfil y los permisos de quien ha entrado.
+  bool get perfilCargado =>
+      _currentUserId != null && _perfilDe == _currentUserId;
   UserRole get effectiveRole =>
       _rolePermissions?.legacyRole ?? _appUser?.role ?? UserRole.projectManager;
   RolePermissions? get rolePermissions => _rolePermissions;
@@ -75,10 +80,15 @@ class AuthProvider with ChangeNotifier {
     _authSubscription = _authService.userChanges.listen((user) async {
       final supabaseUser = user as supabase.User?;
       if (kDebugMode) print('🟢 AUTH STATE CHANGE: User ${supabaseUser?.id ?? "null"}');
-      await _handleAuthStateChange(
-        userId: supabaseUser?.id,
-        emailVerified: supabaseUser?.emailConfirmedAt != null,
-      );
+      try {
+        await _handleAuthStateChange(
+          userId: supabaseUser?.id,
+          emailVerified: supabaseUser?.emailConfirmedAt != null,
+        );
+      } finally {
+        _perfilDe = supabaseUser?.id;
+        notifyListeners();
+      }
     });
   }
 
@@ -147,7 +157,6 @@ class AuthProvider with ChangeNotifier {
       await AppLogger.clearUserContext();
       await _analytics.clearUserProperties();
     }
-    notifyListeners();
   }
 
   Future<AppUser?> _fetchUserDocumentWithRetry(

@@ -553,7 +553,15 @@ class AppRouter {
                 location.contains('/plans/') && location.endsWith('/edit');
             return AdaptiveNavigation(
               selectedIndex: selectedIndex,
-              child: isFloorplanEditor ? child : _selectable(child),
+              // Las pantallas leen la empresa y los permisos al abrirse: al entrar por un enlace o recargar, esperan al perfil.
+              child: Selector<app_auth.AuthProvider, bool>(
+                selector: (_, acceso) => acceso.perfilCargado,
+                builder: (_, listo, __) => !listo
+                    ? const Center(child: CircularProgressIndicator())
+                    : isFloorplanEditor
+                    ? child
+                    : _selectable(child),
+              ),
             );
           },
           routes: [
