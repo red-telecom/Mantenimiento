@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../models/user_role.dart';
 import '../providers/auth_provider.dart';
 
 /// Quién usa cada artículo. Ordena la ayuda; lo que se ve lo deciden los permisos.
@@ -99,7 +100,15 @@ class Manual {
   static Future<Manual> leer(AuthProvider acceso) async {
     _json ??= jsonDecode(await rootBundle
         .loadString('supabase/functions/_shared/manual.json', cache: false));
-    return Manual(_json!, acceso.effectivePermissions.hasModuleAccess);
+    final p = acceso.effectivePermissions;
+    // Como gestiona_incidencias en la base de datos: quien solo ve su trabajo asignado escribe en él, pero no gestiona el de otros.
+    final soloSuyo = !p.isAdmin &&
+        acceso.rolePermissions?.legacyMemberRole == UserRole.fieldTechnician;
+    return Manual(
+        _json!,
+        (modulo, nivel) => nivel == 'gestiona'
+            ? !soloSuyo && p.hasModuleAccess(modulo, 'write')
+            : p.hasModuleAccess(modulo, nivel));
   }
 
   /// Nombre y ruta de cada módulo.
