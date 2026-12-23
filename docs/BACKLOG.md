@@ -469,7 +469,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** reporting_dashboard, dashboard widgets y métricas heredadas.
 - **Aceptación y pruebas:** Métricas conciliadas con fixtures y snapshots SLA; tiempo restante correcto, filtros N:M, sin incluir datos no autorizados; no ocultar SLA no configurado.
 - **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Plazos por urgencia, incidencias sin SLA a la vista, trabajo sin asignar o sin responder, preventivos vencidos, cuadrillas de hoy y cumplimiento, con filtros y CSV. Pruebas: `supabase/tests/centro_operaciones.sql`. Desplegado `b9f4f61` el 22/12/2026. Pendiente: calidad del parte (MR-029) y contraste con datos reales. [PR 27](https://github.com/red-telecom/Mantenimiento/pull/27).
+- **Evidencia / issue / PR:** Plazos por urgencia, incidencias sin SLA a la vista, trabajo sin asignar o sin responder, preventivos vencidos, cuadrillas de hoy y cumplimiento, con filtros y CSV. Pruebas: `supabase/tests/centro_operaciones.sql`. Desplegado `b9f4f61` el 22/12/2026. Pendiente: calidad del parte (MR-029) y contraste con datos reales. [PR 27](https://github.com/red-telecom/Mantenimiento/pull/27). El 23/12/2026 pasa a panel de mando con contadores comparados, evolución y barras, a petición del propietario ([PR 111](https://github.com/red-telecom/Mantenimiento/pull/111)).
 
 ### MR-045 — Informe de materiales, partidas, calidad y auditoría
 
@@ -577,7 +577,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** `ia` (orquestación y respuesta), `agente_consultar`, `agente_contexto`; [ADR-0003](adr/0003-agent-knowledge.md), «Canal de Telegram».
 - **Aceptación y pruebas:** solo chats privados vinculados con un código de un solo uso; cada pregunta usa los permisos actuales de la persona; lo restringido no sale; la respuesta cita sus fuentes y queda en el historial con su canal; un mensaje no se paga dos veces; quien administra lo autoriza y lo retira; ningún puerto nuevo.
 - **Riesgo/rollback:** clase SEC; el contenido pasa por Telegram. Se apaga en Ajustes › Canales de comunicación.
-- **Evidencia / issue / PR:** integrado en MR-063: `supabase/tests/comunicaciones.sql` y `pruebas/comunicaciones.mjs` (Telegram simulado). [PR 109](https://github.com/red-telecom/Mantenimiento/pull/109). **Validación operativa:** bot real, prueba en campo y conformidad de Fibraport con el uso de Telegram. Fuera de esta tarea: abrir incidencias, rellenar partes y notas de voz.
+- **Evidencia / issue / PR:** integrado en MR-063: `supabase/tests/comunicaciones.sql` y `pruebas/comunicaciones.mjs` (Telegram simulado). [PR 109](https://github.com/red-telecom/Mantenimiento/pull/109). Desplegado `302c021` el 23/12/2026, apagado. **Validación operativa:** bot real, prueba en campo y conformidad de Fibraport con el uso de Telegram. Fuera de esta tarea: abrir incidencias, rellenar partes y notas de voz.
 
 ### MR-063 — Comunicaciones multicanal: WhatsApp (WAHA), Telegram y bandeja única
 
@@ -586,7 +586,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** MR-062, MR-024, orquestación de IA, permisos/archivos privados existentes; consultar la skill corporativa de desarrollos propios y los patrones propios de bandeja compartida. Referencia funcional GHL, UI original MantenimientoRed.
 - **Aceptación y pruebas:** envío y recepción en ambos canales con contactos vinculados, contexto y trazabilidad común, permisos backend por rol y ámbito, estados de entrega, idempotencia de mensajes y consumos, recuperación ante desconexión, revisión web/móvil, confidencialidad de notas y adjuntos. Conservar aprobación humana de acciones transaccionales y probar revocación, remitentes desconocidos y acceso denegado. CI y recorrido con datos sintéticos en la instalación definitiva.
 - **Riesgo/rollback:** clase SEC/INF/UI; verificar condiciones de uso y privacidad de WAHA/canales, proteger secretos/sesiones y preservar historial al desactivar cada canal o automatización. Sin activación externa ni cuentas reales hasta autorización.
-- **Evidencia / issue / PR:** [ADR-0005](adr/0005-comunicaciones.md), `supabase/tests/comunicaciones.sql`, `permisos.sql`, `pruebas/comunicaciones.mjs` (WAHA real y canales simulados), `test/services/comunicacion_service_test.dart` y el recorrido. [PR 109](https://github.com/red-telecom/Mantenimiento/pull/109). **Validación operativa:** número de WhatsApp dedicado, bot de Telegram, conformidad de Fibraport con el tratamiento y prueba en campo.
+- **Evidencia / issue / PR:** [ADR-0005](adr/0005-comunicaciones.md), `supabase/tests/comunicaciones.sql`, `permisos.sql`, `pruebas/comunicaciones.mjs` (WAHA real y canales simulados), `test/services/comunicacion_service_test.dart` y el recorrido. [PR 109](https://github.com/red-telecom/Mantenimiento/pull/109). Desplegado `302c021` el 23/12/2026 con los canales apagados. **Validación operativa:** número de WhatsApp dedicado, bot de Telegram, conformidad de Fibraport con el tratamiento y prueba en campo.
 
 ### MR-064 — Asistente flotante, manual interactivo y centro de ayuda actualizado
 
