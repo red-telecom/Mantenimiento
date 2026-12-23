@@ -124,6 +124,8 @@ void main() async {
       LicenseRegistry.addLicense(() async* {
         yield LicenseEntryWithLineBreaks(['Inter'],
             await rootBundle.loadString('assets/fonts/LICENSE-Inter.txt'));
+        yield LicenseEntryWithLineBreaks(
+            ['MantenimientoRed'], await rootBundle.loadString('LICENSE'));
       });
       Intl.defaultLocale = 'es_ES';
       await initializeDateFormatting('es_ES');

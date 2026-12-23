@@ -139,6 +139,8 @@ flutter:
     - assets/images/avatars/
     - assets/lottie/
     - assets/fonts/LICENSE-Inter.txt
+    - LICENSE
+    - supabase/functions/_shared/manual.json
 
   # Inter 4.1 reducida a escritura latina, griega y símbolos. Roboto es la que el motor web pediría a Google al arrancar.
   fonts:

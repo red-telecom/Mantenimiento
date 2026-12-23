@@ -26,6 +26,7 @@ import 'user_avatar.dart';
 import 'workspace_avatar.dart';
 import 'workspace_switcher.dart';
 import 'asset_form_popup.dart';
+import 'ayuda/flotante.dart';
 import 'catalog/catalog_item_form_popup.dart';
 import 'nav_breadcrumb_bar.dart';
 import '../utils/safe_router_state.dart';
@@ -381,21 +382,26 @@ class AdaptiveNavigation extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         // Use drawer for mobile (< 600px), rail for desktop
-        if (AppBreakpoints.isMobile(constraints.maxWidth)) {
-          return _MobileScaffold(
-            selectedIndex: selectedIndex,
-            onDestinationSelected: (index) =>
-                _onDestinationSelected(context, index),
-            child: child,
-          );
-        } else {
-          return _DesktopScaffold(
-            selectedIndex: selectedIndex,
-            onDestinationSelected: (index) =>
-                _onDestinationSelected(context, index),
-            child: child,
-          );
-        }
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            if (AppBreakpoints.isMobile(constraints.maxWidth))
+              _MobileScaffold(
+                selectedIndex: selectedIndex,
+                onDestinationSelected: (index) =>
+                    _onDestinationSelected(context, index),
+                child: child,
+              )
+            else
+              _DesktopScaffold(
+                selectedIndex: selectedIndex,
+                onDestinationSelected: (index) =>
+                    _onDestinationSelected(context, index),
+                child: child,
+              ),
+            BotonAyuda(ubicacion: safeRouteUri(context)),
+          ],
+        );
       },
     );
   }

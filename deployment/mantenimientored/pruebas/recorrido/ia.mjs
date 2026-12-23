@@ -40,7 +40,7 @@ assert.ok((await pide(tecnico, '/rest/v1/rpc/ia_panel', { p_workspace })).estado
 
 const funcion = (p_funcion, modelo, mas = {}) => bien(admin, 'ia_guardar_funcion', { p_workspace, p_funcion, p: { activa: true, gratuitos_primero: true, permite_pago: false, capacidades: [], max_entrada: 8000, max_salida: 500, max_segundos: 30, modelos: [modelos[modelo]], ...mas } });
 await bien(admin, 'ia_guardar_presupuesto', { p_workspace, p_limite: 5, p_avisos: [50, 80, 100] });
-for (const f of ['consulta', 'clasificacion', 'informes', 'documental', 'vision']) await funcion(f, 'propia:ensayo-gratuito');
+for (const f of ['consulta', 'clasificacion', 'informes', 'documental', 'vision', 'asistente']) await funcion(f, 'propia:ensayo-gratuito');
 await funcion('diagnostico', 'operador:ensayo-pago', { permite_pago: true });
 await funcion('busqueda', 'propia:ensayo-vectores', { capacidades: ['vectores'], similitud: 0.5 });
 
@@ -74,6 +74,16 @@ assert.ok(!JSON.stringify(await bien(admin, 'ia_detalle', periodo)).includes('mu
 const c = await iaBien(admin, 'clasificar', { peticion: randomUUID(), texto: 'Corte de fibra en la troncal' });
 assert.equal(c.prioridad, 'high'); assert.ok(c.tipo_id);
 assert.match((await iaBien(admin, 'informe', { peticion: randomUUID(), incidencia: 'dddddddd-0000-4000-8000-000000000011' })).texto, /Resumen/);
+
+// Asistente de uso: responde con artículos del manual que puede ver quien pregunta y no cita los que no se le enviaron.
+const duda = (sesion, articulos, mas = {}) => ia(sesion, 'asistente', { peticion: randomUUID(), pregunta: '¿Cómo creo una incidencia?', articulos, pantalla: 'incidencias', ...mas });
+const ayuda = await duda(admin, ['crear-incidencia', 'gestionar-incidencia']);
+assert.deepEqual([ayuda.estado, ayuda.datos.articulos], [200, ['crear-incidencia']], JSON.stringify(ayuda));
+const sinGasto = await pedidas();
+assert.equal((await duda(tecnico, ['conectar-proveedor-ia'])).estado, 409, 'no explica lo que su perfil no puede hacer');
+assert.equal((await duda(admin, ['no-existe'])).estado, 409, 'sin artículos no hay respuesta');
+assert.equal((await duda(admin, ['crear-incidencia'], { pregunta: 'x'.repeat(301) })).estado, 400);
+assert.equal(await pedidas(), sinGasto, 'y no gasta');
 
 // Una dirección interna no sirve como proveedor.
 const interna = await bien(admin, 'ia_guardar_conexion', { p_workspace, p_id: null, p: { tipo: 'compatible', gestion: 'propia', nombre: 'Interna', url: 'http://kong:8000' } });

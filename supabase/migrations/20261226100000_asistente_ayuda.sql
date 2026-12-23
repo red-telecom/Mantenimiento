@@ -1,0 +1,5 @@
+-- MR-064: asistente de uso de la aplicación. Una función más de la administración de IA, apagada hasta que se le asigne un modelo; la ayuda funciona sin ella.
+alter table public.ia_funciones drop constraint ia_funciones_funcion_check, add constraint ia_funciones_funcion_check check (funcion in ('consulta', 'diagnostico', 'vision', 'clasificacion', 'busqueda', 'documental', 'informes', 'transcripcion', 'asistente'));
+create or replace function public.ia_funciones_base() returns table (funcion text, capacidades text[], max_entrada int, max_salida int, max_segundos int) language sql immutable set search_path = pg_catalog, pg_temp as $$
+  values ('consulta', '{texto}'::text[], 30000, 1500, 60), ('diagnostico', '{texto}', 60000, 4000, 110), ('vision', '{texto,imagen}', 60000, 1500, 60), ('clasificacion', '{texto}', 10000, 1000, 30),
+    ('busqueda', '{vectores}', 30000, 0, 20), ('documental', '{texto}', 60000, 2500, 90), ('informes', '{texto}', 30000, 2500, 60), ('transcripcion', '{texto,audio}', 30000, 2000, 60), ('asistente', '{texto}', 20000, 1000, 40) $$;

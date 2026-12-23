@@ -926,8 +926,11 @@ class AppRouter {
             ),
             GoRoute(
               path: '/help',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: HelpAboutScreen()),
+              pageBuilder: (context, state) => NoTransitionPage(
+                  child: HelpAboutScreen(
+                      articulo: state.uri.queryParameters['a'],
+                      modulo: state.uri.queryParameters['m'],
+                      apartado: state.uri.queryParameters['v'])),
             ),
             GoRoute(
               path: '/messages',
