@@ -24,6 +24,12 @@ La dirección de un servicio compatible se comprueba en cada uso, pero el nombre
 
 El adaptador sigue su API oficial y separa lo incluido en la suscripción de lo cobrado aparte. **Está bloqueado para este servicio.** Sus condiciones, consultadas el 22/12/2026, lo destinan a agentes de programación y al uso interno de quien se suscribe, sin beneficio de terceros ni reventa. La base de datos impide activarlo hasta anotar una autorización por escrito de OpenCode.
 
+## Modelos gratuitos y retención
+
+Solo se usan proveedores que no conservan lo enviado ni entrenan con ello. El 23/12/2026, de los 17 modelos gratuitos de OpenRouter solo uno de texto cumplía esa condición, y estaba saturado. Por eso cada función prueba primero ese modelo y pasa a uno de pago con la misma garantía si no responde, no tiene la capacidad necesaria o se ha agotado. Admitir más gratuitos exige aceptar que el proveedor conserve los datos: es una decisión de quien es titular de la información.
+
+El catálogo publica el precio mínimo de cada modelo. Si ningún proveedor con garantía lo ofrece a ese precio, el modelo se rechaza sin cargo y se pasa al siguiente.
+
 ## Origen
 
 El panel de modelos de otro producto propio sirvió de referencia funcional: una ficha por proveedor con su estado y prueba, la clave que no se vuelve a mostrar y el consumo junto a sus límites. No se han traído código, datos, credenciales ni identidad. Se corrigieron tres cosas de aquel diseño: allí un coste sin comunicar contaba como cero, los intentos fallidos no se guardaban y dos peticiones a la vez podían superar el límite.
