@@ -58,6 +58,10 @@ fi
 [ -z "${WEB_BIND:-}" ] || poner WEB_BIND "$WEB_BIND"   # p. ej. "127.0.0.1:" en CI
 grep -q '^ACCESO_PERMITIDO=' .env || poner ACCESO_PERMITIDO '"127.0.0.1/32"'
 grep -q '^IA_CLAVE=' .env || poner IA_CLAVE "$(openssl rand -hex 32)"
+grep -q '^WAHA_API_KEY=' .env || poner WAHA_API_KEY "$(openssl rand -hex 32)"
+grep -q '^WAHA_HMAC=' .env || poner WAHA_HMAC "$(openssl rand -hex 32)"
+poner WAHA_API_KEY_HASH "sha512:$(sed -n 's/^WAHA_API_KEY=//p' .env | tr -d '\n' | sha512sum | cut -d' ' -f1)"
+mkdir -p volumes/waha
 poner COMPOSE_FILE docker-compose.yml:docker-compose.mr.yml
 chmod 600 .env
 

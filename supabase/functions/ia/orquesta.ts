@@ -7,9 +7,9 @@ export type Medios = { rpc: Rpc; ajustes: (empresa: string, funcion: string) => 
 export class Rechazo extends Error { estado: number; constructor(mensaje: string, estado: number) { super(mensaje); this.estado = estado; } }
 
 const bytes = (t: string) => new TextEncoder().encode(t).length;
-// shortcut: como mucho un token por cada dos bytes de texto y 20.000 por imagen; el máximo real lo acota el límite de precio y el coste comunicado.
+// shortcut: como mucho un token por cada dos bytes de texto y 20.000 por imagen o nota de voz; el máximo real lo acota el límite de precio y el coste comunicado.
 export function tokensMaximos(e: Encargo | { vectores: string[] }): number {
-  return "vectores" in e ? Math.ceil(e.vectores.reduce((n, t) => n + bytes(t), 0) / 2) : Math.ceil((bytes(e.sistema) + bytes(e.texto)) / 2) + (e.imagen ? 20000 : 0) + 50;
+  return "vectores" in e ? Math.ceil(e.vectores.reduce((n, t) => n + bytes(t), 0) / 2) : Math.ceil((bytes(e.sistema) + bytes(e.texto)) / 2) + (e.imagen ? 20000 : 0) + (e.audio ? 20000 : 0) + 50;
 }
 
 /** Los primeros fragmentos que caben en el límite; uno como mínimo, para que un fragmento demasiado largo se vea como error y no como nada que hacer. */

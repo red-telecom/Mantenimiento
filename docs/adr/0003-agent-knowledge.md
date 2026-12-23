@@ -51,6 +51,8 @@ Casos de uso: procedimientos de diagnóstico y mantenimiento preventivo/correcti
 
 ### Canal de Telegram (23/12/2026, MR-062)
 
+> Sustituido por [ADR-0005](0005-comunicaciones.md): Telegram es ahora un canal de Comunicaciones. Siguen valiendo la privacidad y los permisos.
+
 Telegram es otra forma de preguntar al mismo agente, no otro agente. Decisiones:
 
 - **Sin puerto nuevo.** El servidor pregunta a Telegram si hay mensajes; Telegram no llama al servidor. Sirve también con el acceso restringido.

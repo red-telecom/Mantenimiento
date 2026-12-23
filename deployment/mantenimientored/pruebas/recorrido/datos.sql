@@ -83,3 +83,20 @@ insert into orden_ficha_historial(workspace_id, orden_ficha_id, accion, respuest
 -- Todos los símbolos que puede llevar una nota, con emojis: ninguno debe salir en blanco ni pedirse a Google.
 insert into orden_notas(id, workspace_id, work_order_id, texto, momento, autor_id) values ('dddddddd-0000-4000-8000-000000000040', :e, 'dddddddd-0000-4000-8000-000000000007',
   'áéíóú ÁÉÍÓÚ ü ñ Ñ ç ¿Qué? ¡Sí! «cita» “doble” … – — • − × ± ≤ ≥ ≠ ° º ª µ Ω λ € ² ³ ½ № → ✓ ✗ ★ 👍 ❤ 📎', now(), :'admin');
+-- Comunicaciones: una persona identificada que habla con el agente y alguien que no se ha identificado. Todo inventado; el canal no tiene clave, así que nada sale.
+insert into com_canales(workspace_id, tipo, activo, agente, cuenta, estado) values (:e, 'telegram', true, true, 'red_prueba_bot', 'conectado');
+insert into com_contactos(id, workspace_id, user_id, nombre) values ('dddddddd-0000-4000-8000-000000000050', :e, :'tecnico', null), ('dddddddd-0000-4000-8000-000000000051', :e, null, 'Aviso de la calle');
+insert into com_identidades(id, contacto_id, canal, externo, telefono, alias, verificada_en) values ('dddddddd-0000-4000-8000-000000000054', 'dddddddd-0000-4000-8000-000000000050', 'telegram', '900001', null, 'Técnico de prueba', now()),
+  ('dddddddd-0000-4000-8000-000000000055', 'dddddddd-0000-4000-8000-000000000051', 'whatsapp', '34600000000@c.us', '+34600000000', 'Vecino', null);
+insert into com_conversaciones(id, workspace_id, contacto_id, atencion, pendiente) values ('dddddddd-0000-4000-8000-000000000052', :e, 'dddddddd-0000-4000-8000-000000000050', 'agente', false), ('dddddddd-0000-4000-8000-000000000053', :e, 'dddddddd-0000-4000-8000-000000000051', 'revision', true);
+insert into com_mensajes(conversacion_id, direccion, canal, identidad_id, autor, autor_id, texto, estado, error, creado_en) values
+  ('dddddddd-0000-4000-8000-000000000052', 'entrante', 'telegram', 'dddddddd-0000-4000-8000-000000000054', 'contacto', null, '¿Qué se comprueba al cerrar una arqueta?', null, null, now() - interval '26 hours'),
+  ('dddddddd-0000-4000-8000-000000000052', 'saliente', 'telegram', 'dddddddd-0000-4000-8000-000000000054', 'agente', null, 'Que la tapa queda nivelada y sin holgura.', 'leido', null, now() - interval '25 hours'),
+  ('dddddddd-0000-4000-8000-000000000052', 'nota', null, null, 'persona', :'admin', 'Revisar con la contrata.', null, null, now() - interval '2 hours'),
+  ('dddddddd-0000-4000-8000-000000000052', 'saliente', 'telegram', 'dddddddd-0000-4000-8000-000000000054', 'persona', :'admin', 'Mensaje que no ha salido.', 'fallido', 'El canal no respondió', now() - interval '1 hour'),
+  ('dddddddd-0000-4000-8000-000000000052', 'entrante', 'telegram', 'dddddddd-0000-4000-8000-000000000054', 'contacto', null, 'Recibido, gracias.', null, null, now() - interval '5 minutes'),
+  ('dddddddd-0000-4000-8000-000000000053', 'entrante', 'whatsapp', 'dddddddd-0000-4000-8000-000000000055', 'contacto', null, 'Hay un cable caído en la acera.', null, null, now() - interval '10 minutes');
+insert into com_adjuntos(mensaje_id, nombre, mime, estado, transcripcion) select id, 'nota-de-voz.ogg', 'audio/ogg', 'fallido', 'Transcripción sintética.' from com_mensajes where texto = 'Recibido, gracias.';
+insert into com_vinculos(conversacion_id, incidencia_id, creado_por) values ('dddddddd-0000-4000-8000-000000000052', 'dddddddd-0000-4000-8000-000000000011', :'admin');
+insert into com_eventos(conversacion_id, autor_id, suceso, detalle) values ('dddddddd-0000-4000-8000-000000000052', :'admin', 'vincular', 'INC-1');
+insert into com_plantillas(workspace_id, nombre, texto) values (:e, 'Recibido', 'Recibido. Lo revisamos y te contestamos.');

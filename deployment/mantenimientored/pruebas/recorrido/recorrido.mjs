@@ -8,13 +8,13 @@ const visibles = {
   inicio: '/', proyectos: '/projects', proyecto: `/projects/${P}03`, 'proyecto-tareas': `/projects/${P}03?tab=tasks`,
   'proyecto-inventario': `/projects/${P}03?tab=inventory`, 'proyecto-archivos': `/projects/${P}03?tab=files`, 'proyecto-notas': `/projects/${P}03?tab=notes`,
   'proyecto-nuevo': '/projects/new', tareas: '/tasks', 'tarea-editar': `/projects/${P}03/tasks/${P}04/edit`, calendario: '/calendar', incidencias: '/incidents', incidencia: `/incidents/${P}11`, ordenes: '/work-orders', cuadrillas: '/work-orders/crews', preventivo: '/preventive', 'orden-preventiva': `/work-orders/${P}16`, orden: `/work-orders/${P}07`,
-  campo: '/field', 'campo-orden': `/field/${P}16`, operaciones: '/operations', ingenieria: '/knowledge', partidas: '/items', red: '/network', planificacion: '/planning',
+  campo: '/field', 'campo-orden': `/field/${P}16`, operaciones: '/operations', comunicaciones: '/communications', conversacion: `/communications?c=${P}52`, ingenieria: '/knowledge', partidas: '/items', red: '/network', planificacion: '/planning',
   clientes: '/customers', cliente: `/customers/${P}02`, 'cliente-nuevo': '/customers/new', contratas: '/vendors', contrata: `/vendors/${P}06`, 'contrata-nueva': '/vendors/new',
   equipo: '/team', inventario: '/inventory', almacenes: '/inventory?tab=warehouses', 'material-entregado': '/inventory?tab=delivered', equipos: '/equipment', 'equipo-nuevo': '/equipment/new', catalogo: '/catalog', 'catalogo-nuevo': '/catalog/item/new',
   plantillas: '/templates', formularios: '/field-forms', 'formulario-nuevo': '/field-forms/new', archivos: '/files',
   informes: '/reports', mensajes: '/messages', avisos: '/notifications', perfil: '/profile', ayuda: '/help', ajustes: '/workspaces/settings',
   invitar: '/settings/invite', auditoria: '/settings/audit', roles: '/settings/role-templates', permisos: '/settings/permission-matrix',
-  automatizaciones: '/settings/automations', 'campos-propios': '/settings/custom-fields', zonas: '/settings/zones', sla: '/settings/sla', fichas: '/settings/sheets', ia: '/settings/ai',
+  automatizaciones: '/settings/automations', 'campos-propios': '/settings/custom-fields', zonas: '/settings/zones', sla: '/settings/sla', fichas: '/settings/sheets', ia: '/settings/ai', canales: '/settings/channels',
 };
 const ocultas = ['/financials', '/vehicles', '/time-tracking', '/opportunities', '/ai-assistant', `/projects/${P}03/budget`, `/projects/${P}03/plans`, '/settings/api-keys', '/documents/create', '/settings/document-numbering'];
 const ingles = /\b(the|and|with|your|you|this|for|from|not|are|has|add|new|update|insert|create|edit|delete|save|cancel|search|loading|settings|team|tasks?|projects?|customers?|vendors?|files?|status|due|details|overview|unknown|failed|select|view|all|none|no \w+ yet)\b/i;
@@ -99,6 +99,25 @@ async function redactaIa(s, tipo) {
   if (!(await s.texto()).some((t) => t.includes('los dos sentidos'))) fallos.push(`${tipo} · la respuesta de IA no se muestra`);
 }
 
+// Responde por el canal y deja una nota: se ven las dos y la nota no lleva canal.
+async function conversa(s, tipo) {
+  s.en('responder'); await s.abre(visibles.conversacion);
+  const escribe = async (t, boton) => {
+    await s.pagina.getByRole('textbox', { name: /^(Mensaje por|Nota para)/ }).click({ timeout: 8000 }); await s.pagina.waitForTimeout(300);
+    await s.pagina.keyboard.type(t, { delay: 20 });
+    await s.pagina.getByRole('button', { name: boton }).click(); await s.pagina.waitForTimeout(2000);
+  };
+  const respuesta = `Respuesta sintética desde ${tipo}`, nota = `Nota sintética desde ${tipo}`;
+  try {
+    await escribe(respuesta, 'Enviar por Telegram');
+    await s.pagina.getByText('Nota interna', { exact: true }).first().click(); await s.pagina.waitForTimeout(500);
+    await escribe(nota, 'Guardar nota');
+  } catch (e) { fallos.push(`${tipo} · no se puede responder en Comunicaciones: ${e.message.split('\n')[0]}`); }
+  await s.pagina.screenshot({ path: `salida/${tipo}-conversacion-respondida.png` });
+  const t = await s.texto();
+  for (const x of [respuesta, nota]) if (!t.some((y) => y.includes(x))) fallos.push(`${tipo} · no aparece «${x}»`);
+}
+
 async function recorre(tipo, viewport, correo) {
   const s = await sesion(tipo, viewport, correo);
   for (const [nombre, ruta] of Object.entries(visibles)) {
@@ -123,6 +142,7 @@ async function recorre(tipo, viewport, correo) {
       await s.pagina.keyboard.press('Escape');
     }
   }
+  if (tipo !== 'tecnico') await conversa(s, tipo);
   if (tipo !== 'movil') await redactaIa(s, tipo);
   s.en('entrada directa'); await s.entraPor('/settings/ai');
   await s.pagina.screenshot({ path: `salida/${tipo}-entrada-directa.png` });

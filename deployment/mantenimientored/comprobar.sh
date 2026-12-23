@@ -48,8 +48,9 @@ ok "storage" 200 http -H "apikey: $ANON" "$API/storage/v1/status"
 ok "función sin JWT denegada" 401 http -X POST "$API/functions/v1/send-invitation-email"
 ok "registro público cerrado" 422 http -X POST -H "apikey: $ANON" -H 'content-type: application/json' -d '{"email":"prueba@example.com","password":"Sintetica-0000"}' "$API/auth/v1/signup"
 ok "plantillas de correo" 200 docker compose exec -T caddy sh -c 'for f in invite recovery confirmation magic_link email_change; do wget -qO- "http://127.0.0.1:8081/$f.html" | grep -q MantenimientoRed || exit 1; done; echo 200'
-# «active» solo si está recibiendo: entre reintentos por una clave revocada figura como «activating».
-[ -z "$(val TELEGRAM_TOKEN)" ] || ok "agente por Telegram" active systemctl is-active mr-telegram.service
+ok "WhatsApp sin clave denegado" 401 docker compose exec -T waha curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/api/sessions
+if [ -e /etc/systemd/system/mr-comunicaciones.service ]; then ok "recepción de mensajes" active systemctl is-active mr-comunicaciones.service; fi
+ok "canales activos sin conexión" ninguno sql "select coalesce(string_agg(tipo || ': ' || estado, ', '), 'ninguno') from com_canales where activo and estado <> 'conectado' and estado_en < now() - interval '10 minutes'"
 esperados="443 80"; [ -z "$(val WEB_BIND)" ] || esperados=""
 ok "puertos publicados fuera de local" "$esperados" puertos
 echo "Fallos: $fallos"

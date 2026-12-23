@@ -1,19 +1,16 @@
-// Inteligencia artificial de MantenimientoRed. Es el único sitio que habla con los proveedores y el único que descifra sus claves.
+// Inteligencia artificial de MantenimientoRed. Solo aquí y en «servicio.ts» se habla con los proveedores y se descifran sus claves.
 // Lo que pide una persona se comprueba con su sesión; la clave de servicio solo se usa para reservar, liquidar y leer la conexión.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4";
 import { cifrar, descifrar } from "./cifrado.ts";
 import { costeOpenRouter, direccionAdmitida, Fallo, llamar, type Modelo, proveedores } from "./proveedores.ts";
-import { ejecutar, encargoAgente, loteQueCabe, type Medios, objeto, Rechazo, revisarCitas } from "./orquesta.ts";
-import { atender, type Canal } from "./telegram.ts";
+import { ejecutar, loteQueCabe, objeto, Rechazo } from "./orquesta.ts";
+import { entorno, medios, resolver, responder, servicio, soloModelo, vectorDe } from "./servicio.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const responde = (estado: number, cuerpo: unknown) => new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...cors, "Content-Type": "application/json" } });
-const entorno = (k: string) => Deno.env.get(k) ?? "";
-const servicio = createClient(entorno("SUPABASE_URL"), entorno("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 const uuid = (v: unknown) => { if (typeof v !== "string" || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v)) throw new Rechazo("Petición no válida", 400); return v; };
 const texto = (v: unknown, max: number) => { if (typeof v !== "string" || !v.trim() || v.length > max) throw new Rechazo("Falta un texto o es demasiado largo", 400); return v.trim(); };
 
-const resolver = async (nombre: string) => (await Promise.allSettled([Deno.resolveDns(nombre, "A"), Deno.resolveDns(nombre, "AAAA")])).flatMap((r) => (r.status === "fulfilled" ? r.value : []));
 async function conexionLista(id: string) {
   const { data: c } = await servicio.from("ia_conexiones").select("id, tipo, url, clave_cifrada").eq("id", id).maybeSingle();
   if (!c?.clave_cifrada) throw new Rechazo("Escribe primero la clave", 409);
@@ -22,19 +19,6 @@ async function conexionLista(id: string) {
   try { clave = await descifrar(entorno("IA_CLAVE"), c.id, c.clave_cifrada); } catch { throw new Rechazo("La clave guardada no se puede leer. Escríbela de nuevo", 409); }
   return { tipo: c.tipo, url: c.url, clave, modelo: "" };
 }
-const medios: Medios = {
-  rpc: (n, d) => servicio.rpc(n, d) as any,
-  ajustes: async (e, f) => (await servicio.from("ia_funciones").select("max_salida, max_segundos").eq("workspace_id", e).eq("funcion", f).eq("activa", true).maybeSingle()).data,
-  descifrar: (id, c) => descifrar(entorno("IA_CLAVE"), id, c),
-  claveMala: async (id) => { await servicio.from("ia_conexiones").update({ estado: "error", error: "La clave no es válida", comprobada_en: new Date().toISOString() }).eq("id", id); },
-  pedir: async (u, o) => {
-    // La dirección escrita a mano se vuelve a comprobar en cada uso: el nombre puede apuntar hoy a otro sitio.
-    const fija = Object.values(proveedores).some((p) => p.base && String(u).startsWith(p.base + "/"));
-    if (!fija && !(await direccionAdmitida(new URL(String(u)).origin, resolver, entorno("IA_ORIGEN_ENSAYO")))) throw new Fallo("La dirección no es pública", "no");
-    return fetch(u, o);
-  },
-};
-
 /** Comprueba la clave y, si vale, actualiza el catálogo. No genera nada ni cuesta dinero. */
 async function comprobar(id: string) {
   let error: string | null = null, modelos = 0;
@@ -94,97 +78,14 @@ async function mantener() {
   }
   return hecho;
 }
-// Los vectores de dos modelos no se pueden comparar: en la búsqueda no se pasa a otro modelo.
-const soloModelo = (id: string): Medios => ({ ...medios, rpc: async (n, d) => { const r = await medios.rpc(n, d); return n === "ia_candidatas" && r.data ? { ...r, data: r.data.filter((x: any) => x.modelo_id === id) } : r; } });
-
-/** Vector de una pregunta con el modelo de búsqueda. Sin él queda la búsqueda por palabras. */
-async function vectorDe(empresa: string, usuario: string, pregunta: string): Promise<{ p_modelo?: string; p_vector?: string }> {
-  try {
-    const { data: modelo } = await servicio.rpc("ia_modelo_busqueda", { p_workspace: empresa });
-    const r = await ejecutar({ empresa, usuario, peticion: crypto.randomUUID(), funcion: "busqueda", encargo: () => ({ vectores: [pregunta], sesion: usuario }) }, soloModelo(modelo));
-    return { p_modelo: modelo, p_vector: JSON.stringify(r.vectores![0]) };
-  } catch (e) { if (!(e instanceof Rechazo)) throw e; return {}; }
-}
-
-/** Redacta la respuesta a una consulta ya registrada, con las fuentes que puede ver quien la hizo. */
-async function responder(consulta: string, funcion: string, usuario: string, imagen: any, puede: (empresa: string) => Promise<void>) {
-  const { data: c } = await servicio.rpc("agente_contexto", { p_consulta: consulta, p_usuario: usuario });
-  if (!c) throw new Rechazo("Consulta no disponible", 404);
-  if (c.respuesta) return { respuesta: c.respuesta, citas: c.citas, modelo: c.modelo }; // repetir no vuelve a gastar
-  await puede(c.empresa);
-  if (funcion === "vision") {
-    if (!/^image\/(jpeg|png|webp)$/.test(imagen?.tipo) || typeof imagen.datos !== "string" || imagen.datos.length > 6_000_000 || !/^[A-Za-z0-9+/]+=*$/.test(imagen.datos)) throw new Rechazo("La imagen tiene que ser JPG, PNG o WEBP de hasta 4 MB", 400);
-    imagen = { tipo: imagen.tipo, datos: imagen.datos };
-  } else {
-    imagen = undefined;
-    if (!c.fuentes.length) throw new Rechazo(c.restringidas ? "Las fuentes encontradas son restringidas y no se envían a la inteligencia artificial" : "No hay fuentes para responder", 409);
-  }
-  const r = await ejecutar({ empresa: c.empresa, usuario, peticion: consulta, funcion, encargo: (max) => ({ ...encargoAgente(c, funcion, imagen), max, sesion: consulta }) }, medios);
-  const v = revisarCitas(r.texto!, c.fuentes.map((f: { n: number }) => f.n));
-  if (r.cortada) v.texto += "\n\n(Respuesta cortada: ha llegado a la longitud máxima.)";
-  const { error } = await servicio.rpc("agente_responder", { p_consulta: consulta, p_funcion: funcion, p_operacion: r.operacion, p_modelo: r.modelo, p_texto: v.texto, p_citas: v.citas });
-  if (error) console.error("ia: respuesta sin guardar", error.code);
-  return { respuesta: v.texto, citas: v.citas, modelo: r.modelo };
-}
-
-const enBase64 = (b: Uint8Array) => { let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
-/** Una vuelta de recepción: espera mensajes, los atiende y termina. Sale siempre de aquí hacia Telegram: no hay ninguna dirección pública que abrir. */
-async function telegram() {
-  const clave = entorno("TELEGRAM_TOKEN"), base = entorno("TELEGRAM_ORIGEN_ENSAYO") || "https://api.telegram.org";
-  if (!clave) return { apagado: true };
-  const api = async (metodo: string, datos: unknown, segundos = 20) => {
-    const j = await (await fetch(`${base}/bot${clave}/${metodo}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos), signal: AbortSignal.timeout(segundos * 1000) })).json();
-    if (!j.ok) throw Object.assign(new Error(), { code: `${metodo} ${j.error_code}` });
-    return j.result;
-  };
-  const canal: Canal = {
-    rpc: (n, d) => servicio.rpc(n, d),
-    enviar: async (chat, t) => {
-      for (const espera of [2000, 10000, 0]) {
-        try { return void await api("sendMessage", { chat_id: chat, text: t, link_preview_options: { is_disabled: true } }); } catch (e) { if (!espera) throw e; await new Promise((s) => setTimeout(s, espera)); }
-      }
-    },
-    consultar: async (chat, pregunta) => {
-      const { data: q, error } = await servicio.rpc("telegram_quien", { p_chat: chat });
-      if (error) return { data: null, error };
-      const vector = q?.ia.includes("busqueda") ? await vectorDe(q.empresa, q.usuario, pregunta) : {};
-      return servicio.rpc("telegram_consultar", { p_chat: chat, p_pregunta: pregunta, ...vector });
-    },
-    imagen: async (id) => {
-      const { file_path } = await api("getFile", { file_id: id });
-      const f = await fetch(`${base}/file/bot${clave}/${file_path}`, { signal: AbortSignal.timeout(20000) });
-      if (!f.ok) throw Object.assign(new Error(), { code: `foto ${f.status}` });
-      const b = new Uint8Array(await f.arrayBuffer());
-      if (b.length > 4_000_000) throw new Rechazo("La imagen tiene que ser de hasta 4 MB", 400);
-      return { tipo: b[0] === 0x89 ? "image/png" : b[0] === 0x52 ? "image/webp" : "image/jpeg", datos: enBase64(b) };
-    },
-    // Las funciones disponibles ya vienen comprobadas con los permisos de la persona al registrar la consulta.
-    responder: (consulta, funcion, usuario, imagen) => responder(consulta, funcion, usuario, imagen, async () => {}),
-  };
-  const { data: desde, error } = await servicio.rpc("telegram_desde");
-  if (error) throw error;
-  if (desde === null) return { apagado: true };
-  const chats = new Map<number, Promise<void>>();
-  const nuevos = await api("getUpdates", { offset: desde, timeout: 25, limit: 10, allowed_updates: ["message"] }, 40);
-  for (const u of nuevos) {
-    const { data: primero } = await servicio.rpc("telegram_recibido", { p_mensaje: u.update_id });
-    const chat = u.message?.chat?.id;
-    if (primero && chat) chats.set(chat, (chats.get(chat) ?? Promise.resolve()).then(() => atender(u.message, canal)).catch(() => {}));
-  }
-  // Se contesta después de cerrar la vuelta: así se siguen recibiendo mensajes y una respuesta lenta no choca con el límite de 150 s sin contestar del servidor.
-  // shortcut: el proceso dura 400 s como mucho; varios diagnósticos seguidos del mismo chat podrían no caber. Si ocurre, pasar a una cola en la base.
-  (globalThis as any).EdgeRuntime.waitUntil(Promise.all(chats.values()));
-  return { recibidos: nuevos.length };
-}
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const autorizacion = req.headers.get("Authorization") ?? "";
     const p = await req.json();
-    if (p.accion === "mantener" || p.accion === "telegram") {
+    if (p.accion === "mantener") {
       if (autorizacion !== `Bearer ${entorno("SUPABASE_SERVICE_ROLE_KEY")}`) return responde(403, { error: "Sin permiso" });
-      return responde(200, await (p.accion === "telegram" ? telegram() : mantener()));
+      return responde(200, await mantener());
     }
     const bd = createClient(entorno("SUPABASE_URL"), entorno("SUPABASE_ANON_KEY"), { global: { headers: { Authorization: autorizacion } }, auth: { persistSession: false } });
     const { data: { user } } = await bd.auth.getUser(autorizacion.replace(/^Bearer /, ""));

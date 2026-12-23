@@ -16,6 +16,8 @@ import '../../widgets/forms/stacked_field.dart';
 import '../../theme/theme.dart';
 import '../../utils/app_time_formatter.dart';
 import '../../utils/timezone_options.dart';
+import '../comunicaciones/mis_canales.dart';
+import '../comunicaciones/piezas.dart';
 import 'widgets/profile_appearance_card.dart';
 import 'widgets/profile_notifications_card.dart';
 import 'widgets/profile_security_card.dart';
@@ -797,6 +799,11 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
                   child: Column(
                     children: [
                       _buildContactCard(context, user),
+                      const SizedBox(height: 16),
+                      if (isOwnProfile)
+                        BotonMisCanales(empresa: user.currentWorkspaceId),
+                      HistorialComunicaciones(
+                          key: ValueKey(user.id), tipo: 'persona', entidad: user.id),
                       if (user.bio != null) ...[
                         const SizedBox(height: 16),
                         _buildAboutCard(context, user),
@@ -834,6 +841,11 @@ class _ProfileViewScreenState extends State<ProfileViewScreen> {
                 _buildStatsCard(context, user),
                 const SizedBox(height: 16),
                 _buildContactCard(context, user),
+                const SizedBox(height: 16),
+                if (isOwnProfile)
+                  BotonMisCanales(empresa: user.currentWorkspaceId),
+                HistorialComunicaciones(
+                    key: ValueKey(user.id), tipo: 'persona', entidad: user.id),
                 if (user.bio != null) ...[
                   const SizedBox(height: 16),
                   _buildAboutCard(context, user),

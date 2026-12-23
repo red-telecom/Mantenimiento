@@ -24,6 +24,7 @@ const funcionesIa = {
   'busqueda': 'Búsqueda por significado',
   'documental': 'Análisis de documentos',
   'informes': 'Informes de incidencias',
+  'transcripcion': 'Transcripción de notas de voz',
 };
 
 const capacidadesIa = {
@@ -31,6 +32,14 @@ const capacidadesIa = {
   'imagen': 'Imágenes',
   'json': 'Datos estructurados',
   'vectores': 'Búsqueda (vectores)',
+  'audio': 'Audio',
+};
+
+/// Desde dónde se ha pedido.
+const canalesIa = {
+  'aplicacion': 'Aplicación',
+  'whatsapp': 'WhatsApp',
+  'telegram': 'Telegram',
 };
 
 const costesIa = {
@@ -57,7 +66,8 @@ List<List<Object?>> filasConsumo(List<Fila> operaciones,
   Object? n(Object? v) => v is num ? '$v'.replaceAll('.', ',') : v;
   return [
     [
-      'Operación', 'Petición', 'Intento', 'Fecha', 'Persona', 'Función',
+      'Operación', 'Petición', 'Intento', 'Fecha', 'Persona', 'Canal',
+      'Conversación', 'Función',
       'Conexión', 'Proveedor', 'Modelo', 'Tokens de entrada',
       'Tokens de salida', 'Gratuito', 'Estado', 'Estado del coste',
       'Importe facturable (€)', 'Estimación con clave propia (€)',
@@ -71,6 +81,7 @@ List<List<Object?>> filasConsumo(List<Fila> operaciones,
       [
         o['id'], o['peticion'], o['intento'], o['fecha'],
         seguro(o['persona'] ?? 'Servidor'),
+        canalesIa[o['canal']], o['conversacion_id'],
         funcionesIa[o['funcion']],
         o['gestion'] == 'operador' ? 'Del servicio' : 'Propia',
         seguro([proveedoresIa[o['tipo']], o['proveedor']].nonNulls.join(' · ')),

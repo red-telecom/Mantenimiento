@@ -29,6 +29,10 @@ S
 docker compose exec -T db cat /tmp/base.dump < /dev/null > "$tmp/base.dump"
 docker compose exec -T db tar -C /etc/postgresql-custom -cf - . < /dev/null > "$tmp/postgresql-custom.tar"
 cp .env "$tmp/env"
+# Sesión de WhatsApp: con el proceso detenido un instante, para que su base de datos no se copie a medias.
+docker compose pause waha > /dev/null 2>&1 || true
+cp -a volumes/waha "$tmp/waha" || { docker compose unpause waha > /dev/null 2>&1 || true; exit 1; }
+docker compose unpause waha > /dev/null 2>&1 || true
 python3 "$AQUI/ficheros.py" "$BASE/supabase/volumes/storage" > "$tmp/ficheros.txt"
 
 restic cat config > /dev/null 2>&1 || restic init -q

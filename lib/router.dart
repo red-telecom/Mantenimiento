@@ -59,6 +59,8 @@ import 'screens/preventivo/preventivo_screen.dart';
 import 'screens/red/red_screen.dart';
 import 'screens/settings/fichas_screen.dart';
 import 'screens/settings/ia_screen.dart';
+import 'screens/settings/canales_screen.dart';
+import 'screens/comunicaciones/comunicaciones_screen.dart';
 import 'screens/settings/sla_screen.dart';
 import 'screens/work_orders/cuadrillas_screen.dart';
 import 'screens/work_orders/orden_screen.dart';
@@ -497,6 +499,8 @@ class AppRouter {
               selectedIndex = 31;
             } else if (location.startsWith('/items')) {
               selectedIndex = 32;
+            } else if (location.startsWith('/communications')) {
+              selectedIndex = 33;
             } else if (location.startsWith('/customers')) {
               selectedIndex = 4; // Customers
             } else if (location == '/financials' ||
@@ -656,6 +660,12 @@ class AppRouter {
                     key: ValueKey(state.pathParameters['id']),
                     id: state.pathParameters['id']!),
               ),
+            ),
+            GoRoute(
+              path: '/communications',
+              pageBuilder: (context, state) => NoTransitionPage(
+                  child: ComunicacionesScreen(
+                      conversacion: state.uri.queryParameters['c'])),
             ),
             GoRoute(
               path: '/items',
@@ -828,6 +838,11 @@ class AppRouter {
               path: '/settings/ai',
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: IaScreen()),
+            ),
+            GoRoute(
+              path: '/settings/channels',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: CanalesScreen()),
             ),
             GoRoute(
               path: '/settings/sheets',
