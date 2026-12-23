@@ -1,7 +1,7 @@
 # BACKLOG CANÓNICO — Mantenimiento Red / Fibraport
 
-**Versión:** 008 · **Fecha:** 2026-12-23 · **Estado:** plataforma instalada en el VPS definitivo en modo restringido, sin usuarios ni datos reales.  
-**Total:** 63 tareas, 39 P0 y 24 P1. 33 cerradas.  
+**Versión:** 009 · **Fecha:** 2026-12-23 · **Estado:** plataforma instalada en el VPS definitivo en modo restringido, sin usuarios ni datos reales.  
+**Total:** 64 tareas, 39 P0 y 25 P1. 33 cerradas.  
 **Fuentes:** [BLUEPRINT](../BLUEPRINT.md), [roadmap](../roadmap.md), [KB-001](KNOWLEDGE_BASE_001.md), [configuración territorial/SLA](PROJECT_MASTER.md), [ADR-0001](adr/0001-infrastructure.md), [gobierno y DoD](KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md), [ADR-0003: conocimiento del agente](adr/0003-agent-knowledge.md).
 
 ## Registro y seguimiento
@@ -585,6 +585,15 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Aceptación y pruebas:** envío y recepción en ambos canales con contactos vinculados, contexto y trazabilidad común, permisos backend por rol y ámbito, estados de entrega, idempotencia de mensajes y consumos, recuperación ante desconexión, revisión web/móvil, confidencialidad de notas y adjuntos. Conservar aprobación humana de acciones transaccionales y probar revocación, remitentes desconocidos y acceso denegado. CI y recorrido con datos sintéticos en la instalación definitiva.
 - **Riesgo/rollback:** clase SEC/INF/UI; verificar condiciones de uso y privacidad de WAHA/canales, proteger secretos/sesiones y preservar historial al desactivar cada canal o automatización. Sin activación externa ni cuentas reales hasta autorización.
 - **Evidencia / issue / PR:** requisito registrado el 23/12/2026, [issue 104](https://github.com/red-telecom/Mantenimiento/issues/104); pendiente de implementación, pruebas y despliegue. No duplica MR-062.
+
+### MR-064 — Asistente flotante, manual interactivo y centro de ayuda actualizado
+
+- [ ] **P1 · Pendiente de desarrollo** · Dependencias: MR-009, MR-014, MR-051; MR-058–061 para generación IA, no para ayuda local · Función propuesta: Producto/UX/Flutter/Backend/Documentación. · [Issue 106](https://github.com/red-telecom/Mantenimiento/issues/106)
+- **Trabajo:** Asistente flotante de plataforma, distinto del agente de ingeniería, contextual por pantalla y rol, accesible en web/móvil; explica cómo usar funciones, indica rutas autorizadas y ofrece pasos. Manual de usuario interactivo dentro de «Ayuda y acerca de»: índice y buscador transversal, artículos enlazables con pasos, ejemplos sintéticos, modo «Guíame» contextual y cancelable, inicio rápido por perfiles. Un corpus versionado de ayuda/FAQ/guías y novedades para asistente y centro «Ayuda y acerca de», vinculado a la versión realmente publicada; reutilizar proveedores, límites y consumo de IA bajo función específica. Ayuda local funcional sin IA. Actualización de manual y novedades en la misma entrega que cambia funciones visibles.
+- **Candidato de reutilización / diseño:** pantalla `/help`, `HelpAboutScreen`, `BuildInfo`, formulario de comentarios, permisos y administración de IA existentes. No mezclar documentación de producto con conocimiento técnico de la red. Preservar avisos legales y atribuciones.
+- **Aceptación y pruebas:** manual interactivo consultable sin IA, recorridos guiados comprobados sobre controles reales, respuestas y enlaces correctos por módulo/rol, ayuda local sin proveedor, navegación segura y panel flotante sin tapar controles; novedades y versión coinciden con la publicación y excluyen funciones apagadas o no desplegadas. Revisión web/móvil, permisos y fallo cerrado. CI/DoD comprueban actualización de guías y novedades en cambios funcionales, rutas válidas y accesibilidad.
+- **Riesgo/rollback:** clase UI/SEC/DOC; desactivar el asistente sin perder ayuda, conservar historial de contenido; no exponer datos o acciones privilegiadas.
+- **Evidencia / issue / PR:** requisito registrado el 23/12/2026, [issue 106](https://github.com/red-telecom/Mantenimiento/issues/106); pendiente de implementación, pruebas y despliegue.
 
 ### MR-046 — Rendimiento, accesibilidad y regresiones de campo
 
