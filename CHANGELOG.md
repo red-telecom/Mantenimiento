@@ -207,3 +207,4 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Agente de ingeniería por Telegram sobre la biblioteca y los permisos existentes, apagado hasta conectar un bot y autorizarlo (MR-062).
 - Contraseñas: mínimo único de 8 caracteres en el alta, el registro, el cambio de contraseña y el servicio de acceso (antes convivían 12, 8 y 6), por decisión del propietario.
 - Las pantallas abiertas por su enlace o al recargar esperan a que cargue el perfil; antes mostraban «No se ha encontrado ningún espacio de trabajo».
+- El servicio de acceso limita los intentos por dirección de red; antes no frenaba a quien probara contraseñas.
