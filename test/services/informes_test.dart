@@ -43,6 +43,26 @@ void main() {
     expect(t[1][t[0].indexOf('Aviso')], '');
   });
 
+  test('ni saltos de línea ni fórmulas escondidas, y los negativos son números', () {
+    final t = tablaInforme(
+        'materiales',
+        [
+          {
+            'orden': '\n=A1',
+            'articulo': 'x\r\n=HYPERLINK(1)',
+            'aviso': 'uno\ndos',
+            'diferencia': -5.5,
+          }
+        ],
+        (_) => '@nombre');
+    String celda(String c) => t[1][t[0].indexOf(c)];
+    expect(celda('Orden'), "'=A1");
+    expect(celda('Material'), 'x =HYPERLINK(1)');
+    expect(celda('Aviso'), 'uno dos');
+    expect(celda('Diferencia'), '-5,5');
+    expect(celda('Contrata'), "'@nombre");
+  });
+
   test('el consumo no se confunde con una devolución', () {
     expect(nombreMovimiento({'movement_type': 'consumo', 'origen': 'contrata'}),
         'Consumido (material de la contrata)');

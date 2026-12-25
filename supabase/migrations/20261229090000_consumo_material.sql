@@ -90,6 +90,11 @@ begin
         is distinct from ('consumo', p_articulo, p_cantidad, p_vendor, p_cuadrilla, p_orden, p_origen) then
       raise exception 'Ya se registró otro movimiento con esa clave' using errcode = '23514';
     end if;
+    -- Misma cantidad no basta: tienen que ser las mismas unidades.
+    if a.con_serie and p_origen = 'fibraport' and (select array_agg(n.numero order by n.numero) from movimiento_series x join material_series n on n.id = x.serie_id where x.movimiento_id = ya.id)
+        is distinct from (select array_agg(n order by n) from unnest(s) n) then
+      raise exception 'Ya se registró otro movimiento con esa clave' using errcode = '23514';
+    end if;
     return ya.id;
   end if;
   m.workspace_id := p_workspace; m.vendor_id := p_vendor;

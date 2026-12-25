@@ -89,6 +89,8 @@ select pg_temp.igual('ni lo inventa a mano', 'denegado', pg_temp.como(6, $$inser
 select pg_temp.como(1, 'select almacen_mover(pg_temp.u(10), pg_temp.u(102), ''receive'', pg_temp.u(41), pg_temp.u(25), p_series => ''{S1,S2}'')');
 select pg_temp.como(1, 'select material_mover(pg_temp.u(10), pg_temp.u(103), ''entrega'', pg_temp.u(41), null, null, pg_temp.u(20), p_almacen => pg_temp.u(25), p_series => ''{S1,S2}'')');
 select pg_temp.igual('instalar un equipo', '1', pg_temp.consumir(2, 130, 30, 'fibraport', null, 20, 41, '{S1}'));
+select pg_temp.igual('reenviar con las mismas unidades', '1', pg_temp.consumir(2, 130, 30, 'fibraport', null, 20, 41, '{s1}'));
+select pg_temp.igual('la misma clave con otra unidad', 'rechazado', pg_temp.consumir(2, 130, 30, 'fibraport', null, 20, 41, '{S2}'));
 select pg_temp.igual('el mismo equipo no dos veces', 'rechazado', pg_temp.consumir(2, 131, 30, 'fibraport', null, 20, 41, '{S1}'));
 select pg_temp.igual('ni se devuelve', 'rechazado', pg_temp.como(1, 'select material_mover(pg_temp.u(10), pg_temp.u(132), ''devolucion'', pg_temp.u(41), null, null, pg_temp.u(20), p_almacen => pg_temp.u(25), p_series => ''{S1}'')'));
 select pg_temp.igual('anulado, se puede devolver', '1/1', pg_temp.anular(2, 133, 130) || '/' || pg_temp.como(1, 'select material_mover(pg_temp.u(10), pg_temp.u(134), ''devolucion'', pg_temp.u(41), null, null, pg_temp.u(20), p_almacen => pg_temp.u(25), p_series => ''{S1}'')'));
@@ -121,6 +123,18 @@ select pg_temp.igual('un técnico no saca informes', 'denegado', pg_temp.informe
 select pg_temp.igual('la contrata externa tampoco', 'denegado', pg_temp.informe(4, 'trabajos'));
 select pg_temp.igual('anónimo tampoco', 'false', has_function_privilege('anon', 'public.informe(uuid,text,date,date,uuid,uuid)', 'execute')::text);
 select pg_temp.igual('ni consume', 'false', has_function_privilege('anon', 'public.material_consumir(uuid,uuid,uuid,text,uuid,numeric,uuid,uuid,text[],text,timestamptz)', 'execute')::text);
+
+-- El historial de auditoría no lo escribe cualquiera
+create function pg_temp.auditar(quien int, objeto text, autor int default null) returns text language sql as $$
+  select pg_temp.como(quien, format('insert into settings_audit_events(workspace_id, actor_user_id, target_type, target_id, event_type) values (pg_temp.u(10), pg_temp.u(%s), %L, ''x'', ''x'')', coalesce(autor, quien), objeto)) $$;
+grant execute on all functions in schema pg_temp to authenticated;
+select pg_temp.igual('quien administra anota sus cambios', '1/1/1', pg_temp.auditar(6, 'workspace') || '/' || pg_temp.auditar(6, 'workspace_member') || '/' || pg_temp.auditar(6, 'role_template'));
+select pg_temp.igual('un técnico no escribe auditoría', 'denegado', pg_temp.auditar(2, 'workspace_member'));
+select pg_temp.igual('oficina tampoco', 'denegado', pg_temp.auditar(5, 'workspace'));
+select pg_temp.igual('ni el auditor', 'denegado', pg_temp.auditar(7, 'role_template'));
+select pg_temp.igual('ni la contrata externa', 'denegado', pg_temp.auditar(4, 'workspace_member'));
+select pg_temp.igual('ni quien administra inventa registros de otros objetos', 'denegado', pg_temp.auditar(6, 'inventory_stock_movements'));
+select pg_temp.igual('ni en nombre de otra persona', 'denegado', pg_temp.auditar(6, 'workspace', 2));
 
 delete from workspaces where id = pg_temp.u(10);
 select pg_temp.igual('la empresa se puede eliminar entera', '0', (select count(*)::text from inventory_stock_movements where workspace_id = pg_temp.u(10)));

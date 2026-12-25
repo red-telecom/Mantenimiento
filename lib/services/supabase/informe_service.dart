@@ -54,6 +54,13 @@ String _fecha(Object? v) {
 
 String _cantidad(Object? v) => v == null ? '' : cantidadTexto(v as num);
 
+/// Texto seguro para una celda: sin saltos de línea (el CSV no los entrecomilla todos) y sin fórmulas. Los números,
+/// también los negativos, se quedan como están.
+String _celda(String v) {
+  final t = v.replaceAll(RegExp(r'[\r\n]+'), ' ').trim();
+  return RegExp(r'^-?\d+(,\d+)?$').hasMatch(t) ? t : sinFormula(t);
+}
+
 /// Cabecera y filas de un informe, ya en texto. La primera columna identifica la fila.
 /// [nombre] traduce los identificadores de contrata, cuadrilla, zona, tipo y persona.
 List<List<String>> tablaInforme(
@@ -119,6 +126,6 @@ List<List<String>> tablaInforme(
   return [
     [...columnas.keys],
     for (final f in filas)
-      [for (final c in columnas.values) sinFormula(c(f))],
+      [for (final c in columnas.values) _celda(c(f))],
   ];
 }
