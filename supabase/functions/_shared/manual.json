@@ -623,6 +623,10 @@
     {
      "si": "Quieres buscar una incidencia en la lista.",
      "entonces": "Usa «Buscar»; las cerradas y anuladas salen con «Ver terminadas»."
+    },
+    {
+     "si": "Sale «No tienes permiso para ver esta pantalla».",
+     "entonces": "Pide a quien administra la empresa que revise tu rol: hace falta poder ver las órdenes de trabajo."
     }
    ],
    "palabras": [
@@ -2037,6 +2041,10 @@
     {
      "si": "No deja guardar la cantidad.",
      "entonces": "Escríbela sin puntos de millar."
+    },
+    {
+     "si": "Sale «Ya se registró otro movimiento con esa clave».",
+     "entonces": "El envío ya estaba anotado con otras cantidades o series. Cierra el formulario, mira lo anotado y, si falta algo, anótalo de nuevo."
     }
    ],
    "palabras": [
