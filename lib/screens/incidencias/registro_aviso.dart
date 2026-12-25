@@ -15,12 +15,16 @@ typedef _Fichero = ({String nombre, Uint8List datos});
 
 /// Registro asistido de un aviso: a mano, pegando el correo o cargando un .eml. Nada se guarda sin que la persona lo revise.
 /// [apartado] es una entrada de la cuarentena que se está resolviendo, con su [fichero] original.
+/// [propuesta] llega de una conversación, y [alRegistrar] la vincula con el ticket.
 Future<void> registrarAviso(
   BuildContext context,
   AvisoService servicio, {
   required Future<void> Function() luego,
   String? apartado,
   _Fichero? fichero,
+  ({Correo correo, bool esCorreo})? propuesta,
+  String? notaPropuesta,
+  Future<void> Function(String ticket)? alRegistrar,
 }) async {
   final origen = TextEditingController();
   final externo = TextEditingController();
@@ -85,6 +89,10 @@ Future<void> registrarAviso(
     return elegidos;
   }
 
+  if (propuesta != null) {
+    proponer(propuesta.correo);
+    nota = notaPropuesta;
+  }
   if (fichero != null) {
     original = null;
     await cargar(fichero, apartadoYa: true);
@@ -97,9 +105,11 @@ Future<void> registrarAviso(
     titulo: 'Registrar un ticket',
     boton: 'Registrar',
     campos: (_, refrescar) => [
-      const Text(
-          'Pega el aviso tal como llegó o carga el correo (.eml). Si ya estaba registrado no se duplica, y si ha cambiado se guarda como otra versión.'),
+      Text(propuesta == null
+          ? 'Pega el aviso tal como llegó o carga el correo (.eml). Si ya estaba registrado no se duplica, y si ha cambiado se guarda como otra versión.'
+          : 'Revisa los campos y escribe el identificador del operador si el aviso lo trae. Registrar dos veces el mismo mensaje no lo duplica.'),
       Wrap(spacing: 8, runSpacing: 8, children: [
+        if (propuesta == null)
         OutlinedButton.icon(
             icon: const Icon(Icons.upload_file_outlined),
             label: const Text('Cargar correo'),
@@ -108,7 +118,7 @@ Future<void> registrarAviso(
               if (f.isNotEmpty) await cargar(f.first);
               refrescar(() {});
             }),
-        if (original == null)
+        if (original == null && propuesta == null)
         OutlinedButton.icon(
             icon: const Icon(Icons.auto_fix_high_outlined),
             label: const Text('Proponer campos'),
@@ -147,7 +157,7 @@ Future<void> registrarAviso(
           idExterno: oNulo(externo),
           asunto: asunto.text.trim(),
           contenido: contenido.text,
-          canal: c == null ? 'manual' : 'correo',
+          canal: c == null || propuesta?.esCorreo == false ? 'manual' : 'correo',
           cabeceras: {
             if (c != null && c.remitente.isNotEmpty) 'remitente': c.remitente,
             if (c?.messageId != null) 'message_id': c!.messageId,
@@ -156,6 +166,7 @@ Future<void> registrarAviso(
         );
         ticket = r.ticket;
         resultado = r.resultado;
+        await alRegistrar?.call(ticket);
         for (final f in [
           if (original != null) original!,
           ...?c?.adjuntos,

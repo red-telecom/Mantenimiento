@@ -3077,6 +3077,61 @@
    ]
   },
   {
+   "id": "crear-ticket-desde-conversacion",
+   "titulo": "Crear un ticket desde una conversación",
+   "modulo": "comunicaciones",
+   "ruta": "/communications",
+   "permiso": [
+    "communications",
+    "write"
+   ],
+   "perfiles": [
+    "coordinacion",
+    "ingenieria"
+   ],
+   "para": "Registrar como ticket el aviso que ha llegado por WhatsApp, Telegram o correo, sin copiarlo a mano.",
+   "avisos": [
+    "Se propone el último mensaje recibido: revisa los campos antes de registrar. El identificador del operador solo lo escribes tú.",
+    "Los ficheros del mensaje se quedan en la conversación, que queda vinculada al ticket."
+   ],
+   "problemas": [
+    {
+     "si": "«Este ticket ya estaba registrado»",
+     "entonces": "Ese mensaje ya se había registrado: no se duplica y la conversación queda vinculada."
+    },
+    {
+     "si": "Aparece «Sin permiso» al registrar",
+     "entonces": "Hace falta permiso para gestionar incidencias. Pide a coordinación que lo registre."
+    }
+   ],
+   "palabras": [
+    "ticket",
+    "aviso",
+    "alta",
+    "correo"
+   ],
+   "relacionados": [
+    "registrar-ticket-operador",
+    "vincular-conversacion-incidencia"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre Comunicaciones y elige la conversación.",
+     "ruta": "/communications"
+    },
+    {
+     "texto": "Si no ves el panel de la derecha, pulsa «Ficha del contacto»."
+    },
+    {
+     "texto": "En «Tickets, incidencias y órdenes», pulsa «Crear ticket desde esta conversación».",
+     "control": "Crear ticket desde esta conversación"
+    },
+    {
+     "texto": "Revisa origen, identificador, asunto y contenido, y pulsa «Registrar»."
+    }
+   ]
+  },
+  {
    "id": "usar-plantillas",
    "titulo": "Usar y crear plantillas de respuesta",
    "modulo": "comunicaciones",

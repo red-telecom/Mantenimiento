@@ -88,6 +88,22 @@ Correo leerPegado(String pegado) {
   );
 }
 
+/// El mensaje de una conversación como punto de partida de un aviso. El identificador del operador no se deduce:
+/// lo escribe la persona. El del mensaje hace que registrarlo otra vez no duplique, y el de un correo coincide con su .eml.
+({Correo correo, bool esCorreo}) avisoDeMensaje(Map<String, dynamic> m) {
+  final c = m['correo'] as Map?;
+  return (
+    correo: Correo(
+      asunto: c?['asunto'] as String? ?? '',
+      remitente: c?['de'] as String? ?? '',
+      fecha: DateTime.tryParse(m['creado_en'] as String? ?? ''),
+      messageId: c?['mensaje_id'] as String? ?? 'com:${m['id']}',
+      texto: m['texto'] as String? ?? '',
+    ),
+    esCorreo: m['canal'] == 'correo',
+  );
+}
+
 /// Campos propuestos para el alta del aviso.
 ({String origen, String asunto, String contenido}) proponerAviso(Correo c) {
   final dominio = RegExp(r'@([A-Za-z0-9.-]+)').firstMatch(c.remitente)?[1];

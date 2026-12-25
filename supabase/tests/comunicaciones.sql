@@ -253,5 +253,12 @@ select pg_temp.igual('otra empresa no enlaza', 'denegado', pg_temp.como(3, forma
 select pg_temp.igual('un tipo inventado, tampoco', 'denegado', pg_temp.como(4, format('select com_vincular(%L, ''otro'', pg_temp.u(62))', :'e')));
 select pg_temp.como(4, format('select com_vincular(%L, ''ticket'', pg_temp.u(62), true)', :'e')) \gset x
 select pg_temp.igual('se quita el vínculo', '0', (select count(*)::text from com_vinculos where conversacion_id = :'e'));
+-- Crear el ticket desde la conversación: el alta de MR-024 y el vínculo. Repetirlo no duplica nada.
+do $$ begin for n in 1..2 loop
+  perform pg_temp.como(4, format('select com_vincular(%L, ''ticket'', (select ticket_id from aviso_registrar(pg_temp.u(10), ''operador.example'', null, ''Sin luz'', %L, ''manual'', ''{"message_id": "com:1"}'')))',
+    (select id from com_conversaciones where workspace_id = pg_temp.u(10) order by creado_en limit 1), 'texto ' || n));
+end loop; end $$;
+select pg_temp.igual('un ticket y un vínculo aunque se repita', '1 1', (select count(*) from tickets where asunto = 'Sin luz') || ' ' || (select count(*) from com_vinculos x join tickets t on t.id = x.ticket_id where t.asunto = 'Sin luz'));
+
 \echo 'comunicaciones: correcto'
 rollback;
