@@ -32,6 +32,7 @@ create function pg_temp.parte(n int, clave int, valor text, visto timestamptz de
     jsonb_build_object('ficha', (select id from orden_fichas where work_order_id = pg_temp.u(50)), 'respuestas', jsonb_build_object('h', valor), 'entregar', true,
       'visto', coalesce(visto, (select guardada_en from orden_fichas where work_order_id = pg_temp.u(50)))))) $$;
 create function pg_temp.revision() returns text language sql as $$ select estado from orden_revisiones where work_order_id = pg_temp.u(50) $$;
+create function pg_temp.marca() returns timestamptz language sql as $$ select actualizada_en from orden_revisiones where work_order_id = pg_temp.u(50) $$;
 create function pg_temp.ficha() returns uuid language sql as $$ select id from orden_fichas where work_order_id = pg_temp.u(50) $$;
 
 select set_config('request.jwt.claims', json_build_object('sub', pg_temp.u(1), 'role', 'authenticated')::text, true);
@@ -47,7 +48,7 @@ select pg_temp.igual('el técnico entrega', '1', pg_temp.parte(2, 100, 'Empalme'
 update work_orders set status = 'in_progress' where id = pg_temp.u(50);
 update work_orders set status = 'completed' where id = pg_temp.u(50);
 select pg_temp.igual('al terminar entra en la cola', 'pendiente', pg_temp.revision());
-select pg_temp.igual('el técnico no aprueba', 'denegado', pg_temp.como(2, format('select revision_aprobar(%L)', pg_temp.u(50))));
+select pg_temp.igual('el técnico no aprueba', 'denegado', pg_temp.como(2, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
 select pg_temp.igual('ni devuelve', 'denegado', pg_temp.como(2, format('select revision_devolver(%L, array[%L]::uuid[], ''x'')', pg_temp.u(50), pg_temp.ficha())));
 select pg_temp.igual('ni corrige', 'denegado', pg_temp.como(2, format('select revision_corregir(%L, ''{"h":"x"}'', ''x'')', pg_temp.ficha())));
 select pg_temp.igual('ni toca el estado', 'denegado', pg_temp.como(1, 'update orden_revisiones set estado = ''aprobada'''));
@@ -55,22 +56,41 @@ select pg_temp.igual('el historial no se borra', 'denegado', pg_temp.como(1, 'de
 select pg_temp.igual('devolver pide motivo', 'Indica el motivo', pg_temp.como(1, format('select revision_devolver(%L, array[%L]::uuid[], '' '')', pg_temp.u(50), pg_temp.ficha())));
 select pg_temp.igual('se devuelve la orden terminada', '1', pg_temp.como(1, format('select revision_devolver(%L, array[%L]::uuid[], ''Falta detalle'')', pg_temp.u(50), pg_temp.ficha())));
 select pg_temp.igual('queda devuelta', 'devuelta', pg_temp.revision());
-select pg_temp.igual('no se aprueba lo devuelto', 'Solo se aprueba una orden pendiente de revisión', pg_temp.como(1, format('select revision_aprobar(%L)', pg_temp.u(50))));
+select pg_temp.igual('no se aprueba lo devuelto', 'Solo se aprueba una orden pendiente de revisión', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
 select pg_temp.igual('otro técnico no corrige', 'denegado', pg_temp.parte(3, 101, 'ajeno'));
 select pg_temp.igual('el asignado corrige con la orden terminada', '1', pg_temp.parte(2, 102, 'Empalme en la caja 3'));
 select pg_temp.igual('vuelve a la cola', 'pendiente', pg_temp.revision());
 select pg_temp.igual('reentregada ya no se cambia', 'La orden ya no admite cambios en sus fichas', pg_temp.parte(2, 103, 'otra'));
 select pg_temp.igual('una corrección atrasada no pisa', 'La ficha «Parte sintético» ha cambiado mientras tanto', pg_temp.como(1, format('select revision_corregir(%L, ''{"h":"z"}'', ''ortografía'', now() - interval ''1 day'')', pg_temp.ficha())));
+create temp table visto as select pg_temp.marca() as en;
 select pg_temp.igual('la oficina corrige', '1', pg_temp.como(1, format('select revision_corregir(%L, ''{"h":"Empalme en caja 3"}'', ''ortografía'', %L)', pg_temp.ficha(), (select guardada_en from orden_fichas where work_order_id = pg_temp.u(50)))));
 select pg_temp.igual('se conservan las versiones', 'Empalme|Empalme en la caja 3|Empalme en caja 3',
   (select string_agg(respuestas->>'h', '|' order by id) from orden_ficha_historial where orden_ficha_id = pg_temp.ficha() and accion in ('entregada', 'corregida') and (accion = 'corregida' or autor_id = pg_temp.u(2))));
 select pg_temp.igual('la orden sigue terminada', 'completed', (select status from work_orders where id = pg_temp.u(50)));
-select pg_temp.igual('se aprueba', '1', pg_temp.como(1, format('select revision_aprobar(%L)', pg_temp.u(50))));
+select pg_temp.igual('no se aprueba lo que ha cambiado desde que se leyó', 'La orden ha cambiado desde que la leíste. Actualiza y revísala de nuevo', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), (select en from visto))));
+update visto set en = pg_temp.marca();
+insert into orden_notas(id, workspace_id, work_order_id, texto, momento, autor_id) values (pg_temp.u(60), pg_temp.u(10), pg_temp.u(50), 'Nota que llega tarde', now(), pg_temp.u(2));
+select pg_temp.igual('ni si ha llegado una nota', 'La orden ha cambiado desde que la leíste. Actualiza y revísala de nuevo', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), (select en from visto))));
+select pg_temp.igual('se aprueba', '1', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
 select pg_temp.igual('aprobada no se devuelve', 'La orden ya está aprobada. Reábrela primero', pg_temp.como(1, format('select revision_devolver(%L, array[%L]::uuid[], ''x'')', pg_temp.u(50), pg_temp.ficha())));
 select pg_temp.igual('ni la devuelve la ficha suelta', 'Solo se devuelve una ficha entregada de una orden abierta', pg_temp.como(1, format('select ficha_devolver(%L, ''x'')', pg_temp.ficha())));
 select pg_temp.igual('se reabre con motivo', '1', pg_temp.como(1, format('select revision_reabrir(%L, ''Reclamación'')', pg_temp.u(50))));
 select pg_temp.igual('historial completo', 'recibida,devuelta,entregada,corregida,aprobada,reabierta', (select string_agg(accion, ',' order by id) from orden_revision_historial where work_order_id = pg_temp.u(50)));
+select pg_temp.igual('se vuelve a aprobar', '1', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
+update work_orders set status = 'in_progress' where id = pg_temp.u(50);
+select pg_temp.igual('reabrir la orden quita la aprobación', 'pendiente', pg_temp.revision());
+select pg_temp.igual('sin terminar no se aprueba', 'La orden no está terminada', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
+update work_orders set status = 'completed' where id = pg_temp.u(50);
+select pg_temp.igual('terminada otra vez, pendiente', 'pendiente', pg_temp.revision());
+select pg_temp.igual('y el historial sigue', 'recibida,devuelta,entregada,corregida,aprobada,reabierta,aprobada,reabierta,recibida', (select string_agg(accion, ',' order by id) from orden_revision_historial where work_order_id = pg_temp.u(50)));
+do $$ begin
+  delete from work_orders where id = pg_temp.u(50);
+  raise exception 'FALLO se ha borrado una orden con historial de revisión';
+exception when foreign_key_violation then raise notice 'bien: una orden con historial de revisión no se borra';
+end $$;
 select pg_temp.igual('el técnico ve la revisión de su orden', '1', pg_temp.como(2, 'select count(*) from orden_revisiones'));
 select pg_temp.igual('otro técnico no', '0', pg_temp.como(3, 'select count(*) from orden_revisiones'));
+delete from workspaces where id = pg_temp.u(10);
+select pg_temp.igual('borrar la empresa sigue limpiando', '0', (select count(*)::text from orden_revision_historial where workspace_id = pg_temp.u(10)));
 \echo 'parte y revisión: correcto'
 rollback;

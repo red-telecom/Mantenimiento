@@ -64,4 +64,22 @@ aG9sYQ==
     expect((c.asunto, c.texto, c.fecha), ('Corte', 'No hay servicio.', null));
     expect(leerPegado('Solo el texto del aviso').texto, 'Solo el texto del aviso');
   });
+
+  // Un correo ajeno no puede congelar la interfaz: con parseo cuadrático estos no acaban a tiempo.
+  test('HTML hostil se lee en tiempo lineal', () {
+    for (final cuerpo in ['<' * 300000, '<style>' * 100000]) {
+      final reloj = Stopwatch()..start();
+      leerEml(bytes('Subject: x\nContent-Type: text/html\n\n$cuerpo'));
+      expect(reloj.elapsed, lessThan(const Duration(seconds: 5)));
+    }
+  }, timeout: const Timeout(Duration(seconds: 20)));
+
+  test('cabeceras plegadas o pegadas enormes', () {
+    final reloj = Stopwatch()..start();
+    final c = leerEml(bytes('Subject: x\n' + ' mas\n' * 200000 + '\ncuerpo'));
+    expect(c.asunto.length, lessThan(20000));
+    expect(c.texto, 'cuerpo');
+    leerPegado('a ' * 100000);
+    expect(reloj.elapsed, lessThan(const Duration(seconds: 5)));
+  }, timeout: const Timeout(Duration(seconds: 20)));
 }
