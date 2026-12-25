@@ -120,7 +120,9 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
         SizeTransition(
           sizeFactor: _heightAnimation,
           axisAlignment: -1,
-          child: Material(
+          child: Semantics(
+            liveRegion: _isOffline,
+            child: Material(
             color: Colors.transparent,
             child: Container(
               width: double.infinity,
@@ -147,6 +149,7 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
                 ],
               ),
             ),
+          ),
           ),
         ),
         Expanded(child: widget.child),

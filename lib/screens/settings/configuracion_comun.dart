@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -73,6 +76,35 @@ Future<bool> confirmarBorrado(BuildContext context, String nombre) async =>
     ) ??
     false;
 
+/// Si se ha usado el formulario, para no cerrarlo sin preguntar. Se calcula al intentar cerrar.
+class _Cambiado implements ValueListenable<bool> {
+  final cuerpo = GlobalKey();
+  bool tocado = false;
+  String? inicial;
+
+  String get escrito {
+    final textos = <String>[];
+    void mira(Element e) {
+      final w = e.widget;
+      if (w is EditableText) textos.add(w.controller.text);
+      e.visitChildren(mira);
+    }
+
+    cuerpo.currentContext?.visitChildElements(mira);
+    return textos.join('\u0000');
+  }
+
+  // shortcut: un cambio hecho solo con un lector de pantalla en una casilla o lista no cuenta; si ocurre, avisar desde cada control.
+  @override
+  bool get value => tocado || (inicial != null && escrito != inicial);
+
+  @override
+  void addListener(VoidCallback listener) {}
+
+  @override
+  void removeListener(VoidCallback listener) {}
+}
+
 /// Ventana de formulario. [enviar] devuelve un aviso si algo no es válido, o nulo si se ha guardado.
 Future<void> mostrarFormulario(
   BuildContext context, {
@@ -85,34 +117,64 @@ Future<void> mostrarFormulario(
 }) {
   String? aviso;
   var ocupado = false;
+  final cambiado = _Cambiado();
+  Offset? pulsado;
+  WidgetsBinding.instance.addPostFrameCallback((_) =>
+      WidgetsBinding.instance.addPostFrameCallback(
+          (_) => cambiado.inicial = cambiado.escrito));
   return showFormPopup<void>(
     context,
     icon: icono,
     title: titulo,
     width: 520,
+    dirty: cambiado,
     builder: (contexto, desplazamiento) => StatefulBuilder(
       builder: (contexto, refrescar) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(
-            child: SingleChildScrollView(
-              controller: desplazamiento,
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final c in campos(contexto, refrescar))
-                    Padding(
-                        padding: const EdgeInsets.only(bottom: 16), child: c),
-                  if (aviso != null)
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(aviso!,
-                          style: TextStyle(
-                              color: Theme.of(contexto).colorScheme.error)),
-                    ),
-                ],
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onKeyEvent: (_, tecla) {
+                if (tecla.logicalKey == LogicalKeyboardKey.enter ||
+                    tecla.logicalKey == LogicalKeyboardKey.space) {
+                  cambiado.tocado = true;
+                }
+                return KeyEventResult.ignored;
+              },
+              // Tocar un control cuenta; desplazar la ventana, no.
+              child: Listener(
+                onPointerDown: (p) => pulsado = p.position,
+                onPointerUp: (p) {
+                  if (pulsado != null &&
+                      (p.position - pulsado!).distance < kTouchSlop) {
+                    cambiado.tocado = true;
+                  }
+                },
+                child: SingleChildScrollView(
+                  key: cambiado.cuerpo,
+                  controller: desplazamiento,
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final c in campos(contexto, refrescar))
+                        Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: c),
+                      if (aviso != null)
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(aviso!,
+                              style: TextStyle(
+                                  color:
+                                      Theme.of(contexto).colorScheme.error)),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -130,11 +192,11 @@ Future<void> mostrarFormulario(
               } catch (e) {
                 resultado = mensajeDeRechazo(e, 'guardar los cambios');
               }
-              if (!contexto.mounted) return;
               if (resultado == null) {
-                Navigator.pop(contexto);
+                // Aunque se cerrara mientras se enviaba, hay que enseñar lo guardado.
+                if (contexto.mounted) Navigator.pop(contexto);
                 await luego();
-              } else {
+              } else if (contexto.mounted) {
                 refrescar(() {
                   aviso = resultado;
                   ocupado = false;

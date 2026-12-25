@@ -412,17 +412,18 @@
      "texto": "Al recuperar la red, mira el aviso de arriba: tiene que poner «Todo enviado»."
     },
     {
-     "texto": "Si pone «Por enviar» o «Cambios que revisar», pulsa «Ver»."
+     "texto": "Si pone «Por enviar» o «Cambios que revisar», pulsa «Ver»: cada cambio dice de qué orden es y lo que anotaste."
     },
     {
      "texto": "Pulsa «Enviar ahora»; en un cambio rechazado, abre «Opciones» y elige «Reintentar» o «Descartar»."
     }
    ],
    "avisos": [
-    "«Descartar» borra el cambio del teléfono sin enviarlo y no se puede recuperar.",
+    "«Descartar» borra el cambio del teléfono sin enviarlo y no se puede recuperar. Antes, copia lo que anotaste si lo vas a repetir.",
     "Tras tres días sin actualizar, las órdenes guardadas dejan de mostrarse hasta que haya cobertura; lo pendiente se conserva.",
     "En la versión web, las fotos necesitan cobertura.",
-    "Al cerrar sesión se borran las órdenes guardadas; lo pendiente espera a que vuelvas a entrar."
+    "Al cerrar sesión se borran las órdenes guardadas; lo pendiente espera a que vuelvas a entrar.",
+ "Si cierras un formulario en el que ya has tocado o escrito algo, se pregunta antes de descartarlo."
    ],
    "problemas": [
     {

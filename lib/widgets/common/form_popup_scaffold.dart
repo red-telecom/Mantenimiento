@@ -47,6 +47,8 @@ Future<T?> showFormPopup<T>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      // Arrastrar la ventana hacia abajo la cerraría sin pasar por la protección de cambios.
+      enableDrag: dirty == null,
       builder: (ctx) => _FormPopupSheet(
         icon: icon,
         title: title,
@@ -58,7 +60,6 @@ Future<T?> showFormPopup<T>(
   }
   return showDialog<T>(
     context: context,
-    barrierDismissible: dirty == null,
     builder: (ctx) => _FormPopupDialog(
       icon: icon,
       title: title,

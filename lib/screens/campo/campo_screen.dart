@@ -152,11 +152,17 @@ class _CampoScreenState extends State<CampoScreen> {
                             ? Icons.schedule
                             : Icons.error_outline,
                         color: o['error'] == null ? null : AppColors.error),
-                    title: Text(
-                        '${_tiposOperacion[o['tipo']]} · ${fechaHora(fechaDe(o['momento'])!)}'),
+                    title: Text([
+                      _tiposOperacion[o['tipo']],
+                      if (o['numero'] != null) o['numero'],
+                      fechaHora(fechaDe(o['momento'])!),
+                    ].join(' · ')),
                     subtitle: Text([
-                      if ((o['datos'] as Map)['texto'] != null)
-                        o['datos']['texto'],
+                      ...detalleDeOperacion(
+                          o,
+                          _cola.ordenes
+                              .where((x) => x['id'] == o['orden'])
+                              .firstOrNull),
                       if (o['error'] != null) o['error'],
                     ].join('\n')),
                     trailing: PopupMenuButton<bool>(
@@ -569,9 +575,13 @@ class _CampoScreenState extends State<CampoScreen> {
                     ? _ficha(orden)
                     : Center(
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          Text(_cola.enviando
-                              ? 'Cargando…'
-                              : 'Esta orden ya no está entre las tuyas.'),
+                          Text(
+                              _cola.enviando
+                                  ? 'Cargando…'
+                                  : _cola.caducada
+                                      ? 'Hace más de tres días que no se actualiza. Busca cobertura para volver a verla.'
+                                      : 'Esta orden ya no está entre las tuyas.',
+                              textAlign: TextAlign.center),
                           TextButton(
                               onPressed: () => context.go('/field'),
                               child: const Text('Volver a mi trabajo')),

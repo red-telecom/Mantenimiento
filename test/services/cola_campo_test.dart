@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:taskfleet_ops/services/campo/cola_campo.dart';
 import 'package:taskfleet_ops/services/supabase/ficha_service.dart';
+import 'package:taskfleet_ops/services/supabase/preventivo_service.dart';
 
 class ServidorFalso implements ServidorCampo {
   bool red = true;
@@ -15,6 +16,7 @@ class ServidorFalso implements ServidorCampo {
   final rechazos = <String, String>{}; // tipo → código
   bool pierdeRespuesta = false;
   String estado = 'issued';
+  final empresas = <String>[];
 
   @override
   Future<List<Map<String, dynamic>>> ordenes(String empresa, String usuario) async {
@@ -45,6 +47,7 @@ class ServidorFalso implements ServidorCampo {
   Future<void> enviar(String empresa, Map<String, dynamic> op, Uint8List? foto) async {
     if (!red) throw const SocketException('sin red');
     intentos.add(op['clave']);
+    empresas.add(empresa);
     final codigo = rechazos[op['tipo']];
     if (codigo != null) throw PostgrestException(message: 'La orden ha cambiado', code: codigo);
     aplicadas[op['clave']] = op;
@@ -188,6 +191,41 @@ void main() {
     expect(textoRespuesta(const {}, false), 'No');
     expect(datoQueFalta([pot], {'pot': ''}), 'Potencia');
     expect(datoQueFalta([pot], {'pot': 0}), isNull);
+  });
+
+  test('lo hecho en una empresa se envía a esa empresa y dice de qué orden es', () async {
+    final c = await abre();
+    await c.sincronizar(empresa: 'e');
+    servidor.red = false;
+    await c.anotar('o1', 'nota', {'texto': 'x'});
+    await c.sincronizar(empresa: 'otra');
+    expect(c.operaciones.single['numero'], 'OT-1');
+    servidor.red = true;
+    await c.sincronizar();
+    expect(servidor.empresas, ['e']);
+  });
+
+  test('una sesión caducada no convierte el cambio en rechazado', () {
+    expect(motivoDeRechazo(const PostgrestException(message: 'permission denied for function campo_aplicar', code: '42501')), isNull);
+    expect(motivoDeRechazo(const StorageException('"exp" claim timestamp check failed', statusCode: '403')), isNull);
+    expect(motivoDeRechazo(const StorageException('new row violates row-level security policy', statusCode: '403')), isNotNull);
+  });
+
+  test('antes de descartar se puede leer lo que se anotó', () {
+    final orden = <String, dynamic>{
+      'orden_fichas': [
+        {'id': 'f1', 'nombre': 'Medidas', 'campos': [{'clave': 'pot', 'texto': 'Potencia', 'unidad': 'dBm'}]}
+      ],
+      'visitas_preventivas': {
+        'visita_puntos': [{'id': 'p1', 'texto': 'Cierre de la caja'}]
+      },
+    };
+    expect(detalleDeOperacion({'tipo': 'punto', 'datos': {'punto': 'p1', 'resultado': 'anomalia', 'observacion': 'rota'}}, orden),
+        ['Cierre de la caja', resultadosPunto['anomalia'], 'rota']);
+    expect(detalleDeOperacion({'tipo': 'ficha', 'datos': {'ficha': 'f1', 'respuestas': {'pot': -18.5}}}, orden),
+        ['Medidas', 'Potencia: -18,5 dBm']);
+    // Aunque la orden ya no esté guardada.
+    expect(detalleDeOperacion({'tipo': 'ficha', 'datos': {'ficha': 'f1', 'respuestas': {'pot': 3}}}, null), ['pot: 3']);
   });
 
   test('un punto respondido se ve al momento', () {
