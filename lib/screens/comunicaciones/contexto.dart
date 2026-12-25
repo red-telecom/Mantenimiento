@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../models/work_order.dart';
+import '../../services/avisos/correo_eml.dart';
+import '../../services/supabase/aviso_service.dart';
 import '../../services/supabase/comunicacion_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
 import '../../widgets/forms/stacked_field.dart';
+import '../incidencias/registro_aviso.dart';
 import '../settings/configuracion_comun.dart';
 import 'piezas.dart';
 
@@ -184,6 +187,39 @@ class ContextoConversacion extends StatelessWidget {
     }
   }
 
+  /// El alta es la de Incidencias (MR-024), con el último mensaje recibido como propuesta.
+  Future<void> _crearTicket(BuildContext context) async {
+    var mensajes = const <Fila>[];
+    if (!await aplicarCambio(context,
+            () async => mensajes = await servicio.hilo(_id), 'leer la conversación',
+            luego: () async {}) ||
+        !context.mounted) {
+      return;
+    }
+    final m = mensajes.where((x) => x['direccion'] == 'entrante').lastOrNull;
+    if (m == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('No hay ningún mensaje recibido del que partir.')));
+      return;
+    }
+    final tickets = [
+      for (final v in hijas(ficha, 'vinculos'))
+        if (v['tipo'] == 'ticket') v['numero']
+    ];
+    await registrarAviso(
+      context,
+      AvisoService(servicio.empresa),
+      propuesta: avisoDeMensaje(m),
+      notaPropuesta: [
+        'Propuesta tomada del último mensaje recibido (${fechaHora(fechaDe(m['creado_en'])!)}).',
+        if (tickets.isNotEmpty)
+          'Esta conversación ya está vinculada a ${tickets.join(', ')}: registra otro solo si es un aviso distinto.',
+      ].join(' '),
+      alRegistrar: (ticket) => servicio.vincular(_id, 'ticket', ticket),
+      luego: luego,
+    );
+  }
+
   Future<void> _revocar(BuildContext context, Fila identidad) async {
     final seguro = await showDialog<bool>(
       context: context,
@@ -306,6 +342,14 @@ class ContextoConversacion extends StatelessWidget {
                           'quitar el vínculo',
                           luego: luego)
                       : null),
+            if (_escribe)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                    icon: const Icon(Icons.post_add),
+                    label: const Text('Crear ticket desde esta conversación'),
+                    onPressed: () => _crearTicket(context)),
+              ),
           ],
           accion: _escribe
               ? IconButton(
