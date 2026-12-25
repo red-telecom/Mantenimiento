@@ -17,6 +17,19 @@ Patrones de referencia, tomados del módulo de IA y de sus piezas comunes (`conf
 | Planificación (coordinación) | Guardia o ausencia eliminada de un toque | Corregido: confirmación |
 | Todas | El aviso de «Sin conexión» no se anunciaba | Corregido |
 
+## Segunda pasada (25/12/2026, tras integrar avisos, parte y revisión, material e informes)
+
+Misma evidencia: lectura del código y CI. Comunicaciones queda fuera: se estaba cambiando en paralelo.
+
+| Recorrido (rol) | Hallazgo | Estado |
+|---|---|---|
+| Fichas de incidencia y de orden, lista de incidencias | «Sin permiso» y «sin empresa» se mostraban como un fallo con «Reintentar» o como «no existe» | Corregido: usan `cuerpoCargado` |
+| Revisión de oficina (coordinación) | Al cambiar deprisa de estado, podía quedar la cola del anterior | Corregido |
+| Informes (coordinación) | Volver a «Elige un informe» mientras cargaba dejaba la rueda girando; el error no se anunciaba | Corregido |
+| Almacén (entrada, traslado, recuento, entrega, devolución) | Reenviar con la misma clave y otras series, u otro recuento, devolvía éxito sin anotar nada | Corregido (`supabase/tests/almacenes.sql`) |
+| Recorrido de CI de las guías | Fallos intermitentes en «crear-cliente» y «personalizar-panel»: con el equipo cargado un clic vencía ya entregado y se repetía, saltando un paso | Corregido: un solo envío y se espera el resultado |
+| Registro de avisos, parte y material por orden | Revisados sin defectos que corregir | — |
+
 ## Pendiente
 
 - Android puede cerrar la aplicación mientras la cámara está abierta y esa foto se pierde (`retrieveLostData` sin tratar). Necesita teléfono real.
@@ -25,8 +38,9 @@ Patrones de referencia, tomados del módulo de IA y de sus piezas comunes (`conf
 - Cerrar sesión con cambios pendientes no avisa (se conservan para la misma persona).
 - Volver de una ficha a su lista pierde búsqueda y filtros (navegación con `go`).
 - Órdenes de trabajo no tiene buscador.
-- Las fichas de incidencia y de orden no distinguen «sin permiso» como `cuerpoCargado` (segunda pasada, al integrar el circuito operativo).
-- Pantallas nuevas de avisos/parte/revisión, materiales, informes y comunicaciones: sin auditar hasta que estén integradas.
+- Comunicaciones: sin auditar.
+- Los recuentos anotados antes de la migración `20261231090000` no guardaron lo enviado: su reenvío se acepta como antes.
+- El botón flotante de ayuda puede tapar el final de las fichas largas en el móvil (la revisión ya deja margen).
 - Móvil real, lector de pantalla y volumen real (MR-046); firma de Android y prueba en teléfono (MR-041).
 
 Ayuda: el botón flotante, el manual y «Guíame» ya se prueban en `test/services/manual_test.dart` y en el recorrido con sesión de la CI.

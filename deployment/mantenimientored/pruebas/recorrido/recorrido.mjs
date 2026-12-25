@@ -158,6 +158,11 @@ const manual = JSON.parse(readFileSync('../../../../supabase/functions/_shared/m
 async function guias(parte, partes) {
   const s = await sesion(`guias ${parte}`, { width: 1440, height: 900 }, CORREO);
   const boton = (name) => s.pagina.getByRole('button', { name, exact: true });
+  // Un solo envío por pulsación. Con el equipo cargado, `click()` vence después de haber entregado el clic; repetirlo
+  // hacía avanzar la guía dos pasos y «no se veía» el control del paso que se creía estar.
+  const pulsa = (l) => l.dispatchEvent('click', {}, { timeout: 30000 });
+  // Se espera a ver el resultado, no un tiempo fijo.
+  const hasta = async (hay) => { for (const fin = Date.now() + 20000; Date.now() < fin; await s.pagina.waitForTimeout(300)) if (await hay()) return true; return false; };
   const guarda = /^(Crear|Añadir contacto|Crear contrata|Crear cliente|Guardar.*|Registrar|Enviar.*|Publicar|Cargar|Entregar|Dar entrada|Descargar|Exportar CSV|Ejecutar|Actualizar|Activa|Autorizada.*)$/;
   let vistos = 0; const sinVer = [];
   for (const a of manual.articulos.filter((_, i) => i % partes === parte)) {
@@ -166,7 +171,8 @@ async function guias(parte, partes) {
       await s.abre(`/help?a=${a.id}`);
       // Si la guía anterior ha dejado una ventana abierta, se empieza de cero.
       await boton('Guíame').first().click({ timeout: 4000 }).catch(async () => { await s.entraPor(`/help?a=${a.id}`); await boton('Guíame').first().click({ timeout: 8000 }); });
-      await s.pagina.waitForTimeout(700);
+      const enPaso = (n) => hasta(async () => (await s.texto()).some((t) => t.endsWith(`· ${n} de ${a.pasos.length}`)));
+      if (!await enPaso(1)) fallos.push(`guía ${a.id} · no se abre`);
       for (const [i, p] of a.pasos.entries()) {
         const antes = a.pasos[i - 1];
         // Lo que sigue a guardar, a elegir un fichero o a un paso sin control depende de datos que aquí no se crean.
@@ -174,11 +180,9 @@ async function guias(parte, partes) {
           sinVer.push(...a.pasos.slice(i).filter((x) => x.control).map((x) => `${a.id}: ${x.control}`)); break;
         }
         const ir = s.pagina.getByRole('button', { name: /^Ir a / }).last();
-        if (await ir.count()) { await ir.click(); await s.pagina.waitForTimeout(1800); }
+        if (await ir.count()) { await pulsa(ir); await s.pagina.waitForTimeout(1800); }
         if (p.control) {
-          await s.pagina.waitForTimeout(900);
-          if (!await boton('Llévame al control').count()) await s.pagina.waitForTimeout(4500);
-          if (!await boton('Llévame al control').count()) {
+          if (!await hasta(async () => await boton('Llévame al control').count() > 0)) {
             fallos.push(`guía ${a.id} · paso ${i + 1}: no se ve «${p.control}»`);
             await s.pagina.screenshot({ path: `salida/guia-${a.id}-${i + 1}.png` });
             break;
@@ -190,15 +194,18 @@ async function guias(parte, partes) {
             // Primero el nombre exacto (o con su recuento); después, el de una tarjeta que además lleva subtítulo.
             for (const [papel, resto] of [['tab', '( \\(\\d+\\))?'], ['button', '( \\(\\d+\\))?'], ['menuitem', ''], ['button', '\\s[^]*']]) {
               const c = s.pagina.getByRole(papel, { name: new RegExp(`^${nombre}${resto}$`) }).last();
-              if (await c.count()) { await c.click({ timeout: 3000 }).catch(() => {}); await s.pagina.waitForTimeout(900); break; }
+              if (await c.count()) { await pulsa(c); await s.pagina.waitForTimeout(900); break; }
             }
           }
         }
-        if (i < a.pasos.length - 1) { await boton('Paso siguiente').click({ timeout: 4000 }).catch(() => boton('Paso siguiente').dispatchEvent('click', {}, { timeout: 4000 })); await s.pagina.waitForTimeout(500); }
+        if (i < a.pasos.length - 1) {
+          await pulsa(boton('Paso siguiente'));
+          if (!await enPaso(i + 2)) { fallos.push(`guía ${a.id} · paso ${i + 1}: la guía no avanza`); break; }
+        }
       }
     } catch (e) { fallos.push(`guía ${a.id} · ${e.message.split('\n')[0]}`); await s.pagina.screenshot({ path: `salida/guia-${a.id}-fallo.png` }).catch(() => {}); }
     const salir = boton('Salir de la guía');
-    if (await salir.count()) await salir.click({ timeout: 3000 }).catch(() => {});
+    if (await salir.count()) await pulsa(salir).catch(() => {});
     for (const _ of [1, 2, 3]) { await s.pagina.keyboard.press('Escape'); await s.pagina.waitForTimeout(200); }
   }
   console.log(`Guías ${parte}: ${vistos} controles señalados. Sin comprobar porque dependen de datos: ${sinVer.join(' · ') || 'ninguno'}`);

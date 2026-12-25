@@ -7,7 +7,6 @@ import '../../providers/auth_provider.dart';
 import '../../services/supabase/aviso_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/zona_service.dart';
-import '../../utils/user_facing_error.dart';
 import '../settings/configuracion_comun.dart';
 import '../comunicaciones/piezas.dart';
 import 'adjuntos_ticket.dart';
@@ -202,56 +201,45 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
     final cargado = _incidencias != null;
     final porRevisar =
         _tickets.where((t) => t['estado'] == 'por_revisar').length;
-    final Widget cuerpo;
-    if (_servicio == null) {
-      cuerpo = const Center(
-          child: Text('No se ha encontrado ningún espacio de trabajo'));
-    } else if (_error != null) {
-      cuerpo = Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(UserFacingError.uiMessage(_error,
-              action: 'cargar las incidencias')),
-          const SizedBox(height: 12),
-          FilledButton(onPressed: _cargar, child: const Text('Reintentar')),
-        ]),
-      );
-    } else if (!cargado) {
-      cuerpo = const Center(child: CircularProgressIndicator());
-    } else {
-      cuerpo = TabBarView(children: [
-        listaConAcciones(
-            _filtra(_incidencias!, const ['numero', 'titulo', 'afectacion']),
-            _filaIncidencia,
-            _busqueda.isNotEmpty
-                ? 'Ninguna incidencia coincide con la búsqueda.'
-                : _terminadas
-                ? 'No hay incidencias terminadas.'
-                : 'No hay incidencias abiertas.',
-            [
-              if (_gestiona) _boton('Incidencia', _nueva),
-              _buscador(),
-              FilterChip(
-                label: const Text('Ver terminadas'),
-                selected: _terminadas,
-                onSelected: (v) {
-                  setState(() => _terminadas = v);
-                  _cargar();
-                },
-              ),
-            ]),
-        listaConAcciones(_tickets, _filaTicket, 'No hay tickets registrados.',
-            [
-          if (_gestiona) _boton('Ticket', _registrarTicket),
-          if (_apartados.isNotEmpty)
-            OutlinedButton.icon(
-                icon: const Icon(Icons.warning_amber_outlined),
-                label: Text('Cuarentena (${_apartados.length})'),
-                onPressed: () => verCuarentena(
-                    context, AvisoService(_servicio!.empresa), _apartados,
-                    luego: _cargar)),
-        ]),
-      ]);
-    }
+    final cuerpo = cuerpoCargado(
+        hayEmpresa: _servicio != null,
+        error: _error,
+        cargado: cargado,
+        accion: 'cargar las incidencias',
+        reintentar: _cargar,
+        cuerpo: () => TabBarView(children: [
+          listaConAcciones(
+              _filtra(_incidencias!, const ['numero', 'titulo', 'afectacion']),
+              _filaIncidencia,
+              _busqueda.isNotEmpty
+                  ? 'Ninguna incidencia coincide con la búsqueda.'
+                  : _terminadas
+                  ? 'No hay incidencias terminadas.'
+                  : 'No hay incidencias abiertas.',
+              [
+                if (_gestiona) _boton('Incidencia', _nueva),
+                _buscador(),
+                FilterChip(
+                  label: const Text('Ver terminadas'),
+                  selected: _terminadas,
+                  onSelected: (v) {
+                    setState(() => _terminadas = v);
+                    _cargar();
+                  },
+                ),
+              ]),
+          listaConAcciones(_tickets, _filaTicket, 'No hay tickets registrados.',
+              [
+            if (_gestiona) _boton('Ticket', _registrarTicket),
+            if (_apartados.isNotEmpty)
+              OutlinedButton.icon(
+                  icon: const Icon(Icons.warning_amber_outlined),
+                  label: Text('Cuarentena (${_apartados.length})'),
+                  onPressed: () => verCuarentena(
+                      context, AvisoService(_servicio!.empresa), _apartados,
+                      luego: _cargar)),
+          ]),
+        ]));
     return DefaultTabController(
       length: 2,
       child: Scaffold(

@@ -37,7 +37,14 @@ class _InformesOperativosState extends State<InformesOperativos> {
 
   Future<void> _cargar() async {
     final cual = _cual;
-    if (cual == null) return;
+    if (cual == null) {
+      // Lo que estuviera cargando se descarta: sin esto quedaba girando.
+      setState(() {
+        _cargando = false;
+        _error = null;
+      });
+      return;
+    }
     final pedido = (cual, _contrata, _zona, _dias);
     setState(() {
       _cargando = true;
@@ -161,7 +168,10 @@ class _InformesOperativosState extends State<InformesOperativos> {
               padding: EdgeInsets.all(AppSpacing.base),
               child: Center(child: CircularProgressIndicator())),
         if (_error != null) ...[
-          Text(UserFacingError.uiMessage(_error, action: 'cargar el informe')),
+          Semantics(
+              liveRegion: true,
+              child: Text(UserFacingError.uiMessage(_error,
+                  action: 'cargar el informe'))),
           TextButton(onPressed: _cargar, child: const Text('Reintentar')),
         ],
         if (tabla != null && !_cargando) ...[

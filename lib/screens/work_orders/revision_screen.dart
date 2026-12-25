@@ -47,8 +47,10 @@ class _RevisionScreenState extends State<RevisionScreen> {
     final orden = widget.orden;
     try {
       if (orden == null) {
-        final cola = await s.cola(_estado);
-        if (!mounted) return;
+        final estado = _estado;
+        final cola = await s.cola(estado);
+        // Si mientras tanto se ha elegido otro estado, esta respuesta ya no vale.
+        if (!mounted || estado != _estado) return;
         setState(() => _cola = cola);
       } else {
         final (g, o, c) = await (
