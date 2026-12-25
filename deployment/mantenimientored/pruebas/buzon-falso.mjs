@@ -2,9 +2,10 @@
 import { createServer } from "node:net";
 
 export function buzonFalso(clave = "clave de ensayo") {
-  const b = { validez: 7, correos: [], enviados: [], ordenes: [], rechazo: null };
+  const b = { validez: 7, correos: [], fechas: [], enviados: [], ordenes: [], rechazo: null, corta: false };
+  const meses = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
   /** Añade un correo al buzón y devuelve su número. */
-  b.llega = (crudo) => b.correos.push(Buffer.from(crudo.replaceAll("\n", "\r\n")));
+  b.llega = (crudo, fecha = new Date()) => { b.fechas.push(fecha); return b.correos.push(Buffer.from(crudo.replaceAll("\n", "\r\n"))); };
   b.imap = createServer((s) => {
     let resto = "";
     s.on("error", () => {});
@@ -20,8 +21,13 @@ export function buzonFalso(clave = "clave de ensayo") {
         let m;
         if (orden.startsWith("LOGIN")) { if (orden.endsWith(`"${clave}"`)) bien(); else s.write(`${etiqueta} NO credenciales\r\n`); }
         else if (orden === "EXAMINE INBOX") { s.write(`* OK [UIDVALIDITY ${b.validez}] ok\r\n* OK [UIDNEXT ${b.correos.length + 1}] ok\r\n`); bien(); }
-        else if ((m = orden.match(/^UID SEARCH UID (\d+):\*$/))) { s.write(`* SEARCH ${b.correos.map((_, i) => i + 1).filter((u) => u >= +m[1] || u === b.correos.length).join(" ")}\r\n`); bien(); }
-        else if ((m = orden.match(/^UID FETCH (\d+) RFC822\.SIZE$/))) { s.write(`* ${m[1]} FETCH (UID ${m[1]} RFC822.SIZE ${b.correos[m[1] - 1].length})\r\n`); bien(); }
+        else if ((m = orden.match(/^UID SEARCH UID (\d+):\* SINCE (\S+)$/))) {
+          const desde = +m[1], dia = Date.parse(m[2].replaceAll("-", " ") + " UTC");
+          s.write(`* SEARCH ${b.correos.map((_, i) => i + 1).filter((u) => u >= desde && b.fechas[u - 1] >= dia).join(" ")}\r\n`); bien();
+        } else if ((m = orden.match(/^UID FETCH (\d+) \(RFC822\.SIZE INTERNALDATE\)$/))) {
+          const f = new Date(b.fechas[m[1] - 1].getTime() - 5 * 3_600_000).toISOString(), [a, mes, d] = f.slice(0, 10).split("-");
+          s.write(`* ${m[1]} FETCH (UID ${m[1]} RFC822.SIZE ${b.correos[m[1] - 1].length} INTERNALDATE "${d}-${meses[mes - 1]}-${a} ${f.slice(11, 19)} -0500")\r\n`); bien();
+        }
         else if ((m = orden.match(/^UID FETCH (\d+) BODY\.PEEK\[(HEADER)?\]$/))) {
           let c = b.correos[m[1] - 1];
           if (m[2]) c = c.subarray(0, c.indexOf("\r\n\r\n") + 4);
@@ -42,7 +48,8 @@ export function buzonFalso(clave = "clave de ensayo") {
       for (const l of lineas) {
         if (datos !== null) {
           if (l !== ".") { datos.push(l.replace(/^\./, "")); continue; }
-          b.enviados.push({ para, texto: datos.join("\n") }); datos = null; s.write("250 ok\r\n");
+          b.enviados.push({ para, texto: datos.join("\n") }); datos = null;
+          if (b.corta) s.destroy(); else s.write("250 ok\r\n"); // el corte: ya lo tiene, pero no lo confirma
         } else if (/^EHLO/i.test(l)) s.write("250-ensayo\r\n250 AUTH PLAIN LOGIN\r\n");
         else if (/^AUTH/i.test(l)) s.write("235 ok\r\n");
         else if (/^RCPT/i.test(l)) { if (b.rechazo) s.write(b.rechazo + "\r\n"); else { para.push(l.match(/<(.*)>/)[1]); s.write("250 ok\r\n"); } }

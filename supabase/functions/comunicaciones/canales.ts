@@ -196,3 +196,6 @@ export function ordenDeVinculo(texto: string): { codigo?: string; olvidar?: bool
   const c = texto.match(/^(?:\/start|vincular)\s+([0-9a-f]{32})$/i)?.[1];
   return c ? { codigo: c.toLowerCase() } : /^\/?desvincular$/i.test(texto) ? { olvidar: true } : null;
 }
+
+/** Lo que se hace en cada vuelta. El buzón va por su lado: si se atasca o falla, las colas de los demás canales siguen. */
+export const vuelta = (vigilar: () => Promise<unknown>, buzon: () => Promise<unknown>, procesar: () => Promise<unknown>) => [vigilar().then(procesar), buzon().then(procesar)];

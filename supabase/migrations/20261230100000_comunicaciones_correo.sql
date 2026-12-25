@@ -6,7 +6,8 @@
 alter table public.com_canales drop constraint com_canales_tipo_check, add constraint com_canales_tipo_check check (tipo in ('whatsapp', 'telegram', 'correo')),
   add constraint com_canales_correo_sin_agente check (tipo <> 'correo' or not agente),
   add column validez bigint, -- numeración del buzón (UIDVALIDITY); «ultimo» es el último correo leído
-  add column consultado_en timestamptz;
+  add column consultado_en timestamptz,
+  add column desde_en timestamptz not null default now(); -- desde cuándo se importa el correo: la conexión
 alter table public.com_identidades drop constraint com_identidades_canal_check, add constraint com_identidades_canal_check check (canal in ('whatsapp', 'telegram', 'correo')),
   add constraint com_identidades_correo_sin_verificar check (canal <> 'correo' or verificada_en is null);
 alter table public.com_mensajes drop constraint com_mensajes_canal_check, add constraint com_mensajes_canal_check check (canal in ('whatsapp', 'telegram', 'correo')),
@@ -87,7 +88,7 @@ end $$;
 -- Desde dónde leer el buzón. Devuelve null si está apagado o si se acaba de mirar: un proveedor no admite entrar cada pocos segundos.
 create function public.com_buzon() returns jsonb language sql set search_path = public, pg_temp as $$
   update com_canales set consultado_en = now() where tipo = 'correo' and activo and coalesce(consultado_en, '-infinity') < now() - interval '1 minute'
-  returning jsonb_build_object('desde', ultimo + 1, 'validez', validez) $$;
+  returning jsonb_build_object('desde', ultimo + 1, 'validez', validez, 'conectado', desde_en) $$;
 create function public.com_buzon_avanzar(p_validez bigint, p_uid bigint) returns void language sql set search_path = public, pg_temp as $$
   update com_canales set ultimo = case when validez is distinct from p_validez then p_uid else greatest(ultimo, p_uid) end, validez = p_validez, ultimo_en = now() where tipo = 'correo' $$;
 
@@ -95,7 +96,7 @@ create or replace function public.com_canales_panel(p_workspace uuid) returns js
 begin
   if not permiso_interno(p_workspace, 'channels_admin', 'read') then raise exception 'Sin permiso' using errcode = '42501'; end if;
   return jsonb_build_object('administra', permiso_interno(p_workspace, 'channels_admin', 'write'), 'ia', to_jsonb(array(select funcion from ia_funciones where workspace_id = p_workspace and ia_lista(p_workspace, funcion))),
-    'canales', (select jsonb_agg(coalesce(to_jsonb(c) - 'clave_cifrada' - 'ultimo' - 'ultimo_en' - 'validez' - 'consultado_en' || jsonb_build_object('vinculadas', (select count(*) from com_identidades i join com_contactos k on k.id = i.contacto_id where i.canal = c.tipo and k.workspace_id = p_workspace and com_persona(i.id) is not null),
+    'canales', (select jsonb_agg(coalesce(to_jsonb(c) - 'clave_cifrada' - 'ultimo' - 'ultimo_en' - 'validez' - 'consultado_en' - 'desde_en' || jsonb_build_object('vinculadas', (select count(*) from com_identidades i join com_contactos k on k.id = i.contacto_id where i.canal = c.tipo and k.workspace_id = p_workspace and com_persona(i.id) is not null),
         'hoy', (select count(*) from com_mensajes m where m.canal = c.tipo and m.creado_en > now() - interval '1 day'), 'en_cola', (select count(*) from com_mensajes m where m.canal = c.tipo and m.estado = 'pendiente'),
         'fallidos', (select count(*) from com_mensajes m where m.canal = c.tipo and m.estado in ('fallido', 'desconocido') and m.creado_en > now() - interval '7 days')), jsonb_build_object('tipo', t, 'estado', 'sin_configurar', 'activo', false)) order by n)
       from unnest(array['whatsapp', 'telegram', 'correo']) with ordinality u(t, n) left join com_canales c on c.tipo = t and c.workspace_id = p_workspace));

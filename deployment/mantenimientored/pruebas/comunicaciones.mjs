@@ -190,6 +190,16 @@ await hasta("enviado", () => sql(`select estado from com_mensajes where id = '${
 buzon.llega(`From: MAILER-DAEMON@mx.example.com\nSubject: no entregado\n\nAction: failed\n\nMessage-ID: <mr.${respuesta}@example.com>\n`);
 await leer();
 await hasta("la devolución", () => sql(`select estado from com_mensajes where id = '${respuesta}'`) === "fallido");
+// El servidor recibe el mensaje entero y corta sin confirmar: no se sabe si llegó y no se repite.
+buzon.corta = true;
+const cortado = randomUUID(), antesDelCorte = buzon.enviados.length;
+await rpc("com_escribir", { p_conversacion: cv, p_id: cortado, p_texto: "A medias", p_canal: "correo" });
+await pide("/functions/v1/comunicaciones", { accion: "enviar" }, pase);
+await hasta("el corte", () => sql(`select estado from com_mensajes where id = '${cortado}'`) === "desconocido");
+await pide("/functions/v1/comunicaciones", { accion: "enviar" }, pase);
+await new Promise((s) => setTimeout(s, 4000));
+assert.equal(buzon.enviados.length, antesDelCorte + 1);
+buzon.corta = false;
 buzon.rechazo = "550 no existe";
 const rechazado = randomUUID();
 await rpc("com_escribir", { p_conversacion: cv, p_id: rechazado, p_texto: "Otra", p_canal: "correo" });

@@ -24,7 +24,7 @@ Técnicos y contratas escriben por WhatsApp y Telegram. Hace falta una sola band
 - **Otro adaptador** ([`buzon.ts`](../../supabase/functions/comunicaciones/buzon.ts)): IMAP en solo lectura y SMTP. Misma bandeja, cola, límites, asignación y permisos. La cuenta está en el `.env` del servidor, como la del correo de avisos.
 - **El remitente no identifica.** Una dirección nunca se verifica (lo impide la base de datos): no hay código, el agente no contesta por correo y no sale ninguna respuesta automática. Una persona contesta, solo al remitente.
 - **Contenido no fiable.** Del HTML solo se guarda el texto; los ficheros se reconocen por su contenido; el original se conserva como `.eml` para descargar.
-- **Sin duplicados.** Se recuerda el último correo leído y cada uno se reconoce por su identificador y remitente.
+- **Sin duplicados.** Se recuerda el último correo leído y cada uno se reconoce por su identificador y remitente. Si el buzón renumera, se busca por fecha desde la conexión: el historial no se importa. Lo que la base de datos no admite entra como aviso con su original.
 - **Estados.** El correo no confirma entrega ni lectura: queda «Enviado», o «No enviado» si el servidor lo rechaza o llega la devolución.
 - **Hilos.** Se mantiene una conversación por contacto; la respuesta lleva el asunto y las cabeceras del último correo recibido. Varios asuntos de un mismo remitente comparten conversación y se vinculan a sus tickets.
 

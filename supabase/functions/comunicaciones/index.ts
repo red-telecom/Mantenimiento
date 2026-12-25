@@ -7,8 +7,8 @@ import { cifrar, descifrar } from "../ia/cifrado.ts";
 import { ejecutar, Rechazo } from "../ia/orquesta.ts";
 import { enBase64, entorno, medios, responder, servicio, vectorDe } from "../ia/servicio.ts";
 import { atender, type Medios, type Turno } from "./agente.ts";
-import { type Buzon, buzon, type Cuenta } from "./buzon.ts";
-import { acuse, type Entrada, firmaValida, idWhatsApp, leerSesion, NoEnviado, ordenDeVinculo, type Proveedor, type Sesion, telegram, tipoReal, whatsapp } from "./canales.ts";
+import { type Buzon, buzon, type Cuenta, entregar } from "./buzon.ts";
+import { acuse, type Entrada, firmaValida, idWhatsApp, leerSesion, NoEnviado, ordenDeVinculo, type Proveedor, type Sesion, telegram, tipoReal, vuelta, whatsapp } from "./canales.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const responde = (estado: number, cuerpo: unknown) => new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...cors, "Content-Type": "application/json" } });
@@ -83,15 +83,10 @@ async function leerBuzon() {
   if (!b) return;
   let base = false; // un fallo de la base de datos no es del buzón: el correo se vuelve a leer en la vuelta siguiente
   try {
-    await correo(b).nuevos(d.desde, d.validez, async (validez, uid, m) => {
+    await correo(b).nuevos(d.desde, d.validez, new Date(d.conectado), async (validez, uid, m) => {
       try {
-        try {
-          if (m && "rebote" in m) await rpc("com_acuse", { p_canal: "correo", p_externo: m.rebote, p_estado: "fallido" });
-          else if (m) await rpc("com_recibir", { p_canal: "correo", p: m.entrada });
-        } catch (e) {
-          if (!/^2[23]/.test((e as any).code ?? "")) throw e;
-          console.error("comunicaciones: correo no admitido", (e as any).code);
-        }
+        if (m && "rebote" in m) await rpc("com_acuse", { p_canal: "correo", p_externo: m.rebote, p_estado: "fallido" });
+        else if (m) await entregar(m.entrada, { validez, uid }, (p) => rpc("com_recibir", { p_canal: "correo", p }));
         await rpc("com_buzon_avanzar", { p_validez: validez, p_uid: uid });
       } catch (e) { base = true; throw e; }
     });
@@ -216,7 +211,7 @@ async function configurar(p: any, usuario: string) {
     }
     if (tipo === "correo") {
       // Solo lo que llegue a partir de ahora: el historial del buzón no se importa.
-      await cambia({ estado: "conectado", cuenta: prueba!.cuenta, error: null, fallos: 0, ultimo: prueba!.siguiente - 1, validez: prueba!.validez, consultado_en: null });
+      await cambia({ estado: "conectado", cuenta: prueba!.cuenta, error: null, fallos: 0, ultimo: prueba!.siguiente - 1, validez: prueba!.validez, desde_en: new Date().toISOString(), consultado_en: null });
     } else if (tipo === "telegram") {
       const clave = String(p.clave ?? "").trim();
       if (!/^\d+:[A-Za-z0-9_-]{30,}$/.test(clave)) throw new Rechazo("La clave no tiene la forma esperada. Cópiala entera de @BotFather", 400);
@@ -265,7 +260,7 @@ Deno.serve(async (req) => {
     const p = JSON.parse(new TextDecoder().decode(cuerpo)), autorizacion = req.headers.get("Authorization") ?? "";
     if (p.accion === "ciclo") {
       if (autorizacion !== `Bearer ${entorno("SUPABASE_SERVICE_ROLE_KEY")}`) return responde(403, { error: "Sin permiso" });
-      luego(vigilar().then(leerBuzon).then(procesar));
+      vuelta(vigilar, leerBuzon, procesar).forEach(luego);
       return responde(200, { telegram: await escuchar() });
     }
     const bd = createClient(entorno("SUPABASE_URL"), entorno("SUPABASE_ANON_KEY"), { global: { headers: { Authorization: autorizacion } }, auth: { persistSession: false } });

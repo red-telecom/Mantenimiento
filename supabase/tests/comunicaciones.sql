@@ -228,7 +228,8 @@ select pg_temp.igual('una devolución deja el envío como no entregado', 'fallid
 select pg_temp.igual('el hilo trae el asunto', 'Avería', pg_temp.como(4, format($$select com_hilo(%L)#>>'{0,correo,asunto}'$$, :'e')));
 
 -- El buzón se mira como mucho una vez por minuto y la posición no retrocede
-select pg_temp.igual('primera lectura', '1', com_buzon()->>'desde');
+select com_buzon() b \gset
+select pg_temp.igual('primera lectura, con la fecha de conexión', '1 true', (:'b'::jsonb->>'desde') || ' ' || ((:'b'::jsonb->>'conectado') is not null));
 select pg_temp.igual('no se entra otra vez enseguida', null, com_buzon()::text);
 select com_buzon_avanzar(7, 5); select com_buzon_avanzar(7, 3);
 select pg_temp.igual('no retrocede', '5', (select ultimo::text from com_canales where tipo = 'correo'));
