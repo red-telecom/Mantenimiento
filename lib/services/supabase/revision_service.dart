@@ -82,8 +82,9 @@ class RevisionService {
       .eq('id', id)
       .maybeSingle();
 
-  Future<void> aprobar(String orden) =>
-      _bd.rpc('revision_aprobar', params: {'p_orden': orden});
+  /// [visto] es el `actualizada_en` de la revisión que se ha leído.
+  Future<void> aprobar(String orden, String visto) =>
+      _bd.rpc('revision_aprobar', params: {'p_orden': orden, 'p_visto': visto});
 
   Future<void> devolver(String orden, Set<String> fichas, String motivo) =>
       _bd.rpc('revision_devolver', params: {

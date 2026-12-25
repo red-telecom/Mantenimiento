@@ -72,7 +72,10 @@ Correo leerPegado(String pegado) {
   final cabeceras = <String, String>{};
   var i = 0;
   for (; i < lineas.length; i++) {
-    final m = RegExp(r'^\*?([A-Za-zñ ]+?)\*?\s*:\*?\s*(.*)$').firstMatch(lineas[i].trim());
+    final linea = lineas[i].trim();
+    final dos = linea.indexOf(':');
+    if (dos < 0 || dos > 20) break; // sin esto, una línea enorme sin «:» atasca la expresión
+    final m = RegExp(r'^\*?([A-Za-zñ ]+?)\*?\s*:\*?\s*(.*)$').firstMatch(linea);
     final nombre = m == null ? null : _nombresPegados[m[1]!.toLowerCase()];
     if (nombre == null) break;
     cabeceras[nombre] = m![2]!.trim();
@@ -98,20 +101,32 @@ Correo leerPegado(String pegado) {
 (Map<String, String>, String) _separar(String texto) {
   final corte = RegExp(r'\r?\n\r?\n').firstMatch(texto);
   final arriba = corte == null ? texto : texto.substring(0, corte.start);
-  final cabeceras = <String, String>{};
-  String? ultima;
+  final partes = <String, StringBuffer>{};
+  StringBuffer? ultima;
+  // shortcut: cada cabecera se corta en [_topeCabecera]; ninguna de las que se leen se acerca.
+  void anadir(String s) {
+    final resto = _topeCabecera - ultima!.length;
+    if (resto > 0) ultima.write(s.length > resto ? s.substring(0, resto) : s);
+  }
+
   for (final linea in const LineSplitter().convert(arriba)) {
     if (ultima != null && (linea.startsWith(' ') || linea.startsWith('\t'))) {
-      cabeceras[ultima] = '${cabeceras[ultima]} ${linea.trim()}';
+      anadir(' ${linea.trim()}');
       continue;
     }
     final m = _cabecera.firstMatch(linea);
     if (m == null) continue;
-    ultima = m[1]!.toLowerCase();
-    cabeceras.putIfAbsent(ultima, () => m[2]!);
+    final nombre = m[1]!.toLowerCase();
+    // Una cabecera repetida no sustituye a la primera, ni se le pegan sus continuaciones.
+    final repetida = partes.containsKey(nombre);
+    ultima = repetida ? StringBuffer() : partes.putIfAbsent(nombre, StringBuffer.new);
+    anadir(m[2]!);
   }
+  final cabeceras = {for (final e in partes.entries) e.key: e.value.toString()};
   return (cabeceras, corte == null ? '' : texto.substring(corte.end));
 }
+
+const _topeCabecera = 16000;
 
 /// Parámetro de una cabecera, con o sin comillas y en la forma extendida `nombre*=utf-8''...`.
 String? _parametro(String? cabecera, String nombre) {
@@ -261,13 +276,37 @@ DateTime? _fecha(String? valor) {
   return f;
 }
 
-String _sinEtiquetas(String html) => html
-    .replaceAll(RegExp(r'<(style|script)[^>]*>.*?</\1>', caseSensitive: false, dotAll: true), '')
-    .replaceAll(RegExp(r'<br\s*/?>|</(p|div|tr|li|h\d)>', caseSensitive: false), '\n')
-    .replaceAll(RegExp(r'<[^>]*>'), '')
-    .replaceAll('&nbsp;', ' ')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&amp;', '&')
-    .replaceAll(RegExp(r'\n{3,}'), '\n\n');
+/// Texto de un HTML en una sola pasada: con expresiones regulares, miles de `<` sin cerrar congelan la interfaz.
+String _sinEtiquetas(String html) {
+  final salida = StringBuffer();
+  final sinCierre = <String>{};
+  var i = 0;
+  while (i < html.length) {
+    final abre = html.indexOf('<', i);
+    final cierra = abre < 0 ? -1 : html.indexOf('>', abre);
+    if (cierra < 0) break;
+    salida.write(html.substring(i, abre));
+    i = cierra + 1;
+    final etiqueta = html.substring(abre + 1, cierra);
+    final oculta = RegExp(r'(style|script)', caseSensitive: false).matchAsPrefix(etiqueta)?[1]?.toLowerCase();
+    if (oculta != null && !sinCierre.contains(oculta)) {
+      final fin = html.indexOf(RegExp('</$oculta>', caseSensitive: false), i);
+      if (fin < 0) {
+        sinCierre.add(oculta);
+      } else {
+        i = fin + oculta.length + 3;
+      }
+    } else if (RegExp(r'^(br\s*/?|/(p|div|tr|li|h\d))$', caseSensitive: false).hasMatch(etiqueta)) {
+      salida.write('\n');
+    }
+  }
+  salida.write(html.substring(i));
+  return salida
+      .toString()
+      .replaceAll('&nbsp;', ' ')
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&amp;', '&')
+      .replaceAll(RegExp(r'\n{3,}'), '\n\n');
+}

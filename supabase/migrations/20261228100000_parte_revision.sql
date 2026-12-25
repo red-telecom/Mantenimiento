@@ -61,7 +61,7 @@ create index orden_revisiones_cola on public.orden_revisiones (workspace_id, est
 create table public.orden_revision_historial (
   id bigint generated always as identity primary key,
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
-  work_order_id uuid not null references public.work_orders(id) on delete cascade,
+  work_order_id uuid not null references public.work_orders(id), -- sin cascada: una orden con historial no se borra
   accion text not null check (accion in ('recibida', 'devuelta', 'entregada', 'corregida', 'aprobada', 'reabierta')),
   motivo text,
   datos jsonb not null, -- cómo estaba el parte en ese momento
@@ -83,24 +83,42 @@ language sql security definer set search_path = public, pg_temp as $$
 
 create function public.orden_a_revision() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
 begin
-  if tg_op = 'UPDATE' and old.status = 'completed' then return null; end if;
-  insert into orden_revisiones(work_order_id, workspace_id) values (new.id, new.workspace_id) on conflict do nothing;
-  if found then perform revision_anotar(new.id, 'recibida'); end if;
+  if tg_op = 'UPDATE' and old.status = 'completed' then
+    if new.status = 'completed' then return null; end if;
+    -- Reabrir la orden anula la aprobación; el historial se conserva.
+    update orden_revisiones set estado = 'pendiente', motivo = 'La orden se ha reabierto', actualizada_en = clock_timestamp() where work_order_id = new.id;
+    if found then perform revision_anotar(new.id, 'reabierta', 'La orden se ha reabierto'); end if;
+    return null;
+  end if;
+  insert into orden_revisiones(work_order_id, workspace_id) values (new.id, new.workspace_id)
+  on conflict (work_order_id) do update set estado = 'pendiente', motivo = null, actualizada_en = clock_timestamp();
+  perform revision_anotar(new.id, 'recibida');
   return null;
 end $$;
 create trigger a_revision after insert or update of status on public.work_orders for each row when (new.status = 'completed') execute function public.orden_a_revision();
+create trigger reapertura after update of status on public.work_orders for each row when (old.status = 'completed' and new.status <> 'completed') execute function public.orden_a_revision();
 -- Las órdenes que ya estaban terminadas entran en la cola.
 insert into public.orden_revisiones(work_order_id, workspace_id, actualizada_en) select id, workspace_id, coalesce(completed_at, updated_at) from public.work_orders where status = 'completed';
 
 -- Cuando se vuelve a entregar todo lo devuelto, la orden regresa a la cola.
 create function public.revision_reentrada() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
 begin
-  update orden_revisiones set estado = 'pendiente', actualizada_en = now() where work_order_id = new.work_order_id and estado = 'devuelta'
+  update orden_revisiones set estado = 'pendiente', actualizada_en = clock_timestamp() where work_order_id = new.work_order_id and estado = 'devuelta'
     and not exists (select 1 from orden_fichas f where f.work_order_id = new.work_order_id and f.estado <> 'entregada' and (f.obligatoria or f.motivo_devolucion is not null));
   if found then perform revision_anotar(new.work_order_id, 'entregada'); end if;
   return null;
 end $$;
 create trigger revision_reentrada after update of estado on public.orden_fichas for each row when (new.estado = 'entregada') execute function public.revision_reentrada();
+
+-- actualizada_en es la marca de lo que la oficina ha leído: cualquier cambio en lo revisado la mueve.
+create function public.revision_marcar() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  update orden_revisiones set actualizada_en = clock_timestamp() where work_order_id = new.work_order_id;
+  return null;
+end $$;
+create trigger revision_marca after insert or update on public.orden_fichas for each row execute function public.revision_marcar();
+create trigger revision_marca after insert on public.orden_notas for each row execute function public.revision_marcar();
+create trigger revision_marca after insert on public.inventory_stock_movements for each row execute function public.revision_marcar();
 
 -- Como en 20261224180000, más: una orden terminada y devuelta por la oficina admite corregir lo devuelto.
 create or replace function public.ficha_guardar(p_ficha uuid, p_orden work_orders, p_respuestas jsonb, p_entregar boolean, p_visto timestamptz, p_momento timestamptz) returns void
@@ -166,7 +184,7 @@ begin
   get diagnostics n = row_count;
   if n <> cardinality(p_fichas) then raise exception 'Solo se devuelve lo que está entregado en esta orden' using errcode = '23514'; end if;
   update orden_fichas set estado = 'borrador', motivo_devolucion = motivo_, guardada_por = auth.uid(), guardada_en = clock_timestamp() where id = any (p_fichas);
-  update orden_revisiones set estado = 'devuelta', motivo = motivo_, actualizada_en = now() where work_order_id = p_orden;
+  update orden_revisiones set estado = 'devuelta', motivo = motivo_, actualizada_en = clock_timestamp() where work_order_id = p_orden;
   select * into o from work_orders where id = p_orden;
   insert into notifications(user_id, workspace_id, type, title, body, metadata)
   select distinct p, o.workspace_id, 'orden_asignada', 'Parte devuelto: orden ' || o.number, motivo_, jsonb_build_object('route', '/work-orders/' || o.id)
@@ -195,14 +213,16 @@ begin
   perform revision_anotar(f.work_order_id, 'corregida', motivo_);
 end $$;
 
-create function public.revision_aprobar(p_orden uuid) returns void language plpgsql security definer set search_path = public, pg_temp as $$
+create function public.revision_aprobar(p_orden uuid, p_visto timestamptz) returns void language plpgsql security definer set search_path = public, pg_temp as $$
 declare x orden_revisiones := revision_para_gestionar(p_orden);
 begin
   if x.estado <> 'pendiente' then raise exception 'Solo se aprueba una orden pendiente de revisión' using errcode = '23514';
+  elsif x.actualizada_en is distinct from p_visto then raise exception 'La orden ha cambiado desde que la leíste. Actualiza y revísala de nuevo' using errcode = '23514';
+  elsif not exists (select 1 from work_orders where id = p_orden and status = 'completed') then raise exception 'La orden no está terminada' using errcode = '23514';
   elsif exists (select 1 from orden_fichas where work_order_id = p_orden and estado <> 'entregada' and (obligatoria or motivo_devolucion is not null)) then
     raise exception 'Quedan partes o fichas sin entregar' using errcode = '23514';
   end if;
-  update orden_revisiones set estado = 'aprobada', motivo = null, actualizada_en = now() where work_order_id = p_orden;
+  update orden_revisiones set estado = 'aprobada', motivo = null, actualizada_en = clock_timestamp() where work_order_id = p_orden;
   perform revision_anotar(p_orden, 'aprobada');
 end $$;
 
@@ -212,7 +232,7 @@ begin
   if x.estado <> 'aprobada' then raise exception 'La orden no está aprobada' using errcode = '23514';
   elsif motivo_ is null then raise exception 'Indica el motivo' using errcode = '23514';
   end if;
-  update orden_revisiones set estado = 'pendiente', motivo = motivo_, actualizada_en = now() where work_order_id = p_orden;
+  update orden_revisiones set estado = 'pendiente', motivo = motivo_, actualizada_en = clock_timestamp() where work_order_id = p_orden;
   perform revision_anotar(p_orden, 'reabierta', motivo_);
 end $$;
 
@@ -225,11 +245,11 @@ do $$ declare t text; f regprocedure; begin
     execute format('grant all on public.%I to service_role', t);
   end loop;
   for f in select oid::regprocedure from pg_proc where pronamespace = 'public'::regnamespace and proname in ('ficha_versionar', 'orden_ficha_version',
-    'revision_foto', 'revision_anotar', 'orden_a_revision', 'revision_reentrada', 'revision_para_gestionar', 'revision_devolver', 'revision_corregir', 'revision_aprobar', 'revision_reabrir') loop
+    'revision_foto', 'revision_anotar', 'orden_a_revision', 'revision_marcar', 'revision_reentrada', 'revision_para_gestionar', 'revision_devolver', 'revision_corregir', 'revision_aprobar', 'revision_reabrir') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
   end loop;
 end $$;
-grant execute on function public.revision_devolver(uuid, uuid[], text), public.revision_corregir(uuid, jsonb, text, timestamptz), public.revision_aprobar(uuid), public.revision_reabrir(uuid, text) to authenticated;
+grant execute on function public.revision_devolver(uuid, uuid[], text), public.revision_corregir(uuid, jsonb, text, timestamptz), public.revision_aprobar(uuid, timestamptz), public.revision_reabrir(uuid, text) to authenticated;
 create policy lectura on public.ficha_versiones for select to authenticated using (public.permiso_interno(workspace_id, 'work_orders', 'read'));
 create policy lectura on public.orden_revisiones for select to authenticated using (not public.is_external_portal_user(workspace_id) and exists (select 1 from public.work_orders w where w.id = work_order_id));
 create policy lectura on public.orden_revision_historial for select to authenticated using (not public.is_external_portal_user(workspace_id) and exists (select 1 from public.work_orders w where w.id = work_order_id));

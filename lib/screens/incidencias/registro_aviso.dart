@@ -41,7 +41,15 @@ Future<void> registrarAviso(
     contenido.text = p.contenido;
   }
 
-  Future<void> cargar(_Fichero f) async {
+  Future<void> cargar(_Fichero f, {bool apartadoYa = false}) async {
+    // Nada del fichero anterior puede quedar asociado a este, ni su entrada de cuarentena.
+    if (original != null || correo != null) {
+      for (final campo in [origen, externo, asunto, contenido]) {
+        campo.clear();
+      }
+    }
+    correo = null;
+    pendiente = apartadoYa ? apartado : null;
     original = f;
     try {
       final c = leerEml(f.datos);
@@ -52,7 +60,6 @@ Future<void> registrarAviso(
         ...c.errores.map((e) => '$e.'),
       ].join(' ');
     } on FormatException catch (e) {
-      correo = null;
       original = null;
       nota = 'No se puede leer «${f.nombre}»: ${e.message}. Se ha apartado en la cuarentena.';
       try {
@@ -78,7 +85,10 @@ Future<void> registrarAviso(
     return elegidos;
   }
 
-  if (fichero != null) await cargar(fichero);
+  if (fichero != null) {
+    original = null;
+    await cargar(fichero, apartadoYa: true);
+  }
   if (!context.mounted) return;
 
   await mostrarFormulario(

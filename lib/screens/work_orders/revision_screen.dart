@@ -133,6 +133,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
   // Revisión de una orden -------------------------------------------------------
 
   Future<void> _aprobar() async {
+    final visto = revisionDe(_o!)!['actualizada_en'] as String;
     final seguro = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -150,9 +151,12 @@ class _RevisionScreenState extends State<RevisionScreen> {
       ),
     );
     if (seguro != true || !mounted) return;
-    await aplicarCambio(context, () => _servicio!.aprobar(widget.orden!),
+    final aprobada = await aplicarCambio(
+        context,
+        () => _servicio!.aprobar(widget.orden!, visto),
         'aprobar la orden',
         luego: _cargar);
+    if (!aprobada && mounted) await _cargar(); // se enseña lo que hay ahora
   }
 
   Future<void> _devolver(List<Fila> fichas) async {
