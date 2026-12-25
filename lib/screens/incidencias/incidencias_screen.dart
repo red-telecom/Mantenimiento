@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 
 import '../../models/work_order.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/supabase/aviso_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../utils/user_facing_error.dart';
 import '../settings/configuracion_comun.dart';
 import 'adjuntos_ticket.dart';
 import 'piezas.dart';
+import 'registro_aviso.dart';
 
 /// Incidencias y avisos recibidos del operador.
 class IncidenciasScreen extends StatefulWidget {
@@ -26,6 +28,7 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
   bool _gestiona = false, _terminadas = false;
   List<Fila>? _incidencias;
   List<Fila> _tickets = [];
+  List<Fila> _apartados = [];
   String _busqueda = '';
   late Catalogos _catalogos;
 
@@ -43,11 +46,13 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
   Future<void> _cargar() async {
     final s = _servicio!;
     try {
-      final (g, i, t, c) = await (
+      final (g, i, t, c, q) = await (
         s.gestiona(),
         s.incidencias(terminadas: _terminadas),
         s.tickets(),
         s.catalogos(),
+        // Quien no registra avisos recibe la lista vacía.
+        AvisoService(s.empresa).cuarentena(),
       ).wait;
       if (!mounted) return;
       setState(() {
@@ -56,6 +61,7 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
         _incidencias = i;
         _tickets = t;
         _catalogos = c;
+        _apartados = q;
       });
     } catch (e) {
       if (mounted) setState(() => _error = e);

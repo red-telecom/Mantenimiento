@@ -233,19 +233,6 @@ class IncidenciaService {
       .order('updated_at', ascending: false)
       .limit(200);
 
-  /// Devuelve «nuevo», «repetido» o «reenvio».
-  Future<String> registrarTicket(
-      String origen, String? externo, String asunto, String contenido) async {
-    final filas = await _bd.rpc('ticket_registrar', params: {
-      'p_workspace': empresa,
-      'p_origen': origen,
-      'p_id_externo': externo,
-      'p_asunto': asunto,
-      'p_contenido': contenido,
-    }) as List;
-    return (filas.single as Map)['resultado'] as String;
-  }
-
   /// Adjuntos del ticket. No se pueden cambiar ni borrar: son parte del original.
   Future<List<FileObject>> adjuntos(String ticket) =>
       _bd.storage.from('tickets').list(path: '$empresa/$ticket');

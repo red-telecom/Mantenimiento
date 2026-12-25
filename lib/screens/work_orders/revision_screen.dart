@@ -8,7 +8,6 @@ import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/revision_service.dart';
 import '../../theme/theme.dart';
 import '../../utils/etiquetas.dart';
-import '../../utils/user_facing_error.dart';
 import '../../widgets/forms/stacked_field.dart';
 import '../settings/configuracion_comun.dart';
 import 'ficha_formulario.dart';

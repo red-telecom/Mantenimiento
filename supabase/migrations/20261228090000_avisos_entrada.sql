@@ -71,9 +71,9 @@ create policy cambio on public.aviso_cuarentena for update to authenticated usin
 -- El fichero original: empresa/identificador. Se añade y se lee; ni se cambia ni se borra.
 insert into storage.buckets(id, name, public, file_size_limit) values ('cuarentena', 'cuarentena', false, 26214400) on conflict (id) do nothing;
 create policy mr_cuarentena_lectura on storage.objects for select to authenticated using (bucket_id = 'cuarentena'
-  and exists (select 1 from public.workspaces w where w.id::text = (storage.foldername(name))[1] and public.gestiona_incidencias(w.id)));
+  and exists (select 1 from public.workspaces w where w.id::text = (storage.foldername(objects.name))[1] and public.gestiona_incidencias(w.id)));
 create policy mr_cuarentena_alta on storage.objects for insert to authenticated with check (bucket_id = 'cuarentena'
-  and exists (select 1 from public.workspaces w where w.id::text = (storage.foldername(name))[1] and public.gestiona_incidencias(w.id)));
+  and exists (select 1 from public.workspaces w where w.id::text = (storage.foldername(objects.name))[1] and public.gestiona_incidencias(w.id)));
 
 revoke all on function public.aviso_registrar(uuid, text, text, text, text, text, jsonb, timestamptz), public.aviso_cuarentena_valida() from public, anon, authenticated;
 grant execute on function public.aviso_registrar(uuid, text, text, text, text, text, jsonb, timestamptz) to authenticated;
