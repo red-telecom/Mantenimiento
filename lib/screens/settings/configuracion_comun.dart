@@ -186,6 +186,8 @@ Future<void> mostrarFormulario(
                 aviso = null;
                 ocupado = true;
               });
+              final ruta = ModalRoute.of(contexto)!;
+              final navegador = Navigator.of(contexto);
               String? resultado;
               try {
                 resultado = await enviar();
@@ -194,7 +196,11 @@ Future<void> mostrarFormulario(
               }
               if (resultado == null) {
                 // Aunque se cerrara mientras se enviaba, hay que enseñar lo guardado.
-                if (contexto.mounted) Navigator.pop(contexto);
+                // Puede estar encima «¿Descartar los cambios?»: se cierra hasta el formulario, no solo lo de arriba.
+                if (ruta.isActive) {
+                  navegador.popUntil((r) => r == ruta);
+                  navegador.pop();
+                }
                 await luego();
               } else if (contexto.mounted) {
                 refrescar(() {

@@ -194,6 +194,8 @@ class _FormPopupSheet extends StatelessWidget {
         minChildSize: 0.5,
         maxChildSize: 0.95,
         expand: false,
+        // Bajar la hoja hasta el mínimo arrastrando el contenido la cerraría sin pasar por PopScope.
+        shouldCloseOnMinExtent: dirty == null,
         builder: (context, scrollController) {
           return Container(
             decoration: BoxDecoration(

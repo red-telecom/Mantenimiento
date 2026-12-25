@@ -308,12 +308,15 @@ class ColaCampo extends ChangeNotifier {
       }
       await fotos.guardarFoto(clave, foto);
     }
-    final antes = _operaciones;
     _operaciones = [..._operaciones, op];
     try {
       await _guardar(usuario);
     } catch (_) {
-      _operaciones = antes; // se avisa del fallo: que no se envíe y luego se repita a mano
+      // Se avisa del fallo: que no se envíe y luego se repita a mano. Lo anotado mientras tanto se queda.
+      _operaciones = [
+        for (final o in _operaciones)
+          if (o['clave'] != clave) o
+      ];
       rethrow;
     }
     notifyListeners();
