@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Configura el SMTP de invitaciones, recuperación de contraseña y avisos. Los datos los escribe quien administra; la
 # contraseña no se muestra ni pasa por la línea de órdenes. Uso: sudo ./correo.sh
+# Buzón de la bandeja de Comunicaciones (IMAP y SMTP): sudo ./correo.sh --buzon
 # Prueba: sudo ./correo.sh --probar correo@dominio. Aviso a quien administra: texto | sudo ./correo.sh --avisar asunto
 set -euo pipefail
 umask 077
@@ -24,6 +25,24 @@ if [ "${1:-}" = --probar ] || [ "${1:-}" = --avisar ]; then
     curl -sS "${tls[@]}" --url "$protocolo://$(val SMTP_HOST):$(val SMTP_PORT)" --mail-from "$(val SMTP_ADMIN_EMAIL)" --mail-rcpt "$destino" -T - \
       -K <(u=$(val SMTP_USER):$(val SMTP_PASS); u=${u//\\/\\\\}; printf 'user = "%s"\n' "${u//\"/\\\"}")
   echo "Enviado a $destino"
+  exit
+fi
+
+if [ "${1:-}" = --buzon ]; then
+  read -rp 'Dirección del buzón: ' direccion
+  read -rp 'Usuario: ' usuario
+  read -rsp 'Contraseña (no se ve al escribir): ' clave; echo
+  read -rp 'Servidor IMAP: ' imap
+  read -rp 'Puerto IMAP con TLS [993]: ' pimap
+  read -rp 'Servidor SMTP: ' smtp
+  read -rp 'Puerto SMTP (587 o 465) [587]: ' psmtp
+  pimap=${pimap:-993} psmtp=${psmtp:-587}
+  [[ $imap =~ ^[A-Za-z0-9.-]+$ && $smtp =~ ^[A-Za-z0-9.-]+$ && $pimap =~ ^[0-9]+$ && $psmtp =~ ^[0-9]+$ && $direccion == *@*.* ]] || { echo 'Servidor, puerto o dirección no válidos' >&2; exit 1; }
+  [[ $usuario$clave$direccion != *\'* ]] || { echo "No se admite la comilla simple (')" >&2; exit 1; }
+  poner BUZON_DIRECCION "$direccion"; poner BUZON_USUARIO "$usuario"; poner BUZON_CLAVE "$clave"
+  poner BUZON_IMAP_HOST "$imap"; poner BUZON_IMAP_PORT "$pimap"; poner BUZON_SMTP_HOST "$smtp"; poner BUZON_SMTP_PORT "$psmtp"
+  docker compose up -d --wait functions
+  echo 'Guardado. Falta conectarlo y activarlo en la aplicación: Ajustes > Canales de comunicación.'
   exit
 fi
 

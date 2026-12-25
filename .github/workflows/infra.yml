@@ -60,8 +60,8 @@ jobs:
           grep -q ' 429$' intentos.txt
       - name: Correos de acceso e invitación
         run: sudo CI=true deployment/mantenimientored/pruebas/correo.sh
-      - name: Comunicaciones, con WhatsApp y Telegram simulados
-        timeout-minutes: 5
+      - name: Comunicaciones, con WhatsApp, Telegram y correo simulados
+        timeout-minutes: 7
         run: sudo CI=true "$(command -v node)" deployment/mantenimientored/pruebas/comunicaciones.mjs
       - name: Movimientos de almacén a la vez
         run: sudo CI=true deployment/mantenimientored/pruebas/simultaneo.sh
@@ -89,6 +89,7 @@ jobs:
           (cd /opt/mantenimientored/supabase && sudo docker compose stop db)
           falla 'base de datos parada' 3 env
           (cd /opt/mantenimientored/supabase && sudo docker compose up -d --wait)
+          timeout 90 sh -c 'until systemctl is-active -q mr-comunicaciones; do sleep 5; done' # tras la caída se reinicia solo, a los 30 s
           sudo deployment/mantenimientored/comprobar.sh
       - name: Diagnóstico
         if: failure()

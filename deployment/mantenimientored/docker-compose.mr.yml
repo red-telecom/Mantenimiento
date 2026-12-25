@@ -54,6 +54,15 @@ services:
       WAHA_URL: ${WAHA_URL:-http://waha:3000}   # solo se cambia en las pruebas
       WAHA_API_KEY: ${WAHA_API_KEY}
       WAHA_HMAC: ${WAHA_HMAC}
+      # Buzón del canal «correo» (sudo ./correo.sh --buzon). Vacío: el canal no se puede conectar.
+      BUZON_DIRECCION: ${BUZON_DIRECCION:-}
+      BUZON_IMAP_HOST: ${BUZON_IMAP_HOST:-}
+      BUZON_IMAP_PORT: ${BUZON_IMAP_PORT:-}
+      BUZON_SMTP_HOST: ${BUZON_SMTP_HOST:-}
+      BUZON_SMTP_PORT: ${BUZON_SMTP_PORT:-}
+      BUZON_USUARIO: ${BUZON_USUARIO:-}
+      BUZON_CLAVE: ${BUZON_CLAVE:-}
+      BUZON_ENSAYO: ${BUZON_ENSAYO:-}
       TELEGRAM_ORIGEN_ENSAYO: ${TELEGRAM_ORIGEN_ENSAYO:-}   # solo en las pruebas: Telegram simulado
       IA_ORIGEN_ENSAYO: ${IA_ORIGEN_ENSAYO:-}   # solo en las pruebas: proveedor simulado
     networks: [default, canales]

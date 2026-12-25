@@ -6,7 +6,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'incidencia_service.dart' show nombreDeAdjunto;
 import 'zona_service.dart';
 
-const nombresCanal = {'whatsapp': 'WhatsApp', 'telegram': 'Telegram'};
+const nombresCanal = {
+  'whatsapp': 'WhatsApp',
+  'telegram': 'Telegram',
+  'correo': 'Correo',
+};
 
 const vistasBandeja = {
   'todas': 'Todas',
@@ -200,6 +204,12 @@ class ComunicacionService {
         : e.toString();
   }
 
+  /// Vuelve a pedir al canal un fichero que no se pudo descargar.
+  Future<void> reintentarAdjunto(String adjunto) async {
+    await _bd.rpc('com_reintentar_adjunto', params: {'p_adjunto': adjunto});
+    enviarCola();
+  }
+
   Future<void> vincular(String id, String tipo, String entidad,
           {bool quitar = false}) =>
       _bd.rpc('com_vincular', params: {
@@ -235,9 +245,16 @@ class ComunicacionService {
         'p_texto': texto,
       });
 
-  /// Incidencias y órdenes abiertas a las que se puede vincular una conversación.
+  /// Tickets, incidencias y órdenes abiertas a los que se puede vincular una conversación.
   Future<List<Fila>> vinculables() async {
-    final (incidencias, ordenes) = await (
+    final (tickets, incidencias, ordenes) = await (
+      _bd
+          .from('tickets')
+          .select('id, id_externo, asunto')
+          .eq('workspace_id', empresa)
+          .neq('estado', 'descartado')
+          .order('created_at', ascending: false)
+          .limit(500),
       _bd
           .from('incidencias')
           .select('id, numero, titulo')
@@ -254,6 +271,12 @@ class ComunicacionService {
           .limit(500),
     ).wait;
     return [
+      for (final t in tickets)
+        {
+          'tipo': 'ticket',
+          'id': t['id'],
+          'texto': 'Ticket ${t['id_externo'] ?? 'sin identificador'} · ${t['asunto']}',
+        },
       for (final i in incidencias)
         {
           'tipo': 'incidencia',

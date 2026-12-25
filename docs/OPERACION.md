@@ -60,11 +60,13 @@ Se configura en Ajustes › Inteligencia artificial. Viene sin conexiones y con 
 
 ## Comunicaciones
 
-WhatsApp y Telegram se gestionan en Ajustes › Canales de comunicación. Vienen apagados. Diseño: [ADR-0005](adr/0005-comunicaciones.md).
+WhatsApp, Telegram y el correo se gestionan en Ajustes › Canales de comunicación. Vienen apagados. Diseño: [ADR-0005](adr/0005-comunicaciones.md).
 
 **WhatsApp.** Hace falta un número dedicado de la empresa. Conectar › escanear el código en el teléfono (Dispositivos vinculados) › Comprobar › activar. No es la conexión oficial y WhatsApp puede suspender el número: usarlo solo con personas de la operación y nunca para envíos masivos.
 
 **Telegram.** Crear el bot con @BotFather, poner su clave en la pantalla y activar. La clave se guarda cifrada.
+
+**Correo.** Hace falta un buzón propio para esto (no el de los avisos ni el de una persona) con acceso IMAP con TLS y SMTP con TLS, y que el proveedor admita entrar con usuario y contraseña (o contraseña de aplicación); OAuth no está contemplado. En el servidor: `sudo ./correo.sh --buzon` pide dirección, usuario, contraseña, servidor y puerto IMAP (993) y SMTP (587 o 465), y las guarda solo en el `.env`. Después, en la pantalla: Conectar › activar. Lee la bandeja de entrada cada minuto en solo lectura (no marca ni borra), solo lo llegado desde que se conectó. Para que las respuestas no acaben en correo no deseado, el dominio debe tener SPF, DKIM y DMARC. Cambiar la contraseña: repetir la orden y pulsar Comprobar. El buzón sigue siendo el archivo de referencia: su conservación y copia son del proveedor.
 
 **Cada persona** vincula su cuenta en Mi perfil o en Ingeniería, con un código de un solo uso. Si pierde el teléfono, quien atiende retira la vinculación en la ficha del contacto y el corte es inmediato.
 

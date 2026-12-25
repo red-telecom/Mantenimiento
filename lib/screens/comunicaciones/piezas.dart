@@ -12,8 +12,11 @@ import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
 import '../../utils/user_facing_error.dart';
 
-IconData iconoCanal(Object? canal) =>
-    canal == 'telegram' ? Icons.send_outlined : Icons.phone_in_talk_outlined;
+IconData iconoCanal(Object? canal) => switch (canal) {
+      'telegram' => Icons.send_outlined,
+      'correo' => Icons.mail_outline,
+      _ => Icons.phone_in_talk_outlined,
+    };
 
 /// Hora si es de hoy; si no, el día.
 String momentoCorto(Object? valor, [DateTime? ahora]) {
@@ -108,7 +111,7 @@ class _IconoComunicacionesState extends State<IconoComunicaciones> {
       );
 }
 
-/// Las conversaciones de una persona, una incidencia o una orden: las mismas de Comunicaciones.
+/// Las conversaciones de una persona, un ticket, una incidencia o una orden: las mismas de Comunicaciones.
 class HistorialComunicaciones extends StatefulWidget {
   const HistorialComunicaciones(
       {super.key, required this.tipo, required this.entidad});

@@ -28,9 +28,11 @@ class ContextoConversacion extends StatelessWidget {
   String get _id => ficha['id'] as String;
   bool get _escribe => ficha['escribe'] == true;
 
-  String _estadoTrabajo(Fila v) => v['tipo'] == 'incidencia'
-      ? estadosIncidencia[v['estado']] ?? ''
-      : WorkOrderStatus.fromWire(v['estado'] as String?).label;
+  String _estadoTrabajo(Fila v) => switch (v['tipo']) {
+        'incidencia' => estadosIncidencia[v['estado']] ?? '',
+        'ticket' => estadosTicket[v['estado']] ?? '',
+        _ => WorkOrderStatus.fromWire(v['estado'] as String?).label,
+      };
 
   Widget _seccion(BuildContext context, String titulo, List<Widget> hijos,
           {Widget? accion}) =>
@@ -77,9 +79,12 @@ class ContextoConversacion extends StatelessWidget {
                 tooltip: 'Quitar el vínculo',
                 icon: const Icon(Icons.link_off),
                 onPressed: quitar),
-        onTap: () => context.go(t['tipo'] == 'incidencia'
-            ? '/incidents/${t['entidad']}'
-            : '/work-orders/${t['entidad'] ?? t['id']}'),
+        // Los tickets se ven en la pantalla de Incidencias: no tienen página propia.
+        onTap: () => context.go(switch (t['tipo']) {
+          'ticket' => '/incidents',
+          'incidencia' => '/incidents/${t['entidad']}',
+          _ => '/work-orders/${t['entidad'] ?? t['id']}',
+        }),
       );
 
   Future<void> _editar(BuildContext context) {
@@ -130,7 +135,7 @@ class ContextoConversacion extends StatelessWidget {
               f
         ];
         return AlertDialog(
-          title: const Text('Vincular a una incidencia u orden'),
+          title: const Text('Vincular a un ticket, incidencia u orden'),
           content: SizedBox(
             width: 480,
             height: 420,
@@ -149,9 +154,11 @@ class ContextoConversacion extends StatelessWidget {
                     : ListView.builder(
                         itemCount: vistas.length,
                         itemBuilder: (_, n) => ListTile(
-                          leading: Icon(vistas[n]['tipo'] == 'incidencia'
-                              ? Icons.report_problem_outlined
-                              : Icons.assignment_outlined),
+                          leading: Icon(switch (vistas[n]['tipo']) {
+                            'ticket' => Icons.mark_email_unread_outlined,
+                            'incidencia' => Icons.report_problem_outlined,
+                            _ => Icons.assignment_outlined,
+                          }),
                           title: Text(vistas[n]['texto'] as String),
                           onTap: () => Navigator.pop(c, vistas[n]),
                         ),
@@ -250,6 +257,10 @@ class ContextoConversacion extends StatelessWidget {
               : null,
         ),
         _seccion(context, 'Canales', [
+          if (hijas(ficha, 'identidades').any((i) => i['canal'] == 'correo'))
+            const Text(
+                'El remitente de un correo se puede falsificar: no prueba quién escribe.',
+                style: AppTextStyles.caption),
           for (final i in hijas(ficha, 'identidades'))
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -281,7 +292,7 @@ class ContextoConversacion extends StatelessWidget {
         ]),
         _seccion(
           context,
-          'Incidencias y órdenes',
+          'Tickets, incidencias y órdenes',
           [
             if (hijas(ficha, 'vinculos').isEmpty) const Text('Sin vincular.'),
             for (final v in hijas(ficha, 'vinculos'))
@@ -298,7 +309,7 @@ class ContextoConversacion extends StatelessWidget {
           ],
           accion: _escribe
               ? IconButton(
-                  tooltip: 'Vincular a una incidencia u orden',
+                  tooltip: 'Vincular a un ticket, incidencia u orden',
                   icon: const Icon(Icons.add_link),
                   onPressed: () => _vincular(context))
               : null,

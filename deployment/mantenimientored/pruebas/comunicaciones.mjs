@@ -1,10 +1,11 @@
-// Solo CI: WhatsApp y Telegram simulados, con el servicio real en marcha. Conectar, vincular, preguntar, voz, relevo humano, ficheros, acuses, duplicados y apagado.
+// Solo CI: WhatsApp, Telegram y el buzón de correo simulados, con el servicio real en marcha. Conectar, vincular, preguntar, voz, relevo humano, ficheros, acuses, duplicados y apagado.
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { appendFileSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { cifrar } from "../../../supabase/functions/ia/cifrado.ts";
+import { buzonFalso } from "./buzon-falso.mjs";
 
 if (process.env.CI !== "true") throw new Error("Solo para CI");
 const sb = "/opt/mantenimientored/supabase", api = "http://127.0.0.1:8000", bot = "123456:" + "x".repeat(35);
@@ -41,6 +42,8 @@ createServer((q, r) => {
     di({});
   });
 }).listen(9912, "0.0.0.0");
+const buzon = buzonFalso();
+buzon.imap.listen(9913, "0.0.0.0"); buzon.smtp.listen(9914, "0.0.0.0");
 
 // 1. El WAHA de verdad admite la sesión tal como la pedimos.
 const u = randomUUID(), e = randomUUID(), clave = randomBytes(12).toString("hex"), servicio = val("SERVICE_ROLE_KEY"), anon = val("ANON_KEY");
@@ -63,6 +66,7 @@ await canal("whatsapp", "desconectar");
 
 // 2. Los simulados.
 appendFileSync(sb + "/.env", "TELEGRAM_ORIGEN_ENSAYO=http://172.17.0.1:9912\nIA_ORIGEN_ENSAYO=http://172.17.0.1:9912\nWAHA_URL=http://172.17.0.1:9912\n");
+appendFileSync(sb + "/.env", "BUZON_DIRECCION=avisos@example.com\nBUZON_USUARIO=avisos\nBUZON_CLAVE='clave de ensayo'\nBUZON_IMAP_HOST=172.17.0.1\nBUZON_IMAP_PORT=9913\nBUZON_SMTP_HOST=172.17.0.1\nBUZON_SMTP_PORT=9914\nBUZON_ENSAYO=1\n");
 docker("up", "-d", "--wait", "functions");
 assert.equal((await pide("/functions/v1/comunicaciones", { accion: "canal", empresa: e, canal: "telegram", operacion: "conectar", clave: "1:" + "y".repeat(35) }, pase)).estado, 502);
 assert.equal((await canal("telegram", "conectar", { clave: bot })).estado, "conectado");
@@ -135,6 +139,74 @@ const total = sql("select count(*) from com_mensajes"); await escribe("¿sigues 
 assert.equal(sql("select count(*) from com_mensajes"), total);
 for (const c of ["whatsapp", "telegram"]) await canal(c, "desconectar");
 assert.equal(sql("select string_agg(estado || ' ' || activo || ' ' || (clave_cifrada is null), ', ') from com_canales"), "sin_configurar false true, sin_configurar false true");
+
+// 6. Correo, con un buzón simulado: entra una vez, no identifica ni se contesta solo, la respuesta de una persona sigue el hilo y una devolución se ve.
+buzon.llega("From: Antiguo <antiguo@example.com>\nSubject: ya estaba\nMessage-ID: <viejo@example.com>\n\nNo se importa.\n");
+assert.equal((await canal("correo", "conectar")).estado, "conectado");
+assert.equal((await pide("/rest/v1/rpc/com_guardar_canal", { p_workspace: e, p_tipo: "correo", p: { agente: true } }, pase)).estado, 400);
+await rpc("com_guardar_canal", { p_workspace: e, p_tipo: "correo", p: { activo: true } });
+const leer = async () => { sql("update com_canales set consultado_en = null where tipo = 'correo'"); assert.equal((await pide("/functions/v1/comunicaciones", { accion: "ciclo" }, servicio)).estado, 200); };
+const aviso1 = `From: Operador de ensayo <canales@example.com>
+To: avisos@example.com
+Cc: copia@example.com
+Subject: =?UTF-8?Q?Aver=C3=ADa?=
+Message-ID: <uno@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary=corte
+
+--corte
+Content-Type: text/html; charset=utf-8
+
+<p>Sin luz en la caja <img src=x onerror=alert(1)></p><script>alert(2)</script>
+--corte
+Content-Type: image/png
+Content-Disposition: attachment; filename="foto.png"
+Content-Transfer-Encoding: base64
+
+${png.toString("base64")}
+--corte--
+`;
+buzon.llega(aviso1);
+await leer();
+const de = "select m.conversacion_id from com_mensajes m where m.externo_id = '<uno@example.com>|canales@example.com'";
+const cv = await hasta("el correo", () => sql(de));
+assert.equal(sql(`select texto || ' · ' || agente || ' · ' || (correo->>'asunto') || ' · ' || (correo->>'cc') from com_mensajes where conversacion_id = '${cv}'`), "Sin luz en la caja · no · Avería · copia@example.com");
+assert.equal(sql(`select atencion || ' ' || pendiente || ' ' || coalesce(c.user_id::text, '-') from com_conversaciones v join com_contactos c on c.id = v.contacto_id where v.id = '${cv}'`), "revision true -");
+await hasta("adjuntos del correo", () => sql("select string_agg(a.mime || ' ' || a.estado, ', ' order by a.mime) from com_adjuntos a join com_mensajes m on m.id = a.mensaje_id where m.canal = 'correo'") === "image/png listo, message/rfc822 listo");
+buzon.llega(aviso1); // entregado dos veces
+await leer();
+await hasta("la posición del buzón", () => sql("select ultimo from com_canales where tipo = 'correo'") === "3");
+assert.equal(sql("select count(*) from com_mensajes where canal = 'correo'"), "1");
+assert.equal(buzon.enviados.length, 0);
+const respuesta = randomUUID();
+await rpc("com_escribir", { p_conversacion: cv, p_id: respuesta, p_texto: "Vamos para allá", p_canal: "correo" });
+await pide("/functions/v1/comunicaciones", { accion: "enviar" }, pase);
+const enviado = await hasta("el correo de respuesta", () => buzon.enviados[0]);
+assert.deepEqual(enviado.para, ["canales@example.com"]);
+assert.match(enviado.texto, /In-Reply-To: <uno@example\.com>/);
+assert.match(enviado.texto, /Subject: =\?UTF-8\?.*Re|Subject: Re:/);
+assert.match(enviado.texto, new RegExp(`Message-ID: <mr\\.${respuesta}@example\\.com>`, "i"));
+await hasta("enviado", () => sql(`select estado from com_mensajes where id = '${respuesta}'`) === "enviado");
+buzon.llega(`From: MAILER-DAEMON@mx.example.com\nSubject: no entregado\n\nAction: failed\n\nMessage-ID: <mr.${respuesta}@example.com>\n`);
+await leer();
+await hasta("la devolución", () => sql(`select estado from com_mensajes where id = '${respuesta}'`) === "fallido");
+// El servidor recibe el mensaje entero y corta sin confirmar: no se sabe si llegó y no se repite.
+buzon.corta = true;
+const cortado = randomUUID(), antesDelCorte = buzon.enviados.length;
+await rpc("com_escribir", { p_conversacion: cv, p_id: cortado, p_texto: "A medias", p_canal: "correo" });
+await pide("/functions/v1/comunicaciones", { accion: "enviar" }, pase);
+await hasta("el corte", () => sql(`select estado from com_mensajes where id = '${cortado}'`) === "desconocido");
+await pide("/functions/v1/comunicaciones", { accion: "enviar" }, pase);
+await new Promise((s) => setTimeout(s, 4000));
+assert.equal(buzon.enviados.length, antesDelCorte + 1);
+buzon.corta = false;
+buzon.rechazo = "550 no existe";
+const rechazado = randomUUID();
+await rpc("com_escribir", { p_conversacion: cv, p_id: rechazado, p_texto: "Otra", p_canal: "correo" });
+await pide("/functions/v1/comunicaciones", { accion: "enviar" }, pase);
+await hasta("el rechazo", () => sql(`select estado from com_mensajes where id = '${rechazado}'`) === "fallido");
+assert.ok(buzon.ordenes.every((o) => !/STORE|EXPUNGE|^SELECT/.test(o)), "el buzón se lee sin tocarlo");
+await canal("correo", "desconectar");
 ciclo.kill();
 sql(`delete from workspaces where id = '${e}'; delete from auth.users where id = '${persona}'`);
 console.log("comunicaciones: correcto");
