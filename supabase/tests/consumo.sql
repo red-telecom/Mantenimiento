@@ -41,10 +41,10 @@ grant execute on all functions in schema pg_temp to authenticated;
 create function pg_temp.consumir(quien int, clave int, orden int, origen text, cantidad text, cuadrilla int default 20, articulo int default 40, series text default null) returns text language sql as $$
   select pg_temp.como(quien, format('select material_consumir(pg_temp.u(10), pg_temp.u(%s), pg_temp.u(%s), %L, pg_temp.u(%s), %s, null, pg_temp.u(%L::int), %L::text[])',
     clave, orden, origen, articulo, coalesce(cantidad, 'null'), cuadrilla, series)) $$;
-create function pg_temp.anular(quien int, clave int, de int, motivo text default 'Contado mal') returns text language plpgsql as $$
+create function pg_temp.anular(quien int, envio int, de int, motivo text default 'Contado mal') returns text language plpgsql as $$
 declare m uuid; begin
   select id into m from inventory_stock_movements where clave = pg_temp.u(de);
-  return pg_temp.como(quien, format('select material_anular_consumo(pg_temp.u(%s), %L, %L)', clave, m, motivo));
+  return pg_temp.como(quien, format('select material_anular_consumo(pg_temp.u(%s), %L, %L)', envio, m, motivo));
 end $$;
 -- almacén / en poder de la cuadrilla
 create function pg_temp.saldos() returns text language sql as $$
