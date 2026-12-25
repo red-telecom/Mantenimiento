@@ -155,7 +155,7 @@ async function pideAyuda(s, tipo) {
 // «Guíame» de cada artículo: los controles que señala tienen que estar en la pantalla. Pulsa los que abren algo, nunca los que guardan.
 // Un paso que depende de los datos (abrir una ficha concreta) no se puede dar aquí: ahí termina la comprobación de ese artículo.
 const manual = JSON.parse(readFileSync('../../../../supabase/functions/_shared/manual.json', 'utf8'));
-async function guias(parte, partes, solo) {
+async function guias(parte, partes) {
   const s = await sesion(`guias ${parte}`, { width: 1440, height: 900 }, CORREO);
   const boton = (name) => s.pagina.getByRole('button', { name, exact: true });
   // Un solo envío por pulsación. Con el equipo cargado, `click()` vence después de haber entregado el clic; repetirlo
@@ -165,8 +165,7 @@ async function guias(parte, partes, solo) {
   const hasta = async (hay) => { for (const fin = Date.now() + 20000; Date.now() < fin; await s.pagina.waitForTimeout(300)) if (await hay()) return true; return false; };
   const guarda = /^(Crear|Añadir contacto|Crear contrata|Crear cliente|Guardar.*|Registrar|Enviar.*|Publicar|Cargar|Entregar|Dar entrada|Descargar|Exportar CSV|Ejecutar|Actualizar|Activa|Autorizada.*)$/;
   let vistos = 0; const sinVer = [];
-  const lista = solo ? Array(8).fill(solo).flat().map((id) => manual.articulos.find((a) => a.id === id)) : manual.articulos.filter((_, i) => i % partes === parte);
-  for (const a of lista) {
+  for (const a of manual.articulos.filter((_, i) => i % partes === parte)) {
     s.en(`guía ${a.id}`);
     try {
       await s.abre(`/help?a=${a.id}`);
@@ -283,7 +282,7 @@ async function ventanas() {
 }
 
 const pases = [['escritorio', { width: 1440, height: 900 }, CORREO], ['movil', { width: 390, height: 844 }, CORREO], ['tecnico', { width: 390, height: 844 }, CORREO_TECNICO]];
-const res = await Promise.allSettled([...pases.map((p) => recorre(...p)), ventanas(), ...[0, 1, 2].map((n) => guias(n, 3)), guias(3, 3, ['personalizar-panel', 'crear-cliente']), guias(4, 3, ['crear-cliente', 'personalizar-panel'])]);
+const res = await Promise.allSettled([...pases.map((p) => recorre(...p)), ventanas(), ...[0, 1, 2].map((n) => guias(n, 3))]);
 res.forEach((r, i) => { if (r.status === 'rejected') fallos.push(`${pases[i]?.[0] ?? 'ventanas o guías'} · recorrido interrumpido: ${r.reason}`); });
 await navegador.close();
 const cuenta = {}; for (const f of fallos) cuenta[f] = (cuenta[f] ?? 0) + 1;
