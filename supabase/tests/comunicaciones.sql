@@ -207,5 +207,50 @@ update workspace_members set role = 'admin', role_template_id = null, module_per
 select pg_temp.igual('quien administra atiende aunque su plantilla no lo diga', 'true false', com_puede_atender(pg_temp.u(10), pg_temp.u(5)) || ' ' || com_puede_atender(pg_temp.u(10), pg_temp.u(3)));
 select pg_temp.como(1, 'select com_guardar_canal(pg_temp.u(10), ''whatsapp'', ''{"activo": false}'')');
 select pg_temp.igual('apagado deja de recibir', null, pg_temp.llega('whatsapp', '9@lid', '8', 'x')::text);
+
+-- Correo: el remitente se puede falsificar, así que no identifica, no recibe respuestas solas y no lo atiende el agente
+insert into com_canales(workspace_id, tipo, estado, cuenta) values (pg_temp.u(10), 'correo', 'conectado', 'avisos@example.com');
+select pg_temp.igual('el agente no se puede activar en el correo', 'rechazado', pg_temp.como(1, 'select com_guardar_canal(pg_temp.u(10), ''correo'', ''{"agente": true}'')'));
+select pg_temp.como(1, 'select com_guardar_canal(pg_temp.u(10), ''correo'', ''{"activo": true}'')') \gset x
+select pg_temp.llega('correo', 'com4@example.com', '<a@x>|com4@example.com', 'Sin luz', '{"alias": "Com4 <com4@example.com>", "correo": {"asunto": "Avería", "mensaje_id": "<a@x>"}}') e \gset
+select pg_temp.igual('la dirección de un empleado no lo identifica ni se le contesta solo', 'revision true - - 1 no', pg_temp.estado(:'e') || ' ' || coalesce((select user_id::text from com_contactos c join com_conversaciones v on v.contacto_id = c.id where v.id = :'e'), '-') || ' ' || (select count(*) || ' ' || min(agente) from com_mensajes where conversacion_id = :'e'));
+select pg_temp.igual('el mismo correo no entra dos veces', null, pg_temp.llega('correo', 'com4@example.com', '<a@x>|com4@example.com', 'Sin luz')::text);
+select pg_temp.igual('no hay código para vincular el correo', 'rechazado', pg_temp.como(4, 'select com_codigo(pg_temp.u(10), ''correo'')'));
+do $$ begin update com_identidades set verificada_en = now() where canal = 'correo'; raise exception 'FALLO: una dirección de correo ha quedado verificada'; exception when check_violation then raise notice 'bien: la base no admite una dirección verificada'; end $$;
+select pg_temp.igual('no sale en «Mis canales»', 'false', pg_temp.como(1, $$select (com_mis_canales(pg_temp.u(10))::text like '%correo%')::text$$));
+select pg_temp.igual('el panel enseña los tres canales', 'whatsapp telegram correo', pg_temp.como(1, $$select string_agg(c->>'tipo', ' ') from jsonb_array_elements(com_canales_panel(pg_temp.u(10))->'canales') c$$));
+select pg_temp.como(4, format('select com_escribir(%L, %L, ''Vamos'', ''correo'')', :'e', pg_temp.u(60)));
+select com_salida_reservar('correo') s \gset
+select pg_temp.igual('la respuesta sigue el hilo', 'com4@example.com Re: Avería <a@x> <a@x>', concat_ws(' ', :'s'::jsonb->>'externo', :'s'::jsonb#>>'{correo,asunto}', :'s'::jsonb#>>'{correo,responde_a}', :'s'::jsonb#>>'{correo,referencias}'));
+select com_salida_resultado(pg_temp.u(60), 'enviado', '<mr.60@example.com>');
+select com_acuse('correo', '<mr.60@example.com>', 'fallido');
+select pg_temp.igual('una devolución deja el envío como no entregado', 'fallido', (select estado from com_mensajes where id = pg_temp.u(60)));
+select pg_temp.igual('el hilo trae el asunto', 'Avería', pg_temp.como(4, format($$select com_hilo(%L)#>>'{0,correo,asunto}'$$, :'e')));
+
+-- El buzón se mira como mucho una vez por minuto y la posición no retrocede
+select pg_temp.igual('primera lectura', '1', com_buzon()->>'desde');
+select pg_temp.igual('no se entra otra vez enseguida', null, com_buzon()::text);
+select com_buzon_avanzar(7, 5); select com_buzon_avanzar(7, 3);
+select pg_temp.igual('no retrocede', '5', (select ultimo::text from com_canales where tipo = 'correo'));
+select com_buzon_avanzar(8, 2);
+select pg_temp.igual('salvo que el buzón renumere', '2 8', (select ultimo || ' ' || validez from com_canales where tipo = 'correo'));
+select pg_temp.igual('nadie con sesión toca la lectura del buzón', 'denegado denegado', pg_temp.como(1, 'select com_buzon()') || ' ' || pg_temp.como(1, 'select com_buzon_avanzar(1, 1)'));
+
+-- Un fichero que no se descargó se puede volver a pedir
+insert into com_adjuntos(id, mensaje_id, nombre, mime, referencia, estado, intentos) select pg_temp.u(61), id, 'f', 'image/png', '{}', 'fallido', 5 from com_mensajes where conversacion_id = :'e' and direccion = 'entrante';
+select pg_temp.igual('quien no está en la empresa, no', 'denegado', pg_temp.como(3, 'select com_reintentar_adjunto(pg_temp.u(61))'));
+select pg_temp.como(4, 'select com_reintentar_adjunto(pg_temp.u(61))') \gset x
+select pg_temp.igual('vuelve a la cola de descargas', 'pendiente 0', (select estado || ' ' || intentos from com_adjuntos where id = pg_temp.u(61)));
+
+-- Tickets
+insert into tickets(id, workspace_id, origen, id_externo, asunto) values (pg_temp.u(62), pg_temp.u(10), 'Operador', 'T-9', 'Corte');
+insert into incidencias(id, workspace_id, numero, ticket_id, titulo) values (pg_temp.u(63), pg_temp.u(10), 900, pg_temp.u(62), 'Corte');
+select pg_temp.como(4, format('select com_vincular(%L, ''ticket'', pg_temp.u(62))', :'e')) \gset x
+select pg_temp.igual('la ficha enseña el ticket', 'ticket T-9', pg_temp.como(4, format($$select (f#>>'{vinculos,0,tipo}') || ' ' || (f#>>'{vinculos,0,numero}') from com_conversacion(%L) f$$, :'e')));
+select pg_temp.igual('se ve desde el ticket y desde su incidencia', '1 1 0', pg_temp.como(4, $$select jsonb_array_length(com_historial(pg_temp.u(10), 'ticket', pg_temp.u(62))) || ' ' || jsonb_array_length(com_historial(pg_temp.u(10), 'incidencia', pg_temp.u(63)))$$) || ' ' || pg_temp.como(3, $$select jsonb_array_length(com_historial(pg_temp.u(10), 'ticket', pg_temp.u(62)))$$));
+select pg_temp.igual('otra empresa no enlaza', 'denegado', pg_temp.como(3, format('select com_vincular(%L, ''ticket'', pg_temp.u(62))', :'e')));
+select pg_temp.igual('un tipo inventado, tampoco', 'denegado', pg_temp.como(4, format('select com_vincular(%L, ''otro'', pg_temp.u(62))', :'e')));
+select pg_temp.como(4, format('select com_vincular(%L, ''ticket'', pg_temp.u(62), true)', :'e')) \gset x
+select pg_temp.igual('se quita el vínculo', '0', (select count(*)::text from com_vinculos where conversacion_id = :'e'));
 \echo 'comunicaciones: correcto'
 rollback;

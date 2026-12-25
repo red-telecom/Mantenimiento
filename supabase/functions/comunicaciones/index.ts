@@ -1,10 +1,13 @@
 // Comunicaciones de MantenimientoRed: recibe y envía por los canales y da el turno al agente. Quién ve, quién contesta y qué sale lo decide la base de datos.
 // Telegram se pregunta desde aquí y WAHA avisa por la red interna: no hay ninguna dirección pública que abrir.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4";
+import nodemailer from "npm:nodemailer@6.9.16";
+import PostalMime from "npm:postal-mime@4.3.0";
 import { cifrar, descifrar } from "../ia/cifrado.ts";
 import { ejecutar, Rechazo } from "../ia/orquesta.ts";
 import { enBase64, entorno, medios, responder, servicio, vectorDe } from "../ia/servicio.ts";
 import { atender, type Medios, type Turno } from "./agente.ts";
+import { type Buzon, buzon, type Cuenta } from "./buzon.ts";
 import { acuse, type Entrada, firmaValida, idWhatsApp, leerSesion, NoEnviado, ordenDeVinculo, type Proveedor, type Sesion, telegram, tipoReal, whatsapp } from "./canales.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -18,11 +21,24 @@ async function rpc(nombre: string, datos: Record<string, unknown> = {}): Promise
 }
 
 type Canal = { id: string; workspace_id: string; tipo: string; activo: boolean; estado: string; clave_cifrada: string | null; cuenta: string | null; ultimo: number };
+const tipos = ["whatsapp", "telegram", "correo"];
 const canalDe = async (tipo: string) => (await servicio.from("com_canales").select("id, workspace_id, tipo, activo, estado, clave_cifrada, cuenta, ultimo").eq("tipo", tipo).maybeSingle()).data as Canal | null;
 const bot = (clave: string) => telegram(clave, entorno("TELEGRAM_ORIGEN_ENSAYO") || undefined);
 const waha = () => whatsapp(entorno("WAHA_URL"), entorno("WAHA_API_KEY"));
-async function proveedor(c: Canal | null): Promise<Proveedor | null> {
+// La cuenta del buzón está en el servidor (sudo ./correo.sh --buzon), como la del correo de avisos: no pasa por la aplicación ni por la base de datos.
+function cuentaBuzon(): Cuenta | null {
+  const v = (k: string) => entorno("BUZON_" + k), seguro = v("ENSAYO") !== "1"; // sin cifrar solo en las pruebas
+  if (![v("DIRECCION"), v("IMAP_HOST"), v("SMTP_HOST"), v("USUARIO"), v("CLAVE")].every(Boolean)) return null;
+  return { direccion: v("DIRECCION"), usuario: v("USUARIO"), clave: v("CLAVE"), seguro, imap: { host: v("IMAP_HOST"), puerto: Number(v("IMAP_PORT") || 993) }, smtp: { host: v("SMTP_HOST"), puerto: Number(v("SMTP_PORT") || 587) } };
+}
+function correo(c: Cuenta): Buzon & { probarSalida: () => Promise<unknown> } {
+  const t = nodemailer.createTransport({ host: c.smtp.host, port: c.smtp.puerto, secure: c.smtp.puerto === 465, requireTLS: c.seguro && c.smtp.puerto !== 465, ignoreTLS: !c.seguro,
+    auth: { user: c.usuario, pass: c.clave }, connectionTimeout: 20000, greetingTimeout: 20000, socketTimeout: 60000 });
+  return { ...buzon(c, (crudo) => new PostalMime().parse(crudo), (m) => t.sendMail(m)), probarSalida: () => t.verify() };
+}
+async function proveedor(c: Canal | null): Promise<Pick<Proveedor, "enviar" | "descargar"> | null> {
   if (!c || c.estado === "sin_configurar") return null;
+  if (c.tipo === "correo") { const b = cuentaBuzon(); return b ? correo(b) : null; }
   return c.tipo === "whatsapp" ? waha() : c.clave_cifrada ? bot(await descifrar(entorno("IA_CLAVE"), c.id, c.clave_cifrada)) : null;
 }
 
@@ -61,6 +77,31 @@ async function escuchar(): Promise<boolean> {
   }
   return true;
 }
+/** Lee lo nuevo del buzón, como mucho una vez por minuto. */
+async function leerBuzon() {
+  const d = await rpc("com_buzon"), b = d && cuentaBuzon();
+  if (!b) return;
+  let base = false; // un fallo de la base de datos no es del buzón: el correo se vuelve a leer en la vuelta siguiente
+  try {
+    await correo(b).nuevos(d.desde, d.validez, async (validez, uid, m) => {
+      try {
+        try {
+          if (m && "rebote" in m) await rpc("com_acuse", { p_canal: "correo", p_externo: m.rebote, p_estado: "fallido" });
+          else if (m) await rpc("com_recibir", { p_canal: "correo", p: m.entrada });
+        } catch (e) {
+          if (!/^2[23]/.test((e as any).code ?? "")) throw e;
+          console.error("comunicaciones: correo no admitido", (e as any).code);
+        }
+        await rpc("com_buzon_avanzar", { p_validez: validez, p_uid: uid });
+      } catch (e) { base = true; throw e; }
+    });
+    await rpc("com_estado_canal", { p_canal: "correo", p_estado: "conectado" });
+  } catch (e) {
+    if (base) throw e;
+    console.error("comunicaciones: buzón", (e as Error).message);
+    await rpc("com_estado_canal", { p_canal: "correo", p_estado: "error", p_error: "No se puede leer el buzón. Revisa el servidor y la contraseña" });
+  }
+}
 async function aviso(j: any) {
   if (j.event === "message") { const p = waha(), e = await p.leer(j.payload ?? {}); if (e) await recibir("whatsapp", p, e); }
   else if (j.event === "message.ack") { const estado = acuse(j.payload?.ack); if (estado && j.payload?.fromMe !== false) await rpc("com_acuse", { p_canal: "whatsapp", p_externo: idWhatsApp(j.payload.id), p_estado: estado }); }
@@ -78,11 +119,13 @@ async function vigilar() {
   if (s.estado !== "conectado" || c.estado !== "conectado") await anotar(s);
 }
 async function adjuntos() {
-  const lista: any[] = await rpc("com_adjuntos_pendientes"), canales: Record<string, Proveedor | null> = {};
+  const lista: any[] = await rpc("com_adjuntos_pendientes"), canales: Record<string, Awaited<ReturnType<typeof proveedor>>> = {};
   for (const a of lista) {
     try {
       canales[a.canal] ??= await proveedor(await canalDe(a.canal));
-      const datos = await canales[a.canal]!.descargar(a.referencia), t = tipoReal(datos, a.nombre, a.mime);
+      const datos = await canales[a.canal]!.descargar(a.referencia);
+      // El original de un correo se guarda tal cual, solo para descargarlo.
+      const t = a.referencia.original ? { mime: "message/rfc822", ext: "eml" } : tipoReal(datos, a.nombre, a.mime);
       if (!t) { await rpc("com_adjunto_guardar", { p_id: a.id, p_estado: "no_admitido" }); continue; }
       const ruta = `${a.carpeta}/${a.id}.${t.ext}`, { error } = await servicio.storage.from("comunicaciones").upload(ruta, datos, { contentType: t.mime, upsert: true });
       if (error) throw error;
@@ -120,8 +163,8 @@ async function agente(hasta: number) {
   }
 }
 async function salida(hasta: number) {
-  await Promise.all(["whatsapp", "telegram"].map(async (tipo) => {
-    let p: Proveedor | null = null;
+  await Promise.all(tipos.map(async (tipo) => {
+    let p: Awaited<ReturnType<typeof proveedor>> = null;
     while (Date.now() < hasta) {
       const m = await rpc("com_salida_reservar", { p_canal: tipo });
       if (!m) return;
@@ -132,7 +175,7 @@ async function salida(hasta: number) {
         if (!p) throw new NoEnviado("El canal no está conectado", "pendiente", 60);
         if (m.adjunto) fichero = { nombre: m.adjunto.nombre, mime: m.adjunto.mime, datos: await leerFichero(m.adjunto.ruta) };
       } catch (e) { await queda("pendiente", { p_error: e instanceof NoEnviado ? e.message : "No se ha podido leer el fichero", p_espera: 60 }); continue; }
-      try { await queda("enviado", { p_externo: await p.enviar(m.externo, m.texto, fichero) || null }); } catch (e) {
+      try { await queda("enviado", { p_externo: await p.enviar(m.externo, m.texto, fichero, m.correo && { ...m.correo, id: m.id }) || null }); } catch (e) {
         const x = e instanceof NoEnviado ? e : new NoEnviado("No se sabe si ha llegado", "desconocido");
         await queda(x.estado, { p_error: x.message, p_espera: Math.max(x.espera, 20 * 2 ** m.intentos) });
         if (x.clave) await rpc("com_estado_canal", { p_canal: tipo, p_estado: "error", p_error: x.message });
@@ -149,18 +192,32 @@ async function procesar() {
 
 // Configurar los canales ---------------------------------------------------------------------------------------------------------------------
 async function configurar(p: any, usuario: string) {
-  const tipo = p.canal === "whatsapp" ? "whatsapp" : p.canal === "telegram" ? "telegram" : null;
+  const tipo = tipos.includes(p.canal) ? p.canal as string : null;
   if (!tipo) throw new Rechazo("Canal desconocido", 400);
   let c = await canalDe(tipo);
   if (c && c.workspace_id !== p.empresa) throw new Rechazo("Este canal ya está conectado a otra empresa de la instalación", 409);
   const cambia = async (datos: Record<string, unknown>) => { const { error } = await servicio.from("com_canales").update(datos).eq("id", c!.id); if (error) throw error; };
+  // El buzón se comprueba antes de dar el canal por conectado: entrar a leer y entrar a enviar.
+  const probar = async () => {
+    const b = cuentaBuzon();
+    if (!b) throw new Rechazo("Falta configurar el buzón en el servidor (sudo ./correo.sh --buzon)", 409);
+    const x = correo(b);
+    try { const e = await x.estado(); await x.probarSalida(); return { ...e, cuenta: b.direccion }; } catch (e) {
+      console.error("comunicaciones: buzón", (e as Error).message);
+      throw new Rechazo("No se puede entrar en el buzón. Revisa el servidor, el usuario y la contraseña", 502);
+    }
+  };
   if (p.operacion === "conectar") {
+    const prueba = tipo === "correo" ? await probar() : null;
     if (!c) {
       const { error } = await servicio.from("com_canales").insert({ workspace_id: p.empresa, tipo });
       if (error) throw error;
       c = (await canalDe(tipo))!;
     }
-    if (tipo === "telegram") {
+    if (tipo === "correo") {
+      // Solo lo que llegue a partir de ahora: el historial del buzón no se importa.
+      await cambia({ estado: "conectado", cuenta: prueba!.cuenta, error: null, fallos: 0, ultimo: prueba!.siguiente - 1, validez: prueba!.validez, consultado_en: null });
+    } else if (tipo === "telegram") {
       const clave = String(p.clave ?? "").trim();
       if (!/^\d+:[A-Za-z0-9_-]{30,}$/.test(clave)) throw new Rechazo("La clave no tiene la forma esperada. Cópiala entera de @BotFather", 400);
       const t = bot(clave), yo = await t.api("getMe");
@@ -176,6 +233,11 @@ async function configurar(p: any, usuario: string) {
     await cambia({ estado: "sin_configurar", activo: false, clave_cifrada: null, cuenta: null, error: null });
     await servicio.from("com_mensajes").update({ estado: "cancelado", error: "Canal desconectado" }).eq("canal", tipo).eq("estado", "pendiente");
   } else if (p.operacion === "comprobar") {
+    if (tipo === "correo") {
+      const { cuenta } = await probar();
+      await rpc("com_estado_canal", { p_canal: tipo, p_estado: "conectado", p_cuenta: cuenta });
+      return { estado: "conectado", cuenta };
+    }
     if (tipo === "whatsapp") {
       const s = await waha().sesion();
       await anotar(s, false);
@@ -203,7 +265,7 @@ Deno.serve(async (req) => {
     const p = JSON.parse(new TextDecoder().decode(cuerpo)), autorizacion = req.headers.get("Authorization") ?? "";
     if (p.accion === "ciclo") {
       if (autorizacion !== `Bearer ${entorno("SUPABASE_SERVICE_ROLE_KEY")}`) return responde(403, { error: "Sin permiso" });
-      luego(vigilar().then(procesar));
+      luego(vigilar().then(leerBuzon).then(procesar));
       return responde(200, { telegram: await escuchar() });
     }
     const bd = createClient(entorno("SUPABASE_URL"), entorno("SUPABASE_ANON_KEY"), { global: { headers: { Authorization: autorizacion } }, auth: { persistSession: false } });

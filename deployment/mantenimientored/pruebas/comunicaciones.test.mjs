@@ -4,7 +4,9 @@ import { createHmac } from "node:crypto";
 import { test } from "node:test";
 import { atender, trocear } from "../../../supabase/functions/comunicaciones/agente.ts";
 import { acuse, firmaValida, MAXIMO, NoEnviado, ordenDeVinculo, telegram, tipoReal, whatsapp } from "../../../supabase/functions/comunicaciones/canales.ts";
+import { buzon, leerCorreo, sinHtml } from "../../../supabase/functions/comunicaciones/buzon.ts";
 import { Rechazo } from "../../../supabase/functions/ia/orquesta.ts";
+import { buzonFalso } from "./buzon-falso.mjs";
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status });
 const red = (responde) => { const pedido = []; const f = async (u, o) => { const p = { url: String(u), metodo: o?.method ?? "GET", cabeceras: o?.headers, cuerpo: typeof o?.body === "string" ? JSON.parse(o.body) : o?.body }; pedido.push(p); return responde(p); }; return Object.assign(f, { pedido }); };
@@ -118,4 +120,49 @@ test("agente: fotos, notas de voz y ficheros", async () => {
 test("los textos largos se parten sin perder nada", () => {
   assert.deepEqual(trocear("aaaa\nbbb", 6), ["aaaa", "bbb"]);
   assert.equal(trocear("x".repeat(9001)).join("").length, 9001);
+});
+
+const ref = { validez: 7, uid: 3 };
+test("correo: del HTML solo queda el texto, el remitente es el de la cabecera y el original se conserva", () => {
+  assert.equal(sinHtml("<style>p{}</style><p>Sin&nbsp;luz &lt;aqu&#237;&gt;</p><script>alert(1)</script><img src=x onerror=alert(2)>"), "Sin luz <aquí>");
+  const crudo = Buffer.from("crudo"), p = { from: { address: "Ana@Example.com", name: "La Jefa\r\nBcc: x@y.z" }, subject: "Avería\r\nBcc: z@y.z", messageId: "<1@example.com>", html: "<b>Hola</b>", cc: [{ address: "otro@example.com" }], attachments: [{ filename: "a.png", mimeType: "image/png", content: new ArrayBuffer(3) }] };
+  const { entrada: e } = leerCorreo(p, crudo, "avisos@example.com", ref);
+  assert.deepEqual([e.externo, e.id, e.texto, e.alias], ["ana@example.com", "<1@example.com>|ana@example.com", "Hola", "La Jefa Bcc: x@y.z <ana@example.com>"]);
+  assert.deepEqual([e.correo.asunto, e.correo.cc], ["Avería Bcc: z@y.z", "otro@example.com"]);
+  assert.deepEqual(e.adjuntos.map((a) => [a.nombre, a.referencia]), [["a.png", { ...ref, n: 0 }], ["correo original.eml", { ...ref, original: true }]]);
+  assert.equal(leerCorreo({ from: { address: "avisos@example.com" } }, crudo, "Avisos@example.com", ref), null);
+  assert.equal(leerCorreo({}, crudo, "a@example.com", ref).entrada.externo, "desconocido");
+  const nuestro = "<mr.0f0f0f0f-0000-4000-8000-000000000001@example.com>", rebote = (accion) => leerCorreo({ from: { address: "MAILER-DAEMON@mx.example.com" } }, Buffer.from(`Action: ${accion}\r\n\r\nMessage-ID: ${nuestro}\r\n`), "a@example.com", ref);
+  assert.deepEqual(rebote("failed"), { rebote: nuestro });
+  assert.ok(rebote("delayed").entrada);
+});
+test("correo: IMAP en solo lectura, desde el último leído, y vuelve a empezar si el buzón renumera", async (t) => {
+  const f = buzonFalso('con "comillas"'.replaceAll('"', '\\"'));
+  await new Promise((s) => f.imap.listen(0, "127.0.0.1", s));
+  t.after(() => f.imap.close());
+  const cuenta = { direccion: "avisos@example.com", usuario: "avisos", clave: 'con "comillas"', seguro: false, imap: { host: "127.0.0.1", puerto: f.imap.address().port }, smtp: { host: "", puerto: 0 } };
+  const analizar = async (crudo) => { const s = crudo.toString(); if (s.includes("ROTO")) throw new Error("roto"); return { from: { address: "a@example.com" }, subject: s.match(/Subject: (.*)/)[1].trim(), messageId: s.match(/Message-ID: (.*)/)?.[1].trim(), attachments: [{ filename: "x", content: "hola" }] }; };
+  const b = buzon(cuenta, analizar, async () => {}), leidos = [], por = async (validez, uid, m) => leidos.push([validez, uid, m.entrada.correo.asunto]);
+  f.llega("Subject: uno\nMessage-ID: <1@x>\n\n" + "línea larga\n".repeat(500)); f.llega("Subject: dos\nMessage-ID: <2@x>\n\nROTO");
+  assert.deepEqual(await b.estado(), { validez: 7, siguiente: 3 });
+  await b.nuevos(2, 7, por);
+  await b.nuevos(3, 7, por);
+  assert.deepEqual(leidos.splice(0), [[7, 2, "Correo que no se ha podido leer"]]);
+  f.validez = 8;
+  await b.nuevos(3, 7, por);
+  assert.deepEqual(leidos.map((l) => l[1]), [1, 2]);
+  assert.equal(new TextDecoder().decode(await b.descargar({ validez: 8, uid: 1, n: 0 })), "hola");
+  assert.equal((await b.descargar({ validez: 8, uid: 1, original: true })).length, f.correos[0].length);
+  await assert.rejects(b.descargar({ validez: 7, uid: 1, n: 0 }), /ya no está/);
+  assert.ok(f.ordenes.every((o) => /^(LOGIN|EXAMINE|LOGOUT|UID SEARCH|UID FETCH \d+ (RFC822\.SIZE|BODY\.PEEK))/.test(o)), f.ordenes.join("; "));
+  await assert.rejects(buzon({ ...cuenta, clave: "otra" }, analizar).estado(), /rechaza LOGIN/);
+});
+test("correo: envío en el hilo y qué fallos se pueden repetir", async () => {
+  const cuenta = { direccion: "avisos@example.com" }, puesto = [];
+  const b = buzon(cuenta, null, async (m) => puesto.push(m));
+  assert.equal(await b.enviar("a@example.com", "Vamos", undefined, { id: "i", asunto: "Re: Avería", responde_a: "<1@x>" }), "<mr.i@example.com>");
+  assert.deepEqual([puesto[0].subject, puesto[0].inReplyTo, puesto[0].references, puesto[0].to], ["Re: Avería", "<1@x>", "<1@x>", "a@example.com"]);
+  assert.equal(await estadoDe(b.enviar("desconocido", "x")), "fallido");
+  const con = (e) => estadoDe(buzon(cuenta, null, async () => { throw e; }).enviar("a@example.com", "x"));
+  assert.deepEqual(await Promise.all([{ code: "EAUTH" }, { responseCode: 450 }, { responseCode: 550 }, { code: "ETIMEDOUT", command: "CONN" }, { code: "ETIMEDOUT", command: "DATA" }].map(con)), ["pendiente", "pendiente", "fallido", "pendiente", "desconocido"]);
 });

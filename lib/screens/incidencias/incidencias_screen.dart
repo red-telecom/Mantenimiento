@@ -9,6 +9,7 @@ import '../../services/supabase/zona_service.dart';
 import '../../utils/user_facing_error.dart';
 import '../../widgets/forms/stacked_field.dart';
 import '../settings/configuracion_comun.dart';
+import '../comunicaciones/piezas.dart';
 import 'adjuntos_ticket.dart';
 import 'piezas.dart';
 
@@ -181,6 +182,7 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
             servicio: _servicio!,
             ticket: t['id'] as String,
             puedeAdjuntar: _gestiona),
+        HistorialComunicaciones(tipo: 'ticket', entidad: t['id'] as String),
         Wrap(spacing: 8, children: [
           for (final i in activas)
             TextButton(

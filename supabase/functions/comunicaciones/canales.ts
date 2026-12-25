@@ -1,11 +1,11 @@
 // Un adaptador por canal, con la misma forma: leer lo que llega, enviar y descargar. Cambiar WAHA por la API oficial de WhatsApp es escribir otro. Sin acceso a la base de datos.
 type Datos = Record<string, any>;
 export type Adjunto = { nombre: string; mime: string; tamano?: number; referencia?: Datos; estado?: "no_admitido" };
-export type Entrada = { externo: string; telefono?: string; alias?: string; id: string; texto: string; adjuntos: Adjunto[] };
+export type Entrada = { externo: string; telefono?: string; alias?: string; id: string; texto: string; adjuntos: Adjunto[]; correo?: Datos };
 export type Fichero = { nombre: string; mime: string; datos: Uint8Array };
 export type Proveedor = {
   leer: (m: Datos) => Promise<Entrada | null>; // null: no es una conversación privada con una persona
-  enviar: (externo: string, texto: string, fichero?: Fichero) => Promise<string>;
+  enviar: (externo: string, texto: string, fichero?: Fichero, extra?: Datos) => Promise<string>; // «extra»: asunto e hilo de un correo
   descargar: (referencia: Datos) => Promise<Uint8Array>;
 };
 /** estado: «pendiente» si seguro que no ha salido y se puede repetir; «desconocido» si pudo salir: eso no se repite solo. */

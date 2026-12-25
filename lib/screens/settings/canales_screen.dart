@@ -129,7 +129,9 @@ class _CanalesScreenState extends State<CanalesScreen> {
     if (si &&
         !await _confirma(
             'Activar ${nombresCanal[tipo]}',
-            'Los mensajes, las fotos y las notas de voz pasarán por los servidores de ${nombresCanal[tipo]}. Actívalo solo si la empresa ha autorizado ese tratamiento.',
+            tipo == 'correo'
+                ? 'Los correos nuevos del buzón y sus adjuntos se guardarán aquí, y las respuestas saldrán desde esa dirección. Actívalo solo si la empresa ha autorizado ese tratamiento.'
+                : 'Los mensajes, las fotos y las notas de voz pasarán por los servidores de ${nombresCanal[tipo]}. Actívalo solo si la empresa ha autorizado ese tratamiento.',
             'Activar')) {
       return;
     }
@@ -160,7 +162,9 @@ class _CanalesScreenState extends State<CanalesScreen> {
     return mostrarFormulario(
       context,
       icono: Icons.speed_outlined,
-      titulo: 'Límites y respuesta automática',
+      titulo: c['tipo'] == 'correo'
+          ? 'Límites de envío'
+          : 'Límites y respuesta automática',
       boton: 'Guardar',
       campos: (_, __) => [
         for (final f in campos.values)
@@ -168,7 +172,9 @@ class _CanalesScreenState extends State<CanalesScreen> {
               label: f.$1,
               child: TextField(
                   controller: f.$2, keyboardType: TextInputType.number)),
-        StackedField(
+        // Por correo no se contesta solo nunca.
+        if (c['tipo'] != 'correo')
+          StackedField(
             label: 'Respuesta a quien no está identificado',
             child: TextField(
                 controller: respuesta,
@@ -238,14 +244,19 @@ class _CanalesScreenState extends State<CanalesScreen> {
             ]),
             const SizedBox(height: 4),
             if (!conectado)
-              Text(tipo == 'whatsapp'
-                  ? 'Se vincula escaneando un código con el teléfono de la empresa, igual que WhatsApp Web. Usa un número dedicado: no es la conexión oficial de WhatsApp Business y podría suspenderlo.'
-                  : 'Se conecta con la clave de un bot creado para esta empresa.')
+              Text(switch (tipo) {
+                'whatsapp' =>
+                  'Se vincula escaneando un código con el teléfono de la empresa, igual que WhatsApp Web. Usa un número dedicado: no es la conexión oficial de WhatsApp Business y podría suspenderlo.',
+                'correo' =>
+                  'Lee un buzón de la empresa y contesta desde él. Antes hay que guardar la cuenta en el servidor. No marca ni borra nada en el buzón y solo trae lo que llegue desde que se conecta.',
+                _ => 'Se conecta con la clave de un bot creado para esta empresa.',
+              })
             else ...[
               Text([
                 if (c['cuenta'] != null) '${c['cuenta']}',
                 'Desde el ${fechaHora(fechaDe(c['estado_en'])!)}',
-                'Personas vinculadas: ${c['vinculadas']}',
+                if (tipo != 'correo')
+                  'Personas vinculadas: ${c['vinculadas']}',
                 'Mensajes en 24 horas: ${c['hoy']}',
                 if ((c['en_cola'] as int) > 0) '${c['en_cola']} en cola',
               ].join(' · ')),
@@ -263,7 +274,11 @@ class _CanalesScreenState extends State<CanalesScreen> {
                 value: activo,
                 onChanged: libre ? (v) => _activar(tipo, v) : null,
               ),
-              SwitchListTile(
+              if (tipo == 'correo')
+                const Text(
+                    'El agente no contesta por correo: el remitente se puede falsificar. Los correos quedan para una persona.')
+              else
+                SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Contesta el agente'),
                 subtitle: const Text(
@@ -299,9 +314,11 @@ class _CanalesScreenState extends State<CanalesScreen> {
                   FilledButton(
                       onPressed: !libre
                           ? null
-                          : tipo == 'telegram'
-                              ? _conectarTelegram
-                              : _conectarWhatsapp,
+                          : switch (tipo) {
+                              'telegram' => _conectarTelegram,
+                              'whatsapp' => _conectarWhatsapp,
+                              _ => () => _operar(tipo, 'conectar'),
+                            },
                       child: Text(
                           _ocupado == tipo ? 'Conectando…' : 'Conectar'))
                 else ...[
@@ -319,13 +336,15 @@ class _CanalesScreenState extends State<CanalesScreen> {
                         onPressed:
                             libre ? () => _operar(tipo, 'reiniciar') : null,
                         child: const Text('Reiniciar'))
-                  else
+                  else if (tipo == 'telegram')
                     OutlinedButton(
                         onPressed: libre ? _conectarTelegram : null,
                         child: const Text('Cambiar la clave')),
                   OutlinedButton(
                       onPressed: libre ? () => _limites(c) : null,
-                      child: const Text('Límites y respuesta')),
+                      child: Text(tipo == 'correo'
+                          ? 'Límites'
+                          : 'Límites y respuesta')),
                   TextButton(
                       onPressed: libre ? () => _desconectar(tipo) : null,
                       child: const Text('Desconectar')),
