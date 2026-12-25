@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_store.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:taskfleet_ops/services/campo/cola_campo.dart';
 import 'package:taskfleet_ops/services/supabase/ficha_service.dart';
@@ -56,6 +58,21 @@ class ServidorFalso implements ServidorCampo {
       pierdeRespuesta = false;
       throw TimeoutException('se perdió la respuesta');
     }
+  }
+}
+
+/// El primer guardado en el dispositivo tarda y falla.
+class FallaUnaVez extends InMemorySharedPreferencesStore {
+  FallaUnaVez() : super.empty();
+
+  bool _falla = true;
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async {
+    if (!_falla) return super.setValue(valueType, key, value);
+    _falla = false;
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    return false;
   }
 }
 
@@ -226,6 +243,19 @@ void main() {
         ['Medidas', 'Potencia: -18,5 dBm']);
     // Aunque la orden ya no esté guardada.
     expect(detalleDeOperacion({'tipo': 'ficha', 'datos': {'ficha': 'f1', 'respuestas': {'pot': 3}}}, null), ['pot: 3']);
+  });
+
+  test('si falla el guardado de un cambio no se lleva los anotados mientras tanto', () async {
+    final c = await abre();
+    await c.sincronizar(empresa: 'e');
+    servidor.red = false;
+    SharedPreferences.resetStatic();
+    SharedPreferencesStorePlatform.instance = FallaUnaVez();
+    final a = c.anotar('o1', 'nota', {'texto': 'a'});
+    final b = c.anotar('o1', 'nota', {'texto': 'b'});
+    await expectLater(a, throwsStateError);
+    await b;
+    expect([for (final o in c.operaciones) (o['datos'] as Map)['texto']], ['b']);
   });
 
   test('un punto respondido se ve al momento', () {
