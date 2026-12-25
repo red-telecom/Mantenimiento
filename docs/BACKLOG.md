@@ -1,6 +1,6 @@
 # BACKLOG CANÓNICO — Mantenimiento Red / Fibraport
 
-**Versión:** 009 · **Fecha:** 2026-12-23 · **Estado:** plataforma instalada en el VPS definitivo, accesible con cuenta, sin datos reales.  
+**Versión:** 010 · **Fecha:** 2026-12-25 · **Estado:** plataforma instalada en el VPS definitivo, accesible con cuenta, sin datos reales.  
 **Total:** 64 tareas, 39 P0 y 25 P1. 34 cerradas.  
 **Fuentes:** [BLUEPRINT](../BLUEPRINT.md), [roadmap](../roadmap.md), [KB-001](KNOWLEDGE_BASE_001.md), [configuración territorial/SLA](PROJECT_MASTER.md), [ADR-0001](adr/0001-infrastructure.md), [gobierno y DoD](KNOWLEDGE_BASE_PROJECT_INSTRUCTIONS.md), [ADR-0003: conocimiento del agente](adr/0003-agent-knowledge.md).
 
@@ -280,12 +280,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-024 — Bandeja de entrada email y registro manual asistido
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-023, MR-011 · Función propuesta: Backend/Operaciones. · [Issue 62](https://github.com/red-telecom/Mantenimiento/issues/62)
+- [ ] **P0 · En curso: desarrollo terminado; faltan muestras y buzón autorizado** · Dependencias: MR-023, MR-011 · Función propuesta: Backend/Operaciones. · [Issue 62](https://github.com/red-telecom/Mantenimiento/issues/62)
 - **Trabajo:** Definir canal autorizado y parser a partir de Q-001, con idempotencia, registro de origen, adjuntos, cuarentena/reintentos, fallback manual y supervisión; no acoplar correo ajeno.
 - **Candidato de reutilización / diseño:** email/Edge e infraestructura de notificaciones como soporte, parser propio.
 - **Aceptación y pruebas:** Fixtures normal, sin ID, duplicado, adjunto inválido y error transitorio; sin pérdida, registro de fallo y reintento; correo real solo tras autorización.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** 25/12/2026, [PR 115](https://github.com/red-telecom/Mantenimiento/pull/115) y [PR 117](https://github.com/red-telecom/Mantenimiento/pull/117): cargar .eml o pegar, propuesta de campos, adjuntos, deduplicación, cuarentena y alta desde una conversación. `supabase/tests/`, `test/widgets/registro_aviso_test.dart`. Sin probar con correos reales; .msg no admitido. Sin desplegar. **Validación operativa:** formato e identificador del aviso (Q-001).
 
 ### MR-025 — Incidencia de infraestructura, afectación y SLA
 
@@ -325,12 +325,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-029 — Recepción del parte de ejecución de contrata
 
-- [ ] **P0 · Bloqueada: muestras** · Dependencias: MR-003, MR-026, MR-027, MR-010 · Función propuesta: Backend/Oficina. · [Issue 67](https://github.com/red-telecom/Mantenimiento/issues/67)
+- [ ] **P0 · En curso: parte interno desarrollado; importador bloqueado por las muestras** · Dependencias: MR-003, MR-026, MR-027, MR-010 · Función propuesta: Backend/Oficina. · [Issue 67](https://github.com/red-telecom/Mantenimiento/issues/67)
 - **Trabajo:** Importar fichero según esquema validado; conservar original, datos ejecutados y relación ticket/OT; partes/actuaciones múltiples, validación de filas, versiones de rectificación.
 - **Candidato de reutilización / diseño:** FieldFormService, DocumentService, WorkOrder items; importador nuevo según formato.
 - **Aceptación y pruebas:** Fixtures Q-002: normal, rectificado, campos inválidos, ID incorrecto; error por fila, no duplicación ni pérdida, registro de revisión.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** el importador se define con ficheros reales anonimizados (Q-002): columnas, identificadores y rectificaciones no se inventan.
+- **Evidencia / issue / PR:** 25/12/2026, [PR 115](https://github.com/red-telecom/Mantenimiento/pull/115): plantillas de parte versionadas y rectificaciones que conservan lo anterior. El importador del fichero de la contrata no se implementa sin Q-002; las columnas no se inventan. Sin desplegar. El personal externo de contrata no rellena partes en la aplicación.
 
 ### MR-030 — Captura técnica, evidencias y mediciones
 
@@ -343,12 +343,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-031 — Consumos, devoluciones y conciliación por trabajo
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-028, MR-029 · Función propuesta: Backend/Almacén/QA. · [Issue 69](https://github.com/red-telecom/Mantenimiento/issues/69)
+- [ ] **P0 · En curso: desarrollo principal terminado** · Dependencias: MR-028, MR-029 · Función propuesta: Backend/Almacén/QA. · [Issue 69](https://github.com/red-telecom/Mantenimiento/issues/69)
 - **Trabajo:** Vincular líneas de parte a movimientos transaccionales y origen Fibraport/contrata, unidades/series cuando proceda; reservas/ajustes autorizados, conciliación y reversión de rectificación.
 - **Candidato de reutilización / diseño:** RPC de inventario y movimientos heredados.
 - **Aceptación y pruebas:** Entrega menos consumo/devolución = saldo; importación/reintento no duplica; rectificación compensatoria conserva historial; pruebas concurrentes.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** 25/12/2026, [PR 114](https://github.com/red-telecom/Mantenimiento/pull/114) y [PR 118](https://github.com/red-telecom/Mantenimiento/pull/118): consumo por orden con origen Fibraport o contrata, anulación compensatoria, idempotencia y concurrencia (`supabase/tests/consumo.sql`, `almacenes.sql`, `pruebas/simultaneo.sh`). Pendiente: consumo sin cobertura, reservas, enlace por línea de parte y validación con inventario real. Sin desplegar.
 
 ### MR-032 — Catálogos de partidas origen y destino independientes
 
@@ -370,12 +370,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-034 — Revisión de oficina, correcciones y aprobación
 
-- [ ] **P0 · Pendiente** · Dependencias: MR-029, MR-031, MR-033, MR-025 · Función propuesta: Flutter/Oficina/QA. · [Issue 72](https://github.com/red-telecom/Mantenimiento/issues/72)
+- [ ] **P0 · En curso: desarrollo terminado; faltan decisiones y validación** · Dependencias: MR-029, MR-031, MR-033, MR-025 · Función propuesta: Flutter/Oficina/QA. · [Issue 72](https://github.com/red-telecom/Mantenimiento/issues/72)
 - **Trabajo:** Cola y vista de diferencias entre aviso, parte, consumos y propuesta de mapeo; aprobar/rechazar/requerir revisión, trazabilidad; no cerrar si faltan validaciones acordadas.
 - **Candidato de reutilización / diseño:** document/service, formularios, auditoría y roles.
 - **Aceptación y pruebas:** Casos discrepancia, partida sin mapeo, corrección, aprobación por rol; guardar historial y conservar versión anterior; SLA y estados consistentes.
 - **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** 25/12/2026, [PR 115](https://github.com/red-telecom/Mantenimiento/pull/115): cola de revisión, diferencias, devolver, corregir, aprobar, reabrir e historial que no se borra. Aprobar exige haber visto la última versión. Por decidir: si una orden aprobada admite consumos o anulaciones (hoy sí), si cerrar la incidencia exige parte aprobado y si quien ejecuta puede aprobar. Mapeo de partidas (MR-033) sin conectar. Sin desplegar.
 
 ### MR-035 — Exportación conforme a esquema final y control de envíos
 
@@ -442,7 +442,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** field dashboard, photo upload, field forms y connectivity de origen.
 - **Aceptación y pruebas:** Modo avión, reinicio, cobertura intermitente y conflicto; conservar sin duplicación ni pérdida; revocación; aceptación en dispositivo real antes de la apertura real si necesario.
 - **Riesgo/rollback:** clase DB; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** «Mi trabajo» funciona sin cobertura: órdenes guardadas, cambios en cola que no se repiten, conflictos que decide la persona y fotos privadas. El recorrido prueba una nota escrita sin red. Pruebas: `supabase/tests/campo.sql`. Desplegado `b9f4f61` el 22/12/2026. Pendiente: firma definitiva de Android, prueba en teléfono real y parte de ejecución (MR-029). [PR 28](https://github.com/red-telecom/Mantenimiento/pull/28).
+- **Evidencia / issue / PR:** 25/12/2026, [PR 113](https://github.com/red-telecom/Mantenimiento/pull/113): la cola sin cobertura identifica orden y contenido, respeta la empresa de origen, conserva los cambios con la sesión caducada y los formularios piden confirmación antes de descartar. Pendiente: firma Android, teléfono real y foto si Android cierra la aplicación con la cámara abierta. Sin desplegar.
 
 ### MR-042 — Alertas SLA, escalado y automatización robusta
 
@@ -473,12 +473,12 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 
 ### MR-045 — Informe de materiales, partidas, calidad y auditoría
 
-- [ ] **P1 · Pendiente** · Dependencias: MR-036, MR-043, MR-037 · Función propuesta: Oficina/Flutter/QA. · [Issue 83](https://github.com/red-telecom/Mantenimiento/issues/83)
+- [ ] **P1 · En curso: informes operativos desarrollados** · Dependencias: MR-036, MR-043, MR-037 · Función propuesta: Oficina/Flutter/QA. · [Issue 83](https://github.com/red-telecom/Mantenimiento/issues/83)
 - **Trabajo:** Informes conciliados por ticket, OT, contrata, zona/tipo, material entregado/consumido/devuelto, mapeo y fichero generado, diferencias; trazabilidad de cambios administrativos.
 - **Candidato de reutilización / diseño:** reporting, budget/document services y settings audit.
 - **Aceptación y pruebas:** Totales reconciliados con fixtures; drill-down hasta origen sin exponer fuera de ámbito, reportar faltantes y discrepancias explícitamente.
 - **Riesgo/rollback:** clase UI; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** pendiente; no implementado por este registro.
+- **Evidencia / issue / PR:** 25/12/2026, [PR 114](https://github.com/red-telecom/Mantenimiento/pull/114): trabajos, material por orden, saldos, calidad y auditoría con CSV y acceso al origen. Pendiente: partidas, fichero generado y diferencias de mapeo (MR-035, MR-036) y contraste con datos reales. Sin desplegar.
 
 ### MR-052 — Arquitectura, permisos y gobierno del agente técnico
 
@@ -586,7 +586,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** MR-062, MR-024, orquestación de IA, permisos/archivos privados existentes; consultar la skill corporativa de desarrollos propios y los patrones propios de bandeja compartida. Referencia funcional GHL, UI original MantenimientoRed.
 - **Aceptación y pruebas:** envío y recepción en ambos canales con contactos vinculados, contexto y trazabilidad común, permisos backend por rol y ámbito, estados de entrega, idempotencia de mensajes y consumos, recuperación ante desconexión, revisión web/móvil, confidencialidad de notas y adjuntos. Conservar aprobación humana de acciones transaccionales y probar revocación, remitentes desconocidos y acceso denegado. CI y recorrido con datos sintéticos en la instalación definitiva.
 - **Riesgo/rollback:** clase SEC/INF/UI; verificar condiciones de uso y privacidad de WAHA/canales, proteger secretos/sesiones y preservar historial al desactivar cada canal o automatización. Sin activación externa ni cuentas reales hasta autorización.
-- **Evidencia / issue / PR:** [ADR-0005](adr/0005-comunicaciones.md), `supabase/tests/comunicaciones.sql`, `permisos.sql`, `pruebas/comunicaciones.mjs` (WAHA real y canales simulados), `test/services/comunicacion_service_test.dart` y el recorrido. [PR 109](https://github.com/red-telecom/Mantenimiento/pull/109). Desplegado `302c021` el 23/12/2026 con los canales apagados. **Validación operativa:** número de WhatsApp dedicado, bot de Telegram, conformidad de Fibraport con el tratamiento y prueba en campo.
+- **Evidencia / issue / PR:** 25/12/2026, [PR 116](https://github.com/red-telecom/Mantenimiento/pull/116) y [PR 117](https://github.com/red-telecom/Mantenimiento/pull/117): correo IMAP/SMTP como canal, apagado por defecto y probado solo con simulados, sin desplegar; conversaciones vinculables a tickets y alta de ticket desde ellas. Falta un buzón dedicado autorizado (SPF, DKIM y DMARC) y probar con TLS. Antes: [ADR-0005](adr/0005-comunicaciones.md), `supabase/tests/comunicaciones.sql`, `permisos.sql`, `pruebas/comunicaciones.mjs` (WAHA real y canales simulados), `test/services/comunicacion_service_test.dart` y el recorrido. [PR 109](https://github.com/red-telecom/Mantenimiento/pull/109). Desplegado `302c021` el 23/12/2026 con los canales apagados. **Validación operativa:** número de WhatsApp dedicado, bot de Telegram, conformidad de Fibraport con el tratamiento y prueba en campo.
 
 ### MR-064 — Asistente flotante, manual interactivo y centro de ayuda actualizado
 
@@ -604,7 +604,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 - **Candidato de reutilización / diseño:** tests, UI tokens, Supabase índices y observabilidad.
 - **Aceptación y pruebas:** Protocolos de rendimiento/accesibilidad y pruebas de campo con evidencia; objetivos medidos no inventados, recorrido completo sin regresión crítica.
 - **Riesgo/rollback:** clase QA; aplicar condiciones comunes y documentar el procedimiento concreto antes de ejecutar.
-- **Evidencia / issue / PR:** Medido en el servidor con 15.000 órdenes, 10.000 activos y 5.000 incidencias inventadas: listas, planificación, red y centro de operaciones por debajo de 0,1 s en la base. `supabase/tests/volumen.sql` falla si alguna consulta pasa de 1 s. Desplegado `5d80d64` el 22/12/2026. Pendiente: móviles reales, accesibilidad con lector de pantalla y volumen real. [PR 35](https://github.com/red-telecom/Mantenimiento/pull/35).
+- **Evidencia / issue / PR:** 25/12/2026, [PR 113](https://github.com/red-telecom/Mantenimiento/pull/113) y [PR 118](https://github.com/red-telecom/Mantenimiento/pull/118): auditoría por recorridos en [UX_AUDITORIA.md](UX_AUDITORIA.md) con correcciones y recorrido de guías estabilizado. Pendiente: móviles reales, lector de pantalla, volumen real y auditoría de comunicaciones.
 
 ## Fase 5 — Aceptación preoperativa, apertura real y operación
 

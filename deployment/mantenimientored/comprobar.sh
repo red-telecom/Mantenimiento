@@ -15,7 +15,16 @@ ok() { # ok nombre esperado comando...
 }
 val() { sed -n "s/^$1=//p" .env; }
 sql() { docker compose exec -T db psql -X -At -v ON_ERROR_STOP=1 -U postgres -d postgres -c "$1" < /dev/null; }
-http() { curl -sS -o /dev/null -m 15 -w '%{http_code}' "$@"; }
+# Recién arrancada, la API contesta 503 unos segundos: ninguna comprobación espera ese código.
+http() {
+  local c i
+  for i in 1 2 3 4 5 6; do
+    c=$(curl -sS -o /dev/null -m 15 -w '%{http_code}' "$@") || return
+    [ "$c" = 503 ] && [ "$i" -lt 6 ] || break
+    sleep 5
+  done
+  printf '%s' "$c"
+}
 sin_salud() { # servicios definidos menos servicios en marcha y sanos
   local definidos sanos
   definidos=$(docker compose config --services) && [ -n "$definidos" ] || return 1

@@ -244,3 +244,15 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Centro de operaciones: contadores con tendencia y comparación con el periodo anterior, medidor de plazos cumplidos y evolución de entradas y restablecidas por días, semanas o meses.
 - Plazos, órdenes, cuadrillas, zonas, cumplimiento por objetivo y averías repetidas en barras; las de plazos filtran la lista.
 - La función `centro_tendencia` cuenta solo lo que cada persona puede ver.
+
+## 2026-12-25 — Circuito operativo, materiales, correo y calidad (integrado en `main`, sin desplegar)
+
+- Avisos desde el correo: cargar o pegar, revisar los campos propuestos y registrar sin duplicados, con cuarentena. Alta de ticket desde una conversación (MR-024, PR 115 y 117).
+- Parte de ejecución con versiones y revisión de oficina: devolver, corregir, aprobar y reabrir con historial (MR-029, MR-034, PR 115).
+- Material gastado por orden, con anulación trazable, e informes de trabajos, material, calidad y auditoría con CSV (MR-031, MR-045, PR 114).
+- Correo en Comunicaciones (IMAP/SMTP, apagado por defecto): el remitente no identifica a nadie y el agente no contesta por correo (MR-063, PR 116).
+- Las ventanas preguntan antes de descartar lo escrito y la cola sin cobertura dice qué falta por enviar (MR-041, MR-046, PR 113).
+- Corregido: reenviar un movimiento de almacén con otras series u otro recuento se rechaza; el historial de auditoría deja de admitir filas de cualquier miembro; fichas sin permiso, cargas cruzadas y recorrido de guías (PR 114 y 118).
+- Coordinación multiagente con worktrees documentada ([docs/COORDINACION_MULTIAGENTE.md](docs/COORDINACION_MULTIAGENTE.md), issue 112).
+
+**Verificación:** CI de cada PR con pruebas sintéticas y revisión independiente de las PR 113 a 116. Sin revisión visual en móvil real, sin servidor de correo real y sin despliegue.
