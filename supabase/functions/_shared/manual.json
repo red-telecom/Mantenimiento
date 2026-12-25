@@ -886,20 +886,16 @@
      "control": "Pendiente de revisión"
     },
     {
-     "texto": "Mira «Diferencias y avisos», «Lo avisado», «Lo ejecutado» y «Material».",
-     "control": "Lo avisado"
+     "texto": "Mira «Diferencias y avisos», «Lo avisado», «Lo ejecutado» y «Material»."
     },
     {
-     "texto": "Para arreglar tú un dato, pulsa «Corregir» e indica el motivo.",
-     "control": "Corregir"
+     "texto": "Para arreglar tú un dato, pulsa «Corregir» e indica el motivo."
     },
     {
-     "texto": "Para que lo corrija quien hizo el trabajo, pulsa «Devolver», marca qué y explica por qué.",
-     "control": "Devolver"
+     "texto": "Para que lo corrija quien hizo el trabajo, pulsa «Devolver», marca qué y explica por qué."
     },
     {
-     "texto": "Cuando esté bien, pulsa «Aprobar».",
-     "control": "Aprobar"
+     "texto": "Cuando esté bien, pulsa «Aprobar»."
     }
    ],
    "avisos": [
