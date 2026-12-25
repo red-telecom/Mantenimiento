@@ -250,6 +250,7 @@ void main() {
     servidor.red = false;
     SharedPreferences.resetStatic();
     SharedPreferencesStorePlatform.instance = FallaUnaVez();
+    await SharedPreferences.getInstance(); // ya cargado, se escribe en el orden en que se anota
     final a = c.anotar('o1', 'nota', {'texto': 'a'});
     final b = c.anotar('o1', 'nota', {'texto': 'b'});
     await expectLater(a, throwsStateError);
