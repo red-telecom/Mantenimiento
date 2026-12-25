@@ -93,11 +93,14 @@ Future<void> rellenarFicha(
   required Future<void> Function(Fila datos) guardar,
   required Future<String> Function(Uint8List) foto,
   required Future<void> Function() luego,
+  // Corrección de oficina (MR-034): se entrega siempre y pide el motivo.
+  bool corrige = false,
 }) async {
   final campos = (f['campos'] as List).cast<Map>();
   final respuestas = Map<String, dynamic>.of((f['respuestas'] as Map).cast());
   final textos = controladoresDe(campos, respuestas);
-  var entregar = false;
+  var entregar = corrige;
+  final motivo = TextEditingController();
   String? avisoFoto;
 
   Object? valor(Map c) =>
@@ -170,7 +173,12 @@ Future<void> rellenarFicha(
             liveRegion: true,
             child: Text(avisoFoto!,
                 style: const TextStyle(color: AppColors.error))),
-      SwitchListTile(
+      if (corrige)
+        StackedField(
+            label: 'Motivo de la corrección',
+            child: TextField(controller: motivo, maxLines: 2))
+      else
+        SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: const Text('Entregar'),
         subtitle: const Text('Una vez entregada ya no se puede cambiar.'),
@@ -183,11 +191,13 @@ Future<void> rellenarFicha(
       if (mal != null) return '«$mal» tiene que ser un número.';
       final falta = entregar ? datoQueFalta(campos, datos) : null;
       if (falta != null) return 'Falta «$falta».';
+      if (corrige && oNulo(motivo) == null) return 'Indica el motivo.';
       await guardar({
         'ficha': f['id'],
         'respuestas': datos,
         'entregar': entregar,
         'visto': f['guardada_en'],
+        if (corrige) 'motivo': motivo.text.trim(),
       });
       return null;
     },

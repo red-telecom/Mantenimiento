@@ -59,6 +59,7 @@ class _FichasScreenState extends State<FichasScreen> {
     var tipo = f?['tipo_id'] as String?;
     var obligatoria = f?['obligatoria'] as bool? ?? true;
     var activa = f?['activa'] as bool? ?? true;
+    var parte = f?['uso'] == 'parte';
     final datos = [...?(f?['campos'] as List?)?.cast<Fila>()];
     await mostrarFormulario(
       context,
@@ -73,6 +74,13 @@ class _FichasScreenState extends State<FichasScreen> {
             opcionesArbol(_tipos, 'Cualquier orden'),
             (v) => refrescar(() => tipo = v)),
         ...editorDatos(context, datos, refrescar),
+        SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Es el parte de ejecución'),
+            subtitle: const Text(
+                'Lo que se ha hecho en el trabajo. La oficina lo revisa antes de aprobar la orden.'),
+            value: parte,
+            onChanged: (v) => refrescar(() => parte = v)),
         SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Obligatoria'),
@@ -96,6 +104,7 @@ class _FichasScreenState extends State<FichasScreen> {
             {
               'nombre': nombre.text.trim(),
               'tipo_id': tipo,
+              'uso': parte ? 'parte' : 'ficha',
               'obligatoria': obligatoria,
               'activa': activa,
               'campos': datos,
@@ -107,6 +116,36 @@ class _FichasScreenState extends State<FichasScreen> {
     );
   }
 
+  Future<void> _versiones(Fila f) => aplicarCambio(context, () async {
+        final versiones = await FichaService().versiones(f['id'] as String);
+        if (!mounted) return;
+        await showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: Text('Versiones de «${f['nombre']}»'),
+            content: SizedBox(
+              width: 480,
+              child: ListView(shrinkWrap: true, children: [
+                for (final v in versiones)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                        'Versión ${v['version']} · ${fechaHora(fechaDe(v['momento'])!)}'),
+                    subtitle: Text((v['campos'] as List)
+                        .map((x) => (x as Map)['texto'])
+                        .join(', ')),
+                  ),
+              ]),
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(c),
+                  child: const Text('Cerrar')),
+            ],
+          ),
+        );
+      }, 'cargar las versiones', luego: () async {});
+
   Widget _fila(Fila f) {
     final tipo = _tipos.where((t) => t['id'] == f['tipo_id']).firstOrNull;
     final n = (f['campos'] as List).length;
@@ -116,12 +155,19 @@ class _FichasScreenState extends State<FichasScreen> {
       subtitle: Text([
         tipo?['nombre'] ?? 'Cualquier orden',
         n == 1 ? '1 dato' : '$n datos',
+        if (f['uso'] == 'parte') 'parte de ejecución',
+        'versión ${f['version']}',
         if (f['obligatoria'] != true) 'opcional',
         if (f['activa'] != true) 'desactivada',
       ].join(' · ')),
       onTap: _gestiona ? () => _editar(f) : null,
-      trailing: _gestiona
-          ? IconButton(
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        IconButton(
+            tooltip: 'Versiones',
+            icon: const Icon(Icons.history),
+            onPressed: () => _versiones(f)),
+        if (_gestiona)
+          IconButton(
               tooltip: 'Eliminar',
               icon: const Icon(Icons.delete_outline),
               onPressed: () async {
@@ -133,8 +179,8 @@ class _FichasScreenState extends State<FichasScreen> {
                       'eliminar «$nombre»',
                       luego: _cargar);
                 }
-              })
-          : null,
+              }),
+      ]),
     );
   }
 

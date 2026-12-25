@@ -64,6 +64,7 @@ import 'screens/comunicaciones/comunicaciones_screen.dart';
 import 'screens/settings/sla_screen.dart';
 import 'screens/work_orders/cuadrillas_screen.dart';
 import 'screens/work_orders/orden_screen.dart';
+import 'screens/work_orders/revision_screen.dart';
 import 'screens/settings/zonas_screen.dart';
 import 'screens/messages/messages_list_screen.dart';
 import 'screens/messages/new_conversation_screen.dart';
@@ -650,6 +651,20 @@ class AppRouter {
               path: '/work-orders/crews',
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: CuadrillasScreen()),
+            ),
+            GoRoute(
+              path: '/work-orders/review',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: RevisionScreen()),
+            ),
+            GoRoute(
+              path: '/work-orders/review/:id',
+              pageBuilder: (context, state) => NoTransitionPage(
+                key: state.pageKey,
+                child: RevisionScreen(
+                    key: ValueKey(state.pathParameters['id']),
+                    orden: state.pathParameters['id']),
+              ),
             ),
             GoRoute(
               path: '/work-orders/:id',

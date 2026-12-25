@@ -80,6 +80,11 @@ insert into equivalencia_reglas(workspace_id, equivalencia_id, orden, origen, de
 -- Una ficha entregada con una medida fuera de límites; la de la orden preventiva se rellena en el recorrido.
 update orden_fichas set respuestas = '{"pot":-31.5,"con":"SC/APC","limpio":true}', estado = 'entregada', guardada_en = now() where work_order_id = 'dddddddd-0000-4000-8000-000000000007';
 insert into orden_ficha_historial(workspace_id, orden_ficha_id, accion, respuestas, momento) select workspace_id, id, estado, respuestas, now() from orden_fichas where estado = 'entregada';
+-- Una orden ya terminada, para la cola de revisión de oficina.
+insert into work_orders(id, workspace_id, project_id, number, title, status) values ('dddddddd-0000-4000-8000-000000000071', :e, 'dddddddd-0000-4000-8000-000000000003', 'OT-3', 'Revisión de empalmes', 'issued');
+update orden_fichas set respuestas = '{"pot":-18,"limpio":true}', estado = 'entregada', guardada_en = now() where work_order_id = 'dddddddd-0000-4000-8000-000000000071';
+update work_orders set status = 'in_progress' where id = 'dddddddd-0000-4000-8000-000000000071';
+update work_orders set status = 'completed', completed_at = now() where id = 'dddddddd-0000-4000-8000-000000000071';
 -- Todos los símbolos que puede llevar una nota, con emojis: ninguno debe salir en blanco ni pedirse a Google.
 insert into orden_notas(id, workspace_id, work_order_id, texto, momento, autor_id) values ('dddddddd-0000-4000-8000-000000000040', :e, 'dddddddd-0000-4000-8000-000000000007',
   'áéíóú ÁÉÍÓÚ ü ñ Ñ ç ¿Qué? ¡Sí! «cita» “doble” … – — • − × ± ≤ ≥ ≠ ° º ª µ Ω λ € ² ³ ½ № → ✓ ✗ ★ 👍 ❤ 📎', now(), :'admin');

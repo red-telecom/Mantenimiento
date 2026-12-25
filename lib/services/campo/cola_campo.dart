@@ -384,6 +384,14 @@ class _Supabase implements ServidorCampo {
           .eq('user_id', usuario))
         c['cuadrilla_id'] as String
     ];
+    final devueltas = [
+      for (final r in await _bd
+          .from('orden_revisiones')
+          .select('work_order_id')
+          .eq('workspace_id', empresa)
+          .eq('estado', 'devuelta'))
+        r['work_order_id'] as String
+    ];
     return _bd
         .from('work_orders')
         .select('id, number, title, status, priority, scope_of_work, location, '
@@ -391,11 +399,15 @@ class _Supabase implements ServidorCampo {
             'incidencias(id, numero, titulo, descripcion), '
             'orden_asignaciones(estado, asignada_en), '
             'orden_notas(id, texto, momento), '
-            'orden_fichas(id, nombre, obligatoria, campos, respuestas, estado, motivo_devolucion, guardada_en), '
+            'orden_fichas(id, nombre, uso, obligatoria, campos, respuestas, estado, motivo_devolucion, guardada_en), '
+            'orden_revisiones(estado, motivo), '
             'visitas_preventivas(id, fecha, planes_preventivos(nombre, instrucciones), '
             'visita_puntos(id, orden, texto, obligatorio, resultado, observacion, respondido_en))')
         .eq('workspace_id', empresa)
-        .inFilter('status', const ['issued', 'in_progress', 'on_hold'])
+        // Abiertas o devueltas por la oficina.
+        .or(devueltas.isEmpty
+            ? 'status.in.(issued,in_progress,on_hold)'
+            : 'status.in.(issued,in_progress,on_hold),id.in.(${devueltas.join(',')})')
         .or([
           'assigned_to.eq.$usuario',
           if (cuadrillas.isNotEmpty) 'cuadrilla_id.in.(${cuadrillas.join(',')})',

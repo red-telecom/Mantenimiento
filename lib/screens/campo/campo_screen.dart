@@ -11,6 +11,7 @@ import '../../services/campo/cola_campo.dart';
 import '../../services/supabase/ficha_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/preventivo_service.dart';
+import '../../services/supabase/revision_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
 import '../../widgets/forms/stacked_field.dart';
@@ -209,6 +210,7 @@ class _CampoScreenState extends State<CampoScreen> {
     final ordenes = _cola.ordenes;
     final hoy = DateUtils.dateOnly(DateTime.now());
     String grupo(Fila o) {
+      if (_devuelta(o)) return 'Devueltas por la oficina';
       if (o['status'] == 'in_progress') return 'En curso';
       final f = fechaDe(o['scheduled_start']);
       if (f == null) return 'Sin fecha';
@@ -218,10 +220,10 @@ class _CampoScreenState extends State<CampoScreen> {
     }
 
     final grupos = <String, List<Fila>>{
-      for (final g in ['En curso', 'Atrasadas', 'Hoy', 'Próximas', 'Sin fecha'])
+      for (final g in ['Devueltas por la oficina', 'En curso', 'Atrasadas', 'Hoy', 'Próximas', 'Sin fecha'])
         g: [
           for (final o in ordenes)
-            if (o['status'] != 'completed' && grupo(o) == g) o
+            if ((o['status'] != 'completed' || _devuelta(o)) && grupo(o) == g) o
         ],
     };
     return RefreshIndicator(
@@ -256,6 +258,8 @@ class _CampoScreenState extends State<CampoScreen> {
       ]),
     );
   }
+
+  bool _devuelta(Fila o) => revisionDe(o)?['estado'] == 'devuelta';
 
   Widget _tarjeta(Fila o) {
     final inicio = fechaDe(o['scheduled_start']);
@@ -365,7 +369,10 @@ class _CampoScreenState extends State<CampoScreen> {
           const SizedBox(height: 8),
           boton('Pausar', Icons.pause, () => pasar('on_hold')),
         ],
-        if (estado == 'completed')
+        if (_devuelta(o))
+          Text('La oficina pide corregir: ${revisionDe(o)!['motivo']}',
+              style: const TextStyle(color: AppColors.error))
+        else if (estado == 'completed')
           const Text('Terminada. Saldrá de la lista cuando se envíe.'),
       ],
       const Divider(height: 32),
@@ -433,6 +440,7 @@ class _CampoScreenState extends State<CampoScreen> {
                     : Icons.radio_button_unchecked),
             title: Text(f['nombre'] as String),
             subtitle: Text([
+              if (f['uso'] == 'parte') 'Parte de ejecución',
               f['estado'] == 'entregada'
                   ? 'Entregada'
                   : f['motivo_devolucion'] != null
@@ -446,7 +454,8 @@ class _CampoScreenState extends State<CampoScreen> {
             trailing: f['estado'] == 'entregada'
                 ? null
                 : const Icon(Icons.chevron_right),
-            onTap: f['estado'] == 'entregada' || estado == 'completed'
+            onTap: f['estado'] == 'entregada' ||
+                    estado == 'completed' && !_devuelta(o)
                 ? null
                 : () => rellenarFicha(context, f,
                     guardar: (datos) => _cola.anotar(id, 'ficha', datos),
