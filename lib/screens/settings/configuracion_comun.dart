@@ -119,9 +119,9 @@ Future<void> mostrarFormulario(
   var ocupado = false;
   final cambiado = _Cambiado();
   Offset? pulsado;
-  WidgetsBinding.instance.addPostFrameCallback((_) =>
-      WidgetsBinding.instance.addPostFrameCallback(
-          (_) => cambiado.inicial = cambiado.escrito));
+  // La ventana ya está construida al acabar el siguiente fotograma.
+  WidgetsBinding.instance
+      .addPostFrameCallback((_) => cambiado.inicial = cambiado.escrito);
   return showFormPopup<void>(
     context,
     icon: icono,
