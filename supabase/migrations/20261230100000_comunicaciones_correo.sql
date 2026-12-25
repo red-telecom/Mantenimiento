@@ -45,7 +45,7 @@ begin
   else update com_identidades set alias = coalesce(left(p->>'alias', 200), alias), telefono = coalesce(p->>'telefono', telefono) where id = i.id; end if;
   conocida := com_persona(i.id) is not null;
   -- Un desconocido no puede llenar la bandeja. Por correo todos lo son, también el sistema que avisa a ráfagas: el margen es mayor (el original sigue en el buzón).
-  if not conocida and (select count(*) from com_mensajes x where x.identidad_id = i.id and x.direccion = 'entrante' and x.creado_en > now() - interval '1 hour') >= case when p_canal = 'correo' then 200 else 30 end then return null; end if;
+  if not conocida and (select count(*) from com_mensajes x where x.identidad_id = i.id and x.direccion = 'entrante' and x.creado_en > now() - interval '1 hour') >= (case when p_canal = 'correo' then 200 else 30 end) then return null; end if;
   insert into com_conversaciones(workspace_id, contacto_id) values (c.workspace_id, i.contacto_id) on conflict (contacto_id) do nothing;
   select * into v from com_conversaciones where contacto_id = i.contacto_id for update;
   estado_ := case when v.atencion in ('asignada', 'persona') then v.atencion when v.sin_agente then 'persona' when v.atencion <> 'revision' and c.agente and conocida then 'agente' else 'revision' end;

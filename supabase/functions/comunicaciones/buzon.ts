@@ -80,10 +80,14 @@ const caracter = (todo: string, e: string) => {
   const n = Number(/^#x/i.test(e) ? "0" + e.slice(1) : e.slice(1));
   return n <= 0x10ffff ? String.fromCodePoint(n) : todo;
 };
-/** El texto de un correo que solo trae HTML. El HTML no se guarda ni se pinta. */
-export const sinHtml = (html: string) => html
-  .replace(/<(script|style|head|title)\b[^]*?<\/\1\s*>/gi, "").replace(/<!--[^]*?-->/g, "").replace(/<(br|\/p|\/div|\/li|\/tr|\/h\d)\b[^>]*>/gi, "\n").replace(/<[^>]*>/g, "")
-  .replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, caracter).replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+/** Quita hasta que no quede nada: al borrar un trozo se puede formar otro igual. */
+const quitar = (t: string, patron: RegExp) => { let antes; do { antes = t; t = t.replace(patron, ""); } while (t !== antes); return t; };
+/** El texto de un correo que solo trae HTML. El HTML no se guarda ni se pinta. Solo se miran los primeros 200.000 caracteres: se guardan 8.000. */
+export const sinHtml = (html: string) => {
+  const util = quitar(quitar(html.slice(0, 200_000), /<(script|style|head|title)\b[^]*?<\/\1\s*>/gi), /<!--[^]*?-->/g);
+  return quitar(util.replace(/<(br|\/p|\/div|\/li|\/tr|\/h\d)\b[^>]*>/gi, "\n"), /<[^>]*>/g)
+    .replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, caracter).replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+};
 const direccion = (d: Datos | undefined) => { const a = limpio(d?.address).toLowerCase(); return /^[^\s<>@,;"]+@[^\s<>@,;"]+$/.test(a) && a.length <= 254 ? a : ""; };
 const direcciones = (l: Datos[] | undefined) => (l ?? []).map(direccion).filter(Boolean).slice(0, 20).join(", ");
 
