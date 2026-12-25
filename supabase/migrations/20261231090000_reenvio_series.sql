@@ -27,7 +27,7 @@ begin
     if (ya.movement_type, ya.inventory_item_id, ya.almacen_id, ya.almacen_destino_id) is distinct from (p_tipo, p_articulo, p_almacen, case when p_tipo = 'traslado' then p_destino end)
       or p_tipo <> 'adjust' and ya.quantity is distinct from cantidad_
       -- Un recuento guarda la diferencia: se compara lo que se envió.
-      or ya.recuento is not null and ya.recuento is distinct from case when a.con_serie then to_jsonb(array(select n from unnest(s) n order by n)) else to_jsonb(cantidad_) end
+      or ya.recuento is not null and ya.recuento is distinct from (case when a.con_serie then to_jsonb(array(select n from unnest(s) n order by n)) else to_jsonb(cantidad_) end)
       -- Misma cantidad no basta: tienen que ser las mismas unidades.
       or p_tipo <> 'adjust' and a.con_serie and series_de(ya.id) is distinct from array(select n from unnest(s) n order by n) then
       raise exception 'Ya se registró otro movimiento con esa clave' using errcode = '23514';
