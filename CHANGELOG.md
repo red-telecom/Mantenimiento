@@ -245,7 +245,7 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Plazos, órdenes, cuadrillas, zonas, cumplimiento por objetivo y averías repetidas en barras; las de plazos filtran la lista.
 - La función `centro_tendencia` cuenta solo lo que cada persona puede ver.
 
-## 2026-12-25 — Circuito operativo, materiales, correo y calidad (integrado en `main`, sin desplegar)
+## 2026-12-25 — Circuito operativo, materiales, correo y calidad (desplegado)
 
 - Avisos desde el correo: cargar o pegar, revisar los campos propuestos y registrar sin duplicados, con cuarentena. Alta de ticket desde una conversación (MR-024, PR 115 y 117).
 - Parte de ejecución con versiones y revisión de oficina: devolver, corregir, aprobar y reabrir con historial (MR-029, MR-034, PR 115).
@@ -255,4 +255,6 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Corregido: reenviar un movimiento de almacén con otras series u otro recuento se rechaza; el historial de auditoría deja de admitir filas de cualquier miembro; fichas sin permiso, cargas cruzadas y recorrido de guías (PR 114 y 118).
 - Coordinación multiagente con worktrees documentada ([docs/COORDINACION_MULTIAGENTE.md](docs/COORDINACION_MULTIAGENTE.md), issue 112).
 
-**Verificación:** CI de cada PR con pruebas sintéticas y revisión independiente de las PR 113 a 116. Sin revisión visual en móvil real, sin servidor de correo real y sin despliegue.
+**Verificación:** CI de cada PR con pruebas sintéticas y revisión independiente de las PR 113 a 116. Sin revisión visual en móvil real, sin servidor de correo real.
+
+**Despliegue (25/12/2026):** `dea44d3` en el VPS definitivo, autorizado por el propietario; desde `302c021`, así que incluye también las PR 110 y 111. Copia cifrada y restauración verificada antes (292 huellas), 9 migraciones, `comprobar.sh` con 0 fallos y pantalla de acceso comprobada desde fuera. No se han probado recorridos con sesión en el servidor. El repositorio del servidor es superficial: traer el commit con `git fetch --depth 1 origin <sha>` y comprobar `HEAD` antes de instalar.
