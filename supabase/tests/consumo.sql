@@ -113,14 +113,14 @@ select pg_temp.igual('saldo conciliado', '30', (pg_temp.informe(1, 'saldos', 'sa
 select pg_temp.igual('trabajos', '3', pg_temp.informe(5, 'trabajos'));
 update work_orders set status = 'in_progress' where id = pg_temp.u(30);
 update work_orders set status = 'completed', completed_at = now() where id = pg_temp.u(30);
-select pg_temp.igual('calidad señala lo que falta', 't', (pg_temp.informe(5, 'calidad', 'problema') like '%sin notas ni fotos%')::text);
-select pg_temp.igual('y lo anulado', 't', (pg_temp.informe(5, 'calidad', 'problema') like '%Consumo anulado: Contado mal%')::text);
-select pg_temp.igual('la auditoría enseña las anulaciones', 't', (pg_temp.informe(7, 'auditoria', 'accion') like '%anulacion%')::text);
+select pg_temp.igual('calidad señala lo que falta', 'true', (pg_temp.informe(5, 'calidad', 'problema') like '%sin notas ni fotos%')::text);
+select pg_temp.igual('y lo anulado', 'true', (pg_temp.informe(5, 'calidad', 'problema') like '%Consumo anulado: Contado mal%')::text);
+select pg_temp.igual('la auditoría enseña las anulaciones', 'true', (pg_temp.informe(7, 'auditoria', 'accion') like '%anulacion%')::text);
 select pg_temp.igual('oficina no ve la auditoría', 'denegado', pg_temp.informe(5, 'auditoria'));
 select pg_temp.igual('un técnico no saca informes', 'denegado', pg_temp.informe(2, 'materiales'));
 select pg_temp.igual('la contrata externa tampoco', 'denegado', pg_temp.informe(4, 'trabajos'));
-select pg_temp.igual('anónimo tampoco', 'f', has_function_privilege('anon', 'public.informe(uuid,text,date,date,uuid,uuid)', 'execute')::text);
-select pg_temp.igual('ni consume', 'f', has_function_privilege('anon', 'public.material_consumir(uuid,uuid,uuid,text,uuid,numeric,uuid,uuid,text[],text,timestamptz)', 'execute')::text);
+select pg_temp.igual('anónimo tampoco', 'false', has_function_privilege('anon', 'public.informe(uuid,text,date,date,uuid,uuid)', 'execute')::text);
+select pg_temp.igual('ni consume', 'false', has_function_privilege('anon', 'public.material_consumir(uuid,uuid,uuid,text,uuid,numeric,uuid,uuid,text[],text,timestamptz)', 'execute')::text);
 
 delete from workspaces where id = pg_temp.u(10);
 select pg_temp.igual('la empresa se puede eliminar entera', '0', (select count(*)::text from inventory_stock_movements where workspace_id = pg_temp.u(10)));
