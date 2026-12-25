@@ -65,11 +65,13 @@ class _ProjectMaterialsTabState extends State<ProjectMaterialsTab> {
             : ListView(children: [
                 for (final m in _movimientos!)
                   ListTile(
-                    leading: Icon(m['movement_type'] == 'entrega'
-                        ? Icons.outbox_outlined
-                        : Icons.undo),
+                    leading: Icon(switch (m['movement_type']) {
+                        'entrega' => Icons.outbox_outlined,
+                        'consumo' => Icons.construction_outlined,
+                        _ => Icons.undo
+                        }),
                     title: Text(
-                        '${m['movement_type'] == 'entrega' ? 'Entrega' : 'Devolución'}: ${cantidadTexto(m['quantity'] as num)} ${etiqueta(m['inventory_items']['unit_of_measure'] as String)} · ${m['inventory_items']['name']}'),
+                        '${nombreMovimiento(m)}: ${cantidadTexto(m['quantity'] as num)} ${etiqueta(m['inventory_items']['unit_of_measure'] as String)} · ${m['inventory_items']['name']}'),
                     subtitle: Text([
                       fechaHora(fechaDe(m['occurred_at'])!),
                       m['work_orders']['number'] as String,

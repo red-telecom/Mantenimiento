@@ -2024,6 +2024,64 @@
    ]
   },
   {
+    "id": "anotar-consumo",
+    "titulo": "Anotar el material gastado en una orden",
+    "modulo": "almacen",
+    "ruta": "/work-orders",
+    "permiso": [
+      "work_orders",
+      "write"
+    ],
+    "perfiles": [
+      "administracion",
+      "coordinacion",
+      "tecnico"
+    ],
+    "para": "Apuntar el material que se ha gastado en un trabajo, sea entregado por Fibraport o propio de la contrata.",
+    "pasos": [
+      {
+        "texto": "Abre Órdenes de trabajo y pulsa la orden.",
+        "ruta": "/work-orders"
+      },
+      {
+        "texto": "En «Material», pulsa «Anotar consumo».",
+        "control": "Anotar consumo"
+      },
+      {
+        "texto": "Si la orden es de una contrata, elige de quién es el material."
+      },
+      {
+        "texto": "Elige el material y escribe la cantidad o los números de serie."
+      },
+      {
+        "texto": "Pulsa «Anotar».",
+        "control": "Anotar"
+      }
+    ],
+    "requisitos": "La orden tiene que estar emitida y el material de Fibraport tiene que constar como entregado a la cuadrilla o contrata.",
+    "avisos": [
+      "Un consumo no se edita ni se borra: se anula con el icono «Anular el consumo», indicando el motivo, y se anota de nuevo.",
+      "Sin cobertura todavía no se puede anotar material."
+    ],
+    "problemas": [
+      {
+        "si": "Sale «No tiene tanto en su poder».",
+        "entonces": "Revisa la cantidad o pide al almacén que anote la entrega que falta."
+      }
+    ],
+    "palabras": [
+      "consumo",
+      "gastado",
+      "instalado",
+      "bobina",
+      "anular consumo"
+    ],
+    "relacionados": [
+      "entregar-material",
+      "revisar-orden"
+    ]
+  },
+  {
    "id": "crear-articulo-catalogo",
    "titulo": "Añadir un artículo al catálogo",
    "modulo": "almacen",
@@ -2161,6 +2219,61 @@
     "copia",
     "informe"
    ]
+  },
+  {
+    "id": "informes-trabajo",
+    "titulo": "Sacar informes de trabajos, material y calidad",
+    "modulo": "informes",
+    "ruta": "/reports",
+    "permiso": [
+      "reports",
+      "read"
+    ],
+    "perfiles": [
+      "administracion",
+      "coordinacion"
+    ],
+    "para": "Comprobar qué se ha hecho, cuadrar el material entregado y gastado, ver lo que falta y quién ha cambiado qué.",
+    "pasos": [
+      {
+        "texto": "Abre «Informes».",
+        "ruta": "/reports"
+      },
+      {
+        "texto": "En «Trabajos, material y calidad», elige el informe en «Informe»."
+      },
+      {
+        "texto": "Ajusta periodo, contrata o zona."
+      },
+      {
+        "texto": "Pulsa una fila para abrir la orden o el material de donde sale."
+      },
+      {
+        "texto": "Pulsa «Descargar CSV» para llevártelo.",
+        "control": "Descargar CSV"
+      }
+    ],
+    "avisos": [
+      "Cada persona ve solo lo que su perfil ya puede ver. La auditoría pide además permiso de ajustes.",
+      "En «Material por orden», la diferencia es lo entregado menos lo devuelto y lo gastado. No incluye precios ni partidas."
+    ],
+    "problemas": [
+      {
+        "si": "Aparece «Gastado de entregas no vinculadas a la orden».",
+        "entonces": "En «Material entregado», vincula la entrega a su orden."
+      }
+    ],
+    "palabras": [
+      "conciliación",
+      "auditoría",
+      "calidad",
+      "discrepancia",
+      "saldo"
+    ],
+    "relacionados": [
+      "exportar-datos",
+      "anotar-consumo"
+    ]
   },
   {
    "id": "cambiar-contrasena",

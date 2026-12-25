@@ -7,6 +7,7 @@ import '../../utils/workspace_gated_loader.dart';
 import '../../theme/theme.dart';
 import '../../utils/raw_data_export.dart';
 import '../../widgets/common/module_header.dart';
+import 'widgets/informes_operativos.dart';
 import 'widgets/project_completion_widget.dart';
 import 'widgets/workspace_stats_widget.dart';
 
@@ -50,7 +51,7 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
             icon: Icons.assessment_outlined,
             title: 'Informes',
             description:
-                'Avance de los trabajos y exportación de datos.',
+                'Trabajos, material, calidad, avance y exportación de datos.',
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -78,6 +79,9 @@ class _ReportingDashboardScreenState extends State<ReportingDashboardScreen>
                   ),
                 ),
               ),
+
+            InformesOperativos(
+                key: ValueKey(workspaceId), workspaceId: workspaceId),
 
             // Report Content
             reportingProvider.error != null
