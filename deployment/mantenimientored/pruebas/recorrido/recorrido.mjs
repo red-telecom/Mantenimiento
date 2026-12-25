@@ -155,12 +155,15 @@ async function pideAyuda(s, tipo) {
 // «Guíame» de cada artículo: los controles que señala tienen que estar en la pantalla. Pulsa los que abren algo, nunca los que guardan.
 // Un paso que depende de los datos (abrir una ficha concreta) no se puede dar aquí: ahí termina la comprobación de ese artículo.
 const manual = JSON.parse(readFileSync('../../../../supabase/functions/_shared/manual.json', 'utf8'));
-async function guias(parte, partes) {
+async function guias(parte, partes, solo) {
   const s = await sesion(`guias ${parte}`, { width: 1440, height: 900 }, CORREO);
   const boton = (name) => s.pagina.getByRole('button', { name, exact: true });
   const guarda = /^(Crear|Añadir contacto|Crear contrata|Crear cliente|Guardar.*|Registrar|Enviar.*|Publicar|Cargar|Entregar|Dar entrada|Descargar|Exportar CSV|Ejecutar|Actualizar|Activa|Autorizada.*)$/;
   let vistos = 0; const sinVer = [];
-  for (const a of manual.articulos.filter((_, i) => i % partes === parte)) {
+  // TEMPORAL (diagnóstico de la intermitencia): qué había en pantalla cuando algo no responde.
+  const diag = async (que) => console.log(`DIAG ${parte} ${que} · ${s.pagina.url()} · ${JSON.stringify(await s.texto()).slice(0, 1500)}`);
+  const lista = solo ? Array(8).fill(solo).flat().map((id) => manual.articulos.find((a) => a.id === id)) : manual.articulos.filter((_, i) => i % partes === parte);
+  for (const a of lista) {
     s.en(`guía ${a.id}`);
     try {
       await s.abre(`/help?a=${a.id}`);
@@ -181,6 +184,7 @@ async function guias(parte, partes) {
           if (!await boton('Llévame al control').count()) {
             fallos.push(`guía ${a.id} · paso ${i + 1}: no se ve «${p.control}»`);
             await s.pagina.screenshot({ path: `salida/guia-${a.id}-${i + 1}.png` });
+            await diag(`${a.id} paso ${i + 1} sin control`);
             break;
           }
           vistos++;
@@ -190,13 +194,13 @@ async function guias(parte, partes) {
             // Primero el nombre exacto (o con su recuento); después, el de una tarjeta que además lleva subtítulo.
             for (const [papel, resto] of [['tab', '( \\(\\d+\\))?'], ['button', '( \\(\\d+\\))?'], ['menuitem', ''], ['button', '\\s[^]*']]) {
               const c = s.pagina.getByRole(papel, { name: new RegExp(`^${nombre}${resto}$`) }).last();
-              if (await c.count()) { await c.click({ timeout: 3000 }).catch(() => {}); await s.pagina.waitForTimeout(900); break; }
+              if (await c.count()) { await c.click({ timeout: 3000 }).catch((e) => diag(`${a.id} paso ${i + 1} clic fallido: ${e.message.replace(/\s+/g, ' ').slice(0, 900)}`)); await s.pagina.waitForTimeout(900); break; }
             }
           }
         }
         if (i < a.pasos.length - 1) { await boton('Paso siguiente').click({ timeout: 4000 }).catch(() => boton('Paso siguiente').dispatchEvent('click', {}, { timeout: 4000 })); await s.pagina.waitForTimeout(500); }
       }
-    } catch (e) { fallos.push(`guía ${a.id} · ${e.message.split('\n')[0]}`); await s.pagina.screenshot({ path: `salida/guia-${a.id}-fallo.png` }).catch(() => {}); }
+    } catch (e) { await diag(`${a.id} error`); fallos.push(`guía ${a.id} · ${e.message.split('\n')[0]}`); await s.pagina.screenshot({ path: `salida/guia-${a.id}-fallo.png` }).catch(() => {}); }
     const salir = boton('Salir de la guía');
     if (await salir.count()) await salir.click({ timeout: 3000 }).catch(() => {});
     for (const _ of [1, 2, 3]) { await s.pagina.keyboard.press('Escape'); await s.pagina.waitForTimeout(200); }
@@ -275,7 +279,7 @@ async function ventanas() {
 }
 
 const pases = [['escritorio', { width: 1440, height: 900 }, CORREO], ['movil', { width: 390, height: 844 }, CORREO], ['tecnico', { width: 390, height: 844 }, CORREO_TECNICO]];
-const res = await Promise.allSettled([...pases.map((p) => recorre(...p)), ventanas(), ...[0, 1, 2].map((n) => guias(n, 3))]);
+const res = await Promise.allSettled([...pases.map((p) => recorre(...p)), ventanas(), ...[0, 1, 2].map((n) => guias(n, 3)), guias(3, 3, ['personalizar-panel', 'crear-cliente']), guias(4, 3, ['crear-cliente', 'personalizar-panel'])]);
 res.forEach((r, i) => { if (r.status === 'rejected') fallos.push(`${pases[i]?.[0] ?? 'ventanas o guías'} · recorrido interrumpido: ${r.reason}`); });
 await navegador.close();
 const cuenta = {}; for (const f of fallos) cuenta[f] = (cuenta[f] ?? 0) + 1;
