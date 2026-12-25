@@ -1,6 +1,6 @@
 # MantenimientoRed / Fibraport — DOCUMENTO MAESTRO (BLUEPRINT)
 
-**Versión:** 0.5.0 documental · **Actualizado:** 2026-12-22  
+**Versión:** 0.6.0 documental · **Actualizado:** 2026-12-25  
 **Estado:** INICIO / NO APTO PARA PRODUCCIÓN  
 **Repositorio:** [red-telecom/Mantenimiento](https://github.com/red-telecom/Mantenimiento) · Rama de referencia: `main`
 
@@ -25,14 +25,14 @@ Construir una plataforma interna y autónoma para gestionar el mantenimiento de 
 
 **Decisión vigente DEC-017 (23/12/2026):** Carlos autoriza que la aplicación se pueda abrir desde cualquier ubicación, con límite de intentos de acceso. Sustituye a la restricción por red de DEC-014 solo para la web y su API: el registro público sigue cerrado, la administración del servidor no cambia y siguen sin habilitarse usuarios ni datos reales hasta la aceptación final.
 
-## 2. Estado real — 22/12/2026
+## 2. Estado real — 25/12/2026
 
 | Área | Estado y evidencia |
 |---|---|
 | Base de código | Fork de FieldFleet (TaskFleet); auditoría estática inicial sobre commit `c2573d2756227a8a1c9f7e518a2ca8e6bd8037b0`. La revisión identificó Flutter/Dart, Supabase/PostgreSQL, módulos de órdenes, planificación, inventario, formularios, evidencias y roles. |
-| Adaptación Fibraport | En curso. Implementados zonas, infraestructura, SLA configurable, tickets con adjuntos, incidencias, órdenes de trabajo, cuadrillas, asignación con respuesta, material y almacenes, avisos de SLA, preventivo, mapa de red, planificación, centro de operaciones, trabajo sin cobertura, biblioteca de ingeniería, catálogos de partidas y administración de inteligencia artificial. Retirados los módulos heredados ajenos. Faltan partes de contrata, consumos, reglas reales de partidas y fichero final, que dependen de las muestras de MR-003. |
+| Adaptación Fibraport | En curso. Implementados zonas, infraestructura, SLA configurable, tickets con adjuntos, incidencias, órdenes de trabajo, cuadrillas, asignación con respuesta, material y almacenes, avisos de SLA, preventivo, mapa de red, planificación, centro de operaciones, trabajo sin cobertura, biblioteca de ingeniería, catálogos de partidas y administración de inteligencia artificial. Retirados los módulos heredados ajenos. El 25/12/2026 se integraron el alta de avisos desde correo, el parte interno versionado, la revisión de oficina, los consumos por orden, los informes y el canal de correo (apagado). Faltan el importador del parte de contrata, las reglas reales de partidas y el fichero final, que dependen de las muestras de MR-003. |
 | Infraestructura | VPS definitivo verificado e instalado el 22/12/2026: Ubuntu 26.04, Supabase autohospedado 0.8.7, Caddy con TLS. Procedimiento en `deployment/mantenimientored/`. |
-| Despliegue | Backend y aplicación web en marcha y accesibles desde cualquier ubicación con cuenta (DEC-017). Solo existe la cuenta de administración, sin datos reales. |
+| Despliegue | Backend y aplicación web en marcha y accesibles desde cualquier ubicación con cuenta (DEC-017). Solo existe la cuenta de administración, sin datos reales. Lo integrado el 25/12/2026 (PR 113 a 118) está en `main` y **no está desplegado**. |
 | Seguridad y QA | CI con instalación limpia, permisos por rol, archivos privados, restauración y recorrido con sesión iniciada. Pendientes: VPN propia, copia externa y credenciales SMTP. |
 | Producto | Levantamiento inicial realizado; pendientes los ficheros, catálogos y procedimientos reales para validar reglas y aceptación con Fibraport. |
 | Licencia | Elastic License 2.0 heredada. Uso y operación internos de Fibraport confirmados el 22/12/2026; no ofrecer servicio alojado/gestionado a terceros. MR-001: perímetro confirmado; preservar obligaciones de ELv2 en cada entrega. Preservar licencia, atribución y aviso de modificaciones. |
@@ -109,9 +109,10 @@ El detalle de auditoría de seguridad y documentos comerciales/operativos reales
 Plan integral versionado en [roadmap](roadmap.md), con 64 tareas en [BACKLOG](docs/BACKLOG.md). **estado de cada una en el backlog**; 39 P0 de entregas/gates y 25 P1. Cada tarea tiene su issue: no confundir MR con el número de issue. Secuencia: F0 fundamentos → F1 base segura → F2 configuración territorial/SLA → F3 vertical ticket–parte–material–mapeo–salida → F4 operativa avanzada, preventivo y agente técnico → F5 aceptación preoperativa y apertura real autorizada.
 
 1. MR-003 y MR-004: muestras anonimizadas del aviso, el parte de contrata, el fichero final, los catálogos, el inventario, las zonas y los SLA. Ningún ejemplo real en Git público.
-2. Con ellas: parte de ejecución, consumos, revisión, exportación y conciliación (MR-029, MR-031, MR-034 a MR-037).
+2. Con ellas: importador del parte de contrata, mapeo de partidas, fichero final y conciliación (MR-029, MR-033, MR-035 a MR-037).
+   Decisiones pendientes del propietario: desplegar lo integrado; si una orden aprobada admite cambios de material; si cerrar una incidencia exige parte aprobado; si quien ejecuta puede aprobar.
 3. Conectar y autorizar un proveedor de IA (MR-058) y validar el agente con ingeniería (MR-057).
 4. Copia externa, buzón de correo, VPN y protección de rama, cuando el propietario los autorice (MR-005, MR-011, MR-012).
 5. Aceptación por perfiles y apertura autorizada (MR-047 a MR-049).
 
-**Estado de cierre:** NO CERRADO. Plataforma con configuración territorial, SLA, incidencias, órdenes, cuadrillas, material, preventivo, red, planificación, trabajo sin cobertura, biblioteca de ingeniería e inteligencia artificial conectada a OpenRouter y probada solo con datos ficticios; próximo paso: parte de ejecución (MR-029), pendiente de los ficheros de muestra Q-002 a Q-004. No apto para datos reales.
+**Estado de cierre:** NO CERRADO. Plataforma con configuración territorial, SLA, incidencias, órdenes, cuadrillas, material, preventivo, red, planificación, trabajo sin cobertura, biblioteca de ingeniería e inteligencia artificial conectada a OpenRouter y probada solo con datos ficticios; además de avisos, parte interno, revisión, consumos e informes, integrados y sin desplegar; próximo paso: autorizar su despliegue y recibir los ficheros de muestra Q-002 a Q-004. No apto para datos reales.
