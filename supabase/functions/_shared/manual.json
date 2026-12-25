@@ -413,17 +413,18 @@
      "texto": "Al recuperar la red, mira el aviso de arriba: tiene que poner «Todo enviado»."
     },
     {
-     "texto": "Si pone «Por enviar» o «Cambios que revisar», pulsa «Ver»."
+     "texto": "Si pone «Por enviar» o «Cambios que revisar», pulsa «Ver»: cada cambio dice de qué orden es y lo que anotaste."
     },
     {
      "texto": "Pulsa «Enviar ahora»; en un cambio rechazado, abre «Opciones» y elige «Reintentar» o «Descartar»."
     }
    ],
    "avisos": [
-    "«Descartar» borra el cambio del teléfono sin enviarlo y no se puede recuperar.",
+    "«Descartar» borra el cambio del teléfono sin enviarlo y no se puede recuperar. Antes, copia lo que anotaste si lo vas a repetir.",
     "Tras tres días sin actualizar, las órdenes guardadas dejan de mostrarse hasta que haya cobertura; lo pendiente se conserva.",
     "En la versión web, las fotos necesitan cobertura.",
-    "Al cerrar sesión se borran las órdenes guardadas; lo pendiente espera a que vuelvas a entrar."
+    "Al cerrar sesión se borran las órdenes guardadas; lo pendiente espera a que vuelvas a entrar.",
+ "Si cierras un formulario en el que ya has tocado o escrito algo, se pregunta antes de descartarlo."
    ],
    "problemas": [
     {
@@ -2858,10 +2859,12 @@
     "coordinacion",
     "ingenieria"
    ],
-   "para": "Leer y contestar lo que llega por WhatsApp y Telegram desde una sola bandeja.",
+   "para": "Leer y contestar lo que llega por WhatsApp, Telegram y correo desde una sola bandeja.",
    "avisos": [
     "Un mensaje enviado no se puede borrar ni corregir desde aquí.",
-    "Si la ficha dice «Sin identificar», no le des información de la red."
+    "Si la ficha dice «Sin identificar», no le des información de la red.",
+    "El remitente de un correo se puede falsificar: no des información de la red por un correo sin comprobarlo por otra vía.",
+    "La respuesta por correo va solo al remitente, no a quienes iban en copia."
    ],
    "problemas": [
     {
@@ -2875,6 +2878,10 @@
     {
      "si": "Un mensaje sale como fallido",
      "entonces": "Pulsa «Volver a enviar». Si pone que puede haber llegado, confírmalo antes para no duplicarlo."
+    },
+    {
+     "si": "«Volver a pedir» junto a un fichero",
+     "entonces": "No se pudo descargar. Púlsalo para pedirlo otra vez; si sigue fallando, pide que lo envíen de nuevo o ábrelo en el buzón."
     }
    ],
    "palabras": [
@@ -2883,7 +2890,10 @@
     "responder",
     "WhatsApp",
     "Telegram",
-    "resolver"
+    "resolver",
+    "correo",
+    "email",
+    "adjunto"
    ],
    "relacionados": [
     "asumir-y-devolver",
@@ -3012,7 +3022,7 @@
   },
   {
    "id": "vincular-conversacion-incidencia",
-   "titulo": "Vincular una conversación a una incidencia u orden",
+   "titulo": "Vincular una conversación a un ticket, incidencia u orden",
    "modulo": "comunicaciones",
    "ruta": "/communications",
    "permiso": [
@@ -3025,7 +3035,7 @@
    ],
    "para": "Dejar unida la conversación con el trabajo del que trata para encontrarla desde los dos sitios.",
    "avisos": [
-    "Solo se ofrecen trabajos abiertos. Para deshacerlo, pulsa «Quitar el vínculo»."
+    "Solo se ofrecen tickets no descartados y trabajos abiertos. Para deshacerlo, pulsa «Quitar el vínculo»."
    ],
    "problemas": [
     {
@@ -3051,10 +3061,10 @@
      "texto": "Si no ves el panel de la derecha, pulsa «Ficha del contacto»."
     },
     {
-     "texto": "En «Incidencias y órdenes», pulsa el icono «Vincular a una incidencia u orden»."
+     "texto": "En «Tickets, incidencias y órdenes», pulsa el icono «Vincular a un ticket, incidencia u orden»."
     },
     {
-     "texto": "Busca por número o título y elige el trabajo."
+     "texto": "Busca por número o título y elige el ticket o el trabajo."
     }
    ]
   },
@@ -3110,7 +3120,7 @@
   },
   {
    "id": "conectar-canales",
-   "titulo": "Conectar y activar WhatsApp o Telegram",
+   "titulo": "Conectar y activar WhatsApp, Telegram o el correo",
    "modulo": "comunicaciones",
    "ruta": "/settings/channels",
    "permiso": [
@@ -3121,10 +3131,11 @@
     "administracion"
    ],
    "para": "Vincular la cuenta de la empresa a cada canal, encenderlo, decidir si contesta el agente y fijar sus límites.",
-   "requisitos": "Un número de teléfono dedicado para WhatsApp, o un bot de Telegram creado para la empresa.",
+   "requisitos": "Un número dedicado para WhatsApp, un bot de Telegram de la empresa o un buzón de correo cuya cuenta haya guardado en el servidor quien lo administra.",
    "avisos": [
     "La conexión de WhatsApp no es la oficial de WhatsApp Business y WhatsApp podría suspender el número.",
-    "«Desconectar» cancela lo que esté en cola; las conversaciones se conservan y habrá que vincularlo de nuevo."
+    "«Desconectar» cancela lo que esté en cola; las conversaciones se conservan y habrá que vincularlo de nuevo.",
+    "Por correo no contesta el agente ni sale ninguna respuesta automática, y solo entra lo que llegue desde que se conecta."
    ],
    "problemas": [
     {
@@ -3138,13 +3149,20 @@
     {
      "si": "Una función sale como «sin modelo asignado»",
      "entonces": "Configúrala antes en Inteligencia artificial."
+    },
+    {
+     "si": "«Falta configurar el buzón en el servidor»",
+     "entonces": "Quien administra el servidor tiene que guardar la cuenta con «correo.sh --buzon»."
     }
    ],
    "palabras": [
     "QR",
     "bot",
     "activar canal",
-    "BotFather"
+    "BotFather",
+    "correo",
+    "buzón",
+    "IMAP"
    ],
    "relacionados": [
     "vincular-mi-canal",
@@ -3156,11 +3174,11 @@
      "ruta": "/settings/channels"
     },
     {
-     "texto": "En WhatsApp o Telegram, pulsa «Conectar».",
+     "texto": "En WhatsApp, Telegram o Correo, pulsa «Conectar».",
      "control": "Conectar"
     },
     {
-     "texto": "En WhatsApp, escanea el código con el teléfono de la empresa. En Telegram, pega tú la «Clave del bot» y confirma."
+     "texto": "En WhatsApp, escanea el código con el teléfono de la empresa. En Telegram, pega tú la «Clave del bot» y confirma. El correo no pide nada más: usa la cuenta guardada en el servidor."
     },
     {
      "texto": "Activa «Canal activo» y acepta el aviso solo si la empresa ha autorizado ese tratamiento."

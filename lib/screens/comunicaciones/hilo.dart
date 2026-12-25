@@ -363,11 +363,30 @@ class _HiloConversacionState extends State<HiloConversacion> {
                 Text('Nota interna · $autor',
                     style: AppTextStyles.caption
                         .copyWith(color: AppColors.textPrimary)),
+              if (m['correo'] case final Map c) ...[
+                if ((c['asunto'] as String? ?? '').isNotEmpty)
+                  Text('Asunto: ${c['asunto']}',
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                // Se contesta solo al remitente: hay que ver quién más lo recibió.
+                if (c['cc'] != null)
+                  Text('Con copia a: ${c['cc']}', style: AppTextStyles.caption),
+              ],
               if ((m['texto'] as String).isNotEmpty)
                 SelectableText(m['texto'] as String),
               for (final a in hijas(m, 'adjuntos'))
                 Padding(
                     padding: const EdgeInsets.only(top: 6), child: _adjunto(a)),
+              if (entrante && _ficha!['escribe'] == true)
+                for (final a in hijas(m, 'adjuntos'))
+                  if (a['estado'] == 'fallido')
+                    TextButton.icon(
+                      icon: const Icon(Icons.refresh, size: 16),
+                      label: Text('Volver a pedir «${a['nombre']}»'),
+                      onPressed: () => _hacer(
+                          () => widget.servicio
+                              .reintentarAdjunto(a['id'] as String),
+                          'volver a pedir el fichero'),
+                    ),
               const SizedBox(height: 4),
               Text(
                 [

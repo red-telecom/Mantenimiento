@@ -47,6 +47,8 @@ Future<T?> showFormPopup<T>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      // Arrastrar la ventana hacia abajo la cerraría sin pasar por la protección de cambios.
+      enableDrag: dirty == null,
       builder: (ctx) => _FormPopupSheet(
         icon: icon,
         title: title,
@@ -58,7 +60,6 @@ Future<T?> showFormPopup<T>(
   }
   return showDialog<T>(
     context: context,
-    barrierDismissible: dirty == null,
     builder: (ctx) => _FormPopupDialog(
       icon: icon,
       title: title,
@@ -193,6 +194,8 @@ class _FormPopupSheet extends StatelessWidget {
         minChildSize: 0.5,
         maxChildSize: 0.95,
         expand: false,
+        // Bajar la hoja hasta el mínimo arrastrando el contenido la cerraría sin pasar por PopScope.
+        shouldCloseOnMinExtent: dirty == null,
         builder: (context, scrollController) {
           return Container(
             decoration: BoxDecoration(

@@ -293,12 +293,18 @@ class _PlanificacionScreenState extends State<PlanificacionScreen> {
             visualDensity: VisualDensity.compact,
             iconSize: 16,
             icon: const Icon(Icons.close),
-            onPressed: () => aplicarCambio(
-                context,
-                () => ZonaService(_servicio!.empresa)
-                    .borrar('cuadrilla_disponibilidad', d['id'] as String),
-                'eliminar la guardia o ausencia',
-                luego: _cargar),
+            onPressed: () async {
+              if (!await confirmarBorrado(context, _tipos[d['tipo']]!) ||
+                  !mounted) {
+                return;
+              }
+              await aplicarCambio(
+                  context,
+                  () => ZonaService(_servicio!.empresa)
+                      .borrar('cuadrilla_disponibilidad', d['id'] as String),
+                  'eliminar la guardia o ausencia',
+                  luego: _cargar);
+            },
           ),
       ]);
 

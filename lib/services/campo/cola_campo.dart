@@ -8,7 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../models/work_order.dart';
+import '../supabase/ficha_service.dart';
 import '../supabase/incidencia_service.dart';
+import '../supabase/preventivo_service.dart';
 import '../supabase/zona_service.dart';
 import 'fotos_io.dart' if (dart.library.html) 'fotos_web.dart' as fotos;
 
@@ -23,6 +26,14 @@ abstract class ServidorCampo {
 
 /// Nulo si el fallo es pasajero y conviene reintentar; si no, el motivo que se enseña a la persona.
 String? motivoDeRechazo(Object e) {
+  // La sesión caducada no es un rechazo: se envía cuando la persona vuelva a tener acceso.
+  if (e is PostgrestException && e.code == '42501' &&
+          e.message.startsWith('permission denied') ||
+      e is StorageException &&
+          (e.message.contains('"exp"') ||
+              e.message.toLowerCase().contains('jwt'))) {
+    return null;
+  }
   if (e is PostgrestException) {
     return switch (e.code) {
       '23514' || 'P0001' when !e.message.contains('violates') => e.message,
@@ -121,6 +132,50 @@ Fila conOperacion(Fila orden, Fila op) {
       };
   }
   return orden;
+}
+
+/// Lo que dice un cambio sin enviar, para saber qué se pierde al descartarlo. [orden] es nula si ya no está guardada.
+List<String> detalleDeOperacion(Fila op, Fila? orden) {
+  final datos = op['datos'] as Map;
+  switch (op['tipo']) {
+    case 'estado':
+      return ['Pasar a «${WorkOrderStatus.fromWire(datos['hasta'] as String?).label}»'];
+    case 'responder':
+      return [
+        datos['acepta'] == true ? 'Aceptar' : 'Rechazar',
+        if (datos['motivo'] != null) '${datos['motivo']}',
+      ];
+    case 'nota':
+      return ['${datos['texto']}'];
+    case 'punto':
+      final visita = orden == null ? null : visitaDe(orden);
+      final punto = visita == null
+          ? null
+          : hijas(visita, 'visita_puntos')
+              .where((p) => p['id'] == datos['punto'])
+              .firstOrNull;
+      return [
+        if (punto?['texto'] != null) '${punto!['texto']}',
+        resultadosPunto[datos['resultado']] ?? '${datos['resultado']}',
+        if (datos['observacion'] != null) '${datos['observacion']}',
+      ];
+    case 'ficha':
+      final ficha = orden == null
+          ? null
+          : hijas(orden, 'orden_fichas')
+              .where((f) => f['id'] == datos['ficha'])
+              .firstOrNull;
+      final campos = {
+        for (final c in (ficha?['campos'] as List? ?? const []).cast<Map>())
+          c['clave']: c
+      };
+      return [
+        if (ficha?['nombre'] != null) '${ficha!['nombre']}',
+        for (final r in (datos['respuestas'] as Map).entries)
+          '${campos[r.key]?['texto'] ?? r.key}: ${textoRespuesta(campos[r.key] ?? const {}, r.value)}',
+      ];
+  }
+  return const [];
 }
 
 /// Órdenes guardadas en el dispositivo y cambios por enviar (MR-041).
@@ -242,6 +297,8 @@ class ColaCampo extends ChangeNotifier {
       'orden': orden,
       'tipo': tipo,
       'datos': datos,
+      'empresa': empresa,
+      'numero': _ordenes.where((o) => o['id'] == orden).firstOrNull?['number'],
       'momento': _ahora().toUtc().toIso8601String(),
     };
     if (foto != null) {
@@ -252,7 +309,16 @@ class ColaCampo extends ChangeNotifier {
       await fotos.guardarFoto(clave, foto);
     }
     _operaciones = [..._operaciones, op];
-    await _guardar(usuario);
+    try {
+      await _guardar(usuario);
+    } catch (_) {
+      // Se avisa del fallo: que no se envíe y luego se repita a mano. Lo anotado mientras tanto se queda.
+      _operaciones = [
+        for (final o in _operaciones)
+          if (o['clave'] != clave) o
+      ];
+      rethrow;
+    }
     notifyListeners();
     unawaited(sincronizar());
     return clave;
@@ -332,8 +398,9 @@ class ColaCampo extends ChangeNotifier {
           if (op['tipo'] == 'foto' && foto == null) {
             throw const StorageException('Falta el fichero', statusCode: '400');
           }
+          // Cada cambio va a la empresa en la que se hizo, aunque después se haya cambiado.
           await _servidor
-              .enviar(empresa, op, foto)
+              .enviar(op['empresa'] as String? ?? empresa, op, foto)
               .timeout(Duration(seconds: foto == null ? 30 : 120));
           if (_usuario != usuario) return;
           // Hasta la próxima actualización, la orden guardada refleja lo aceptado.

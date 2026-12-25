@@ -97,8 +97,15 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
         builder: (context, snap) {
           if (snap.hasError) {
             return Center(
-                child: Text(UserFacingError.uiMessage(snap.error,
-                    action: 'cargar las órdenes de trabajo')));
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(UserFacingError.uiMessage(snap.error,
+                  action: 'cargar las órdenes de trabajo')),
+              const SizedBox(height: 12),
+              // Al redibujar se vuelve a pedir la lista.
+              FilledButton(
+                  onPressed: () => setState(() {}),
+                  child: const Text('Reintentar')),
+            ]));
           }
           if (!snap.hasData) {
             return const ListSkeleton();
@@ -106,17 +113,30 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
           final filtered = _statusFilter == null
               ? snap.data!
               : snap.data!.where((w) => w.status == _statusFilter).toList();
-          if (filtered.isEmpty) {
-            return const Center(
-                child: Text('Aún no hay órdenes de trabajo.',
-                    style: TextStyle(color: AppColors.textTertiary)));
-          }
-          return ListView.separated(
+          final lista = filtered.isEmpty
+              ? Center(
+                  child: Text(
+                      _statusFilter == null
+                          ? 'Aún no hay órdenes de trabajo.'
+                          : 'No hay órdenes en este estado.',
+                      style: const TextStyle(color: AppColors.textTertiary)))
+              : ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.base),
             itemCount: filtered.length,
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (_, i) => _row(filtered[i]),
           );
+          if (_statusFilter == null) return lista;
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: InputChip(
+                  label: Text('Estado: ${_statusFilter!.label}'),
+                  deleteButtonTooltipMessage: 'Quitar el filtro',
+                  onDeleted: () => setState(() => _statusFilter = null)),
+            ),
+            Expanded(child: lista),
+          ]);
         },
       ),
     );
@@ -154,7 +174,7 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
                       children: [
                         Text(w.number,
                             style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textTertiary)),
                         const SizedBox(width: 8),
@@ -167,7 +187,7 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
                           ),
                           child: Text(w.status.label,
                               style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: w.status.color)),
                         ),
@@ -182,7 +202,7 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
                             ),
                             child: const Text('Alquiler',
                                 style: TextStyle(
-                                    fontSize: 10,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.info)),
                           ),
@@ -202,7 +222,7 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
                   if (w.scheduledStart != null)
                     Text(_dateFmt.format(w.scheduledStart!),
                         style: const TextStyle(
-                            fontSize: 11, color: AppColors.textTertiary)),
+                            fontSize: 12, color: AppColors.textTertiary)),
                 ],
               ),
             ],
