@@ -10,7 +10,6 @@ import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/sla_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
-import '../../utils/user_facing_error.dart';
 import '../conocimiento/respuesta.dart';
 import '../comunicaciones/piezas.dart';
 import '../settings/configuracion_comun.dart';
@@ -402,24 +401,17 @@ class _IncidenciaScreenState extends State<IncidenciaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Widget cuerpo;
-    if (_error != null) {
-      cuerpo = Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(UserFacingError.uiMessage(_error,
-              action: 'cargar la incidencia')),
-          const SizedBox(height: 12),
-          FilledButton(onPressed: _cargar, child: const Text('Reintentar')),
-        ]),
-      );
-    } else if (_servicio != null && !_cargada) {
-      cuerpo = const Center(child: CircularProgressIndicator());
-    } else if (_i == null) {
-      cuerpo = const Center(
-          child: Text('Esta incidencia no existe o no tienes acceso a ella.'));
-    } else {
-      cuerpo = _ficha(_i!);
-    }
+    // Sin empresa, sin permiso, error con reintento o cargando: igual que en el resto de pantallas.
+    final cuerpo = cuerpoCargado(
+        hayEmpresa: _servicio != null,
+        error: _error,
+        cargado: _cargada,
+        accion: 'cargar la incidencia',
+        reintentar: _cargar,
+        cuerpo: () => _i == null
+            ? const Center(
+                child: Text('Esta incidencia no existe o no tienes acceso a ella.'))
+            : _ficha(_i!));
     return Scaffold(
       appBar: AppBar(
         title:
