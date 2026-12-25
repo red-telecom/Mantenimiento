@@ -8,16 +8,15 @@ import '../../providers/auth_provider.dart';
 import '../../services/service_locator.dart';
 import '../../services/supabase/ficha_service.dart';
 import '../../services/supabase/incidencia_service.dart';
-import '../../services/supabase/material_service.dart';
 import '../../services/supabase/preventivo_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
-import '../../utils/etiquetas.dart';
 import '../../utils/user_facing_error.dart';
 import '../preventivo/lista_visita.dart';
 import '../comunicaciones/piezas.dart';
 import '../settings/configuracion_comun.dart';
 import 'ficha_formulario.dart';
+import 'material_orden.dart';
 import 'orden_formulario.dart';
 
 /// Cambios que admite cada estado, con el texto del botón. La base de datos aplica las mismas reglas.
@@ -89,7 +88,7 @@ class _OrdenScreenState extends State<OrdenScreen> {
             .from('work_orders')
             .select(
                 '*, incidencias(id, numero, titulo), work_order_history(*), orden_asignaciones(*), orden_notas(*), orden_fichas(*, orden_ficha_historial(*)), '
-                'inventory_stock_movements(movement_type, quantity, inventory_items(name, unit_of_measure))')
+                '$camposMaterialOrden')
             .eq('id', widget.id)
             .maybeSingle(),
         s.catalogos(),
@@ -264,7 +263,6 @@ class _OrdenScreenState extends State<OrdenScreen> {
     final fichas = hijas(o, 'orden_fichas')
       ..sort((a, b) =>
           (a['nombre'] as String).compareTo(b['nombre'] as String));
-    final material = hijas(o, 'inventory_stock_movements');
     final ultima = asignaciones.firstOrNull;
     final porResponder = _puedeCambiar &&
         estado == WorkOrderStatus.issued &&
@@ -411,17 +409,7 @@ class _OrdenScreenState extends State<OrdenScreen> {
               ),
           ]),
         ],
-        if (material.isNotEmpty) ...[
-          const Divider(height: AppSpacing.xxl),
-          Semantics(
-              header: true,
-              child: Text('Material',
-                  style: Theme.of(context).textTheme.titleMedium)),
-          const SizedBox(height: AppSpacing.sm),
-          for (final m in material)
-            _dato(m['movement_type'] == 'entrega' ? 'Entregado' : 'Devuelto',
-                '${cantidadTexto(m['quantity'] as num)} ${etiqueta(m['inventory_items']['unit_of_measure'] as String)} · ${m['inventory_items']['name']}'),
-        ],
+        MaterialOrden(orden: o, catalogos: _catalogos, luego: _cargar),
         if (asignaciones.isNotEmpty) ...[
           const Divider(height: AppSpacing.xxl),
           Semantics(

@@ -26,4 +26,23 @@ repetidos=$(for _ in $(seq 10); do traslado "'${E}09'" 1 & done; wait)
 [ -z "$repetidos" ] || { echo "Repetir el envío falla: $repetidos" >&2; exit 1; }
 saldo=$(sql <<<"select string_agg(cantidad::float::text, '/' order by almacen_id) from almacen_existencias where workspace_id = '${E}02'")
 [ "$saldo" = 9/91 ] || { echo "Saldo incorrecto: $saldo" >&2; exit 1; }
+# MR-031: diez consumos a la vez de 30 de los 100 que tiene una cuadrilla: entran tres y el resto se rechaza.
+sql <<SQL
+insert into cuadrillas(id, workspace_id, nombre) values ('${E}06', '${E}02', 'C');
+insert into projects(id, workspace_id, name) values ('${E}07', '${E}02', 'P');
+insert into work_orders(id, workspace_id, project_id, title, cuadrilla_id) values ('${E}08', '${E}02', '${E}07', 'Consumo', '${E}06');
+insert into inventory_items(id, workspace_id, name) values ('${E}10', '${E}02', 'Fibra');
+insert into inventory_stock_movements(workspace_id, inventory_item_id, movement_type, quantity) values ('${E}02', '${E}10', 'receive', 100);
+insert into inventory_stock_movements(workspace_id, inventory_item_id, movement_type, quantity, cuadrilla_id, clave) values ('${E}02', '${E}10', 'entrega', 100, '${E}06', gen_random_uuid());
+SQL
+consumo() {
+  sql <<SQL 2>&1 | grep -oE 'No tiene tanto|ERROR.*' | head -1 || true
+begin; set local role authenticated; select set_config('request.jwt.claims', '{"sub":"${E}01","role":"authenticated"}', true);
+select material_consumir('${E}02', gen_random_uuid(), '${E}08', 'fibraport', '${E}10', 30, null, '${E}06'); select pg_sleep(0.2); commit;
+SQL
+}
+rechazos=$(for _ in $(seq 10); do consumo & done; wait)
+[ "$(grep -c 'No tiene tanto' <<<"$rechazos")" = 7 ] || { echo "Se esperaban 7 rechazos de consumo: $rechazos" >&2; exit 1; }
+saldo=$(sql <<<"select cantidad::float::text from material_saldos where workspace_id = '${E}02' and inventory_item_id = '${E}10'")
+[ "$saldo" = 10 ] || { echo "Saldo tras consumir a la vez: $saldo" >&2; exit 1; }
 echo "Movimientos simultáneos: correcto"

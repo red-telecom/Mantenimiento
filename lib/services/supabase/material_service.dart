@@ -23,6 +23,16 @@ List<String> leerSeries(String texto) => {
         if (s.trim().isNotEmpty) s.trim().toUpperCase(),
     }.toList();
 
+/// Cómo se llama un movimiento de entrega, devolución o consumo.
+String nombreMovimiento(Map m) => switch (m['movement_type']) {
+      'entrega' => 'Entregado',
+      'devolucion' => 'Devuelto',
+      'consumo' => m['origen'] == 'contrata'
+          ? 'Consumido (material de la contrata)'
+          : 'Consumido',
+      _ => 'Consumo anulado',
+    };
+
 /// Material del almacén entregado a contratas y cuadrillas (MR-028). Las reglas las aplica la base de datos.
 class MaterialService {
   MaterialService(this.empresa);
@@ -155,6 +165,39 @@ class MaterialService {
         'p_notas': notas,
         'p_almacen': almacen,
         'p_series': series,
+      });
+
+  /// Gasto de material en una orden. [origen]: fibraport (sale de lo que tiene en su poder) o contrata (propio).
+  Future<void> consumir(
+    String clave,
+    String orden,
+    String origen, {
+    required String articulo,
+    double? cantidad,
+    List<String>? series,
+    String? contrata,
+    String? cuadrilla,
+    String? notas,
+  }) =>
+      _bd.rpc('material_consumir', params: {
+        'p_workspace': empresa,
+        'p_clave': clave,
+        'p_orden': orden,
+        'p_origen': origen,
+        'p_articulo': articulo,
+        'p_cantidad': cantidad,
+        'p_vendor': contrata,
+        'p_cuadrilla': cuadrilla,
+        'p_series': series,
+        'p_notas': notas,
+      });
+
+  /// Rectificar: compensa el consumo entero y conserva el original.
+  Future<void> anularConsumo(String clave, String movimiento, String motivo) =>
+      _bd.rpc('material_anular_consumo', params: {
+        'p_clave': clave,
+        'p_movimiento': movimiento,
+        'p_motivo': motivo,
       });
 
   Future<void> vincular(String movimiento, String? orden) =>
