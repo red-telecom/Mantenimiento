@@ -89,6 +89,7 @@ jobs:
           (cd /opt/mantenimientored/supabase && sudo docker compose stop db)
           falla 'base de datos parada' 3 env
           (cd /opt/mantenimientored/supabase && sudo docker compose up -d --wait)
+          timeout 90 sh -c 'until systemctl is-active -q mr-comunicaciones; do sleep 5; done' # tras la caída se reinicia solo, a los 30 s
           sudo deployment/mantenimientored/comprobar.sh
       - name: Diagnóstico
         if: failure()
