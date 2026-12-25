@@ -62,6 +62,12 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
       appBar: AppBar(
         title: const Text('Órdenes de trabajo'),
         actions: [
+          if (_gestiona)
+            IconButton(
+              icon: const Icon(Icons.rule_outlined),
+              tooltip: 'Revisión de oficina',
+              onPressed: () => context.go('/work-orders/review'),
+            ),
           IconButton(
             icon: const Icon(Icons.groups_outlined),
             tooltip: 'Cuadrillas',

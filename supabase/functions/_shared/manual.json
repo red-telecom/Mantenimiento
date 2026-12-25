@@ -308,7 +308,7 @@
     },
     {
      "si": "La orden no aparece.",
-     "entonces": "Solo salen las emitidas, en curso o en pausa a tu nombre o al de tu cuadrilla. Pulsa «Actualizar» o pide que la emitan."
+     "entonces": "Solo salen las emitidas, en curso, en pausa o devueltas por la oficina a tu nombre o al de tu cuadrilla. Pulsa «Actualizar» o pide que la emitan."
     }
    ],
    "ejemplo": "Llegas a la caja de empalme, abres la orden, pulsas «Empezar» y al acabar la fusión pulsas «Terminar».",
@@ -362,7 +362,8 @@
    "avisos": [
     "Una ficha entregada ya no se puede cambiar, salvo que la oficina la devuelva.",
     "Una anomalía exige describirla y abre una incidencia correctiva.",
-    "No hay firma del cliente."
+    "No hay firma del cliente.",
+    "Si la oficina devuelve el parte de una orden terminada, la orden vuelve a «Mi trabajo» en «Devueltas por la oficina»."
    ],
    "problemas": [
     {
@@ -519,7 +520,7 @@
     "administracion",
     "coordinacion"
    ],
-   "para": "Guardar el aviso tal como llegó, con sus versiones y adjuntos, y abrir desde él la incidencia.",
+   "para": "Guardar el aviso tal como llegó, a mano, pegando el correo o cargando su fichero .eml, y abrir desde él la incidencia.",
    "pasos": [
     {
      "texto": "Abre Incidencias y entra en la pestaña «Tickets».",
@@ -531,7 +532,11 @@
      "control": "Ticket"
     },
     {
-     "texto": "Indica el origen, el identificador del operador, el asunto y pega el contenido.",
+     "texto": "Si tienes el correo en un fichero .eml, pulsa «Cargar correo»; si lo has copiado, pégalo en el contenido y pulsa «Proponer campos».",
+     "control": "Cargar correo"
+    },
+    {
+     "texto": "Revisa el origen, el asunto y el contenido propuestos y escribe el identificador del operador.",
      "control": "Origen (operador o canal)"
     },
     {
@@ -547,19 +552,28 @@
    ],
    "avisos": [
     "Los adjuntos no se pueden cambiar ni borrar. Máximo 25 MB por fichero.",
-    "Registrar de nuevo el mismo aviso no lo duplica; si cambió el contenido, se guarda otra versión."
+    "Registrar de nuevo el mismo aviso no lo duplica; si cambió el contenido, se guarda otra versión.",
+    "Los campos propuestos no se registran solos. El identificador del operador se escribe a mano.",
+    "El correo original y sus adjuntos quedan guardados con el ticket. No hay ningún buzón conectado."
    ],
    "problemas": [
     {
      "si": "El ticket ya tiene incidencia.",
      "entonces": "Ábrela con «Ver incidencia» y, si el ticket sigue pendiente, pulsa «Marcar como revisado»."
+    },
+    {
+     "si": "Aparece el botón «Cuarentena».",
+     "entonces": "Hay avisos que no se han podido registrar: reinténtalos, regístralos a mano o descártalos con un motivo."
     }
    ],
    "palabras": [
     "ticket",
     "operador",
     "aviso externo",
-    "correo"
+    "correo",
+    "correo",
+    "eml",
+    "cuarentena"
    ],
    "relacionados": [
     "crear-incidencia"
@@ -797,7 +811,7 @@
   },
   {
    "id": "revisar-orden",
-   "titulo": "Revisar el parte y terminar una orden",
+   "titulo": "Seguir una orden abierta y terminarla",
    "modulo": "ordenes",
    "ruta": "/work-orders",
    "permiso": [
@@ -808,7 +822,7 @@
     "administracion",
     "coordinacion"
    ],
-   "para": "Comprobar fichas, notas, fotos y material de una orden, devolver lo incompleto y cerrarla o cancelarla.",
+   "para": "Comprobar fichas, notas, fotos y material de una orden abierta, devolver lo incompleto y terminarla o cancelarla.",
    "pasos": [
     {
      "texto": "Abre Órdenes de trabajo y pulsa la orden. El icono de filtro permite ver un solo estado.",
@@ -829,7 +843,7 @@
     "Terminar o cancelar no se puede deshacer.",
     "La orden no recoge firma del cliente.",
     "Con una ficha obligatoria sin entregar no se puede terminar.",
-    "Una ficha solo se devuelve con la orden abierta."
+    "Con la orden terminada, las fichas y el parte se devuelven desde la revisión de oficina."
    ],
    "problemas": [
     {
@@ -844,7 +858,67 @@
     "cancelar"
    ],
    "relacionados": [
-    "crear-orden"
+    "crear-orden",
+    "aprobar-orden"
+   ]
+  },
+  {
+   "id": "aprobar-orden",
+   "titulo": "Revisar y aprobar el parte de una orden terminada",
+   "modulo": "ordenes",
+   "ruta": "/work-orders/review",
+   "permiso": [
+    "work_orders",
+    "gestiona"
+   ],
+   "perfiles": [
+    "administracion",
+    "coordinacion"
+   ],
+   "para": "Comparar lo avisado con lo ejecutado, corregir o devolver el parte y aprobarlo, dejando historial.",
+   "pasos": [
+    {
+     "texto": "Abre Órdenes de trabajo y pulsa el icono «Revisión de oficina».",
+     "ruta": "/work-orders",
+     "control": "Revisión de oficina"
+    },
+    {
+     "texto": "Elige una orden en «Pendiente de revisión».",
+     "control": "Pendiente de revisión"
+    },
+    {
+     "texto": "Mira «Diferencias y avisos», «Lo avisado», «Lo ejecutado» y «Material»."
+    },
+    {
+     "texto": "Para arreglar tú un dato, pulsa «Corregir» e indica el motivo."
+    },
+    {
+     "texto": "Para que lo corrija quien hizo el trabajo, pulsa «Devolver», marca qué y explica por qué."
+    },
+    {
+     "texto": "Cuando esté bien, pulsa «Aprobar»."
+    }
+   ],
+   "avisos": [
+    "Las órdenes entran en la cola al terminarlas.",
+    "Nada se borra: las versiones anteriores quedan en el historial.",
+    "Una orden aprobada solo se cambia si se pulsa «Reabrir» con un motivo."
+   ],
+   "problemas": [
+    {
+     "si": "No aparece «Devolver».",
+     "entonces": "La orden no tiene ningún parte o ficha entregado: corrígelo tú o anótalo en la orden."
+    }
+   ],
+   "palabras": [
+    "revisión de oficina",
+    "aprobar",
+    "parte de ejecución",
+    "rectificación"
+   ],
+   "relacionados": [
+    "revisar-orden",
+    "crear-ficha-tecnica"
    ]
   },
   {
@@ -3516,7 +3590,7 @@
   },
   {
    "id": "crear-ficha-tecnica",
-   "titulo": "Crear una ficha técnica para las órdenes",
+   "titulo": "Crear una ficha técnica o el parte de ejecución",
    "modulo": "ajustes",
    "ruta": "/settings/sheets",
    "permiso": [
@@ -3532,7 +3606,8 @@
    "ejemplo": "Ficha «Medidas de acometida»: potencia recibida en dBm con mínimo y máximo, y una foto de la roseta.",
    "avisos": [
     "Si es obligatoria, la orden no se puede terminar sin entregarla.",
-    "Los cambios valen para las órdenes nuevas; las que ya existen conservan su ficha."
+    "Los cambios valen para las órdenes nuevas; las que ya existen conservan su ficha.",
+    "Cada cambio de datos crea una versión nueva; el icono «Versiones» muestra las anteriores."
    ],
    "problemas": [
     {
@@ -3548,7 +3623,8 @@
     "potencia"
    ],
    "relacionados": [
-    "configurar-zonas"
+    "configurar-zonas",
+    "aprobar-orden"
    ],
    "pasos": [
     {
@@ -3566,6 +3642,10 @@
     {
      "texto": "Pulsa «Añadir dato», indica qué anotar, el tipo de dato y los límites, y pulsa «Aceptar».",
      "control": "Añadir dato"
+    },
+    {
+     "texto": "Si es el parte de lo ejecutado, activa «Es el parte de ejecución».",
+     "control": "Es el parte de ejecución"
     },
     {
      "texto": "Marca si es «Obligatoria» y pulsa «Crear».",

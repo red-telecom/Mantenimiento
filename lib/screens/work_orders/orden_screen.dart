@@ -9,6 +9,7 @@ import '../../services/service_locator.dart';
 import '../../services/supabase/ficha_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/preventivo_service.dart';
+import '../../services/supabase/revision_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
 import '../../utils/user_facing_error.dart';
@@ -87,7 +88,7 @@ class _OrdenScreenState extends State<OrdenScreen> {
         Supabase.instance.client
             .from('work_orders')
             .select(
-                '*, incidencias(id, numero, titulo), work_order_history(*), orden_asignaciones(*), orden_notas(*), orden_fichas(*, orden_ficha_historial(*)), '
+                '*, incidencias(id, numero, titulo), work_order_history(*), orden_asignaciones(*), orden_notas(*), orden_fichas(*, orden_ficha_historial(*)), orden_revisiones(*), '
                 '$camposMaterialOrden')
             .eq('id', widget.id)
             .maybeSingle(),
@@ -176,6 +177,7 @@ class _OrdenScreenState extends State<OrdenScreen> {
     'borrador': 'Guardada',
     'entregada': 'Entregada',
     'devuelta': 'Devuelta',
+    'corregida': 'Corregida por la oficina',
   };
 
   Widget _fichaTecnica(Fila f, bool abierta) {
@@ -194,6 +196,7 @@ class _OrdenScreenState extends State<OrdenScreen> {
       initiallyExpanded: entregada,
       title: Text(f['nombre'] as String),
       subtitle: Text([
+        if (f['uso'] == 'parte') 'Parte de ejecución',
         entregada
             ? 'Entregada'
             : f['motivo_devolucion'] != null
@@ -264,6 +267,7 @@ class _OrdenScreenState extends State<OrdenScreen> {
       ..sort((a, b) =>
           (a['nombre'] as String).compareTo(b['nombre'] as String));
     final ultima = asignaciones.firstOrNull;
+    final revision = revisionDe(o)?['estado'] as String?;
     final porResponder = _puedeCambiar &&
         estado == WorkOrderStatus.issued &&
         ultima?['estado'] == 'pendiente';
@@ -312,6 +316,12 @@ class _OrdenScreenState extends State<OrdenScreen> {
                     catalogos: _catalogos,
                     orden: o,
                     luego: _cargar)),
+          if (revision != null && _gestiona)
+            OutlinedButton.icon(
+                icon: const Icon(Icons.rule_outlined),
+                label: Text('Revisión: ${estadosRevision[revision]}'),
+                onPressed: () =>
+                    context.go('/work-orders/review/${widget.id}')),
           if (incidencia != null)
             TextButton.icon(
                 icon: const Icon(Icons.report_problem_outlined),
@@ -363,7 +373,8 @@ class _OrdenScreenState extends State<OrdenScreen> {
           for (final f in fichas)
             _fichaTecnica(
                 f,
-                const {
+                revision == 'devuelta' ||
+                    const {
                   WorkOrderStatus.issued,
                   WorkOrderStatus.inProgress,
                   WorkOrderStatus.onHold,

@@ -4,14 +4,15 @@ import 'package:provider/provider.dart';
 
 import '../../models/work_order.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/supabase/aviso_service.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../utils/user_facing_error.dart';
-import '../../widgets/forms/stacked_field.dart';
 import '../settings/configuracion_comun.dart';
 import '../comunicaciones/piezas.dart';
 import 'adjuntos_ticket.dart';
 import 'piezas.dart';
+import 'registro_aviso.dart';
 
 /// Incidencias y avisos recibidos del operador.
 class IncidenciasScreen extends StatefulWidget {
@@ -28,6 +29,7 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
   bool _gestiona = false, _terminadas = false;
   List<Fila>? _incidencias;
   List<Fila> _tickets = [];
+  List<Fila> _apartados = [];
   String _busqueda = '';
   late Catalogos _catalogos;
 
@@ -45,11 +47,13 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
   Future<void> _cargar() async {
     final s = _servicio!;
     try {
-      final (g, i, t, c) = await (
+      final (g, i, t, c, q) = await (
         s.gestiona(),
         s.incidencias(terminadas: _terminadas),
         s.tickets(),
         s.catalogos(),
+        // Quien no registra avisos recibe la lista vacía.
+        AvisoService(s.empresa).cuarentena(),
       ).wait;
       if (!mounted) return;
       setState(() {
@@ -58,6 +62,7 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
         _incidencias = i;
         _tickets = t;
         _catalogos = c;
+        _apartados = q;
       });
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -95,48 +100,8 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
 
   // Tickets -------------------------------------------------------------------
 
-  Future<void> _registrarTicket() async {
-    final origen = TextEditingController();
-    final externo = TextEditingController();
-    final asunto = TextEditingController();
-    final contenido = TextEditingController();
-    final avisos = ScaffoldMessenger.of(context);
-    await mostrarFormulario(
-      context,
-      icono: Icons.mark_email_unread_outlined,
-      titulo: 'Registrar un ticket',
-      boton: 'Registrar',
-      campos: (_, __) => [
-        const Text(
-            'Pega el aviso tal como llegó. Si ya estaba registrado no se duplica, y si ha cambiado se guarda como otra versión.'),
-        StackedField(
-            label: 'Origen (operador o canal)',
-            child: TextField(controller: origen, autofocus: true)),
-        StackedField(
-            label: 'Identificador del operador',
-            child: TextField(controller: externo)),
-        StackedField(label: 'Asunto', child: TextField(controller: asunto)),
-        StackedField(
-            label: 'Contenido',
-            child: TextField(controller: contenido, maxLines: 8)),
-      ],
-      enviar: () async {
-        if (origen.text.trim().isEmpty) return 'Indica de dónde viene.';
-        if (asunto.text.trim().isEmpty) return 'Escribe el asunto.';
-        final r = await _servicio!.registrarTicket(origen.text.trim(),
-            oNulo(externo), asunto.text.trim(), contenido.text);
-        avisos.showSnackBar(SnackBar(
-            content: Text(switch (r) {
-          'repetido' => 'Este ticket ya estaba registrado: no se ha duplicado.',
-          'reenvio' =>
-            'El ticket ya existía con otro contenido. Se ha guardado la versión nueva.',
-          _ => 'Ticket registrado.',
-        })));
-        return null;
-      },
-      luego: _cargar,
-    );
-  }
+  Future<void> _registrarTicket() =>
+      registrarAviso(context, AvisoService(_servicio!.empresa), luego: _cargar);
 
   Future<void> _descartar(Fila t) async {
     final motivo = await pedirTexto(context, 'Descartar el ticket', 'Motivo',
@@ -173,7 +138,7 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
       children: [
         for (final v in versiones) ...[
           Text(
-              'Versión ${v['numero']}, recibida el ${fechaHora(fechaDe(v['recibida_en'])!)}: ${v['asunto']}',
+              'Versión ${v['numero']}, recibida el ${fechaHora(fechaDe(v['recibida_en'])!)}${(v['cabeceras'] as Map?)?['remitente'] == null ? '' : ' de ${v['cabeceras']['remitente']}'}: ${v['asunto']}',
               style: const TextStyle(fontWeight: FontWeight.w600)),
           SelectableText(v['contenido'] as String),
           const SizedBox(height: 12),
@@ -275,7 +240,16 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
               ),
             ]),
         listaConAcciones(_tickets, _filaTicket, 'No hay tickets registrados.',
-            [if (_gestiona) _boton('Ticket', _registrarTicket)]),
+            [
+          if (_gestiona) _boton('Ticket', _registrarTicket),
+          if (_apartados.isNotEmpty)
+            OutlinedButton.icon(
+                icon: const Icon(Icons.warning_amber_outlined),
+                label: Text('Cuarentena (${_apartados.length})'),
+                onPressed: () => verCuarentena(
+                    context, AvisoService(_servicio!.empresa), _apartados,
+                    luego: _cargar)),
+        ]),
       ]);
     }
     return DefaultTabController(

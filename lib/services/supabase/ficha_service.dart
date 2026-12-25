@@ -102,6 +102,12 @@ class FichaService {
       'ficha_devolver',
       params: {'p_ficha': ficha, 'p_motivo': motivo});
 
+  Future<List<Fila>> versiones(String ficha) => _bd
+      .from('ficha_versiones')
+      .select()
+      .eq('ficha_id', ficha)
+      .order('version', ascending: false);
+
   Future<List<Fila>> definiciones(String empresa) => _bd
       .from('fichas_tecnicas')
       .select()
