@@ -77,11 +77,15 @@ select pg_temp.igual('ni la devuelve la ficha suelta', 'Solo se devuelve una fic
 select pg_temp.igual('se reabre con motivo', '1', pg_temp.como(1, format('select revision_reabrir(%L, ''Reclamación'')', pg_temp.u(50))));
 select pg_temp.igual('historial completo', 'recibida,devuelta,entregada,corregida,aprobada,reabierta', (select string_agg(accion, ',' order by id) from orden_revision_historial where work_order_id = pg_temp.u(50)));
 select pg_temp.igual('se vuelve a aprobar', '1', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
+select pg_temp.igual('hoy una orden terminada no se reabre', 'Invalid work order status transition: completed -> in_progress', pg_temp.como(1, format('update work_orders set status = ''in_progress'' where id = %L', pg_temp.u(50))));
+-- Si algún día se permite, la aprobación no puede sobrevivir: se comprueba sin la regla de estados (se deshace al terminar).
+alter table work_orders disable trigger work_orders_status_transition;
 update work_orders set status = 'in_progress' where id = pg_temp.u(50);
 select pg_temp.igual('reabrir la orden quita la aprobación', 'pendiente', pg_temp.revision());
 select pg_temp.igual('sin terminar no se aprueba', 'La orden no está terminada', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
 update work_orders set status = 'completed' where id = pg_temp.u(50);
 select pg_temp.igual('terminada otra vez, pendiente', 'pendiente', pg_temp.revision());
+alter table work_orders enable trigger work_orders_status_transition;
 select pg_temp.igual('y el historial sigue', 'recibida,devuelta,entregada,corregida,aprobada,reabierta,aprobada,reabierta,recibida', (select string_agg(accion, ',' order by id) from orden_revision_historial where work_order_id = pg_temp.u(50)));
 do $$ begin
   delete from work_orders where id = pg_temp.u(50);
