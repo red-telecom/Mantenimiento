@@ -18,6 +18,7 @@ api -o /dev/null -H 'content-type: application/pdf' --data-binary @/tmp/plano.pd
 "$RAIZ/copia.sh"
 "$RAIZ/probar-restauracion.sh" | tee /tmp/restauracion.log
 grep -q 'huellas y [1-9][0-9]* ficheros iguales' /tmp/restauracion.log
+[ "$(sql -At -c "select count(*) from public.operacion_hitos where clave in ('copia', 'restauracion')")" = 2 ] || { echo 'FALLO: la copia o la restauración no quedan anotadas'; exit 1; }
 
 debe_fallar() { # nombre mensaje
   if "$RAIZ/probar-restauracion.sh" > /tmp/negativo.log 2>&1; then echo "FALLO: no detecta $1"; exit 1; fi

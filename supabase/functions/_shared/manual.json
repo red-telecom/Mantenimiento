@@ -116,6 +116,7 @@
  },
  "inicio": {
   "administracion": [
+   "puesta-en-marcha",
    "invitar-persona",
    "cambiar-permisos-rol",
    "configurar-zonas",
@@ -144,6 +145,54 @@
    "trabajar-sin-cobertura",
    "consultar-conocimiento",
    "vincular-mi-canal"
+  ]
+ },
+ "formacion": {
+  "administracion": [
+   "puesta-en-marcha",
+   "invitar-persona",
+   "cambiar-permisos",
+   "cambiar-permisos-rol",
+   "configurar-zonas",
+   "configurar-sla",
+   "crear-ficha-tecnica",
+   "gestionar-cuadrillas",
+   "entrada-material",
+   "conectar-proveedor-ia",
+   "conectar-canales",
+   "consultar-auditoria"
+  ],
+  "coordinacion": [
+   "revisar-urgencias",
+   "registrar-ticket-operador",
+   "crear-incidencia",
+   "gestionar-incidencia",
+   "crear-orden",
+   "planificar-orden",
+   "revisar-orden",
+   "aprobar-orden",
+   "cerrar-incidencia",
+   "atender-conversacion",
+   "informes-trabajo"
+  ],
+  "ingenieria": [
+   "consultar-conocimiento",
+   "subir-documento",
+   "publicar-documento",
+   "resolver-sin-respuesta",
+   "probar-instrucciones-agente",
+   "crear-ficha-tecnica",
+   "alta-infraestructura",
+   "consultar-afectacion"
+  ],
+  "tecnico": [
+   "atender-orden",
+   "anotar-parte-campo",
+   "trabajar-sin-cobertura",
+   "anotar-consumo",
+   "consultar-conocimiento",
+   "vincular-mi-canal",
+   "configurar-avisos"
   ]
  },
  "articulos": [
@@ -2149,7 +2198,8 @@
     "requisitos": "La orden tiene que estar emitida y el material de Fibraport tiene que constar como entregado a la cuadrilla o contrata.",
     "avisos": [
       "Un consumo no se edita ni se borra: se anula con el icono «Anular el consumo», indicando el motivo, y se anota de nuevo.",
-      "Sin cobertura todavía no se puede anotar material."
+      "Sin cobertura todavía no se puede anotar material.",
+    "Una orden ya aprobada en revisión de oficina sigue admitiendo consumos y devoluciones de material."
     ],
     "problemas": [
       {
@@ -2362,6 +2412,47 @@
       "exportar-datos",
       "anotar-consumo"
     ]
+  },
+  {
+   "id": "formacion-por-perfiles",
+   "titulo": "Seguir la formación de tu perfil",
+   "modulo": "personal",
+   "ruta": "/help?v=formacion",
+   "perfiles": [
+    "administracion",
+    "coordinacion",
+    "ingenieria",
+    "tecnico"
+   ],
+   "para": "Aprender tu trabajo tarea por tarea, con la guía sobre las pantallas reales, y ver cuánto te falta.",
+   "pasos": [
+    {
+     "texto": "Abre Ayuda y pulsa «Formación por perfiles».",
+     "ruta": "/help?v=formacion"
+    },
+    {
+     "texto": "Elige tu perfil."
+    },
+    {
+     "texto": "En cada tarea, pulsa «Guíame» o abre el artículo."
+    },
+    {
+     "texto": "Cuando sepas hacerla, marca la casilla de la tarea."
+    }
+   ],
+   "avisos": [
+    "El progreso se guarda en este equipo: no lo ve nadie más y no pasa a otro teléfono.",
+    "«Guíame» no guarda ni envía nada por ti. Si practicas guardando, usa datos inventados y antes de que haya datos reales."
+   ],
+   "palabras": [
+    "curso",
+    "aprender",
+    "capacitación",
+    "entrenamiento"
+   ],
+   "relacionados": [
+    "puesta-en-marcha"
+   ]
   },
   {
    "id": "cambiar-contrasena",
@@ -3481,6 +3572,62 @@
      "texto": "Para lo facturable de un mes, abre «Informe mensual».",
      "control": "Informe mensual"
     }
+   ]
+  },
+  {
+   "id": "puesta-en-marcha",
+   "titulo": "Comprobar la puesta en marcha",
+   "modulo": "ajustes",
+   "ruta": "/settings/setup",
+   "permiso": [
+    "administracion",
+    "read"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Ver qué falta por configurar antes de trabajar con datos reales y qué hay que comprobar a mano.",
+   "pasos": [
+    {
+     "texto": "Abre Ajustes y pulsa «Puesta en marcha».",
+     "ruta": "/workspaces/settings",
+     "control": "Puesta en marcha"
+    },
+    {
+     "texto": "Lee arriba cuántos imprescindibles quedan pendientes.",
+     "ruta": "/settings/setup"
+    },
+    {
+     "texto": "En cada pendiente, pulsa «Abrir», complétalo en su pantalla y vuelve."
+    },
+    {
+     "texto": "Pulsa «Volver a comprobar».",
+     "control": "Volver a comprobar"
+    },
+    {
+     "texto": "Repasa uno a uno los puntos de «A comprobar a mano»."
+    }
+   ],
+   "avisos": [
+    "«Cumplido» significa que la configuración existe, no que sus valores sean correctos.",
+    "La pantalla no activa canales ni proveedores y lo que no puede comprobar nunca sale como cumplido."
+   ],
+   "problemas": [
+    {
+     "si": "La copia o el correo salen pendientes.",
+     "entonces": "Se anotan desde el servidor al hacer la copia diaria, la prueba de restauración y «correo.sh --probar»."
+    }
+   ],
+   "palabras": [
+    "arranque",
+    "configuración inicial",
+    "requisitos",
+    "apertura"
+   ],
+   "relacionados": [
+    "invitar-persona",
+    "configurar-sla",
+    "formacion-por-perfiles"
    ]
   },
   {

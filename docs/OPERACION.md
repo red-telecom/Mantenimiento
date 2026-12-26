@@ -81,3 +81,7 @@ WhatsApp, Telegram y el correo se gestionan en Ajustes › Canales de comunicaci
 El manual está en `supabase/functions/_shared/manual.json` y se publica con la aplicación. Cada PR que cambia una pantalla actualiza su artículo y añade la novedad; si nadie lo va a notar, un commit lleva «Ayuda: sin cambios visibles». Los pasos de «Guíame» buscan los controles por su texto: si se renombra un botón, hay que cambiarlo también en el manual. El recorrido de la CI ejecuta las guías.
 
 **Asistente con IA.** Ajustes › Inteligencia artificial › función «Asistente de la ayuda»: elegir modelo, límites y activar. Solo recibe la pregunta, la pantalla y los artículos que esa persona puede ver; nunca datos de la red. Al desactivarlo quedan el manual y la búsqueda.
+
+## Puesta en marcha
+
+Ajustes › «Puesta en marcha» (solo administración) comprueba en el servidor lo configurado y enlaza a cada pantalla. La copia, la prueba de restauración y `correo.sh --probar` se anotan en la base de datos al terminar bien; hasta la primera ejecución salen como pendientes. Lo que no puede comprobar (copia externa, entrega del correo, avisos de fallo, conformidad) queda «A comprobar a mano».
