@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../widgets/common/confirmar_salida.dart';
 import 'package:provider/provider.dart';
 
 import '../../../providers/auth_provider.dart';
@@ -40,6 +41,7 @@ class _ProfileSecurityCardState extends State<ProfileSecurityCard> {
     );
 
     if (confirmed != true || !mounted) return;
+    if (!await confirmarSalida(context) || !mounted) return;
 
     setState(() => _signingOutEverywhere = true);
     try {

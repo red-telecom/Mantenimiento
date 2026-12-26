@@ -37,13 +37,24 @@ class NotificationsScreen extends StatelessWidget {
                 'Alertas y actividad recientes de tu espacio de trabajo.',
             trailing: [
               _MuteMenuButton(userId: appUser.id, workspaceId: workspaceId),
-              TextButton(
-                onPressed: () => notificationService.markAllAsRead(
-                  userId: appUser.id,
-                  workspaceId: workspaceId,
+              // En el móvil el texto salía cortado.
+              if (MediaQuery.sizeOf(context).width < AppBreakpoints.compact)
+                IconButton(
+                  tooltip: 'Marcar todas como leídas',
+                  icon: const Icon(Icons.done_all),
+                  onPressed: () => notificationService.markAllAsRead(
+                    userId: appUser.id,
+                    workspaceId: workspaceId,
+                  ),
+                )
+              else
+                TextButton(
+                  onPressed: () => notificationService.markAllAsRead(
+                    userId: appUser.id,
+                    workspaceId: workspaceId,
+                  ),
+                  child: const Text('Marcar todas como leídas'),
                 ),
-                child: const Text('Marcar todas como leídas'),
-              ),
             ],
           ),
           Expanded(

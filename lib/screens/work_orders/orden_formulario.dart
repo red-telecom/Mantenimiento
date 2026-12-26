@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../models/work_order.dart';
 import '../../services/service_locator.dart';
@@ -50,6 +51,8 @@ Future<void> editarOrden(
     }
   }
   final habilidades = {...antes};
+  // Una por ventana: si se pierde la respuesta, volver a pulsar «Crear» no abre otra orden.
+  final clave = const Uuid().v4();
   await mostrarFormulario(
     context,
     icono: Icons.assignment_outlined,
@@ -111,36 +114,41 @@ Future<void> editarOrden(
         return 'El fin previsto es anterior al inicio.';
       }
       final servicio = ServiceLocator.workOrderService;
-      final String id;
+      final id = orden?['id'] as String? ?? clave;
+      Future<void> cambia() => servicio.update(id, {
+            'title': titulo.text.trim(),
+            'scope_of_work': oNulo(trabajo),
+            'priority': prioridad,
+            'assigned_to': persona,
+            'vendor_id': contrata,
+            'cuadrilla_id': cuadrilla,
+            'location': oNulo(lugar),
+            'scheduled_start': desde?.toUtc().toIso8601String(),
+            'scheduled_end': hasta?.toUtc().toIso8601String(),
+          });
       if (orden == null) {
-        id = (await servicio.create(
-          workspaceId: empresa,
-          projectId: proyecto!,
-          title: titulo.text.trim(),
-          scopeOfWork: oNulo(trabajo),
-          priority: WorkOrderPriority.fromWire(prioridad),
-          assignedTo: persona,
-          vendorId: contrata,
-          cuadrillaId: cuadrilla,
-          location: oNulo(lugar),
-          scheduledStart: desde,
-          scheduledEnd: hasta,
-          incidenciaId: incidencia?['id'] as String?,
-        ))
-            .id;
-      } else {
-        id = orden['id'] as String;
-        await servicio.update(id, {
-          'title': titulo.text.trim(),
-          'scope_of_work': oNulo(trabajo),
-          'priority': prioridad,
-          'assigned_to': persona,
-          'vendor_id': contrata,
-          'cuadrilla_id': cuadrilla,
-          'location': oNulo(lugar),
-          'scheduled_start': desde?.toUtc().toIso8601String(),
-          'scheduled_end': hasta?.toUtc().toIso8601String(),
+        await altaSinDuplicar(
+            () => servicio.create(
+                  id: clave,
+                  workspaceId: empresa,
+                  projectId: proyecto!,
+                  title: titulo.text.trim(),
+                  scopeOfWork: oNulo(trabajo),
+                  priority: WorkOrderPriority.fromWire(prioridad),
+                  assignedTo: persona,
+                  vendorId: contrata,
+                  cuadrillaId: cuadrilla,
+                  location: oNulo(lugar),
+                  scheduledStart: desde,
+                  scheduledEnd: hasta,
+                  incidenciaId: incidencia?['id'] as String?,
+                ), () async {
+          await cambia();
+          // Las habilidades pudieron llegar a guardarse.
+          antes.addAll(await incidencias.habilidadesDeOrden(clave));
         });
+      } else {
+        await cambia();
       }
       await incidencias.relacionar('orden_habilidades', 'work_order_id', id,
           'skill_id', antes, habilidades);

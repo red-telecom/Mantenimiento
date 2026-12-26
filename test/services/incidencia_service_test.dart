@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:taskfleet_ops/services/supabase/incidencia_service.dart';
 
 void main() {
@@ -60,5 +61,16 @@ void main() {
     expect(pideMotivo('cerrada', 'en_curso'), isTrue);
     expect(pideMotivo('en_pausa', 'en_curso'), isFalse);
     expect(pideMotivo('restablecida', 'cerrada'), isFalse);
+  });
+  test('repetir un alta cuya respuesta se perdió no la duplica', () async {
+    var cambios = 0;
+    Future<void> alta(String? codigo) => altaSinDuplicar(() async {
+          if (codigo != null) throw PostgrestException(message: 'x', code: codigo);
+        }, () async => cambios++);
+    await alta(null);
+    expect(cambios, 0);
+    await alta('23505');
+    expect(cambios, 1);
+    await expectLater(alta('42501'), throwsA(isA<PostgrestException>()));
   });
 }

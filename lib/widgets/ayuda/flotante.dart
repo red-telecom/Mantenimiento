@@ -64,7 +64,8 @@ class AyudaFlotante extends ChangeNotifier {
       .ignore();
 }
 
-/// Pestaña de ayuda en el borde derecho de todas las pantallas. Se arrastra si estorba y se puede ocultar.
+/// Ayuda en todas las pantallas: botón arriba en el móvil y pestaña en el borde derecho en pantallas anchas,
+/// que se arrastra si estorba. Se puede ocultar.
 class BotonAyuda extends StatelessWidget {
   const BotonAyuda({super.key, required this.ubicacion});
 
@@ -111,6 +112,25 @@ class BotonAyuda extends StatelessWidget {
             ]);
           }
           if (!ajustes.visible) return const SizedBox.shrink();
+          // En el móvil la pestaña tapaba datos y botones: va en la fila de «Atrás», que tiene sitio.
+          if (movil) {
+            return Stack(children: [
+              Positioned(
+                top: MediaQuery.paddingOf(context).top,
+                right: AppSpacing.xs,
+                width: 48,
+                height: 36,
+                child: IconButton(
+                  focusNode: ajustes.foco,
+                  tooltip: 'Ayuda de esta pantalla',
+                  padding: EdgeInsets.zero,
+                  color: Theme.of(context).colorScheme.primary,
+                  icon: const Icon(Icons.help_outline),
+                  onPressed: () => _hoja(context),
+                ),
+              ),
+            ]);
+          }
           return Stack(children: [
             Positioned(
               right: 0,
@@ -130,9 +150,7 @@ class BotonAyuda extends StatelessWidget {
                       focusNode: ajustes.foco,
                       borderRadius: const BorderRadius.horizontal(
                           left: Radius.circular(AppRadius.r12)),
-                      onTap: () => movil
-                          ? _hoja(context)
-                          : ajustes.abierta = true,
+                      onTap: () => ajustes.abierta = true,
                       child: const SizedBox(
                         width: 32,
                         height: AppSpacing.xxxl,

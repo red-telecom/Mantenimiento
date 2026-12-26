@@ -88,6 +88,8 @@ Future<void> editarIncidencia(
   var prioridad = i?['prioridad'] as String? ?? 'normal';
   var inicio = fechaDe(version?['recibida_en']) ?? DateTime.now();
   var id = i?['id'] as String?;
+  // Una por ventana: si se pierde la respuesta, volver a pulsar «Crear» no abre otra incidencia.
+  final clave = const Uuid().v4();
   final ia = IaService(servicio.empresa);
   final funciones = ia.disponibles().catchError((_) => <String>{});
   String? propuesta;
@@ -198,7 +200,7 @@ Future<void> editarIncidencia(
           ...datos,
           'inicio_en': inicio.toUtc().toIso8601String(),
           if (ticket != null) 'ticket_id': ticket['id'],
-        });
+        }, clave: clave);
       } else {
         await servicio.modificar(
             id!, {...datos, 'realidad_observada': oNulo(realidad)});

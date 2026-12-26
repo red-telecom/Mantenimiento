@@ -108,6 +108,18 @@ bool coincide(String busqueda, Iterable<Object?> valores) {
   return _simple(busqueda).trim().split(RegExp(r'\s+')).every(texto.contains);
 }
 
+/// Alta con identificador propio. Si ya existe es que el intento anterior llegó y se perdió la respuesta:
+/// se deja como está ahora el formulario.
+Future<void> altaSinDuplicar(
+    Future<void> Function() alta, Future<void> Function() repetida) async {
+  try {
+    await alta();
+  } on PostgrestException catch (e) {
+    if (e.code != '23505') rethrow;
+    await repetida();
+  }
+}
+
 /// El almacén solo admite nombres sencillos. La marca de tiempo evita que dos ficheros iguales choquen.
 String nombreDeAdjunto(String nombre, DateTime momento) {
   final limpio = nombre
@@ -188,11 +200,15 @@ class IncidenciaService {
       .eq('id', id)
       .maybeSingle();
 
-  Future<String> crear(Fila datos) async => (await _bd
-      .from('incidencias')
-      .insert({...datos, 'workspace_id': empresa})
-      .select('id')
-      .single())['id'] as String;
+  /// [clave] es el identificador que tendrá: repetir el alta con la misma no la duplica.
+  Future<String> crear(Fila datos, {required String clave}) async {
+    await altaSinDuplicar(
+        () => _bd
+            .from('incidencias')
+            .insert({...datos, 'id': clave, 'workspace_id': empresa}),
+        () => modificar(clave, datos..remove('ticket_id')));
+    return clave;
+  }
 
   Future<void> modificar(String id, Fila datos) =>
       _bd.from('incidencias').update(datos).eq('id', id);

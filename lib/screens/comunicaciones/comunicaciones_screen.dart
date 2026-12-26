@@ -37,6 +37,7 @@ class _ComunicacionesScreenState extends State<ComunicacionesScreen> {
   int _limite = 50, _peticion = 0, _version = 0;
   bool _verFicha = true, _sinRed = false;
   Timer? _reloj, _espera;
+  Map<String, Object?>? _memoria;
 
   @override
   void initState() {
@@ -45,6 +46,10 @@ class _ComunicacionesScreenState extends State<ComunicacionesScreen> {
     final empresa = persona?.currentWorkspaceId;
     if (empresa == null) return;
     _usuario = persona!.id;
+    _memoria = memoriaDeLista('comunicaciones', _usuario, empresa);
+    _filtro.addAll(
+        (_memoria!['filtro'] as Map<String, String?>?) ?? const {});
+    _busca.text = _filtro['q'] ?? '';
     _servicio = ComunicacionService(empresa);
     _cargar();
     // Solo hacen falta para filtrar y nombrar contratas: si fallan, la bandeja funciona igual.
@@ -59,6 +64,7 @@ class _ComunicacionesScreenState extends State<ComunicacionesScreen> {
 
   @override
   void dispose() {
+    _memoria?['filtro'] = <String, String?>{..._filtro, 'q': _busca.text};
     _reloj?.cancel();
     _espera?.cancel();
     _busca.dispose();

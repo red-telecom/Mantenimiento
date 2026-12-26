@@ -391,10 +391,17 @@ class Barra extends StatelessWidget {
                     padding: const EdgeInsets.only(right: AppSpacing.xs),
                     child: Icon(icono,
                         size: 18, color: colorIcono ?? AppColors.textTertiary)),
-              Expanded(child: Text(nombre)),
-              const SizedBox(width: AppSpacing.sm),
-              Text(cifra,
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
+              // En tarjetas estrechas la cifra baja de línea en vez de partir palabras.
+              Expanded(
+                child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: AppSpacing.sm,
+                    children: [
+                      Text(nombre),
+                      Text(cifra,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                    ]),
+              ),
             ]),
             const SizedBox(height: AppSpacing.xs),
             ExcludeSemantics(

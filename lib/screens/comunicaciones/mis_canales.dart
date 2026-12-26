@@ -76,10 +76,32 @@ class _BotonMisCanalesState extends State<BotonMisCanales> {
                                       }, 'abrir el chat'),
                                   child: const Text('Vincular'))
                               : TextButton(
-                                  onPressed: () => hacer(
-                                      () => _servicio
-                                          .desvincularMio(c['tipo'] as String),
-                                      'desvincular'),
+                                  onPressed: () async {
+                                    final seguro = await showDialog<bool>(
+                                      context: dialogo,
+                                      builder: (s) => AlertDialog(
+                                        title: const Text('Desvincular'),
+                                        content: Text(
+                                            'Dejarás de recibir avisos y de consultar por ${nombresCanal[c['tipo']]}. Para volver habrá que vincularlo de nuevo.'),
+                                        actions: [
+                                          TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(s, false),
+                                              child: const Text('Cancelar')),
+                                          FilledButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(s, true),
+                                              child: const Text('Desvincular')),
+                                        ],
+                                      ),
+                                    );
+                                    if (seguro == true && dialogo.mounted) {
+                                      await hacer(
+                                          () => _servicio.desvincularMio(
+                                              c['tipo'] as String),
+                                          'desvincular');
+                                    }
+                                  },
                                   child: const Text('Desvincular')),
                         ),
                     ],

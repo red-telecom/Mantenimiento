@@ -93,22 +93,29 @@ class TodaysScheduleWidget extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.iconGap),
-        const Expanded(
-          child: Text(
-            "Planificación de hoy",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
+        Expanded(
+          // En el móvil el enlace pasa debajo: a su lado partía «Planificación» en dos.
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text(
+                "Planificación de hoy",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              TextButton(
+                // The standalone /schedule route was removed and merged into Tasks
+                // (see router.dart). Land on the calendar view so "Full Schedule"
+                // actually shows a schedule, not the default grouped list.
+                onPressed: () => context.go('/tasks?view=month'),
+                child: const Text('Planificación completa'),
+              ),
+            ],
           ),
-        ),
-        TextButton(
-          // The standalone /schedule route was removed and merged into Tasks
-          // (see router.dart). Land on the calendar view so "Full Schedule"
-          // actually shows a schedule, not the default grouped list.
-          onPressed: () => context.go('/tasks?view=month'),
-          child: const Text('Planificación completa'),
         ),
       ],
     );

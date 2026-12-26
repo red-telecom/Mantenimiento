@@ -255,10 +255,12 @@ class SupabaseWorkOrderService {
     double? estimatedHours,
     String kind = 'materials',
     String? incidenciaId,
+    String? id, // para que repetir el alta no la duplique
   }) async {
     final row = await _supabase
         .from('work_orders')
         .insert({
+          if (id != null) 'id': id,
           'workspace_id': workspaceId,
           'project_id': projectId,
           'number': number,

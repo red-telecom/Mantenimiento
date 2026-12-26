@@ -28,16 +28,28 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
   WorkOrderStatus? _statusFilter;
   IncidenciaService? _servicio;
   bool _gestiona = false;
+  String _busqueda = '';
+  late final Map<String, Object?> _memoria;
 
   @override
   void initState() {
     super.initState();
-    final empresa = context.read<AuthProvider>().appUser?.currentWorkspaceId;
+    final persona = context.read<AuthProvider>().appUser;
+    final empresa = persona?.currentWorkspaceId;
+    _memoria = memoriaDeLista('ordenes', persona?.id, empresa);
+    _busqueda = _memoria['busqueda'] as String? ?? '';
+    _statusFilter = _memoria['estado'] as WorkOrderStatus?;
     if (empresa == null) return;
     _servicio = IncidenciaService(empresa);
     _servicio!.gestiona().then((v) {
       if (mounted) setState(() => _gestiona = v);
     }, onError: (_) {}); // sin respuesta no se ofrece crear
+  }
+
+  @override
+  void dispose() {
+    _memoria.addAll({'busqueda': _busqueda, 'estado': _statusFilter});
+    super.dispose();
   }
 
   Future<void> _nueva() => aplicarCambio(context, () async {
@@ -110,30 +122,57 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
           if (!snap.hasData) {
             return const ListSkeleton();
           }
-          final filtered = _statusFilter == null
-              ? snap.data!
-              : snap.data!.where((w) => w.status == _statusFilter).toList();
+          final filtered = [
+            for (final w in snap.data!)
+              if ((_statusFilter == null || w.status == _statusFilter) &&
+                  coincide(_busqueda, [w.number, w.title, w.location]))
+                w
+          ];
           final lista = filtered.isEmpty
               ? Center(
+                  child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
                   child: Text(
-                      _statusFilter == null
+                      snap.data!.isEmpty
                           ? 'Aún no hay órdenes de trabajo.'
-                          : 'No hay órdenes en este estado.',
-                      style: const TextStyle(color: AppColors.textTertiary)))
+                          : _busqueda.trim().isNotEmpty
+                              ? 'Ninguna orden coincide con la búsqueda.'
+                              : 'No hay órdenes en este estado.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.textSecondary)),
+                ))
               : ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.base),
-            itemCount: filtered.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (_, i) => _row(filtered[i]),
-          );
-          if (_statusFilter == null) return lista;
+                  // Deja sitio al botón «Orden» para que no tape la última.
+                  padding: EdgeInsets.fromLTRB(AppSpacing.base, AppSpacing.sm,
+                      AppSpacing.base, MediaQuery.paddingOf(context).bottom + 88),
+                  itemCount: filtered.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  itemBuilder: (_, i) => _row(filtered[i]),
+                );
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: InputChip(
-                  label: Text('Estado: ${_statusFilter!.label}'),
-                  deleteButtonTooltipMessage: 'Quitar el filtro',
-                  onDeleted: () => setState(() => _statusFilter = null)),
+              child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 280,
+                      child: TextFormField(
+                        initialValue: _busqueda,
+                        decoration: const InputDecoration(
+                            labelText: 'Buscar por número, título o lugar',
+                            prefixIcon: Icon(Icons.search)),
+                        onChanged: (v) => setState(() => _busqueda = v),
+                      ),
+                    ),
+                    if (_statusFilter != null)
+                      InputChip(
+                          label: Text('Estado: ${_statusFilter!.label}'),
+                          deleteButtonTooltipMessage: 'Quitar el filtro',
+                          onDeleted: () => setState(() => _statusFilter = null)),
+                  ]),
             ),
             Expanded(child: lista),
           ]);

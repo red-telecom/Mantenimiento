@@ -612,7 +612,21 @@ class _HiloConversacionState extends State<HiloConversacion> {
   }
 
   @override
-  Widget build(BuildContext context) => cuerpoCargado(
+  Widget build(BuildContext context) => _ficha == null && widget.volver != null
+      // En el móvil, sin cabecera todavía: hay que poder salir aunque no cargue.
+      ? Column(children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: IconButton(
+                tooltip: 'Volver a la lista',
+                icon: const Icon(Icons.arrow_back),
+                onPressed: widget.volver),
+          ),
+          Expanded(child: _cuerpo()),
+        ])
+      : _cuerpo();
+
+  Widget _cuerpo() => cuerpoCargado(
         hayEmpresa: true,
         error: _error,
         cargado: _ficha != null,

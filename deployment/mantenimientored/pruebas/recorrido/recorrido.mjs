@@ -404,12 +404,41 @@ async function compruebaRecuperacion() {
   if (errores.length) throw new Error(`recuperación: ${errores.join('; ')}`);
 }
 
+// Anchos que el recorrido principal no cubre: solo capturas, para revisarlas (320 y 768 px).
+async function anchos(tipo, viewport, correo) {
+  const s = await sesion(tipo, viewport, correo);
+  for (const [nombre, ruta] of Object.entries(visibles)) {
+    s.en(nombre); await s.abre(ruta);
+    await s.pagina.screenshot({ path: `salida/${tipo}-${nombre}.png` });
+  }
+  await s.ctx.close();
+}
+
+// En el móvil, «Orden» tiene que quedar por encima de la barra inferior; lo buscado, seguir ahí al volver.
+async function consolidacion() {
+  const s = await sesion('ux', { width: 390, height: 844 }, CORREO);
+  try {
+    s.en('botón flotante'); await s.abre(visibles.ordenes);
+    const caja = await s.pagina.getByRole('button', { name: 'Orden', exact: true }).boundingBox({ timeout: 8000 });
+    await s.pagina.screenshot({ path: 'salida/ux-boton-orden.png' });
+    if (!caja || caja.y + caja.height > 844 - 70) fallos.push(`ux · el botón «Orden» queda tapado por la barra: ${JSON.stringify(caja)}`);
+    s.en('búsqueda'); await s.abre(visibles.incidencias);
+    await s.escribe('Buscar', 'corte de fibra'); await s.pagina.waitForTimeout(500);
+    await s.abre(visibles.incidencia); await s.abre(visibles.incidencias);
+    await s.pagina.screenshot({ path: 'salida/ux-busqueda-conservada.png' });
+    if (!(await s.texto()).some((t) => t === 'corte de fibra')) fallos.push('ux · la búsqueda de incidencias se pierde al volver');
+  } catch (e) { fallos.push(`ux · ${e.message.split('\n')[0]}`); await s.pagina.screenshot({ path: 'salida/ux-fallo.png' }); }
+  await s.ctx.close();
+}
+
 const pases = [['escritorio', { width: 1440, height: 900 }, CORREO], ['movil', { width: 390, height: 844 }, CORREO], ['tecnico', { width: 390, height: 844 }, CORREO_TECNICO]];
 const res = await Promise.allSettled([...pases.map((p) => recorre(...p)), ventanas(), ...[0, 1, 2].map((n) => guias(n, 3)), compruebaAcceso(), compruebaRecuperacion()]);
 res.forEach((r, i) => { if (r.status === 'rejected') fallos.push(`${pases[i]?.[0] ?? 'ventanas o guías'} · recorrido interrumpido: ${r.reason}`); });
+const extra = await Promise.allSettled([consolidacion(), anchos('ancho320', { width: 320, height: 720 }, CORREO), anchos('ancho768', { width: 768, height: 1024 }, CORREO), anchos('tecnico320', { width: 320, height: 720 }, CORREO_TECNICO)]);
+extra.forEach((r) => { if (r.status === 'rejected') fallos.push(`ux · recorrido interrumpido: ${r.reason}`); });
 await navegador.close();
 const cuenta = {}; for (const f of fallos) cuenta[f] = (cuenta[f] ?? 0) + 1;
 const informe = ['# Fallos', ...Object.entries(cuenta).map(([f, n]) => `- ${f}${n > 1 ? ` (×${n})` : ''}`), '', '# Textos en inglés',
   ...Object.entries(enIngles).map(([t, d]) => `- ${JSON.stringify(t)} — ${[...d].join(', ')}`)].join('\n');
 writeFileSync('salida/informe.md', informe); console.log(informe);
-if (res.some((r) => r.status === 'rejected') || fallos.some((f) => f.includes('petición a terceros') || /^(guía|ayuda|comunicaciones) /.test(f))) process.exit(1);
+if (res.some((r) => r.status === 'rejected') || fallos.some((f) => f.includes('petición a terceros') || /^(guía|ayuda|comunicaciones|ux) /.test(f))) process.exit(1);

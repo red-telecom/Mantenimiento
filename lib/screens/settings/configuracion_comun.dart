@@ -364,3 +364,10 @@ Future<String?> pedirTexto(BuildContext context, String titulo, String etiqueta,
 /// Texto de un campo, o nulo si está vacío.
 String? oNulo(TextEditingController c) =>
     c.text.trim().isEmpty ? null : c.text.trim();
+
+/// Búsqueda y filtros de cada lista, para encontrarlos igual al volver de una ficha. Solo en memoria.
+final _memoriaDeListas = <String, Map<String, Object?>>{};
+
+/// Lo de [lista] para esta persona y empresa; nadie ve lo que escribió otra.
+Map<String, Object?> memoriaDeLista(String lista, String? usuario, String? empresa) =>
+    _memoriaDeListas.putIfAbsent('$usuario|$empresa|$lista', () => {});
