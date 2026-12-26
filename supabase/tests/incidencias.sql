@@ -95,7 +95,11 @@ select pg_temp.rechaza('reabrir sin motivo', $$select incidencia_cambiar_estado(
 select incidencia_cambiar_estado(pg_temp.u(20), 'en_curso', 'Vuelve a fallar') \g /dev/null
 select pg_temp.igual('reabrir no reinicia el reloj', '90', pg_temp.vence(20, 'restablecimiento'));
 update work_orders set status = 'cancelled' where id = pg_temp.u(41);
-select incidencia_cambiar_estado(pg_temp.u(20), 'restablecida'), incidencia_cambiar_estado(pg_temp.u(20), 'cerrada') \g /dev/null
+insert into work_orders(id, workspace_id, project_id, incidencia_id, number, title, status) values (pg_temp.u(43), pg_temp.u(2), pg_temp.u(3), pg_temp.u(20), 'OT-4', 'd', 'completed');
+select incidencia_cambiar_estado(pg_temp.u(20), 'restablecida') \g /dev/null
+select pg_temp.rechaza('cerrar con un parte sin aprobar', $$select incidencia_cambiar_estado(pg_temp.u(20), 'cerrada')$$);
+update orden_revisiones set estado = 'aprobada' where work_order_id = pg_temp.u(43);
+select incidencia_cambiar_estado(pg_temp.u(20), 'cerrada') \g /dev/null
 select pg_temp.rechaza('una orden nueva en una incidencia cerrada', $$insert into work_orders(workspace_id, project_id, incidencia_id, number, title) values (pg_temp.u(2), pg_temp.u(3), pg_temp.u(20), 'OT-3', 'c')$$);
 select pg_temp.igual('queda el historial con autor', '6 0', count(*) filter (where suceso = 'estado') || ' ' || count(*) filter (where autor_id is null)) from incidencia_eventos where incidencia_id = pg_temp.u(20);
 select set_config('request.jwt.claims', '', true) \g /dev/null
