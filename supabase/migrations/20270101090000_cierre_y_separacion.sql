@@ -1,5 +1,5 @@
 -- Decisiones del responsable (2026-12-26): una incidencia solo se cierra con sus partes aprobados en oficina, y quien ejecutó un trabajo no lo
--- aprueba. Ejecutó quien la tiene asignada (persona o cuadrilla), quien la dio por terminada y quien rellenó un parte o ficha antes de terminarla.
+-- aprueba, salvo un administrador. Ejecutó quien la tiene asignada (persona o cuadrilla), quien la dio por terminada y quien rellenó un parte o ficha antes de terminarla.
 -- El material de una orden aprobada sigue admitiendo consumos y devoluciones: no se toca.
 create function public.orden_ejecutada_por(p_orden uuid, p_persona uuid) returns boolean language sql stable security definer set search_path = public, pg_temp as $$
   select exists (select 1 from work_orders o where o.id = p_orden and (o.assigned_to = p_persona
@@ -16,7 +16,8 @@ create or replace function public.revision_aprobar(p_orden uuid, p_visto timesta
 declare x orden_revisiones := revision_para_gestionar(p_orden);
 begin
   if x.estado <> 'pendiente' then raise exception 'Solo se aprueba una orden pendiente de revisión' using errcode = '23514';
-  elsif orden_ejecutada_por(p_orden, auth.uid()) then raise exception 'Has participado en este trabajo: tiene que aprobarlo otra persona' using errcode = '23514';
+  elsif orden_ejecutada_por(p_orden, auth.uid())
+      and not exists (select 1 from workspace_members where workspace_id = x.workspace_id and user_id = auth.uid() and role in ('admin', 'master_admin')) then raise exception 'Has participado en este trabajo: tiene que aprobarlo otra persona' using errcode = '23514';
   elsif x.actualizada_en is distinct from p_visto then raise exception 'La orden ha cambiado desde que la leíste. Actualiza y revísala de nuevo' using errcode = '23514';
   elsif not exists (select 1 from work_orders where id = p_orden and status = 'completed') then raise exception 'La orden no está terminada' using errcode = '23514';
   elsif exists (select 1 from orden_fichas where work_order_id = p_orden and estado <> 'entregada' and (obligatoria or motivo_devolucion is not null)) then
