@@ -321,7 +321,10 @@ void main() {
 
     c = ColaCampo(servidor, ahora: () => ahora, fotoPerdida: () async => Uint8List.fromList([1, 2, 3]));
     await c.cambiarUsuario('ana'); // al volver a abrirse la pide sola
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    // Guardar la foto es disco de verdad: se espera a que termine, no un plazo fijo.
+    for (var i = 0; i < 500 && c.fotoRecuperada == null; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
     expect(c.operaciones.where((o) => o['tipo'] == 'foto').map((o) => o['orden']), ['o1']);
     expect(c.fotoRecuperada, 'OT-1');
   });
