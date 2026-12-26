@@ -123,7 +123,9 @@ assert.equal(bien(await envia(t1, conFoto), "parte con la foto ya subida"), "hec
 // Coordinación pausa mientras el técnico está sin cobertura: se avisa y no se pisa.
 bien(await pide(coordina, `/rest/v1/work_orders?id=eq.${A.id}`, { metodo: "PATCH", cuerpo: { status: "on_hold" } }), "pausa");
 mal(await envia(t1, paso(A, "in_progress", "completed")), 400, /ha cambiado mientras tanto/, "conflicto");
-assert.equal(bien(await envia(t1, paso(A, "on_hold", "completed", 10)), "terminar tras revisar"), "hecha");
+mal(await envia(t1, paso(A, "on_hold", "completed", 12)), 400, /transition/, "en pausa no se termina");
+bien(await envia(t1, paso(A, "on_hold", "in_progress", 11)), "reanudar tras revisar");
+assert.equal(bien(await envia(t1, paso(A, "in_progress", "completed", 10)), "terminar"), "hecha");
 
 // Dos técnicos de la cuadrilla entregan el mismo parte a la vez.
 bien(await envia(t2, paso(B, "issued", "in_progress", 60)), "empezar B");
