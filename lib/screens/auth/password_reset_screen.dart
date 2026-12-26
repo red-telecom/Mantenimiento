@@ -52,18 +52,30 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         leading: IconButton(
+          tooltip: 'Volver',
+          style: IconButton.styleFrom(
+            minimumSize: const Size.square(AppSpacing.xxxl),
+            tapTargetSize: MaterialTapTargetSize.padded,
+            visualDensity: VisualDensity.standard,
+          ),
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go('/login'),
         ),
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: _emailSent ? _buildSuccessView() : _buildFormView(),
+      // Las barras pueden ser oscuras; el contenido de acceso es una
+      // superficie clara independiente de esa preferencia.
+      body: Theme(
+        data: AppTheme.build(darkChrome: false),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: _emailSent ? _buildSuccessView() : _buildFormView(),
+            ),
           ),
         ),
       ),
@@ -83,7 +95,10 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
             'Restablecer contraseña',
             style: Theme.of(
               context,
-            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+            ).textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
@@ -100,9 +115,13 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
             child: TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.email),
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.email_outlined),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: AppRadius.inputRadius,
+                  borderSide: const BorderSide(color: AppColors.textTertiary),
+                ),
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -121,6 +140,9 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
               return ElevatedButton(
                 onPressed: authProvider.isLoading ? null : _handlePasswordReset,
                 style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(0, AppSpacing.xxxl),
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                  visualDensity: VisualDensity.standard,
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
                 ),
                 child: authProvider.isLoading
@@ -135,6 +157,11 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
           ),
           const SizedBox(height: 16),
           TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, AppSpacing.xxxl),
+              tapTargetSize: MaterialTapTargetSize.padded,
+              visualDensity: VisualDensity.standard,
+            ),
             onPressed: () => context.go('/login'),
             child: const Text('Volver al acceso'),
           ),
@@ -158,7 +185,10 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
           'Revisa tu correo',
           style: Theme.of(
             context,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+          ).textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 16),
@@ -181,12 +211,20 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
         ElevatedButton(
           onPressed: () => context.go('/login'),
           style: ElevatedButton.styleFrom(
+            minimumSize: const Size(0, AppSpacing.xxxl),
+            tapTargetSize: MaterialTapTargetSize.padded,
+            visualDensity: VisualDensity.standard,
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
           ),
           child: const Text('Volver al acceso'),
         ),
         const SizedBox(height: 16),
         TextButton(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(0, AppSpacing.xxxl),
+            tapTargetSize: MaterialTapTargetSize.padded,
+            visualDensity: VisualDensity.standard,
+          ),
           onPressed: () {
             setState(() {
               _emailSent = false;

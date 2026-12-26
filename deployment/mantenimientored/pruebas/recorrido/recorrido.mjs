@@ -321,8 +321,91 @@ async function compruebaAcceso() {
   writeFileSync('salida/acceso-ux.json', JSON.stringify(medidas, null, 2));
 }
 
+// La recuperación es una pantalla de contenido claro, incluso si se conservaron
+// barras oscuras. No se envía correo ni se usa una cuenta para medirla.
+async function compruebaRecuperacion() {
+  const medidas = [], errores = [];
+  for (const width of [320, 390, 768, 1440]) {
+    for (const oscuro of [false, true]) {
+      const tipo = oscuro ? 'oscuro' : 'claro';
+      const ctx = await navegador.newContext({
+        ignoreHTTPSErrors: true, viewport: { width, height: 900 }, locale: 'es-ES',
+        deviceScaleFactor: 1,
+      });
+      const pagina = await ctx.newPage();
+      try {
+        await ctx.addInitScript((valor) => {
+          localStorage.setItem('flutter.dark_chrome_enabled', JSON.stringify(valor));
+        }, oscuro);
+        await pagina.goto(APP + '/password-reset');
+        await pagina.locator('flt-semantics-placeholder').dispatchEvent('click', {}, { timeout: 30000 });
+        const cabecera = pagina.getByText('Restablecer contraseña', { exact: true });
+        await cabecera.waitFor({ state: 'visible', timeout: 15000 });
+        await pagina.waitForTimeout(1000);
+        const controles = [
+          ['titulo', cabecera, true],
+          ['descripcion', pagina.getByText('Escribe tu correo electrónico y te enviaremos un enlace para restablecer la contraseña.', { exact: true }), true],
+          ['correo', pagina.getByRole('textbox', { name: 'Correo electrónico' }), false],
+          ['enviar', pagina.getByRole('button', { name: 'Enviar enlace' }), false],
+          ['volver', pagina.getByRole('button', { name: 'Volver al acceso' }), true],
+        ];
+        const captura = await pagina.screenshot({ path: `salida/recuperacion-${width}-${tipo}.png` });
+        for (const [nombre, control, texto] of controles) {
+          const caja = await control.boundingBox();
+          if (!caja) throw new Error(`falta ${nombre}`);
+          const medida = { width, tipo, nombre, ancho: caja.width, alto: caja.height };
+          if (texto) {
+            // CanvasKit no expone los colores del texto en CSS: medir los píxeles
+            // reales de ambos colores dominantes dentro de su caja semántica.
+            const contraste = await pagina.evaluate(async ({ png, caja }) => {
+              const bytes = Uint8Array.from(atob(png), c => c.charCodeAt(0));
+              const imagen = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+              const lienzo = document.createElement('canvas');
+              lienzo.width = imagen.width; lienzo.height = imagen.height;
+              const dibujo = lienzo.getContext('2d', { willReadFrequently: true });
+              dibujo.drawImage(imagen, 0, 0);
+              const x = Math.max(0, Math.ceil(caja.x)), y = Math.max(0, Math.ceil(caja.y));
+              const w = Math.min(imagen.width, Math.floor(caja.x + caja.width)) - x;
+              const h = Math.min(imagen.height, Math.floor(caja.y + caja.height)) - y;
+              if (w <= 0 || h <= 0) return 0;
+              const pixeles = dibujo.getImageData(x, y, w, h).data;
+              const colores = new Map();
+              for (let i = 0; i < pixeles.length; i += 4) {
+                const c = pixeles[i] * 65536 + pixeles[i + 1] * 256 + pixeles[i + 2];
+                colores.set(c, (colores.get(c) || 0) + 1);
+              }
+              imagen.close();
+              const principales = [...colores.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2);
+              if (principales.length !== 2 || principales[1][1] < 8) return 0;
+              const lineal = v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+              const luminancia = c => 0.2126 * lineal(c >> 16) + 0.7152 * lineal((c >> 8) & 255) + 0.0722 * lineal(c & 255);
+              const [a, b] = principales.map(([c]) => luminancia(c));
+              return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            }, { png: captura.toString('base64'), caja });
+            medida.contraste = contraste;
+            if (contraste < 4.5) errores.push(`${width} ${tipo} ${nombre}: contraste ${contraste.toFixed(2)}`);
+          }
+          if (['correo', 'enviar', 'volver'].includes(nombre) && (caja.width < 44 || caja.height < 44)) {
+            errores.push(`${width} ${tipo} ${nombre}: objetivo inferior a 44`);
+          }
+          medidas.push(medida);
+        }
+        const overflow = await pagina.evaluate(() =>
+          document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        if (overflow > 0) errores.push(`${width} ${tipo}: desbordamiento de ${overflow}px`);
+      } catch (e) {
+        errores.push(`${width} ${tipo}: ${e.message.split('\n')[0]}`);
+      } finally {
+        await ctx.close();
+      }
+    }
+  }
+  writeFileSync('salida/recuperacion-ux.json', JSON.stringify({ medidas, errores }, null, 2));
+  if (errores.length) throw new Error(`recuperación: ${errores.join('; ')}`);
+}
+
 const pases = [['escritorio', { width: 1440, height: 900 }, CORREO], ['movil', { width: 390, height: 844 }, CORREO], ['tecnico', { width: 390, height: 844 }, CORREO_TECNICO]];
-const res = await Promise.allSettled([...pases.map((p) => recorre(...p)), ventanas(), ...[0, 1, 2].map((n) => guias(n, 3)), compruebaAcceso()]);
+const res = await Promise.allSettled([...pases.map((p) => recorre(...p)), ventanas(), ...[0, 1, 2].map((n) => guias(n, 3)), compruebaAcceso(), compruebaRecuperacion()]);
 res.forEach((r, i) => { if (r.status === 'rejected') fallos.push(`${pases[i]?.[0] ?? 'ventanas o guías'} · recorrido interrumpido: ${r.reason}`); });
 await navegador.close();
 const cuenta = {}; for (const f of fallos) cuenta[f] = (cuenta[f] ?? 0) + 1;
