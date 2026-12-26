@@ -1870,9 +1870,12 @@
    "para": "Anotar en la revisión de oficina lo que declara la contrata, ver qué partidas propone el mapeo y qué queda sin correspondencia, y rectificarlo con historial.",
    "pasos": [
     {
-     "texto": "Abre la revisión de oficina y elige una orden en «Pendiente de revisión».",
+     "texto": "Abre la revisión de oficina en «Pendiente de revisión».",
      "control": "Pendiente de revisión",
      "ruta": "/work-orders/review"
+    },
+    {
+     "texto": "Elige la orden."
     },
     {
      "texto": "En «Partidas ejecutadas», pulsa «Anotar partidas».",
