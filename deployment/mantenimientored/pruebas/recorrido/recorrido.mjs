@@ -45,7 +45,7 @@ async function sesion(tipo, viewport, correo) {
   try {
   await pagina.goto(APP); await semantica();
   await escribe(/Correo electrónico/i, correo);
-  await escribe(/Contraseña/i, CLAVE);
+  await escribe(/^Contraseña/i, CLAVE);
   await pagina.screenshot({ path: `salida/${tipo}-acceso.png` });
   await pagina.getByRole('button', { name: 'Entrar' }).click();
   await pagina.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000, waitUntil: 'commit' });
@@ -281,8 +281,48 @@ async function ventanas() {
   await s.ctx.close();
 }
 
+// Revisión de acceso sin credenciales ni envío: los controles deben conservar
+// nombre, tamaño de objetivo y estado al cambiar de ancho.
+async function compruebaAcceso() {
+  const medidas = [];
+  for (const width of [320, 390, 768, 1440]) {
+    const ctx = await navegador.newContext({
+      ignoreHTTPSErrors: true, viewport: { width, height: 900 }, locale: 'es-ES',
+    });
+    const pagina = await ctx.newPage();
+    try {
+      await pagina.goto(APP);
+      await pagina.locator('flt-semantics-placeholder').dispatchEvent('click', {}, { timeout: 30000 });
+      const mide = async (nombre) => {
+        const control = pagina.getByRole('button', { name: nombre, exact: true });
+        await control.waitFor({ state: 'visible', timeout: 15000 });
+        const caja = await control.boundingBox();
+        if (!caja || caja.width < 44 || caja.height < 44) {
+          throw new Error(`acceso ${width}: objetivo insuficiente de ${nombre} — ${JSON.stringify(caja)}`);
+        }
+        medidas.push({ width, nombre, ancho: caja.width, alto: caja.height });
+        return control;
+      };
+      const mostrar = await mide('Mostrar contraseña');
+      await mide('¿Has olvidado la contraseña?');
+      await mide('Entrar');
+      await mostrar.click();
+      const ocultar = await mide('Ocultar contraseña');
+      await ocultar.click();
+      await mide('Mostrar contraseña');
+      await pagina.screenshot({ path: `salida/acceso-ux-${width}.png` });
+      const overflow = await pagina.evaluate(() =>
+        document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (overflow > 0) throw new Error(`acceso ${width}: desbordamiento de ${overflow}px`);
+    } finally {
+      await ctx.close();
+    }
+  }
+  writeFileSync('salida/acceso-ux.json', JSON.stringify(medidas, null, 2));
+}
+
 const pases = [['escritorio', { width: 1440, height: 900 }, CORREO], ['movil', { width: 390, height: 844 }, CORREO], ['tecnico', { width: 390, height: 844 }, CORREO_TECNICO]];
-const res = await Promise.allSettled([...pases.map((p) => recorre(...p)), ventanas(), ...[0, 1, 2].map((n) => guias(n, 3))]);
+const res = await Promise.allSettled([...pases.map((p) => recorre(...p)), ventanas(), ...[0, 1, 2].map((n) => guias(n, 3)), compruebaAcceso()]);
 res.forEach((r, i) => { if (r.status === 'rejected') fallos.push(`${pases[i]?.[0] ?? 'ventanas o guías'} · recorrido interrumpido: ${r.reason}`); });
 await navegador.close();
 const cuenta = {}; for (const f of fallos) cuenta[f] = (cuenta[f] ?? 0) + 1;

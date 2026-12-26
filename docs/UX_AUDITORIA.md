@@ -44,3 +44,9 @@ Misma evidencia: lectura del código y CI. Comunicaciones queda fuera: se estaba
 - Móvil real, lector de pantalla y volumen real (MR-046); firma de Android y prueba en teléfono (MR-041).
 
 Ayuda: el botón flotante, el manual y «Guíame» ya se prueban en `test/services/manual_test.dart` y en el recorrido con sesión de la CI.
+
+## Revisión del acceso (26/12/2026, MR-046)
+
+- Observación web sin credenciales a 1363 × 936 CSS px: entradas de 48 px, control de visibilidad de 40 × 40 sin nombre accesible, recuperación de 223 × 32 y botón Entrar de 326 × 34; sin desbordamiento horizontal. La fuente del acceso en `main` y la última versión documentada desplegada coincide; no se verificó el SHA del binario servido.
+- Corrección propuesta: nombre contextual en español para mostrar/ocultar la contraseña, objetivos de 48 unidades lógicas para acciones de acceso y borde de campos habilitados con el token existente de mayor contraste (estimación de 5,17:1 sobre el relleno, antes 1,12:1; falta medición renderizada del candidato). El icono no necesita aumentar de tamaño.
+- Se incorpora al recorrido de CI una comprobación sin credenciales a 320, 390, 768 y 1440 CSS px: nombres, alternancia de estado, objetivo de al menos 44 × 44 y capturas. Pendiente de ejecutar la compilación, el recorrido y la prueba en dispositivo real. No se toca autenticación ni se despliega.
