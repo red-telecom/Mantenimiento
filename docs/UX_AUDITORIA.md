@@ -70,10 +70,10 @@ El técnico recibe «No tienes permiso» (o vuelve a su trabajo con un aviso) al
 ## Pendiente
 
 - Desde 600 px la pestaña de ayuda puede tapar el borde derecho de una fila; se arrastra o se oculta.
-- A 320 px: el título de varias pantallas se recorta con puntos suspensivos y, en una lista vacía, el botón flotante puede montar sobre el botón central que hace lo mismo (formularios de campo).
+- A 320 px: el título de varias pantallas se recorta con puntos suspensivos y, en una lista vacía, el botón flotante puede montar sobre el botón central que hace lo mismo (formularios de campo); en proyectos el botón de ordenar aún roza el último icono de vista.
 - El buscador de «Vincular» en comunicaciones distingue los acentos.
 - Los recuentos anotados antes de la migración `20261231090000` no guardaron lo enviado: su reenvío se acepta como antes.
-- El recorrido anota en la consola el aviso del service worker (4 s) y, en algunas pestañas de proyecto, una excepción sin nombre del compilado; ya ocurrían antes.
+- El recorrido anota a veces en la consola el aviso del service worker (4 s) y una excepción sin nombre del compilado en pestañas de proyecto; ya ocurrían en la rama principal.
 - Móvil real (incluida la foto rescatada), lector de pantalla y volumen real (MR-046); firma de Android y prueba en teléfono (MR-041).
 
 Ayuda: el botón flotante, el manual y «Guíame» ya se prueban en `test/services/manual_test.dart` y en el recorrido con sesión de la CI.
