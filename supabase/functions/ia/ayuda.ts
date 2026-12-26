@@ -1,8 +1,7 @@
 // Asistente de uso de la aplicación (MR-064). Solo recibe la pregunta y artículos del manual, que es público: ni datos de la red, ni de la pantalla, ni herramientas para cambiar nada.
-import { objeto } from "./orquesta.ts";
+import { limpio, objeto } from "./orquesta.ts";
 
 export type ArticuloAyuda = { id: string; titulo: string; para: string; requisitos?: string; pasos: { texto: string }[]; avisos?: string[]; problemas?: { si: string; entonces: string }[] };
-const limpio = (t: string) => t.replace(/<(\/?)(articulo|pregunta)/gi, "‹$1$2");
 /** Correos, direcciones web y números largos no hacen falta para explicar cómo se usa una pantalla. */
 export const sinDatos = (t: string) => t.replace(/\S+@\S+/g, "[correo]").replace(/\bhttps?:\/\/\S+/gi, "[enlace]").replace(/\+?\d(?:[\s.-]?\d){5,}/g, "[número]");
 
