@@ -3878,6 +3878,7 @@
   }
  ],
  "novedades": [
+  {"fecha":"2026-12-26","titulo":"Acceso más accesible","texto":"Los botones de acceso son más fáciles de pulsar. El icono del campo Contraseña indica si muestra u oculta lo escrito; los campos tienen un borde más visible."},
   {"fecha":"2026-12-25","titulo":"Avisos, parte y revisión de oficina","texto":"Registra un aviso desde el correo o desde una conversación, anota el parte con versiones y revísalo en oficina antes de aprobarlo.","articulo":"aprobar-orden"},
   {"fecha":"2026-12-25","titulo":"Material gastado e informes","texto":"En cada orden puedes apuntar lo gastado y anularlo con motivo. En Informes se cuadra lo entregado con lo gastado y se descarga en CSV.","articulo":"anotar-consumo"},
   {"fecha":"2026-12-25","titulo":"No se pierde lo que estás anotando","texto":"Si cierras sin querer una ventana con datos, se pregunta antes de descartarlos. «Por enviar» dice de qué orden es cada cambio.","articulo":"trabajar-sin-cobertura"},

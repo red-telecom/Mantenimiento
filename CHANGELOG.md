@@ -258,3 +258,8 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 **Verificación:** CI de cada PR con pruebas sintéticas y revisión independiente de las PR 113 a 116. Sin revisión visual en móvil real, sin servidor de correo real.
 
 **Despliegue (25/12/2026):** `dea44d3` en el VPS definitivo, autorizado por el propietario; desde `302c021`, así que incluye también las PR 110 y 111. Copia cifrada y restauración verificada antes (292 huellas), 9 migraciones, `comprobar.sh` con 0 fallos y pantalla de acceso comprobada desde fuera. No se han probado recorridos con sesión en el servidor. El repositorio del servidor es superficial: traer el commit con `git fetch --depth 1 origin <sha>` y comprobar `HEAD` antes de instalar.
+
+## 2026-12-26 — Accesibilidad del acceso (MR-046, propuesta)
+
+- El control para mostrar y ocultar la contraseña recibe un nombre accesible en castellano; acciones de acceso con área mayor, borde visible de campos y foco existente conservado. Nuevo control del recorrido web de CI sin introducir credenciales a cuatro anchos.
+- **Verificación:** observación del acceso actual y lectura del código; compilación Flutter y prueba del candidato pendientes de CI. Sin despliegue.

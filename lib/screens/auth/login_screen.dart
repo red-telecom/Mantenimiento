@@ -100,6 +100,10 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  // El borde decorativo de tarjeta no distingue un campo de entrada.
+  // El tono existente de texto terciario contrasta con ambas superficies claras.
+  static const _fieldBorder = AppColors.textTertiary;
+
   /// Light theme override for form fields inside the white card.
   ThemeData _lightCardTheme(BuildContext context) {
     return Theme.of(context).copyWith(
@@ -122,11 +126,11 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: const BorderSide(color: AppColors.cardBorder),
+          borderSide: const BorderSide(color: _fieldBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: const BorderSide(color: AppColors.cardBorder),
+          borderSide: const BorderSide(color: _fieldBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
@@ -258,7 +262,19 @@ class _LoginScreenState extends State<LoginScreen> {
                                         prefixIcon:
                                             const Icon(Icons.lock_outline),
                                         hintText: '••••••••',
+                                        suffixIconConstraints: const BoxConstraints(
+                                          minWidth: AppSpacing.xxxl,
+                                          minHeight: AppSpacing.xxxl,
+                                        ),
                                         suffixIcon: IconButton(
+                                          tooltip: _obscurePassword
+                                              ? 'Mostrar contraseña'
+                                              : 'Ocultar contraseña',
+                                          style: IconButton.styleFrom(
+                                            minimumSize: const Size.square(AppSpacing.xxxl),
+                                            tapTargetSize: MaterialTapTargetSize.padded,
+                                            visualDensity: VisualDensity.standard,
+                                          ),
                                           icon: Icon(
                                             _obscurePassword
                                                 ? Icons.visibility_outlined
@@ -289,6 +305,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                       },
                                       style: TextButton.styleFrom(
                                         foregroundColor: AppColors.primary,
+                                        minimumSize: const Size(0, AppSpacing.xxxl),
+                                        tapTargetSize: MaterialTapTargetSize.padded,
+                                        visualDensity: VisualDensity.standard,
                                       ),
                                       child: const Text('¿Has olvidado la contraseña?'),
                                     ),
@@ -303,6 +322,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: AppColors.primary,
                                           foregroundColor: Colors.white,
+                                          minimumSize: const Size(0, AppSpacing.xxxl),
+                                          tapTargetSize: MaterialTapTargetSize.padded,
+                                          visualDensity: VisualDensity.standard,
                                           elevation: 0,
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(
@@ -373,6 +395,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                         style: OutlinedButton.styleFrom(
                                           foregroundColor:
                                               AppColors.textPrimary,
+                                          minimumSize: const Size(0, AppSpacing.xxxl),
+                                          tapTargetSize: MaterialTapTargetSize.padded,
+                                          visualDensity: VisualDensity.standard,
                                           side: const BorderSide(
                                             color: AppColors.cardBorder,
                                           ),
