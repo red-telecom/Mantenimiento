@@ -88,6 +88,10 @@ jobs:
           falla 'Docker averiado' 5 env PATH="$PWD/averia:$PATH"
           (cd /opt/mantenimientored/supabase && sudo docker compose stop db)
           falla 'base de datos parada' 3 env
+          # PostgREST sigue unhealthy durante la parada deliberada de db. Compose --wait falla
+          # de inmediato si un servicio ya está unhealthy; esperamos su recuperación real y acotada.
+          (cd /opt/mantenimientored/supabase && sudo docker compose up -d --wait db)
+          timeout 90 bash -c 'until [ "$(sudo docker inspect --format="{{.State.Health.Status}}" supabase-rest)" = healthy ]; do sleep 3; done'
           (cd /opt/mantenimientored/supabase && sudo docker compose up -d --wait)
           timeout 90 sh -c 'until systemctl is-active -q mr-comunicaciones; do sleep 5; done' # tras la caída se reinicia solo, a los 30 s
           sudo deployment/mantenimientored/comprobar.sh
