@@ -59,7 +59,9 @@ class _PuestaEnMarchaScreenState extends State<PuestaEnMarchaScreen> {
       if (mounted && empresa == _empresa) {
         setState(() {
           _requisitos = null;
-          _error = mensajeDeRechazo(e, 'comprobar la puesta en marcha');
+          _error = e is PostgrestException && e.code == '42501'
+              ? e.message
+              : mensajeDeRechazo(e, 'comprobar la puesta en marcha');
         });
       }
     } finally {
