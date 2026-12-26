@@ -7,12 +7,12 @@ begin
   raise notice 'bien: %', que;
 end $$;
 create function pg_temp.u(n int) returns uuid language sql immutable as $$ select ('ffffffff-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
--- 1 administra; 2 es el técnico asignado; 3 otro técnico.
-insert into auth.users(id, email, aud, role) select pg_temp.u(n), 'parte' || n || '@example.com', 'authenticated', 'authenticated' from generate_series(1, 3) n;
-insert into public.users(id, email) select pg_temp.u(n), 'parte' || n || '@example.com' from generate_series(1, 3) n on conflict do nothing;
+-- 1 administra; 2 es el técnico asignado; 3 otro técnico; 4 gestiona las órdenes sin ser administrador.
+insert into auth.users(id, email, aud, role) select pg_temp.u(n), 'parte' || n || '@example.com', 'authenticated', 'authenticated' from generate_series(1, 4) n;
+insert into public.users(id, email) select pg_temp.u(n), 'parte' || n || '@example.com' from generate_series(1, 4) n on conflict do nothing;
 insert into workspaces(id, name, owner_id) values (pg_temp.u(10), 'A', pg_temp.u(1));
 insert into workspace_members(workspace_id, user_id, role, role_template_id)
-  select pg_temp.u(10), pg_temp.u(n), r::workspace_member_role, t.id from (values (1, 'admin', 'Administrador'), (2, 'field_technician', 'Técnico'), (3, 'field_technician', 'Técnico')) v(n, r, p)
+  select pg_temp.u(10), pg_temp.u(n), r::workspace_member_role, t.id from (values (1, 'admin', 'Administrador'), (2, 'field_technician', 'Técnico'), (3, 'field_technician', 'Técnico'), (4, 'project_manager', 'Administrador')) v(n, r, p)
   join workspace_role_templates t on t.workspace_id = pg_temp.u(10) and t.name = p on conflict do nothing;
 insert into projects(id, workspace_id, name) values (pg_temp.u(11), pg_temp.u(10), 'P');
 
@@ -71,9 +71,16 @@ select pg_temp.igual('no se aprueba lo que ha cambiado desde que se leyó', 'La 
 update visto set en = pg_temp.marca();
 insert into orden_notas(id, workspace_id, work_order_id, texto, momento, autor_id) values (pg_temp.u(60), pg_temp.u(10), pg_temp.u(50), 'Nota que llega tarde', now(), pg_temp.u(2));
 select pg_temp.igual('ni si ha llegado una nota', 'La orden ha cambiado desde que la leíste. Actualiza y revísala de nuevo', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), (select en from visto))));
-select pg_temp.igual('se aprueba', '1', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
+-- Cambiar el asignado de una orden terminada no se permite: aquí se fuerza solo para probar la regla.
+alter table work_orders disable trigger asignacion_valida;
+update work_orders set assigned_to = pg_temp.u(4) where id = pg_temp.u(50);
+select pg_temp.igual('quien ejecuta no aprueba', 'Has participado en este trabajo: tiene que aprobarlo otra persona', pg_temp.como(4, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
+update work_orders set assigned_to = pg_temp.u(1) where id = pg_temp.u(50);
+select pg_temp.igual('un administrador aprueba aunque sea quien ejecuta', '1', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
 select pg_temp.igual('aprobada no se devuelve', 'La orden ya está aprobada. Reábrela primero', pg_temp.como(1, format('select revision_devolver(%L, array[%L]::uuid[], ''x'')', pg_temp.u(50), pg_temp.ficha())));
 select pg_temp.igual('ni la devuelve la ficha suelta', 'Solo se devuelve una ficha entregada de una orden abierta', pg_temp.como(1, format('select ficha_devolver(%L, ''x'')', pg_temp.ficha())));
+update work_orders set assigned_to = pg_temp.u(2) where id = pg_temp.u(50);
+alter table work_orders enable trigger asignacion_valida;
 select pg_temp.igual('se reabre con motivo', '1', pg_temp.como(1, format('select revision_reabrir(%L, ''Reclamación'')', pg_temp.u(50))));
 select pg_temp.igual('historial completo', 'recibida,devuelta,entregada,corregida,aprobada,reabierta', (select string_agg(accion, ',' order by id) from orden_revision_historial where work_order_id = pg_temp.u(50)));
 select pg_temp.igual('se vuelve a aprobar', '1', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
@@ -83,9 +90,11 @@ alter table work_orders disable trigger work_orders_status_transition;
 update work_orders set status = 'in_progress' where id = pg_temp.u(50);
 select pg_temp.igual('reabrir la orden quita la aprobación', 'pendiente', pg_temp.revision());
 select pg_temp.igual('sin terminar no se aprueba', 'La orden no está terminada', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
+select set_config('request.jwt.claims', json_build_object('sub', pg_temp.u(4), 'role', 'authenticated')::text, true) \g /dev/null
 update work_orders set status = 'completed' where id = pg_temp.u(50);
 select pg_temp.igual('terminada otra vez, pendiente', 'pendiente', pg_temp.revision());
 alter table work_orders enable trigger work_orders_status_transition;
+select pg_temp.igual('quien la dio por terminada no la aprueba', 'Has participado en este trabajo: tiene que aprobarlo otra persona', pg_temp.como(4, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
 select pg_temp.igual('y el historial sigue', 'recibida,devuelta,entregada,corregida,aprobada,reabierta,aprobada,reabierta,recibida', (select string_agg(accion, ',' order by id) from orden_revision_historial where work_order_id = pg_temp.u(50)));
 do $$ begin
   delete from work_orders where id = pg_temp.u(50);

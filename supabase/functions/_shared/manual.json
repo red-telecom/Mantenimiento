@@ -681,6 +681,10 @@
     {
      "si": "No aparece el botón «Cerrar».",
      "entonces": "Antes hay que pulsar «Servicio restablecido»."
+    },
+    {
+     "si": "Al cerrar avisa de partes sin aprobar.",
+     "entonces": "Aprueba en «Revisión de oficina» las órdenes terminadas de la incidencia."
     }
    ],
    "palabras": [
@@ -906,7 +910,8 @@
    "avisos": [
     "Las órdenes entran en la cola al terminarlas.",
     "Nada se borra: las versiones anteriores quedan en el historial.",
-    "Una orden aprobada solo se cambia si se pulsa «Reabrir» con un motivo."
+    "Una orden aprobada solo se cambia si se pulsa «Reabrir» con un motivo.",
+    "No puede aprobar quien ha participado en el trabajo: la tiene asignada, la dio por terminada o rellenó el parte. Un administrador sí puede."
    ],
    "problemas": [
     {
@@ -3879,6 +3884,7 @@
  ],
  "novedades": [
   {"fecha":"2026-12-26","titulo":"Acceso más accesible","texto":"Los botones de acceso son más fáciles de pulsar. El icono del campo Contraseña indica si muestra u oculta lo escrito; los campos tienen un borde más visible. La recuperación de contraseña conserva su contenido claro y legible aunque uses barras oscuras, con botones más fáciles de pulsar."},
+  {"fecha":"2026-12-26","titulo":"Cierre con parte aprobado","texto":"Una incidencia se cierra cuando sus partes están aprobados en oficina, y los aprueba una persona distinta de quien hizo el trabajo o un administrador.","articulo":"aprobar-orden"},
   {"fecha":"2026-12-25","titulo":"Avisos, parte y revisión de oficina","texto":"Registra un aviso desde el correo o desde una conversación, anota el parte con versiones y revísalo en oficina antes de aprobarlo.","articulo":"aprobar-orden"},
   {"fecha":"2026-12-25","titulo":"Material gastado e informes","texto":"En cada orden puedes apuntar lo gastado y anularlo con motivo. En Informes se cuadra lo entregado con lo gastado y se descarga en CSV.","articulo":"anotar-consumo"},
   {"fecha":"2026-12-25","titulo":"No se pierde lo que estás anotando","texto":"Si cierras sin querer una ventana con datos, se pregunta antes de descartarlos. «Por enviar» dice de qué orden es cada cambio.","articulo":"trabajar-sin-cobertura"},

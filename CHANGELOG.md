@@ -263,3 +263,10 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 
 - El control para mostrar y ocultar la contraseña recibe un nombre accesible en castellano; acciones de acceso con área mayor, borde visible de campos y foco existente conservado. Nuevo control del recorrido web de CI sin introducir credenciales a cuatro anchos.
 - **Verificación:** observación del acceso actual y lectura del código; compilación Flutter y prueba del candidato pendientes de CI. Sin despliegue.
+
+## 2026-12-26 — Decisiones del propietario sobre el circuito
+
+- Una incidencia solo se cierra con las órdenes terminadas aprobadas en la revisión de oficina (las anuladas no cuentan; sin órdenes no hay parte que exigir).
+- Quien ha participado en un trabajo (asignado, cuadrilla, quien lo dio por terminado o rellenó el parte) no puede aprobarlo: hace falta una segunda persona con permiso de gestión. Excepción: un administrador sí puede.
+- Una orden aprobada sigue admitiendo consumos y devoluciones de material (sin cambios).
+- Regla en la migración `20270101090000` con sus pruebas SQL. Integrado no significa desplegado.
