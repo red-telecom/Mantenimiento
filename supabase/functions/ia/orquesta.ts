@@ -69,7 +69,8 @@ export async function ejecutar(t: Trabajo, m: Medios): Promise<Resultado & { ope
   throw new Rechazo(ultimo, 502);
 }
 
-const limpio = (t: string) => t.replace(/<(\/?)(fuente|pregunta|datos)/gi, "‹$1$2");
+/** Lo que es dato no puede abrir ni cerrar las etiquetas que separan los datos de las órdenes, ni con espacios de por medio. */
+export const limpio = (t: string) => t.replace(/<(?=\s*\/?\s*(?:fuente|pregunta|datos|articulo))/gi, "‹");
 type Fuente = { n: number; titulo: string; version: number; ubicacion: string | null; texto: string };
 const formas: Record<string, string> = {
   consulta: "Responde de forma breve y directa. Si hay pasos, numéralos.",
@@ -88,8 +89,9 @@ export function encargoAgente(c: { reglas: string; instrucciones: string[]; fuen
 /** Quita las citas a fuentes que no existen y devuelve las que sí. */
 export function revisarCitas(texto: string, validas: number[]): { texto: string; citas: number[] } {
   const citas = new Set<number>();
-  const t = texto.replace(/ ?\[(\d{1,2}(?:\s*[,;]\s*\d{1,2})*)\]/g, (todo, dentro: string) => {
-    const n = [...new Set(dentro.split(/[,;]/).map(Number))].filter((x) => validas.includes(x));
+  // Hasta tres cifras, también en intervalos («1-3»): una cita inventada no se cuela por su forma. Un año entre corchetes no es una cita.
+  const t = texto.replace(/ ?\[(\d{1,3}(?:\s*[,;–-]\s*\d{1,3})*)\]/g, (todo, dentro: string) => {
+    const n = [...new Set(dentro.split(/[,;]/).flatMap((p) => { const [a, b = a] = p.split(/[–-]/).map(Number); return validas.filter((x) => x >= a && x <= b); }))];
     n.forEach((x) => citas.add(x));
     return n.length ? `${todo.startsWith(" ") ? " " : ""}[${n.join(", ")}]` : "";
   });
