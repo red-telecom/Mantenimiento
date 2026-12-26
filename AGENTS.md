@@ -97,3 +97,8 @@ The engineering assistant's operational knowledge is separate from this public d
 DEC-014 (2026-12-22): the owner confirms the final VPS is activated and empty and Fibraport operates it for internal use. Use that single final installation in restricted pre-operational mode; no separate LAB/staging/preproduction or pilot infrastructure. Initial installation is authorized only after host identity and empty state are verified via dedicated Claude Code/SSH MCP access. CI, synthetic acceptance, security, backups/restore and rollback remain required. Do not enable actual users or import real data until final acceptance. Never reuse credentials/access of unrelated companies or store secrets in Git.
 
 Plan → implement → test → integrate → deploy only with authorization and verified prechecks → verify → document. Preserve originals, avoid speculative implementation of unconfirmed business schemas, and distinguish implemented from tested, integrated and deployed. Never report success without evidence.
+
+
+## UI design and review
+
+Before implementing or changing a user interface, read [DESIGN.md](DESIGN.md) and follow its project-specific conventions, accessibility criteria and review steps. Report tests and actual browser or device checks separately; state any checks that could not be run.
