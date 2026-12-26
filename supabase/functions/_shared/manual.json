@@ -1856,6 +1856,57 @@
    ]
   },
   {
+   "id": "conciliar-partidas",
+   "titulo": "Anotar las partidas ejecutadas y conciliarlas",
+   "modulo": "partidas",
+   "ruta": "/work-orders/review",
+   "permiso": [
+    "budget",
+    "write"
+   ],
+   "perfiles": [
+    "administracion"
+   ],
+   "para": "Anotar en la revisión de oficina lo que declara la contrata, ver qué partidas propone el mapeo y qué queda sin correspondencia, y rectificarlo con historial.",
+   "pasos": [
+    {
+     "texto": "Abre la revisión de oficina y elige una orden en «Pendiente de revisión».",
+     "control": "Pendiente de revisión",
+     "ruta": "/work-orders/review"
+    },
+    {
+     "texto": "En «Partidas ejecutadas», pulsa «Anotar partidas».",
+     "control": "Anotar partidas"
+    },
+    {
+     "texto": "Elige la equivalencia y escribe una partida por línea: código y cantidad. Con «Ver propuesta sin guardar» compruebas el resultado y con «Guardar» lo anotas."
+    },
+    {
+     "texto": "Para cambiarlas, pulsa «Rectificar partidas» e indica el motivo: la versión anterior se conserva.",
+     "control": "Rectificar partidas"
+    },
+    {
+     "texto": "Para verlas todas juntas, en «Informes» elige «Partidas: propuesta, diferencias y rectificaciones».",
+     "ruta": "/reports"
+    }
+   ],
+   "requisitos": "La orden tiene que estar terminada y sin aprobar, y debe haber una equivalencia publicada que valiera ese día. Hace falta gestionar órdenes y editar costes.",
+   "avisos": [
+    "No calcula importes ni genera el fichero que se envía al destinatario.",
+    "Lo que no tiene correspondencia no se rellena por aproximación."
+   ],
+   "palabras": [
+    "conciliación",
+    "mapeo",
+    "rectificación",
+    "parte"
+   ],
+   "relacionados": [
+    "convertir-partidas",
+    "aprobar-orden"
+   ]
+  },
+  {
    "id": "invitar-persona",
    "titulo": "Invitar a una persona al equipo",
    "modulo": "equipo",
@@ -2343,7 +2394,7 @@
     ],
     "avisos": [
       "Cada persona ve solo lo que su perfil ya puede ver. La auditoría pide además permiso de ajustes.",
-      "En «Material por orden», la diferencia es lo entregado menos lo devuelto y lo gastado. No incluye precios ni partidas."
+      "En «Material por orden», la diferencia es lo entregado menos lo devuelto y lo gastado. No incluye precios; las partidas salen en su propio informe."
     ],
     "problemas": [
       {

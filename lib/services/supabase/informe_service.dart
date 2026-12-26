@@ -3,7 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../utils/etiquetas.dart';
 import 'incidencia_service.dart';
 import 'material_service.dart';
+import 'partida_service.dart' show motivosExcepcion;
 import 'red_service.dart' show sinFormula;
+import 'revision_service.dart' show estadosRevision;
 import 'zona_service.dart';
 
 /// Informes de MR-045. La base de datos entrega las filas que cada persona puede ver; aquí solo se les da nombre.
@@ -12,6 +14,7 @@ const informes = {
   'materiales': 'Material por orden',
   'saldos': 'Material en poder de contratas y cuadrillas',
   'calidad': 'Calidad: lo que falta o no cuadra',
+  'partidas': 'Partidas: propuesta, diferencias y rectificaciones',
   'auditoria': 'Auditoría de cambios',
 };
 
@@ -21,6 +24,7 @@ const moduloDeInforme = {
   'materiales': 'inventory',
   'saldos': 'inventory',
   'calidad': 'work_orders',
+  'partidas': 'budget',
   'auditoria': 'settings',
 };
 
@@ -34,9 +38,11 @@ class InformeService {
           required DateTime hasta,
           String? contrata,
           String? zona}) async =>
-      ((await Supabase.instance.client.rpc('informe', params: {
+      ((await Supabase.instance.client.rpc(
+              cual == 'partidas' ? 'informe_partidas' : 'informe',
+              params: {
         'p_workspace': empresa,
-        'p_informe': cual,
+        if (cual != 'partidas') 'p_informe': cual,
         'p_desde': desde.toIso8601String().substring(0, 10),
         'p_hasta': hasta.toIso8601String().substring(0, 10),
         'p_contrata': contrata,
@@ -94,7 +100,31 @@ List<List<String>> tablaInforme(
       'Diferencia': (f) => _cantidad(f['diferencia']),
       'Aviso': (f) => f['aviso'] as String? ?? '',
     },
-    if (cual != 'saldos' && cual != 'auditoria') ...{
+    if (cual == 'partidas') ...{
+      'Orden': (f) => f['orden'] as String? ?? '',
+      'Apartado': (f) => const {
+            'declarada': 'Declarado',
+            'propuesta': 'Propuesta',
+            'sin_correspondencia': 'Sin correspondencia',
+            'sin_anotar': 'Sin partidas anotadas',
+          }[f['seccion']]!,
+      'Código': (f) => f['codigo'] as String? ?? '',
+      'Descripción': (f) => f['descripcion'] as String? ?? '',
+      'Unidad': (f) => f['unidad'] as String? ?? '',
+      'Cantidad': (f) => _cantidad(f['cantidad']),
+      'Versión anterior': (f) => _cantidad(f['anterior']),
+      'Diferencia': (f) => _cantidad(f['diferencia']),
+      'Por qué': (f) =>
+          motivosExcepcion[f['causa']] ?? f['causa'] as String? ?? '',
+      'Versión': (f) => '${f['version'] ?? ''}',
+      'Rectificación': (f) => f['rectificacion'] as String? ?? '',
+      'Revisión': (f) => estadosRevision[f['revision']] ?? '',
+      'Incidencia': (f) => '${f['incidencia'] ?? ''}',
+      'Ticket externo': (f) => f['ticket'] as String? ?? '',
+      'Contrata': (f) => nombre(f['vendor_id']),
+      'Zona': (f) => nombre(f['zona_id']),
+    },
+    if (const {'trabajos', 'calidad', 'materiales'}.contains(cual)) ...{
       'Estado': (f) => estado(f['estado']),
       'Incidencia': (f) => '${f['incidencia'] ?? ''}',
       'Ticket externo': (f) => f['ticket'] as String? ?? '',

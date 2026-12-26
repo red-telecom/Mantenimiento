@@ -118,6 +118,48 @@ String escribirLado(Object? lado, {String entre = '\n'}) => [
 String numeroTexto(num n) => (n == n.roundToDouble() ? '${n.round()}' : '$n')
     .replaceFirst('.', ',');
 
+/// «A · Uno: 2,5 m». De una excepción dice además por qué no tiene correspondencia.
+String lineaPartida(Map l) => [
+      [l['codigo'], l['descripcion']].nonNulls.join(' · '),
+      ': ',
+      if (l['cantidad'] is num) numeroTexto(l['cantidad'] as num) else 'sin cantidad',
+      if (l['unidad'] != null) ' ${l['unidad']}',
+      if (l['motivo'] != null) ' — ${motivosExcepcion[l['motivo']] ?? l['motivo']}',
+    ].join();
+
+/// Lo que cambia entre dos versiones, sumando por código. Vacío si las cantidades son las mismas.
+List<String> cambiosDePartidas(Object? antes, Object? despues) {
+  Map<String, num> suma(Object? lineas) {
+    final r = <String, num>{};
+    for (final l in (lineas as List).cast<Map>()) {
+      r.update('${l['codigo']}', (v) => v + (l['cantidad'] as num? ?? 0),
+          ifAbsent: () => l['cantidad'] as num? ?? 0);
+    }
+    return r;
+  }
+
+  final a = suma(antes), d = suma(despues);
+  String texto(num? n) => n == null
+      ? 'nada'
+      : numeroTexto(num.parse(n.toStringAsFixed(6)));
+  return [
+    for (final c in {...a.keys, ...d.keys}.toList()..sort())
+      if (((a[c] ?? 0) - (d[c] ?? 0)).abs() > 0.000001 ||
+          a.containsKey(c) != d.containsKey(c))
+        '$c: ${texto(a[c])} → ${texto(d[c])}',
+  ];
+}
+
+/// El resultado de `equivalencia_aplicar` en texto, para la vista previa.
+String resumenDePropuesta(Map r) => [
+      'Propuesta:',
+      for (final l in r['lineas'] as List) lineaPartida(l as Map),
+      if ((r['lineas'] as List).isEmpty) 'Nada',
+      'Sin correspondencia:',
+      for (final l in r['excepciones'] as List) lineaPartida(l as Map),
+      if ((r['excepciones'] as List).isEmpty) 'Nada',
+    ].join('\n');
+
 /// Catálogos de partidas y equivalencias entre ellos (MR-032 y MR-033).
 class PartidaService {
   PartidaService(this.empresa);
@@ -208,5 +250,25 @@ class PartidaService {
         'p_fecha': fecha,
         'p_tipo': tipo,
         'p_zona': zona,
+      }) as Fila;
+
+  /// Versiones de las partidas ejecutadas de una orden, la última primero.
+  Future<List<Fila>> ejecutadas(String orden) => _bd
+      .from('orden_partidas')
+      .select()
+      .eq('work_order_id', orden)
+      .order('numero', ascending: false);
+
+  /// [vista] es la última versión que se ha leído. Con [guardar] falso solo devuelve la propuesta.
+  Future<Fila> anotarEjecutadas(
+          String orden, String equivalencia, List<Fila> lineas, int vista,
+          {String? motivo, required bool guardar}) async =>
+      await _bd.rpc('orden_partidas_guardar', params: {
+        'p_orden': orden,
+        'p_equivalencia': equivalencia,
+        'p_lineas': lineas,
+        'p_vista': vista,
+        'p_motivo': motivo,
+        'p_guardar': guardar,
       }) as Fila;
 }

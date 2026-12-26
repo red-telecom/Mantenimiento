@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/supabase/ficha_service.dart';
 import '../../services/supabase/incidencia_service.dart';
+import '../../services/supabase/partida_service.dart';
 import '../../services/supabase/revision_service.dart';
 import '../../services/supabase/zona_service.dart';
 import '../../theme/theme.dart';
@@ -12,6 +13,7 @@ import '../../widgets/forms/stacked_field.dart';
 import '../settings/configuracion_comun.dart';
 import 'ficha_formulario.dart';
 import 'material_orden.dart';
+import 'partidas_orden.dart';
 
 /// Cola de revisión de oficina y, con [orden], la revisión de una (MR-034).
 class RevisionScreen extends StatefulWidget {
@@ -344,6 +346,18 @@ class _RevisionScreenState extends State<RevisionScreen> {
         for (final n in notas)
           _dato(fechaHora(fechaDe(n['momento'])!), n['texto'] as String),
         MaterialOrden(orden: o, catalogos: _catalogos, luego: _cargar),
+        if (context
+            .watch<AuthProvider>()
+            .effectivePermissions
+            .hasModuleAccess('budget', 'read'))
+          PartidasOrden(
+              // Se vuelve a leer cuando la revisión cambia.
+              key: ValueKey(revision?['actualizada_en']),
+              servicio: PartidaService(_servicio!.empresa),
+              orden: o,
+              gestiona: _gestiona,
+              catalogos: _catalogos,
+              luego: _cargar),
         _titulo('Historial de la revisión'),
         for (final h in historial)
           _dato(
