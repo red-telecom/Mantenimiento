@@ -856,7 +856,10 @@ class _SlaScreenState extends State<SlaScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Plazos de servicio (SLA)'),
-          bottom: const TabBar(tabs: [
+          bottom: const TabBar(
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              tabs: [
             Tab(text: 'Políticas'),
             Tab(text: 'Reglas'),
             Tab(text: 'Calendarios'),

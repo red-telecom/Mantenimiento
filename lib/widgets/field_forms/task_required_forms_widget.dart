@@ -96,10 +96,14 @@ class _TaskRequiredFormsWidgetState extends State<TaskRequiredFormsWidget> {
 
   Widget _buildHeader(BuildContext context, List<TaskRequiredForm> forms) {
     final completed = forms.where((f) => f.isCompleted).length;
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
+    // En estrecho el botón baja de línea en vez de partir el título por letras.
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Formularios obligatorios',
@@ -112,14 +116,14 @@ class _TaskRequiredFormsWidgetState extends State<TaskRequiredFormsWidget> {
                 ),
             ],
           ),
-        ),
-        if (!widget.readOnly)
-          TextButton.icon(
-            onPressed: () => _showAddFormDialog(context),
-            icon: const Icon(Icons.add, size: 16),
-            label: const Text('Añadir formulario'),
-          ),
-      ],
+          if (!widget.readOnly)
+            TextButton.icon(
+              onPressed: () => _showAddFormDialog(context),
+              icon: const Icon(Icons.add, size: 16),
+              label: const Text('Añadir formulario'),
+            ),
+        ],
+      ),
     );
   }
 

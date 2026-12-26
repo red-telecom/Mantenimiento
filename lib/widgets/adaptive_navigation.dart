@@ -2681,6 +2681,10 @@ class _NavItemShell extends StatelessWidget {
   final IconData icon;
   final String label;
 
+  Widget _sinPartir(Widget texto) => label.contains(' ')
+      ? texto
+      : FittedBox(fit: BoxFit.scaleDown, child: texto);
+
   @override
   Widget build(BuildContext context) {
     final color = isSelected ? AppColors.secondary : AppColors.sidebarText;
@@ -2694,14 +2698,16 @@ class _NavItemShell extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 22),
             const SizedBox(height: 4),
-            Text(
+            // Una sola palabra se encoge antes que partirse («Proyecto s» a 320).
+            _sinPartir(Text(
               label,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 10,
                 color: color,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
               ),
-            ),
+            )),
           ],
         ),
       ),
