@@ -749,7 +749,7 @@
    "avisos": [
     "Hasta que no la emitas queda en borrador y el técnico no la ve.",
     "Si al pulsar «Crear» falla la conexión, vuelve a pulsarlo sin cerrar la ventana: no se duplica.",
-    "La lista se filtra con «Buscar por número, título o lugar» y con el filtro de estado; al volver de una orden siguen puestos."
+    "La lista se filtra con «Número, título o lugar» y con el filtro de estado; al volver de una orden siguen puestos."
    ],
    "ejemplo": "Orden para sustituir un divisor, asignada a la cuadrilla de guardia, mañana a las 8:00.",
    "problemas": [

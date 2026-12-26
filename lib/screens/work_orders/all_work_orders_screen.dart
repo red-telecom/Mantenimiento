@@ -162,7 +162,7 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
                       child: TextFormField(
                         initialValue: _busqueda,
                         decoration: const InputDecoration(
-                            labelText: 'Buscar por número, título o lugar',
+                            labelText: 'Número, título o lugar',
                             prefixIcon: Icon(Icons.search)),
                         onChanged: (v) => setState(() => _busqueda = v),
                       ),

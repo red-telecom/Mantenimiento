@@ -423,10 +423,10 @@ async function consolidacion() {
     await s.pagina.screenshot({ path: 'salida/ux-boton-orden.png' });
     if (!caja || caja.y + caja.height > 844 - 70) fallos.push(`ux · el botón «Orden» queda tapado por la barra: ${JSON.stringify(caja)}`);
     s.en('búsqueda'); await s.abre(visibles.incidencias);
-    await s.escribe('Buscar', 'corte de fibra'); await s.pagina.waitForTimeout(500);
+    await s.escribe('Buscar', 'sin coincidencias'); await s.pagina.waitForTimeout(500);
     await s.abre(visibles.incidencia); await s.abre(visibles.incidencias);
     await s.pagina.screenshot({ path: 'salida/ux-busqueda-conservada.png' });
-    if (!(await s.texto()).some((t) => t === 'corte de fibra')) fallos.push('ux · la búsqueda de incidencias se pierde al volver');
+    if ((await s.texto()).some((t) => t.includes('Corte de fibra en el anillo'))) fallos.push('ux · la búsqueda de incidencias se pierde al volver');
   } catch (e) { fallos.push(`ux · ${e.message.split('\n')[0]}`); await s.pagina.screenshot({ path: 'salida/ux-fallo.png' }); }
   await s.ctx.close();
 }
