@@ -79,5 +79,14 @@ select pg_temp.igual('el informe compara con la versión anterior',
   'O-50 declarada A 3000 2500 500, O-50 declarada B - 3 -3, O-50 declarada Q - 1 -1, O-50 propuesta X 3 2.5 0.5, O-50 sin_correspondencia B - 3 -3, O-50 sin_correspondencia Q - 1 -1, O-51 sin_anotar - - - -',
   pg_temp.informe(3, $q$string_agg(concat_ws(' ', f->>'orden', f->>'seccion', coalesce(f->>'codigo', '-'), coalesce(f->>'cantidad', '-'), coalesce(f->>'anterior', '-'), coalesce(f->>'diferencia', '-')), ', ' order by f->>'orden', f->>'seccion', f->>'codigo')$q$));
 select pg_temp.igual('un técnico no saca el informe', 'denegado', pg_temp.informe(4, 'count(*)'));
+-- Reabierta y con otro día de terminación, la propuesta guardada ya no vale: se rectifica con las mismas líneas.
+select pg_temp.como(1, format('select revision_reabrir(%L, ''fecha mal'')::text', pg_temp.u(50)));
+update work_orders set completed_at = now() - interval '2 days' where id = pg_temp.u(50);
+create function pg_temp.aprobar() returns text language sql as $$
+  select pg_temp.como(1, format('select revision_aprobar(%L, %L)::text', pg_temp.u(50), (select actualizada_en from orden_revisiones where work_order_id = pg_temp.u(50)))) $$;
+select pg_temp.igual('no se aprueba la propuesta antigua', 'La propuesta de partidas ha cambiado con la orden. Rectifica las partidas antes de aprobar', pg_temp.aprobar());
+select pg_temp.igual('las mismas líneas crean versión', '{"numero": 3}', pg_temp.guardar(2, '[{"codigo":"A","cantidad":3000}]', 2, 'fecha'));
+select pg_temp.aprobar();
+select pg_temp.igual('y entonces se aprueba', 'aprobada', (select estado from orden_revisiones where work_order_id = pg_temp.u(50)));
 \echo 'conciliacion: correcto'
 rollback;

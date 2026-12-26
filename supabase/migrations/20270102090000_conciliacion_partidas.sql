@@ -57,8 +57,8 @@ begin
 
   if x.estado = 'aprobada' then raise exception 'La orden ya está aprobada. Reábrela primero' using errcode = '23514'; end if;
   select * into u from orden_partidas where work_order_id = p_orden order by numero desc limit 1;
-  -- Repetir el envío no crea otra versión.
-  if u.numero is not null and u.equivalencia_id = e.id and u.declaradas = lineas_ then return jsonb_build_object('numero', u.numero); end if;
+  -- Repetir el envío no crea otra versión; si la propuesta ha cambiado (día, infraestructura o zona), sí.
+  if u.numero is not null and u.declaradas = lineas_ and u.fecha = dia and u.resultado = r then return jsonb_build_object('numero', u.numero); end if;
   if p_vista is distinct from coalesce(u.numero, 0) then raise exception 'Otra persona ha cambiado las partidas. Actualiza y repite el cambio' using errcode = '23514'; end if;
   if u.numero is not null and motivo_ is null then raise exception 'Indica el motivo' using errcode = '23514'; end if;
   if u.numero is null and jsonb_array_length(lineas_) = 0 then raise exception 'Anota al menos una partida' using errcode = '23514'; end if;
@@ -68,6 +68,27 @@ begin
 end $$;
 revoke all on function public.orden_partidas_guardar(uuid, uuid, jsonb, int, text, boolean) from public, anon, authenticated;
 grant execute on function public.orden_partidas_guardar(uuid, uuid, jsonb, int, text, boolean) to authenticated;
+
+-- No se aprueba una propuesta que ya no es la que saldría hoy de la orden (reabierta y cambiada de día, infraestructura o zona).
+create function public.orden_partidas_al_dia() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+declare u orden_partidas; o work_orders; dia date; r jsonb;
+begin
+  select * into u from orden_partidas where work_order_id = new.work_order_id order by numero desc limit 1;
+  if not found then return new; end if;
+  select * into o from work_orders where id = new.work_order_id;
+  select (coalesce(o.completed_at, o.updated_at) at time zone coalesce(timezone, 'Europe/Madrid'))::date into dia from workspaces where id = new.workspace_id;
+  begin
+    r := equivalencia_aplicar(u.equivalencia_id, u.declaradas, dia, o.tipo_id, o.zona_id);
+  exception when check_violation then r := null; -- la equivalencia ya no vale ese día
+  end;
+  if r is distinct from u.resultado then
+    raise exception 'La propuesta de partidas ha cambiado con la orden. Rectifica las partidas antes de aprobar' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+revoke all on function public.orden_partidas_al_dia() from public, anon, authenticated;
+create trigger partidas_al_dia before update of estado on public.orden_revisiones for each row
+  when (new.estado = 'aprobada') execute function public.orden_partidas_al_dia();
 
 -- Una versión en filas sumadas: lo declarado, lo que propone el mapeo y lo que no tiene correspondencia.
 create function public.partidas_filas(p_declaradas jsonb, p_resultado jsonb) returns table (seccion text, codigo text, unidad text, causa text, descripcion text, cantidad numeric)

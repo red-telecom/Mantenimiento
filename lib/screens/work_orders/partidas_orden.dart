@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
-import '../../providers/auth_provider.dart';
 import '../../services/supabase/incidencia_service.dart';
 import '../../services/supabase/partida_service.dart';
 import '../../services/supabase/revision_service.dart';
@@ -18,6 +15,8 @@ class PartidasOrden extends StatefulWidget {
       required this.servicio,
       required this.orden,
       required this.gestiona,
+      required this.escribe,
+      required this.alMostrar,
       required this.catalogos,
       required this.luego});
 
@@ -26,6 +25,12 @@ class PartidasOrden extends StatefulWidget {
   /// La orden con su revisión, como la entrega `RevisionService.orden`.
   final Fila orden;
   final bool gestiona;
+
+  /// Puede anotar: módulo de costes en escritura.
+  final bool escribe;
+
+  /// Se avisa solo cuando las partidas se han leído y están en pantalla: hasta entonces no se aprueba.
+  final VoidCallback alMostrar;
   final Catalogos catalogos;
   final Future<void> Function() luego;
 
@@ -59,6 +64,7 @@ class _PartidasOrdenState extends State<PartidasOrden> {
         _equivalencias = e;
         _nombres = {for (final x in c) x['id']: x['nombre'] as String};
       });
+      widget.alMostrar();
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
@@ -178,10 +184,6 @@ class _PartidasOrdenState extends State<PartidasOrden> {
   Widget build(BuildContext context) {
     final versiones = _versiones;
     final estado = revisionDe(widget.orden)?['estado'];
-    final escribe = context
-        .watch<AuthProvider>()
-        .effectivePermissions
-        .hasModuleAccess('budget', 'write');
     final actual = versiones?.firstOrNull;
     final anterior = (versiones?.length ?? 0) > 1 ? versiones![1] : null;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -200,7 +202,7 @@ class _PartidasOrdenState extends State<PartidasOrden> {
         const Center(child: CircularProgressIndicator())
       else ...[
         if (widget.gestiona &&
-            escribe &&
+            widget.escribe &&
             (estado == 'pendiente' || estado == 'devuelta'))
           OutlinedButton.icon(
               icon: const Icon(Icons.playlist_add_check),
