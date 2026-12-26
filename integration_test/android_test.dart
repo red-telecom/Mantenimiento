@@ -43,7 +43,8 @@ void main() {
   testWidgets('la letra se ve con todos sus símbolos', (t) async {
     await t.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.build(),
+      // La muestra de glifos es contenido, no la barra oscura.
+      theme: AppTheme.build(darkChrome: false),
       home: Scaffold(
         body: SafeArea(
           child: ListView(padding: const EdgeInsets.all(16), children: [
