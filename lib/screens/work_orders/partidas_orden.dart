@@ -66,7 +66,8 @@ class _PartidasOrdenState extends State<PartidasOrden> {
 
   /// Las publicadas que valían el día en que se terminó la orden.
   Map<String?, String> _vigentes() {
-    final terminada = fechaDe(widget.orden['completed_at']) ?? DateTime.now();
+    final terminada = fechaDe(widget.orden['completed_at'] ?? widget.orden['updated_at']) ??
+        DateTime.now();
     final dia = fechaIso(terminada);
     return {
       for (final e in _equivalencias)

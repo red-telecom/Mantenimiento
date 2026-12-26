@@ -46,7 +46,7 @@ begin
       where btrim(coalesce(l->>'codigo', '')) = '' or length(l->>'codigo') > 100 or jsonb_typeof(l->'cantidad') is distinct from 'number') then
     raise exception 'Cada línea necesita código y cantidad, hasta 500 líneas' using errcode = '23514';
   end if;
-  select (coalesce(o.completed_at, now()) at time zone coalesce(timezone, 'Europe/Madrid'))::date into dia from workspaces where id = x.workspace_id;
+  select (coalesce(o.completed_at, o.updated_at) at time zone coalesce(timezone, 'Europe/Madrid'))::date into dia from workspaces where id = x.workspace_id;
   vo := catalogo_vigente(e.origen_id, dia);
   -- Sin unidad, la del catálogo; un código que no está llega tal cual y sale como excepción.
   select coalesce(jsonb_agg(jsonb_build_object('linea', t.n, 'codigo', btrim(t.l->>'codigo'), 'descripcion', p.descripcion,
@@ -90,12 +90,12 @@ begin
   select coalesce(timezone, 'Europe/Madrid') into tz from workspaces where id = p_workspace;
 
   with ot as (
-    select w.id as orden_id, w.number as orden, w.title as titulo, w.vendor_id, w.zona_id, w.completed_at as terminada,
+    select w.id as orden_id, w.number as orden, w.title as titulo, w.vendor_id, w.zona_id, coalesce(w.completed_at, w.updated_at) as terminada,
       i.numero as incidencia, t.id_externo as ticket, v.estado as revision
     from work_orders w left join incidencias i on i.id = w.incidencia_id left join tickets t on t.id = i.ticket_id
       left join orden_revisiones v on v.work_order_id = w.id
     where w.workspace_id = p_workspace and w.status = 'completed' and (p_contrata is null or w.vendor_id = p_contrata) and (zonas_ is null or w.zona_id = any (zonas_))
-      and w.completed_at >= p_desde::timestamp at time zone tz and w.completed_at < (p_hasta + 1)::timestamp at time zone tz
+      and coalesce(w.completed_at, w.updated_at) >= p_desde::timestamp at time zone tz and coalesce(w.completed_at, w.updated_at) < (p_hasta + 1)::timestamp at time zone tz
   ), ultima as (
     select distinct on (p.work_order_id) p.* from orden_partidas p join ot on ot.orden_id = p.work_order_id order by p.work_order_id, p.numero desc
   ), ahora as (
