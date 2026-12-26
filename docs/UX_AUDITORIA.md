@@ -30,18 +30,51 @@ Misma evidencia: lectura del código y CI. Comunicaciones queda fuera: se estaba
 | Recorrido de CI de las guías | Fallos intermitentes en «crear-cliente» y «personalizar-panel»: con el equipo cargado un clic vencía ya entregado y se repetía, saltando un paso | Corregido: un solo envío y se espera el resultado |
 | Registro de avisos, parte y material por orden | Revisados sin defectos que corregir | — |
 
+## Tercera pasada: deuda pendiente (27/12/2026)
+
+| Recorrido (rol) | Hallazgo | Estado y evidencia |
+|---|---|---|
+| Mi trabajo (técnico) | Si Android cerraba la aplicación con la cámara abierta, la foto se perdía | Corregido (`retrieveLostData`), probado con una cámara simulada. **Falta teléfono real** |
+| Mi trabajo (técnico) | Un conflicto de punto o ficha solo se resolvía descartando y volviendo a anotar | Corregido: enseña lo que hay en el servidor y «Usar la mía» con confirmación (`test/services/cola_campo_test.dart`) |
+| Crear incidencia u orden (coordinación) | Repetir tras perder la respuesta podía duplicar | Corregido: identificador por formulario; el repetido no duplica |
+| Cerrar sesión (todos) | No avisaba de los cambios sin enviar | Corregido: aviso antes de cerrar |
+| Incidencias, órdenes, red, contratas, comunicaciones | Volver de una ficha perdía búsqueda y filtros | Corregido por persona y empresa, hasta recargar la aplicación. La revisión de oficina sigue volviendo a «Pendiente de revisión» |
+| Órdenes de trabajo | Sin buscador | Corregido |
+| Comunicaciones | Sin auditar; en el móvil un error de carga dejaba sin vuelta atrás y «Desvincular» no preguntaba | Auditada (código y capturas) y corregidos ambos |
+| Móvil, todos | El botón flotante de cada pantalla quedaba **oculto tras la barra inferior** | Corregido y comprobado en el recorrido |
+| Móvil, todos | La pestaña de ayuda tapaba datos | Corregido por debajo de 600 px: botón en la fila superior. Desde 600 px sigue la pestaña lateral |
+| Panel, operaciones, avisos, barra inferior, plazos, proyectos, tarea | Palabras partidas, textos recortados y controles superpuestos a 320–390 px | Corregido |
+
+## Matriz por módulo, ancho y perfil
+
+Capturas del recorrido con sesión de la CI (datos sintéticos), antes y después. «A» es administración y «T» técnico. Solo existen esas dos cuentas de prueba: **coordinación e ingeniería no se han recorrido con su propio perfil**.
+
+| Módulos | 320 (A, T) | 390 (A, T) | 768 (A) | 1440 (A) |
+|---|---|---|---|---|
+| Acceso y recuperación | Sí | Sí | Sí | Sí |
+| Panel, operaciones, avisos, ayuda | Sí | Sí | Sí | Sí |
+| Mi trabajo y orden de campo | Sí | Sí, con sin cobertura | Sí | Sí |
+| Incidencias, órdenes, cuadrillas, preventivo, planificación, revisión | Sí | Sí | Sí | Sí |
+| Comunicaciones, mensajes, canales | Sí | Sí, con respuesta y nota | Sí | Sí |
+| Proyectos, tareas, calendario | Sí | Sí | Sí | Sí |
+| Red, zonas, plazos, ingeniería, IA, partidas | Sí | Sí | Sí | Sí |
+| Clientes, contratas, catálogo, inventario, equipos | Sí | Sí | Sí | Sí |
+| Equipo, roles, ajustes, auditoría, informes, plantillas, archivos | Sí | Sí | Sí | Sí |
+
+El técnico recibe «No tienes permiso» (o vuelve a su trabajo con un aviso) al abrir por dirección las pantallas que no le corresponden.
+
+## Veredicto (FRONTEND DESIGN AUDIT 002)
+
+**PENDIENTE DE VALIDACIÓN.** No quedan P0 ni P1 conocidos en lo recorrido, pero no hay evidencia de teléfono real, lector de pantalla, zoom del 200 %, teclado completo ni volumen real.
+
 ## Pendiente
 
-- Android puede cerrar la aplicación mientras la cámara está abierta y esa foto se pierde (`retrieveLostData` sin tratar). Necesita teléfono real.
-- Un conflicto de punto o ficha solo se resuelve descartando y volviendo a anotar; «Reintentar» vuelve a chocar.
-- Crear incidencia u orden no lleva clave de repetición: si se pierde la respuesta, repetir puede duplicar.
-- Cerrar sesión con cambios pendientes no avisa (se conservan para la misma persona).
-- Volver de una ficha a su lista pierde búsqueda y filtros (navegación con `go`).
-- Órdenes de trabajo no tiene buscador.
-- Comunicaciones: sin auditar.
+- Desde 600 px la pestaña de ayuda puede tapar el borde derecho de una fila; se arrastra o se oculta.
+- A 320 px: el título de varias pantallas se recorta con puntos suspensivos y, en una lista vacía, el botón flotante puede montar sobre el botón central que hace lo mismo (formularios de campo).
+- El buscador de «Vincular» en comunicaciones distingue los acentos.
 - Los recuentos anotados antes de la migración `20261231090000` no guardaron lo enviado: su reenvío se acepta como antes.
-- El botón flotante de ayuda puede tapar el final de las fichas largas en el móvil (la revisión ya deja margen).
-- Móvil real, lector de pantalla y volumen real (MR-046); firma de Android y prueba en teléfono (MR-041).
+- El recorrido anota en la consola el aviso del service worker (4 s) y, en algunas pestañas de proyecto, una excepción sin nombre del compilado; ya ocurrían antes.
+- Móvil real (incluida la foto rescatada), lector de pantalla y volumen real (MR-046); firma de Android y prueba en teléfono (MR-041).
 
 Ayuda: el botón flotante, el manual y «Guíame» ya se prueban en `test/services/manual_test.dart` y en el recorrido con sesión de la CI.
 
