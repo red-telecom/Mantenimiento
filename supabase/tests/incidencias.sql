@@ -98,8 +98,10 @@ update work_orders set status = 'cancelled' where id = pg_temp.u(41);
 insert into work_orders(id, workspace_id, project_id, incidencia_id, number, title, status) values (pg_temp.u(43), pg_temp.u(2), pg_temp.u(3), pg_temp.u(20), 'OT-4', 'd', 'completed');
 select incidencia_cambiar_estado(pg_temp.u(20), 'restablecida') \g /dev/null
 select pg_temp.rechaza('cerrar con un parte sin aprobar', $$select incidencia_cambiar_estado(pg_temp.u(20), 'cerrada')$$);
+select pg_temp.rechaza('sacar de la incidencia una orden sin aprobar', $$update work_orders set incidencia_id = null where id = pg_temp.u(43)$$);
 update orden_revisiones set estado = 'aprobada' where work_order_id = pg_temp.u(43);
 select incidencia_cambiar_estado(pg_temp.u(20), 'cerrada') \g /dev/null
+select pg_temp.rechaza('reabrir la revisión con la incidencia cerrada', $$select revision_reabrir(pg_temp.u(43), 'x')$$);
 select pg_temp.rechaza('una orden nueva en una incidencia cerrada', $$insert into work_orders(workspace_id, project_id, incidencia_id, number, title) values (pg_temp.u(2), pg_temp.u(3), pg_temp.u(20), 'OT-3', 'c')$$);
 select pg_temp.igual('queda el historial con autor', '6 0', count(*) filter (where suceso = 'estado') || ' ' || count(*) filter (where autor_id is null)) from incidencia_eventos where incidencia_id = pg_temp.u(20);
 select set_config('request.jwt.claims', '', true) \g /dev/null

@@ -71,9 +71,12 @@ select pg_temp.igual('no se aprueba lo que ha cambiado desde que se leyó', 'La 
 update visto set en = pg_temp.marca();
 insert into orden_notas(id, workspace_id, work_order_id, texto, momento, autor_id) values (pg_temp.u(60), pg_temp.u(10), pg_temp.u(50), 'Nota que llega tarde', now(), pg_temp.u(2));
 select pg_temp.igual('ni si ha llegado una nota', 'La orden ha cambiado desde que la leíste. Actualiza y revísala de nuevo', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), (select en from visto))));
+-- Cambiar el asignado de una orden terminada no se permite: aquí se fuerza solo para probar la regla.
+alter table work_orders disable trigger asignacion_valida;
 update work_orders set assigned_to = pg_temp.u(1) where id = pg_temp.u(50);
 select pg_temp.igual('quien ejecuta no aprueba', 'Has participado en este trabajo: tiene que aprobarlo otra persona', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
 update work_orders set assigned_to = pg_temp.u(2) where id = pg_temp.u(50);
+alter table work_orders enable trigger asignacion_valida;
 select pg_temp.igual('se aprueba', '1', pg_temp.como(1, format('select revision_aprobar(%L, %L)', pg_temp.u(50), pg_temp.marca())));
 select pg_temp.igual('aprobada no se devuelve', 'La orden ya está aprobada. Reábrela primero', pg_temp.como(1, format('select revision_devolver(%L, array[%L]::uuid[], ''x'')', pg_temp.u(50), pg_temp.ficha())));
 select pg_temp.igual('ni la devuelve la ficha suelta', 'Solo se devuelve una ficha entregada de una orden abierta', pg_temp.como(1, format('select ficha_devolver(%L, ''x'')', pg_temp.ficha())));

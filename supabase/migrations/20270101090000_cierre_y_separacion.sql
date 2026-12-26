@@ -3,6 +3,7 @@
 -- El material de una orden aprobada sigue admitiendo consumos y devoluciones: no se toca.
 create function public.orden_ejecutada_por(p_orden uuid, p_persona uuid) returns boolean language sql stable security definer set search_path = public, pg_temp as $$
   select exists (select 1 from work_orders o where o.id = p_orden and (o.assigned_to = p_persona
+      or o.completed_by = p_persona
       or exists (select 1 from cuadrilla_miembros m where m.cuadrilla_id = o.cuadrilla_id and m.user_id = p_persona)
       or exists (select 1 from orden_fichas f join orden_ficha_historial h on h.orden_ficha_id = f.id
         where f.work_order_id = o.id and h.autor_id = p_persona and h.accion in ('borrador', 'entregada')
@@ -63,4 +64,31 @@ begin
   update incidencias set estado = p_estado where id = i.id;
   insert into incidencia_eventos(workspace_id, incidencia_id, suceso, detalle)
   values (i.workspace_id, i.id, 'estado', jsonb_strip_nulls(jsonb_build_object('antes', i.estado, 'despues', p_estado, 'motivo', motivo)));
+end $$;
+
+-- Para que el cierre no se esquive: una orden terminada y sin aprobar no se saca de su incidencia, ni se reabre la revisión de una incidencia cerrada.
+create function public.orden_incidencia_retenida() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  -- Si la incidencia ya no existe es que se está borrando en cascada.
+  if exists (select 1 from incidencias where id = old.incidencia_id)
+      and not exists (select 1 from orden_revisiones where work_order_id = old.id and estado = 'aprobada') then
+    raise exception 'Aprueba el parte antes de sacar la orden de su incidencia' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+revoke all on function public.orden_incidencia_retenida() from public, anon, authenticated;
+create trigger incidencia_retenida before update of incidencia_id on public.work_orders for each row
+  when (old.status = 'completed' and old.incidencia_id is not null and new.incidencia_id is distinct from old.incidencia_id)
+  execute function public.orden_incidencia_retenida();
+
+create or replace function public.revision_reabrir(p_orden uuid, p_motivo text) returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare x orden_revisiones := revision_para_gestionar(p_orden); motivo_ text := nullif(btrim(p_motivo), '');
+begin
+  if x.estado <> 'aprobada' then raise exception 'La orden no está aprobada' using errcode = '23514';
+  elsif motivo_ is null then raise exception 'Indica el motivo' using errcode = '23514';
+  elsif exists (select 1 from work_orders o join incidencias i on i.id = o.incidencia_id where o.id = p_orden and i.estado = 'cerrada') then
+    raise exception 'La incidencia está cerrada. Reábrela primero' using errcode = '23514';
+  end if;
+  update orden_revisiones set estado = 'pendiente', motivo = motivo_, actualizada_en = clock_timestamp() where work_order_id = p_orden;
+  perform revision_anotar(p_orden, 'reabierta', motivo_);
 end $$;
