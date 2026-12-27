@@ -192,7 +192,8 @@ colgada.stdin.write(`begin;\n${como("tecnico1", `select material_consumir('${E}'
 await hasta("la operación sin confirmar", () => sql("select count(*) from pg_stat_activity where application_name = 'cortada' and state = 'idle in transaction'") === "1");
 docker("kill", "db");
 colgada.kill();
-console.log("DIAG 0", JSON.stringify(await envia(t1, sinRed)));
+r = await envia(t1, sinRed);
+assert.ok(r.estado >= 500, `sin base no se acepta nada: ${r.estado} ${JSON.stringify(r.datos)}`);
 async function levantado() {
   await hasta("la API", async () => (await pide(coordina, "/rest/v1/workspaces?select=id", { metodo: "GET" })).estado === 200, 120);
   await hasta("el inicio de sesión", async () => Boolean(await P.oficina.sesion()), 60);
@@ -201,14 +202,6 @@ async function levantado() {
 }
 docker("up", "-d", "--wait", "db");
 await levantado();
-for (let i = 1; i <= 6; i++) {
-  docker("kill", "db");
-  for (let j = 0; j < 4; j++) { console.log("DIAG", i, j, JSON.stringify(await envia(t1, op(A, "nota", { texto: "sonda " + i + " " + j }, 1)))); await new Promise((r) => setTimeout(r, j * 500)); }
-  docker("up", "-d", "--wait", "db");
-  await levantado();
-}
-console.log("DIAG notas", sql(`select count(*) from orden_notas where texto like 'sonda%' or texto = 'Nota escrita durante la caída'`));
-process.exit(1);
 assert.equal(saldo(), 60, "lo no confirmado no se ha gastado");
 assert.equal(sql(`select count(*) from inventory_stock_movements where clave = '${cortado}'`), "0");
 assert.equal(bien(await envia(t1, sinRed), "reenvío tras la caída"), "hecha");
