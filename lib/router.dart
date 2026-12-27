@@ -61,6 +61,7 @@ import 'screens/settings/fichas_screen.dart';
 import 'screens/settings/ia_screen.dart';
 import 'screens/settings/canales_screen.dart';
 import 'screens/comunicaciones/comunicaciones_screen.dart';
+import 'screens/settings/puesta_en_marcha_screen.dart';
 import 'screens/settings/sla_screen.dart';
 import 'screens/work_orders/cuadrillas_screen.dart';
 import 'screens/work_orders/orden_screen.dart';
@@ -838,6 +839,11 @@ class AppRouter {
               path: '/settings/custom-fields',
               pageBuilder: (context, state) =>
                   const NoTransitionPage(child: CustomFieldsScreen()),
+            ),
+            GoRoute(
+              path: '/settings/setup',
+              pageBuilder: (context, state) =>
+                  const NoTransitionPage(child: PuestaEnMarchaScreen()),
             ),
             GoRoute(
               path: '/settings/zones',

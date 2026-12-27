@@ -24,6 +24,8 @@ if [ "${1:-}" = --probar ] || [ "${1:-}" = --avisar ]; then
   printf 'From: MantenimientoRed <%s>\r\nTo: %s\r\nSubject: %s\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n%s\r\n' "$(val SMTP_ADMIN_EMAIL)" "$destino" "$asunto" "$texto" |
     curl -sS "${tls[@]}" --url "$protocolo://$(val SMTP_HOST):$(val SMTP_PORT)" --mail-from "$(val SMTP_ADMIN_EMAIL)" --mail-rcpt "$destino" -T - \
       -K <(u=$(val SMTP_USER):$(val SMTP_PASS); u=${u//\\/\\\\}; printf 'user = "%s"\n' "${u//\"/\\\"}")
+  # Solo la prueba queda anotada para la puesta en marcha; un aviso de fallo no.
+  [ "$1" != --probar ] || docker compose exec -T db psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres -c "insert into public.operacion_hitos(clave) values ('correo_prueba') on conflict (clave) do update set momento = now()" < /dev/null || echo 'Aviso: no se ha anotado en la base de datos'
   echo "Enviado a $destino"
   exit
 fi
@@ -54,6 +56,8 @@ read -rp 'Dirección remitente: ' remitente
 read -rp 'Correo que recibe los avisos de fallo: ' avisos
 [[ $host =~ ^[A-Za-z0-9.-]+$ && $puerto =~ ^[0-9]+$ && $remitente == *@*.* && $avisos == *@*.* ]] || { echo 'Servidor, puerto o remitente no válidos' >&2; exit 1; }
 [[ $usuario$clave$remitente$avisos != *\'* ]] || { echo "No se admite la comilla simple (')" >&2; exit 1; }
+# Con otros datos, la prueba anterior ya no vale. Se borra antes: si algo falla después, no queda dada por buena.
+docker compose exec -T db psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres -c "delete from public.operacion_hitos where clave = 'correo_prueba'" < /dev/null
 poner SMTP_HOST "$host"; poner SMTP_PORT "$puerto"; poner SMTP_USER "$usuario"; poner SMTP_PASS "$clave"; poner SMTP_ADMIN_EMAIL "$remitente"; poner CORREO_AVISOS "$avisos"
 docker compose up -d --wait auth functions
 echo 'Configurado. Prueba: sudo ./correo.sh --probar tu@correo'

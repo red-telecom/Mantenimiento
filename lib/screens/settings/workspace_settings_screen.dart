@@ -686,6 +686,20 @@ class _WorkspaceSettingsScreenState extends State<WorkspaceSettingsScreen> {
           description:
               'La identidad de tu espacio de trabajo, el tipo de empresa y la terminología.',
         ),
+        if (context.read<AuthProvider>().effectivePermissions.isAdmin) ...[
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.rocket_launch_outlined),
+              title: const Text('Puesta en marcha'),
+              subtitle: const Text(
+                'Qué está configurado, qué falta y qué hay que comprobar a mano antes de empezar.',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/settings/setup'),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.base),
+        ],
         // Avatar
         Center(
           child: Column(

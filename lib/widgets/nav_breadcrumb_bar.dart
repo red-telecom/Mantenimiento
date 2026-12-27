@@ -136,6 +136,7 @@ const Map<String, String> _crumbLabels = {
   'sla': 'Plazos',
   'ai': 'Inteligencia artificial',
   'sheets': 'Fichas técnicas',
+  'setup': 'Puesta en marcha',
   'vendor-types': 'Tipos de contrata',
   'customer-types': 'Tipos de cliente',
 };

@@ -356,6 +356,9 @@ class _PanelAyudaState extends State<PanelAyuda> {
                   _ir(abierto == null ? '/help' : '/help?a=${abierto.id}'),
               child: const Text('Centro de ayuda')),
           TextButton(
+              onPressed: () => _ir('/help?v=formacion'),
+              child: const Text('Mi formación')),
+          TextButton(
               onPressed: () => showFeedbackDialog(context),
               child: const Text('Pedir soporte')),
         ]),

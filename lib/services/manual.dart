@@ -86,13 +86,15 @@ class Manual {
         if (n['articulo'] == null || articulos.containsKey(n['articulo']))
           Novedad(n),
     ];
-    inicio = {
-      for (final p in perfilesAyuda.keys)
-        p: [
-          for (final id in j['inicio'][p] as List)
-            if (articulos[id] != null) articulos[id]!,
-        ],
-    };
+    Map<String, List<Articulo>> porPerfil(String clave) => {
+          for (final p in perfilesAyuda.keys)
+            p: [
+              for (final id in j[clave][p] as List)
+                if (articulos[id] != null) articulos[id]!,
+            ],
+        };
+    inicio = porPerfil('inicio');
+    formacion = porPerfil('formacion');
   }
 
   static Map<String, dynamic>? _json;
@@ -116,6 +118,9 @@ class Manual {
   final articulos = <String, Articulo>{};
   late final List<Novedad> novedades;
   late final Map<String, List<Articulo>> inicio;
+
+  /// Recorrido de formación de cada perfil, en el orden en que se aprende.
+  late final Map<String, List<Articulo>> formacion;
 
   List<Articulo> deModulo(String modulo) =>
       [...articulos.values.where((a) => a.modulo == modulo)];

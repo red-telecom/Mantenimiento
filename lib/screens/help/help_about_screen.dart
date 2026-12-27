@@ -8,6 +8,7 @@ import '../../services/manual.dart';
 import '../../theme/theme.dart';
 import '../../widgets/ayuda/articulo.dart';
 import '../../widgets/ayuda/flotante.dart';
+import '../../widgets/ayuda/formacion.dart';
 import '../../widgets/ayuda/guiame.dart';
 import '../../widgets/feedback_dialog.dart';
 import '../settings/configuracion_comun.dart';
@@ -150,6 +151,8 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
         if (m.deModulo(x.key).isNotEmpty)
           entrada(x.value.$1, '/help?m=${x.key}', abierto == x.key),
       const Divider(),
+      entrada('Formación por perfiles', '/help?v=formacion',
+          widget.apartado == 'formacion'),
       entrada('Novedades', '/help?v=novedades', widget.apartado == 'novedades'),
       entrada('Versión y avisos legales', '/help?v=version',
           widget.apartado == 'version'),
@@ -223,7 +226,13 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
           ] else if (modulo != null) ...[
             titulo(m.modulos[modulo]?.$1 ?? 'Apartado desconocido'),
             lista(m.deModulo(modulo)),
-          ] else if (widget.apartado == 'novedades')
+          ] else if (widget.apartado == 'formacion')
+            Formacion(
+                manual: m,
+                perfil: _perfil,
+                alElegir: (p) => setState(() => _perfil = p),
+                alAbrir: _abre)
+          else if (widget.apartado == 'novedades')
             ..._novedades(m, titulo)
           else if (widget.apartado == 'version')
             ..._version(titulo)
@@ -239,6 +248,10 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
             ]),
             const SizedBox(height: AppSpacing.sm),
             lista(m.inicio[_perfil]!),
+            TextButton.icon(
+                onPressed: () => _ve('/help?v=formacion'),
+                icon: const Icon(Icons.school_outlined, size: 18),
+                label: const Text('Formación por perfiles')),
             if (!ancho) ...[
               titulo('Por módulo'),
               for (final x in m.modulos.entries)
