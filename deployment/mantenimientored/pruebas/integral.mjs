@@ -192,8 +192,9 @@ colgada.stdin.write(`begin;\n${como("tecnico1", `select material_consumir('${E}'
 await hasta("la operación sin confirmar", () => sql("select count(*) from pg_stat_activity where application_name = 'cortada' and state = 'idle in transaction'") === "1");
 docker("kill", "db");
 colgada.kill();
-const caida = await envia(t1, sinRed);
-assert.ok(caida.estado >= 500, `sin base no se acepta nada: ${caida.estado} ${JSON.stringify(caida.datos)}`);
+r = await envia(t1, sinRed);
+// A veces PostgREST responde 400 sin código al cortarse la conexión: vale cualquier error, y el reenvío comprueba que no quedó nada.
+assert.ok(r.estado >= 400, `sin base no se acepta nada: ${r.estado} ${JSON.stringify(r.datos)}`);
 async function levantado() {
   await hasta("la API", async () => (await pide(coordina, "/rest/v1/workspaces?select=id", { metodo: "GET" })).estado === 200, 120);
   await hasta("el inicio de sesión", async () => Boolean(await P.oficina.sesion()), 60);
