@@ -45,4 +45,19 @@ void main() {
     expect(() => leerLado('A;cero'), throwsFormatException);
     expect(() => leerLado('A;0'), throwsFormatException);
   });
+
+  test('una rectificación enseña solo lo que cambia', () {
+    expect(
+        cambiosDePartidas([
+          {'codigo': 'A', 'cantidad': 1.1},
+          {'codigo': 'A', 'cantidad': 2.2},
+          {'codigo': 'B', 'cantidad': 3},
+        ], [
+          {'codigo': 'A', 'cantidad': 3.3},
+          {'codigo': 'C', 'cantidad': 1},
+        ]),
+        ['B: 3 → nada', 'C: nada → 1']);
+    expect(lineaPartida({'codigo': 'Q', 'cantidad': 2.5, 'unidad': 'm', 'motivo': 'sin_regla'}),
+        'Q: 2,5 m — Ninguna regla la cubre');
+  });
 }
