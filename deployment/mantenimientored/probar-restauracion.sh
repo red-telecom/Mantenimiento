@@ -51,4 +51,5 @@ for f in raiz.rglob("*"):
     if f.is_file() and f.open("rb").read(16) == b"SQLite format 3\0":
         assert sqlite3.connect(f).execute("pragma integrity_check").fetchone()[0] == "ok", f
 P
+docker compose exec -T db psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres -c "insert into public.operacion_hitos(clave) values ('restauracion') on conflict (clave) do update set momento = now()" < /dev/null || echo 'Aviso: no se ha anotado en la base de datos'
 echo "Restauración verificada en $((SECONDS - inicio)) s: $(wc -l < "$tmp/huella.txt") huellas y $(grep -c . "$tmp/ficheros.txt" || true) ficheros iguales"

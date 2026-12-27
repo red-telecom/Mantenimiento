@@ -39,4 +39,5 @@ restic cat config > /dev/null 2>&1 || restic init -q
 restic backup -q --tag mantenimientored "$tmp" "$BASE/supabase/volumes/storage"
 restic forget -q --tag mantenimientored --group-by tags --keep-daily 7 --keep-weekly 5 --keep-monthly 12 --prune
 restic check -q
+docker compose exec -T db psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres -c "insert into public.operacion_hitos(clave) values ('copia') on conflict (clave) do update set momento = now()" < /dev/null || echo 'Aviso: no se ha anotado en la base de datos'
 echo "Copia terminada: $(date -Is)"

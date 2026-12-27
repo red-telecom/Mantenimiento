@@ -12,7 +12,7 @@ const visibles = {
   clientes: '/customers', cliente: `/customers/${P}02`, 'cliente-nuevo': '/customers/new', contratas: '/vendors', contrata: `/vendors/${P}06`, 'contrata-nueva': '/vendors/new',
   equipo: '/team', inventario: '/inventory', almacenes: '/inventory?tab=warehouses', 'material-entregado': '/inventory?tab=delivered', equipos: '/equipment', 'equipo-nuevo': '/equipment/new', catalogo: '/catalog', 'catalogo-nuevo': '/catalog/item/new',
   plantillas: '/templates', formularios: '/field-forms', 'formulario-nuevo': '/field-forms/new', archivos: '/files',
-  informes: '/reports', mensajes: '/messages', avisos: '/notifications', perfil: '/profile', ayuda: '/help', 'ayuda-articulo': '/help?a=crear-incidencia', 'ayuda-modulo': '/help?m=ordenes', 'ayuda-novedades': '/help?v=novedades', 'ayuda-version': '/help?v=version', ajustes: '/workspaces/settings',
+  informes: '/reports', mensajes: '/messages', avisos: '/notifications', perfil: '/profile', ayuda: '/help', 'ayuda-articulo': '/help?a=crear-incidencia', 'ayuda-modulo': '/help?m=ordenes', 'ayuda-novedades': '/help?v=novedades', 'ayuda-version': '/help?v=version', 'ayuda-formacion': '/help?v=formacion', ajustes: '/workspaces/settings', 'puesta-en-marcha': '/settings/setup',
   invitar: '/settings/invite', auditoria: '/settings/audit', roles: '/settings/role-templates', permisos: '/settings/permission-matrix',
   automatizaciones: '/settings/automations', 'campos-propios': '/settings/custom-fields', zonas: '/settings/zones', sla: '/settings/sla', fichas: '/settings/sheets', ia: '/settings/ai', canales: '/settings/channels',
 };

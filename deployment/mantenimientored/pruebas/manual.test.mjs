@@ -56,6 +56,8 @@ test('todos los módulos del menú tienen al menos un artículo', () => {
   const cubiertos = new Set(articulos.flatMap((a) => [a.ruta, ...a.pasos.map((p) => p.ruta)]).filter(Boolean).map((r) => r.replace(/\?.*/, '')));
   assert.deepEqual(visibles.map((i) => destinos[i]).filter((r) => r && r !== '/help' && !cubiertos.has(r)), []);
   for (const p of PERFILES) assert.ok(manual.inicio[p]?.length >= 3 && manual.inicio[p].every((id) => ids.has(id)), `inicio rápido de ${p}`);
+  for (const p of PERFILES) assert.ok(manual.formacion[p]?.length >= 5 && new Set(manual.formacion[p]).size === manual.formacion[p].length
+    && manual.formacion[p].every((id) => articulos.find((a) => a.id === id)?.perfiles.includes(p)), `formación de ${p}: artículos de ese perfil, sin repetir`);
 });
 
 test('las novedades llevan fecha, van de la más nueva a la más antigua y enlazan a artículos', () => {
