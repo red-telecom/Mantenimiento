@@ -38,16 +38,16 @@ class ModuleHeader extends StatelessWidget {
             children: [
               leading ?? Icon(icon, color: theme.colorScheme.primary),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: chrome.textActive,
+              // Ocupa el hueco y pasa a dos líneas antes que cortarse.
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: chrome.textActive,
+                  ),
                 ),
               ),
-              if (trailing != null && trailing!.isNotEmpty) ...[
-                const Spacer(),
-                ...trailing!,
-              ],
+              ...?trailing,
             ],
           ),
           const SizedBox(height: 4),

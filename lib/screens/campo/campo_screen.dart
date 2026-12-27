@@ -167,6 +167,10 @@ class _CampoScreenState extends State<CampoScreen> {
                               .where((x) => x['id'] == o['orden'])
                               .firstOrNull),
                       if (o['error'] != null) o['error'],
+                      if (o['superada'] == true)
+                        'Ya has enviado una versión posterior: solo queda descartarlo.',
+                      if (otro?.devuelta != null)
+                        'La oficina la devolvió: ${otro!.devuelta}',
                       if (otro != null)
                         'Ahora en el servidor: ${otro.detalle.join(' · ')}',
                     ].join('\n')),
@@ -180,9 +184,14 @@ class _CampoScreenState extends State<CampoScreen> {
                         if (accion == 'imponer') {
                           if (await _confirma(
                               'Usar lo que anotaste',
-                              'Sustituye lo que hay ahora en el servidor:\n${otro!.detalle.join('\n')}',
+                              [
+                                if (otro!.devuelta != null)
+                                  'La oficina devolvió la ficha: ${otro.devuelta}\nLo tuyo se guarda como borrador para que lo revises antes de entregar.',
+                                'Sustituye lo que hay ahora en el servidor:',
+                                ...otro.detalle,
+                              ].join('\n'),
                               'Sustituir')) {
-                            await _cola.imponer(clave);
+                            await _cola.imponer(clave, otro);
                           }
                         } else if (await _confirma('Descartar el cambio',
                             'Se borra del teléfono sin enviarse.', 'Descartar')) {
@@ -194,7 +203,7 @@ class _CampoScreenState extends State<CampoScreen> {
                         if (otro != null)
                           const PopupMenuItem(
                               value: 'imponer', child: Text('Usar la mía'))
-                        else
+                        else if (o['superada'] != true)
                           const PopupMenuItem(
                               value: 'reintentar', child: Text('Reintentar')),
                         const PopupMenuItem(

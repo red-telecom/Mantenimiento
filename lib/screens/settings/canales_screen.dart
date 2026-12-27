@@ -359,7 +359,7 @@ class _CanalesScreenState extends State<CanalesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          title: const Text('Canales de comunicación'),
+          title: const TituloPantalla('Canales de comunicación'),
           actions: [
             IconButton(
                 tooltip: 'Actualizar',

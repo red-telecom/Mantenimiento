@@ -416,7 +416,7 @@
      "texto": "Si pone «Por enviar» o «Cambios que revisar», pulsa «Ver»: cada cambio dice de qué orden es y lo que anotaste."
     },
     {
-     "texto": "Pulsa «Enviar ahora»; en un cambio rechazado, abre «Opciones» y elige «Reintentar» o «Descartar». Si otra persona cambió el mismo punto o la misma ficha, se muestra lo que hay en el servidor y en vez de «Reintentar» aparece «Usar la mía»."
+     "texto": "Pulsa «Enviar ahora»; en un cambio rechazado, abre «Opciones» y elige «Reintentar» o «Descartar». Si otra persona cambió el mismo punto o la misma ficha, se muestra lo que hay en el servidor y en vez de «Reintentar» aparece «Usar la mía». Si la oficina devolvió la ficha, se ve el motivo y lo tuyo se guarda como borrador, sin entregar."
     }
    ],
    "avisos": [

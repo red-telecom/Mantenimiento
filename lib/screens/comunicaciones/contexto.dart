@@ -132,9 +132,7 @@ class ContextoConversacion extends StatelessWidget {
       builder: (c) => StatefulBuilder(builder: (c, refrescar) {
         final vistas = [
           for (final f in filas)
-            if ((f['texto'] as String)
-                .toLowerCase()
-                .contains(busca.trim().toLowerCase()))
+            if (coincide(busca, [f['texto']]))
               f
         ];
         return AlertDialog(

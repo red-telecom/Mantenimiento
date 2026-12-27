@@ -115,7 +115,8 @@ Future<void> altaSinDuplicar(
   try {
     await alta();
   } on PostgrestException catch (e) {
-    if (e.code != '23505') rethrow;
+    // Solo el identificador propio: otra restricción única (un ticket ya convertido) es un rechazo de verdad.
+    if (e.code != '23505' || !e.message.contains('_pkey')) rethrow;
     await repetida();
   }
 }
@@ -128,6 +129,14 @@ String nombreDeAdjunto(String nombre, DateTime momento) {
       .replaceAll(RegExp(r'[^A-Za-z0-9._-]+'), '_');
   return '${momento.millisecondsSinceEpoch}-${limpio.length > 100 ? limpio.substring(limpio.length - 100) : limpio}';
 }
+
+/// Si el plazo ya guardado se calculó con datos que no son los de ahora.
+bool plazoDeOtrosDatos(Fila guardada, Fila datos) =>
+    guardada['sla_estado'] == 'ok' &&
+    (['zona_id', 'tipo_id', 'prioridad']
+            .any((c) => guardada[c] != datos[c]) ||
+        !DateTime.parse(guardada['inicio_en'] as String)
+            .isAtSameMomentAs(DateTime.parse(datos['inicio_en'] as String)));
 
 typedef Catalogos = ({
   List<Fila> zonas,
@@ -201,13 +210,29 @@ class IncidenciaService {
       .maybeSingle();
 
   /// [clave] es el identificador que tendrá: repetir el alta con la misma no la duplica.
-  Future<String> crear(Fila datos, {required String clave}) async {
+  /// Devuelve un aviso si el alta ya había llegado y su plazo se calculó con otros datos.
+  Future<String?> crear(Fila datos, {required String clave}) async {
+    String? aviso;
     await altaSinDuplicar(
         () => _bd
             .from('incidencias')
             .insert({...datos, 'id': clave, 'workspace_id': empresa}),
-        () => modificar(clave, datos..remove('ticket_id')));
-    return clave;
+        () async {
+      final antes = await _bd
+          .from('incidencias')
+          .select('zona_id, tipo_id, prioridad, inicio_en, sla_estado')
+          .eq('id', clave)
+          .single();
+      final cambios = {...datos}..remove('ticket_id');
+      if (plazoDeOtrosDatos(antes, datos)) {
+        cambios.remove('inicio_en');
+        aviso = 'La incidencia ya se había creado en el primer intento y su plazo se calculó con aquellos datos. Si no es correcto, anúlala y créala de nuevo.';
+      }
+      await modificar(clave, cambios);
+      // Sin plazo aplicado todavía: se resuelve con lo que dice ahora.
+      if (antes['sla_estado'] != 'ok') await aplicarSla(clave);
+    });
+    return aviso;
   }
 
   Future<void> modificar(String id, Fila datos) =>

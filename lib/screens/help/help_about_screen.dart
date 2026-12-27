@@ -81,7 +81,7 @@ class _HelpAboutScreenState extends State<HelpAboutScreen> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text('Ayuda'),
+        title: const TituloPantalla('Ayuda'),
         actions: [
           if (origen != null && origen.path != '/')
             TextButton.icon(

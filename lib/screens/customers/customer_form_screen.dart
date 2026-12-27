@@ -22,6 +22,7 @@ import '../../utils/workspace_gated_loader.dart';
 import '../../utils/country_list.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
+import '../settings/configuracion_comun.dart' show TituloPantalla;
 
 class CustomerFormScreen extends StatelessWidget {
   final String? customerId;
@@ -34,7 +35,7 @@ class CustomerFormScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
+        title: TituloPantalla(
           !_isEditingCustomer
               ? 'Nueva información de empresa'
               : 'Editar información de la empresa',

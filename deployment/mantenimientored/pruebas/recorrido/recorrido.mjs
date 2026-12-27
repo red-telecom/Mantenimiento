@@ -427,6 +427,10 @@ async function consolidacion() {
     await s.abre(visibles.incidencia); await s.abre(visibles.incidencias);
     await s.pagina.screenshot({ path: 'salida/ux-busqueda-conservada.png' });
     if ((await s.texto()).some((t) => t.includes('Corte de fibra en el anillo'))) fallos.push('ux · la búsqueda de incidencias se pierde al volver');
+    s.en('filtro de revisión'); await s.abre(visibles.revision);
+    await s.pagina.getByRole('checkbox', { name: 'Aprobada' }).or(s.pagina.getByRole('button', { name: 'Aprobada' })).first().click({ timeout: 8000 }); await s.pagina.waitForTimeout(1500);
+    await s.abre(visibles.ordenes); await s.abre(visibles.revision);
+    if (!(await s.texto()).some((t) => t.includes('No hay órdenes en este estado'))) fallos.push('ux · el filtro de la revisión se pierde al volver');
   } catch (e) { fallos.push(`ux · ${e.message.split('\n')[0]}`); await s.pagina.screenshot({ path: 'salida/ux-fallo.png' }); }
   await s.ctx.close();
 }

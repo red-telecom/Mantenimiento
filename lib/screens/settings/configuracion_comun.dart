@@ -216,6 +216,21 @@ Future<void> mostrarFormulario(
   );
 }
 
+/// Título de pantalla: en estrecho pasa a dos líneas en vez de cortarse con puntos suspensivos.
+class TituloPantalla extends StatelessWidget {
+  const TituloPantalla(this.texto, {super.key});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.sizeOf(context).width >= 600
+      ? Text(texto)
+      : Text(texto,
+          maxLines: 2,
+          softWrap: true,
+          style: const TextStyle(fontSize: 17, height: 1.15));
+}
+
 Widget desplegable(String etiqueta, String? valor, Map<String?, String> opciones,
         ValueChanged<String?> alCambiar) =>
     StackedField(

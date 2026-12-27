@@ -531,7 +531,15 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
                         },
                       );
                     },
-                    child: widget.child,
+                    // Hueco para la pestaña de ayuda, que si no tapa el borde de las filas.
+                    child: ListenableBuilder(
+                      listenable: AyudaFlotante.instancia,
+                      builder: (context, _) => Padding(
+                        padding: EdgeInsets.only(
+                            right: AyudaFlotante.instancia.visible ? 32 : 0),
+                        child: widget.child,
+                      ),
+                    ),
                   ),
                 ),
               ],

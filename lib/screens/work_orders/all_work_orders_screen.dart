@@ -72,7 +72,7 @@ class _AllWorkOrdersScreenState extends State<AllWorkOrdersScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Órdenes de trabajo'),
+        title: const TituloPantalla('Órdenes de trabajo'),
         actions: [
           if (_gestiona)
             IconButton(

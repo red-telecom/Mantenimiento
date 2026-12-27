@@ -116,6 +116,8 @@ Future<void> editarOrden(
       final servicio = ServiceLocator.workOrderService;
       final id = orden?['id'] as String? ?? clave;
       Future<void> cambia() => servicio.update(id, {
+            // Repetir un alta: el proyecto pudo cambiarse entre los dos intentos.
+            if (orden == null) 'project_id': proyecto,
             'title': titulo.text.trim(),
             'scope_of_work': oNulo(trabajo),
             'priority': prioridad,

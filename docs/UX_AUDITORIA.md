@@ -38,12 +38,23 @@ Misma evidencia: lectura del código y CI. Comunicaciones queda fuera: se estaba
 | Mi trabajo (técnico) | Un conflicto de punto o ficha solo se resolvía descartando y volviendo a anotar | Corregido: enseña lo que hay en el servidor y «Usar la mía» con confirmación (`test/services/cola_campo_test.dart`) |
 | Crear incidencia u orden (coordinación) | Repetir tras perder la respuesta podía duplicar | Corregido: identificador por formulario; el repetido no duplica |
 | Cerrar sesión (todos) | No avisaba de los cambios sin enviar | Corregido: aviso antes de cerrar |
-| Incidencias, órdenes, red, contratas, comunicaciones | Volver de una ficha perdía búsqueda y filtros | Corregido por persona y empresa, hasta recargar la aplicación. La revisión de oficina sigue volviendo a «Pendiente de revisión» |
+| Incidencias, órdenes, red, contratas, comunicaciones | Volver de una ficha perdía búsqueda y filtros | Corregido por persona y empresa, hasta recargar la aplicación. Incluye el estado elegido en la revisión de oficina |
 | Órdenes de trabajo | Sin buscador | Corregido |
 | Comunicaciones | Sin auditar; en el móvil un error de carga dejaba sin vuelta atrás y «Desvincular» no preguntaba | Auditada (código y capturas) y corregidos ambos |
 | Móvil, todos | El botón flotante de cada pantalla quedaba **oculto tras la barra inferior** | Corregido y comprobado en el recorrido |
-| Móvil, todos | La pestaña de ayuda tapaba datos | Corregido por debajo de 600 px: botón en la fila superior. Desde 600 px sigue la pestaña lateral |
+| Móvil, todos | La pestaña de ayuda tapaba datos | Corregido: botón en la fila superior por debajo de 600 px; desde 600 px el contenido deja hueco a la pestaña lateral |
 | Panel, operaciones, avisos, barra inferior, plazos, proyectos, tarea | Palabras partidas, textos recortados y controles superpuestos a 320–390 px | Corregido |
+
+## Revisión independiente (27/12/2026)
+
+| Defecto | Corrección |
+|---|---|
+| Un ticket ya convertido por otra persona daba por creada una incidencia inexistente | Solo el identificador propio cuenta como alta repetida |
+| «Usar la mía» pisaba una ficha devuelta sin enseñar el motivo | Se enseña el motivo y lo propio se guarda como borrador, sin entregar |
+| Al confirmar se recalculaba sobre qué se escribía | Se usa lo que se enseñó |
+| Un cambio rechazado anterior podía pisar al reciente ya enviado | Se conserva, marcado, y solo se puede descartar |
+| Repetir un alta ignoraba el proyecto de la orden y dejaba el plazo del primer intento sin avisar | El proyecto se actualiza; el plazo aplicado se conserva y se avisa |
+| La foto rescatada se perdía si fallaba al guardarse | Sigue apuntada y se reintenta al volver a abrir |
 
 ## Matriz por módulo, ancho y perfil
 
@@ -69,9 +80,6 @@ El técnico recibe «No tienes permiso» (o vuelve a su trabajo con un aviso) al
 
 ## Pendiente
 
-- Desde 600 px la pestaña de ayuda puede tapar el borde derecho de una fila; se arrastra o se oculta.
-- A 320 px: el título de varias pantallas se recorta con puntos suspensivos y, en una lista vacía, el botón flotante puede montar sobre el botón central que hace lo mismo (formularios de campo); en proyectos el botón de ordenar aún roza el último icono de vista.
-- El buscador de «Vincular» en comunicaciones distingue los acentos.
 - Los recuentos anotados antes de la migración `20261231090000` no guardaron lo enviado: su reenvío se acepta como antes.
 - El recorrido anota a veces en la consola el aviso del service worker (4 s) y una excepción sin nombre del compilado en pestañas de proyecto; ya ocurrían en la rama principal.
 - Móvil real (incluida la foto rescatada), lector de pantalla y volumen real (MR-046); firma de Android y prueba en teléfono (MR-041).

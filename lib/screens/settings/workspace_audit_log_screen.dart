@@ -10,6 +10,7 @@ import '../../utils/app_time_formatter.dart';
 import '../../utils/etiquetas.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
+import 'configuracion_comun.dart' show TituloPantalla;
 
 class WorkspaceAuditLogScreen extends StatefulWidget {
   const WorkspaceAuditLogScreen({super.key});
@@ -321,7 +322,7 @@ class _WorkspaceAuditLogScreenState extends State<WorkspaceAuditLogScreen> {
     final actorOptions = _actorOptions();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Registro de auditoría del espacio de trabajo')),
+      appBar: AppBar(title: const TituloPantalla('Registro de auditoría del espacio de trabajo')),
       body: Column(
         children: [
           Padding(

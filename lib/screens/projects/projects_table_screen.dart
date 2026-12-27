@@ -427,7 +427,8 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
         });
         _persistView();
       },
-      centerSlot: _buildProjectViewIcons(),
+      // A 320 los cinco iconos no caben junto al orden: se encogen en vez de montarse.
+      centerSlot: FittedBox(fit: BoxFit.scaleDown, child: _buildProjectViewIcons()),
       quickToggles: [_buildSortToggle()],
       filterCount: _activeFilterCount,
       onFilterTap: _showProjectFilterDialog,

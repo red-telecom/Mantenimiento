@@ -415,7 +415,7 @@ class _IncidenciaScreenState extends State<IncidenciaScreen> {
     return Scaffold(
       appBar: AppBar(
         title:
-            Text(_i == null ? 'Incidencia' : 'Incidencia ${_i!['numero']}'),
+            TituloPantalla(_i == null ? 'Incidencia' : 'Incidencia ${_i!['numero']}'),
         actions: [
           if (_informa && _i != null)
             TextButton.icon(
