@@ -16,7 +16,7 @@ language plpgsql stable security definer set search_path = public, pg_temp as $$
 #variable_conflict use_column
 declare
   personas int; aprobadores int; tecnicos int; cuadrillas_ int; zonas_ int; almacenes_ int; articulos int; partidas_ int; partes int; sla int;
-  red int; documentos int; canales_ok int; canales_mal int; ia_ok boolean; tareas_mal text; atascados int;
+  red int; documentos int; canales_ok int; canales_mal int; ia_ok boolean; tareas_mal text; tareas_sin text; atascados int;
   copia timestamptz; restauracion timestamptz; correo timestamptz;
 begin
   if not is_workspace_admin(p_workspace) then
@@ -50,9 +50,11 @@ begin
     from com_canales c where c.workspace_id = p_workspace and c.activo;
   ia_ok := exists (select 1 from ia_conexiones c where c.workspace_id = p_workspace and c.activa and c.autorizada)
     and exists (select 1 from ia_funciones f where f.workspace_id = p_workspace and f.activa);
-  select string_agg(j.jobname, ', ' order by j.jobname) into tareas_mal from cron.job j
-    left join lateral (select d.status from cron.job_run_details d where d.jobid = j.jobid and d.status in ('succeeded', 'failed') order by d.runid desc limit 1) u on true
-    where not j.active or u.status = 'failed';
+  -- Las que aún no han terminado ninguna vez (recién instaladas, o diarias y semanales) tampoco constan como correctas.
+  select string_agg(j.jobname, ', ' order by j.jobname) filter (where not j.active or u.status = 'failed'),
+      string_agg(j.jobname, ', ' order by j.jobname) filter (where j.active and u.status is null)
+    into tareas_mal, tareas_sin from cron.job j
+    left join lateral (select d.status from cron.job_run_details d where d.jobid = j.jobid and d.status in ('succeeded', 'failed') order by d.runid desc limit 1) u on true;
   select count(*) into atascados from email_notification_queue q
     where q.workspace_id = p_workspace and q.delivered_at is null and q.delivery_attempts >= 10 and q.enqueued_at > now() - interval '1 day';
   select h.momento into copia from operacion_hitos h where h.clave = 'copia';
@@ -108,8 +110,8 @@ begin
       case when canales_ok + canales_mal = 0 then 'Apagados.' else 'Canales encendidos: ' || (canales_ok + canales_mal) || '; sin conexión: ' || canales_mal || '.' end),
     ('tareas', 'Servidor', 'Tareas programadas de la base de datos',
       'De ellas salen los avisos de plazo y las visitas preventivas: si fallan, nadie lo nota.', null::text,
-      tareas_mal is null and exists (select 1 from cron.job), true,
-      coalesce('Fallan o están paradas: ' || tareas_mal || '.', 'Sin fallos en su última ejecución.')),
+      tareas_mal is null and tareas_sin is null and exists (select 1 from cron.job), true,
+      coalesce('Fallan o están paradas: ' || tareas_mal || '.', 'Todavía sin ejecutar: ' || tareas_sin || '.', 'Todas han ejecutado y la última vez sin fallos.')),
     ('correo', 'Servidor', 'El correo saliente envía',
       'Las invitaciones, la recuperación de la contraseña y los avisos salen por correo.', null,
       correo is not null and atascados = 0, true,

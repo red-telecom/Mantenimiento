@@ -61,4 +61,6 @@ update operacion_hitos set momento = now() where clave = 'copia';
 select pg_temp.igual('copia y prueba de correo', 'cumplido cumplido', pg_temp.estado('copia') || ' ' || pg_temp.estado('correo'));
 select pg_temp.igual('lo manual nunca se da por cumplido', '6 0', pg_temp.como(1, format(
   $q$select count(*) filter (where estado = 'manual') || ' ' || count(*) filter (where estado <> 'manual') from puesta_en_marcha(%L) where grupo = 'A comprobar a mano'$q$, pg_temp.u(10))));
+select cron.schedule('prueba_sin_ejecutar', '0 0 1 1 *', 'select 1');
+select pg_temp.igual('una tarea que nunca ha ejecutado no consta como correcta', 'pendiente', pg_temp.estado('tareas'));
 rollback;

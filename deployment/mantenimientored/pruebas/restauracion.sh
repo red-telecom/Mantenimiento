@@ -39,6 +39,8 @@ volcado() { docker compose exec -T db pg_dump -U supabase_admin -d postgres -Fc 
 sql -c "update public.tasks set title = title || '.'"
 alterar volcado
 debe_fallar "un solo texto cambiado con el mismo número de filas" 'base restaurada no coincide'
+# El volcado rehecho ya difiere en operacion_hitos (se anota tras la instantánea): tiene que salir la tabla cambiada.
+grep -q '^> tabla public\.tasks|' /tmp/negativo.log || { echo 'FALLO: no señala el texto cambiado'; exit 1; }
 sql -c "update public.tasks set title = rtrim(title, '.')"
 
 "$RAIZ/copia.sh"

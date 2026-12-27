@@ -56,8 +56,8 @@ read -rp 'Dirección remitente: ' remitente
 read -rp 'Correo que recibe los avisos de fallo: ' avisos
 [[ $host =~ ^[A-Za-z0-9.-]+$ && $puerto =~ ^[0-9]+$ && $remitente == *@*.* && $avisos == *@*.* ]] || { echo 'Servidor, puerto o remitente no válidos' >&2; exit 1; }
 [[ $usuario$clave$remitente$avisos != *\'* ]] || { echo "No se admite la comilla simple (')" >&2; exit 1; }
+# Con otros datos, la prueba anterior ya no vale. Se borra antes: si algo falla después, no queda dada por buena.
+docker compose exec -T db psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres -c "delete from public.operacion_hitos where clave = 'correo_prueba'" < /dev/null
 poner SMTP_HOST "$host"; poner SMTP_PORT "$puerto"; poner SMTP_USER "$usuario"; poner SMTP_PASS "$clave"; poner SMTP_ADMIN_EMAIL "$remitente"; poner CORREO_AVISOS "$avisos"
 docker compose up -d --wait auth functions
-# Con otros datos, la prueba anterior ya no vale.
-docker compose exec -T db psql -X -q -U postgres -d postgres -c "delete from public.operacion_hitos where clave = 'correo_prueba'" < /dev/null || true
 echo 'Configurado. Prueba: sudo ./correo.sh --probar tu@correo'
