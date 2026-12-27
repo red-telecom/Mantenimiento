@@ -384,19 +384,14 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
         },
       ),
       floatingActionButton: _filter != ConversationFilter.archived
-          ? Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom + 78,
-              ),
-              child: FloatingActionButton(
-                onPressed: () {
-                  context.push('/messages/new');
-                },
-                tooltip: 'Mensaje nuevo',
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                foregroundColor: Colors.white,
-                child: const Icon(Icons.edit_outlined),
-              ),
+          ? FloatingActionButton(
+              onPressed: () {
+                context.push('/messages/new');
+              },
+              tooltip: 'Mensaje nuevo',
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Colors.white,
+              child: const Icon(Icons.edit_outlined),
             )
           : null,
     );

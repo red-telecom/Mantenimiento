@@ -13,6 +13,7 @@ import '../../utils/project_terminology.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
 import '../../utils/etiquetas.dart';
+import 'configuracion_comun.dart' show TituloPantalla;
 
 class AutomationRulesScreen extends StatefulWidget {
   const AutomationRulesScreen({super.key});
@@ -1195,7 +1196,7 @@ class _AutomationRulesScreenState extends State<AutomationRulesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reglas de automatización'),
+        title: const TituloPantalla('Reglas de automatización'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),

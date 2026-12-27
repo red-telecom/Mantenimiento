@@ -288,7 +288,7 @@ class _PreventivoScreenState extends State<PreventivoScreen> {
         length: 2,
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('Mantenimiento preventivo'),
+            title: const TituloPantalla('Mantenimiento preventivo'),
             actions: [
               IconButton(
                   tooltip: 'Actualizar',

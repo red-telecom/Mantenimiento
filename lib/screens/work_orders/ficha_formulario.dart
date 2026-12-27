@@ -93,6 +93,8 @@ Future<void> rellenarFicha(
   required Future<void> Function(Fila datos) guardar,
   required Future<String> Function(Uint8List) foto,
   required Future<void> Function() luego,
+  // En campo, para rescatar la foto si Android cierra la aplicación con la cámara abierta.
+  Future<XFile?> Function(Future<XFile?> Function())? camara,
   // Corrección de oficina (MR-034): se entrega siempre y pide el motivo.
   bool corrige = false,
 }) async {
@@ -110,8 +112,9 @@ Future<void> rellenarFicha(
       String clave, ImageSource origen, StateSetter refrescar) async {
     avisoFoto = null;
     try {
-      final x = await ImagePicker()
+      Future<XFile?> tomar() => ImagePicker()
           .pickImage(source: origen, maxWidth: 2048, imageQuality: 75);
+      final x = await (camara == null ? tomar() : camara(tomar));
       if (x == null) return;
       final id = await foto(await x.readAsBytes());
       respuestas[clave] = [...(respuestas[clave] as List? ?? const []), id];

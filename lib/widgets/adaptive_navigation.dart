@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'common/confirmar_salida.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../config/build_info.dart';
@@ -239,6 +240,7 @@ Future<void> _handleProfileMenuSelection(
       context.go('/onboarding?newWorkspace=true');
       break;
     case 'logout':
+      if (!context.mounted || !await confirmarSalida(context)) return;
       await authProvider.signOut();
       if (context.mounted) {
         context.pushReplacement('/login');
@@ -316,14 +318,10 @@ class AdaptiveNavigation extends StatelessWidget {
         break;
       case 15:
         // Logout
-        print('DEBUG: Logout clicked - calling signOut');
+        if (!await confirmarSalida(context) || !context.mounted) return;
         await context.read<AuthProvider>().signOut();
-        print('DEBUG: signOut completed, navigating to login');
         if (context.mounted) {
           context.pushReplacement('/login');
-          print('DEBUG: Navigation to login called');
-        } else {
-          print('DEBUG: Context not mounted!');
         }
         break;
       case 16:
@@ -533,7 +531,15 @@ class _DesktopScaffoldState extends State<_DesktopScaffold> {
                         },
                       );
                     },
-                    child: widget.child,
+                    // Hueco para la pestaña de ayuda, que si no tapa el borde de las filas.
+                    child: ListenableBuilder(
+                      listenable: AyudaFlotante.instancia,
+                      builder: (context, _) => Padding(
+                        padding: EdgeInsets.only(
+                            right: AyudaFlotante.instancia.visible ? 32 : 0),
+                        child: widget.child,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -1531,7 +1537,19 @@ class _MobileScaffoldState extends State<_MobileScaffold>
                             ),
                           ),
                         ),
-                        Expanded(child: widget.child),
+                        Expanded(
+                          // Los botones flotantes de cada pantalla miran este margen:
+                          // sin él quedan escondidos detrás de la barra inferior.
+                          child: Builder(builder: (context) {
+                            final medios = MediaQuery.of(context);
+                            return MediaQuery(
+                              data: medios.copyWith(
+                                  viewPadding: medios.viewPadding
+                                      .copyWith(bottom: medios.padding.bottom)),
+                              child: widget.child,
+                            );
+                          }),
+                        ),
                       ],
                     ),
                     if (_showQuickAdd)
@@ -2517,6 +2535,7 @@ class _MobileScaffoldState extends State<_MobileScaffold>
         destinationIndex: 15,
         onTap: () async {
           _dismiss();
+          if (!await confirmarSalida(context)) return;
           await authProvider.signOut();
           if (context.mounted) {
             context.pushReplacement('/login');
@@ -2670,6 +2689,10 @@ class _NavItemShell extends StatelessWidget {
   final IconData icon;
   final String label;
 
+  Widget _sinPartir(Widget texto) => label.contains(' ')
+      ? texto
+      : FittedBox(fit: BoxFit.scaleDown, child: texto);
+
   @override
   Widget build(BuildContext context) {
     final color = isSelected ? AppColors.secondary : AppColors.sidebarText;
@@ -2683,14 +2706,16 @@ class _NavItemShell extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 22),
             const SizedBox(height: 4),
-            Text(
+            // Una sola palabra se encoge antes que partirse («Proyecto s» a 320).
+            _sinPartir(Text(
               label,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 10,
                 color: color,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
               ),
-            ),
+            )),
           ],
         ),
       ),

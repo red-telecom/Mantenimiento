@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/vendor.dart';
 import '../../models/customer_type_config.dart';
+import '../settings/configuracion_comun.dart' show memoriaDeLista;
 import '../../theme/theme.dart';
 import '../../services/service_locator.dart';
 import '../../providers/auth_provider.dart' as app_auth;
@@ -43,6 +44,7 @@ class _VendorListScreenState extends State<VendorListScreen>
   static const _savedViewsPrefKey = 'saved_vendor_views';
   final _vendorService = ServiceLocator.vendorService;
   String _searchQuery = '';
+  late final Map<String, Object?> _memoria;
   VendorViewType _viewType = VendorViewType.card;
   VendorRecordFilter _recordFilter = VendorRecordFilter.active;
   String? _categoryFilter;
@@ -96,6 +98,15 @@ class _VendorListScreenState extends State<VendorListScreen>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
     _pulseController.repeat(reverse: true);
+    final persona = context.read<app_auth.AuthProvider>().appUser;
+    _memoria = memoriaDeLista(
+        'contratas', persona?.id, persona?.currentWorkspaceId);
+    _searchQuery = _memoria['busqueda'] as String? ?? '';
+    _typeFilter = _memoria['tipo'] as String?;
+    _categoryFilter = _memoria['categoria'] as String?;
+    _preferredOnly = _memoria['preferidas'] == true;
+    _recordFilter = _memoria['registro'] as VendorRecordFilter? ??
+        VendorRecordFilter.active;
     _loadViewPreference();
     _loadSavedViews();
     _loadVendorTypeConfigs();
@@ -103,6 +114,13 @@ class _VendorListScreenState extends State<VendorListScreen>
 
   @override
   void dispose() {
+    _memoria.addAll({
+      'busqueda': _searchQuery,
+      'tipo': _typeFilter,
+      'categoria': _categoryFilter,
+      'preferidas': _preferredOnly,
+      'registro': _recordFilter,
+    });
     _vendorTypeSub?.cancel();
     _vendorCatSub?.cancel();
     _pulseController.dispose();

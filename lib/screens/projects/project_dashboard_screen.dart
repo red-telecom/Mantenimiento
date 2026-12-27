@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/common/confirmar_salida.dart';
 import '../../utils/user_facing_error.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -60,8 +61,8 @@ class _ProjectDashboardScreenState extends State<ProjectDashboardScreen> {
                 ),
                 const SizedBox(height: 16),
                 TextButton(
-                  onPressed: () {
-                    authProvider.signOut();
+                  onPressed: () async {
+                    if (await confirmarSalida(context)) authProvider.signOut();
                   },
                   child: const Text('Cerrar sesión'),
                 ),

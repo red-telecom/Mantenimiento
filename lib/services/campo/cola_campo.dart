@@ -4,11 +4,13 @@ import 'dart:typed_data';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../models/work_order.dart';
+import '../../utils/app_logger.dart';
 import '../supabase/ficha_service.dart';
 import '../supabase/incidencia_service.dart';
 import '../supabase/preventivo_service.dart';
@@ -178,14 +180,31 @@ List<String> detalleDeOperacion(Fila op, Fila? orden) {
   return const [];
 }
 
+/// Lo que hay ahora en el servidor frente a un cambio rechazado. [devuelta] es el motivo si la oficina devolvió la ficha.
+typedef Conflicto = ({Object? visto, List<String> detalle, String? devuelta});
+
+/// El punto o la ficha que escribe [op]; nulo en lo demás.
+String? _blanco(Fila op) {
+  final datos = op['datos'] as Map;
+  final id = datos['ficha'] ?? datos['punto'];
+  return id == null ? null : '${op['orden']}/$id';
+}
+
 /// Órdenes guardadas en el dispositivo y cambios por enviar (MR-041).
 ///
 /// Todo cambio se guarda antes de intentar enviarlo y solo se quita cuando el servidor lo confirma. Repetir un envío es inocuo.
 class ColaCampo extends ChangeNotifier {
-  ColaCampo(this._servidor, {DateTime Function()? ahora})
+  ColaCampo(this._servidor, {DateTime Function()? ahora, this.fotoPerdida})
       : _ahora = ahora ?? DateTime.now;
 
-  static final instance = ColaCampo(_Supabase());
+  static final instance =
+      ColaCampo(_Supabase(), fotoPerdida: _fotoPerdidaDeAndroid);
+
+  /// Android puede cerrar la aplicación mientras la cámara está abierta; esto pide la foto que quedó.
+  final Future<XFile?> Function()? fotoPerdida;
+
+  /// Número de la orden en la que se ha guardado una foto rescatada así.
+  String? fotoRecuperada;
 
   final ServidorCampo _servidor;
   final DateTime Function() _ahora;
@@ -258,8 +277,119 @@ class ColaCampo extends ChangeNotifier {
         if (pendientes > 0) sincronizar();
       });
       _red = _cambiosDeRed().listen((_) => sincronizar());
+      // Aparte: anotar espera a que termine este cambio de persona.
+      unawaited(recuperarFoto().catchError((Object e) {
+        AppLogger.warning('No se ha podido recuperar la foto: $e');
+      }));
     }
     notifyListeners();
+  }
+
+  String _llaveCamara(String usuario) => 'campo_camara:$usuario';
+
+  /// Apunta para qué orden se abre la cámara, por si la aplicación no sigue viva al volver.
+  Future<T> conCamara<T>(String orden, Future<T> Function() tomar) async {
+    final usuario = _usuario;
+    if (usuario == null) return tomar();
+    final datos = await SharedPreferences.getInstance();
+    await datos.setString(_llaveCamara(usuario), orden);
+    try {
+      return await tomar();
+    } finally {
+      await datos.remove(_llaveCamara(usuario));
+    }
+  }
+
+  Future<void> recuperarFoto() async {
+    await _listo;
+    final usuario = _usuario;
+    if (usuario == null || fotoPerdida == null) return;
+    final datos = await SharedPreferences.getInstance();
+    final camara = datos.getString(_llaveCamara(usuario));
+    final rescate = 'campo_foto:$usuario';
+    if (camara != null) {
+      // Android entrega la foto perdida una sola vez: se apunta dónde está antes de intentar guardarla.
+      final foto = await fotoPerdida!();
+      if (foto != null) await datos.setString(rescate, '$camara\n${foto.path}');
+      await datos.remove(_llaveCamara(usuario));
+    }
+    final pendiente = datos.getString(rescate);
+    if (pendiente == null) return;
+    final [orden, ruta] = pendiente.split('\n');
+    final foto = await XFile(ruta).readAsBytes();
+    if (_usuario != usuario) return;
+    // Si no se puede guardar, sigue apuntada y se reintenta al volver a abrir.
+    await anotar(orden, 'foto', const {}, foto: foto);
+    await datos.remove(rescate);
+    fotoRecuperada = _ordenes
+            .where((o) => o['id'] == orden)
+            .firstOrNull?['number'] as String? ??
+        'que tenías abierta';
+    notifyListeners();
+  }
+
+  /// Si [op] se rechazó porque otra persona cambió el mismo punto o la misma ficha: lo que hay ahora en el
+  /// servidor. Nulo si volver a enviarlo por encima no tiene sentido.
+  Conflicto? conflicto(Fila op) {
+    if (op['error'] == null || op['superada'] == true) return null;
+    final orden = _ordenes.where((o) => o['id'] == op['orden']).firstOrNull;
+    if (orden == null) return null;
+    final datos = op['datos'] as Map;
+    Object? visto;
+    String? devuelta;
+    Fila suyo;
+    if (op['tipo'] == 'punto') {
+      final visita = visitaDe(orden);
+      final p = visita == null
+          ? null
+          : hijas(visita, 'visita_puntos')
+              .where((p) => p['id'] == datos['punto'])
+              .firstOrNull;
+      if (p?['resultado'] == null) return null;
+      visto = p!['respondido_en'];
+      suyo = {
+        'punto': datos['punto'],
+        'resultado': p['resultado'],
+        'observacion': p['observacion'],
+      };
+    } else if (op['tipo'] == 'ficha') {
+      final f = hijas(orden, 'orden_fichas')
+          .where((f) => f['id'] == datos['ficha'])
+          .firstOrNull;
+      if (f == null || f['estado'] == 'entregada') return null;
+      visto = f['guardada_en'];
+      devuelta = f['motivo_devolucion'] as String?;
+      suyo = {'ficha': datos['ficha'], 'respuestas': f['respuestas']};
+    } else {
+      return null;
+    }
+    if (visto == null || visto == datos['visto']) return null;
+    return (
+      visto: visto,
+      detalle: detalleDeOperacion({'tipo': op['tipo'], 'datos': suyo}, orden),
+      devuelta: devuelta,
+    );
+  }
+
+  /// Envía lo de aquí por encima de [visto], que es lo que se le enseñó a la persona: si ha vuelto a cambiar,
+  /// se rechaza otra vez. Sobre una ficha devuelta por la oficina solo se guarda borrador, sin volver a entregar.
+  Future<void> imponer(String clave, Conflicto visto) async {
+    _operaciones = [
+      for (final o in _operaciones)
+        o['clave'] == clave && o['superada'] != true
+            ? ({
+                ...o,
+                'datos': {
+                  ...o['datos'] as Map,
+                  'visto': visto.visto,
+                  if (visto.devuelta != null) 'entregar': false,
+                }
+              }..remove('error'))
+            : o
+    ];
+    await _guardar(_usuario!);
+    notifyListeners();
+    await sincronizar();
   }
 
   Stream<Object> _cambiosDeRed() =>
@@ -408,6 +538,15 @@ class ColaCampo extends ChangeNotifier {
             for (final o in _ordenes)
               o['id'] == op['orden'] ? conOperacion(o, op) : o
           ];
+          // Lo rechazado antes sobre el mismo punto o ficha ya no puede pisar esto. Se conserva para verlo.
+          final blanco = _blanco(op);
+          final hasta = _operaciones.indexWhere((o) => o['clave'] == clave);
+          _operaciones = [
+            for (final (i, o) in _operaciones.indexed)
+              i < hasta && blanco != null && o['error'] != null && _blanco(o) == blanco
+                  ? {...o, 'superada': true}
+                  : o
+          ];
           await _quitar(clave);
         } catch (e) {
           if (_usuario != usuario) return;
@@ -436,6 +575,12 @@ class ColaCampo extends ChangeNotifier {
       error = conectado ? e : null;
     }
   }
+}
+
+Future<XFile?> _fotoPerdidaDeAndroid() async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+  final perdida = await ImagePicker().retrieveLostData();
+  return perdida.isEmpty ? null : perdida.file;
 }
 
 class _Supabase implements ServidorCampo {

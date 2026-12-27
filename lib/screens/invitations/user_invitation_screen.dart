@@ -14,6 +14,7 @@ import '../../utils/app_logger.dart';
 import '../../utils/app_config.dart';
 
 import 'package:taskfleet_ops/widgets/forms/stacked_field.dart';
+import '../settings/configuracion_comun.dart' show TituloPantalla;
 
 class UserInvitationScreen extends StatefulWidget {
   final String workspaceId;
@@ -336,7 +337,7 @@ class _UserInvitationScreenState extends State<UserInvitationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Invitar a un miembro del equipo')),
+      appBar: AppBar(title: const TituloPantalla('Invitar a un miembro del equipo')),
       body: Column(
         children: [
           // Invitation Form

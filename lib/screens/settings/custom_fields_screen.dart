@@ -11,6 +11,7 @@ import '../../theme/theme.dart';
 import '../../utils/project_terminology.dart';
 import '../../widgets/common/list_skeleton.dart';
 import '../../widgets/forms/form_field_preview.dart';
+import 'configuracion_comun.dart' show TituloPantalla;
 
 /// Workspace settings screen for managing custom fields.
 ///
@@ -62,7 +63,7 @@ class _CustomFieldsScreenState extends State<CustomFieldsScreen> {
               tooltip: 'Volver a los ajustes del espacio de trabajo',
               onPressed: () => context.pop(),
             ),
-            title: const Text('Campos personalizados'),
+            title: const TituloPantalla('Campos personalizados'),
             bottom: TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
@@ -399,12 +400,14 @@ class _HeroHeader extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    'Campos personalizados de $singularTerminology',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                  Expanded(
+                    child: Text(
+                      'Campos personalizados de $singularTerminology',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                 ],

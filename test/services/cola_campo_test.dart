@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -18,6 +20,8 @@ class ServidorFalso implements ServidorCampo {
   bool pierdeRespuesta = false;
   String estado = 'issued';
   final empresas = <String>[];
+  Map<String, Object?> otro = {}; // lo que otra persona dejó en el punto
+  Map<String, Object?> otraFicha = {};
 
   @override
   Future<List<Map<String, dynamic>>> ordenes(String empresa, String usuario) async {
@@ -33,11 +37,11 @@ class ServidorFalso implements ServidorCampo {
           {'estado': 'pendiente'}
         ],
         'orden_fichas': [
-          {'id': 'f1', 'obligatoria': true, 'estado': 'borrador', 'respuestas': {}}
+          {'id': 'f1', 'obligatoria': true, 'estado': 'borrador', 'respuestas': {}, ...otraFicha}
         ],
         'visitas_preventivas': {
           'visita_puntos': [
-            {'id': 'p1', 'resultado': null}
+            {'id': 'p1', 'resultado': null, ...otro}
           ]
         },
       }
@@ -58,6 +62,14 @@ class ServidorFalso implements ServidorCampo {
       throw TimeoutException('se perdió la respuesta');
     }
   }
+}
+
+class CarpetaFalsa extends PathProviderPlatform {
+  CarpetaFalsa(this.ruta);
+  final String ruta;
+
+  @override
+  Future<String?> getApplicationSupportPath() async => ruta;
 }
 
 /// El primer guardado en el dispositivo tarda y falla.
@@ -269,5 +281,108 @@ void main() {
       ]
     }, {'tipo': 'punto', 'datos': {'punto': 'p1', 'resultado': 'bien', 'observacion': null}});
     expect((visitaDe(o)!['visita_puntos'] as List).single['resultado'], 'bien');
+  });
+  test('un conflicto se resuelve viendo lo del servidor y enviando lo propio por encima', () async {
+    final c = await abre();
+    await c.sincronizar(empresa: 'e');
+    servidor.otro = {'resultado': 'anomalia', 'observacion': 'rota', 'respondido_en': 't2'};
+    servidor.rechazos['punto'] = '23514';
+    await c.anotar('o1', 'punto', {'punto': 'p1', 'resultado': 'bien', 'observacion': null, 'visto': null});
+    await c.sincronizar();
+    final op = c.operaciones.single;
+    expect(c.conflicto(op)!.detalle, ['Anomalía', 'rota']);
+    servidor.rechazos.clear();
+    final visto = c.conflicto(op)!;
+    // Vuelve a cambiar mientras se confirma: se envía sobre lo que se enseñó, no sobre lo último.
+    servidor.otro = {...servidor.otro, 'respondido_en': 't3'};
+    await c.sincronizar();
+    await c.imponer(op['clave'] as String, visto);
+    await c.sincronizar();
+    expect(c.pendientes, 0);
+    expect((servidor.aplicadas[op['clave']]!['datos'] as Map)['visto'], 't2');
+  });
+
+  test('un rechazo sin cambio ajeno no ofrece sobrescribir', () async {
+    final c = await abre();
+    await c.sincronizar(empresa: 'e');
+    servidor.rechazos['punto'] = '23514';
+    servidor.rechazos['nota'] = '23514';
+    await c.anotar('o1', 'punto', {'punto': 'p1', 'resultado': 'bien', 'observacion': null, 'visto': null});
+    await c.anotar('o1', 'nota', {'texto': 'x'});
+    await c.sincronizar();
+    await c.sincronizar();
+    expect([for (final o in c.operaciones) c.conflicto(o)], [null, null]);
+  });
+
+  Map<String, dynamic> ficha(String valor) =>
+      {'ficha': 'f1', 'respuestas': {'x': valor}, 'entregar': true, 'visto': 't1'};
+
+  test('sobre una ficha devuelta se enseña el motivo y lo propio va como borrador', () async {
+    final c = await abre();
+    await c.sincronizar(empresa: 'e');
+    servidor.otraFicha = {'guardada_en': 't2', 'motivo_devolucion': 'Falta la medida'};
+    servidor.rechazos['ficha'] = '23514';
+    final clave = await c.anotar('o1', 'ficha', ficha('viejo'));
+    await c.sincronizar();
+    final visto = c.conflicto(c.operaciones.single)!;
+    expect(visto.devuelta, 'Falta la medida');
+    servidor.rechazos.clear();
+    await c.imponer(clave, visto);
+    await c.sincronizar();
+    expect((servidor.aplicadas[clave]!['datos'] as Map)['entregar'], isFalse);
+  });
+
+  test('tras imponer el cambio reciente, el anterior de la misma ficha ya no puede pisarlo', () async {
+    final c = await abre();
+    await c.sincronizar(empresa: 'e');
+    servidor.otraFicha = {'guardada_en': 't2'};
+    servidor.rechazos['ficha'] = '23514';
+    final viejo = await c.anotar('o1', 'ficha', ficha('viejo'));
+    final nuevo = await c.anotar('o1', 'ficha', ficha('nuevo'));
+    await c.sincronizar();
+    await c.sincronizar();
+    final visto = c.conflicto(c.operaciones.last)!;
+    servidor.rechazos.clear();
+    await c.imponer(nuevo, visto);
+    await c.sincronizar();
+    final queda = c.operaciones.single;
+    expect(queda['clave'], viejo);
+    expect(queda['superada'], isTrue);
+    expect(c.conflicto(queda), isNull);
+    await c.imponer(viejo, visto);
+    await c.sincronizar();
+    expect(servidor.aplicadas.containsKey(viejo), isFalse);
+  });
+
+  test('la foto que quedó al cerrarse con la cámara abierta se guarda en su orden', () async {
+    final carpeta = Directory.systemTemp.createTempSync('campo');
+    addTearDown(() => carpeta.deleteSync(recursive: true));
+    PathProviderPlatform.instance = CarpetaFalsa(carpeta.path);
+    var c = await abre();
+    await c.sincronizar(empresa: 'e');
+    // La cámara no llega a volver: la aplicación se cierra.
+    unawaited(c.conCamara('o1', () => Completer<void>().future));
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    servidor.red = false;
+
+    final perdida = File('${carpeta.path}/perdida.jpg')..writeAsBytesSync([1, 2, 3]);
+    var veces = 0; // Android la entrega una sola vez
+    Future<XFile?> pide() async => veces++ == 0 ? XFile(perdida.path) : null;
+    // La primera vez no se puede guardar: donde iría la carpeta hay un fichero.
+    PathProviderPlatform.instance = CarpetaFalsa(perdida.path);
+    c = ColaCampo(servidor, ahora: () => ahora, fotoPerdida: pide);
+    await c.cambiarUsuario('ana');
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(c.operaciones, isEmpty);
+
+    PathProviderPlatform.instance = CarpetaFalsa(carpeta.path);
+    c = ColaCampo(servidor, ahora: () => ahora, fotoPerdida: pide);
+    await c.cambiarUsuario('ana'); // al volver a abrirse la pide sola
+    // Guardar la foto es disco de verdad: se espera a que termine, no un plazo fijo.
+    for (var i = 0; i < 500 && c.fotoRecuperada == null; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(c.operaciones.where((o) => o['tipo'] == 'foto').map((o) => o['orden']), ['o1']);
+    expect(c.fotoRecuperada, 'OT-1');
   });
 }

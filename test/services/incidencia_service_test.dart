@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:taskfleet_ops/services/supabase/incidencia_service.dart';
 
 void main() {
@@ -60,5 +61,40 @@ void main() {
     expect(pideMotivo('cerrada', 'en_curso'), isTrue);
     expect(pideMotivo('en_pausa', 'en_curso'), isFalse);
     expect(pideMotivo('restablecida', 'cerrada'), isFalse);
+  });
+  test('repetir un alta cuya respuesta se perdió no la duplica', () async {
+    var cambios = 0;
+    Future<void> alta(String? codigo, [String indice = 'incidencias_pkey']) =>
+        altaSinDuplicar(() async {
+          if (codigo != null) {
+            throw PostgrestException(
+                message: 'duplicate key value violates unique constraint "$indice"',
+                code: codigo);
+          }
+        }, () async => cambios++);
+    await alta(null);
+    expect(cambios, 0);
+    await alta('23505');
+    expect(cambios, 1);
+    await expectLater(alta('42501'), throwsA(isA<PostgrestException>()));
+    // Otra persona convirtió antes ese ticket: no se da por creada.
+    await expectLater(
+        alta('23505', 'incidencias_ticket'), throwsA(isA<PostgrestException>()));
+    expect(cambios, 1);
+  });
+
+  test('avisa si el plazo guardado se calculó con otros datos', () {
+    final guardada = {
+      'sla_estado': 'ok',
+      'zona_id': 'z',
+      'tipo_id': null,
+      'prioridad': 'normal',
+      'inicio_en': '2027-01-11T09:00:00+00:00',
+    };
+    final igual = {...guardada, 'inicio_en': '2027-01-11T09:00:00.000Z'};
+    expect(plazoDeOtrosDatos(guardada, igual), isFalse);
+    expect(plazoDeOtrosDatos(guardada, {...igual, 'prioridad': 'alta'}), isTrue);
+    expect(plazoDeOtrosDatos(guardada, {...igual, 'inicio_en': '2027-01-11T08:00:00Z'}), isTrue);
+    expect(plazoDeOtrosDatos({...guardada, 'sla_estado': 'sin_politica'}, {...igual, 'prioridad': 'alta'}), isFalse);
   });
 }

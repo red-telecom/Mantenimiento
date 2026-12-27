@@ -42,17 +42,37 @@ class _RedScreenState extends State<RedScreen> {
   Map<String, List<Fila>> _abiertas = {};
   String _busqueda = '';
   String? _tipo, _zona, _estado;
+  late final Map<String, Object?> _memoria;
 
   @override
   void initState() {
     super.initState();
-    final empresa = context.read<AuthProvider>().appUser?.currentWorkspaceId;
+    final persona = context.read<AuthProvider>().appUser;
+    final empresa = persona?.currentWorkspaceId;
+    _memoria = memoriaDeLista('red', persona?.id, empresa);
+    _busqueda = _memoria['busqueda'] as String? ?? '';
+    _tipo = _memoria['tipo'] as String?;
+    _zona = _memoria['zona'] as String?;
+    _estado = _memoria['estado'] as String?;
+    _soloIncidencias = _memoria['incidencias'] == true;
     if (empresa != null) {
       _servicio = RedService(empresa);
       _incidencias = IncidenciaService(empresa);
       _tablas = ZonaService(empresa);
       _cargar();
     }
+  }
+
+  @override
+  void dispose() {
+    _memoria.addAll({
+      'busqueda': _busqueda,
+      'tipo': _tipo,
+      'zona': _zona,
+      'estado': _estado,
+      'incidencias': _soloIncidencias,
+    });
+    super.dispose();
   }
 
   Future<void> _cargar() async {

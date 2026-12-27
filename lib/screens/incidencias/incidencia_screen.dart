@@ -415,9 +415,15 @@ class _IncidenciaScreenState extends State<IncidenciaScreen> {
     return Scaffold(
       appBar: AppBar(
         title:
-            Text(_i == null ? 'Incidencia' : 'Incidencia ${_i!['numero']}'),
+            TituloPantalla(_i == null ? 'Incidencia' : 'Incidencia ${_i!['numero']}'),
         actions: [
-          if (_informa && _i != null)
+          // En estrecho solo el icono: con el texto, «Incidencia» se partía.
+          if (_informa && _i != null && MediaQuery.sizeOf(context).width < 360)
+            IconButton(
+                tooltip: _redactando ? 'Redactando…' : 'Redactar informe',
+                icon: const Icon(Icons.auto_awesome_outlined),
+                onPressed: _redactando ? null : _redactar)
+          else if (_informa && _i != null)
             TextButton.icon(
                 icon: const Icon(Icons.auto_awesome_outlined),
                 label: Text(_redactando ? 'Redactando…' : 'Redactar informe'),

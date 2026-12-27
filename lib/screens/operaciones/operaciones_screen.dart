@@ -616,7 +616,7 @@ class _OperacionesScreenState extends State<OperacionesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          title: const Text('Centro de operaciones'),
+          title: const TituloPantalla('Centro de operaciones'),
           actions: [
             IconButton(
                 tooltip: 'Exportar las incidencias abiertas',

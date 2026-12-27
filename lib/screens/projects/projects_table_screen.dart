@@ -427,7 +427,8 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
         });
         _persistView();
       },
-      centerSlot: _buildProjectViewIcons(),
+      // A 320 los cinco iconos no caben junto al orden: se encogen en vez de montarse.
+      centerSlot: FittedBox(fit: BoxFit.scaleDown, child: _buildProjectViewIcons()),
       quickToggles: [_buildSortToggle()],
       filterCount: _activeFilterCount,
       onFilterTap: _showProjectFilterDialog,
@@ -503,15 +504,18 @@ class _ProjectsTableScreenState extends State<ProjectsTableScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.sort, size: 16, color: chrome.text),
-                const SizedBox(width: 6),
-                Text(
-                  _selectedSort.label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: chrome.textActive,
+                // En móviles estrechos el nombre del orden montaba sobre los iconos de vista.
+                if (MediaQuery.sizeOf(context).width >= 360) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    _selectedSort.label,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: chrome.textActive,
+                    ),
                   ),
-                ),
+                ],
                 Icon(Icons.arrow_drop_down, size: 18, color: chrome.text),
               ],
             ),

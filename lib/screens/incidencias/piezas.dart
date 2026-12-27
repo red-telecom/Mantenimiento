@@ -88,10 +88,13 @@ Future<void> editarIncidencia(
   var prioridad = i?['prioridad'] as String? ?? 'normal';
   var inicio = fechaDe(version?['recibida_en']) ?? DateTime.now();
   var id = i?['id'] as String?;
+  // Una por ventana: si se pierde la respuesta, volver a pulsar «Crear» no abre otra incidencia.
+  final clave = const Uuid().v4();
   final ia = IaService(servicio.empresa);
   final funciones = ia.disponibles().catchError((_) => <String>{});
-  String? propuesta;
+  String? propuesta, aviso;
   var clasificando = false;
+  final avisos = ScaffoldMessenger.of(context);
 
   /// La IA solo propone: la persona lo ve en el formulario y decide si lo guarda.
   Future<void> clasificar(BuildContext contexto, StateSetter refrescar) async {
@@ -194,17 +197,24 @@ Future<void> editarIncidencia(
         'afectacion': oNulo(afectacion),
       };
       if (i == null) {
-        id = await servicio.crear({
+        aviso = await servicio.crear({
           ...datos,
           'inicio_en': inicio.toUtc().toIso8601String(),
           if (ticket != null) 'ticket_id': ticket['id'],
-        });
+        }, clave: clave);
+        id = clave;
       } else {
         await servicio.modificar(
             id!, {...datos, 'realidad_observada': oNulo(realidad)});
       }
       return null;
     },
-    luego: () => luego(id!),
+    luego: () async {
+      await luego(id!);
+      if (aviso != null) {
+        avisos.showSnackBar(SnackBar(
+            content: Text(aviso!), duration: const Duration(seconds: 15)));
+      }
+    },
   );
 }

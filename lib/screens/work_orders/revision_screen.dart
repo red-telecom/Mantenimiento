@@ -30,6 +30,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
   Object? _error;
   bool _cargada = false, _gestiona = false;
   String _estado = 'pendiente';
+  Map<String, Object?>? _memoria;
   List<Fila> _cola = const [];
   Fila? _o;
   late Catalogos _catalogos;
@@ -43,6 +44,9 @@ class _RevisionScreenState extends State<RevisionScreen> {
     final empresa = context.read<AuthProvider>().appUser?.currentWorkspaceId;
     if (empresa != null) {
       _servicio = RevisionService(empresa);
+      _memoria = memoriaDeLista('revision',
+          context.read<AuthProvider>().appUser?.id, empresa);
+      _estado = _memoria!['estado'] as String? ?? _estado;
       _cargar();
     }
   }
@@ -131,6 +135,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
                   onSelected: (_) {
                     setState(() {
                       _estado = e.key;
+                      _memoria?['estado'] = e.key;
                       _cargada = false;
                     });
                     _cargar();
@@ -403,7 +408,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
             onPressed: () => context.go(widget.orden == null
                 ? '/work-orders'
                 : '/work-orders/review')),
-        title: Text(widget.orden == null
+        title: TituloPantalla(widget.orden == null
             ? 'Revisión de oficina'
             : _o == null
                 ? 'Revisión'

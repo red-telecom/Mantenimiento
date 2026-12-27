@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../widgets/common/confirmar_salida.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -170,8 +171,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 16),
                 TextButton(
-                  onPressed: () {
-                    authProvider.signOut();
+                  onPressed: () async {
+                    if (await confirmarSalida(context)) authProvider.signOut();
                   },
                   child: const Text('Cerrar sesión'),
                 ),

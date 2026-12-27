@@ -89,11 +89,6 @@ class _FieldFormTemplateListScreenState
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/field-forms/new'),
-        icon: const Icon(Icons.add),
-        label: const Text('Plantilla nueva'),
-      ),
     );
   }
 

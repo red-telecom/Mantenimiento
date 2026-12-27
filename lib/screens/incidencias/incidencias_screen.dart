@@ -31,16 +31,27 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
   List<Fila> _apartados = [];
   String _busqueda = '';
   late Catalogos _catalogos;
+  late final Map<String, Object?> _memoria;
 
   @override
   void initState() {
     super.initState();
-    final empresa = context.read<AuthProvider>().appUser?.currentWorkspaceId;
+    final persona = context.read<AuthProvider>().appUser;
+    final empresa = persona?.currentWorkspaceId;
+    _memoria = memoriaDeLista('incidencias', persona?.id, empresa);
+    _busqueda = _memoria['busqueda'] as String? ?? '';
+    _terminadas = _memoria['terminadas'] == true;
     if (empresa != null) {
       _servicio = IncidenciaService(empresa);
       _tablas = ZonaService(empresa);
       _cargar();
     }
+  }
+
+  @override
+  void dispose() {
+    _memoria.addAll({'busqueda': _busqueda, 'terminadas': _terminadas});
+    super.dispose();
   }
 
   Future<void> _cargar() async {
@@ -242,6 +253,7 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
         ]));
     return DefaultTabController(
       length: 2,
+      initialIndex: _memoria['pestana'] as int? ?? 0,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Incidencias'),
@@ -251,7 +263,7 @@ class _IncidenciasScreenState extends State<IncidenciasScreen> {
                 icon: const Icon(Icons.refresh),
                 onPressed: _servicio == null ? null : _cargar),
           ],
-          bottom: TabBar(tabs: [
+          bottom: TabBar(onTap: (i) => _memoria['pestana'] = i, tabs: [
             const Tab(text: 'Incidencias'),
             Tab(text: porRevisar == 0 ? 'Tickets' : 'Tickets ($porRevisar)'),
           ]),

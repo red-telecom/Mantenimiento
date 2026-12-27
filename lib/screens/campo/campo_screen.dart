@@ -145,7 +145,9 @@ class _CampoScreenState extends State<CampoScreen> {
                         label: const Text('Enviar ahora'),
                         onPressed: _cola.enviando ? null : _actualizar),
                   ),
-                for (final o in _cola.operaciones)
+                for (final (o, otro) in [
+                  for (final o in _cola.operaciones) (o, _cola.conflicto(o))
+                ])
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(
@@ -165,20 +167,47 @@ class _CampoScreenState extends State<CampoScreen> {
                               .where((x) => x['id'] == o['orden'])
                               .firstOrNull),
                       if (o['error'] != null) o['error'],
+                      if (o['superada'] == true)
+                        'Ya has enviado una versión posterior: solo queda descartarlo.',
+                      if (otro?.devuelta != null)
+                        'La oficina la devolvió: ${otro!.devuelta}',
+                      if (otro != null)
+                        'Ahora en el servidor: ${otro.detalle.join(' · ')}',
                     ].join('\n')),
-                    trailing: PopupMenuButton<bool>(
+                    trailing: PopupMenuButton<String>(
                       tooltip: 'Opciones',
-                      onSelected: (reintentar) async {
+                      onSelected: (accion) async {
                         final clave = o['clave'] as String;
-                        if (reintentar) return _cola.reintentar(clave);
-                        if (await _confirma('Descartar el cambio',
+                        if (accion == 'reintentar') {
+                          return _cola.reintentar(clave);
+                        }
+                        if (accion == 'imponer') {
+                          if (await _confirma(
+                              'Usar lo que anotaste',
+                              [
+                                if (otro!.devuelta != null)
+                                  'La oficina devolvió la ficha: ${otro.devuelta}\nLo tuyo se guarda como borrador para que lo revises antes de entregar.',
+                                'Sustituye lo que hay ahora en el servidor:',
+                                ...otro.detalle,
+                              ].join('\n'),
+                              'Sustituir')) {
+                            await _cola.imponer(clave, otro);
+                          }
+                        } else if (await _confirma('Descartar el cambio',
                             'Se borra del teléfono sin enviarse.', 'Descartar')) {
                           await _cola.descartar(clave);
                         }
                       },
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(value: true, child: Text('Reintentar')),
-                        PopupMenuItem(value: false, child: Text('Descartar')),
+                      itemBuilder: (_) => [
+                        // Reintentar un conflicto volvería a chocar.
+                        if (otro != null)
+                          const PopupMenuItem(
+                              value: 'imponer', child: Text('Usar la mía'))
+                        else if (o['superada'] != true)
+                          const PopupMenuItem(
+                              value: 'reintentar', child: Text('Reintentar')),
+                        const PopupMenuItem(
+                            value: 'descartar', child: Text('Descartar')),
                       ],
                     ),
                   ),
@@ -236,6 +265,19 @@ class _CampoScreenState extends State<CampoScreen> {
       onRefresh: _actualizar,
       child: ListView(padding: _pie, children: [
         Card(margin: EdgeInsets.zero, child: _situacion()),
+        if (_cola.fotoRecuperada != null)
+          Semantics(
+            liveRegion: true,
+            child: ListTile(
+              leading: const Icon(Icons.photo_camera_back_outlined),
+              title: Text(
+                  'Se ha recuperado una foto y está en la orden ${_cola.fotoRecuperada}. Si era de una ficha, vuelve a añadirla en la ficha.'),
+              trailing: IconButton(
+                  tooltip: 'Entendido',
+                  icon: const Icon(Icons.close),
+                  onPressed: () => setState(() => _cola.fotoRecuperada = null)),
+            ),
+          ),
         if (_cola.caducada)
           const Padding(
               padding: EdgeInsets.all(24),
@@ -466,6 +508,7 @@ class _CampoScreenState extends State<CampoScreen> {
                 : () => rellenarFicha(context, f,
                     guardar: (datos) => _cola.anotar(id, 'ficha', datos),
                     foto: (b) => _cola.anotar(id, 'foto', const {}, foto: b),
+                    camara: (tomar) => _cola.conCamara(id, tomar),
                     luego: () async {}),
           ),
       ],
@@ -510,8 +553,10 @@ class _CampoScreenState extends State<CampoScreen> {
 
   Future<void> _foto(String orden, ImageSource origen) async {
     await aplicarCambio(context, () async {
-      final f = await ImagePicker()
-          .pickImage(source: origen, maxWidth: 2048, imageQuality: 75);
+      final f = await _cola.conCamara(
+          orden,
+          () => ImagePicker()
+              .pickImage(source: origen, maxWidth: 2048, imageQuality: 75));
       if (f == null) return;
       await _cola.anotar(orden, 'foto', const {}, foto: await f.readAsBytes());
       if (kIsWeb && mounted) {
