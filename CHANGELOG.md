@@ -279,3 +279,5 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - **UX (PR 131, MR-041, MR-046):** altas repetidas sin duplicar, conflictos sin cobertura resolubles, foto de cámara recuperada, aviso al cerrar sesión, búsqueda y filtros conservados, buscador de órdenes, ajustes de móvil a 320 px y Comunicaciones. Detalle en [docs/UX_AUDITORIA.md](docs/UX_AUDITORIA.md).
 
 **Verificación:** CI de cada PR con datos sintéticos y revisión independiente de las PR 128, 129 y 131. Veredicto de diseño: pendiente de validación (teléfono real, lector de pantalla, zoom 200 % y volumen real).
+
+**Despliegue (27/12/2026):** `1e2c527` en el VPS definitivo, autorizado por el propietario (PR 127 en `8825c14` y el resto después). Copia cifrada y restauración verificada antes y después, 4 migraciones en total y `comprobar.sh` con 0 fallos. Sin recorridos con sesión en el servidor. El centro de puesta en marcha marca como pendientes las personas, zonas, plazos, plantilla de parte, almacén, material, partidas, red, canales y correo saliente.
