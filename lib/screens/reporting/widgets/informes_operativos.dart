@@ -102,7 +102,7 @@ class _InformesOperativosState extends State<InformesOperativos> {
 
   /// Adónde lleva cada fila.
   String? _origen(Fila f) => f['orden_id'] != null
-      ? '/work-orders/${f['orden_id']}'
+      ? '/work-orders/${_cual == 'partidas' ? 'review/' : ''}${f['orden_id']}'
       : _cual == 'saldos' || _cual == 'materiales'
           ? '/inventory?tab=delivered'
           : null;
@@ -152,7 +152,8 @@ class _InformesOperativosState extends State<InformesOperativos> {
                 {null: 'Todas', ..._catalogos!.contratas},
                 (v) => _elegir(() => _contrata = v)),
           if (_catalogos != null &&
-              const {'trabajos', 'materiales', 'calidad'}.contains(_cual))
+              const {'trabajos', 'materiales', 'calidad', 'partidas'}
+                  .contains(_cual))
             _filtro(
                 'Zona',
                 _zona,
@@ -176,6 +177,9 @@ class _InformesOperativosState extends State<InformesOperativos> {
         ],
         if (tabla != null && !_cargando) ...[
           const SizedBox(height: AppSpacing.sm),
+          if (_cual == 'partidas')
+            const Text(
+                'Sirve para revisar y conciliar; no es el fichero que se envía al destinatario.'),
           if (_filas!.isEmpty)
             const Text('No hay nada con esos filtros.')
           else ...[

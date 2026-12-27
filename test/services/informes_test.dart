@@ -18,6 +18,7 @@ void main() {
       },
       'saldos': {'articulo': 'Cable', 'saldo': 30, 'vendor_id': 'v'},
       'calidad': {'orden': 'OT-1', 'problema': 'Falta algo'},
+      'partidas': {'orden': 'OT-1', 'seccion': 'sin_anotar'},
       'auditoria': {
         'momento': '2026-01-02T03:04:00',
         'objeto': 'zonas',
