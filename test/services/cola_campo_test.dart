@@ -179,6 +179,8 @@ void main() {
     expect(motivoDeRechazo(const SocketException('x')), isNull);
     expect(motivoDeRechazo(const PostgrestException(message: 'JWT expired', code: 'PGRST301')), isNull);
     expect(motivoDeRechazo(const PostgrestException(message: 'Bad gateway', code: '502')), isNull);
+    // Base caída: PostgREST puede responder 400 con código y mensaje vacíos.
+    expect(motivoDeRechazo(const PostgrestException(message: '', code: '')), isNull);
     expect(motivoDeRechazo(const PostgrestException(message: 'x', code: '42501')), contains('a tu cargo'));
     expect(motivoDeRechazo(const PostgrestException(message: 'violates check', code: '23514')), 'El servidor no admite este cambio.');
   });

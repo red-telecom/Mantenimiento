@@ -192,8 +192,11 @@ colgada.stdin.write(`begin;\n${como("tecnico1", `select material_consumir('${E}'
 await hasta("la operación sin confirmar", () => sql("select count(*) from pg_stat_activity where application_name = 'cortada' and state = 'idle in transaction'") === "1");
 docker("kill", "db");
 colgada.kill();
-r = await envia(t1, sinRed);
-assert.ok(r.estado >= 500, `sin base no se acepta nada: ${r.estado} ${JSON.stringify(r.datos)}`);
+// PostgREST suele dar 503, pero a veces 400 sin código en la primera petición sobre una conexión ya muerta. Lo que importa:
+// que no se acepte y que la respuesta no sea de las que la cola de campo da por rechazo definitivo (motivoDeRechazo).
+const caida = await envia(t1, sinRed);
+assert.ok(caida.estado >= 400, `sin base no se acepta nada: ${JSON.stringify(caida)}`);
+assert.doesNotMatch(caida.datos?.code ?? "", /^(23514|P0001|42501|22P02|23502|23503|22007)$/, `la caída no es un rechazo: ${JSON.stringify(caida)}`);
 async function levantado() {
   await hasta("la API", async () => (await pide(coordina, "/rest/v1/workspaces?select=id", { metodo: "GET" })).estado === 200, 120);
   await hasta("el inicio de sesión", async () => Boolean(await P.oficina.sesion()), 60);
