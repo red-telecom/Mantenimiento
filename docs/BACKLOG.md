@@ -326,6 +326,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 ### MR-029 — Recepción del parte de ejecución de contrata
 
 - [ ] **P0 · En curso: parte interno desarrollado; importador bloqueado por las muestras** · Dependencias: MR-003, MR-026, MR-027, MR-010 · Función propuesta: Backend/Oficina. · [Issue 67](https://github.com/red-telecom/Mantenimiento/issues/67)
+- **Estado 27/12/2026:** 27/12/2026, PR 128: las partidas declaradas se anotan a mano en la revisión de oficina. El importador sigue bloqueado por las muestras.
 - **Trabajo:** Importar fichero según esquema validado; conservar original, datos ejecutados y relación ticket/OT; partes/actuaciones múltiples, validación de filas, versiones de rectificación.
 - **Candidato de reutilización / diseño:** FieldFormService, DocumentService, WorkOrder items; importador nuevo según formato.
 - **Aceptación y pruebas:** Fixtures Q-002: normal, rectificado, campos inválidos, ID incorrecto; error por fila, no duplicación ni pérdida, registro de revisión.
@@ -344,6 +345,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 ### MR-031 — Consumos, devoluciones y conciliación por trabajo
 
 - [ ] **P0 · En curso: desarrollo principal terminado** · Dependencias: MR-028, MR-029 · Función propuesta: Backend/Almacén/QA. · [Issue 69](https://github.com/red-telecom/Mantenimiento/issues/69)
+- **Estado 27/12/2026:** PR 128: el material se ve junto a las partidas, sin convertirlo en ellas (no hay equivalencia artículo-partida).
 - **Trabajo:** Vincular líneas de parte a movimientos transaccionales y origen Fibraport/contrata, unidades/series cuando proceda; reservas/ajustes autorizados, conciliación y reversión de rectificación.
 - **Candidato de reutilización / diseño:** RPC de inventario y movimientos heredados.
 - **Aceptación y pruebas:** Entrega menos consumo/devolución = saldo; importación/reintento no duplica; rectificación compensatoria conserva historial; pruebas concurrentes.
@@ -362,6 +364,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 ### MR-033 — Motor de mapeo de partidas y desgloses versionado
 
 - [ ] **P0 · Desarrollo terminado; faltan muestras** · Dependencias: MR-032, MR-029, MR-003 · Función propuesta: Backend/Oficina. · [Issue 71](https://github.com/red-telecom/Mantenimiento/issues/71)
+- **Estado 27/12/2026:** PR 128: mapeo conectado con la orden terminada; la propuesta se guarda por versión. Faltan reglas y casos reales.
 - **Trabajo:** Reglas 1:1, 1:N, N:1 y condicionales; unidad/cantidad/factor o regla aprobada; conservar origen, regla/versión, destino, excepciones no mapeadas. No inferir partidas/tarifas con IA.
 - **Candidato de reutilización / diseño:** catalog_service y documentos/budget como soporte; motor específico.
 - **Aceptación y pruebas:** Golden fixtures de equivalencia, desgloses, agrupaciones, ausencia, unidad inválida y rectificación; reproducibilidad y preservación de aprobado.
@@ -371,6 +374,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 ### MR-034 — Revisión de oficina, correcciones y aprobación
 
 - [ ] **P0 · En curso: desarrollo terminado; faltan decisiones y validación** · Dependencias: MR-029, MR-031, MR-033, MR-025 · Función propuesta: Flutter/Oficina/QA. · [Issue 72](https://github.com/red-telecom/Mantenimiento/issues/72)
+- **Estado 27/12/2026:** PR 127 y 128: decididos cierre, separación y consumos posteriores; la revisión muestra declarado, propuesta y rectificaciones. Falta validación con datos reales.
 - **Trabajo:** Cola y vista de diferencias entre aviso, parte, consumos y propuesta de mapeo; aprobar/rechazar/requerir revisión, trazabilidad; no cerrar si faltan validaciones acordadas.
 - **Candidato de reutilización / diseño:** document/service, formularios, auditoría y roles.
 - **Aceptación y pruebas:** Casos discrepancia, partida sin mapeo, corrección, aprobación por rol; guardar historial y conservar versión anterior; SLA y estados consistentes.
@@ -389,6 +393,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 ### MR-036 — Conciliación de partidas y resultado reconocido
 
 - [ ] **P1 · Pendiente** · Dependencias: MR-031, MR-032, MR-035 · Función propuesta: Oficina/Backend. · [Issue 74](https://github.com/red-telecom/Mantenimiento/issues/74)
+- **Estado 27/12/2026:** En curso (PR 128): conciliación de cantidades y códigos con diferencias e historial. Sin importes ni resultado reconocido: faltan datos y criterios.
 - **Trabajo:** Distinguir partidas/costes de contrata, consumo, importe esperado, enviado y reconocido; registro de discrepancias solo si existen datos/criterios aprobados; sin automatizar liquidación real.
 - **Candidato de reutilización / diseño:** reporting, catálogo, presupuestos heredados como candidatos.
 - **Aceptación y pruebas:** Fixture con diferencias y estados; trazabilidad a línea origen/destino; no mezclar cantidades/valores ni calcular tasas no aportadas.
@@ -438,6 +443,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 ### MR-041 — Movilidad offline fiable y recuperación
 
 - [ ] **P1 · En curso** · Dependencias: MR-030, MR-031, MR-037 · Función propuesta: Flutter/Backend/QA. · [Issue 79](https://github.com/red-telecom/Mantenimiento/issues/79)
+- **Estado 27/12/2026:** PR 131: altas sin duplicar, conflictos resolubles y foto recuperada, probados en CI. Falta teléfono real.
 - **Trabajo:** Diseñar persistencia local protegida, cola de parte/fotos/medidas y movimientos autorizados, idempotencia, reintentos, conflictos, caducidad de acceso y borrado seguro; delimitar operaciones offline de alto riesgo.
 - **Candidato de reutilización / diseño:** field dashboard, photo upload, field forms y connectivity de origen.
 - **Aceptación y pruebas:** Modo avión, reinicio, cobertura intermitente y conflicto; conservar sin duplicación ni pérdida; revocación; aceptación en dispositivo real antes de la apertura real si necesario.
@@ -474,6 +480,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 ### MR-045 — Informe de materiales, partidas, calidad y auditoría
 
 - [ ] **P1 · En curso: informes operativos desarrollados** · Dependencias: MR-036, MR-043, MR-037 · Función propuesta: Oficina/Flutter/QA. · [Issue 83](https://github.com/red-telecom/Mantenimiento/issues/83)
+- **Estado 27/12/2026:** PR 128: informe de partidas con CSV. Pendiente el fichero final (MR-035) y contraste con datos reales.
 - **Trabajo:** Informes conciliados por ticket, OT, contrata, zona/tipo, material entregado/consumido/devuelto, mapeo y fichero generado, diferencias; trazabilidad de cambios administrativos.
 - **Candidato de reutilización / diseño:** reporting, budget/document services y settings audit.
 - **Aceptación y pruebas:** Totales reconciliados con fixtures; drill-down hasta origen sin exponer fuera de ámbito, reportar faltantes y discrepancias explícitamente.
@@ -528,6 +535,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 ### MR-057 — Validación y puesta en servicio controlada del agente técnico
 
 - [ ] **P0 · Pendiente** · Dependencias: MR-052, MR-053, MR-054, MR-055, MR-056 · Función propuesta: QA/Ingeniería/Seguridad. · [Issue 95](https://github.com/red-telecom/Mantenimiento/issues/95)
+- **Estado 27/12/2026:** PR 130: evidencia sintética ampliada de permisos, aislamiento, citas, inyección y recuperación. Falta proveedor autorizado y validación con ingeniería.
 - **Trabajo:** Definir conjunto de evaluación y umbrales acordados con ingeniería: recuperación/citas, exactitud técnica, incertidumbre, latencia, coste, aislamiento, prompt injection, tratamiento de datos, revocación y usuarios de contrata; pruebas de subida/revisión/retirada de fuentes, rollback de prompt, restauración de índice y feature flag; panel de fuentes, feedback/preguntas sin respuesta, auditoría minimalista sin datos sensibles en logs. Excluir automatizaciones transaccionales y MCP avanzado.
 - **Candidato de reutilización / diseño:** Chat, flags y observabilidad heredados; nuevo gate de calidad y seguridad, ADR-0003.
 - **Aceptación y pruebas:** Ingenieros validan casos positivos/negativos por zona/tipo, contenido obsoleto y resultados sin fuente; cero fugas/ejecuciones no autorizadas, proveedor y datos aprobados, métricas/umbrales registrados, restauración y desactivación verificadas; sin aprobar, no habilitar agente ni marcar gate como cumplido.
@@ -600,6 +608,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 ### MR-046 — Rendimiento, accesibilidad y regresiones de campo
 
 - [ ] **P1 · En curso** · Dependencias: MR-038, MR-039, MR-040, MR-041, MR-042, MR-043, MR-044, MR-045, MR-013, MR-057 · Función propuesta: QA/Plataforma. · [Issue 84](https://github.com/red-telecom/Mantenimiento/issues/84)
+- **Estado 27/12/2026:** PR 131: auditoría por módulos, anchos y perfiles; veredicto pendiente de validación en dispositivo y lector de pantalla.
 - **Trabajo:** Medir volumen sintético representativo, consultas/mapas/colas, movilidad, UI y permisos; criterios acordados según dispositivos reales; ejecutar regresiones y corregir P0.
 - **Candidato de reutilización / diseño:** tests, UI tokens, Supabase índices y observabilidad.
 - **Aceptación y pruebas:** Protocolos de rendimiento/accesibilidad y pruebas de campo con evidencia; objetivos medidos no inventados, recorrido completo sin regresión crítica.
@@ -613,6 +622,7 @@ Estado inicial: pendiente salvo dependencias externas específicas identificadas
 ### MR-047 — Aceptación preoperativa y formación por perfiles
 
 - [ ] **P0 · Pendiente** · Dependencias: MR-012, MR-037, MR-046, MR-014, MR-051 · Función propuesta: Producto/Operaciones. · [Issue 85](https://github.com/red-telecom/Mantenimiento/issues/85)
+- **Estado 27/12/2026:** En curso (PR 129): centro de puesta en marcha y formación por perfiles. Pendiente la aceptación por perfiles en la instalación definitiva.
 - **Trabajo:** Ejecutar pruebas de aceptación representativas con fixtures sintéticos en el VPS definitivo restringido; formación y checklist, sin piloto/otro entorno ni alta de usuarios reales.
 - **Candidato de reutilización / diseño:** Shell, flujos y procedimientos acreditados.
 - **Aceptación y pruebas:** UAT preoperativa con evidencia, incidencias priorizadas, permisos y modelo SLA validados con responsables; cero P0 sin resolver antes de apertura real.

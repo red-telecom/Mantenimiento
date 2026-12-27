@@ -4089,6 +4089,10 @@
   }
  ],
  "novedades": [
+  {"fecha":"2026-12-27","titulo":"Puesta en marcha","texto":"En Ajustes, quien administra ve qué está configurado, qué falta y qué hay que comprobar a mano antes de empezar.","articulo":"puesta-en-marcha"},
+  {"fecha":"2026-12-27","titulo":"Formación por perfiles","texto":"En Ayuda, cada perfil tiene sus tareas en orden, con «Guíame» y el progreso guardado en el equipo.","articulo":"formacion-por-perfiles"},
+  {"fecha":"2026-12-27","titulo":"Conciliación de partidas","texto":"En la revisión de oficina puedes anotar las partidas ejecutadas, ver qué propone el mapeo y qué queda sin correspondencia, y sacarlo en Informes.","articulo":"conciliar-partidas"},
+  {"fecha":"2026-12-27","titulo":"Búsqueda, conflictos sin cobertura y móvil","texto":"Las órdenes tienen buscador y las listas recuerdan lo que buscabas. Si dos personas cambiaron lo mismo sin cobertura, puedes ver lo que hay y elegir «Usar la mía». En el móvil, la ayuda ya no tapa los botones.","articulo":"revisar-orden"},
   {"fecha":"2026-12-26","titulo":"Acceso más accesible","texto":"Los botones de acceso son más fáciles de pulsar. El icono del campo Contraseña indica si muestra u oculta lo escrito; los campos tienen un borde más visible. La recuperación de contraseña conserva su contenido claro y legible aunque uses barras oscuras, con botones más fáciles de pulsar."},
   {"fecha":"2026-12-26","titulo":"Cierre con parte aprobado","texto":"Una incidencia se cierra cuando sus partes están aprobados en oficina, y los aprueba una persona distinta de quien hizo el trabajo o un administrador.","articulo":"aprobar-orden"},
   {"fecha":"2026-12-25","titulo":"Avisos, parte y revisión de oficina","texto":"Registra un aviso desde el correo o desde una conversación, anota el parte con versiones y revísalo en oficina antes de aprobarlo.","articulo":"aprobar-orden"},
