@@ -1,6 +1,6 @@
 # MantenimientoRed / Fibraport — DOCUMENTO MAESTRO (BLUEPRINT)
 
-**Versión:** 0.6.0 documental · **Actualizado:** 2026-12-25  
+**Versión:** 0.6.0 documental · **Actualizado:** 2026-12-27  
 **Estado:** INICIO / NO APTO PARA PRODUCCIÓN  
 **Repositorio:** [red-telecom/Mantenimiento](https://github.com/red-telecom/Mantenimiento) · Rama de referencia: `main`
 
@@ -25,14 +25,14 @@ Construir una plataforma interna y autónoma para gestionar el mantenimiento de 
 
 **Decisión vigente DEC-017 (23/12/2026):** Carlos autoriza que la aplicación se pueda abrir desde cualquier ubicación, con límite de intentos de acceso. Sustituye a la restricción por red de DEC-014 solo para la web y su API: el registro público sigue cerrado, la administración del servidor no cambia y siguen sin habilitarse usuarios ni datos reales hasta la aceptación final.
 
-## 2. Estado real — 25/12/2026
+## 2. Estado real — 27/12/2026
 
 | Área | Estado y evidencia |
 |---|---|
 | Base de código | Fork de FieldFleet (TaskFleet); auditoría estática inicial sobre commit `c2573d2756227a8a1c9f7e518a2ca8e6bd8037b0`. La revisión identificó Flutter/Dart, Supabase/PostgreSQL, módulos de órdenes, planificación, inventario, formularios, evidencias y roles. |
-| Adaptación Fibraport | En curso. Implementados zonas, infraestructura, SLA configurable, tickets con adjuntos, incidencias, órdenes de trabajo, cuadrillas, asignación con respuesta, material y almacenes, avisos de SLA, preventivo, mapa de red, planificación, centro de operaciones, trabajo sin cobertura, biblioteca de ingeniería, catálogos de partidas y administración de inteligencia artificial. Retirados los módulos heredados ajenos. El 25/12/2026 se integraron el alta de avisos desde correo, el parte interno versionado, la revisión de oficina, los consumos por orden, los informes y el canal de correo (apagado). Faltan el importador del parte de contrata, las reglas reales de partidas y el fichero final, que dependen de las muestras de MR-003. |
+| Adaptación Fibraport | En curso. Implementados zonas, infraestructura, SLA configurable, tickets con adjuntos, incidencias, órdenes de trabajo, cuadrillas, asignación con respuesta, material y almacenes, avisos de SLA, preventivo, mapa de red, planificación, centro de operaciones, trabajo sin cobertura, biblioteca de ingeniería, catálogos de partidas y administración de inteligencia artificial. Retirados los módulos heredados ajenos. El 25/12/2026 se integraron el alta de avisos desde correo, el parte interno versionado, la revisión de oficina, los consumos por orden, los informes y el canal de correo (apagado). El 27/12/2026 se integraron el cierre con parte aprobado y separación de funciones, la conciliación de partidas, el centro de puesta en marcha, la formación por perfiles y la deuda de UX. Faltan el importador del parte de contrata, las reglas reales de partidas y el fichero final, que dependen de las muestras de MR-003. |
 | Infraestructura | VPS definitivo verificado e instalado el 22/12/2026: Ubuntu 26.04, Supabase autohospedado 0.8.7, Caddy con TLS. Procedimiento en `deployment/mantenimientored/`. |
-| Despliegue | Backend y aplicación web en marcha y accesibles desde cualquier ubicación con cuenta (DEC-017). Solo existe la cuenta de administración, sin datos reales. Lo integrado el 25/12/2026 (PR 113 a 118) se desplegó el 25/12/2026 (`dea44d3`) con autorización del propietario, tras copia y restauración verificada; los canales siguen sin activar. |
+| Despliegue | Backend y aplicación web en marcha y accesibles desde cualquier ubicación con cuenta (DEC-017). Solo existe la cuenta de administración, sin datos reales. Lo integrado el 25/12/2026 (PR 113 a 118) se desplegó el 25/12/2026 (`dea44d3`) con autorización del propietario, tras copia y restauración verificada; los canales siguen sin activar. Lo integrado el 26 y 27/12/2026 (PR 127 a 131) se despliega con la misma autorización del propietario; ver CHANGELOG. |
 | Seguridad y QA | CI con instalación limpia, permisos por rol, archivos privados, restauración y recorrido con sesión iniciada. Pendientes: VPN propia, copia externa y credenciales SMTP. |
 | Producto | Levantamiento inicial realizado; pendientes los ficheros, catálogos y procedimientos reales para validar reglas y aceptación con Fibraport. |
 | Licencia | Elastic License 2.0 heredada. Uso y operación internos de Fibraport confirmados el 22/12/2026; no ofrecer servicio alojado/gestionado a terceros. MR-001: perímetro confirmado; preservar obligaciones de ELv2 en cada entrega. Preservar licencia, atribución y aviso de modificaciones. |

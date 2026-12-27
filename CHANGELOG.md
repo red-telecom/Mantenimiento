@@ -270,3 +270,12 @@ Los cambios se registran por fecha, estado real y evidencia. La numeración inic
 - Quien ha participado en un trabajo (asignado, cuadrilla, quien lo dio por terminado o rellenó el parte) no puede aprobarlo: hace falta una segunda persona con permiso de gestión. Excepción: un administrador sí puede.
 - Una orden aprobada sigue admitiendo consumos y devoluciones de material (sin cambios).
 - Regla en la migración `20270101090000` con sus pruebas SQL. Integrado no significa desplegado.
+
+## 2026-12-27 — Consolidación funcional, UX y puesta en marcha
+
+- **Partidas (PR 128, MR-036, MR-045):** partidas ejecutadas por orden en la revisión de oficina, con propuesta del mapeo versionado, sin correspondencia, rectificaciones con historial e informe de conciliación con CSV. Se teclean a mano: no hay importador ni exportador hasta tener las muestras. Sin importes.
+- **Puesta en marcha y formación (PR 129, MR-047):** centro de comprobación para administración y formación por perfiles en Ayuda. Copia, restauración y prueba de correo quedan anotadas en la base de datos.
+- **Pruebas y correcciones (PR 130, MR-052 a MR-057):** quien pierde el acceso deja de ver sus consultas anteriores; se retiran las citas inventadas; los documentos no pueden disfrazar etiquetas; cerrar una incidencia a la vez que se reabre o añade una orden ya no la deja cerrada con trabajo sin aprobar. Circuito completo con dos sesiones, caída, reinicio y restauración en CI.
+- **UX (PR 131, MR-041, MR-046):** altas repetidas sin duplicar, conflictos sin cobertura resolubles, foto de cámara recuperada, aviso al cerrar sesión, búsqueda y filtros conservados, buscador de órdenes, ajustes de móvil a 320 px y Comunicaciones. Detalle en [docs/UX_AUDITORIA.md](docs/UX_AUDITORIA.md).
+
+**Verificación:** CI de cada PR con datos sintéticos y revisión independiente de las PR 128, 129 y 131. Veredicto de diseño: pendiente de validación (teléfono real, lector de pantalla, zoom 200 % y volumen real).
